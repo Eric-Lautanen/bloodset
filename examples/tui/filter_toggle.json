@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "filter_toggle",
+  "title": "Toggleable active-only list filter",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "filter",
+    "toggle"
+  ],
+  "prompt": "Build a terminal UI filter toggle with `Msg { Toggle }`, `State { active_only: bool }`, an `update` that flips the flag, and a `draw` showing the current mode and a toggle button. Test flipping both ways and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub active_only: bool }\n\npriv fn mode(s: State) -> str {\n    if s.active_only {\n        \"active only\"\n    } else {\n        \"all items\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Showing: ${mode(s)}\", .{ bold: true })\n        v.button(\"toggle\", \"Toggle filter\", .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.active_only = !s.active_only,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"toggle flips the filter both ways\" {\n    let state = State { active_only: false }\n    update(mut state, .Toggle)\n    assert state.active_only\n    assert mode(state) == \"active only\"\n    update(mut state, .Toggle)\n    assert !state.active_only\n    assert mode(state) == \"all items\"\n}\n\ntest \"the filtered view renders and the button toggles it\" {\n    let state = State { active_only: false }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Showing: all items\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Showing: active only\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

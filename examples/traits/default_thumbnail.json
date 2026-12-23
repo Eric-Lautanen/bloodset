@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "default_thumbnail",
+  "title": "Thumbnail defaults with aspect-preserving width fit",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "images"
+  ],
+  "prompt": "Define `Thumb { width: u64, height: u64, quality: u64 }` (deriving `Copy, Eq`) and implement `std.Default` with 320 by 240 at quality 80. Add `fit_width(t: Thumb, max_width: u64) -> Thumb` that returns `t` unchanged when `max_width` is zero or at least the current width, shrinks width to `max_width` and scales height proportionally, never letting height fall below 1, and `area(t: Thumb) -> u64`. Call everything from `main` and test the default, downscaling, the minimum height, the zero limit and area.\"",
+  "body": "@derive(Copy, Eq)\npub struct Thumb {\n    pub width: u64,\n    pub height: u64,\n    pub quality: u64,\n}\n\nimpl std.Default for Thumb {\n    fn default() -> Self {\n        Thumb { width: 320u64, height: 240u64, quality: 80u64 }\n    }\n}\n\npub fn fit_width(t: Thumb, max_width: u64) -> Thumb {\n    if max_width == 0u64 || t.width <= max_width {\n        return t\n    }\n    let scaled = t.height * max_width / t.width\n    let new_height = if scaled == 0u64 { 1u64 } else { scaled }\n    Thumb { width: max_width, height: new_height, quality: t.quality }\n}\n\npub fn area(t: Thumb) -> u64 {\n    t.width * t.height\n}\n\npub fn main() -> u8 {\n    let base: Thumb = std.Default.default()\n    let small = fit_width(base, 160u64)\n    if base.quality == 80u64 && small.width == 160u64 && small.height == 120u64 && area(small) == 19200u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"default thumbnail uses 320x240 at quality 80\" {\n    let t: Thumb = std.Default.default()\n    assert t.width == 320u64\n    assert t.height == 240u64\n    assert t.quality == 80u64\n    assert area(t) == 76800u64\n}\n\ntest \"fit_width scales height proportionally\" {\n    let t = Thumb { width: 800u64, height: 600u64, quality: 90u64 }\n    let half = fit_width(t, 400u64)\n    assert half.width == 400u64 && half.height == 300u64 && half.quality == 90u64\n    let third = fit_width(t, 200u64)\n    assert third.width == 200u64 && third.height == 150u64\n}\n\ntest \"fit_width keeps at least one pixel of height\" {\n    let wide = Thumb { width: 1000u64, height: 1u64, quality: 70u64 }\n    let tiny = fit_width(wide, 10u64)\n    assert tiny.width == 10u64 && tiny.height == 1u64\n}\n\ntest \"fit_width leaves equal or smaller widths and zero limit unchanged\" {\n    let t = Thumb { width: 100u64, height: 50u64, quality: 75u64 }\n    let same = fit_width(t, 100u64)\n    let larger = fit_width(t, 500u64)\n    let unlimited = fit_width(t, 0u64)\n    assert same == t && larger == t && unlimited == t\n}\n"
+}

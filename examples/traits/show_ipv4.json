@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "show_ipv4",
+  "title": "Format IPv4 addresses with a custom std.Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl",
+    "networking"
+  ],
+  "prompt": "Define `Ip4 { a: u64, b: u64, c: u64, d: u64 }` (deriving `Copy, Eq`) and implement `std.Show` to render four dotted octets. Add `format_ip(a: u64, b: u64, c: u64, d: u64) -> str` that calls `std.text.show` and `is_private(ip: Ip4) -> bool` that recognizes `10.x.x.x`, `192.168.x.x` and `172.16.0.0` through `172.31.255.255`. Call both from `main` and test rendering, interpolation and private versus public addresses.\"",
+  "body": "@derive(Copy, Eq)\npub struct Ip4 {\n    pub a: u64,\n    pub b: u64,\n    pub c: u64,\n    pub d: u64,\n}\n\nimpl std.Show for Ip4 {\n    fn show(x: Self, mut s: str) {\n        s.push_u64(x.a)\n        s.push(\".\")\n        s.push_u64(x.b)\n        s.push(\".\")\n        s.push_u64(x.c)\n        s.push(\".\")\n        s.push_u64(x.d)\n    }\n}\n\npub fn format_ip(a: u64, b: u64, c: u64, d: u64) -> str {\n    std.text.show(Ip4 { a, b, c, d })\n}\n\npub fn is_private(ip: Ip4) -> bool {\n    ip.a == 10u64 || (ip.a == 192u64 && ip.b == 168u64) || (ip.a == 172u64 && ip.b >= 16u64 && ip.b <= 31u64)\n}\n\npub fn main() -> u8 {\n    let local = Ip4 { a: 192u64, b: 168u64, c: 1u64, d: 20u64 }\n    if format_ip(8u64, 8u64, 8u64, 8u64) == \"8.8.8.8\" && is_private(local) && !is_private(Ip4 { a: 8u64, b: 8u64, c: 8u64, d: 8u64 }) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"custom Show prints dotted decimal octets\" {\n    assert format_ip(127u64, 0u64, 0u64, 1u64) == \"127.0.0.1\"\n    assert format_ip(0u64, 0u64, 0u64, 0u64) == \"0.0.0.0\"\n    assert format_ip(255u64, 255u64, 255u64, 255u64) == \"255.255.255.255\"\n}\n\ntest \"interpolation uses the custom Show\" {\n    let ip = Ip4 { a: 10u64, b: 1u64, c: 2u64, d: 3u64 }\n    assert \"host $ip\" == \"host 10.1.2.3\"\n}\n\ntest \"is_private covers the three private ranges\" {\n    assert is_private(Ip4 { a: 10u64, b: 255u64, c: 0u64, d: 1u64 })\n    assert is_private(Ip4 { a: 192u64, b: 168u64, c: 0u64, d: 1u64 })\n    assert is_private(Ip4 { a: 172u64, b: 16u64, c: 0u64, d: 1u64 })\n    assert is_private(Ip4 { a: 172u64, b: 31u64, c: 0u64, d: 1u64 })\n    assert !is_private(Ip4 { a: 172u64, b: 15u64, c: 0u64, d: 1u64 })\n    assert !is_private(Ip4 { a: 172u64, b: 32u64, c: 0u64, d: 1u64 })\n    assert !is_private(Ip4 { a: 192u64, b: 169u64, c: 1u64, d: 1u64 })\n}\n"
+}

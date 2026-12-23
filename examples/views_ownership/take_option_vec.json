@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "take_option_vec",
+  "title": "Take a vector out of an Option slot",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "option",
+    "mem"
+  ],
+  "prompt": "Write `take_batch(mut slot: Option<Vec<u64>>) -> Vec<u64>` that moves the vector out of the slot with `std.mem.take`, leaving the slot empty, and returns an empty vector when the slot holds nothing. Call it from `main` and test a full slot, an empty slot and taking twice.",
+  "body": "pub fn take_batch(mut slot: Option<Vec<u64>>) -> Vec<u64> {\n    match std.mem.take(mut slot) {\n        .Some(v) => v,\n        .None => Vec.new<u64>(),\n    }\n}\n\npub fn main() -> u8 {\n    let batch: Option<Vec<u64>> = .Some([1, 2])\n    let taken = take_batch(mut batch)\n    if taken.len() == 2u64 && batch is .None && take_batch(mut batch).len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"take_batch moves the vector out and empties the slot\" {\n    let batch: Option<Vec<u64>> = .Some([4, 5, 6])\n    let taken = take_batch(mut batch)\n    assert taken.len() == 3u64 && taken[0] == 4u64 && taken[2] == 6u64\n    assert batch is .None\n}\n\ntest \"take_batch returns empty for an empty slot and on the second call\" {\n    let slot: Option<Vec<u64>> = .None\n    assert take_batch(mut slot).len() == 0u64\n    let once: Option<Vec<u64>> = .Some([7])\n    assert take_batch(mut once).len() == 1u64\n    assert take_batch(mut once).len() == 0u64\n}\n"
+}

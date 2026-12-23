@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "consume_sum_len",
+  "title": "Consume a vector by move and report its length",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "move",
+    "vec"
+  ],
+  "prompt": "Write `sum_len(move xs: Vec<u64>) -> (u64, u64)` that takes ownership of the vector, sums its elements and returns the sum with the original length. Call it from `main` and test empty, single-element and multi-element vectors.",
+  "body": "pub fn sum_len(move xs: Vec<u64>) -> (u64, u64) {\n    let n = xs.len()\n    let total = 0u64\n    for x in xs {\n        total += x\n    }\n    (total, n)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2, 4, 6]\n    let (sum, n) = sum_len(move xs)\n    if sum == 12u64 && n == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sum_len returns the total and the original length\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let (sum, n) = sum_len(move xs)\n    assert sum == 10u64 && n == 4u64\n}\n\ntest \"sum_len handles empty and single element vectors\" {\n    let none: Vec<u64> = []\n    let (zero, count) = sum_len(move none)\n    assert zero == 0u64 && count == 0u64\n    let one: Vec<u64> = [9]\n    let (value, single) = sum_len(move one)\n    assert value == 9u64 && single == 1u64\n}\n"
+}

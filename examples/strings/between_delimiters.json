@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "between_delimiters",
+  "title": "Extract text between the first open and last close delimiter",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "bytes",
+    "slicing"
+  ],
+  "prompt": "Write `between_delimiters(s: str, open: u8, close: u8) -> str` that returns the text between the first `open` byte and the last `close` byte after it, returning `\"\"` when either delimiter is missing or the range is empty. Call it from `main` and test nested delimiters, missing delimiters and empty input.",
+  "body": "pub fn between_delimiters(s: str, open: u8, close: u8) -> str {\n    let lo: Option<u64> = Option.None\n    let i = 0u64\n    while i < s.len() && lo is .None {\n        if s.byte(i) == open {\n            lo = .Some(i)\n        }\n        i += 1u64\n    }\n    let first = lo ?? 0u64\n    if lo is .None {\n        return \"\"\n    }\n    let hi: Option<u64> = Option.None\n    let j = s.len()\n    while j > first + 1u64 && hi is .None {\n        j -= 1u64\n        if s.byte(j) == close {\n            hi = .Some(j)\n        }\n    }\n    let last = hi ?? 0u64\n    if hi is .None || last <= first + 1u64 {\n        return \"\"\n    }\n    s[(first + 1u64)..last].clone()\n}\n\npub fn main() -> u8 {\n    if between_delimiters(\"a[b[c]d]e\", '[', ']') == \"b[c]d\" { 0u8 } else { 1u8 }\n}\n\ntest \"between_delimiters keeps nested delimiters inside\" {\n    assert between_delimiters(\"a[b[c]d]e\", '[', ']') == \"b[c]d\"\n    assert between_delimiters(\"(hello)\", '(', ')') == \"hello\"\n    assert between_delimiters(\"x{one}{two}y\", '{', '}') == \"one}{two\"\n}\n\ntest \"between_delimiters returns empty on missing or empty ranges\" {\n    assert between_delimiters(\"no delimiters\", '[', ']') == \"\"\n    assert between_delimiters(\"[no close\", '[', ']') == \"\"\n    assert between_delimiters(\"no open]\", '[', ']') == \"\"\n    assert between_delimiters(\"[]\", '[', ']') == \"\"\n    assert between_delimiters(\"\", '[', ']') == \"\"\n}\n"
+}

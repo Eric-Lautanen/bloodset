@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "rfc3339_minute_of_day",
+  "title": "Minute of day from an RFC 3339 timestamp",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "timestamps",
+    "math"
+  ],
+  "prompt": "Write `minute_of_day(ts: str) -> u64 fails { std.Malformed }` that parses an RFC 3339 timestamp with `std.time.parse_rfc3339`, converts nanoseconds to seconds and returns the minute index within the UTC day (0..1439). Call it from `main` and test midnight, an afternoon time and malformed input.",
+  "body": "pub fn minute_of_day(ts: str) -> u64 fails { std.Malformed } {\n    let t = std.time.parse_rfc3339(ts)?\n    let seconds = t.ns / 1000000000i64\n    let secs_of_day = seconds % 86400i64\n    (secs_of_day / 60i64).to_u64()\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        minute_of_day(\"2024-03-10T13:05:00Z\")? == 785u64\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"minute_of_day counts minutes since midnight\" {\n    assert minute_of_day(\"1970-01-01T00:00:00Z\")? == 0u64\n    assert minute_of_day(\"1970-01-01T00:01:00Z\")? == 1u64\n    assert minute_of_day(\"2024-03-10T13:05:00Z\")? == 785u64\n    assert minute_of_day(\"2024-03-10T23:59:30Z\")? == 1439u64\n}\n\ntest \"minute_of_day rejects malformed timestamps\" {\n    let bad = try {\n        minute_of_day(\"noon\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

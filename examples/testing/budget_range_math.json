@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_range_math",
+  "title": "Zero-allocation range helpers under a budget",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "budget",
+    "structs"
+  ],
+  "prompt": "Define a copyable `Range { lo, hi }` struct and annotate `contains(r: Range, x: u64) -> bool` and `clamp(r: Range, x: u64) -> u64` with `@budget(max_heap_allocs: 0)`. Call both from `main` and test inclusive bounds, clamping and a single-point range.",
+  "body": "@derive(Copy)\npub struct Range {\n    pub lo: u64,\n    pub hi: u64,\n}\n\n@budget(max_heap_allocs: 0)\npub fn contains(r: Range, x: u64) -> bool {\n    x >= r.lo && x <= r.hi\n}\n\n@budget(max_heap_allocs: 0)\npub fn clamp(r: Range, x: u64) -> u64 {\n    if x < r.lo {\n        r.lo\n    } else if x > r.hi {\n        r.hi\n    } else {\n        x\n    }\n}\n\npub fn main() -> u8 {\n    let r = Range { lo: 10u64, hi: 20u64 }\n    if contains(r, 15u64) && clamp(r, 25u64) == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"contains respects inclusive bounds\" {\n    let r = Range { lo: 10u64, hi: 20u64 }\n    assert contains(r, 10u64)\n    assert contains(r, 20u64)\n    assert !contains(r, 9u64)\n    assert !contains(r, 21u64)\n}\n\ntest \"clamp sticks to the nearest bound\" {\n    let r = Range { lo: 10u64, hi: 20u64 }\n    assert clamp(r, 0u64) == 10u64\n    assert clamp(r, 15u64) == 15u64\n    assert clamp(r, 99u64) == 20u64\n}\n\ntest \"single-point ranges clamp every outside value to lo\" {\n    let r = Range { lo: 5u64, hi: 5u64 }\n    assert clamp(r, 1u64) == 5u64\n    assert contains(r, 5u64)\n    assert !contains(r, 6u64)\n}\n"
+}

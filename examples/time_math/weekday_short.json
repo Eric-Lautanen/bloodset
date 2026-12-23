@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "weekday_short",
+  "title": "Three-letter weekday names from ISO dates",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "dates",
+    "std.time"
+  ],
+  "prompt": "Write `short_weekday(date: str) -> str fails { std.Malformed }` that parses an ISO date with `std.time.parse_date` and returns the first three letters of `std.time.weekday_long` (for example `Mon`). Test every weekday and an invalid date.",
+  "body": "pub fn short_weekday(date: str) -> str fails { std.Malformed } {\n    let d = std.time.parse_date(date)?\n    let long = std.time.weekday_long(std.time.weekday(d))\n    long[0..3].clone()\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        short_weekday(\"2024-01-01\")? == \"Mon\"\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"short_weekday abbreviates each weekday\" {\n    assert short_weekday(\"2024-01-01\")? == \"Mon\"\n    assert short_weekday(\"2024-01-02\")? == \"Tue\"\n    assert short_weekday(\"2024-01-03\")? == \"Wed\"\n    assert short_weekday(\"2024-01-04\")? == \"Thu\"\n    assert short_weekday(\"2024-01-05\")? == \"Fri\"\n    assert short_weekday(\"2024-01-06\")? == \"Sat\"\n    assert short_weekday(\"2024-01-07\")? == \"Sun\"\n}\n\ntest \"short_weekday rejects an invalid date\" {\n    let bad = try {\n        short_weekday(\"2023-02-29\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "context_from_ids",
+  "title": "Build a span context from numeric ids",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "tracing",
+    "span"
+  ],
+  "prompt": "Write `context_from_ids(trace_hi: u64, trace_lo: u64, span: u64, sampled: bool) -> std.log.SpanContext` that builds the trace id, span id and sampled flag. Call it from `main` and test the hex ids and traceparent for a sampled context, an unsampled one, and zero trace or span ids.",
+  "body": "pub fn context_from_ids(trace_hi: u64, trace_lo: u64, span: u64, sampled: bool) -> std.log.SpanContext {\n    let flags: u8 = if sampled { 1u8 } else { 0u8 }\n    std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(trace_hi, trace_lo),\n        span_id: std.log.SpanId.from_u64(span),\n        flags: flags,\n    }\n}\n\npub fn main() -> u8 {\n    let ctx = context_from_ids(0xabcdu64, 1u64, 9u64, true)\n    if ctx.is_valid() && ctx.is_sampled() { 0u8 } else { 1u8 }\n}\n\ntest \"context builds hex ids and a sampled traceparent\" {\n    let ctx = context_from_ids(0xabcdu64, 1u64, 9u64, true)\n    assert ctx.is_valid()\n    assert ctx.trace_id.to_hex() == \"000000000000abcd0000000000000001\"\n    assert ctx.span_id.to_hex() == \"0000000000000009\"\n    assert ctx.to_traceparent() == .Some(\"00-000000000000abcd0000000000000001-0000000000000009-01\")\n}\n\ntest \"unsampled ids use flags 00\" {\n    let ctx = context_from_ids(2u64, 3u64, 4u64, false)\n    assert !ctx.is_sampled()\n    assert ctx.flags == 0u8\n    assert ctx.to_traceparent() == .Some(\"00-00000000000000020000000000000003-0000000000000004-00\")\n}\n\ntest \"zero trace or span ids make the context invalid\" {\n    assert !context_from_ids(0u64, 0u64, 9u64, true).is_valid()\n    assert context_from_ids(0u64, 0u64, 9u64, true).to_traceparent() is .None\n    assert !context_from_ids(1u64, 2u64, 0u64, true).is_valid()\n}\n"
+}

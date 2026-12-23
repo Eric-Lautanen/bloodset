@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "speed_controls",
+  "title": "Clamped speed selector with faster, slower and reset",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "controls",
+    "limits"
+  ],
+  "prompt": "Build a speed control UI with `Msg { Faster, Slower, Reset }`, `State { speed: u64 }` between 1 and 5, and an `apply` that clamps changes and resets to 1. Draw the current speed label and three buttons. Test clamping at both ends, reset and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Faster,\n    Slower,\n    Reset,\n}\n\n@derive(Copy)\npub struct State {\n    pub speed: u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Faster => {\n            if s.speed < 5u64 {\n                s.speed += 1u64\n            }\n        },\n        .Slower => {\n            if s.speed > 1u64 {\n                s.speed -= 1u64\n            }\n        },\n        .Reset => s.speed = 1u64,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"speed\", \"Speed: ${s.speed}x\", ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 6.0 }) { mut v =>\n            v.button(\"slower\", \"Slower\", .Slower)\n            v.button(\"faster\", \"Faster\", .Faster)\n            v.button(\"reset\", \"Reset\", .Reset)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { speed: 1u64 }\n    apply(mut s, .Faster)\n    if s.speed == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"speed changes clamp between one and five\" {\n    let low = State { speed: 1u64 }\n    apply(mut low, .Slower)\n    assert low.speed == 1u64\n    let high = State { speed: 5u64 }\n    apply(mut high, .Faster)\n    assert high.speed == 5u64\n    apply(mut high, .Reset)\n    assert high.speed == 1u64\n}\n\ntest \"the speed controls render headless\" {\n    let w = ui.Scene.open<Msg>(48, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { speed: 3u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

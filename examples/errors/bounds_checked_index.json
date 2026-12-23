@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "bounds_checked_index",
+  "title": "Checked vector access with a payload-bearing failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "vec",
+    "bounds"
+  ],
+  "prompt": "Define a failure struct `OutOfBounds { index: u64, len: u64 }`. Write `checked_get(xs: Vec<u64>, index: u64) -> u64 fails { OutOfBounds }` that fails with both the requested index and the list length when `index >= xs.len()`, `sum_range_checked(xs: Vec<u64>, lo: u64, hi: u64) -> u64 fails { OutOfBounds }` that sums the half-open range using `?`, and `get_or_zero(xs: Vec<u64>, index: u64) -> u64` that recovers with zero. Call all three from `main` and test valid access, the failure payload and recovery.\"",
+  "body": "pub struct OutOfBounds {\n    pub index: u64,\n    pub len: u64,\n}\n\npub fn checked_get(xs: Vec<u64>, index: u64) -> u64 fails { OutOfBounds } {\n    if index >= xs.len() {\n        fail OutOfBounds { index, len: xs.len() }\n    }\n    xs[index]\n}\n\npub fn sum_range_checked(xs: Vec<u64>, lo: u64, hi: u64) -> u64 fails { OutOfBounds } {\n    let total = 0u64\n    let i = lo\n    while i < hi {\n        total += checked_get(xs, i)?\n        i += 1u64\n    }\n    total\n}\n\npub fn get_or_zero(xs: Vec<u64>, index: u64) -> u64 {\n    try {\n        checked_get(xs, index)?\n    } catch {\n        OutOfBounds { .. } => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4u64, 8u64, 15u64]\n    let sum_ok: bool = try {\n        sum_range_checked(xs, 0u64, 3u64)? == 27u64\n    } catch {\n        OutOfBounds { .. } => false,\n    }\n    if sum_ok && get_or_zero(xs, 1u64) == 8u64 && get_or_zero(xs, 10u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"checked_get returns elements inside the bounds\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64]\n    assert checked_get(xs, 0u64)? == 10u64\n    assert checked_get(xs, 2u64)? == 30u64\n}\n\ntest \"checked_get reports index and length on failure\" {\n    let xs: Vec<u64> = [10u64, 20u64]\n    let seen: (u64, u64) = try {\n        let _ = checked_get(xs, 5u64)?\n        (0u64, 0u64)\n    } catch {\n        OutOfBounds { index, len } => (index, len),\n    }\n    assert seen == (5u64, 2u64)\n}\n\ntest \"sum_range_checked propagates out-of-range limits\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    assert sum_range_checked(xs, 1u64, 3u64)? == 5u64\n    let failed: bool = try {\n        let _ = sum_range_checked(xs, 0u64, 4u64)?\n        false\n    } catch {\n        OutOfBounds { index, len } => index == 3u64 && len == 3u64,\n    }\n    assert failed\n}\n\ntest \"get_or_zero recovers with zero\" {\n    let xs: Vec<u64> = [7u64]\n    assert get_or_zero(xs, 0u64) == 7u64\n    assert get_or_zero(xs, 1u64) == 0u64\n    let empty: Vec<u64> = []\n    assert get_or_zero(empty, 0u64) == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "pin_batch",
+  "title": "Generate zero-padded PIN codes",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "formatting",
+    "strings"
+  ],
+  "prompt": "Write `pin_batch(seed: u64, n: u64) -> Vec<str>` that draws `n` values below 10000 from `std.rand.seeded(seed)` and formats each as a four-digit string with leading zeros. Call it from `main` and test digit length, padding, determinism and empty input.",
+  "body": "priv fn pad4(v: u64) -> str {\n    if v < 10u64 {\n        \"000${v}\"\n    } else if v < 100u64 {\n        \"00${v}\"\n    } else if v < 1000u64 {\n        \"0${v}\"\n    } else {\n        \"${v}\"\n    }\n}\n\npub fn pin_batch(seed: u64, n: u64) -> Vec<str> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < n {\n        out.push(pad4(rng.below(10_000u64)))\n        i += 1u64\n    }\n    out\n}\n\npriv fn all_digits(text: str) -> bool {\n    if text.len() == 0u64 {\n        return false\n    }\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b < 48u8 || b > 57u8 {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npriv fn all_pins_valid(pins: Vec<str>) -> bool {\n    for pin in pins {\n        if pin.len() != 4u64 || !all_digits(pin) {\n            return false\n        }\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let pins = pin_batch(5u64, 4u64)\n    if pins.len() == 4u64 && all_pins_valid(pins) { 0u8 } else { 1u8 }\n}\n\ntest \"every pin has four digits\" {\n    let pins = pin_batch(5u64, 20u64)\n    assert pins.len() == 20u64\n    assert all_pins_valid(pins)\n}\n\ntest \"the same seed repeats the batch\" {\n    assert pin_batch(9u64, 3u64) == pin_batch(9u64, 3u64)\n}\n\ntest \"zero pins returns an empty batch\" {\n    assert pin_batch(1u64, 0u64).len() == 0u64\n}\n\ntest \"padding adds leading zeros\" {\n    assert pad4(7u64) == \"0007\"\n    assert pad4(42u64) == \"0042\"\n    assert pad4(9999u64) == \"9999\"\n}\n"
+}

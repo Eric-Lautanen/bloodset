@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "derive_greet",
+  "title": "A derived greet command with repeat and shout flags",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "derive",
+    "options"
+  ],
+  "prompt": "Annotate `GreetArgs { name: str, shout: bool, repeat: u64 }` with `@derive(cli.Command)` and write `greeting(a) -> str` that joins repeated greetings, uppercased when `shout` is set. Parse argv in `main` and test defaults, flags and missing-name usage errors.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"greet\", about: \"Greet someone\", version: \"0.1.0\")\npub struct GreetArgs {\n    @cli.Command(positional: true, help: \"Name to greet\")\n    name: str,\n    @cli.Command(help: \"Use uppercase\")\n    shout: bool,\n    @cli.Command(short: \"n\", default: \"1\", help: \"Repeat count\")\n    repeat: u64,\n}\n\npub fn greeting(a: GreetArgs) -> str {\n    let word = if a.shout { \"HELLO\" } else { \"Hello\" }\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < a.repeat {\n        out.push(\"${word}, ${a.name}!\")\n        i += 1u64\n    }\n    std.text.join(out, \" \")\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = provide { std.sys.SystemEnv } { std.os.args() }\n    let parsed: Option<GreetArgs> = try {\n        Option.Some(cli.parse<GreetArgs>(argv)?)\n    } catch {\n        cli.Usage { .. } => Option.None,\n    }\n    match parsed {\n        .Some(a) => if greeting(a).len() > 0u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"greeting uses the default repeat and casing\" {\n    let a: GreetArgs = cli.parse<GreetArgs>([\"Ada\"])?\n    assert a.repeat == 1u64 && !a.shout\n    assert greeting(a) == \"Hello, Ada!\"\n}\n\ntest \"shout and repeat options change the greeting\" {\n    let a: GreetArgs = cli.parse<GreetArgs>([\"Ada\", \"--shout\", \"-n\", \"2\"])?\n    assert a.repeat == 2u64 && a.shout\n    assert greeting(a) == \"HELLO, Ada! HELLO, Ada!\"\n}\n\ntest \"a missing name is a usage error\" {\n    let missing: bool = try {\n        let _ = cli.parse<GreetArgs>([])?\n        false\n    } catch {\n        cli.Usage { .. } => true,\n    }\n    assert missing\n}\n"
+}

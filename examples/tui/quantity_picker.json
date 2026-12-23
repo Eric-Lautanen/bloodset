@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "quantity_picker",
+  "title": "Clamped quantity picker that stays between one and nine",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "cart",
+    "limits"
+  ],
+  "prompt": "Build a terminal UI quantity picker with `Msg { Plus, Minus }`, `State { qty: u64 }` clamped between 1 and 9, and a `draw` showing the quantity and both buttons. Test upper and lower limits and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Plus, Minus }\n\n@derive(Copy)\npub struct State { pub qty: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Quantity: ${s.qty}\", .{ bold: true })\n        v.button(\"minus\", \"-\", .Minus)\n        v.button(\"plus\", \"+\", .Plus)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Plus => if s.qty < 9u64 { s.qty += 1u64 },\n        .Minus => if s.qty > 1u64 { s.qty -= 1u64 },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"quantity clamps at one and nine\" {\n    let state = State { qty: 9u64 }\n    update(mut state, .Plus)\n    assert state.qty == 9u64\n    update(mut state, .Minus)\n    assert state.qty == 8u64\n    let low = State { qty: 1u64 }\n    update(mut low, .Minus)\n    assert low.qty == 1u64\n}\n\ntest \"the quantity picker renders and the minus button lowers it\" {\n    let state = State { qty: 3u64 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Quantity: 3\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.qty == 2u64\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

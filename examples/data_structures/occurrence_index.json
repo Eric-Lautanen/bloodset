@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "occurrence_index",
+  "title": "Word occurrence index using Map and Vec",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "map",
+    "vec"
+  ],
+  "prompt": "Write `index_words(text: str) -> Map<str, Vec<u64>>` that records the word position of each space-separated word, ignoring blanks, and `positions(m, word) -> Vec<u64>` that returns the recorded positions. Call both from `main` and test repeated words, order and missing words.",
+  "body": "pub fn index_words(text: str) -> Map<str, Vec<u64>> {\n    let m: Map<str, Vec<u64>> = Map.new()\n    let pos = 0u64\n    for raw in text.split(\" \") {\n        let word = raw.trim()\n        if word.len() > 0u64 {\n            let list = m.lookup(word) ?? Vec.new<u64>()\n            list.push(pos)\n            m.insert(word.clone(), list)\n        }\n        pos += 1u64\n    }\n    m\n}\n\npub fn positions(m: Map<str, Vec<u64>>, word: str) -> Vec<u64> {\n    m.lookup(word) ?? Vec.new<u64>()\n}\n\npub fn main() -> u8 {\n    let m = index_words(\"red blue red\")\n    let spots = positions(m, \"red\")\n    if spots.len() == 2u64 && spots[0] == 0u64 && spots[1] == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"repeated words record every position in order\" {\n    let m = index_words(\"a b a c a\")\n    assert m.len() == 3u64\n    let a = positions(m, \"a\")\n    assert a.len() == 3u64\n    assert a[0] == 0u64 && a[1] == 2u64 && a[2] == 4u64\n    let b = positions(m, \"b\")\n    assert b.len() == 1u64 && b[0] == 1u64\n}\n\ntest \"missing words and blank text have no positions\" {\n    let m = index_words(\"   \")\n    assert m.len() == 0u64\n    assert positions(m, \"x\").len() == 0u64\n    let one = index_words(\"solo\")\n    assert positions(one, \"solo\")[0] == 0u64\n    assert positions(one, \"missing\").len() == 0u64\n}\n"
+}

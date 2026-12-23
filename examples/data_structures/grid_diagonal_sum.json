@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "grid_diagonal_sum",
+  "title": "Sum a row-major grid diagonal safely",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "grid",
+    "vec"
+  ],
+  "prompt": "Write `diagonal_sum(grid: Vec<Vec<u64>>) -> u64` that sums `grid[i][i]` for each row `i` that has at least `i + 1` columns, and `row_totals(grid: Vec<Vec<u64>>) -> Vec<u64>` that sums every row. Call both from `main` and test square, ragged and empty grids.",
+  "body": "pub fn diagonal_sum(grid: Vec<Vec<u64>>) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < grid.len() {\n        let row = grid[i]\n        if i < row.len() {\n            total += row[i]\n        }\n        i += 1u64\n    }\n    total\n}\n\npub fn row_totals(grid: Vec<Vec<u64>>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for row in grid {\n        let total = 0u64\n        for value in row {\n            total += value\n        }\n        out.push(total)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let grid: Vec<Vec<u64>> = [[1, 2], [3, 4]]\n    let totals = row_totals(grid.clone())\n    if diagonal_sum(grid) == 5u64 && totals.len() == 2u64 && totals[1] == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"diagonal_sum adds the main diagonal\" {\n    let grid: Vec<Vec<u64>> = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n    assert diagonal_sum(grid) == 15u64\n}\n\ntest \"diagonal_sum stops at short rows safely\" {\n    let grid: Vec<Vec<u64>> = [[1, 2, 3], [4], [5, 6]]\n    assert diagonal_sum(grid) == 1u64\n    let none: Vec<Vec<u64>> = []\n    assert diagonal_sum(none) == 0u64\n}\n\ntest \"row_totals sums every row\" {\n    let grid: Vec<Vec<u64>> = [[1, 3], [2, 4, 6], []]\n    let totals = row_totals(grid)\n    assert totals.len() == 3u64\n    assert totals[0] == 4u64 && totals[1] == 12u64 && totals[2] == 0u64\n}\n"
+}

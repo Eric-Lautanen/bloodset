@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_ackermann",
+  "title": "Table-driven tests for the Ackermann function",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "recursion"
+  ],
+  "prompt": "Write `ackermann(m: u64, n: u64) -> u64` with the standard recursion and a `table_matches()` helper that checks a table of golden `(m, n, expected)` cases. Call `table_matches` from `main` and test both the full table and single known values including `ackermann(3, 3)`.",
+  "body": "pub fn ackermann(m: u64, n: u64) -> u64 {\n    if m == 0u64 {\n        n + 1u64\n    } else if n == 0u64 {\n        ackermann(m - 1u64, 1u64)\n    } else {\n        ackermann(m - 1u64, ackermann(m, n - 1u64))\n    }\n}\n\npriv fn table_matches() -> bool {\n    let cases: Vec<(u64, u64, u64)> = [\n        (0u64, 0u64, 1u64),\n        (0u64, 3u64, 4u64),\n        (1u64, 1u64, 3u64),\n        (2u64, 2u64, 7u64),\n        (2u64, 3u64, 9u64),\n        (3u64, 2u64, 29u64),\n    ]\n    for c in cases {\n        if ackermann(c.0, c.1) != c.2 {\n            return false\n        }\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if table_matches() { 0u8 } else { 1u8 }\n}\n\ntest \"golden ackermann values match the table\" {\n    assert table_matches()\n}\n\ntest \"individual small values\" {\n    assert ackermann(0u64, 5u64) == 6u64\n    assert ackermann(1u64, 2u64) == 4u64\n    assert ackermann(3u64, 3u64) == 61u64\n}\n"
+}

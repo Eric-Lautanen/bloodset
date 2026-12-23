@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_csv_row",
+  "title": "Joining fields into a CSV row with Bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "formatting"
+  ],
+  "prompt": "Write `csv_row(fields: Vec<str>) -> str` that appends each field to a `std.bytes.Bytes` builder and inserts a comma byte between fields with `push_byte`, returning the built string. Call it from `main` and test multiple fields, one field and no fields.",
+  "body": "pub fn csv_row(fields: Vec<str>) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < fields.len() {\n        if i > 0u64 {\n            out.push_byte(44u8)\n        }\n        out.push_str(fields[i])\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let fields: Vec<str> = [\"a\", \"b\", \"c\"]\n    if csv_row(fields) == \"a,b,c\" { 0u8 } else { 1u8 }\n}\n\ntest \"csv_row joins fields with commas\" {\n    let fields: Vec<str> = [\"red\", \"green\", \"blue\"]\n    assert csv_row(fields) == \"red,green,blue\"\n}\n\ntest \"empty and single field rows\" {\n    let none: Vec<str> = []\n    assert csv_row(none) == \"\"\n    let one: Vec<str> = [\"solo\"]\n    assert csv_row(one) == \"solo\"\n}\n"
+}

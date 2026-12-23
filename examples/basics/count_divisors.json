@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "count_divisors",
+  "title": "Count the positive divisors of a number",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "arithmetic"
+  ],
+  "prompt": "Write `count_divisors(n: u64) -> u64` that counts the positive divisors of `n`, returning 0 for `n == 0`, using a loop from 1 to `n`. Call it from `main` and test prime, square, composite and zero inputs.",
+  "body": "pub fn count_divisors(n: u64) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let count = 0u64\n    let d = 1u64\n    while d <= n {\n        if n % d == 0u64 {\n            count += 1u64\n        }\n        d += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if count_divisors(12u64) == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count_divisors counts factors\" {\n    assert count_divisors(1u64) == 1u64\n    assert count_divisors(7u64) == 2u64\n    assert count_divisors(12u64) == 6u64\n    assert count_divisors(16u64) == 5u64\n    assert count_divisors(36u64) == 9u64\n}\n\ntest \"count_divisors returns zero for zero\" {\n    assert count_divisors(0u64) == 0u64\n}\n"
+}

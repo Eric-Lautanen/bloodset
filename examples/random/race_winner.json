@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "race_winner",
+  "title": "Race two seeded dice rollers",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "simulation",
+    "seeded"
+  ],
+  "prompt": "Write `race_winner(seed: u64, target: u64) -> u64` where two players roll a die from separate seeded RNG streams on alternating turns; the first to reach `target` wins and returns 0 or 1. Treat a zero target as a player 0 win. Call it from `main` and test valid winners, determinism and the boundary target.",
+  "body": "pub fn race_winner(seed: u64, target: u64) -> u64 {\n    if target == 0u64 {\n        return 0u64\n    }\n    let a = std.rand.seeded(seed)\n    let b = std.rand.seeded(seed ^ 0x9e37_79b9_7f4a_7c15u64)\n    let sa = 0u64\n    let sb = 0u64\n    while sa < target && sb < target {\n        sa += a.below(6u64) + 1u64\n        if sa >= target {\n            return 0u64\n        }\n        sb += b.below(6u64) + 1u64\n    }\n    if sb >= target { 1u64 } else { 0u64 }\n}\n\npriv fn valid_winner(seed: u64, target: u64) -> bool {\n    race_winner(seed, target) <= 1u64\n}\n\npub fn main() -> u8 {\n    let w = race_winner(11u64, 8u64)\n    if w < 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a winner is always player zero or one\" {\n    let seed = 0u64\n    while seed < 20u64 {\n        assert valid_winner(seed, 5u64)\n        assert valid_winner(seed, 40u64)\n        seed += 1u64\n    }\n}\n\ntest \"the same seed replays the same race\" {\n    assert race_winner(3u64, 7u64) == race_winner(3u64, 7u64)\n}\n\ntest \"a zero target is an immediate win for player zero\" {\n    assert race_winner(1u64, 0u64) == 0u64\n}\n"
+}

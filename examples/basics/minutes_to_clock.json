@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "minutes_to_clock",
+  "title": "Format minutes as H:MM",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "formatting"
+  ],
+  "prompt": "Write `two_digits(n: u64) -> str` that returns `n` padded to two digits, and `minutes_to_clock(total: u64) -> str` that converts a minute count to `\"H:MM\"` with zero-padded minutes. Call both from `main` and test zero, sixty, ninety and a multi-hour value.",
+  "body": "pub fn two_digits(n: u64) -> str {\n    if n < 10u64 {\n        \"0${n}\"\n    } else {\n        \"${n}\"\n    }\n}\n\npub fn minutes_to_clock(total: u64) -> str {\n    let hours = total / 60u64\n    let minutes = total % 60u64\n    \"${hours}:${two_digits(minutes)}\"\n}\n\npub fn main() -> u8 {\n    if minutes_to_clock(90u64) == \"1:30\" { 0u8 } else { 1u8 }\n}\n\ntest \"minutes_to_clock pads the minute part\" {\n    assert minutes_to_clock(0u64) == \"0:00\"\n    assert minutes_to_clock(60u64) == \"1:00\"\n    assert minutes_to_clock(90u64) == \"1:30\"\n    assert minutes_to_clock(725u64) == \"12:05\"\n}\n\ntest \"two_digits pads values under ten\" {\n    assert two_digits(0u64) == \"00\"\n    assert two_digits(9u64) == \"09\"\n    assert two_digits(10u64) == \"10\"\n    assert two_digits(42u64) == \"42\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_fnv_bytes",
+  "title": "Budgeted FNV-1a over a byte slice",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "budget",
+    "hashing"
+  ],
+  "prompt": "Write `fnv1a(bytes: [u8]) -> u64` with a byte loop and annotate it `@budget(max_heap_allocs: 0)` and `@overflow(wrap)`. Call it from `main` and test the standard offset basis for empty input, the hash of `a`, and that different inputs give different hashes.",
+  "body": "@budget(max_heap_allocs: 0)\n@overflow(wrap)\npub fn fnv1a(bytes: [u8]) -> u64 {\n    let h = 14695981039346656037u64\n    let i = 0u64\n    while i < bytes.len() {\n        h ^= bytes[i].to_u64()\n        h *= 1099511628211u64\n        i += 1u64\n    }\n    h\n}\n\npub fn main() -> u8 {\n    let h = fnv1a(std.bytes.of_str(\"blood\"))\n    if h != 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fnv1a hashes known byte strings\" {\n    assert fnv1a(std.bytes.of_str(\"\")) == 0xcbf29ce484222325u64\n    assert fnv1a(std.bytes.of_str(\"a\")) == 0xaf63dc4c8601ec8cu64\n}\n\ntest \"fnv1a changes with the input\" {\n    assert fnv1a(std.bytes.of_str(\"blood\")) != fnv1a(std.bytes.of_str(\"Blood\"))\n    assert fnv1a(std.bytes.of_str(\"ab\")) != fnv1a(std.bytes.of_str(\"ba\"))\n}\n"
+}

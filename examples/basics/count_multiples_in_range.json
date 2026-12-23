@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "count_multiples_in_range",
+  "title": "Count multiples of a step inside a range",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "ranges"
+  ],
+  "prompt": "Write `count_multiples(lo: u64, hi: u64, step: u64) -> u64` that counts how many integers in the inclusive range `lo..=hi` are divisible by `step`, returning 0 when `step == 0` or `lo > hi`. Call it from `main` and test inclusive endpoints and edge cases.",
+  "body": "pub fn count_multiples(lo: u64, hi: u64, step: u64) -> u64 {\n    if step == 0u64 || lo > hi {\n        return 0u64\n    }\n    let rem = lo % step\n    let first = if rem == 0u64 { lo } else { lo + (step - rem) }\n    if first > hi {\n        return 0u64\n    }\n    (hi - first) / step + 1u64\n}\n\npub fn main() -> u8 {\n    if count_multiples(1u64, 10u64, 3u64) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count_multiples includes both endpoints\" {\n    assert count_multiples(1u64, 10u64, 3u64) == 3u64\n    assert count_multiples(3u64, 9u64, 3u64) == 3u64\n    assert count_multiples(4u64, 4u64, 4u64) == 1u64\n    assert count_multiples(0u64, 0u64, 5u64) == 1u64\n}\n\ntest \"count_multiples handles empty and invalid ranges\" {\n    assert count_multiples(5u64, 2u64, 2u64) == 0u64\n    assert count_multiples(1u64, 5u64, 10u64) == 0u64\n    assert count_multiples(1u64, 10u64, 0u64) == 0u64\n}\n"
+}

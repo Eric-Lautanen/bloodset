@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_repeat_byte",
+  "title": "Repeat a byte into a string with Bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "builders"
+  ],
+  "prompt": "Write `repeat_byte(byte: u8, count: u64) -> str` that pushes the same byte `count` times into a `std.bytes.Bytes` builder and returns the result as a string. Add `dashed_rule(width: u64) -> str` that repeats the hyphen byte. Call both from `main` and test zero, one and many repetitions.",
+  "body": "pub fn repeat_byte(byte: u8, count: u64) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < count {\n        out.push_byte(byte)\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn dashed_rule(width: u64) -> str {\n    repeat_byte(45u8, width)\n}\n\npub fn main() -> u8 {\n    if repeat_byte(42u8, 3u64) == \"***\" && dashed_rule(4u64) == \"----\" { 0u8 } else { 1u8 }\n}\n\ntest \"repeat_byte repeats the given byte\" {\n    assert repeat_byte(42u8, 0u64) == \"\"\n    assert repeat_byte(42u8, 1u64) == \"*\"\n    assert repeat_byte(42u8, 4u64) == \"****\"\n}\n\ntest \"repeat_byte can build control characters and rules\" {\n    assert repeat_byte(10u8, 2u64) == \"\\n\\n\"\n    assert dashed_rule(5u64) == \"-----\"\n}\n"
+}

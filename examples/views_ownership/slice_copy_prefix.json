@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "slice_copy_prefix",
+  "title": "Copy a prefix view into an owned string",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "views",
+    "clone"
+  ],
+  "prompt": "Write `copy_prefix(text: str, n: u64) -> str` that returns an owned string holding the first `n` bytes of `text` (all of it when `n` is larger than the length). Call it from `main` and test short, exact, long and empty prefixes.",
+  "body": "pub fn copy_prefix(text: str, n: u64) -> str {\n    let limit = if n < text.len() { n } else { text.len() }\n    text[0..limit].clone()\n}\n\npub fn main() -> u8 {\n    if copy_prefix(\"blood\", 3u64) == \"blo\" && copy_prefix(\"hi\", 9u64) == \"hi\" { 0u8 } else { 1u8 }\n}\n\ntest \"copy_prefix returns the requested prefix\" {\n    assert copy_prefix(\"runtime\", 4u64) == \"runt\"\n    assert copy_prefix(\"runtime\", 7u64) == \"runtime\"\n    assert copy_prefix(\"runtime\", 20u64) == \"runtime\"\n}\n\ntest \"copy_prefix with zero returns an empty string\" {\n    assert copy_prefix(\"runtime\", 0u64) == \"\"\n    assert copy_prefix(\"\", 5u64) == \"\"\n}\n"
+}

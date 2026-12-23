@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "sparse_vector_dot",
+  "title": "Sparse vectors stored as index-value pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "vec",
+    "sparse"
+  ],
+  "prompt": "Define `SparseVec { entries: Vec<(u64, u64)> }` with `new_sparse()`, `set(mut v, idx, val)` that updates an existing index or appends a new pair, `get(v, idx) -> u64` defaulting to 0, and `dot(a, b) -> u64`. Call all of them from `main` and test updates, missing indices and dot products.",
+  "body": "pub struct SparseVec {\n    pub entries: Vec<(u64, u64)>,\n}\n\npub fn new_sparse() -> SparseVec {\n    SparseVec { entries: Vec.new() }\n}\n\npub fn set(mut v: SparseVec, idx: u64, val: u64) {\n    let i = 0u64\n    while i < v.entries.len() {\n        if v.entries[i].0 == idx {\n            v.entries[i].1 = val\n            return\n        }\n        i += 1u64\n    }\n    v.entries.push((idx, val))\n}\n\npub fn get(v: SparseVec, idx: u64) -> u64 {\n    let i = 0u64\n    while i < v.entries.len() {\n        if v.entries[i].0 == idx {\n            return v.entries[i].1\n        }\n        i += 1u64\n    }\n    0u64\n}\n\npub fn dot(a: SparseVec, b: SparseVec) -> u64 {\n    let total = 0u64\n    for e in a.entries {\n        total += e.1 * get(b, e.0)\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let a = new_sparse()\n    set(mut a, 1u64, 2u64)\n    set(mut a, 3u64, 4u64)\n    let b = new_sparse()\n    set(mut b, 1u64, 5u64)\n    set(mut b, 3u64, 6u64)\n    if get(a, 3u64) == 4u64 && dot(a, b) == 34u64 { 0u8 } else { 1u8 }\n}\n\ntest \"set updates existing indices and appends new ones\" {\n    let v = new_sparse()\n    set(mut v, 2u64, 10u64)\n    set(mut v, 5u64, 20u64)\n    set(mut v, 2u64, 30u64)\n    assert v.entries.len() == 2u64\n    assert get(v, 2u64) == 30u64 && get(v, 5u64) == 20u64\n    assert get(v, 9u64) == 0u64\n}\n\ntest \"dot multiplies only shared indices\" {\n    let a = new_sparse()\n    set(mut a, 0u64, 1u64)\n    set(mut a, 4u64, 3u64)\n    let b = new_sparse()\n    set(mut b, 4u64, 7u64)\n    set(mut b, 8u64, 9u64)\n    assert dot(a, b) == 21u64\n}\n\ntest \"dot with an empty sparse vector is zero\" {\n    let a = new_sparse()\n    set(mut a, 1u64, 5u64)\n    let none = new_sparse()\n    assert dot(a, none) == 0u64\n}\n"
+}

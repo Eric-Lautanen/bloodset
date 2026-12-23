@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "run_length_decode",
+  "title": "Decode a run-length encoded string",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "strings",
+    "decoding"
+  ],
+  "prompt": "Write `run_length_decode(encoded: str) -> Option<str>` that expands runs of the form `count` followed by one byte, such as `\"3a2b\"` to `\"aaabb\"`, and returns `Option.None` for malformed input such as trailing digits, a missing count or a zero count. Call it from `main` and test multi-byte runs, multi-digit counts, empty input and malformed inputs.",
+  "body": "pub fn run_length_decode(encoded: str) -> Option<str> {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < encoded.len() {\n        let count = 0u64\n        let digits = 0u64\n        while i < encoded.len() {\n            let b = encoded.byte(i)\n            if b < '0' || b > '9' {\n                break\n            }\n            count = count * 10u64 + (b - '0').to_u64()\n            digits += 1u64\n            i += 1u64\n        }\n        if digits == 0u64 || i >= encoded.len() || count == 0u64 {\n            return Option.None\n        }\n        let ch = encoded.byte(i)\n        i += 1u64\n        let k = 0u64\n        while k < count {\n            out.push_byte(ch)\n            k += 1u64\n        }\n    }\n    Option.Some(out.to_str() ?? \"invalid\")\n}\n\npub fn main() -> u8 {\n    if run_length_decode(\"3a2b\") == .Some(\"aaabb\") { 0u8 } else { 1u8 }\n}\n\ntest \"run_length_decode expands runs\" {\n    assert run_length_decode(\"3a2b\") == .Some(\"aaabb\")\n    assert run_length_decode(\"1z\") == .Some(\"z\")\n    assert run_length_decode(\"12x\") == .Some(\"xxxxxxxxxxxx\")\n    assert run_length_decode(\"\") == .Some(\"\")\n}\n\ntest \"run_length_decode rejects malformed encodings\" {\n    assert run_length_decode(\"3\") is .None\n    assert run_length_decode(\"a\") is .None\n    assert run_length_decode(\"0a\") is .None\n    assert run_length_decode(\"2a3\") is .None\n    assert run_length_decode(\"2a b\") is .None\n}\n"
+}

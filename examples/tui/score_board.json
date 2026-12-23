@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "score_board",
+  "title": "Two-team scoreboard with reset",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "score",
+    "buttons"
+  ],
+  "prompt": "Build a terminal UI scoreboard with `Msg { Home, Away, Reset }`, `State { home: u64, away: u64 }`, `update` that adds a point to the right team and resets both to zero, and a `draw` showing the score line with three buttons. Test updates directly and through `tui.TestApp` rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Home, Away, Reset }\n\n@derive(Copy)\npub struct State { pub home: u64, pub away: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Score: ${s.home} - ${s.away}\", .{ bold: true })\n        v.button(\"home\", \"Home +1\", .Home)\n        v.button(\"away\", \"Away +1\", .Away)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Home => s.home += 1,\n        .Away => s.away += 1,\n        .Reset => {\n            s.home = 0\n            s.away = 0\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"points go to the right team and reset clears both\" {\n    let state = State { home: 0, away: 0 }\n    update(mut state, .Home)\n    update(mut state, .Away)\n    update(mut state, .Away)\n    assert state.home == 1u64 && state.away == 2u64\n    update(mut state, .Reset)\n    assert state.home == 0u64 && state.away == 0u64\n}\n\ntest \"the scoreboard renders and the first button adds a home point\" {\n    let state = State { home: 2, away: 1 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Score: 2 - 1\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Score: 3 - 1\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

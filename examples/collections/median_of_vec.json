@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "median_of_vec",
+  "title": "Median of an unsorted vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "sorting"
+  ],
+  "prompt": "Write `median_of_vec(xs: Vec<u64>) -> Option<u64>` that sorts a copy with `Vec.sort_by_key`, returns `Option.None` for an empty vector, the middle element for odd lengths and the integer average of the two middle elements for even lengths. Call it from `main` and test odd, even, already sorted and empty inputs.",
+  "body": "pub fn median_of_vec(xs: Vec<u64>) -> Option<u64> {\n    let n = xs.len()\n    if n == 0u64 {\n        return Option.None\n    }\n    let sorted = xs.clone()\n    sorted.sort_by_key(|x: u64| -> u64 { x })\n    let mid = n / 2u64\n    if n % 2u64 == 1u64 {\n        Option.Some(sorted[mid])\n    } else {\n        Option.Some((sorted[mid - 1u64] + sorted[mid]) / 2u64)\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [5, 1, 3]\n    if median_of_vec(xs) is .Some(3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"median_of_vec finds the middle of odd vectors\" {\n    let xs: Vec<u64> = [9, 1, 5, 3, 7]\n    assert median_of_vec(xs) == .Some(5u64)\n    let sorted: Vec<u64> = [2, 4, 6]\n    assert median_of_vec(sorted) == .Some(4u64)\n}\n\ntest \"median_of_vec averages the two middle elements for even vectors\" {\n    let xs: Vec<u64> = [10, 2, 8, 4]\n    assert median_of_vec(xs) == .Some(6u64)\n    let odd_avg: Vec<u64> = [1, 2]\n    assert median_of_vec(odd_avg) == .Some(1u64)\n}\n\ntest \"median_of_vec returns None for an empty vector\" {\n    let none: Vec<u64> = []\n    assert median_of_vec(none) is .None\n}\n"
+}

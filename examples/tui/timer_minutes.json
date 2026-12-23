@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "timer_minutes",
+  "title": "Timer minutes adjusted in fifteen-minute steps",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "timer",
+    "limits"
+  ],
+  "prompt": "Build a terminal UI timer setter with `Msg { Inc, Dec }`, `State { minutes: u64 }` restricted to 0 to 120 in steps of 15, and a `draw` showing the minutes and both buttons. Test the upper and lower limits and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Inc, Dec }\n\n@derive(Copy)\npub struct State { pub minutes: u64 }\n\nconst STEP: u64 = 15\nconst MAX_MINUTES: u64 = 120\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Timer: ${s.minutes} min\", .{ bold: true })\n        v.button(\"inc\", \"+15 min\", .Inc)\n        v.button(\"dec\", \"-15 min\", .Dec)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Inc => if s.minutes + STEP <= MAX_MINUTES { s.minutes += STEP },\n        .Dec => if s.minutes >= STEP { s.minutes -= STEP },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"timer steps clamp at zero and at two hours\" {\n    let state = State { minutes: 0u64 }\n    update(mut state, .Dec)\n    assert state.minutes == 0u64\n    update(mut state, .Inc)\n    assert state.minutes == 15u64\n    let high = State { minutes: 120u64 }\n    update(mut high, .Inc)\n    assert high.minutes == 120u64\n    update(mut high, .Dec)\n    assert high.minutes == 105u64\n}\n\ntest \"the timer renders and the first button adds fifteen minutes\" {\n    let state = State { minutes: 30u64 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Timer: 30 min\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Timer: 45 min\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

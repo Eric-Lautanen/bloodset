@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_flag_matrix",
+  "title": "Boolean environment flags with truthy and falsy tokens",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "flags"
+  ],
+  "prompt": "Write `env_flag(name: str, fallback: bool) -> bool needs { std.sys.Env }` that trims the variable value, treats `1`, `true`, `yes`, `on` as true and `0`, `false`, `no`, `off` as false, and returns `fallback` for unset or unknown values. Call it from `main` and test every token plus whitespace and unknown values.",
+  "body": "pub fn env_flag(name: str, fallback: bool) -> bool needs { std.sys.Env } {\n    match std.sys.Env.var(name) {\n        .Some(raw) => {\n            let v = raw.trim()\n            if v == \"1\" || v == \"true\" || v == \"yes\" || v == \"on\" {\n                true\n            } else if v == \"0\" || v == \"false\" || v == \"no\" || v == \"off\" {\n                false\n            } else {\n                fallback\n            }\n        },\n        .None => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"CACHE\", \"on\")\n        env_flag(\"CACHE\", false) && env_flag(\"MISSING\", true)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"truthy tokens enable the flag\" {\n    provide { std.sys.Env.Test } {\n        let tokens: Vec<str> = [\"1\", \"true\", \"yes\", \"on\"]\n        for t in tokens {\n            std.sys.Env.Test.set(\"FLAG\", t)\n            assert env_flag(\"FLAG\", false)\n        }\n    }\n}\n\ntest \"falsy tokens disable the flag\" {\n    provide { std.sys.Env.Test } {\n        let tokens: Vec<str> = [\"0\", \"false\", \"no\", \"off\"]\n        for t in tokens {\n            std.sys.Env.Test.set(\"FLAG\", t)\n            assert !env_flag(\"FLAG\", true)\n        }\n    }\n}\n\ntest \"unknown and unset values use the fallback\" {\n    provide { std.sys.Env.Test } {\n        assert env_flag(\"MISSING\", true)\n        assert !env_flag(\"MISSING\", false)\n        std.sys.Env.Test.set(\"FLAG\", \"maybe\")\n        assert env_flag(\"FLAG\", true)\n        assert !env_flag(\"FLAG\", false)\n        std.sys.Env.Test.set(\"FLAG\", \" true \")\n        assert env_flag(\"FLAG\", false)\n    }\n}\n"
+}

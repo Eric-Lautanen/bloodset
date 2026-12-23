@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "palette_picker",
+  "title": "Color palette picker with indexed messages",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "palette",
+    "state"
+  ],
+  "prompt": "Build a terminal UI palette picker with `Msg { Pick(u64) }`, `State { color: u64 }`, an `update` that accepts only colors 0 to 2, and a `draw` showing the selected color index plus three buttons. Test valid picks, rejected picks and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Pick(u64) }\n\n@derive(Copy)\npub struct State { pub color: u64 }\n\npriv fn name_of(index: u64) -> str {\n    match index {\n        0u64 => \"Red\",\n        1u64 => \"Green\",\n        _ => \"Blue\",\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Selected: ${name_of(s.color)}\", .{ bold: true })\n        v.button(\"red\", \"Red\", .Pick(0u64))\n        v.button(\"green\", \"Green\", .Pick(1u64))\n        v.button(\"blue\", \"Blue\", .Pick(2u64))\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Pick(i) => if i < 3u64 { s.color = i },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    let state = State { color: 0u64 }\n    update(mut state, .Pick(1u64))\n    if state.color == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"pick changes the color and rejects bad indexes\" {\n    let state = State { color: 0u64 }\n    update(mut state, .Pick(2u64))\n    assert state.color == 2u64\n    update(mut state, .Pick(7u64))\n    assert state.color == 2u64\n}\n\ntest \"the palette renders and the first button selects red\" {\n    let state = State { color: 2u64 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Selected: Blue\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.color == 0u64\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

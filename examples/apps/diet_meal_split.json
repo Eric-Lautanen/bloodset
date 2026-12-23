@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "diet_meal_split",
+  "title": "Split daily calories into three meals",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "nutrition",
+    "rounding"
+  ],
+  "prompt": "Write `split_meals(calories: u64) -> (u64, u64, u64)` that gives a quarter of the calories to breakfast, two fifths to lunch and the rest to dinner, so the three parts always add up to the input. Call it from `main` and test exact splits and odd totals.",
+  "body": "pub fn split_meals(calories: u64) -> (u64, u64, u64) {\n    let breakfast = calories / 4u64\n    let lunch = calories * 2u64 / 5u64\n    let dinner = calories - breakfast - lunch\n    (breakfast, lunch, dinner)\n}\n\npub fn main() -> u8 {\n    let (b, l, d) = split_meals(2000u64)\n    if b == 500u64 && l == 800u64 && d == 700u64 { 0u8 } else { 1u8 }\n}\n\ntest \"split_meals gives a quarter, two fifths and the rest\" {\n    assert split_meals(2000u64) == (500u64, 800u64, 700u64)\n    assert split_meals(1000u64) == (250u64, 400u64, 350u64)\n}\n\ntest \"split_meals parts always add up to the total\" {\n    let (b, l, d) = split_meals(1807u64)\n    assert b + l + d == 1807u64\n    assert b == 451u64 && l == 722u64 && d == 634u64\n    assert split_meals(0u64) == (0u64, 0u64, 0u64)\n}\n"
+}

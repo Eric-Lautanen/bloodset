@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "chore_rotation",
+  "title": "Rotate household chores by day number",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "schedule",
+    "strings"
+  ],
+  "prompt": "Write `chore_for(chores: Vec<str>, day: u64) -> Option<str>` that returns an owned copy of the chore assigned to `day` by taking the remainder of `day` divided by the number of chores, or `None` when the list is empty. Call it from `main` and test wraparound, day zero and an empty list.",
+  "body": "pub fn chore_for(chores: Vec<str>, day: u64) -> Option<str> {\n    let count = chores.len()\n    if count == 0u64 {\n        return .None\n    }\n    let index = day % count\n    Option.Some(chores[index].clone())\n}\n\npub fn main() -> u8 {\n    let chores: Vec<str> = [\"dishes\", \"trash\", \"vacuum\"]\n    if chore_for(chores, 4u64) == .Some(\"trash\") { 0u8 } else { 1u8 }\n}\n\ntest \"chores rotate and wrap around\" {\n    let chores: Vec<str> = [\"dishes\", \"trash\", \"vacuum\"]\n    assert chore_for(chores, 0u64) == .Some(\"dishes\")\n    assert chore_for(chores, 2u64) == .Some(\"vacuum\")\n    assert chore_for(chores, 3u64) == .Some(\"dishes\")\n    assert chore_for(chores, 4u64) == .Some(\"trash\")\n}\n\ntest \"an empty chore list has no assignment\" {\n    let none: Vec<str> = []\n    assert chore_for(none, 0u64) is .None\n}\n"
+}

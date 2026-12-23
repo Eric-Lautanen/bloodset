@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "counts_by_initial",
+  "title": "Count words by their first byte",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "strings"
+  ],
+  "prompt": "Write `counts_by_initial(words: Vec<str>) -> Map<str, u64>` that counts how many words start with each first byte, skipping empty words, using `Map.lookup` and `Map.insert`. Call it from `main` and test repeated initials, unique initials, an empty word and an empty vector.",
+  "body": "pub fn counts_by_initial(words: Vec<str>) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    for word in words {\n        if word.len() > 0u64 {\n            let key_bytes = std.bytes.Bytes.new()\n            key_bytes.push_byte(word.byte(0u64))\n            let key = key_bytes.to_str() ?? \"\"\n            let next = (counts.lookup(key) ?? 0u64) + 1u64\n            counts.insert(key, next)\n        }\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"apple\", \"ant\", \"bee\"]\n    let counts = counts_by_initial(words)\n    if (counts.lookup(\"a\") ?? 0u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts_by_initial groups words by first letter\" {\n    let words: Vec<str> = [\"apple\", \"ant\", \"bee\", \"bat\", \"cat\"]\n    let counts = counts_by_initial(words)\n    assert counts.len() == 3u64\n    assert (counts.lookup(\"a\") ?? 0u64) == 2u64\n    assert (counts.lookup(\"b\") ?? 0u64) == 2u64\n    assert (counts.lookup(\"c\") ?? 0u64) == 1u64\n    assert counts.lookup(\"z\") is .None\n}\n\ntest \"counts_by_initial skips empty words and empty input\" {\n    let words: Vec<str> = [\"\", \"ok\", \"\"]\n    let counts = counts_by_initial(words)\n    assert counts.len() == 1u64\n    assert (counts.lookup(\"o\") ?? 0u64) == 1u64\n    let none: Vec<str> = []\n    assert counts_by_initial(none).len() == 0u64\n}\n"
+}

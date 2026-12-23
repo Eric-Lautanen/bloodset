@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "index_permutation",
+  "title": "Fisher-Yates permutation of indices",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "shuffle",
+    "algorithms"
+  ],
+  "prompt": "Write `permutation(seed: u64, n: u64) -> Vec<u64>` that performs an in-place Fisher-Yates shuffle of the indices `0..n` using `Rng.below`. Call it from `main` and test that the result is a valid permutation, repeats for the same seed, and handles sizes zero and one.",
+  "body": "pub fn permutation(seed: u64, n: u64) -> Vec<u64> {\n    let xs: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        xs.push(i)\n        i += 1u64\n    }\n    let rng = std.rand.seeded(seed)\n    let k = n\n    while k > 1u64 {\n        let j = rng.below(k)\n        let tmp = xs[k - 1u64]\n        xs[k - 1u64] = xs[j]\n        xs[j] = tmp\n        k -= 1u64\n    }\n    xs\n}\n\npriv fn is_permutation(xs: Vec<u64>, n: u64) -> bool {\n    if xs.len() != n {\n        return false\n    }\n    let seen: Vec<bool> = []\n    let i = 0u64\n    while i < n {\n        seen.push(false)\n        i += 1u64\n    }\n    for x in xs {\n        if x >= n {\n            return false\n        }\n        if seen[x] {\n            return false\n        }\n        seen[x] = true\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let p = permutation(21u64, 6u64)\n    if is_permutation(p, 6u64) { 0u8 } else { 1u8 }\n}\n\ntest \"Fisher-Yates returns each index once\" {\n    let p = permutation(5u64, 8u64)\n    assert p.len() == 8u64\n    assert is_permutation(p, 8u64)\n}\n\ntest \"the same seed repeats the order\" {\n    assert permutation(12u64, 7u64) == permutation(12u64, 7u64)\n}\n\ntest \"zero and one element inputs are trivial\" {\n    assert permutation(3u64, 0u64).len() == 0u64\n    let one = permutation(3u64, 1u64)\n    assert one.len() == 1u64 && one[0] == 0u64\n}\n"
+}

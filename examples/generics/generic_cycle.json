@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_cycle",
+  "title": "Repeat a vector a fixed number of times",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "strings"
+  ],
+  "prompt": "Write `cycle<T: std.Clone>(xs: Vec<T>, count: u64) -> Vec<T>` that concatenates `count` copies of `xs` in order. Zero copies or an empty input gives an empty vector. Call it from `main` and test three copies, zero copies, empty input and repeating strings.\"",
+  "body": "pub fn cycle<T: std.Clone>(xs: Vec<T>, count: u64) -> Vec<T> {\n    let out: Vec<T> = []\n    let i = 0u64\n    while i < count {\n        for x in xs {\n            out.push(x.clone())\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let pattern: Vec<u64> = [1u64, 2u64]\n    let repeated = cycle(pattern, 3u64)\n    if repeated.len() == 6u64 && repeated[2] == 1u64 && repeated[5] == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"cycle repeats the input in order\" {\n    let xs: Vec<u64> = [4u64, 5u64]\n    assert cycle(xs, 3u64) == [4u64, 5u64, 4u64, 5u64, 4u64, 5u64]\n}\n\ntest \"cycle with zero or one copies\" {\n    let xs: Vec<u64> = [7u64]\n    assert cycle(xs, 0u64).len() == 0u64\n    let one = cycle(xs, 1u64)\n    assert one == [7u64]\n}\n\ntest \"cycle with empty input stays empty\" {\n    let none: Vec<str> = []\n    assert cycle(none, 5u64).len() == 0u64\n}\n\ntest \"cycle clones string elements\" {\n    let words: Vec<str> = [\"ab\", \"cd\"]\n    let out = cycle(words, 2u64)\n    assert out.len() == 4u64\n    assert out[0] == \"ab\" && out[1] == \"cd\" && out[2] == \"ab\" && out[3] == \"cd\"\n}\n"
+}

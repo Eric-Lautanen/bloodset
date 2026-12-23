@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "option_all_or_none",
+  "title": "Collapse a vector of options to all or nothing",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "vec"
+  ],
+  "prompt": "Write `all_present(xs: Vec<Option<u64>>) -> Option<Vec<u64>>` that returns `Some` with every value in order only when no entry is `None`, otherwise `None`. Write `sum_if_all(xs: Vec<Option<u64>>) -> Option<u64>` that uses `all_present` and returns the total of the present values. Call both from `main` and test all-present lists, a list with a missing middle entry, empty input and a leading `None`.\"",
+  "body": "pub fn all_present(xs: Vec<Option<u64>>) -> Option<Vec<u64>> {\n    let out: Vec<u64> = []\n    for item in xs {\n        match item {\n            .Some(v) => out.push(v),\n            .None => return Option.None,\n        }\n    }\n    Option.Some(out)\n}\n\npub fn sum_if_all(xs: Vec<Option<u64>>) -> Option<u64> {\n    match all_present(xs) {\n        .Some(values) => {\n            let total = 0u64\n            for v in values {\n                total += v\n            }\n            Option.Some(total)\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let good: Vec<Option<u64>> = [.Some(2u64), .Some(5u64), .Some(9u64)]\n    let gap: Vec<Option<u64>> = [.Some(2u64), .None, .Some(9u64)]\n    if sum_if_all(good) == .Some(16u64) && sum_if_all(gap) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"all_present keeps every value in order\" {\n    let xs: Vec<Option<u64>> = [.Some(3u64), .Some(1u64), .Some(4u64)]\n    assert all_present(xs) == .Some([3u64, 1u64, 4u64])\n}\n\ntest \"all_present returns None if any entry is missing\" {\n    let middle: Vec<Option<u64>> = [.Some(1u64), .None, .Some(3u64)]\n    assert all_present(middle) is .None\n    let first: Vec<Option<u64>> = [.None, .Some(2u64)]\n    assert all_present(first) is .None\n    let last: Vec<Option<u64>> = [.Some(2u64), .None]\n    assert all_present(last) is .None\n}\n\ntest \"empty input is entirely present\" {\n    let xs: Vec<Option<u64>> = []\n    assert all_present(xs) == .Some([])\n    let none: Vec<Option<u64>> = []\n    assert sum_if_all(none) == .Some(0u64)\n}\n\ntest \"sum_if_all totals present values or returns None\" {\n    let xs: Vec<Option<u64>> = [.Some(10u64), .Some(20u64), .Some(12u64)]\n    assert sum_if_all(xs) == .Some(42u64)\n    let gap: Vec<Option<u64>> = [.Some(1u64), .None]\n    assert sum_if_all(gap) is .None\n}\n"
+}

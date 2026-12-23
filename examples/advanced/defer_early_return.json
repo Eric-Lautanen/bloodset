@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "defer_early_return",
+  "title": "Deferred cleanup on an early return",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "defer",
+    "control-flow"
+  ],
+  "prompt": "Write a private helper `collect_until(limit: u64, mut log: Vec<u64>) -> u64` that pushes values into `log`, registers a `defer` push of 99, and returns early when it reaches 3. Call it from `main` and test that the defer still runs on both the early return and the normal end.",
+  "body": "priv fn collect_until(limit: u64, mut log: Vec<u64>) -> u64 {\n    defer log.push(99)\n    let i = 0u64\n    while i < limit {\n        if i == 3u64 {\n            log.push(30)\n            return 3u64\n        }\n        log.push(i)\n        i += 1u64\n    }\n    limit\n}\n\npub fn main() -> u8 {\n    let log: Vec<u64> = []\n    let n = collect_until(5u64, mut log)\n    if n == 3u64 && log.len() == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"defer runs on early return\" {\n    let log: Vec<u64> = []\n    let got = collect_until(5u64, mut log)\n    assert got == 3u64\n    assert log.len() == 5u64\n    assert log[3] == 30u64 && log[4] == 99u64\n}\n\ntest \"defer runs on normal return\" {\n    let log: Vec<u64> = []\n    let got = collect_until(2u64, mut log)\n    assert got == 2u64\n    assert log.len() == 3u64\n    assert log[2] == 99u64\n}\n"
+}

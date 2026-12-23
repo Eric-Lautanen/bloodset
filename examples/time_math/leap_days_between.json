@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "leap_days_between",
+  "title": "Count February 29 days in a year range",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "calendar",
+    "loops"
+  ],
+  "prompt": "Write `leap_days(from_year: i32, to_year: i32) -> u64` that counts how many years in the inclusive range have 29 days in February using `std.time.days_in_month(year, 2)`. Return zero when `from_year > to_year`. Call it from `main` and test century rules and single-year ranges.",
+  "body": "pub fn leap_days(from_year: i32, to_year: i32) -> u64 {\n    let count = 0u64\n    let year = from_year\n    while year <= to_year {\n        if std.time.days_in_month(year, 2) == 29 {\n            count += 1u64\n        }\n        year += 1\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if leap_days(2020, 2024) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"leap_days follows the divisibility rules\" {\n    assert leap_days(1900, 1900) == 0u64\n    assert leap_days(2000, 2000) == 1u64\n    assert leap_days(2024, 2024) == 1u64\n    assert leap_days(2023, 2023) == 0u64\n}\n\ntest \"leap_days counts across full centuries\" {\n    assert leap_days(1900, 2000) == 25u64\n    assert leap_days(2020, 2024) == 2u64\n    assert leap_days(2000, 2004) == 2u64\n}\n\ntest \"an inverted range counts zero\" {\n    assert leap_days(2024, 2020) == 0u64\n}\n"
+}

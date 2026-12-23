@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "sampled_flag_ops",
+  "title": "Toggling the sampled bit in span flags",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "tracing",
+    "flags"
+  ],
+  "prompt": "Write `mark_sampled(flags: u8) -> u8`, `clear_sampled(flags: u8) -> u8` and `sampled_bit(flags: u8) -> bool` that work on the low bit of trace flags. Build a `SpanContext` from marked flags in `main` and test the bit helpers and the `is_sampled` / `to_traceparent` results for sampled and cleared flags.",
+  "body": "pub fn mark_sampled(flags: u8) -> u8 {\n    flags | 1u8\n}\n\npub fn clear_sampled(flags: u8) -> u8 {\n    flags & 0xfeu8\n}\n\npub fn sampled_bit(flags: u8) -> bool {\n    (flags & 1u8) == 1u8\n}\n\npub fn main() -> u8 {\n    let ctx = std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(1u64, 2u64),\n        span_id: std.log.SpanId.from_u64(3u64),\n        flags: mark_sampled(0u8),\n    }\n    let ok = ctx.is_sampled() && !sampled_bit(clear_sampled(3u8))\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"mark and clear toggle the sampled bit\" {\n    assert mark_sampled(0u8) == 1u8\n    assert mark_sampled(2u8) == 3u8\n    assert clear_sampled(1u8) == 0u8\n    assert clear_sampled(3u8) == 2u8\n}\n\ntest \"sampled_bit reads only the low bit\" {\n    assert sampled_bit(1u8)\n    assert sampled_bit(3u8)\n    assert !sampled_bit(0u8)\n    assert !sampled_bit(2u8)\n}\n\ntest \"span context sampling follows its flags\" {\n    let on = std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(1u64, 2u64),\n        span_id: std.log.SpanId.from_u64(3u64),\n        flags: mark_sampled(0u8),\n    }\n    assert on.is_sampled()\n    assert on.to_traceparent() == .Some(\"00-00000000000000010000000000000002-0000000000000003-01\")\n    let off = std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(1u64, 2u64),\n        span_id: std.log.SpanId.from_u64(3u64),\n        flags: clear_sampled(1u8),\n    }\n    assert !off.is_sampled()\n    assert off.to_traceparent() == .Some(\"00-00000000000000010000000000000002-0000000000000003-00\")\n}\n"
+}

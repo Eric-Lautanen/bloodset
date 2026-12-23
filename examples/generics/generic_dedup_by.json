@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_dedup_by",
+  "title": "Remove adjacent duplicates with a comparator",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "vec"
+  ],
+  "prompt": "Write `dedup_by<T: std.Clone>(xs: Vec<T>, same: |T, T| -> bool) -> Vec<T>` that keeps the first element and then each element that is not considered `same` as the one kept just before it (only adjacent duplicates are removed). Call it from `main` with a numeric parity comparator and test adjacent duplicates, non-adjacent duplicates, all-equal input, strings compared by length and empty input.\"",
+  "body": "pub fn dedup_by<T: std.Clone>(xs: Vec<T>, same: |T, T| -> bool) -> Vec<T> {\n    let out: Vec<T> = []\n    for x in xs {\n        if out.len() == 0u64 {\n            out.push(x.clone())\n        } else {\n            let last: T = out[out.len() - 1u64].clone()\n            if !same(last, x.clone()) {\n                out.push(x.clone())\n            }\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2u64, 4u64, 5u64, 7u64, 8u64]\n    let out = dedup_by(xs, |a: u64, b: u64| -> bool { a % 2u64 == b % 2u64 })\n    if out == [2u64, 5u64, 8u64] { 0u8 } else { 1u8 }\n}\n\ntest \"dedup_by collapses equal adjacent elements\" {\n    let xs: Vec<u64> = [1u64, 1u64, 2u64, 2u64, 2u64, 3u64]\n    let out = dedup_by(xs, |a: u64, b: u64| -> bool { a == b })\n    assert out == [1u64, 2u64, 3u64]\n}\n\ntest \"dedup_by keeps non-adjacent repeats\" {\n    let xs: Vec<u64> = [1u64, 2u64, 1u64, 2u64]\n    let out = dedup_by(xs, |a: u64, b: u64| -> bool { a == b })\n    assert out == [1u64, 2u64, 1u64, 2u64]\n}\n\ntest \"dedup_by uses custom comparator on strings\" {\n    let words: Vec<str> = [\"cat\", \"dog\", \"fox\", \"bear\", \"owl\"]\n    let out = dedup_by(words, |a: str, b: str| -> bool { a.len() == b.len() })\n    assert out.len() == 3u64\n    assert out[0] == \"cat\" && out[1] == \"bear\" && out[2] == \"owl\"\n}\n\ntest \"dedup_by handles empty and all-equal vectors\" {\n    let empty: Vec<u64> = []\n    assert dedup_by(empty, |a: u64, b: u64| -> bool { a == b }).len() == 0u64\n    let same: Vec<u64> = [4u64, 4u64, 4u64]\n    let out = dedup_by(same, |a: u64, b: u64| -> bool { a == b })\n    assert out == [4u64]\n}\n"
+}

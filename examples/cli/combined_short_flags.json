@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "combined_short_flags",
+  "title": "Parse combined short flags like -abc",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "args",
+    "flags"
+  ],
+  "prompt": "Write `parse_flags(args: Vec<str>) -> Flags` where `Flags { all, brief, color }` starts false and each single-dash argument turns on the flag for every letter: `a`, `b`, `c`. Unknown letters and long `--` arguments are ignored. Call it from `main` and test combined flags, repeated flags and unknown letters.",
+  "body": "@derive(Copy, Eq)\npub struct Flags {\n    pub all: bool,\n    pub brief: bool,\n    pub color: bool,\n}\n\npub fn parse_flags(args: Vec<str>) -> Flags {\n    let f = Flags { all: false, brief: false, color: false }\n    for a in args {\n        if a.starts_with(\"-\") && !a.starts_with(\"--\") {\n            let bs: [u8] = a\n            let i = 1u64\n            while i < bs.len {\n                let c = bs[i]\n                if c == 97u8 {\n                    f.all = true\n                } else if c == 98u8 {\n                    f.brief = true\n                } else if c == 99u8 {\n                    f.color = true\n                }\n                i += 1u64\n            }\n        }\n    }\n    f\n}\n\npub fn main() -> u8 {\n    let f = parse_flags([\"-ab\", \"--long\", \"-x\"])\n    if f.all && f.brief && !f.color { 0u8 } else { 1u8 }\n}\n\ntest \"combined short flags set each letter\" {\n    let f = parse_flags([\"-abc\"])\n    assert f.all && f.brief && f.color\n}\n\ntest \"flags can be split, repeated or mixed with long options\" {\n    let f = parse_flags([\"-a\", \"-c\", \"-a\", \"--all\", \"-q\"])\n    assert f.all && f.color && !f.brief\n}\n\ntest \"no arguments leave every flag off\" {\n    let f = parse_flags([])\n    assert !f.all && !f.brief && !f.color\n}\n"
+}

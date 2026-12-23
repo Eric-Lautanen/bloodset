@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_find_map",
+  "title": "Find the first mapped success",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "closures",
+    "option",
+    "parsing"
+  ],
+  "prompt": "Write `find_map<T: std.Clone, U>(xs: Vec<T>, f: |T| -> Option<U>) -> Option<U>` that applies `f` in order and returns the first `Some` result, stopping early, or `None` when every call returns `None`. Call it from `main` to find the first parseable `u64` in a list of strings and test first match, all misses, a match at the last position and empty input.\"",
+  "body": "pub fn find_map<T: std.Clone, U>(xs: Vec<T>, f: |T| -> Option<U>) -> Option<U> {\n    for x in xs {\n        if f(x.clone()) is .Some(v) {\n            return .Some(v)\n        }\n    }\n    Option.None\n}\n\npriv fn parse_u64_opt(s: str) -> Option<u64> {\n    try {\n        .Some(std.num.parse_u64(s.trim())?)\n    } catch {\n        std.Malformed { .. } => .None,\n        std.Overflow { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"x\", \"42\", \"7\"]\n    if find_map(words, parse_u64_opt) == .Some(42u64) { 0u8 } else { 1u8 }\n}\n\ntest \"find_map stops at the first Some result\" {\n    let words: Vec<str> = [\"one\", \"12\", \"99\"]\n    assert find_map(words, parse_u64_opt) == .Some(12u64)\n}\n\ntest \"find_map returns None when every mapping misses\" {\n    let words: Vec<str> = [\"a\", \"b\", \"\"]\n    assert find_map(words, parse_u64_opt) is .None\n}\n\ntest \"find_map finds a late match\" {\n    let words: Vec<str> = [\"no\", \"nope\", \" 007 \"]\n    assert find_map(words, parse_u64_opt) == .Some(7u64)\n}\n\ntest \"find_map works with other return types and empty input\" {\n    let words: Vec<str> = [\"hi\", \"hello\", \"sun\"]\n    let long = find_map(words, |w: str| -> Option<u64> { if w.len() > 3u64 { .Some(w.len()) } else { .None } })\n    assert long == .Some(5u64)\n    let empty: Vec<str> = []\n    assert find_map(empty, parse_u64_opt) is .None\n}\n"
+}

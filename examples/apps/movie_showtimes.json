@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "movie_showtimes",
+  "title": "Pick the next movie showing after a given time",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "showtimes",
+    "search"
+  ],
+  "prompt": "Write `next_show(after_min: u64, showtimes: Vec<u64>) -> Option<u64>` that returns the earliest start minute at or after `after_min` from an ascending list of showtimes, or `None` when none is left. Call it from `main` and test an exact match, a time between shows, a time after the last show and an empty list.",
+  "body": "pub fn next_show(after_min: u64, showtimes: Vec<u64>) -> Option<u64> {\n    for show in showtimes {\n        if show >= after_min {\n            return .Some(show)\n        }\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let shows: Vec<u64> = [600, 750, 900]\n    if next_show(700u64, shows) == .Some(750u64) { 0u8 } else { 1u8 }\n}\n\ntest \"next_show finds the earliest valid showtime\" {\n    let shows: Vec<u64> = [600, 750, 900]\n    assert next_show(600u64, shows) == .Some(600u64)\n    assert next_show(601u64, shows) == .Some(750u64)\n    assert next_show(750u64, shows) == .Some(750u64)\n}\n\ntest \"next_show returns none when no show is left\" {\n    let shows: Vec<u64> = [600, 750, 900]\n    assert next_show(901u64, shows) is .None\n    let empty: Vec<u64> = []\n    assert next_show(0u64, empty) is .None\n}\n"
+}

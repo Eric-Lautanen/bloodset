@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "rpn_eval",
+  "title": "Evaluate postfix expressions with a stack",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "stack",
+    "parsing"
+  ],
+  "prompt": "Write `eval_rpn(expr: str) -> Option<u64>` that evaluates a space-separated postfix expression using a `Vec<u64>` stack with `+`, `-` and `*`, rejects negative subtraction and bad tokens, and returns `.None` when the expression is invalid. Call it from `main` and test simple, nested and invalid expressions.",
+  "body": "priv fn parse_operand(token: str) -> Option<u64> {\n    try {\n        Option.Some(std.num.parse_u64(token)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn eval_rpn(expr: str) -> Option<u64> {\n    let stack: Vec<u64> = []\n    for raw in expr.split(\" \") {\n        let token = raw.trim()\n        if token.len() == 0u64 {\n            continue\n        }\n        if token == \"+\" || token == \"-\" || token == \"*\" {\n            if stack.len() < 2u64 {\n                return .None\n            }\n            let b = stack.pop() ?? 0u64\n            let a = stack.pop() ?? 0u64\n            if token == \"+\" {\n                stack.push(a + b)\n            } else if token == \"-\" {\n                if a < b {\n                    return .None\n                }\n                stack.push(a - b)\n            } else {\n                stack.push(a * b)\n            }\n        } else {\n            match parse_operand(token) {\n                .Some(v) => stack.push(v),\n                .None => return .None,\n            }\n        }\n    }\n    if stack.len() == 1u64 {\n        Option.Some(stack[0])\n    } else {\n        Option.None\n    }\n}\n\npub fn main() -> u8 {\n    if eval_rpn(\"3 4 +\") == .Some(7u64) && eval_rpn(\"1 +\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"eval_rpn evaluates simple expressions\" {\n    assert eval_rpn(\"3 4 +\") == .Some(7u64)\n    assert eval_rpn(\"9 2 -\") == .Some(7u64)\n    assert eval_rpn(\"6 7 *\") == .Some(42u64)\n}\n\ntest \"eval_rpn handles nested expressions\" {\n    assert eval_rpn(\"5 1 2 + 4 * + 3 -\") == .Some(14u64)\n    assert eval_rpn(\"2 3 4 * +\") == .Some(14u64)\n}\n\ntest \"eval_rpn rejects invalid expressions\" {\n    assert eval_rpn(\"1 +\") is .None\n    assert eval_rpn(\"1 2\") is .None\n    assert eval_rpn(\"2 5 -\") is .None\n    assert eval_rpn(\"a b +\") is .None\n    assert eval_rpn(\"\") is .None\n}\n"
+}

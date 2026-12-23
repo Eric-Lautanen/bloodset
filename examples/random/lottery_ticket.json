@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "lottery_ticket",
+  "title": "Draw a sorted lottery ticket",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "shuffle",
+    "vec"
+  ],
+  "prompt": "Write `ticket(seed: u64, count: u64) -> Vec<u64>` that shuffles the numbers 1 through 49 with `std.rand.seeded(seed)` and returns `count` of them in sorted order, clamped to the pool size. Call it from `main` and test length, range, uniqueness, determinism and clamping.",
+  "body": "pub fn ticket(seed: u64, count: u64) -> Vec<u64> {\n    let pool: Vec<u64> = []\n    let i = 1u64\n    while i <= 49u64 {\n        pool.push(i)\n        i += 1u64\n    }\n    let rng = std.rand.seeded(seed)\n    rng.shuffle(mut pool)\n    let picked: Vec<u64> = []\n    let k = 0u64\n    while k < count && k < pool.len() {\n        picked.push(pool[k])\n        k += 1u64\n    }\n    picked.sort()\n    picked\n}\n\npriv fn strictly_increasing(xs: Vec<u64>) -> bool {\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i - 1u64] >= xs[i] {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npriv fn all_in_range(xs: Vec<u64>, lo: u64, hi: u64) -> bool {\n    for x in xs {\n        if x < lo || x > hi {\n            return false\n        }\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let card = ticket(42u64, 6u64)\n    if card.len() == 6u64 && strictly_increasing(card) && all_in_range(card, 1u64, 49u64) { 0u8 } else { 1u8 }\n}\n\ntest \"a ticket has six sorted unique numbers\" {\n    let card = ticket(42u64, 6u64)\n    assert card.len() == 6u64\n    assert strictly_increasing(card)\n    assert all_in_range(card, 1u64, 49u64)\n}\n\ntest \"the same seed draws the same ticket\" {\n    assert ticket(7u64, 6u64) == ticket(7u64, 6u64)\n}\n\ntest \"counts clamp to the pool size and zero stays empty\" {\n    assert ticket(1u64, 0u64).len() == 0u64\n    assert ticket(1u64, 60u64).len() == 49u64\n    assert all_in_range(ticket(1u64, 60u64), 1u64, 49u64)\n    assert strictly_increasing(ticket(1u64, 60u64))\n}\n"
+}

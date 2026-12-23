@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "clock_lap_times",
+  "title": "Lap gaps driven by a test clock",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "clock",
+    "time"
+  ],
+  "prompt": "Write `lap_gap(prev_ms: u64) -> u64 needs { std.sys.Clock }` that returns the milliseconds since `prev_ms`, clamping to zero when the clock is behind. Call it from `main` and test consecutive laps and a previous lap in the future under `provide { std.sys.Clock.Test }`.",
+  "body": "pub fn lap_gap(prev_ms: u64) -> u64 needs { std.sys.Clock } {\n    let now_ms = std.sys.Clock.now() / 1_000_000u64\n    if now_ms >= prev_ms {\n        now_ms - prev_ms\n    } else {\n        0u64\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(300))\n        lap_gap(100u64) == 200u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"lap_gap measures time since the previous lap\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(100))\n        assert lap_gap(0u64) == 100u64\n        std.sys.Clock.Test.advance(std.time.millis(250))\n        assert lap_gap(100u64) == 250u64\n    }\n}\n\ntest \"a future previous lap clamps to zero\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(50))\n        assert lap_gap(500u64) == 0u64\n    }\n}\n"
+}

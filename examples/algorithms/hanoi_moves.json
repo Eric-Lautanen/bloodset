@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "hanoi_moves",
+  "title": "Tower of Hanoi move count and plan",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "recursion",
+    "tower-of-hanoi"
+  ],
+  "prompt": "Write `hanoi_moves(n: u64) -> u64` that returns the minimum number of Tower of Hanoi moves recursively, and `hanoi_plan(n: u64, from: u8, to: u8, via: u8) -> Vec<(u8, u8)>` that returns the ordered `(source, target)` peg moves. Call both from `main` and test move counts for 0..5, plan length and the first and last moves.",
+  "body": "pub fn hanoi_moves(n: u64) -> u64 {\n    if n == 0u64 {\n        0u64\n    } else {\n        2u64 * hanoi_moves(n - 1u64) + 1u64\n    }\n}\n\npub fn hanoi_plan(n: u64, from: u8, to: u8, via: u8) -> Vec<(u8, u8)> {\n    let moves: Vec<(u8, u8)> = []\n    if n == 0u64 {\n        return moves\n    }\n    let left = hanoi_plan(n - 1u64, from, via, to)\n    for m in left {\n        moves.push((m.0, m.1))\n    }\n    moves.push((from, to))\n    let right = hanoi_plan(n - 1u64, via, to, from)\n    for m in right {\n        moves.push((m.0, m.1))\n    }\n    moves\n}\n\npub fn main() -> u8 {\n    let plan = hanoi_plan(3u64, 0u8, 2u8, 1u8)\n    if hanoi_moves(3u64) == 7u64 && plan.len() == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"hanoi_moves returns the doubling sequence\" {\n    assert hanoi_moves(0u64) == 0u64\n    assert hanoi_moves(1u64) == 1u64\n    assert hanoi_moves(3u64) == 7u64\n    assert hanoi_moves(5u64) == 31u64\n    assert hanoi_moves(10u64) == 1023u64\n}\n\ntest \"hanoi_plan orders the moves from first peg to last\" {\n    assert hanoi_plan(0u64, 0u8, 2u8, 1u8).len() == 0u64\n    let one = hanoi_plan(1u64, 0u8, 2u8, 1u8)\n    assert one.len() == 1u64\n    assert one[0] == (0u8, 2u8)\n    let two = hanoi_plan(2u64, 0u8, 2u8, 1u8)\n    assert two.len() == 3u64\n    assert two[0] == (0u8, 1u8)\n    assert two[1] == (0u8, 2u8)\n    assert two[2] == (1u8, 2u8)\n}\n\ntest \"hanoi_plan length matches hanoi_moves\" {\n    let plan = hanoi_plan(4u64, 0u8, 2u8, 1u8)\n    assert plan.len() == hanoi_moves(4u64)\n    assert plan[0] == (0u8, 1u8)\n    assert plan[plan.len() - 1u64] == (1u8, 2u8)\n}\n"
+}

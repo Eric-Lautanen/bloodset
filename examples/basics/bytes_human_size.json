@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "bytes_human_size",
+  "title": "Format a byte count in binary units",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "formatting"
+  ],
+  "prompt": "Write `human_size(bytes: u64) -> str` that formats a size with binary units: `\"N B\"` under 1024, `\"N KB\"` under 1024 * 1024 and `\"N MB\"` otherwise, using integer division and truncation. Call it from `main` and test each unit boundary.",
+  "body": "pub fn human_size(bytes: u64) -> str {\n    if bytes < 1024u64 {\n        \"${bytes} B\"\n    } else if bytes < 1024u64 * 1024u64 {\n        \"${bytes / 1024u64} KB\"\n    } else {\n        \"${bytes / (1024u64 * 1024u64)} MB\"\n    }\n}\n\npub fn main() -> u8 {\n    if human_size(2048u64) == \"2 KB\" { 0u8 } else { 1u8 }\n}\n\ntest \"human_size chooses the unit by magnitude\" {\n    assert human_size(0u64) == \"0 B\"\n    assert human_size(512u64) == \"512 B\"\n    assert human_size(1023u64) == \"1023 B\"\n    assert human_size(1024u64) == \"1 KB\"\n    assert human_size(1536u64) == \"1 KB\"\n    assert human_size(1024u64 * 1024u64) == \"1 MB\"\n    assert human_size(3u64 * 1024u64 * 1024u64 + 500u64) == \"3 MB\"\n}\n"
+}

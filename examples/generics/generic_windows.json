@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_windows",
+  "title": "Sliding windows over a vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "vec",
+    "slices"
+  ],
+  "prompt": "Write `windows<T: std.Clone>(xs: Vec<T>, width: u64) -> Vec<Vec<T>>` that returns every contiguous window of `width` elements in order. A width of zero or larger than the input gives an empty result. Call it from `main` on numbers and strings and test overlapping windows, exact fit, width zero, oversized width and empty input.\"",
+  "body": "pub fn windows<T: std.Clone>(xs: Vec<T>, width: u64) -> Vec<Vec<T>> {\n    let out: Vec<Vec<T>> = []\n    if width == 0u64 || width > xs.len() {\n        return out\n    }\n    let start = 0u64\n    while start + width <= xs.len() {\n        let w: Vec<T> = []\n        let j = 0u64\n        while j < width {\n            w.push(xs[start + j].clone())\n            j += 1u64\n        }\n        out.push(w)\n        start += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let w = windows(xs, 2u64)\n    if w.len() == 3u64 && w[0] == [1u64, 2u64] && w[2] == [3u64, 4u64] { 0u8 } else { 1u8 }\n}\n\ntest \"windows slides one position at a time\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let w = windows(xs, 2u64)\n    assert w.len() == 3u64\n    assert w[0] == [1u64, 2u64]\n    assert w[1] == [2u64, 3u64]\n    assert w[2] == [3u64, 4u64]\n}\n\ntest \"windows of full length yields one copy\" {\n    let xs: Vec<u64> = [5u64, 6u64, 7u64]\n    let w = windows(xs, 3u64)\n    assert w.len() == 1u64\n    assert w[0] == [5u64, 6u64, 7u64]\n}\n\ntest \"windows rejects zero and oversized widths\" {\n    let xs: Vec<u64> = [1u64, 2u64]\n    assert windows(xs, 0u64).len() == 0u64\n    assert windows(xs, 3u64).len() == 0u64\n    let empty: Vec<u64> = []\n    assert windows(empty, 1u64).len() == 0u64\n}\n\ntest \"windows clones string elements\" {\n    let words: Vec<str> = [\"a\", \"b\", \"c\"]\n    let w = windows(words, 2u64)\n    assert w.len() == 2u64\n    assert w[0][0] == \"a\" && w[0][1] == \"b\"\n    assert w[1][0] == \"b\" && w[1][1] == \"c\"\n}\n"
+}

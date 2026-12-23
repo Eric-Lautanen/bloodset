@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "stdin_prefix_filter",
+  "title": "Filter stdin lines by prefix",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "stdin",
+    "filter"
+  ],
+  "prompt": "Write `read_prefixed(prefix: str) -> Vec<str>` that reads stdin line by line with `std.io.StdinLineReader`, trims each line and keeps the ones that start with `prefix`. Handle I/O failures in `main` and test matching lines, non-matching lines and empty input with `std.sys.Stdio.Capture.feed_text`.",
+  "body": "priv fn no_lines() -> Vec<str> {\n    []\n}\n\npub fn read_prefixed(prefix: str) -> Vec<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let out: Vec<str> = []\n    while reader.next_line()? is .Some(line) {\n        let trimmed = line.trim()\n        if trimmed.starts_with(prefix) {\n            out.push(trimmed.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = provide { std.sys.Stdio.Capture } {\n        try {\n            read_prefixed(\"err:\")?\n        } catch {\n            std.sys.IoError { .. } => no_lines(),\n            std.Malformed { .. } => no_lines(),\n            std.io.TooLong { .. } => no_lines(),\n        }\n    }\n    if lines.len() == 0u64 { 1u8 } else { 0u8 }\n}\n\ntest \"only matching stdin lines are kept\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"err: disk full\\ninfo: ok\\nerr: retry\\n  err: spaced \\n\")\n        let lines = read_prefixed(\"err:\")?\n        assert lines.len() == 3u64\n        assert lines[0] == \"err: disk full\"\n        assert lines[1] == \"err: retry\"\n        assert lines[2] == \"err: spaced\"\n    }\n}\n\ntest \"no matching lines yields an empty result\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"alpha\\nbeta\\n\")\n        let lines = read_prefixed(\"warn:\")?\n        assert lines.len() == 0u64\n    }\n}\n"
+}

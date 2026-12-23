@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "minute_bucket",
+  "title": "Floor epoch seconds into fixed minute buckets",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "buckets",
+    "arithmetic"
+  ],
+  "prompt": "Write `bucket_seconds(ts: u64, width_minutes: u64) -> u64` that floors an epoch timestamp in seconds to the start of its `width_minutes`-wide bucket, returning `ts` unchanged when the width is zero. Test timestamps at a boundary, inside a bucket and with zero width.",
+  "body": "pub fn bucket_seconds(ts: u64, width_minutes: u64) -> u64 {\n    if width_minutes == 0u64 {\n        return ts\n    }\n    let width = width_minutes * 60u64\n    ts - (ts % width)\n}\n\npub fn main() -> u8 {\n    if bucket_seconds(785u64, 5u64) == 600u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bucket_seconds floors to the start of the window\" {\n    assert bucket_seconds(600u64, 5u64) == 600u64\n    assert bucket_seconds(601u64, 5u64) == 600u64\n    assert bucket_seconds(899u64, 5u64) == 600u64\n    assert bucket_seconds(900u64, 5u64) == 900u64\n}\n\ntest \"a zero width leaves the timestamp unchanged\" {\n    assert bucket_seconds(0u64, 0u64) == 0u64\n    assert bucket_seconds(785u64, 0u64) == 785u64\n}\n\ntest \"hour buckets keep only the hour\" {\n    assert bucket_seconds(3661u64, 60u64) == 3600u64\n    assert bucket_seconds(7200u64, 60u64) == 7200u64\n}\n"
+}

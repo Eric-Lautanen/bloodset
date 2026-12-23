@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "coupon_stack",
+  "title": "Stack a percent coupon before a flat coupon",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "pricing",
+    "discounts"
+  ],
+  "prompt": "Write `apply_coupons(price: u64, percent_off: u64, flat_off: u64) -> u64` that first takes `percent_off` percent off (rounded down) and then subtracts `flat_off`, never returning less than zero. Call it from `main` and test each coupon alone, both together, a large flat coupon and zero coupons.",
+  "body": "pub fn apply_coupons(price: u64, percent_off: u64, flat_off: u64) -> u64 {\n    let after_percent = price - (price * percent_off / 100u64)\n    if flat_off >= after_percent {\n        0u64\n    } else {\n        after_percent - flat_off\n    }\n}\n\npub fn main() -> u8 {\n    if apply_coupons(1000u64, 10u64, 50u64) == 850u64 { 0u8 } else { 1u8 }\n}\n\ntest \"coupons apply in percent then flat order\" {\n    assert apply_coupons(1000u64, 10u64, 0u64) == 900u64\n    assert apply_coupons(1000u64, 0u64, 50u64) == 950u64\n    assert apply_coupons(1000u64, 10u64, 50u64) == 850u64\n}\n\ntest \"cents round down for the percentage coupon\" {\n    assert apply_coupons(999u64, 15u64, 0u64) == 850u64\n    assert apply_coupons(199u64, 50u64, 0u64) == 100u64\n}\n\ntest \"the total never drops below zero\" {\n    assert apply_coupons(100u64, 0u64, 250u64) == 0u64\n    assert apply_coupons(100u64, 100u64, 50u64) == 0u64\n    assert apply_coupons(0u64, 25u64, 0u64) == 0u64\n}\n"
+}

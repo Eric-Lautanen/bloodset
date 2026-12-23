@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "extend_doubled",
+  "title": "Append transformed copies through a mutable vector",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "mut",
+    "vec"
+  ],
+  "prompt": "Write `extend_doubled(mut dst: Vec<u64>, src: Vec<u64>) -> u64` that appends twice each element of `src` to `dst` and returns how many elements were added. Call it from `main` and test that earlier `dst` elements are kept and the count matches.",
+  "body": "pub fn extend_doubled(mut dst: Vec<u64>, src: Vec<u64>) -> u64 {\n    let added = 0u64\n    for x in src {\n        dst.push(x * 2u64)\n        added += 1u64\n    }\n    added\n}\n\npub fn main() -> u8 {\n    let dst: Vec<u64> = [1]\n    let src: Vec<u64> = [2, 3]\n    let added = extend_doubled(mut dst, src)\n    if added == 2u64 && dst.len() == 3u64 && dst[2] == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"extend_doubled keeps existing elements and appends doubles\" {\n    let dst: Vec<u64> = [10, 20]\n    let src: Vec<u64> = [3, 4, 5]\n    assert extend_doubled(mut dst, src) == 3u64\n    assert dst.len() == 5u64\n    assert dst[0] == 10u64 && dst[1] == 20u64\n    assert dst[2] == 6u64 && dst[4] == 10u64\n}\n\ntest \"extend_doubled with an empty source adds nothing\" {\n    let dst: Vec<u64> = [7]\n    let none: Vec<u64> = []\n    assert extend_doubled(mut dst, none) == 0u64\n    assert dst.len() == 1u64 && dst[0] == 7u64\n}\n"
+}

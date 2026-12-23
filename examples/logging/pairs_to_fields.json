@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "pairs_to_fields",
+  "title": "Map metric pairs to typed log fields",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "metrics"
+  ],
+  "prompt": "Write `pairs_to_fields(pairs: Vec<(str, u64)>) -> Vec<std.log.Field>` that turns each `(name, value)` pair into a `Uint` field: known names `requests`, `errors` and `latency_ms` keep their key, any other name becomes `other`. Log the fields under `std.Log.Null` from `main` and test known names, unknown names, empty input and stored values.",
+  "body": "pub fn pairs_to_fields(pairs: Vec<(str, u64)>) -> Vec<std.log.Field> {\n    let fields: Vec<std.log.Field> = []\n    for pair in pairs {\n        if pair.0 == \"requests\" {\n            fields.push(.Uint(\"requests\", pair.1))\n        } else if pair.0 == \"errors\" {\n            fields.push(.Uint(\"errors\", pair.1))\n        } else if pair.0 == \"latency_ms\" {\n            fields.push(.Uint(\"latency_ms\", pair.1))\n        } else {\n            fields.push(.Uint(\"other\", pair.1))\n        }\n    }\n    fields\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(str, u64)> = [(\"requests\", 42u64), (\"errors\", 1u64)]\n    let fields = pairs_to_fields(pairs)\n    let ok = fields.len() == 2u64 && fields[0].key() == \"requests\"\n    provide { std.Log.Null } {\n        std.Log.info(\"metrics\", fields)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"known metric names keep their key\" {\n    let pairs: Vec<(str, u64)> = [(\"requests\", 7u64), (\"latency_ms\", 15u64)]\n    let fields = pairs_to_fields(pairs)\n    assert fields.len() == 2u64\n    assert fields[0].key() == \"requests\"\n    assert fields[1].key() == \"latency_ms\"\n}\n\ntest \"unknown metric names become other fields\" {\n    let pairs: Vec<(str, u64)> = [(\"heap\", 99u64)]\n    let fields = pairs_to_fields(pairs)\n    assert fields.len() == 1u64\n    assert fields[0].key() == \"other\"\n}\n\ntest \"empty pairs produce no fields\" {\n    let none: Vec<(str, u64)> = []\n    assert pairs_to_fields(none).len() == 0u64\n}\n\ntest \"values are stored in the field\" {\n    let pairs: Vec<(str, u64)> = [(\"errors\", 3u64)]\n    let fields = pairs_to_fields(pairs)\n    match fields[0] {\n        .Uint(k, v) => {\n            assert k == \"errors\"\n            assert v == 3u64\n        },\n        .Str(_, _) => assert false,\n        .Int(_, _) => assert false,\n        .Float(_, _) => assert false,\n        .Bool(_, _) => assert false,\n    }\n}\n"
+}

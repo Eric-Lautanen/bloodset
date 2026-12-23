@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_merge_by",
+  "title": "Merge sorted vectors with a comparator",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "comparators",
+    "vec",
+    "sorting"
+  ],
+  "prompt": "Write `merge_by<T: std.Copy>(a: Vec<T>, b: Vec<T>, less: fn(T, T) -> bool) -> Vec<T>` that merges two already-sorted vectors into one sorted vector in a single pass, taking from `b` when `less(b[j], a[i])` is true and from `a` otherwise. Add ascending `u64` and descending `i64` comparators. Call it from `main` and test interleaving, one empty side, one exhausted first, duplicates and descending order.\"",
+  "body": "pub fn merge_by<T: std.Copy>(a: Vec<T>, b: Vec<T>, less: fn(T, T) -> bool) -> Vec<T> {\n    let out: Vec<T> = []\n    let i = 0u64\n    let j = 0u64\n    while i < a.len() && j < b.len() {\n        if less(b[j], a[i]) {\n            out.push(b[j].clone())\n            j += 1u64\n        } else {\n            out.push(a[i].clone())\n            i += 1u64\n        }\n    }\n    while i < a.len() {\n        out.push(a[i].clone())\n        i += 1u64\n    }\n    while j < b.len() {\n        out.push(b[j].clone())\n        j += 1u64\n    }\n    out\n}\n\npriv fn less_u64(x: u64, y: u64) -> bool {\n    x < y\n}\n\npriv fn greater_i64(x: i64, y: i64) -> bool {\n    x > y\n}\n\npub fn main() -> u8 {\n    let a: Vec<u64> = [1u64, 4u64, 6u64]\n    let b: Vec<u64> = [2u64, 3u64, 7u64]\n    let merged = merge_by(a, b, less_u64)\n    if merged == [1u64, 2u64, 3u64, 4u64, 6u64, 7u64] { 0u8 } else { 1u8 }\n}\n\ntest \"merge_by interleaves two sorted lists\" {\n    let a: Vec<u64> = [1u64, 4u64, 6u64]\n    let b: Vec<u64> = [2u64, 3u64, 7u64]\n    assert merge_by(a, b, less_u64) == [1u64, 2u64, 3u64, 4u64, 6u64, 7u64]\n}\n\ntest \"merge_by keeps duplicates from both sides\" {\n    let a: Vec<u64> = [1u64, 3u64, 3u64]\n    let b: Vec<u64> = [3u64, 5u64]\n    assert merge_by(a, b, less_u64) == [1u64, 3u64, 3u64, 3u64, 5u64]\n}\n\ntest \"merge_by respects a descending comparator\" {\n    let a: Vec<i64> = [9i64, 5i64, 1i64]\n    let b: Vec<i64> = [8i64, 3i64, -2i64]\n    assert merge_by(a, b, greater_i64) == [9i64, 8i64, 5i64, 3i64, 1i64, -2i64]\n}\n\ntest \"merge_by handles empty sides\" {\n    let a: Vec<u64> = []\n    let b: Vec<u64> = [1u64, 2u64]\n    assert merge_by(a, b, less_u64) == [1u64, 2u64]\n    let c: Vec<u64> = [3u64]\n    let d: Vec<u64> = []\n    assert merge_by(c, d, less_u64) == [3u64]\n    let e: Vec<u64> = []\n    let f: Vec<u64> = []\n    assert merge_by(e, f, less_u64).len() == 0u64\n}\n"
+}

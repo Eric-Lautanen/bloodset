@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "level_parse_names",
+  "title": "Parsing level names from strings",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "levels",
+    "parsing"
+  ],
+  "prompt": "Write `parse_level(name: str) -> Option<std.log.Level>` that maps the exact lowercase names `trace`, `debug`, `info`, `warn` and `error` to their level and returns `None` otherwise. Call it from `main`, emit an event under `std.Log.Null`, and test every name plus unknown and uppercase input.",
+  "body": "pub fn parse_level(name: str) -> Option<std.log.Level> {\n    if name == \"trace\" {\n        Option.Some(std.log.Level.Trace)\n    } else if name == \"debug\" {\n        Option.Some(std.log.Level.Debug)\n    } else if name == \"info\" {\n        Option.Some(std.log.Level.Info)\n    } else if name == \"warn\" {\n        Option.Some(std.log.Level.Warn)\n    } else if name == \"error\" {\n        Option.Some(std.log.Level.Error)\n    } else {\n        Option.None\n    }\n}\n\npriv fn parses_to(name: str) -> bool {\n    match parse_level(name) {\n        .Some(level) => level.as_str() == name,\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = parses_to(\"info\")\n    provide { std.Log.Null } {\n        std.Log.info(\"level parsed\", [.Bool(\"ok\", ok)])\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"lowercase names map to their levels\" {\n    assert parses_to(\"trace\")\n    assert parses_to(\"debug\")\n    assert parses_to(\"info\")\n    assert parses_to(\"warn\")\n    assert parses_to(\"error\")\n}\n\ntest \"unknown and uppercase names return None\" {\n    assert parse_level(\"verbose\") is .None\n    assert parse_level(\"INFO\") is .None\n    assert parse_level(\"\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "highest_level",
+  "title": "Find the most severe level in a list",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "levels",
+    "options"
+  ],
+  "prompt": "Write `highest_level(levels: Vec<std.log.Level>) -> Option<std.log.Level>` that returns the level with the greatest `severity()`, or `None` for an empty list. Call it from `main` and test unsorted input, a single level and the empty case.",
+  "body": "pub fn highest_level(levels: Vec<std.log.Level>) -> Option<std.log.Level> {\n    if levels.len() == 0u64 {\n        return Option.None\n    }\n    let best = levels[0]\n    let i = 1u64\n    while i < levels.len() {\n        if levels[i].severity() > best.severity() {\n            best = levels[i]\n        }\n        i += 1u64\n    }\n    Option.Some(best)\n}\n\npub fn main() -> u8 {\n    let levels: Vec<std.log.Level> = [.Debug, .Error, .Warn]\n    match highest_level(levels) {\n        .Some(level) => if level.as_str() == \"error\" { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"highest_level picks the most severe entry\" {\n    let levels: Vec<std.log.Level> = [.Trace, .Info, .Warn, .Debug]\n    match highest_level(levels) {\n        .Some(level) => assert level.as_str() == \"warn\",\n        .None => assert false,\n    }\n}\n\ntest \"a single level is its own highest\" {\n    let one: Vec<std.log.Level> = [.Debug]\n    match highest_level(one) {\n        .Some(level) => assert level.as_str() == \"debug\",\n        .None => assert false,\n    }\n}\n\ntest \"empty input has no highest level\" {\n    let none: Vec<std.log.Level> = []\n    assert highest_level(none) is .None\n}\n"
+}

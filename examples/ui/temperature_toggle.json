@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "temperature_toggle",
+  "title": "Celsius and Fahrenheit unit toggle",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "units",
+    "toggle"
+  ],
+  "prompt": "Build a temperature display UI for 25 degrees Celsius with `Msg { Celsius, Fahrenheit }`, `State { use_celsius: bool }`, an `apply` that switches units, a `label(s)` helper that shows `25 C` or `77 F`, and a `draw` with the label and two unit buttons. Test conversion switching and render headless.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Celsius,\n    Fahrenheit,\n}\n\n@derive(Copy)\npub struct State {\n    pub use_celsius: bool,\n}\n\nconst CELSIUS: u64 = 25\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Celsius => s.use_celsius = true,\n        .Fahrenheit => s.use_celsius = false,\n    }\n}\n\npriv fn label(s: State) -> str {\n    if s.use_celsius {\n        \"${CELSIUS} C\"\n    } else {\n        \"${CELSIUS * 9u64 / 5u64 + 32u64} F\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"temp\", \"Temperature: ${label(s)}\", ui.StyleId.none())\n        v.row(\"units\", ui.Box { gap: 6.0 }) { mut v =>\n            v.button(\"celsius\", \"Celsius\", .Celsius)\n            v.button(\"fahrenheit\", \"Fahrenheit\", .Fahrenheit)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { use_celsius: false }\n    if label(s) == \"77 F\" { 0u8 } else { 1u8 }\n}\n\ntest \"switching units changes the label\" {\n    let s = State { use_celsius: true }\n    assert label(s) == \"25 C\"\n    apply(mut s, .Fahrenheit)\n    assert label(s) == \"77 F\"\n    apply(mut s, .Celsius)\n    assert label(s) == \"25 C\"\n}\n\ntest \"the temperature UI renders headless\" {\n    let w = ui.Scene.open<Msg>(48, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { use_celsius: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

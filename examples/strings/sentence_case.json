@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "sentence_case",
+  "title": "Uppercase the start of each sentence",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "bytes",
+    "case"
+  ],
+  "prompt": "Write `sentence_case(s: str) -> str` that uppercases the first ASCII letter of the text and of every sentence that starts after a `.` byte, leaves all other bytes unchanged, and ignores leading spaces before a sentence. Call it from `main` and test one sentence, several sentences, already-capitalized text and empty input.",
+  "body": "pub fn sentence_case(s: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let start = true\n    let i = 0u64\n    while i < s.len() {\n        let b = s.byte(i)\n        if start && b >= 'a' && b <= 'z' {\n            out.push_byte(b - 32u8)\n            start = false\n        } else if start && b == ' ' {\n            out.push_byte(b)\n        } else {\n            out.push_byte(b)\n            if start {\n                start = false\n            }\n            if b == '.' {\n                start = true\n            }\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"invalid\"\n}\n\npub fn main() -> u8 {\n    if sentence_case(\"hello. world.\") == \"Hello. World.\" { 0u8 } else { 1u8 }\n}\n\ntest \"sentence_case capitalizes sentence starts\" {\n    assert sentence_case(\"hello world. this is blood.\") == \"Hello world. This is blood.\"\n    assert sentence_case(\"first. second. third.\") == \"First. Second. Third.\"\n}\n\ntest \"sentence_case leaves other bytes alone\" {\n    assert sentence_case(\"already Cap. fixed\") == \"Already Cap. Fixed\"\n    assert sentence_case(\"  padded text\") == \"  Padded text\"\n    assert sentence_case(\"123 ok\") == \"123 ok\"\n    assert sentence_case(\"\") == \"\"\n}\n"
+}

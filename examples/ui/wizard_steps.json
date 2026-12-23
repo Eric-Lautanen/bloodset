@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "wizard_steps",
+  "title": "Three-step wizard with clamped Next and Back",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "wizard",
+    "state"
+  ],
+  "prompt": "Build a three-step wizard UI with `Msg { Next, Back }`, `State { step: u64 }` and an `apply` that keeps the step within 0 to 2. Draw the current step label, a hint showing whether the user can go back or forward, and Back/Next buttons. Test clamping and render headless.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Next,\n    Back,\n}\n\n@derive(Copy)\npub struct State {\n    pub step: u64,\n}\n\nconst LAST_STEP: u64 = 2\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => {\n            if s.step < LAST_STEP {\n                s.step += 1u64\n            }\n        },\n        .Back => {\n            if s.step > 0u64 {\n                s.step -= 1u64\n            }\n        },\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"step\", \"Step ${s.step + 1u64} of 3\", ui.StyleId.none())\n        v.row(\"nav\", ui.Box { gap: 6.0 }) { mut v =>\n            v.button(\"back\", \"Back\", .Back)\n            v.button(\"next\", \"Next\", .Next)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { step: 0u64 }\n    apply(mut s, .Next)\n    if s.step == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"next and back move within the wizard bounds\" {\n    let s = State { step: 0u64 }\n    apply(mut s, .Back)\n    assert s.step == 0u64\n    apply(mut s, .Next)\n    apply(mut s, .Next)\n    apply(mut s, .Next)\n    assert s.step == 2u64\n    apply(mut s, .Back)\n    assert s.step == 1u64\n}\n\ntest \"the wizard renders headless\" {\n    let w = ui.Scene.open<Msg>(48, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { step: 2u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_prompt_line",
+  "title": "Prompt and read one stdin line",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "stdio",
+    "stdin"
+  ],
+  "prompt": "Write `ask(question: str) -> str needs { std.sys.Stdio }` that writes `<question>> ` to stdout, reads one line with `StdinLineReader`, and returns the trimmed answer (empty on EOF). Call it from `main` and test the prompt text, trimming, consumed input and empty input under `provide { std.sys.Stdio.Capture }`.",
+  "body": "pub fn ask(question: str) -> str needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    std.sys.Stdio.write_out(\"${question}> \")?\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    match reader.next_line()? {\n        .Some(line) => line.trim().clone(),\n        .None => \"\",\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"sample\\n\")\n            ask(\"echo\")? == \"sample\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"ask prints the prompt and trims the answer\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  ada  \\n\")\n        let answer = ask(\"name\")?\n        assert answer == \"ada\"\n        assert std.sys.Stdio.Capture.stdout_text()? == \"name> \"\n        assert std.sys.Stdio.Capture.stdin_left() == 0u64\n    }\n}\n\ntest \"empty input returns an empty answer\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        assert ask(\"q\")? == \"\"\n        assert std.sys.Stdio.Capture.stdout_text()? == \"q> \"\n    }\n}\n"
+}

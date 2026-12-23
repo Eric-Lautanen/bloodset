@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_u32_le",
+  "title": "Encode a u32 as four little-endian bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "endianness"
+  ],
+  "prompt": "Write `encode_u32(value: u32) -> Vec<u8>` that returns four bytes in little-endian order using masks and shifts. Test byte order, zero, and the maximum value.",
+  "body": "pub fn encode_u32(value: u32) -> Vec<u8> {\n    let out: Vec<u8> = []\n    out.push((value & 255u32).to_u8())\n    out.push(((value >> 8u32) & 255u32).to_u8())\n    out.push(((value >> 16u32) & 255u32).to_u8())\n    out.push(((value >> 24u32) & 255u32).to_u8())\n    out\n}\n\npub fn main() -> u8 {\n    let bs = encode_u32(0x11223344u32)\n    if bs.len() == 4u64 && bs[0] == 68u8 && bs[3] == 17u8 { 0u8 } else { 1u8 }\n}\n\ntest \"encode_u32 writes the least significant byte first\" {\n    let bs = encode_u32(0x11223344u32)\n    assert bs.len() == 4u64\n    assert bs[0] == 68u8 && bs[1] == 51u8 && bs[2] == 34u8 && bs[3] == 17u8\n}\n\ntest \"encode_u32 handles zero and the maximum value\" {\n    let zero = encode_u32(0u32)\n    assert zero.len() == 4u64 && zero[0] == 0u8 && zero[3] == 0u8\n    let top = encode_u32(0xFFFFFFFFu32)\n    assert top.len() == 4u64 && top[0] == 255u8 && top[3] == 255u8\n}\n"
+}

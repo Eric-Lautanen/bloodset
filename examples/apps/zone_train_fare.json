@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "zone_train_fare",
+  "title": "Zone-based train fare with off-peak discount",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "fare",
+    "percent"
+  ],
+  "prompt": "Write `fare(zones: u64, off_peak: bool) -> u64` that charges 200 cents per zone, gives a 20 percent discount off peak with the result rounded down to whole cents, and returns 0 for zero zones. Call it from `main` and test peak, off-peak and zero-zone trips.",
+  "body": "pub fn fare(zones: u64, off_peak: bool) -> u64 {\n    let full = zones * 200u64\n    if off_peak {\n        full * 80u64 / 100u64\n    } else {\n        full\n    }\n}\n\npub fn main() -> u8 {\n    if fare(2u64, true) == 320u64 { 0u8 } else { 1u8 }\n}\n\ntest \"peak fares charge per zone\" {\n    assert fare(1u64, false) == 200u64\n    assert fare(3u64, false) == 600u64\n}\n\ntest \"off-peak fares take twenty percent off\" {\n    assert fare(2u64, true) == 320u64\n    assert fare(3u64, true) == 480u64\n    assert fare(1u64, true) == 160u64\n}\n\ntest \"zero zones cost nothing\" {\n    assert fare(0u64, false) == 0u64\n    assert fare(0u64, true) == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "remaining_ms",
+  "title": "Deadline countdown from a test clock",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "clock",
+    "deadlines"
+  ],
+  "prompt": "Write `remaining_ms(deadline_ms: u64) -> Option<u64> needs { std.sys.Clock }` returning `Some(deadline - now)` while time remains and `None` once the deadline is reached. Call it from `main` and test countdown, clock advancement and the exact boundary under `provide { std.sys.Clock.Test }`.",
+  "body": "pub fn remaining_ms(deadline_ms: u64) -> Option<u64> needs { std.sys.Clock } {\n    let now_ms = std.sys.Clock.now() / 1_000_000u64\n    if now_ms >= deadline_ms {\n        Option.None\n    } else {\n        Option.Some(deadline_ms - now_ms)\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(100))\n        remaining_ms(250u64) == .Some(150u64)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"remaining_ms subtracts the clock from the deadline\" {\n    provide { std.sys.Clock.Test } {\n        assert remaining_ms(500u64) == .Some(500u64)\n        assert remaining_ms(0u64) is .None\n        std.sys.Clock.Test.advance(std.time.millis(200))\n        assert remaining_ms(500u64) == .Some(300u64)\n    }\n}\n\ntest \"a reached or passed deadline has no time left\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(400))\n        assert remaining_ms(400u64) is .None\n        assert remaining_ms(100u64) is .None\n    }\n}\n"
+}

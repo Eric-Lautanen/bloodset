@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "rating_stars",
+  "title": "Five-star rating buttons with a clear action",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "state",
+    "buttons"
+  ],
+  "prompt": "Build a rating UI with `Msg { Star(u64), Clear }`, `State { rating: u64 }`, an `apply` that sets ratings from 1 to 5 and clears to 0, and a `draw` showing the current rating plus star buttons and a Clear button. Test the state changes and render headless.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Star(u64),\n    Clear,\n}\n\n@derive(Copy)\npub struct State {\n    pub rating: u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Star(n) => {\n            if n >= 1u64 && n <= 5u64 {\n                s.rating = n\n            }\n        },\n        .Clear => s.rating = 0u64,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"rating\", \"Rating: ${s.rating}/5\", ui.StyleId.none())\n        v.row(\"stars\", ui.Box { gap: 4.0 }) { mut v =>\n            v.button(\"s1\", \"1\", .Star(1u64))\n            v.button(\"s2\", \"2\", .Star(2u64))\n            v.button(\"s3\", \"3\", .Star(3u64))\n            v.button(\"s4\", \"4\", .Star(4u64))\n            v.button(\"s5\", \"5\", .Star(5u64))\n        }\n        v.button(\"clear\", \"Clear\", .Clear)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { rating: 0u64 }\n    apply(mut s, .Star(4u64))\n    if s.rating == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"stars set the rating and clear resets it\" {\n    let s = State { rating: 0u64 }\n    apply(mut s, .Star(3u64))\n    assert s.rating == 3u64\n    apply(mut s, .Clear)\n    assert s.rating == 0u64\n}\n\ntest \"out-of-range stars are ignored\" {\n    let s = State { rating: 2u64 }\n    apply(mut s, .Star(0u64))\n    apply(mut s, .Star(6u64))\n    assert s.rating == 2u64\n}\n\ntest \"the rating UI renders headless\" {\n    let w = ui.Scene.open<Msg>(48, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { rating: 4u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}
