@@ -81,7 +81,9 @@ that queues behind another prints `waiting: <lock> is held by another run`), and
 category file is read-checked-appended under an exclusive lock (`dataset/.locks/`,
 git-ignored), so rows are never lost or interleaved. Each validation group runs one
 `blood lint` (which compiles first, so it also covers the `check` gate) and one
-`blood test`; dedupe tokenization happens before the append lock is taken.
+`blood test`; lint-failed drafts skip the test run, tests refused on one engine are
+batched onto the other engine in one run, and dedupe tokenization happens before the
+append lock is taken.
 
 ## Coverage
 

@@ -577,29 +577,52 @@ fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validatio
     }
 
     // ---- tests ----
-    let test_cap = run_capture(tc, dir, ["--json", "test", "--engine", g.engine.clone()])
-    let tr = parse_test_report(test_cap.stdout)
+    // Drafts that already failed lint are not tested: they can never be appended,
+    // so their files are dropped and the test build compiles only what can pass.
+    let testable: Vec<u64> = []
+    let ci = 0
+    while ci < compiled.len() {
+        let m = compiled[ci]
+        if validations[m].lint_ok {
+            testable.push(m)
+        } else {
+            let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
+        }
+        ci += 1
+    }
     let need_isolated: Vec<u64> = []
-    if tr.parse_error.len() > 0 {
-        for m in compiled {
-            validations[m].tests_found = false
-            validations[m].test_error = tr.parse_error.clone()
-        }
-    } else if !tr.ok && tr.choices.len() == 0 {
-        // whole-run failure (e.g. a request-level refusal): retry each draft alone
-        for m in compiled {
-            need_isolated.push(m)
-        }
-    } else {
-        for m in compiled {
-            let t = tally_tests(tr, preps[m].package)
-            validations[m].tests_found = t.found
-            validations[m].tests_passed = t.passed
-            validations[m].tests_failed = t.failed
-            validations[m].tests_refused = t.refused
-            validations[m].test_error = t.error.clone()
-            if opts.require_tests && !t.found && t.error.len() == 0 {
-                validations[m].test_error = "no test blocks found (add `test \"name\" { ... }`)"
+    if testable.len() > 0 {
+        let test_cap = run_capture(tc, dir, ["--json", "test", "--engine", g.engine.clone()])
+        let tr = parse_test_report(test_cap.stdout)
+        if tr.parse_error.len() > 0 {
+            let i = 0
+            while i < testable.len() {
+                let m = testable[i]
+                validations[m].tests_found = false
+                validations[m].test_error = tr.parse_error.clone()
+                i += 1
+            }
+        } else if !tr.ok && tr.choices.len() == 0 {
+            // whole-run failure (e.g. a request-level refusal): retry each draft alone
+            let i = 0
+            while i < testable.len() {
+                need_isolated.push(testable[i])
+                i += 1
+            }
+        } else {
+            let i = 0
+            while i < testable.len() {
+                let m = testable[i]
+                let t = tally_tests(tr, preps[m].package)
+                validations[m].tests_found = t.found
+                validations[m].tests_passed = t.passed
+                validations[m].tests_failed = t.failed
+                validations[m].tests_refused = t.refused
+                validations[m].test_error = t.error.clone()
+                if opts.require_tests && !t.found && t.error.len() == 0 {
+                    validations[m].test_error = "no test blocks found (add `test \"name\" { ... }`)"
+                }
+                i += 1
             }
         }
     }
@@ -629,32 +652,93 @@ fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validatio
         iso += 1
     }
 
-    // ---- engine fallback: a test refused on one engine may run on the other ----
+    // ---- engine fallback: tests refused on one engine may run on the other ----
+    // All refused drafts run together on the other engine (one compile instead of
+    // one compile per draft); only a failed batch run falls back to isolation.
     let other = if g.engine == "native" { "vm" } else { "native" }
+    let fallback: Vec<u64> = []
     let ri = 0
-    while ri < compiled.len() {
-        let m = compiled[ri]
+    while ri < testable.len() {
+        let m = testable[ri]
         if validations[m].tests_refused > 0 && validations[m].tests_failed == 0 {
-            let rep = isolated_test(g, preps, m, dir, tc, other)
-            let t = tally_tests(rep, preps[m].package)
-            if t.found && t.refused == 0 && t.failed == 0 && t.error.len() == 0 {
+            fallback.push(m)
+        }
+        ri += 1
+    }
+    if fallback.len() > 0 {
+        prepare_member_subset(g, preps, dir, fallback.clone())
+        let fb_cap = run_capture(tc, dir, ["--json", "test", "--engine", other.clone()])
+        let fb = parse_test_report(fb_cap.stdout)
+        let fb_ok = fb.parse_error.len() == 0 && (fb.ok || fb.choices.len() > 0)
+        let fi = 0
+        while fi < fallback.len() {
+            let m = fallback[fi]
+            let t = if fb_ok {
+                tally_tests(fb, preps[m].package)
+            } else {
+                TestTally { found: false, passed: 0, failed: 0, refused: 0, error: "" }
+            }
+            if fb_ok && t.found && t.refused == 0 && t.failed == 0 && t.error.len() == 0 {
                 validations[m].tests_found = true
                 validations[m].tests_passed = t.passed
                 validations[m].tests_failed = 0
                 validations[m].tests_refused = 0
                 validations[m].test_error = ""
-            } else if t.found && t.failed > 0 {
+            } else if fb_ok && t.found && t.failed > 0 {
                 validations[m].tests_found = true
                 validations[m].tests_passed = t.passed
                 validations[m].tests_failed = t.failed
                 validations[m].tests_refused = t.refused
                 validations[m].test_error = t.error.clone()
+            } else if !fb_ok {
+                let rep = isolated_test(g, preps, m, dir, tc, other.clone())
+                let t2 = tally_tests(rep, preps[m].package)
+                if t2.found && t2.refused == 0 && t2.failed == 0 && t2.error.len() == 0 {
+                    validations[m].tests_found = true
+                    validations[m].tests_passed = t2.passed
+                    validations[m].tests_failed = 0
+                    validations[m].tests_refused = 0
+                    validations[m].test_error = ""
+                } else if t2.found && t2.failed > 0 {
+                    validations[m].tests_found = true
+                    validations[m].tests_passed = t2.passed
+                    validations[m].tests_failed = t2.failed
+                    validations[m].tests_refused = t2.refused
+                    validations[m].test_error = t2.error.clone()
+                }
             }
+            fi += 1
         }
-        ri += 1
     }
 
     cleanup_member_files(g, preps, dir)
+}
+
+/// Leave only the `keep` member files in the group directory, writing them back
+/// fresh and removing every other member's file.
+fn prepare_member_subset(g: Group, preps: Vec<Prepared>, dir: str, keep: Vec<u64>) needs { std.sys.Fs } {
+    let keep_set: Map<u64, u64> = Map.new()
+    let i = 0
+    while i < keep.len() {
+        keep_set.insert(keep[i], 1u64)
+        i += 1
+    }
+    let i = 0
+    while i < g.members.len() {
+        let m = g.members[i]
+        let path = std.path.join(dir, "${preps[m].package}.blood")
+        if keep_set.contains(m) {
+            let _ = try {
+                std.sys.write_text(path, preps[m].code.clone())?
+                true
+            } catch {
+                std.sys.IoError { .. } => false,
+            }
+        } else {
+            let _ = remove_file_quiet(path)
+        }
+        i += 1
+    }
 }
 
 fn cleanup_member_files(g: Group, preps: Vec<Prepared>, dir: str) needs { std.sys.Fs } {
