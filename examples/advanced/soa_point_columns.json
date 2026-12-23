@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "soa_point_columns",
+  "title": "Struct-of-arrays storage with derived SoA columns",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "soa",
+    "layout"
+  ],
+  "prompt": "Define `Point { pub x: u64, pub y: u64 }` with `@derive(Copy, std.SoA)` and build a column store with `Point.SoA.new()`, pushing points with `cols.push(move Point { x, y })`. Write `sum_x(cols: Point.SoA) -> u64` and `sum_y(cols: Point.SoA) -> u64` that add the parallel `x` and `y` columns, call them from `main`, and test empty and multi-point stores.",
+  "body": "@derive(Copy, std.SoA)\npub struct Point {\n    pub x: u64,\n    pub y: u64,\n}\n\npub fn sum_x(cols: Point.SoA) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < cols.x.len() {\n        total += cols.x[i]\n        i += 1u64\n    }\n    total\n}\n\npub fn sum_y(cols: Point.SoA) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < cols.y.len() {\n        total += cols.y[i]\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let cols = Point.SoA.new()\n    cols.push(move Point { x: 1u64, y: 10u64 })\n    cols.push(move Point { x: 3u64, y: 20u64 })\n    if sum_x(cols) == 4u64 && sum_y(cols) == 30u64 { 0u8 } else { 1u8 }\n}\n\ntest \"summing SoA columns adds each field separately\" {\n    let cols = Point.SoA.new()\n    cols.push(move Point { x: 2u64, y: 5u64 })\n    cols.push(move Point { x: 4u64, y: 7u64 })\n    cols.push(move Point { x: 6u64, y: 9u64 })\n    assert cols.x.len() == 3u64\n    assert sum_x(cols) == 12u64\n    assert sum_y(cols) == 21u64\n}\n\ntest \"an empty SoA store sums to zero\" {\n    let cols = Point.SoA.new()\n    assert sum_x(cols) == 0u64\n    assert sum_y(cols) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

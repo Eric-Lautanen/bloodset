@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "channel_sink_close_drain",
+  "title": "Send with a channel sink, close, receive and drain the rest",
+  "difficulty": "advanced",
+  "tags": [
+    "sync",
+    "channels",
+    "sink",
+    "linear-types"
+  ],
+  "prompt": "Write `run_channel(values: Vec<u64>, cap: u64) -> (u64, u64, Vec<u64>, bool)` that creates `std.sync.Channel.new<u64>(cap)`, takes `ch.sink()`, sends each value with `sink.try_send` counting accepted items, closes the channel with `std.sync.Channel.close(ch)`, receives the first item with `ch.recv() ?? 0`, checks that a late `try_send(99)` is rejected, releases the sink with `std.sync.Sink.release<u64>(move sink)`, and collects the remaining queued items with `std.sync.Channel.into_vec<u64>(move ch)`. Return `(sent, first, leftover, late_rejected)`. Call it from `main` and test FIFO order, capacity limits, a late send and an empty closed channel.",
+  "body": "pub fn run_channel(values: Vec<u64>, cap: u64) -> (u64, u64, Vec<u64>, bool) {\n    let ch = std.sync.Channel.new<u64>(cap)\n    let sink = ch.sink()\n    let sent = 0u64\n    for v in values {\n        match sink.try_send(v) {\n            .Ok(_) => sent += 1u64,\n            .Err(_) => {},\n        }\n    }\n    std.sync.Channel.close(ch)\n    let first = ch.recv() ?? 0u64\n    let late_rejected = match sink.try_send(99u64) {\n        .Ok(_) => false,\n        .Err(_) => true,\n    }\n    std.sync.Sink.release<u64>(move sink)\n    let leftover = std.sync.Channel.into_vec<u64>(move ch)\n    (sent, first, leftover, late_rejected)\n}\n\npub fn main() -> u8 {\n    let values: Vec<u64> = [7u64, 8u64]\n    let (sent, first, leftover, late_rejected) = run_channel(values, 4u64)\n    if sent == 2u64 && first == 7u64 && leftover == [8u64] && late_rejected {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"closing keeps queued values in FIFO order\" {\n    let values: Vec<u64> = [1u64, 2u64, 3u64]\n    let (sent, first, leftover, late_rejected) = run_channel(values, 4u64)\n    assert sent == 3u64\n    assert first == 1u64\n    assert leftover == [2u64, 3u64]\n    assert late_rejected\n}\n\ntest \"a full channel rejects extra values but keeps the accepted ones\" {\n    let values: Vec<u64> = [5u64, 6u64, 7u64]\n    let (sent, first, leftover, _) = run_channel(values, 2u64)\n    assert sent == 2u64\n    assert first == 5u64\n    assert leftover == [6u64]\n}\n\ntest \"an empty closed channel yields zero and no leftovers\" {\n    let values: Vec<u64> = []\n    let (sent, first, leftover, late_rejected) = run_channel(values, 2u64)\n    assert sent == 0u64\n    assert first == 0u64\n    assert leftover.len() == 0u64\n    assert late_rejected\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "linear_option_slot",
+  "title": "Consume a linear permit inside an Option",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "linear",
+    "option"
+  ],
+  "prompt": "Define a `pub linear struct Permit { pub id: u64 }` and `release(move p: Permit) -> u64` that destructures it and returns its id. Write `slot_value(move slot: Option<Permit>) -> u64` that matches `move slot`, calls `release(move p)` on the `Some` arm and scores 0 for `None`. Call the helper from `main` and test both a filled and an empty slot.",
+  "body": "pub linear struct Permit {\n    pub id: u64,\n}\n\npriv fn release(move p: Permit) -> u64 {\n    let Permit { id } = move p\n    id\n}\n\npub fn slot_value(move slot: Option<Permit>) -> u64 {\n    match move slot {\n        .Some(p) => release(move p),\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let slot: Option<Permit> = .Some(Permit { id: 5u64 })\n    if slot_value(move slot) == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a filled option slot releases its permit\" {\n    let slot: Option<Permit> = .Some(Permit { id: 9u64 })\n    assert slot_value(move slot) == 9u64\n}\n\ntest \"an empty option slot releases nothing\" {\n    let slot: Option<Permit> = .None\n    assert slot_value(move slot) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

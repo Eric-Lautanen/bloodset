@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "verify_property_shrink_witness",
+  "title": "Shrink a failing property to a short witness",
+  "difficulty": "advanced",
+  "tags": [
+    "testing",
+    "verify",
+    "shrinking"
+  ],
+  "prompt": "Write `has_large(xs: Vec<u64>) -> bool` that reports whether any element is at least 10. Use `verify.check` on a property that draws a list of up to 12 values with `std.Tape.vec` and claims `!has_large(xs)`; expect a `Proof.Violated` tape witness, then match the witness origin and assert the shrunk draw list is short, the shrinker reduced the draws without stopping, and replaying the shrunk draws still breaks the property. Call `has_large` from `main`.",
+  "body": "pub fn has_large(xs: Vec<u64>) -> bool {\n    for x in xs {\n        if x >= 10u64 {\n            return true\n        }\n    }\n    false\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64]\n    if has_large(xs) { 1u8 } else { 0u8 }\n}\n\npriv fn draw_values(mut t: std.Tape) -> Vec<u64> {\n    std.Tape.vec<u64>(mut t, 12u64, |mut t: std.Tape| -> u64 {\n        t.uint_span(0u64, 20u64)\n    })\n}\n\ntest \"a failing property shrinks to a short witness\" {\n    let proof = verify.check(.{ name: \"no_large_values\", seed: 5u64, trials: 128u64, shrink_replays: 512u64 }, |mut t: std.Tape| -> bool {\n        let xs = draw_values(mut t)\n        !has_large(xs)\n    })\n    match proof {\n        verify.Proof.Violated { witness: verify.Witness.Tape { witness: tw }, .. } => {\n            match tw.origin {\n                verify.WitnessOrigin.Trial { draws, .. } => {\n                    assert draws.len() > 0u64\n                    assert draws.len() <= 12u64\n                    assert tw.shrink.draws_after <= tw.shrink.draws_before\n                    assert tw.shrink.replays > 0u64\n                    assert !tw.shrink.stopped\n                },\n                _ => std.test.fail_msg(\"expected a trial witness\"),\n            }\n        },\n        _ => std.test.fail_msg(\"expected a violated proof\"),\n    }\n}\n\ntest \"the shrunk witness still breaks the property\" {\n    let proof = verify.check(.{ name: \"no_large_values_again\", seed: 11u64, trials: 64u64, shrink_replays: 256u64 }, |mut t: std.Tape| -> bool {\n        let xs = draw_values(mut t)\n        !has_large(xs)\n    })\n    match proof {\n        verify.Proof.Violated { witness: verify.Witness.Tape { witness: tw }, .. } => {\n            match tw.origin {\n                verify.WitnessOrigin.Trial { draws, .. } => {\n                    let replay = std.Tape.replaying(draws)\n                    let xs = draw_values(mut replay)\n                    assert has_large(xs)\n                },\n                _ => std.test.fail_msg(\"expected a trial witness\"),\n            }\n        },\n        _ => std.test.fail_msg(\"expected a violated proof\"),\n    }\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"verify\", source: .Blood }]"
+}

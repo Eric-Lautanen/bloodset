@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "verify_property_add_commutes",
+  "title": "Seeded property test for addition laws",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "verify",
+    "property"
+  ],
+  "prompt": "Write `combine(a: u64, b: u64) -> u64` that adds two numbers. Test it with `verify.property` using a seeded `std.Tape`: draw three values with `uint_span` and check that `combine` is commutative and associative. Call `combine` from `main`.",
+  "body": "pub fn combine(a: u64, b: u64) -> u64 {\n    a + b\n}\n\npub fn main() -> u8 {\n    if combine(2u64, 3u64) == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"combine is commutative and associative on tape draws\" {\n    verify.property(.{ name: \"combine_laws\", seed: 7u64, trials: 80u64 }, |mut t: std.Tape| -> bool {\n        let a = t.uint_span(0u64, 1_000_000u64)\n        let b = t.uint_span(0u64, 1_000_000u64)\n        let c = t.uint_span(0u64, 1_000_000u64)\n        combine(a, b) == combine(b, a) && combine(combine(a, b), c) == combine(a, combine(b, c))\n    })\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"verify\", source: .Blood }]"
+}

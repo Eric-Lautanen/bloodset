@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "all_failure_cancels_sibling",
+  "title": "A failing all arm cancels its sleeping sibling",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "all",
+    "cancellation"
+  ],
+  "prompt": "Define a Copy failure enum `BatchError { Broken }` and `fail_item() -> u64 fails { BatchError }` which always fails with `.Broken`. Write `sibling_stopped() -> (bool, u64) needs { std.tasks.Tasks }` that runs `all { { fail_item()? }, { sleep 1s then store 1 in an Atomic and return 7 } }`, catches `.Broken` as true, and returns whether the `all` failed together with the final atomic value. Call it from `main` and test that a failure cancels the sleeping sibling while an all-success run still joins both values, under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "@derive(Copy)\npriv enum BatchError {\n    Broken,\n}\n\npriv fn fail_item() -> u64 fails { BatchError } {\n    fail BatchError.Broken\n}\n\npub fn sibling_stopped() -> (bool, u64) needs { std.tasks.Tasks } {\n    let ran = std.sync.Atomic.new<u64>(0u64)\n    let failed = try {\n        let _ = all {\n            { fail_item()? },\n            {\n                let _ = std.tasks.sleep(std.time.seconds(1))?\n                ran.store(1u64, std.sync.Ordering.Release)\n                7u64\n            },\n        }\n        false\n    } catch {\n        BatchError.Broken => true,\n        std.tasks.Cancelled {} => false,\n    }\n    (failed, ran.load(std.sync.Ordering.Acquire))\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let (failed, ran) = sibling_stopped()\n        failed && ran == 0u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"a failing all arm cancels its sleeping sibling\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (failed, ran) = sibling_stopped()\n        assert failed\n        assert ran == 0u64\n    }\n}\n\ntest \"all joins values when every arm succeeds\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (a, b) = all { 2u64 + 3u64, 6u64 * 7u64 }\n        assert a == 5u64 && b == 42u64\n    }\n}\n"
+}

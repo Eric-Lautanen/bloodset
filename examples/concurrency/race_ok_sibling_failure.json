@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "race_ok_sibling_failure",
+  "title": "Race two successes while a failing sibling does not cancel the winner",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "race",
+    "cancellation"
+  ],
+  "prompt": "Define a Copy failure struct `ArmFail { code: u64 }`. Write `pick_winner() -> u64 needs { std.tasks.Tasks }` that takes a scope token inside a `scope` block and races an immediately failing arm against a second arm that returns 41 when `tok.is_cancelled()` is false. Also write `both_fail() -> u64 needs { std.tasks.Tasks } fails { ArmFail }` that races two failing arms. Call `pick_winner` from `main` and test both under `provide { std.tasks.Tasks.Deterministic }`, including that two failures surface the first arm's code.",
+  "body": "@derive(Copy)\npriv struct ArmFail {\n    code: u64,\n}\n\npriv fn pick_winner() -> u64 needs { std.tasks.Tasks } {\n    scope {\n        let tok = std.tasks.scope_token()\n        race_ok {\n            { fail ArmFail { code: 3u64 } },\n            if tok.is_cancelled() {\n                0u64\n            } else {\n                41u64\n            },\n        }\n    }\n}\n\npriv fn both_fail() -> u64 needs { std.tasks.Tasks } fails { ArmFail } {\n    race_ok {\n        { fail ArmFail { code: 7u64 } },\n        { fail ArmFail { code: 9u64 } },\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        pick_winner() == 41u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"a failed sibling does not cancel the success arm\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert pick_winner() == 41u64\n    }\n}\n\ntest \"two failures surface the first arm code\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let code = try {\n            let _ = both_fail()?\n            0u64\n        } catch {\n            ArmFail { code } => code,\n        }\n        assert code == 7u64\n    }\n}\n"
+}

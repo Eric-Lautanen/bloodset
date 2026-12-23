@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "atomic_cas_ticket_limit",
+  "title": "Claim numbered tickets below a limit with compare-exchange",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomic",
+    "compare-exchange",
+    "linear-types"
+  ],
+  "prompt": "Write `claim_ticket(next: std.sync.Atomic<u64>, limit: u64) -> Option<u64>` that loads the counter, stops when it reaches `limit`, and otherwise swaps `cur` for `cur + 1` with `compare_exchange`, retrying when another writer wins; it returns `.Some(previous_value)` or `.None`. Call it from `main` and test claiming every ticket up to a limit, exhausting the limit, a zero limit and out-of-order limits.",
+  "body": "pub fn claim_ticket(next: std.sync.Atomic<u64>, limit: u64) -> Option<u64> {\n    let claimed: Option<u64> = Option.None\n    let done = false\n    while !done {\n        let cur = next.load(std.sync.Ordering.Acquire)\n        if cur >= limit {\n            done = true\n        } else {\n            let (old, swapped) = next.compare_exchange(\n                cur,\n                cur + 1u64,\n                std.sync.Ordering.AcqRel,\n                std.sync.Ordering.Acquire,\n            )\n            if swapped {\n                claimed = Option.Some(old)\n                done = true\n            }\n        }\n    }\n    claimed\n}\n\npub fn main() -> u8 {\n    let next = std.sync.Atomic.new<u64>(0u64)\n    let a = claim_ticket(next, 2u64)\n    let b = claim_ticket(next, 2u64)\n    let c = claim_ticket(next, 2u64)\n    if a == .Some(0u64) && b == .Some(1u64) && c is .None && next.load(std.sync.Ordering.Acquire) == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"tickets are issued in order until the limit\" {\n    let next = std.sync.Atomic.new<u64>(0u64)\n    assert claim_ticket(next, 3u64) == .Some(0u64)\n    assert claim_ticket(next, 3u64) == .Some(1u64)\n    assert claim_ticket(next, 3u64) == .Some(2u64)\n    assert claim_ticket(next, 3u64) is .None\n    assert claim_ticket(next, 3u64) is .None\n}\n\ntest \"a counter already past the limit claims nothing\" {\n    let next = std.sync.Atomic.new<u64>(5u64)\n    assert claim_ticket(next, 5u64) is .None\n    assert next.load(std.sync.Ordering.Acquire) == 5u64\n    let zero = std.sync.Atomic.new<u64>(0u64)\n    assert claim_ticket(zero, 0u64) is .None\n}\n"
+}

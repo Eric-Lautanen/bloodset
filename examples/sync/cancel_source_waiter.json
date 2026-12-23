@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "cancel_source_waiter",
+  "title": "Wake a waiting task with CancelSource and CancelToken.wait",
+  "difficulty": "advanced",
+  "tags": [
+    "sync",
+    "cancellation",
+    "tasks",
+    "linear-types"
+  ],
+  "prompt": "Write `wait_until_cancelled(token: std.tasks.CancelToken, ran: std.sync.Atomic<u64>) -> u64 needs { std.tasks.Tasks }` that blocks in `token.wait()`, stores 1 in `ran`, and returns 1. Write `cancel_then_wait() -> (bool, bool, u64) needs { std.tasks.Tasks }` that creates `std.tasks.CancelSource.new()`, borrows its token, records whether it starts cancelled, calls `source.cancel()`, records whether the token is cancelled, forks a task calling `wait_until_cancelled`, joins it with `Task.join_ok` inside a scope, closes the source, and returns `(before, after, ran)`. Write `cancel_checks() -> bool needs { std.tasks.Tasks }` that also checks the token state before and after `source.cancel()` on a fresh source. Call `cancel_checks` from `main` and test under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn wait_until_cancelled(token: std.tasks.CancelToken, ran: std.sync.Atomic<u64>) -> u64 needs { std.tasks.Tasks } {\n    token.wait()\n    ran.store(1u64, std.sync.Ordering.Release)\n    1u64\n}\n\npub fn cancel_then_wait() -> (bool, bool, u64) needs { std.tasks.Tasks } {\n    let source = std.tasks.CancelSource.new()\n    let token = source.token()\n    let before = token.is_cancelled()\n    source.cancel()\n    let after = token.is_cancelled()\n    let ran = std.sync.Atomic.new<u64>(0u64)\n    scope {\n        let t = fork { wait_until_cancelled(token, ran) }\n        let _ = std.tasks.Task.join_ok(move t)\n    }\n    std.tasks.CancelSource.close(move source)\n    (before, after, ran.load(std.sync.Ordering.Acquire))\n}\n\npub fn cancel_checks() -> bool needs { std.tasks.Tasks } {\n    let (before, after, ran) = cancel_then_wait()\n    let source = std.tasks.CancelSource.new()\n    let token = source.token()\n    let early = token.is_cancelled()\n    source.cancel()\n    let late = token.is_cancelled()\n    std.tasks.CancelSource.close(move source)\n    !before && after && ran == 1u64 && !early && late\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        cancel_checks()\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"cancelling the source wakes a token waiter\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (before, after, ran) = cancel_then_wait()\n        assert !before\n        assert after\n        assert ran == 1u64\n    }\n}\n\ntest \"a cancelled source reports cancellation through its token\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert cancel_checks()\n    }\n}\n"
+}

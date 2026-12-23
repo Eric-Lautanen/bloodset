@@ -1,0 +1,16 @@
+{
+  "category": "testing",
+  "slug": "verify_property_rle_roundtrip",
+  "title": "Property test for run-length round-trips",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "verify",
+    "property",
+    "strings"
+  ],
+  "prompt": "Write `encode(text: str) -> str` that run-length encodes equal byte runs as `<char><count>` and `decode(text: str) -> Option<str>` that expands them back, returning `None` when a run has no digits or is not valid UTF-8. Use `verify.property` with seeded `std.Tape` draws of ASCII letters to check that decoding an encoded tape-drawn string returns the original. Call both from `main` on a known example.",
+  "body": "pub fn encode(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let ch = text.byte(i)\n        let run = 1u64\n        while i + run < text.len() && text.byte(i + run) == ch {\n            run += 1u64\n        }\n        out.push_byte(ch)\n        out.push_str(\"${run}\")\n        i += run\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn decode(text: str) -> Option<str> {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let ch = text.byte(i)\n        i += 1u64\n        let start = i\n        while i < text.len() && text.byte(i) >= 48u8 && text.byte(i) <= 57u8 {\n            i += 1u64\n        }\n        if i == start {\n            return Option.None\n        }\n        let count = 0u64\n        let j = start\n        while j < i {\n            count = count * 10u64 + (text.byte(j) - 48u8).to_u64()\n            j += 1u64\n        }\n        let k = 0u64\n        while k < count {\n            out.push_byte(ch)\n            k += 1u64\n        }\n    }\n    try {\n        Option.Some(out.to_str()?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let encoded = encode(\"aaabbc\")\n    if encoded == \"a3b2c1\" && decode(encoded) == .Some(\"aaabbc\") { 0u8 } else { 1u8 }\n}\n\ntest \"encoded tape strings decode back to the original\" {\n    verify.property(.{ name: \"rle_roundtrip\", seed: 19u64, trials: 60u64 }, |mut t: std.Tape| -> bool {\n        let n = t.uint_span(0u64, 10u64)\n        let out = std.bytes.Bytes.new()\n        let i = 0u64\n        while i < n {\n            out.push_byte(t.uint_span(97u64, 100u64).to_u8())\n            i += 1u64\n        }\n        let text = out.to_str() ?? \"\"\n        decode(encode(text)) == .Some(text)\n    })\n}\n\ntest \"malformed encodings are rejected\" {\n    assert decode(\"abc\") is .None\n    assert decode(\"a0b\") is .None\n    assert decode(\"a1\") == .Some(\"a\")\n    assert decode(\"a3b2\") == .Some(\"aaabb\")\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"verify\", source: .Blood }]"
+}

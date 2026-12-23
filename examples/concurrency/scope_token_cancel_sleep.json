@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "scope_token_cancel_sleep",
+  "title": "Cancel a sleeping scoped task and inspect the scope token",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "cancellation",
+    "scope"
+  ],
+  "prompt": "Write `run_cancel_probe() -> (u64, bool) needs { std.tasks.Tasks }` that takes a scope token inside a `scope`, records whether it is not cancelled before the work, forks a task which sleeps for one second and then stores 1 into a `std.sync.Atomic<u64>`, cancels the task with `std.tasks.Task.cancel(move t)`, and returns `(atomic_value, token_was_live)` (atomic stays 0 when the sleep is cancelled before the store). Call it from `main` and test under `provide { std.tasks.Tasks.Deterministic }` that the token was live and the task did not store.",
+  "body": "pub fn run_cancel_probe() -> (u64, bool) needs { std.tasks.Tasks } {\n    let ran = std.sync.Atomic.new<u64>(0u64)\n    let token_was_live = scope {\n        let tok = std.tasks.scope_token()\n        let live = !tok.is_cancelled()\n        let t = fork {\n            let _ = std.tasks.sleep(std.time.seconds(1))?\n            ran.store(1u64, std.sync.Ordering.Release)\n        }\n        std.tasks.Task.cancel(move t)\n        live\n    }\n    (ran.load(std.sync.Ordering.Acquire), token_was_live)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let (ran, token_was_live) = run_cancel_probe()\n        ran == 0u64 && token_was_live\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"cancelling a sleeping task wakes it before it stores\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (ran, token_was_live) = run_cancel_probe()\n        assert ran == 0u64\n        assert token_was_live\n    }\n}\n\ntest \"the cancel probe is repeatable\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (first_ran, first_live) = run_cancel_probe()\n        let (second_ran, second_live) = run_cancel_probe()\n        assert first_ran == 0u64 && second_ran == 0u64\n        assert first_live && second_live\n    }\n}\n"
+}

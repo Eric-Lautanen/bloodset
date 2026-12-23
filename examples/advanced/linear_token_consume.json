@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "linear_token_consume",
+  "title": "Consume a linear token exactly once",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "linear",
+    "ownership"
+  ],
+  "prompt": "Define a `pub linear struct Token { pub id: u64 }` and `consume_token(move t: Token) -> u64` that destructures the token with `move` and returns its id. Show that linear tokens can live in a linear `Vec` built with `Vec.new_linear`, `push_linear` and drained with `Vec.drain_with`. Call `consume_token` from `main` and test both direct consumption and draining a two-token bag.",
+  "body": "pub linear struct Token {\n    pub id: u64,\n}\n\npub fn consume_token(move t: Token) -> u64 {\n    let Token { id } = move t\n    id\n}\n\npub fn main() -> u8 {\n    let token = Token { id: 7u64 }\n    if consume_token(move token) == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a linear token is consumed by move\" {\n    let token = Token { id: 42u64 }\n    assert consume_token(move token) == 42u64\n}\n\ntest \"a linear bag drains every token\" {\n    let bag: Vec<Token> = Vec.new_linear<Token>()\n    bag.push_linear(Token { id: 1u64 })\n    bag.push_linear(Token { id: 2u64 })\n    let sum = 0u64\n    Vec.drain_with<Token>(move bag, |move tk: Token| {\n        sum += consume_token(move tk)\n    })\n    assert sum == 3u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "shared_mutex_fork_increments",
+  "title": "Share a mutex-protected counter across forks",
+  "difficulty": "advanced",
+  "tags": [
+    "sync",
+    "shared",
+    "mutex",
+    "tasks"
+  ],
+  "prompt": "Write `increment(h: std.sync.Shared<std.sync.Mutex<u64>>, by: u64) -> u64` that locks the shared mutex with `with_mutex`, adds `by`, and returns the new value. Write `shared_total() -> u64 needs { std.tasks.Tasks }` that creates `Shared.new_mutex<u64>(10)`, scopes two forks that each `share()` a handle, increment by 1 and 2, and release their handle, joins both results, reads the final value, releases the shared mutex, and returns final value plus joined results. Call it from `main` and test under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn increment(h: std.sync.Shared<std.sync.Mutex<u64>>, by: u64) -> u64 {\n    std.sync.Shared.with_mutex<u64, u64>(h, |mut n: u64| -> u64 {\n        n += by\n        n\n    })\n}\n\npub fn shared_total() -> u64 needs { std.tasks.Tasks } {\n    let shared_mu = std.sync.Shared.new_mutex<u64>(10u64)\n    let joined = scope {\n        let a = fork {\n            let h = shared_mu.share()\n            let v = increment(h, 1u64)\n            std.sync.Shared.release_mutex<u64>(move h)\n            v\n        }\n        let b = fork {\n            let h = shared_mu.share()\n            let v = increment(h, 2u64)\n            std.sync.Shared.release_mutex<u64>(move h)\n            v\n        }\n        std.tasks.Task.join_ok(move a) + std.tasks.Task.join_ok(move b)\n    }\n    let final_value = std.sync.Shared.with_mutex<u64, u64>(shared_mu, |mut n: u64| -> u64 { n })\n    std.sync.Shared.release_mutex<u64>(move shared_mu)\n    final_value + joined\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        shared_total() == 37u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"two forks increment one shared mutex\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert shared_total() == 37u64\n    }\n}\n\ntest \"shared_total gives the same result on every run\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let first = shared_total()\n        let second = shared_total()\n        assert first == 37u64\n        assert second == 37u64\n    }\n}\n"
+}

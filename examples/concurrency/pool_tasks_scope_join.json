@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "pool_tasks_scope_join",
+  "title": "Run PoolTasks with Task.join and join_ok",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "pool-tasks",
+    "errors"
+  ],
+  "prompt": "Define a Copy failure enum `PoolError { Bad, Oversize }`. Write `may_succeed(ok: bool) -> u64 fails { PoolError }` returning 18 on success and failing with `.Bad` otherwise. Write `pool_results() -> (u64, u64) needs { std.tasks.Tasks }` that scopes an infallible fork `14 + 4` joined with `std.tasks.Task.join_ok` and a failing fork calling `may_succeed(false)?` joined with `std.tasks.Task.join`, mapping the caught error to 7. Call it from `main` under `provide { std.tasks.PoolTasks }` and test it under `provide { std.tasks.Tasks.Deterministic }`, also testing both paths of `may_succeed`.",
+  "body": "@derive(Copy)\npriv enum PoolError {\n    Bad,\n    Oversize,\n}\n\npriv fn may_succeed(ok: bool) -> u64 fails { PoolError } {\n    if ok {\n        18u64\n    } else {\n        fail PoolError.Bad\n    }\n}\n\npub fn pool_results() -> (u64, u64) needs { std.tasks.Tasks } {\n    scope {\n        let good = fork { 14u64 + 4u64 }\n        let bad = fork { may_succeed(false)? }\n        let good_value = std.tasks.Task.join_ok(move good)\n        let bad_value = match std.tasks.Task.join(move bad) {\n            .Ok(v) => v,\n            .Err(_) => 7u64,\n        }\n        (good_value, bad_value)\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.PoolTasks } {\n        let (good_value, bad_value) = pool_results()\n        good_value == 18u64 && bad_value == 7u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"join_ok and join handle success and failure tasks\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (good_value, bad_value) = pool_results()\n        assert good_value == 18u64\n        assert bad_value == 7u64\n    }\n}\n\ntest \"may_succeed maps its two outcomes\" {\n    let ok = try {\n        may_succeed(true)?\n    } catch {\n        PoolError.Bad => 0u64,\n        PoolError.Oversize => 0u64,\n    }\n    let bad = try {\n        let _ = may_succeed(false)?\n        false\n    } catch {\n        PoolError.Bad => true,\n        PoolError.Oversize => false,\n    }\n    assert ok == 18u64\n    assert bad\n}\n"
+}

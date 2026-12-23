@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "race_parse_attempts",
+  "title": "Race two parse attempts with race_ok",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "race",
+    "parsing"
+  ],
+  "prompt": "Define a Copy failure struct `ParseFail { code: u64 }`. Write `parse_or_fail(text: str) -> u64 fails { ParseFail }` that parses a decimal number with `std.num.parse_u64` and maps `std.Malformed` to code 1 and `std.Overflow` to code 2. Write `first_valid(a: str, b: str) -> u64 needs { std.tasks.Tasks } fails { ParseFail }` that uses `race_ok` over the two parse attempts. Call it from `main` and test that a valid arm wins over an invalid one and that two invalid inputs fail under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "@derive(Copy)\npriv struct ParseFail {\n    code: u64,\n}\n\npriv fn parse_or_fail(text: str) -> u64 fails { ParseFail } {\n    let value: u64 = try {\n        std.num.parse_u64(text)?\n    } catch {\n        std.Malformed { .. } => fail ParseFail { code: 1u64 },\n        std.Overflow {} => fail ParseFail { code: 2u64 },\n    }\n    value\n}\n\npub fn first_valid(a: str, b: str) -> u64 needs { std.tasks.Tasks } fails { ParseFail } {\n    race_ok {\n        { parse_or_fail(a)? },\n        { parse_or_fail(b)? },\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        try {\n            first_valid(\"nope\", \"42\")? == 42u64\n        } catch {\n            ParseFail { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"the valid arm wins when the other arm fails to parse\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let left_bad = try {\n            first_valid(\"bad\", \"42\")?\n        } catch {\n            ParseFail { .. } => 0u64,\n        }\n        let right_bad = try {\n            first_valid(\"13\", \"x\")?\n        } catch {\n            ParseFail { .. } => 0u64,\n        }\n        assert left_bad == 42u64\n        assert right_bad == 13u64\n    }\n}\n\ntest \"two invalid inputs surface a parse failure\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let code = try {\n            let _ = first_valid(\"x\", \"y\")?\n            0u64\n        } catch {\n            ParseFail { code } => code,\n        }\n        assert code == 1u64\n    }\n}\n"
+}

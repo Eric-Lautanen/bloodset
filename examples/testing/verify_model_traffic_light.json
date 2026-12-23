@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "verify_model_traffic_light",
+  "title": "Explore a cyclic traffic light model",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "verify",
+    "model-checking"
+  ],
+  "prompt": "Model a cyclic traffic light with `LightState { phase: u64 }` where phases 0, 1 and 2 mean green, yellow and red, and one action `Tick` that advances `(phase + 1) % 3`. Implement `verify.Model` and `verify.Named`, expose `next_phase(phase: u64) -> u64` and `phase_name(phase: u64) -> str`, and a `LightImpl` implementing `verify.Sut` for the same three states. Use `verify.spec` with `explore` to check there are exactly 3 states and the space is exhausted, then `conform` to check the implementation. Call the helpers from `main`.",
+  "body": "pub fn next_phase(phase: u64) -> u64 {\n    (phase + 1u64) % 3u64\n}\n\npub fn phase_name(phase: u64) -> str {\n    match phase {\n        0u64 => \"green\",\n        1u64 => \"yellow\",\n        _ => \"red\",\n    }\n}\n\n@derive(Eq, Hash, Copy)\npub struct LightState {\n    pub phase: u64,\n}\n\n@derive(Eq, Hash, Copy)\npub enum LightAct {\n    Tick,\n}\n\n@derive(Copy)\npub struct LightModel {}\n\nimpl verify.Model<LightState, LightAct> for LightModel {\n    fn init(_m: Self, mut out: Vec<LightState>) {\n        out.push(LightState { phase: 0u64 })\n    }\n\n    fn actions(_m: Self, _s: LightState, mut out: Vec<LightAct>) {\n        out.push(.Tick)\n    }\n\n    fn step(_m: Self, s: LightState, a: LightAct) -> Option<LightState> {\n        match a {\n            .Tick => Option.Some(LightState { phase: next_phase(s.phase) }),\n        }\n    }\n}\n\nimpl verify.Named<LightAct> for LightModel {\n    fn action_name(_m: Self, _a: LightAct) -> str {\n        \"tick\"\n    }\n}\n\n@derive(Copy)\npriv struct LightImpl {\n    priv phase: u64,\n}\n\nimpl verify.Sut<LightState, LightAct> for LightImpl {\n    fn reset(mut sut: Self) {\n        sut.phase = 0u64\n    }\n\n    fn observe(sut: Self) -> LightState {\n        LightState { phase: sut.phase }\n    }\n\n    fn apply(mut sut: Self, _a: LightAct) fails { verify.Refused } {\n        sut.phase = next_phase(sut.phase)\n    }\n}\n\npub fn main() -> u8 {\n    if next_phase(2u64) == 0u64 && phase_name(1u64) == \"yellow\" { 0u8 } else { 1u8 }\n}\n\ntest \"the traffic light cycle has three reachable states\" {\n    let sp = verify.spec<LightModel, LightState, LightAct>(LightModel {})\n    let space = sp.explore(.{ name: \"traffic_light\" })\n    assert verify.Space.states_len(space) == 3u64\n    assert verify.Space.is_exhausted(space)\n}\n\ntest \"the traffic light implementation conforms to the model\" {\n    let sp = verify.spec<LightModel, LightState, LightAct>(LightModel {})\n    let space = sp.explore(.{ name: \"traffic_light_impl\" })\n    let sut = LightImpl { phase: 0u64 }\n    sp.conform(space, mut sut, .{ name: \"traffic_light_impl\" })\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"verify\", source: .Blood }]"
+}

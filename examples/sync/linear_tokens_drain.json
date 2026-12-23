@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "linear_tokens_drain",
+  "title": "Consume linear tokens stored in a Vec and an Option",
+  "difficulty": "advanced",
+  "tags": [
+    "sync",
+    "linear-types",
+    "ownership",
+    "vec"
+  ],
+  "prompt": "Define a linear struct `Ticket { pub id: u64 }` and `consume_ticket(move t: Ticket) -> u64` that destructures the ticket and returns its id. Write `drain_tickets() -> u64` that builds a linear `Vec<Ticket>` with `Vec.new_linear<Ticket>()`, adds tickets with `push_linear`, drains them with `Vec.drain_with<Ticket>(move bag, |move tk: Ticket| ...)` accumulating ids, then moves a `Ticket` out of an `Option<Ticket>` with `match move opt` and adds that id too. Call it from `main` and test the drain sum and the option payload separately.",
+  "body": "pub linear struct Ticket {\n    pub id: u64,\n}\n\npub fn consume_ticket(move t: Ticket) -> u64 {\n    let Ticket { id } = move t\n    id\n}\n\npub fn drain_tickets() -> u64 {\n    let bag: Vec<Ticket> = Vec.new_linear<Ticket>()\n    bag.push_linear(Ticket { id: 4u64 })\n    bag.push_linear(Ticket { id: 6u64 })\n    let total = 0u64\n    Vec.drain_with<Ticket>(move bag, |move tk: Ticket| {\n        total += consume_ticket(move tk)\n    })\n    let opt: Option<Ticket> = .Some(Ticket { id: 9u64 })\n    let extra = match move opt {\n        .Some(tk) => consume_ticket(move tk),\n        .None => 0u64,\n    }\n    total + extra\n}\n\npub fn single_option_ticket() -> u64 {\n    let opt: Option<Ticket> = .Some(Ticket { id: 12u64 })\n    match move opt {\n        .Some(tk) => consume_ticket(move tk),\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = drain_tickets() == 19u64 && single_option_ticket() == 12u64\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"draining a linear vector consumes every ticket once\" {\n    assert drain_tickets() == 19u64\n}\n\ntest \"matching a moved option consumes its ticket\" {\n    assert single_option_ticket() == 12u64\n    let none: Option<Ticket> = .None\n    let value = match move none {\n        .Some(tk) => consume_ticket(move tk),\n        .None => 0u64,\n    }\n    assert value == 0u64\n}\n"
+}

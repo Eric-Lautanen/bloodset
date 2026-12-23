@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "overflow_wrap_math",
+  "title": "Wrapping arithmetic with the overflow attribute",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "overflow",
+    "arithmetic"
+  ],
+  "prompt": "Write three functions annotated `@overflow(wrap)`: `wrap_add(a: u8, b: u8) -> u8`, `wrap_sub(a: u8, b: u8) -> u8` and `wrap_mul(a: u8, b: u8) -> u8`. They must wrap modulo 256 instead of trapping like the language default. Call all three from `main` and test wrapping and non-wrapping inputs.",
+  "body": "@overflow(wrap)\npub fn wrap_add(a: u8, b: u8) -> u8 {\n    a + b\n}\n\n@overflow(wrap)\npub fn wrap_sub(a: u8, b: u8) -> u8 {\n    a - b\n}\n\n@overflow(wrap)\npub fn wrap_mul(a: u8, b: u8) -> u8 {\n    a * b\n}\n\npub fn main() -> u8 {\n    if wrap_add(250u8, 10u8) == 4u8 && wrap_sub(2u8, 3u8) == 255u8 && wrap_mul(16u8, 16u8) == 0u8 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"wrapping addition and subtraction wrap at 256\" {\n    assert wrap_add(250u8, 10u8) == 4u8\n    assert wrap_add(255u8, 1u8) == 0u8\n    assert wrap_add(1u8, 2u8) == 3u8\n    assert wrap_sub(2u8, 3u8) == 255u8\n    assert wrap_sub(10u8, 4u8) == 6u8\n}\n\ntest \"wrapping multiplication wraps at 256\" {\n    assert wrap_mul(16u8, 16u8) == 0u8\n    assert wrap_mul(20u8, 20u8) == 144u8\n    assert wrap_mul(3u8, 4u8) == 12u8\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
