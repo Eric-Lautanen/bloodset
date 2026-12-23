@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "default_builder",
+  "title": "Default values and struct update builders",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "struct-update"
+  ],
+  "prompt": "Define `Paging { page: u64, size: u64, newest_first: bool }` deriving `std.Default, Eq, Show, Copy`, plus `Paging.with_page` and `Paging.with_size` using struct update syntax. Test defaults, chained updates and Show output.",
+  "body": "@derive(std.Default, Eq, Show, Copy)\npub struct Paging {\n    pub page: u64,\n    pub size: u64,\n    pub newest_first: bool,\n}\n\npub fn Paging.with_page(p: Paging, page: u64) -> Paging {\n    Paging { page, ..p }\n}\n\npub fn Paging.with_size(p: Paging, size: u64) -> Paging {\n    Paging { size, ..p }\n}\n\npub fn main() -> u8 {\n    let base: Paging = std.Default.default()\n    let tuned = base.with_page(3u64).with_size(50u64)\n    if tuned.page == 3u64 && tuned.size == 50u64 && !tuned.newest_first { 0u8 } else { 1u8 }\n}\n\ntest \"Default zeroes every field\" {\n    let p: Paging = std.Default.default()\n    assert p.page == 0u64\n    assert p.size == 0u64\n    assert !p.newest_first\n}\n\ntest \"struct update builders change one field at a time\" {\n    let base = Paging { page: 1, size: 20, newest_first: true }\n    let next = base.with_page(4u64)\n    assert next.page == 4u64 && next.size == 20u64 && next.newest_first\n    assert base.page == 1u64\n    let resized = base.with_size(100u64)\n    assert resized.size == 100u64 && resized.page == 1u64\n}\n\ntest \"Show prints field names and values\" {\n    let text = std.text.show(Paging { page: 2, size: 25, newest_first: false })\n    assert text.contains(\"Paging\")\n    assert text.contains(\"25\")\n}\n"
+}

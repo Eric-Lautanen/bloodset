@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "u64_rotations",
+  "title": "Rotating 64-bit values",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "bits",
+    "rotation"
+  ],
+  "prompt": "Write `rotl(x, n)` and `rotr(x, n)` wrapping `std.u64.rotate_left/rotate_right` with `n % 64`. Test that rotating left then right restores the value for every shift amount, plus leading/trailing zero counts.",
+  "body": "pub fn rotl(x: u64, n: u64) -> u64 {\n    std.u64.rotate_left(x, n % 64u64)\n}\n\npub fn rotr(x: u64, n: u64) -> u64 {\n    std.u64.rotate_right(x, n % 64u64)\n}\n\npub fn main() -> u8 {\n    let x = 0x1234_5678_9abc_def0u64\n    if rotr(rotl(x, 13u64), 13u64) == x { 0u8 } else { 1u8 }\n}\n\ntest \"rotate by 64 is the identity\" {\n    let x = 0xdead_beef_cafe_babeu64\n    assert rotl(x, 64u64) == x\n    assert rotr(x, 0u64) == x\n}\n\ntest \"rotate left then right restores the value\" {\n    let x = 0x1234_5678_9abc_def0u64\n    let n = 0u64\n    while n < 70u64 {\n        assert rotr(rotl(x, n), n) == x\n        n += 1u64\n    }\n}\n\ntest \"leading and trailing zeros of powers of two\" {\n    assert std.u64.leading_zeros(1u64) == 63u64\n    assert std.u64.trailing_zeros(1u64 << 40u64) == 40u64\n    assert std.u64.popcount(0xffu64) == 8u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "memfs_fixture",
+  "title": "MemFs as a per-test filesystem fixture",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "filesystem",
+    "memfs",
+    "testing"
+  ],
+  "prompt": "Write `seed_files()` needing `std.sys.Fs` that writes three text files and returns their paths. Test it under `provide { std.sys.MemFs }` that the files exist with the right contents and that missing paths report absent.",
+  "body": "priv fn seed_files() -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {\n    let names: Vec<str> = [\"/a.txt\", \"/b.txt\", \"/c.txt\"]\n    for p in names {\n        std.sys.write_text(p, \"data:${p}\")?\n    }\n    names\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"MemFs fixture writes readable files\" {\n    provide { std.sys.MemFs } {\n        let names = seed_files()?\n        assert names.len() == 3u64\n        assert std.sys.Fs.read_text(\"/a.txt\")? == \"data:/a.txt\"\n        let present = std.sys.Fs.exists(\"/b.txt\")?\n        let missing = std.sys.Fs.exists(\"/missing.txt\")?\n        assert present\n        assert !missing\n    }\n}\n\ntest \"overwriting a fixture file replaces its contents\" {\n    provide { std.sys.MemFs } {\n        let _ = seed_files()?\n        std.sys.write_text(\"/a.txt\", \"changed\")?\n        assert std.sys.Fs.read_text(\"/a.txt\")? == \"changed\"\n    }\n}\n"
+}

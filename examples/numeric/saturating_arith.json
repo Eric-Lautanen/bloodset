@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "saturating_arith",
+  "title": "Saturating multiply and add",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "overflow",
+    "u64"
+  ],
+  "prompt": "Write `saturating_mul(a, b)` and `saturating_add(a, b)` that clamp at `std.u64.MAX` instead of overflowing. Test ordinary values, zeros and the boundaries around `u64.MAX`.",
+  "body": "pub fn saturating_mul(a: u64, b: u64) -> u64 {\n    if a == 0u64 || b == 0u64 {\n        return 0u64\n    }\n    if a > std.u64.MAX / b {\n        std.u64.MAX\n    } else {\n        a * b\n    }\n}\n\npub fn saturating_add(a: u64, b: u64) -> u64 {\n    let (sum, carry) = std.u64.add_carry(a, b, 0u64)\n    if carry != 0u64 { std.u64.MAX } else { sum }\n}\n\npub fn main() -> u8 {\n    if saturating_mul(3u64, 4u64) == 12u64 && saturating_add(std.u64.MAX, 1u64) == std.u64.MAX { 0u8 } else { 1u8 }\n}\n\ntest \"saturating_mul clamps instead of overflowing\" {\n    assert saturating_mul(1000u64, 1000u64) == 1000000u64\n    assert saturating_mul(std.u64.MAX, 2u64) == std.u64.MAX\n    assert saturating_mul(0u64, std.u64.MAX) == 0u64\n    assert saturating_mul(2u64, 0u64) == 0u64\n}\n\ntest \"saturating_add clamps at u64.MAX\" {\n    assert saturating_add(1u64, 2u64) == 3u64\n    assert saturating_add(std.u64.MAX, 0u64) == std.u64.MAX\n    assert saturating_add(std.u64.MAX, 1u64) == std.u64.MAX\n    assert saturating_add(std.u64.MAX - 5u64, 5u64) == std.u64.MAX\n}\n"
+}

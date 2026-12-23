@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_builder",
+  "title": "Building byte buffers with std.bytes.Bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "builder"
+  ],
+  "prompt": "Write `build_key(prefix, id, suffix)` and `byte_len(text)` using `std.bytes.Bytes.push_str`, `push_u64`, `push_byte` and `to_str`. Test key assembly, empty parts and that byte lengths match the string length.",
+  "body": "pub fn build_key(prefix: str, id: u64, suffix: str) -> str {\n    let out = std.bytes.Bytes.new()\n    out.push_str(prefix)\n    out.push_u64(id)\n    out.push_str(suffix)\n    out.to_str() ?? \"\"\n}\n\npub fn byte_len(text: str) -> u64 {\n    let out = std.bytes.Bytes.new()\n    out.push_str(text)\n    out.len()\n}\n\npub fn main() -> u8 {\n    if build_key(\"user:\", 42u64, \"/profile\") == \"user:42/profile\" && byte_len(\"blood\") == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"build_key joins text and numbers\" {\n    assert build_key(\"user:\", 42u64, \"/profile\") == \"user:42/profile\"\n    assert build_key(\"\", 0u64, \"\") == \"0\"\n    assert build_key(\"[\", 7u64, \"]\") == \"[7]\"\n}\n\ntest \"byte_len counts bytes pushed into a builder\" {\n    assert byte_len(\"blood\") == 5u64\n    assert byte_len(\"\") == 0u64\n    assert byte_len(\"a\\u{e9}\") == 3u64\n}\n"
+}

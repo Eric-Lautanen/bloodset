@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_cases",
+  "title": "Table-driven test cases",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "if"
+  ],
+  "prompt": "Write `classify(n: i64) -> str` returning `negative`, `zero`, `small` (1-9) or `large` (10+). Test it with a table of `(input, expected)` tuples and separately at the range boundaries.",
+  "body": "priv fn classify(n: i64) -> str {\n    if n < 0 {\n        \"negative\"\n    } else if n == 0 {\n        \"zero\"\n    } else if n < 10 {\n        \"small\"\n    } else {\n        \"large\"\n    }\n}\n\npub fn main() -> u8 {\n    if classify(0i64) == \"zero\" { 0u8 } else { 1u8 }\n}\n\ntest \"classify covers every range\" {\n    let cases: Vec<(i64, str)> = [\n        (-5i64, \"negative\"),\n        (0i64, \"zero\"),\n        (7i64, \"small\"),\n        (10i64, \"large\"),\n        (999i64, \"large\"),\n    ]\n    for c in cases {\n        assert classify(c.0) == c.1\n    }\n}\n\ntest \"boundaries between ranges\" {\n    assert classify(-1i64) == \"negative\"\n    assert classify(1i64) == \"small\"\n    assert classify(9i64) == \"small\"\n    assert classify(10i64) == \"large\"\n}\n"
+}

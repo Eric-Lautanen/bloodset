@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "sample_unique",
+  "title": "Sampling distinct numbers with a bitmask",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "seeded",
+    "sampling"
+  ],
+  "prompt": "Write `draw_unique(seed, pool, k)` that draws `k` distinct numbers below `pool` (pool <= 64) using a bitmask. Test distinctness, bounds, deterministic order and asking for more than the pool.",
+  "body": "pub fn draw_unique(seed: u64, pool: u64, k: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if k > pool {\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    let seen = 0u64\n    while out.len() < k {\n        let pick = rng.below(pool)\n        let bit = 1u64 << pick\n        if (seen & bit) == 0u64 {\n            seen |= bit\n            out.push(pick)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs = draw_unique(5u64, 10u64, 4u64)\n    if xs.len() == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"draws are distinct and inside the pool\" {\n    let xs = draw_unique(11u64, 12u64, 8u64)\n    assert xs.len() == 8u64\n    let seen = 0u64\n    for x in xs {\n        assert x < 12u64\n        let bit = 1u64 << x\n        assert (seen & bit) == 0u64\n        seen |= bit\n    }\n}\n\ntest \"asking for more than the pool yields nothing\" {\n    let xs = draw_unique(1u64, 3u64, 4u64)\n    assert xs.len() == 0u64\n}\n\ntest \"same seed yields the same draw order\" {\n    let a = draw_unique(9u64, 20u64, 5u64)\n    let b = draw_unique(9u64, 20u64, 5u64)\n    assert a == b\n}\n"
+}

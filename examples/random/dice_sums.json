@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "dice_sums",
+  "title": "Histogram of two dice",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "seeded",
+    "histogram"
+  ],
+  "prompt": "Write `dice_sums(seed, rolls)` that rolls two six-sided dice `rolls` times and returns an 11-bucket histogram indexed by the sum minus two. Test the total count, determinism and that the middle bucket beats the tails.",
+  "body": "pub fn dice_sums(seed: u64, rolls: u64) -> Vec<u64> {\n    let counts: Vec<u64> = []\n    let i = 0u64\n    while i < 11u64 {\n        counts.push(0u64)\n        i += 1u64\n    }\n    let rng = std.rand.seeded(seed)\n    let r = 0u64\n    while r < rolls {\n        let a = rng.below(6u64)\n        let b = rng.below(6u64)\n        let idx = a + b\n        counts[idx] = counts[idx] + 1u64\n        r += 1u64\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let c = dice_sums(1u64, 100u64)\n    let total = 0u64\n    for x in c {\n        total += x\n    }\n    if total == 100u64 { 0u8 } else { 1u8 }\n}\n\ntest \"dice sums add up to the number of rolls\" {\n    let counts = dice_sums(3u64, 500u64)\n    assert counts.len() == 11u64\n    let total = 0u64\n    for x in counts {\n        total += x\n    }\n    assert total == 500u64\n    assert counts[0] + counts[10] < counts[5]\n}\n\ntest \"same seed repeats the histogram\" {\n    let a = dice_sums(8u64, 200u64)\n    let b = dice_sums(8u64, 200u64)\n    assert a == b\n}\n"
+}

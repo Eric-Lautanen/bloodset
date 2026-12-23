@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "span_error_status",
+  "title": "Span status and end_with",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "span",
+    "tracing"
+  ],
+  "prompt": "Write `run_job()` that opens a span, marks it failed and ends it, and `finish_ok()` that ends a span with `.Ok` and fields. Test both under `provide { std.Log.Null }`.",
+  "body": "pub fn run_job() -> u64 needs { std.Log } {\n    let span = std.Log.span(\"job\", [.Str(\"job\", \"sync\")])\n    span.mark_error()\n    span.end()\n    7u64\n}\n\npub fn finish_ok() needs { std.Log } {\n    let span = std.Log.span(\"job\", [])\n    span.end_with(.Ok, [.Uint(\"rows\", 12u64)])\n}\n\npub fn main() -> u8 {\n    provide { std.Log.Null } {\n        let v = run_job()\n        finish_ok()\n        if v == 7u64 { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"span status helpers work under Log.Null\" {\n    provide { std.Log.Null } {\n        let span = std.Log.span(\"op\", [])\n        assert !span.is_active()\n        span.set_status(.Error)\n        span.mark_error()\n        span.end()\n    }\n}\n\ntest \"run_job returns its value while logging is disabled\" {\n    provide { std.Log.Null } {\n        assert run_job() == 7u64\n        finish_ok()\n    }\n}\n"
+}

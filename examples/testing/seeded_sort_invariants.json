@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "seeded_sort_invariants",
+  "title": "Seeded property tests for sorting",
+  "difficulty": "advanced",
+  "tags": [
+    "testing",
+    "property-test",
+    "sort",
+    "random"
+  ],
+  "prompt": "Write `sorted_copy(xs)` and `random_vec(seed, n)` using `std.rand.seeded`. Add a seeded test `(seed: u64)` that asserts sorting keeps the length and sum and never produces a descending pair.",
+  "body": "priv fn sorted_copy(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x)\n    }\n    out.sort()\n    out\n}\n\npriv fn random_vec(seed: u64, n: u64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        out.push(rng.below(1000u64))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 1, 2]\n    let s = sorted_copy(xs)\n    if s[0] == 1u64 && s[2] == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sorting a random vector keeps length, order and sum\" (seed: u64) {\n    let xs = random_vec(seed, 16u64)\n    let sorted = sorted_copy(xs)\n    assert sorted.len() == 16u64\n    let sum_before = 0u64\n    for x in xs {\n        sum_before += x\n    }\n    let sum_after = 0u64\n    let i = 0u64\n    while i < sorted.len() {\n        sum_after += sorted[i]\n        if i > 0u64 {\n            assert sorted[i - 1u64] <= sorted[i]\n        }\n        i += 1u64\n    }\n    assert sum_after == sum_before\n}\n"
+}

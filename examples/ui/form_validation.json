@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "form_validation",
+  "title": "Validating form fields in state",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "form",
+    "validation"
+  ],
+  "prompt": "Write `Form { email: str, age: str }` with `Msg { Submit }` and `apply(mut s, msg)` setting `s.valid` from `email_ok` and `age_ok` helpers. Draw the fields, a submit button and an error label; test validation rules and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Submit,\n}\n\npub struct State {\n    pub email: str,\n    pub age: str,\n    pub valid: bool = false,\n    pub attempted: bool = false,\n}\n\npriv fn email_ok(email: str) -> bool {\n    email.contains(\"@\") && email.contains(\".\")\n}\n\npriv fn age_ok(age: str) -> bool {\n    let n = std.num.parse_u64(age) ?? 0\n    n >= 18u64 && n <= 120u64\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Submit => {\n            s.attempted = true\n            s.valid = email_ok(s.email) && age_ok(s.age)\n        },\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"form\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"email\", \"Email: ${s.email}\", ui.StyleId.none())\n        v.text(\"age\", \"Age: ${s.age}\", ui.StyleId.none())\n        let note = if !s.attempted {\n            \"Not submitted\"\n        } else if s.valid {\n            \"Looks good\"\n        } else {\n            \"Check the fields\"\n        }\n        v.text(\"note\", note, ui.StyleId.none())\n        v.button(\"submit\", \"Submit\", .Submit)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { email: \"ada@example.com\", age: \"30\" }\n    apply(mut s, .Submit)\n    if s.valid { 0u8 } else { 1u8 }\n}\n\ntest \"submit validates both fields\" {\n    let good = State { email: \"ada@example.com\", age: \"30\" }\n    apply(mut good, .Submit)\n    assert good.attempted && good.valid\n    let young = State { email: \"ada@example.com\", age: \"16\" }\n    apply(mut young, .Submit)\n    assert young.attempted && !young.valid\n    let bad_mail = State { email: \"ada\", age: \"30\" }\n    apply(mut bad_mail, .Submit)\n    assert !bad_mail.valid\n    let bad_age = State { email: \"ada@example.com\", age: \"old\" }\n    apply(mut bad_age, .Submit)\n    assert !bad_age.valid\n}\n\ntest \"the form renders headless\" {\n    let w = ui.Scene.open<Msg>(40, 320.0, 200.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { email: \"ada@example.com\", age: \"30\" }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

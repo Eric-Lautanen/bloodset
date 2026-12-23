@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "shopping_cart",
+  "title": "Cart totals with a volume discount",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "vec",
+    "pricing"
+  ],
+  "prompt": "Write `Item { sku: str, price: u64, qty: u64 }`, `line_total(item)`, `subtotal(items)`, `discount(sub)` (10% from 10000 cents) and `grand_total(items)`. Test line totals, the discount threshold and the final total.",
+  "body": "pub struct Item {\n    pub sku: str,\n    pub price: u64,\n    pub qty: u64,\n}\n\npub fn line_total(item: Item) -> u64 {\n    item.price * item.qty\n}\n\npub fn subtotal(items: Vec<Item>) -> u64 {\n    let total = 0u64\n    for item in items {\n        total += line_total(item)\n    }\n    total\n}\n\npub fn discount(sub: u64) -> u64 {\n    if sub >= 10000u64 { sub / 10u64 } else { 0u64 }\n}\n\npub fn grand_total(items: Vec<Item>) -> u64 {\n    let sub = subtotal(items)\n    sub - discount(sub)\n}\n\npub fn main() -> u8 {\n    let cart: Vec<Item> = [\n        Item { sku: \"pen\", price: 250, qty: 4 },\n        Item { sku: \"pad\", price: 9000, qty: 1 },\n    ]\n    if grand_total(cart) == 9000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"line totals multiply price by quantity\" {\n    assert line_total(Item { sku: \"a\", price: 125, qty: 3 }) == 375u64\n    assert line_total(Item { sku: \"a\", price: 125, qty: 0 }) == 0u64\n}\n\ntest \"discount applies only from the threshold\" {\n    assert discount(9999u64) == 0u64\n    assert discount(10000u64) == 1000u64\n    assert discount(25000u64) == 2500u64\n}\n\ntest \"grand_total subtracts the volume discount\" {\n    let cart: Vec<Item> = [\n        Item { sku: \"pen\", price: 250, qty: 4 },\n        Item { sku: \"pad\", price: 9000, qty: 1 },\n    ]\n    assert grand_total(cart) == 9000u64\n    let small: Vec<Item> = [Item { sku: \"pin\", price: 100, qty: 2 }]\n    assert grand_total(small) == 200u64\n}\n"
+}

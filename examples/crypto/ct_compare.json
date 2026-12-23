@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "ct_compare",
+  "title": "Constant-time byte comparison",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "constant-time",
+    "equality"
+  ],
+  "prompt": "Write `equal_bytes(a, b)` wrapping `std.crypto.ct_eq`. Test equal inputs, differing bytes, length mismatches and empty inputs.",
+  "body": "pub fn equal_bytes(a: [u8], b: [u8]) -> bool {\n    std.crypto.ct_eq(a, b)\n}\n\npub fn main() -> u8 {\n    if equal_bytes(\"token\", \"token\") && !equal_bytes(\"token\", \"tokeN\") { 0u8 } else { 1u8 }\n}\n\ntest \"ct_eq accepts identical bytes only\" {\n    assert equal_bytes(\"abc\", \"abc\")\n    assert !equal_bytes(\"abc\", \"abd\")\n    assert !equal_bytes(\"abc\", \"ab\")\n    assert !equal_bytes(\"\", \"a\")\n    assert equal_bytes(\"\", \"\")\n}\n\ntest \"ct_eq compares tags of the same length\" {\n    let tag = std.crypto.sha256(\"payload\")\n    let same = std.crypto.sha256(\"payload\")\n    let other = std.crypto.sha256(\"payload!\")\n    assert equal_bytes(tag, same)\n    assert !equal_bytes(tag, other)\n}\n"
+}

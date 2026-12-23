@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha512_streaming",
+  "title": "Incremental SHA-512 hashing",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "sha512",
+    "streaming"
+  ],
+  "prompt": "Write `digest_hex(text)` and `digest_chunks(parts)` using `std.crypto.Sha512.new/update/finish` and `std.enc.hex_str`. Test the FIPS vector for `abc` and that chunked updates equal one-shot hashing.",
+  "body": "pub fn digest_hex(text: str) -> str {\n    let h = std.crypto.Sha512.new()\n    h.update(std.bytes.of_str(text))\n    let sum = h.finish()\n    std.enc.hex_str(sum)\n}\n\npub fn digest_chunks(parts: Vec<str>) -> str {\n    let h = std.crypto.Sha512.new()\n    for p in parts {\n        h.update(std.bytes.of_str(p))\n    }\n    let sum = h.finish()\n    std.enc.hex_str(sum)\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"ab\", \"c\"]\n    if digest_chunks(parts) == digest_hex(\"abc\") { 0u8 } else { 1u8 }\n}\n\ntest \"sha512 matches the abc vector\" {\n    assert digest_hex(\"abc\") == \"ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f\"\n}\n\ntest \"incremental sha512 equals one-shot hashing\" {\n    let parts: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert digest_chunks(parts) == digest_hex(\"abc\")\n    let empty: Vec<str> = []\n    assert digest_chunks(empty) == digest_hex(\"\")\n}\n"
+}

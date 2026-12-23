@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_fib_table",
+  "title": "Bounded parallel computation of values",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "bounded",
+    "tasks"
+  ],
+  "prompt": "Write `squares_upto(n)` using `std.tasks.for_n_bounded<u64>(n, 2u64, ...)` returning `i * i` for `0..n`, and `sum_squares(n)` summing it. Test order, small n and zero under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn squares_upto(n: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<u64>(n, 2u64, |i: u64| -> u64 { i * i })\n}\n\npub fn sum_squares(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in squares_upto(n) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { sum_squares(4u64) == 14u64 }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"squares_upto returns values in index order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = squares_upto(5u64)\n        assert xs.len() == 5u64\n        assert xs[0] == 0u64 && xs[1] == 1u64 && xs[4] == 16u64\n    }\n}\n\ntest \"zero and one element inputs work\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert squares_upto(0u64).len() == 0u64\n        assert sum_squares(1u64) == 0u64\n        assert sum_squares(0u64) == 0u64\n    }\n}\n"
+}

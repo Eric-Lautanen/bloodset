@@ -1,0 +1,14 @@
+{
+  "category": "crypto",
+  "slug": "redacted_config",
+  "title": "Hiding secrets inside a config struct",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "redacted",
+    "show",
+    "security"
+  ],
+  "prompt": "Write a `Config` struct holding `host: str` and `api_key: std.Redacted<str>` plus `describe(c)`. Test that interpolation and derived `Show` print `<REDACTED>` while `expose()` returns the secret.",
+  "body": "@derive(std.Show)\npub struct Config {\n    pub host: str,\n    pub api_key: std.Redacted<str>,\n}\n\npub fn describe(c: Config) -> str {\n    \"host=${c.host} key=${c.api_key}\"\n}\n\npub fn main() -> u8 {\n    let cfg = Config { host: \"api.example.com\", api_key: std.Redacted.new(\"sk-live-123\") }\n    if describe(cfg) == \"host=api.example.com key=<REDACTED>\" { 0u8 } else { 1u8 }\n}\n\ntest \"interpolating a Redacted field hides the secret\" {\n    let cfg = Config { host: \"db.local\", api_key: std.Redacted.new(\"hunter2\") }\n    assert cfg.api_key.expose() == \"hunter2\"\n    assert describe(cfg) == \"host=db.local key=<REDACTED>\"\n}\n\ntest \"derived Show does not leak the secret\" {\n    let cfg = Config { host: \"db.local\", api_key: std.Redacted.new(\"hunter2\") }\n    let text = std.text.show(cfg)\n    assert text.contains(\"Config\")\n    assert !text.contains(\"hunter2\")\n}\n"
+}

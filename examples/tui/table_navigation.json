@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "table_navigation",
+  "title": "Table cursor navigation and paging",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "table",
+    "kit"
+  ],
+  "prompt": "Write `step_down(st, total, page)` and `step_up(st, total, page)` wrapping `tui.kit.TableState.move_by`, plus `window_rows(st, total, page) -> (u64, u64)` returning the visible bounds. Test clamping at both ends and that the offset keeps the cursor visible.",
+  "body": "pub fn step_down(mut st: tui.kit.TableState, total: u64, page: u64) -> bool {\n    st.move_by(1i64, total, page)\n}\n\npub fn step_up(mut st: tui.kit.TableState, total: u64, page: u64) -> bool {\n    st.move_by(-1i64, total, page)\n}\n\npub fn window_rows(st: tui.kit.TableState, total: u64, page: u64) -> (u64, u64) {\n    st.visible_bounds(total, page)\n}\n\npub fn main() -> u8 {\n    let st = tui.kit.TableState.new()\n    st.select(0u64, 10u64, 4u64)\n    let _ = step_down(mut st, 10u64, 4u64)\n    let _ = step_up(mut st, 10u64, 4u64)\n    let bounds = window_rows(st, 10u64, 4u64)\n    if bounds.0 <= bounds.1 { 0u8 } else { 1u8 }\n}\n\ntest \"moving down stops at the last row\" {\n    let st = tui.kit.TableState.new()\n    st.select(0u64, 5u64, 3u64)\n    assert step_down(mut st, 5u64, 3u64)\n    assert step_down(mut st, 5u64, 3u64)\n    assert st.selected == 2u64\n    assert step_down(mut st, 5u64, 3u64)\n    assert step_down(mut st, 5u64, 3u64)\n    assert st.selected == 4u64\n    assert !step_down(mut st, 5u64, 3u64)\n}\n\ntest \"moving up stops at the first row\" {\n    let st = tui.kit.TableState.new()\n    st.select(2u64, 5u64, 3u64)\n    assert step_up(mut st, 5u64, 3u64)\n    assert st.selected == 1u64\n    assert step_up(mut st, 5u64, 3u64)\n    assert st.selected == 0u64\n    assert !step_up(mut st, 5u64, 3u64)\n}\n\ntest \"the visible window keeps the selected row on screen\" {\n    let st = tui.kit.TableState.new()\n    st.select(0u64, 20u64, 5u64)\n    let k = 0u64\n    while k < 12u64 {\n        let _ = step_down(mut st, 20u64, 5u64)\n        let bounds = window_rows(st, 20u64, 5u64)\n        assert st.selected >= bounds.0 && st.selected <= bounds.1\n        k += 1u64\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

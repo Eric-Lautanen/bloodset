@@ -1,0 +1,12 @@
+{
+  "category": "logging",
+  "slug": "field_values",
+  "title": "Typed log fields",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields"
+  ],
+  "prompt": "Write `build_fields()` returning a `Vec<std.log.Field>` with Str, Uint, Int, Float and Bool fields. Test that each field's `key()` matches its name and that fields can be logged under `std.Log.Null`.",
+  "body": "pub fn build_fields() -> Vec<std.log.Field> {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"method\", \"POST\"),\n        .Uint(\"status\", 201u64),\n        .Int(\"delta\", -5i64),\n        .Float(\"ratio\", 0.5f64),\n        .Bool(\"cached\", true),\n    ]\n    fields\n}\n\npub fn main() -> u8 {\n    let fields = build_fields()\n    if fields.len() == 5u64 && fields[0].key() == \"method\" { 0u8 } else { 1u8 }\n}\n\ntest \"field keys match their names\" {\n    let fields = build_fields()\n    let keys: Vec<str> = [\"method\", \"status\", \"delta\", \"ratio\", \"cached\"]\n    assert fields.len() == 5u64 && keys.len() == 5u64\n    let i = 0u64\n    while i < fields.len() {\n        assert fields[i].key() == keys[i]\n        i += 1u64\n    }\n    assert i == 5u64\n}\n\ntest \"fields can be logged under Null without output\" {\n    provide { std.Log.Null } {\n        assert !std.Log.enabled(.Info, \"\")\n        std.Log.info(\"built\", [.Str(\"method\", \"POST\"), .Uint(\"status\", 201u64)])\n        std.Log.log(.Warn, \"billing\", \"retry\", [.Int(\"attempt\", 2i64), .Bool(\"cached\", true)])\n    }\n}\n"
+}

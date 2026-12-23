@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "counter_clamped",
+  "title": "A counter that never goes below zero",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "state",
+    "buttons"
+  ],
+  "prompt": "Write a TUI counter with `Msg { Inc, Dec }` where `Dec` clamps at zero. Draw both buttons plus the count, and test updates directly and through `tui.TestApp` presses.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Inc,\n    Dec,\n}\n\n@derive(Copy)\npub struct State {\n    pub count: u64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Count: ${s.count}\", .{ bold: true })\n        v.button(\"inc\", \"Increment\", .Inc)\n        v.button(\"dec\", \"Decrement\", .Dec)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Inc => s.count += 1,\n        .Dec => if s.count > 0 { s.count -= 1 },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"increment and decrement update the count\" {\n    let state = State { count: 1 }\n    update(mut state, .Inc)\n    update(mut state, .Inc)\n    assert state.count == 3\n    update(mut state, .Dec)\n    assert state.count == 2\n}\n\ntest \"decrement stops at zero\" {\n    let state = State { count: 0 }\n    update(mut state, .Dec)\n    assert state.count == 0\n    update(mut state, .Inc)\n    update(mut state, .Dec)\n    assert state.count == 0\n}\n\ntest \"the drawn frame shows the count\" {\n    let state = State { count: 4 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Count: 4\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.count == 5\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Count: 5\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

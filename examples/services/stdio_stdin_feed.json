@@ -1,0 +1,14 @@
+{
+  "category": "services",
+  "slug": "stdio_stdin_feed",
+  "title": "Feeding stdin through Stdio.Capture",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "stdio",
+    "io",
+    "testing"
+  ],
+  "prompt": "Write `read_trimmed()` needing `std.sys.Stdio` that reads every stdin line with `std.io.StdinLineReader` and trims it. Test it under `provide { std.sys.Stdio.Capture }` with `feed_text`, and check `stdin_left()` reports unread bytes.",
+  "body": "priv fn read_trimmed() -> Vec<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let lines: Vec<str> = []\n    while reader.next_line()? is .Some(line) {\n        let trimmed = line.trim()\n        lines.push(trimmed.clone())\n    }\n    lines\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"feed_text supplies lines to StdinLineReader\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"one\\n  two  \\nthree\\n\")\n        let lines = read_trimmed()?\n        assert lines.len() == 3u64\n        assert lines[0] == \"one\" && lines[1] == \"two\" && lines[2] == \"three\"\n        assert std.sys.Stdio.Capture.stdin_left() == 0u64\n    }\n}\n\ntest \"stdin_left reports unread bytes\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"pending\")\n        assert std.sys.Stdio.Capture.stdin_left() == 7u64\n    }\n}\n"
+}

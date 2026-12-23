@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "traceparent_validation",
+  "title": "Rejecting malformed traceparents",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "tracing",
+    "w3c"
+  ],
+  "prompt": "Write `parse(raw)` wrapping `std.log.parse_traceparent`. Test a valid sampled traceparent round-trips through `to_traceparent`, and that missing fields, all-zero ids and extra segments are rejected.",
+  "body": "pub fn parse(raw: str) -> Option<std.log.SpanContext> {\n    std.log.parse_traceparent(raw)\n}\n\npub fn main() -> u8 {\n    let ok = match parse(\"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\") {\n        .Some(c) => c.is_sampled(),\n        .None => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"valid traceparent parses into a sampled context\" {\n    let raw = \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\"\n    match parse(raw) {\n        .Some(c) => {\n            assert c.is_valid()\n            assert c.is_sampled()\n            assert c.to_traceparent() == .Some(raw)\n        },\n        .None => assert false,\n    }\n}\n\ntest \"malformed traceparents are rejected\" {\n    assert parse(\"\") is .None\n    assert parse(\"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7\") is .None\n    assert parse(\"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra\") is .None\n    assert parse(\"00-00000000000000000000000000000000-00f067aa0ba902b7-01\") is .None\n    assert parse(\"00-4bf92f3577b34da6a3ce929d0e0e4736-0000000000000000-01\") is .None\n}\n"
+}

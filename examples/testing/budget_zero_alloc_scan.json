@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_zero_alloc_scan",
+  "title": "Allocation-free scans with @budget",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "budget",
+    "performance"
+  ],
+  "prompt": "Write `count_above(xs, limit)` and `is_palindrome_bytes(text)` marked `@budget(max_heap_allocs: 0)` and test them with several inputs so any heap allocation fails the test.",
+  "body": "@budget(max_heap_allocs: 0)\npriv fn count_above(xs: Vec<u64>, limit: u64) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        if xs[i] > limit {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\n@budget(max_heap_allocs: 0)\npriv fn is_palindrome_bytes(text: str) -> bool {\n    let lo = 0u64\n    let hi = text.len()\n    while lo < hi {\n        if text.byte(lo) != text.byte(hi - 1u64) {\n            return false\n        }\n        lo += 1u64\n        hi -= 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 5, 9]\n    if count_above(xs, 4u64) == 2u64 && is_palindrome_bytes(\"level\") { 0u8 } else { 1u8 }\n}\n\ntest \"count_above scans without heap allocations\" {\n    let xs: Vec<u64> = [1, 5, 9, 2]\n    assert count_above(xs, 4u64) == 2u64\n    let empty: Vec<u64> = []\n    assert count_above(empty, 0u64) == 0u64\n}\n\ntest \"is_palindrome_bytes is allocation free\" {\n    assert is_palindrome_bytes(\"racecar\")\n    assert !is_palindrome_bytes(\"blood\")\n    assert is_palindrome_bytes(\"\")\n    assert is_palindrome_bytes(\"aa\")\n}\n"
+}

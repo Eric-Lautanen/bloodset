@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "bigint_shift_pow",
+  "title": "Big integer shifts and powers of two",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bigint",
+    "bits"
+  ],
+  "prompt": "Write `power_of_two(exp)` using `std.bigint.BigInt.shl` and `shift_back(s)` using `shr` and `to_str`. Test 2^64 and 2^100, bit lengths, and round-tripping through a shift right.",
+  "body": "pub fn power_of_two(exp: u64) -> std.bigint.BigInt {\n    std.bigint.BigInt.one().shl(exp)\n}\n\npub fn shift_right_str(s: str, bits: u64) -> str {\n    let x = std.bigint.BigInt.parse(s) ?? std.bigint.BigInt.zero()\n    x.shr(bits).to_str()\n}\n\npub fn main() -> u8 {\n    if power_of_two(64u64).to_str() == \"18446744073709551616\" && shift_right_str(\"1024\", 10u64) == \"1\" { 0u8 } else { 1u8 }\n}\n\ntest \"shl builds exact powers of two\" {\n    assert power_of_two(0u64).to_str() == \"1\"\n    assert power_of_two(10u64).to_str() == \"1024\"\n    assert power_of_two(64u64).to_str() == \"18446744073709551616\"\n    assert power_of_two(100u64).bit_len() == 101u64\n}\n\ntest \"shr undoes shl\" {\n    assert shift_right_str(\"18446744073709551616\", 64u64) == \"1\"\n    assert shift_right_str(\"1024\", 10u64) == \"1\"\n    assert shift_right_str(\"1024\", 11u64) == \"0\"\n}\n\ntest \"BigInt.pow matches repeated shifting\" {\n    let p = std.bigint.BigInt.from_u64(2u64).pow(40u32)\n    assert p.to_str() == power_of_two(40u64).to_str()\n}\n"
+}

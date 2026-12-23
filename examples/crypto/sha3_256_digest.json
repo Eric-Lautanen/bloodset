@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha3_256_digest",
+  "title": "SHA3-256 digests and double hashing",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha3",
+    "hashing"
+  ],
+  "prompt": "Write `digest_hex(text)` wrapping `std.crypto.sha3_256` and hex-encoding with `std.enc.hex_str`, plus `digest_twice(text)` that hashes the raw digest again. Test the NIST `abc` vector and that hashing twice differs from hashing once.",
+  "body": "pub fn digest_hex(text: str) -> str {\n    let d: [u8] = text\n    std.enc.hex_str(std.crypto.sha3_256(d))\n}\n\npub fn digest_twice(text: str) -> str {\n    let first = std.crypto.sha3_256(std.bytes.of_str(text))\n    std.enc.hex_str(std.crypto.sha3_256(first))\n}\n\npub fn main() -> u8 {\n    let ok = digest_hex(\"abc\") == \"3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532\" && digest_twice(\"abc\") != digest_hex(\"abc\")\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"sha3-256 matches the abc vector\" {\n    assert digest_hex(\"abc\") == \"3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532\"\n    assert digest_hex(\"\").len() == 64u64\n}\n\ntest \"hashing twice is not the same as hashing once\" {\n    assert digest_twice(\"abc\") != digest_hex(\"abc\")\n    assert digest_twice(\"abc\") == digest_twice(\"abc\")\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "styled_badge",
+  "title": "Styled text badges with ui.Style",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "style",
+    "theme"
+  ],
+  "prompt": "Build a UI that draws a status badge using `ui.Theme.dark()` and a `ui.Style` with background, padding and rounded corners, switching label and color on `Msg { Toggle }`. Test state toggling and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Toggle,\n}\n\n@derive(Copy)\npub struct State {\n    pub online: bool,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.online = !s.online,\n    }\n}\n\npriv fn label(s: State) -> str {\n    if s.online { \"ONLINE\" } else { \"OFFLINE\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let t = ui.Theme.dark()\n    let accent = if s.online { t.accent } else { t.border }\n    let badge = v.style(ui.Style {\n        bg: .Some(accent),\n        pad: ui.Insets.all(6.0),\n        radius: 8.0,\n        corners: .Rounded,\n    })\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.row(\"badge\", ui.Box { style: badge }) { mut v =>\n            v.text(\"label\", label(s), ui.StyleId.none())\n        }\n        v.button(\"toggle\", \"Toggle\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { online: true }\n    apply(mut s, .Toggle)\n    if label(s) == \"OFFLINE\" { 0u8 } else { 1u8 }\n}\n\ntest \"apply flips the online flag and label\" {\n    let s = State { online: false }\n    apply(mut s, .Toggle)\n    assert s.online && label(s) == \"ONLINE\"\n    apply(mut s, .Toggle)\n    assert !s.online && label(s) == \"OFFLINE\"\n}\n\ntest \"the styled badge renders headless\" {\n    let w = ui.Scene.open<Msg>(36, 280.0, 140.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { online: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

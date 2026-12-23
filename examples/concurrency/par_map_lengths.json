@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_lengths",
+  "title": "Parallel map over strings",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "strings"
+  ],
+  "prompt": "Write `lengths(words)` using `std.tasks.par_map` that returns each word's byte length, and `total_chars(words)` summing them. Test with several word lists under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn lengths(words: Vec<str>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => w.len() }\n}\n\npub fn total_chars(words: Vec<str>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for n in lengths(words) {\n        total += n\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"blood\", \"is\", \"fast\"]\n        total_chars(words) == 11u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"lengths preserves input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"a\", \"bbb\", \"cc\"]\n        let out = lengths(words)\n        assert out.len() == 3u64\n        assert out[0] == 1u64 && out[1] == 3u64 && out[2] == 2u64\n    }\n}\n\ntest \"empty input maps to an empty vector\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = []\n        assert total_chars(words) == 0u64\n        let more: Vec<str> = []\n        assert lengths(more).len() == 0u64\n    }\n}\n"
+}

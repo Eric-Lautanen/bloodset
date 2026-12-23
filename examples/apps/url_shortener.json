@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "url_shortener",
+  "title": "Base36 URL shortener service",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "map",
+    "strings"
+  ],
+  "prompt": "Implement a tiny URL shortener: `Shortener { links: Map<str, str>, next_id }`, `shorten(shortener, url)` allocates the next base36 code and stores the URL, `resolve(shortener, code) -> Option<str>` looks it up, and `code_for(id)` converts a positive id to base36. Test code allocation, resolution of stored and unknown codes, and mapping storage.",
+  "body": "pub fn code_for(id: u64) -> str {\n    if id == 0u64 {\n        return \"0\"\n    }\n    let alphabet = \"0123456789abcdefghijklmnopqrstuvwxyz\"\n    let n = id\n    let code = \"\"\n    while n > 0u64 {\n        let rem = n % 36u64\n        let digit = alphabet[rem..rem + 1u64]\n        code = \"${digit}${code}\"\n        n /= 36u64\n    }\n    code\n}\n\npub struct Shortener {\n    pub links: Map<str, str>,\n    pub next_id: u64,\n}\n\npub fn new_shortener() -> Shortener {\n    Shortener { links: Map.new(), next_id: 1u64 }\n}\n\npub fn shorten(mut s: Shortener, long_url: str) -> str {\n    let code = code_for(s.next_id)\n    s.next_id += 1u64\n    s.links.insert(code.clone(), long_url.clone())\n    code\n}\n\npub fn resolve(s: Shortener, code: str) -> Option<str> {\n    match s.links.lookup(code) {\n        .Some(url) => .Some(url),\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let s = new_shortener()\n    let code = shorten(mut s, \"https://example.com/a\")\n    let found = resolve(s, code)\n    if found is .Some(url) && url == \"https://example.com/a\" { 0u8 } else { 1u8 }\n}\n\ntest \"code_for converts ids to base36\" {\n    assert code_for(0u64) == \"0\"\n    assert code_for(1u64) == \"1\"\n    assert code_for(35u64) == \"z\"\n    assert code_for(36u64) == \"10\"\n    assert code_for(1295u64) == \"zz\"\n}\n\ntest \"shorten allocates codes and resolve finds each url\" {\n    let s = new_shortener()\n    let first = shorten(mut s, \"https://example.com/one\")\n    let second = shorten(mut s, \"https://example.com/two\")\n    assert first == \"1\" && second == \"2\"\n    assert resolve(s, first) == .Some(\"https://example.com/one\")\n    assert resolve(s, second) == .Some(\"https://example.com/two\")\n    assert resolve(s, \"missing\") is .None\n    assert s.next_id == 3u64\n    assert s.links.len() == 2u64\n}\n"
+}

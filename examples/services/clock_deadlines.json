@@ -1,0 +1,14 @@
+{
+  "category": "services",
+  "slug": "clock_deadlines",
+  "title": "Deadline countdowns on a controllable clock",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "clock",
+    "time",
+    "testing"
+  ],
+  "prompt": "Write `remaining_ms(deadline_ms)` needing `std.sys.Clock` that returns 0 once the clock reaches the deadline. Test the countdown with `std.sys.Clock.Test.advance` and check that `reset` rewinds the clock.",
+  "body": "priv fn remaining_ms(deadline_ms: u64) -> u64 needs { std.sys.Clock } {\n    let now_ms = std.sys.Clock.now() / 1_000_000u64\n    if deadline_ms <= now_ms { 0u64 } else { deadline_ms - now_ms }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"Test clock drives a deadline countdown\" {\n    provide { std.sys.Clock.Test } {\n        assert remaining_ms(500u64) == 500u64\n        std.sys.Clock.Test.advance(std.time.millis(200))\n        assert remaining_ms(500u64) == 300u64\n        std.sys.Clock.Test.advance(std.time.millis(400))\n        assert remaining_ms(500u64) == 0u64\n    }\n}\n\ntest \"reset rewinds the test clock to zero\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(3))\n        assert std.sys.Clock.now() == 3_000_000_000u64\n        std.sys.Clock.Test.reset()\n        assert std.sys.Clock.now() == 0u64\n    }\n}\n"
+}

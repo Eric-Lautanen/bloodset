@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "arena_slice_scale",
+  "title": "Scaling arena-backed slices",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "arena",
+    "slices"
+  ],
+  "prompt": "Write `scale_sum(n, fill, factor)` that allocates an arena slice with `std.slice.new(n, fill)` inside `provide { Arena }` and sums each element multiplied by `factor`. Test zero length, a single element and several lengths.",
+  "body": "pub fn scale_sum(n: u64, fill: u64, factor: u64) -> u64 {\n    provide { Arena } {\n        let xs: [u64] = std.slice.new(n, fill)\n        let total = 0u64\n        for i in 0..xs.len() {\n            total += xs[i] * factor\n        }\n        total\n    }\n}\n\npub fn main() -> u8 {\n    if scale_sum(4u64, 3u64, 2u64) == 24u64 { 0u8 } else { 1u8 }\n}\n\ntest \"scale_sum multiplies length by fill and factor\" {\n    assert scale_sum(0u64, 7u64, 3u64) == 0u64\n    assert scale_sum(1u64, 7u64, 3u64) == 21u64\n    assert scale_sum(5u64, 2u64, 10u64) == 100u64\n}\n\ntest \"arena slices are independent per call\" {\n    assert scale_sum(2u64, 1u64, 1u64) == 2u64\n    assert scale_sum(3u64, 4u64, 1u64) == 12u64\n    assert scale_sum(2u64, 1u64, 1u64) == 2u64\n}\n"
+}

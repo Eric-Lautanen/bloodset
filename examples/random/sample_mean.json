@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "sample_mean",
+  "title": "Monte Carlo sample mean",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "seeded",
+    "floats"
+  ],
+  "prompt": "Write `sample_mean(seed, n)` that averages `n` uniform draws below 100 as `f64`. Test that the mean lies in [0, 100), that large samples land near 49.5, and that the same seed repeats the mean.",
+  "body": "pub fn sample_mean(seed: u64, n: u64) -> f64 {\n    let rng = std.rand.seeded(seed)\n    let sum = 0.0f64\n    let i = 0u64\n    while i < n {\n        sum += rng.below(100u64).to_f64()\n        i += 1u64\n    }\n    if n == 0u64 { 0.0f64 } else { sum / n.to_f64() }\n}\n\npub fn main() -> u8 {\n    let m = sample_mean(7u64, 200u64)\n    if m >= 0.0 && m < 100.0 { 0u8 } else { 1u8 }\n}\n\ntest \"sample_mean stays inside the draw range\" {\n    let m = sample_mean(1u64, 50u64)\n    assert m >= 0.0 && m < 100.0\n    assert sample_mean(1u64, 0u64) == 0.0\n}\n\ntest \"a large sample is close to the midpoint\" {\n    let m = sample_mean(1234u64, 4000u64)\n    assert m > 45.0 && m < 55.0\n}\n\ntest \"same seed repeats the same mean\" {\n    assert sample_mean(99u64, 300u64) == sample_mean(99u64, 300u64)\n}\n"
+}

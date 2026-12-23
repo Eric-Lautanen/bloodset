@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "gradebook",
+  "title": "Grades, averages and top student",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "vec",
+    "floats"
+  ],
+  "prompt": "Write `Student { name: str, score: u64 }`, `letter(score)`, `average(scores) -> f64` and `top_student(scores) -> Option<str>`. Test letter bands, empty rosters and that ties keep the first student.",
+  "body": "pub struct Student {\n    pub name: str,\n    pub score: u64,\n}\n\npub fn letter(score: u64) -> str {\n    if score >= 90u64 {\n        \"A\"\n    } else if score >= 80u64 {\n        \"B\"\n    } else if score >= 70u64 {\n        \"C\"\n    } else if score >= 60u64 {\n        \"D\"\n    } else {\n        \"F\"\n    }\n}\n\npub fn average(scores: Vec<Student>) -> f64 {\n    if scores.len() == 0u64 {\n        return 0.0\n    }\n    let sum = 0u64\n    for s in scores {\n        sum += s.score\n    }\n    sum.to_f64() / scores.len().to_f64()\n}\n\npub fn top_student(scores: Vec<Student>) -> Option<str> {\n    if scores.len() == 0u64 {\n        return .None\n    }\n    let best = 0u64\n    let i = 1u64\n    while i < scores.len() {\n        if scores[i].score > scores[best].score {\n            best = i\n        }\n        i += 1u64\n    }\n    .Some(scores[best].name.clone())\n}\n\npub fn main() -> u8 {\n    let roster: Vec<Student> = [\n        Student { name: \"ada\", score: 92 },\n        Student { name: \"bob\", score: 71 },\n    ]\n    let avg = average(roster)\n    let others: Vec<Student> = [\n        Student { name: \"ada\", score: 92 },\n        Student { name: \"bob\", score: 71 },\n    ]\n    let top = top_student(others)\n    if avg == 81.5 && top is .Some(\"ada\") && letter(92u64) == \"A\" { 0u8 } else { 1u8 }\n}\n\ntest \"letter grades follow score bands\" {\n    assert letter(100u64) == \"A\"\n    assert letter(90u64) == \"A\"\n    assert letter(89u64) == \"B\"\n    assert letter(70u64) == \"C\"\n    assert letter(60u64) == \"D\"\n    assert letter(59u64) == \"F\"\n}\n\ntest \"average handles empty and non-empty rosters\" {\n    let none: Vec<Student> = []\n    assert average(none) == 0.0\n    let two: Vec<Student> = [\n        Student { name: \"a\", score: 80 },\n        Student { name: \"b\", score: 90 },\n    ]\n    assert average(two) == 85.0\n}\n\ntest \"top_student picks the highest score and keeps ties first\" {\n    let none: Vec<Student> = []\n    assert top_student(none) is .None\n    let three: Vec<Student> = [\n        Student { name: \"a\", score: 70 },\n        Student { name: \"b\", score: 95 },\n        Student { name: \"c\", score: 95 },\n    ]\n    assert top_student(three) is .Some(\"b\")\n}\n"
+}

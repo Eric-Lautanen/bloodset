@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "expense_ledger",
+  "title": "Expense totals grouped by category",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "map",
+    "reporting"
+  ],
+  "prompt": "Write `Expense { category: str, cents: u64 }`, `total_by_category(items)` returning a `Map<str, u64>` and `report(items)` formatting each category as `name: cents`. Test grouping, repeated categories and the empty ledger.",
+  "body": "pub struct Expense {\n    pub category: str,\n    pub cents: u64,\n}\n\npub fn total_by_category(items: Vec<Expense>) -> Map<str, u64> {\n    let totals: Map<str, u64> = Map.new()\n    for item in items {\n        let key = item.category.clone()\n        let next = (totals.lookup(key) ?? 0) + item.cents\n        totals.insert(move key, next)\n    }\n    totals\n}\n\npub fn report(items: Vec<Expense>) -> str {\n    let totals = total_by_category(items)\n    let lines: Vec<str> = []\n    for key in totals.keys_view() {\n        let n = totals.lookup(key) ?? 0\n        lines.push(\"${key}: ${n}\")\n    }\n    std.text.join(lines, \"\\n\")\n}\n\npub fn main() -> u8 {\n    let items: Vec<Expense> = [\n        Expense { category: \"food\", cents: 1200 },\n        Expense { category: \"travel\", cents: 800 },\n        Expense { category: \"food\", cents: 450 },\n    ]\n    let text = report(items)\n    if text.contains(\"food: 1650\") && text.contains(\"travel: 800\") { 0u8 } else { 1u8 }\n}\n\ntest \"total_by_category sums repeated categories\" {\n    let items: Vec<Expense> = [\n        Expense { category: \"food\", cents: 100 },\n        Expense { category: \"rent\", cents: 900 },\n        Expense { category: \"food\", cents: 250 },\n    ]\n    let totals = total_by_category(items)\n    assert totals.len() == 2u64\n    assert (totals.lookup(\"food\") ?? 0) == 350u64\n    assert (totals.lookup(\"rent\") ?? 0) == 900u64\n    assert totals.lookup(\"other\") is .None\n}\n\ntest \"an empty ledger reports nothing\" {\n    let none: Vec<Expense> = []\n    assert report(none) == \"\"\n    let totals = total_by_category(none)\n    assert totals.len() == 0u64\n}\n"
+}

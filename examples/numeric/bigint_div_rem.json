@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "bigint_div_rem",
+  "title": "Big integer division with quotient and remainder",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bigint",
+    "division"
+  ],
+  "prompt": "Write `quotient_remainder(a, b)` parsing two decimal strings with `std.bigint.BigInt.parse` and splitting them with `div_rem`. Test large values, non-zero remainders and division by zero.",
+  "body": "pub fn quotient_remainder(a: str, b: str) -> Option<(str, str)> {\n    try {\n        let x = std.bigint.BigInt.parse(a)?\n        let y = std.bigint.BigInt.parse(b)?\n        let (q, r) = x.div_rem(y)?\n        Option.Some((q.to_str(), r.to_str()))\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.DivByZero { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match quotient_remainder(\"100000000000000000000\", \"7\") {\n        .Some((q, r)) => if q == \"14285714285714285714\" && r == \"2\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"large division splits into quotient and remainder\" {\n    match quotient_remainder(\"100000000000000000000\", \"7\") {\n        .Some((q, r)) => {\n            assert q == \"14285714285714285714\"\n            assert r == \"2\"\n        },\n        .None => assert false,\n    }\n    match quotient_remainder(\"123456789\", \"1000\") {\n        .Some((q, r)) => {\n            assert q == \"123456\"\n            assert r == \"789\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"division by zero and bad text yield None\" {\n    assert quotient_remainder(\"10\", \"0\") is .None\n    assert quotient_remainder(\"ten\", \"2\") is .None\n    assert quotient_remainder(\"10\", \"\") is .None\n}\n"
+}

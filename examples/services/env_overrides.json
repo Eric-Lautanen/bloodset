@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_overrides",
+  "title": "Env.Test overrides, defaults and unset",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "testing"
+  ],
+  "prompt": "Write `port()` and `mode()` needing `std.sys.Env` that read `PORT` (parsed as u64, default 8080) and `APP_MODE` (default `prod`). Test defaults, overrides, malformed values and unset under `provide { std.sys.Env.Test }`.",
+  "body": "priv fn port() -> u64 needs { std.sys.Env } {\n    let raw = std.sys.Env.var(\"PORT\") ?? \"8080\"\n    try {\n        std.num.parse_u64(raw)?\n    } catch {\n        std.Malformed { .. } => 8080u64,\n        std.Overflow { .. } => 8080u64,\n    }\n}\n\npriv fn mode() -> str needs { std.sys.Env } {\n    std.sys.Env.var(\"APP_MODE\") ?? \"prod\"\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"unset variables fall back to defaults\" {\n    provide { std.sys.Env.Test } {\n        assert port() == 8080u64\n        assert mode() == \"prod\"\n        assert std.sys.Env.Test.var_count() == 0u64\n    }\n}\n\ntest \"set, override and unset variables\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"APP_MODE\", \"dev\")\n        assert mode() == \"dev\"\n        std.sys.Env.Test.set(\"PORT\", \"9000\")\n        assert port() == 9000u64\n        std.sys.Env.Test.set(\"PORT\", \"not-a-number\")\n        assert port() == 8080u64\n        std.sys.Env.Test.unset(\"APP_MODE\")\n        assert mode() == \"prod\"\n        assert std.sys.Env.Test.var_count() == 1u64\n    }\n}\n"
+}

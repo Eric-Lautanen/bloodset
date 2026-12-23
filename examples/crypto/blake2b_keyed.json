@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "blake2b_keyed",
+  "title": "Keyed BLAKE2b digests",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "blake2b",
+    "mac"
+  ],
+  "prompt": "Write `keyed_hex(key, text)` wrapping `std.crypto.blake2b_512_keyed` and hex-encoding with `std.enc.hex_str`. Test the unkeyed `abc` vector, determinism, key sensitivity and that an over-long key is rejected.",
+  "body": "pub fn keyed_hex(key: str, text: str) -> str fails { std.crypto.Blake2bError } {\n    let k: [u8] = key\n    let d: [u8] = text\n    let sum = std.crypto.blake2b_512_keyed(k, d)?\n    std.enc.hex_str(sum)\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        keyed_hex(\"secret\", \"hello\")?.len() == 128u64\n    } catch {\n        std.crypto.Blake2bError.InvalidOutputLength => false,\n        std.crypto.Blake2bError.InvalidKeyLength => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"keyed blake2b is deterministic and key dependent\" {\n    let a = keyed_hex(\"key-a\", \"hello\")?\n    let b = keyed_hex(\"key-a\", \"hello\")?\n    let c = keyed_hex(\"key-b\", \"hello\")?\n    assert a == b\n    assert a != c\n    assert a.len() == 128u64\n}\n\ntest \"unkeyed blake2b_512 matches the abc vector\" {\n    let d: [u8] = \"abc\"\n    assert std.enc.hex_str(std.crypto.blake2b_512(d)) == \"ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923\"\n}\n"
+}

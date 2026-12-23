@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "nested_spans",
+  "title": "Nested spans and with_span values",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "span",
+    "closures"
+  ],
+  "prompt": "Write `work(n)` that opens a span, runs a `std.Log.with_span` body summing `0..n`, and ends the span. Test under `provide { std.Log.Null }` that `with_span` returns the body value for u64 and str bodies.",
+  "body": "pub fn work(n: u64) -> u64 needs { std.Log } {\n    let outer = std.Log.span(\"outer\", [.Uint(\"n\", n)])\n    let value: u64 = std.Log.with_span(\"inner\", || -> u64 {\n        let i = 0u64\n        let acc = 0u64\n        while i < n {\n            acc += i\n            i += 1u64\n        }\n        acc\n    })\n    outer.end()\n    value\n}\n\npub fn main() -> u8 {\n    provide { std.Log.Null } {\n        if work(4u64) == 6u64 { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"with_span returns the body value under Null\" {\n    provide { std.Log.Null } {\n        assert work(5u64) == 10u64\n        assert work(0u64) == 0u64\n    }\n}\n\ntest \"with_span can return a string\" {\n    provide { std.Log.Null } {\n        let s: str = std.Log.with_span(\"label\", || -> str { \"done\" })\n        assert s == \"done\"\n    }\n}\n"
+}

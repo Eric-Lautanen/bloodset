@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "enum_rank_ord",
+  "title": "Ordered enums with parsed names",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "ord",
+    "enum"
+  ],
+  "prompt": "Define `Severity { Info, Notice, Warning, Critical }` deriving `Copy, Eq, Ord, Show`, with `Severity.rank()`, `Severity.label()` and `severity_from(text) -> Severity`. Test declaration-order comparison, ranking and parsing.",
+  "body": "@derive(Copy, Eq, Ord, Show)\npub enum Severity {\n    Info,\n    Notice,\n    Warning,\n    Critical,\n}\n\npub fn Severity.rank(s: Severity) -> u64 {\n    match s {\n        .Info => 1,\n        .Notice => 2,\n        .Warning => 3,\n        .Critical => 4,\n    }\n}\n\npub fn Severity.label(s: Severity) -> str {\n    match s {\n        .Info => \"info\",\n        .Notice => \"notice\",\n        .Warning => \"warning\",\n        .Critical => \"critical\",\n    }\n}\n\npub fn severity_from(text: str) -> Severity {\n    let t = text.trim()\n    if t == \"critical\" {\n        .Critical\n    } else if t == \"warning\" {\n        .Warning\n    } else if t == \"notice\" {\n        .Notice\n    } else {\n        .Info\n    }\n}\n\npub fn main() -> u8 {\n    let s = severity_from(\"warning\")\n    if s.rank() == 3u64 && s > Severity.Notice && s.label() == \"warning\" { 0u8 } else { 1u8 }\n}\n\ntest \"derived Ord follows variant order\" {\n    assert Severity.Info < Severity.Notice\n    assert Severity.Notice < Severity.Warning\n    assert Severity.Warning < Severity.Critical\n    assert Severity.Critical > Severity.Info\n    assert Severity.Warning == Severity.Warning\n}\n\ntest \"rank and label agree with the variant\" {\n    assert Severity.Info.rank() == 1u64 && Severity.Info.label() == \"info\"\n    assert Severity.Critical.rank() == 4u64 && Severity.Critical.label() == \"critical\"\n}\n\ntest \"severity_from parses names and defaults to Info\" {\n    assert severity_from(\"critical\") == Severity.Critical\n    assert severity_from(\" warning \") == Severity.Warning\n    assert severity_from(\"unknown\") == Severity.Info\n}\n"
+}

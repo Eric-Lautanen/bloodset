@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "ring_history",
+  "title": "Fixed-size history ring",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "ring",
+    "vec"
+  ],
+  "prompt": "Write `History { cap: u64, items: Vec<u64>, next: u64 }` with `new_history(cap)`, `record(mut h, value)` overwriting the oldest entry once full, `to_vec(h) -> Vec<u64>` returning oldest-to-newest, and `latest(h)`. Test wrapping and capacity.",
+  "body": "pub struct History {\n    pub cap: u64,\n    pub items: Vec<u64>,\n    pub next: u64,\n}\n\npub fn new_history(cap: u64) -> History {\n    History { cap, items: Vec.new(), next: 0u64 }\n}\n\npub fn record(mut h: History, value: u64) {\n    if h.cap == 0u64 {\n        return\n    }\n    if h.items.len() < h.cap {\n        h.items.push(value)\n    } else {\n        h.items[h.next] = value\n    }\n    h.next = (h.next + 1u64) % h.cap\n}\n\npub fn to_vec(h: History) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if h.items.len() < h.cap {\n        for x in h.items {\n            out.push(x)\n        }\n        return out\n    }\n    let i = h.next\n    while i < h.items.len() {\n        out.push(h.items[i])\n        i += 1u64\n    }\n    let j = 0u64\n    while j < h.next {\n        out.push(h.items[j])\n        j += 1u64\n    }\n    out\n}\n\npub fn latest(h: History) -> Option<u64> {\n    if h.items.len() == 0u64 {\n        return .None\n    }\n    if h.items.len() < h.cap {\n        return .Some(h.items[h.items.len() - 1u64])\n    }\n    let idx = if h.next == 0u64 { h.cap - 1u64 } else { h.next - 1u64 }\n    .Some(h.items[idx])\n}\n\npub fn main() -> u8 {\n    let h = new_history(3u64)\n    record(mut h, 1u64)\n    record(mut h, 2u64)\n    record(mut h, 3u64)\n    record(mut h, 4u64)\n    let seen = to_vec(h)\n    if seen.len() == 3u64 && seen[0] == 2u64 && seen[2] == 4u64 && latest(h) == .Some(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"history keeps the newest entries in order\" {\n    let h = new_history(3u64)\n    record(mut h, 10u64)\n    record(mut h, 20u64)\n    record(mut h, 30u64)\n    let full = to_vec(h)\n    assert full.len() == 3u64 && full[0] == 10u64 && full[2] == 30u64\n    record(mut h, 40u64)\n    record(mut h, 50u64)\n    let wrapped = to_vec(h)\n    assert wrapped.len() == 3u64\n    assert wrapped[0] == 30u64 && wrapped[1] == 40u64 && wrapped[2] == 50u64\n    assert latest(h) == .Some(50u64)\n}\n\ntest \"empty and zero-capacity histories are safe\" {\n    let h = new_history(2u64)\n    assert latest(h) is .None\n    assert to_vec(h).len() == 0u64\n    let z = new_history(0u64)\n    record(mut z, 1u64)\n    assert latest(z) is .None\n    assert to_vec(z).len() == 0u64\n}\n"
+}

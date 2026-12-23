@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "u64_bit_scan",
+  "title": "Scanning and reversing bits",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "bits",
+    "u64"
+  ],
+  "prompt": "Write `bit_positions(x)` that lists every set bit index from low to high using `std.u64.bit`. Test known patterns, zero, the top bit and `std.u64.reverse_bits`.",
+  "body": "pub fn bit_positions(x: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < 64u64 {\n        if std.u64.bit(x, i) {\n            out.push(i)\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs = bit_positions(0b1010_0101u64)\n    if xs.len() == 4u64 && xs[0] == 0u64 && xs[3] == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bit_positions lists set bits from low to high\" {\n    let xs = bit_positions(0b1010_0101u64)\n    let want: Vec<u64> = [0u64, 2u64, 5u64, 7u64]\n    assert xs == want\n    let none = bit_positions(0u64)\n    assert none.len() == 0u64\n    let top = bit_positions(1u64 << 63u64)\n    assert top.len() == 1u64 && top[0] == 63u64\n}\n\ntest \"reverse_bits flips the order of bits\" {\n    assert std.u64.reverse_bits(1u64) == (1u64 << 63u64)\n    assert std.u64.reverse_bits(std.u64.MAX) == std.u64.MAX\n    assert std.u64.reverse_bits(0u64) == 0u64\n}\n"
+}

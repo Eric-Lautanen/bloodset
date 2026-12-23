@@ -1,0 +1,14 @@
+{
+  "category": "services",
+  "slug": "env_args",
+  "title": "argv through Env.Test",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "cli",
+    "testing"
+  ],
+  "prompt": "Write `flag_value(flag)` needing `std.sys.Env` that scans `std.os.args()` for `flag` and returns the following argument. Test under `provide { std.sys.Env.Test }` using `push_arg` and `clear_args`.",
+  "body": "priv fn flag_value(flag: str) -> Option<str> needs { std.sys.Env } {\n    let args = std.os.args()\n    let i = 0u64\n    while i + 1u64 < args.len() {\n        if args[i] == flag {\n            return .Some(args[i + 1u64].clone())\n        }\n        i += 1u64\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"Env.Test supplies argv through std.os.args\" {\n    provide { std.sys.Env.Test } {\n        assert flag_value(\"--name\") is .None\n        std.sys.Env.Test.push_arg(\"tool\")\n        std.sys.Env.Test.push_arg(\"--name\")\n        std.sys.Env.Test.push_arg(\"blood\")\n        match flag_value(\"--name\") {\n            .Some(v) => assert v == \"blood\",\n            .None => assert false,\n        }\n        std.sys.Env.Test.clear_args()\n        assert flag_value(\"--name\") is .None\n    }\n}\n"
+}

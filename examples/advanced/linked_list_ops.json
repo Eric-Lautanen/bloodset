@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "linked_list_ops",
+  "title": "Recursive linked list operations",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursive-enum",
+    "lists"
+  ],
+  "prompt": "Define a recursive enum `List { Nil, Cons { head: u64, tail: List } }` with `list_len`, `list_sum`, `list_contains(xs, needle)` and `list_from_vec(xs)` building the list in order. Test empty lists, sums, membership and order.",
+  "body": "pub enum List {\n    Nil,\n    Cons { head: u64, tail: List },\n}\n\npub fn list_len(xs: List) -> u64 {\n    match xs {\n        .Nil => 0u64,\n        .Cons { tail, .. } => 1u64 + list_len(tail),\n    }\n}\n\npub fn list_sum(xs: List) -> u64 {\n    match xs {\n        .Nil => 0u64,\n        .Cons { head, tail } => head + list_sum(tail),\n    }\n}\n\npub fn list_contains(xs: List, needle: u64) -> bool {\n    match xs {\n        .Nil => false,\n        .Cons { head, tail } => head == needle || list_contains(tail, needle),\n    }\n}\n\npub fn list_from_vec(xs: Vec<u64>) -> List {\n    let out = List.Nil\n    let i = xs.len()\n    while i > 0u64 {\n        i -= 1u64\n        out = List.Cons { head: xs[i], tail: out }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4, 8, 15]\n    let list = list_from_vec(xs)\n    if list_len(list) == 3u64 && list_sum(list) == 27u64 && list_contains(list, 8u64) && !list_contains(list, 9u64) { 0u8 } else { 1u8 }\n}\n\ntest \"list_from_vec preserves order and head is first\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let list = list_from_vec(xs)\n    match list {\n        .Cons { head, .. } => assert head == 1u64,\n        .Nil => assert false,\n    }\n    assert list_len(list) == 3u64\n}\n\ntest \"empty lists report zero and no membership\" {\n    let none: Vec<u64> = []\n    let list = list_from_vec(none)\n    assert list_len(list) == 0u64\n    assert list_sum(list) == 0u64\n    assert !list_contains(list, 1u64)\n}\n\ntest \"list_contains finds members only\" {\n    let xs: Vec<u64> = [2, 4, 6]\n    let list = list_from_vec(xs)\n    assert list_contains(list, 2u64)\n    assert list_contains(list, 6u64)\n    assert !list_contains(list, 5u64)\n}\n"
+}

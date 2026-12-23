@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_capture_streams",
+  "title": "Capturing stdout and stderr separately",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "testing"
+  ],
+  "prompt": "Write `emit() -> str` and `complain()` needing `std.sys.Stdio` that write to stdout and stderr. Test under `provide { std.sys.Stdio.Capture }` that stdout and stderr buffers stay separate and can be cleared.",
+  "body": "priv fn emit() -> str needs { std.sys.Stdio } fails { std.sys.IoError } {\n    std.sys.Stdio.write_out(\"hello\")?\n    std.sys.Stdio.write_out(\" world\")?\n    \"sent\"\n}\n\npriv fn complain() needs { std.sys.Stdio } {\n    std.sys.Stdio.eprintln(\"disk almost full\")\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"write_out appends to captured stdout\" {\n    provide { std.sys.Stdio.Capture } {\n        assert emit()? == \"sent\"\n        assert std.sys.Stdio.Capture.stdout_text()? == \"hello world\"\n        assert std.sys.Stdio.Capture.stderr_text()? == \"\"\n        std.sys.Stdio.Capture.clear_stdout()\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n\ntest \"eprintln writes a line to captured stderr\" {\n    provide { std.sys.Stdio.Capture } {\n        complain()\n        assert std.sys.Stdio.Capture.stderr_text()? == \"disk almost full\\n\"\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n        std.sys.Stdio.Capture.clear_stderr()\n        assert std.sys.Stdio.Capture.stderr_text()? == \"\"\n    }\n}\n"
+}

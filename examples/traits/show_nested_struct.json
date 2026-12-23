@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_nested_struct",
+  "title": "Show output for nested structs",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "structs"
+  ],
+  "prompt": "Define `Address { city: str, zip: u64 }` and `Customer { name: str, address: Address }`, both deriving `Eq, Show, Copy`, plus `display_name(c)` and `same_city(a, b)`. Test that `std.text.show` includes nested fields and that equality compares every field.",
+  "body": "@derive(Eq, Show)\npub struct Address {\n    pub city: str,\n    pub zip: u64,\n}\n\n@derive(Eq, Show)\npub struct Customer {\n    pub name: str,\n    pub address: Address,\n}\n\npub fn display_name(c: Customer) -> str {\n    \"${c.name} (${c.address.city})\"\n}\n\npub fn same_city(a: Customer, b: Customer) -> bool {\n    a.address.city == b.address.city\n}\n\npub fn main() -> u8 {\n    let label = display_name(Customer { name: \"ada\", address: Address { city: \"london\", zip: 101 } })\n    let a = Customer { name: \"ada\", address: Address { city: \"london\", zip: 101 } }\n    let b = Customer { name: \"bob\", address: Address { city: \"london\", zip: 202 } }\n    if label == \"ada (london)\" && same_city(a, b) { 0u8 } else { 1u8 }\n}\n\ntest \"derived Eq compares nested fields\" {\n    let a = Customer { name: \"ada\", address: Address { city: \"london\", zip: 101 } }\n    let b = Customer { name: \"ada\", address: Address { city: \"london\", zip: 101 } }\n    let c = Customer { name: \"ada\", address: Address { city: \"paris\", zip: 101 } }\n    assert a == b\n    assert a != c\n}\n\ntest \"Show includes outer and nested fields\" {\n    let c = Customer { name: \"ada\", address: Address { city: \"london\", zip: 101 } }\n    let text = std.text.show(c)\n    assert text.contains(\"Customer\")\n    assert text.contains(\"ada\")\n    assert text.contains(\"Address\")\n    assert text.contains(\"london\")\n}\n"
+}

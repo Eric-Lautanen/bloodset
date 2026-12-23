@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "kit_dialog",
+  "title": "A confirm dialog built from ui.kit widgets",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "dialog"
+  ],
+  "prompt": "Write a UI with `Msg { Confirm, Cancel }` and `State { confirmed: bool, decided: bool }` that draws a title, a divider and two `ui.kit.button` buttons. Test the state machine and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Confirm,\n    Cancel,\n}\n\n@derive(Copy)\npub struct State {\n    pub confirmed: bool,\n    pub decided: bool,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Confirm => {\n            s.confirmed = true\n            s.decided = true\n        },\n        .Cancel => {\n            s.confirmed = false\n            s.decided = true\n        },\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let t = ui.Theme.dark()\n    let card = v.style(ui.Style {\n        bg: .Some(t.surface),\n        pad: ui.Insets.all(16.0),\n        radius: 10.0,\n        corners: .Rounded,\n        border_w: 1.0,\n        border: .Some(t.border),\n    })\n    let status = if !s.decided {\n        \"Waiting\"\n    } else if s.confirmed {\n        \"Confirmed\"\n    } else {\n        \"Cancelled\"\n    }\n    v.col(\"root\", ui.Box { h: .Fill, gap: 12.0 }) { mut v =>\n        v.col(\"card\", ui.Box { style: card }) { mut v =>\n            v.text(\"title\", \"Delete draft?\", ui.StyleId.none())\n            v.text(\"status\", status, ui.StyleId.none())\n            ui.kit.divider_h(mut v, \"div\", .Dark)\n            ui.kit.button(mut v, \"ok\", \"Delete\", ui.kit.ButtonStyle { kind: .Primary, size: .Md, disabled: s.decided }, .Dark, .Confirm)\n            ui.kit.button(mut v, \"no\", \"Keep\", ui.kit.ButtonStyle { kind: .Ghost, size: .Md, disabled: s.decided }, .Dark, .Cancel)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { confirmed: false, decided: false }\n    apply(mut s, .Confirm)\n    if s.decided && s.confirmed { 0u8 } else { 1u8 }\n}\n\ntest \"confirm and cancel set the decision\" {\n    let a = State { confirmed: false, decided: false }\n    apply(mut a, .Confirm)\n    assert a.decided && a.confirmed\n    let b = State { confirmed: true, decided: false }\n    apply(mut b, .Cancel)\n    assert b.decided && !b.confirmed\n}\n\ntest \"the dialog renders headless\" {\n    let w = ui.Scene.open<Msg>(40, 320.0, 200.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { confirmed: false, decided: false }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

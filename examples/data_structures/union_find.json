@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "union_find",
+  "title": "Disjoint-set union with path compression",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "union-find",
+    "algorithms"
+  ],
+  "prompt": "Implement a union-find structure `UnionFind { parent, rank, components }` with `new_union_find(n)`, `uf_find` (path compression) and `uf_union` (union by rank returning whether two sets merged). Test connectivity, redundant edges and the component count.",
+  "body": "pub struct UnionFind {\n    pub parent: Vec<u64>,\n    pub rank: Vec<u64>,\n    pub components: u64,\n}\n\npub fn new_union_find(n: u64) -> UnionFind {\n    let parent: Vec<u64> = []\n    let rank: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        parent.push(i)\n        rank.push(0u64)\n        i += 1u64\n    }\n    UnionFind { parent, rank, components: n }\n}\n\npub fn uf_find(mut u: UnionFind, x: u64) -> u64 {\n    let root = x\n    while u.parent[root] != root {\n        root = u.parent[root]\n    }\n    let cur = x\n    while u.parent[cur] != root {\n        let next = u.parent[cur]\n        u.parent[cur] = root\n        cur = next\n    }\n    root\n}\n\npub fn uf_union(mut u: UnionFind, a: u64, b: u64) -> bool {\n    let ra = uf_find(mut u, a)\n    let rb = uf_find(mut u, b)\n    if ra == rb {\n        return false\n    }\n    if u.rank[ra] < u.rank[rb] {\n        u.parent[ra] = rb\n    } else if u.rank[ra] > u.rank[rb] {\n        u.parent[rb] = ra\n    } else {\n        u.parent[rb] = ra\n        u.rank[ra] += 1u64\n    }\n    u.components -= 1u64\n    true\n}\n\npub fn main() -> u8 {\n    let u = new_union_find(4u64)\n    let merged = uf_union(mut u, 0u64, 1u64)\n    uf_union(mut u, 2u64, 3u64)\n    if merged && u.components == 2u64 && uf_find(mut u, 0u64) == uf_find(mut u, 1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"union merges components and reports redundant edges\" {\n    let u = new_union_find(5u64)\n    assert u.components == 5u64\n    assert uf_union(mut u, 0u64, 1u64)\n    assert uf_union(mut u, 2u64, 3u64)\n    assert !uf_union(mut u, 0u64, 1u64)\n    assert u.components == 3u64\n    assert uf_union(mut u, 1u64, 3u64)\n    assert u.components == 2u64\n    assert uf_find(mut u, 0u64) == uf_find(mut u, 3u64)\n    assert uf_find(mut u, 4u64) != uf_find(mut u, 0u64)\n}\n\ntest \"find compresses paths across a chain\" {\n    let u = new_union_find(4u64)\n    uf_union(mut u, 0u64, 1u64)\n    uf_union(mut u, 1u64, 2u64)\n    uf_union(mut u, 2u64, 3u64)\n    let root = uf_find(mut u, 3u64)\n    assert uf_find(mut u, 0u64) == root\n    assert u.parent[3u64] == root\n    assert u.components == 1u64\n}\n"
+}

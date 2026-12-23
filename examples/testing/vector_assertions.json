@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "vector_assertions",
+  "title": "Helper assertions for whole vectors",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "helpers",
+    "vec"
+  ],
+  "prompt": "Write `double_all(xs)` and `every_double(xs, expected)` and use them from `main`. Test `every_double` with matching vectors, length mismatches and one wrong element.",
+  "body": "priv fn every_double(xs: Vec<u64>, expected: Vec<u64>) -> bool {\n    if xs.len() != expected.len() {\n        return false\n    }\n    let i = 0u64\n    while i < xs.len() {\n        if xs[i] * 2u64 != expected[i] {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npriv fn double_all(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x * 2u64)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2, 4]\n    let want: Vec<u64> = [4, 8]\n    if every_double(xs, want) { 0u8 } else { 1u8 }\n}\n\ntest \"every_double compares whole vectors\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let want: Vec<u64> = [2, 4, 6]\n    let short: Vec<u64> = [2, 4]\n    let wrong: Vec<u64> = [2, 4, 7]\n    assert every_double(xs, want)\n    assert !every_double(xs, short)\n    assert !every_double(xs, wrong)\n    let doubled = double_all(xs)\n    assert every_double(xs, doubled)\n}\n"
+}

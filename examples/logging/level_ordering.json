@@ -1,0 +1,12 @@
+{
+  "category": "logging",
+  "slug": "level_ordering",
+  "title": "Log level names and severities",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "levels"
+  ],
+  "prompt": "Write `rank(level)` returning `level.severity()`. Test that severities increase from Trace to Error, that every level has the expected lowercase name, and that the Null layer disables all levels.",
+  "body": "priv fn rank(level: std.log.Level) -> u8 {\n    level.severity()\n}\n\npub fn main() -> u8 {\n    if rank(.Error) > rank(.Warn) { 0u8 } else { 1u8 }\n}\n\ntest \"severities increase from trace to error\" {\n    assert rank(.Trace) < rank(.Debug)\n    assert rank(.Debug) < rank(.Info)\n    assert rank(.Info) < rank(.Warn)\n    assert rank(.Warn) < rank(.Error)\n}\n\ntest \"every level has a lowercase name\" {\n    let levels: Vec<std.log.Level> = [\n        std.log.Level.Trace,\n        std.log.Level.Debug,\n        std.log.Level.Info,\n        std.log.Level.Warn,\n        std.log.Level.Error,\n    ]\n    let names: Vec<str> = [\"trace\", \"debug\", \"info\", \"warn\", \"error\"]\n    assert levels.len() == 5u64 && names.len() == 5u64\n    let i = 0u64\n    while i < levels.len() {\n        assert levels[i].as_str() == names[i]\n        i += 1u64\n    }\n    assert i == 5u64\n}\n\ntest \"Null layer reports every level as disabled\" {\n    provide { std.Log.Null } {\n        assert !std.Log.enabled(.Trace, \"core\")\n        assert !std.Log.enabled(.Error, \"core\")\n    }\n}\n"
+}

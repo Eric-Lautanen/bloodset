@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "todo_checklist",
+  "title": "Checklist rows with toggle buttons",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "list",
+    "state"
+  ],
+  "prompt": "Write a TUI checklist over three items with `Msg { Toggle(u64) }`, drawing `[x]` or `[ ]` for each item and a progress line. Test toggling in state and pressing the first button through `tui.TestApp`.",
+  "body": "const ITEMS: [str; 3] = [\"write tests\", \"review docs\", \"ship it\"]\n\n@derive(Copy)\npub enum Msg {\n    Toggle(u64),\n}\n\n@derive(Copy)\npub struct State {\n    pub done: [bool; 3],\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        let remaining = 0u64\n        for i in 0..3u64 {\n            let mark = if s.done[i] { \"[x]\" } else { \"[ ]\" }\n            if !s.done[i] {\n                remaining += 1u64\n            }\n            v.text(\"${mark} ${ITEMS[i]}\", .{ bold: false })\n            v.button(\"t${i}\", \"Toggle\", .Toggle(i))\n        }\n        v.text(\"Left: ${remaining}\", .{ bold: true })\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle(i) => if i < 3u64 { s.done[i] = !s.done[i] },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"toggle flips one item\" {\n    let state = State { done: [false, false, false] }\n    update(mut state, .Toggle(1))\n    assert state.done[1]\n    assert !state.done[0] && !state.done[2]\n    update(mut state, .Toggle(1))\n    assert !state.done[1]\n}\n\ntest \"the frame shows marks and the remaining count\" {\n    let state = State { done: [true, false, false] }\n    let app = tui.TestApp.new<Msg>(40, 14)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"[x] write tests\")\n    assert app.contains(\"[ ] review docs\")\n    assert app.contains(\"Left: 2\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.done[0] == false\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

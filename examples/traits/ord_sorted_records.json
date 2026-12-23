@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "ord_sorted_records",
+  "title": "Sorting records with derived Ord",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "ord",
+    "sort"
+  ],
+  "prompt": "Define `Employee { dept: u64, salary: u64 }` deriving `Eq, Ord, Copy`. Write `sort_by_rank(emps)` returning a sorted copy and `highest(emps) -> Option<Employee>`. Test field-order comparison, sorting and the empty list.",
+  "body": "@derive(Eq, Ord, Copy)\npub struct Employee {\n    pub dept: u64,\n    pub salary: u64,\n}\n\npub fn sort_by_rank(emps: Vec<Employee>) -> Vec<Employee> {\n    let out: Vec<Employee> = []\n    for e in emps {\n        out.push(e)\n    }\n    out.sort()\n    out\n}\n\npub fn highest(emps: Vec<Employee>) -> Option<Employee> {\n    if emps.len() == 0u64 {\n        return .None\n    }\n    let best = emps[0]\n    let i = 1u64\n    while i < emps.len() {\n        if emps[i] > best {\n            best = emps[i]\n        }\n        i += 1u64\n    }\n    .Some(best)\n}\n\npub fn main() -> u8 {\n    let emps: Vec<Employee> = [\n        Employee { dept: 2, salary: 100 },\n        Employee { dept: 1, salary: 200 },\n    ]\n    let sorted = sort_by_rank(emps)\n    let first = sorted[0]\n    let more: Vec<Employee> = [Employee { dept: 1, salary: 50 }]\n    let top = highest(more)\n    let want = Employee { dept: 1, salary: 200 }\n    let want_top = Employee { dept: 1, salary: 50 }\n    if first == want && top == .Some(want_top) { 0u8 } else { 1u8 }\n}\n\ntest \"derived Ord compares fields in declaration order\" {\n    assert Employee { dept: 1, salary: 900 } < Employee { dept: 2, salary: 100 }\n    assert Employee { dept: 1, salary: 100 } < Employee { dept: 1, salary: 200 }\n    assert Employee { dept: 2, salary: 100 } == Employee { dept: 2, salary: 100 }\n}\n\ntest \"sort_by_rank orders by department then salary\" {\n    let emps: Vec<Employee> = [\n        Employee { dept: 2, salary: 50 },\n        Employee { dept: 1, salary: 300 },\n        Employee { dept: 1, salary: 100 },\n    ]\n    let sorted = sort_by_rank(emps)\n    assert sorted.len() == 3u64\n    assert sorted[0] == Employee { dept: 1, salary: 100 }\n    assert sorted[1] == Employee { dept: 1, salary: 300 }\n    assert sorted[2] == Employee { dept: 2, salary: 50 }\n}\n\ntest \"highest returns None for an empty list\" {\n    let none: Vec<Employee> = []\n    assert highest(none) is .None\n}\n"
+}

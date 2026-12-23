@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "filtered_list",
+  "title": "Filtering a list from query state",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "list",
+    "state"
+  ],
+  "prompt": "Write a TUI that keeps a query string and a fixed list of words, and draws only the entries containing the query. Add buttons to set the query to `a`, `e` or clear it, and test both the filter helper and the rendered frame.",
+  "body": "@derive(Copy)\npub enum Msg {\n    QueryA,\n    QueryE,\n    Clear,\n}\n\npub struct State {\n    pub query: str,\n    pub active: u64,\n}\n\npriv fn matches(query: str, word: str) -> bool {\n    query.len() == 0u64 || word.contains(query)\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Query: ${s.query}\", .{ bold: true })\n        let words = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n        for w in words {\n            if matches(s.query, w) {\n                v.text(w, .{ bold: false })\n            }\n        }\n        v.button(\"qa\", \"a\", .QueryA)\n        v.button(\"qe\", \"e\", .QueryE)\n        v.button(\"clear\", \"Clear\", .Clear)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .QueryA => s.query = \"a\",\n        .QueryE => s.query = \"e\",\n        .Clear => s.query = \"\",\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"update changes the active query\" {\n    let state = State { query: \"\", active: 0 }\n    update(mut state, .QueryA)\n    assert state.query == \"a\"\n    update(mut state, .Clear)\n    assert state.query == \"\"\n    update(mut state, .QueryE)\n    assert state.query == \"e\"\n}\n\ntest \"filtered words render in the frame\" {\n    let state = State { query: \"e\", active: 0 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"beta\")\n    assert app.contains(\"delta\")\n    assert !app.contains(\"alpha\")\n    assert !app.contains(\"gamma\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

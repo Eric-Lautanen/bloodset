@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "min_max_stack",
+  "title": "Stack with O(1) minimum and maximum",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "stack",
+    "monotonic"
+  ],
+  "prompt": "Implement a stack `MinMaxStack { values, mins, maxs }` whose `stack_push` records the running minimum and maximum, `stack_pop` removes the top, and `stack_min`/`stack_max` return Option<u64> in O(1). Test nested extremes and popping back to an earlier extreme.",
+  "body": "pub struct MinMaxStack {\n    pub values: Vec<u64>,\n    pub mins: Vec<u64>,\n    pub maxs: Vec<u64>,\n}\n\npub fn new_stack() -> MinMaxStack {\n    MinMaxStack { values: Vec.new(), mins: Vec.new(), maxs: Vec.new() }\n}\n\npub fn stack_push(mut s: MinMaxStack, value: u64) {\n    let cur_min = if s.mins.len() == 0u64 { value } else { s.mins[s.mins.len() - 1u64] }\n    let cur_max = if s.maxs.len() == 0u64 { value } else { s.maxs[s.maxs.len() - 1u64] }\n    s.values.push(value)\n    s.mins.push(if value < cur_min { value } else { cur_min })\n    s.maxs.push(if value > cur_max { value } else { cur_max })\n}\n\npub fn stack_pop(mut s: MinMaxStack) -> Option<u64> {\n    if s.values.len() == 0u64 {\n        return .None\n    }\n    let value = s.values.pop() ?? 0u64\n    let _ = s.mins.pop() ?? 0u64\n    let _ = s.maxs.pop() ?? 0u64\n    .Some(value)\n}\n\npub fn stack_min(s: MinMaxStack) -> Option<u64> {\n    if s.mins.len() == 0u64 {\n        return .None\n    }\n    .Some(s.mins[s.mins.len() - 1u64])\n}\n\npub fn stack_max(s: MinMaxStack) -> Option<u64> {\n    if s.maxs.len() == 0u64 {\n        return .None\n    }\n    .Some(s.maxs[s.maxs.len() - 1u64])\n}\n\npub fn main() -> u8 {\n    let s = new_stack()\n    stack_push(mut s, 5u64)\n    stack_push(mut s, 3u64)\n    let popped = stack_pop(mut s)\n    if stack_min(s) == .Some(3u64) && stack_max(s) == .Some(5u64) && popped == .Some(3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"min and max track the whole stack\" {\n    let s = new_stack()\n    assert stack_min(s) is .None\n    assert stack_max(s) is .None\n    stack_push(mut s, 5u64)\n    stack_push(mut s, 3u64)\n    stack_push(mut s, 8u64)\n    assert stack_min(s) == .Some(3u64)\n    assert stack_max(s) == .Some(8u64)\n    assert stack_pop(mut s) == .Some(8u64)\n    assert stack_max(s) == .Some(5u64)\n}\n\ntest \"popping the extreme restores the earlier one\" {\n    let s = new_stack()\n    stack_push(mut s, 4u64)\n    stack_push(mut s, 4u64)\n    stack_push(mut s, 1u64)\n    assert stack_pop(mut s) == .Some(1u64)\n    assert stack_min(s) == .Some(4u64)\n    assert stack_pop(mut s) == .Some(4u64)\n    assert stack_pop(mut s) == .Some(4u64)\n    assert stack_pop(mut s) is .None\n    assert stack_min(s) is .None\n}\n"
+}
