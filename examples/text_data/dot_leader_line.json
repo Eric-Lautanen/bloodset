@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "dot_leader_line",
+  "title": "Dot leaders between a label and a value",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "formatting",
+    "leader"
+  ],
+  "prompt": "Write `dot_leader(label: str, value: str, width: u64) -> str` that joins a trimmed label and trimmed value with dots so the total length is `width`, using a single space instead when there is no room for at least one dot. Call it from `main` and test exact widths, tight fits, long labels and empty sides.",
+  "body": "pub fn dot_leader(label: str, value: str, width: u64) -> str {\n    let l = \"${label.trim()}\"\n    let v = \"${value.trim()}\"\n    if l.len() + v.len() + 1u64 > width {\n        return \"${l} ${v}\"\n    }\n    let dots = width - l.len() - v.len()\n    let out = \"${l}\"\n    let i = 0u64\n    while i < dots {\n        out.push(\".\")\n        i += 1u64\n    }\n    out.push(v)\n    out\n}\n\npub fn main() -> u8 {\n    if dot_leader(\"Coffee\", \"3.50\", 12u64) == \"Coffee..3.50\" && dot_leader(\"Coffee\", \"3.50\", 10u64) == \"Coffee 3.50\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"dots fill the requested width\" {\n    assert dot_leader(\"Coffee\", \"3.50\", 12u64) == \"Coffee..3.50\"\n    assert dot_leader(\"Tea\", \"2.00\", 11u64) == \"Tea....2.00\"\n    assert dot_leader(\"A\", \"1\", 5u64) == \"A...1\"\n}\n\ntest \"a single dot is used when only one slot remains\" {\n    assert dot_leader(\"Coffee\", \"3.50\", 11u64) == \"Coffee.3.50\"\n    assert dot_leader(\"Item\", \"9\", 6u64) == \"Item.9\"\n}\n\ntest \"tight and overflowing labels fall back to a single space\" {\n    assert dot_leader(\"Coffee\", \"3.50\", 10u64) == \"Coffee 3.50\"\n    assert dot_leader(\"Long label here\", \"12.00\", 5u64) == \"Long label here 12.00\"\n    assert dot_leader(\"Item\", \"9\", 0u64) == \"Item 9\"\n}\n\ntest \"inputs are trimmed and empty sides still work\" {\n    assert dot_leader(\"  Tea  \", \" 2.00 \", 10u64) == \"Tea...2.00\"\n    assert dot_leader(\"\", \"5\", 4u64) == \"...5\"\n    assert dot_leader(\"Total\", \"\", 8u64) == \"Total...\"\n    assert dot_leader(\"\", \"\", 3u64) == \"...\"\n}\n"
+}

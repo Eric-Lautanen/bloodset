@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_version_flag",
+  "title": "Detect version flags before the double dash",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "flags"
+  ],
+  "prompt": "Write `wants_version(argv: Vec<str>) -> bool` that returns true when `--version` or `-V` appears before a `--` separator, ignoring anything after `--`. Call it from `main` and test both spellings, flags after `--`, unrelated flags and an empty argv.",
+  "body": "pub fn wants_version(argv: Vec<str>) -> bool {\n    let i = 0u64\n    while i < argv.len() {\n        let arg = \"${argv[i]}\"\n        if arg == \"--\" {\n            return false\n        }\n        if arg == \"--version\" || arg == \"-V\" {\n            return true\n        }\n        i += 1u64\n    }\n    false\n}\n\npub fn main() -> u8 {\n    let long: Vec<str> = [\"app\", \"--version\"]\n    let short: Vec<str> = [\"app\", \"-V\"]\n    let after: Vec<str> = [\"app\", \"--\", \"--version\"]\n    if wants_version(long) && wants_version(short) && !wants_version(after) { 0u8 } else { 1u8 }\n}\n\ntest \"both spellings are recognised anywhere before the separator\" {\n    let a: Vec<str> = [\"app\", \"--version\"]\n    let b: Vec<str> = [\"--version\", \"extra\"]\n    let c: Vec<str> = [\"app\", \"-V\", \"file.txt\"]\n    let d: Vec<str> = [\"app\", \"run\", \"-V\"]\n    assert wants_version(a)\n    assert wants_version(b)\n    assert wants_version(c)\n    assert wants_version(d)\n}\n\ntest \"flags after the double dash are positional\" {\n    let a: Vec<str> = [\"app\", \"--\", \"--version\"]\n    let b: Vec<str> = [\"app\", \"-V\", \"--\", \"--version\"]\n    let c: Vec<str> = [\"app\", \"--\", \"-V\"]\n    assert !wants_version(a)\n    assert !wants_version(c)\n    assert wants_version(b)\n}\n\ntest \"unrelated flags and empty argv do not request version\" {\n    let a: Vec<str> = [\"app\", \"--verbose\", \"--output\", \"x\"]\n    let b: Vec<str> = [\"app\", \"--versions\", \"-v\"]\n    let none: Vec<str> = []\n    assert !wants_version(a)\n    assert !wants_version(b)\n    assert !wants_version(none)\n}\n"
+}

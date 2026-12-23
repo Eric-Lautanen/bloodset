@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_memo_fib",
+  "title": "Memoized recursive Fibonacci",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursion",
+    "memoization"
+  ],
+  "prompt": "Write `fib_memo(n: u64) -> i64` that computes the n-th Fibonacci number recursively while caching results in a mutable vector of `-1` sentinels passed down the recursive helper. Call it from `main` and test the base cases, small values, large values that fit in i64 and repeated calls.",
+  "body": "priv fn fib_at(n: u64, mut memo: Vec<i64>) -> i64 {\n    if n < 2u64 {\n        return n.to_i64()\n    }\n    let cached = memo[n]\n    if cached >= 0i64 {\n        return cached\n    }\n    let a = fib_at(n - 1u64, mut memo)\n    let b = fib_at(n - 2u64, mut memo)\n    let value = a + b\n    memo[n] = value\n    value\n}\n\npub fn fib_memo(n: u64) -> i64 {\n    let memo: Vec<i64> = []\n    let i = 0u64\n    while i <= n {\n        memo.push(-1i64)\n        i += 1u64\n    }\n    fib_at(n, mut memo)\n}\n\npub fn main() -> u8 {\n    if fib_memo(0u64) == 0i64 && fib_memo(1u64) == 1i64 && fib_memo(10u64) == 55i64 && fib_memo(50u64) == 12586269025i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"base cases and small values\" {\n    assert fib_memo(0u64) == 0i64\n    assert fib_memo(1u64) == 1i64\n    assert fib_memo(2u64) == 1i64\n    assert fib_memo(3u64) == 2i64\n    assert fib_memo(10u64) == 55i64\n    assert fib_memo(20u64) == 6765i64\n}\n\ntest \"larger values are computed exactly\" {\n    assert fib_memo(30u64) == 832040i64\n    assert fib_memo(50u64) == 12586269025i64\n    assert fib_memo(90u64) == 2880067194370816120i64\n}\n\ntest \"repeated calls are stable\" {\n    assert fib_memo(40u64) == 102334155i64\n    assert fib_memo(40u64) == 102334155i64\n    assert fib_memo(92u64) == 7540113804746346429i64\n}\n"
+}

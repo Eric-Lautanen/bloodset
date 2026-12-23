@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "gcd_step_count",
+  "title": "Count Euclidean algorithm steps",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "gcd",
+    "algorithm"
+  ],
+  "prompt": "Write `gcd_step_count(a: u64, b: u64) -> u64` that returns how many modulo steps the Euclidean algorithm takes to reach a zero remainder for the pair `(a, b)`. Call it from `main` and test common pairs, coprime pairs, one-sided zeros and consecutive Fibonacci numbers, which need the most steps.",
+  "body": "pub fn gcd_step_count(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    let steps = 0u64\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n        steps += 1u64\n    }\n    steps\n}\n\npub fn main() -> u8 {\n    if gcd_step_count(48u64, 18u64) == 3u64 && gcd_step_count(10u64, 5u64) == 1u64 && gcd_step_count(7u64, 0u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"common pairs take a few steps\" {\n    assert gcd_step_count(48u64, 18u64) == 3u64\n    assert gcd_step_count(1071u64, 462u64) == 3u64\n    assert gcd_step_count(17u64, 5u64) == 3u64\n    assert gcd_step_count(81u64, 27u64) == 1u64\n    assert gcd_step_count(7u64, 7u64) == 1u64\n}\n\ntest \"zero operands short-circuit\" {\n    assert gcd_step_count(7u64, 0u64) == 0u64\n    assert gcd_step_count(0u64, 0u64) == 0u64\n    assert gcd_step_count(0u64, 5u64) == 1u64\n    assert gcd_step_count(5u64, 0u64) == 0u64\n}\n\ntest \"consecutive Fibonacci numbers need the most steps\" {\n    assert gcd_step_count(89u64, 55u64) == 9u64\n    assert gcd_step_count(55u64, 34u64) == 8u64\n    assert gcd_step_count(8u64, 5u64) == 4u64\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "wrap_stepper",
+  "title": "Wrap-around stepper from zero to five",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "stepper",
+    "wrap"
+  ],
+  "prompt": "Build a TUI with `State { value: u64 }` and `Msg { Inc, Dec, Reset }` where increment wraps from 5 back to 0 and decrement wraps from 0 up to 5. Render the value with plus, minus and reset buttons. Test the wrap transitions in both directions, reset and the rendered frame.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Inc,\n    Dec,\n    Reset,\n}\n\n@derive(Copy)\npub struct State {\n    pub value: u64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Value: ${s.value}\", .{ bold: true })\n        v.button(\"inc\", \"+\", .Inc)\n        v.button(\"dec\", \"-\", .Dec)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Inc => s.value = (s.value + 1u64) % 6u64,\n        .Dec => {\n            if s.value == 0u64 {\n                s.value = 5u64\n            } else {\n                s.value -= 1u64\n            }\n        },\n        .Reset => s.value = 0u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"increment wraps from five back to zero\" {\n    let s = State { value: 4u64 }\n    update(mut s, .Inc)\n    assert s.value == 5u64\n    update(mut s, .Inc)\n    assert s.value == 0u64\n    update(mut s, .Inc)\n    assert s.value == 1u64\n}\n\ntest \"decrement wraps from zero up to five\" {\n    let s = State { value: 0u64 }\n    update(mut s, .Dec)\n    assert s.value == 5u64\n    update(mut s, .Dec)\n    assert s.value == 4u64\n}\n\ntest \"reset returns to zero from anywhere\" {\n    let s = State { value: 3u64 }\n    update(mut s, .Reset)\n    assert s.value == 0u64\n    let top = State { value: 5u64 }\n    update(mut top, .Reset)\n    assert top.value == 0u64\n}\n\ntest \"the frame shows the current value and buttons\" {\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(State { value: 5u64 }, mut v) }\n    assert app.contains(\"Value: 5\")\n    assert app.contains(\"Reset\")\n}\n\ntest \"pressing plus on five wraps the state\" {\n    let state = State { value: 5u64 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.value == 0u64\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

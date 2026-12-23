@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "swap_index_bounds",
+  "title": "Swap two vector indices with bounds checks",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "swap"
+  ],
+  "prompt": "Write `swap_index(mut xs: Vec<u64>, a: u64, b: u64) -> bool` that swaps the elements at indices `a` and `b` and returns true, or leaves the vector untouched and returns false when either index is out of bounds. Swapping an index with itself succeeds without changing anything. Call it from `main` and test normal swaps, self swaps, out-of-range indices and an empty vector.",
+  "body": "pub fn swap_index(mut xs: Vec<u64>, a: u64, b: u64) -> bool {\n    if a >= xs.len() || b >= xs.len() {\n        return false\n    }\n    let t = xs[a]\n    xs[a] = xs[b]\n    xs[b] = t\n    true\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let ok = swap_index(mut xs, 0u64, 3u64)\n    let bad = swap_index(mut xs, 0u64, 9u64)\n    if ok && !bad && xs == [4u64, 2u64, 3u64, 1u64] { 0u8 } else { 1u8 }\n}\n\ntest \"swapping ends and neighbours\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64]\n    assert swap_index(mut xs, 0u64, 2u64)\n    assert xs == [30u64, 20u64, 10u64]\n    assert swap_index(mut xs, 1u64, 2u64)\n    assert xs == [30u64, 10u64, 20u64]\n}\n\ntest \"swapping an index with itself succeeds\" {\n    let xs: Vec<u64> = [5u64, 6u64]\n    assert swap_index(mut xs, 1u64, 1u64)\n    assert xs == [5u64, 6u64]\n}\n\ntest \"out of range swaps leave the vector alone\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    assert !swap_index(mut xs, 0u64, 3u64)\n    assert !swap_index(mut xs, 5u64, 1u64)\n    assert !swap_index(mut xs, 9u64, 9u64)\n    assert xs == [1u64, 2u64, 3u64]\n}\n\ntest \"empty vectors cannot be swapped\" {\n    let xs: Vec<u64> = []\n    assert !swap_index(mut xs, 0u64, 0u64)\n    assert xs.len() == 0u64\n}\n"
+}

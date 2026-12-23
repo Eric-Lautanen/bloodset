@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "digit_frequency_counts",
+  "title": "Count occurrences of each decimal digit",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "digits",
+    "counting"
+  ],
+  "prompt": "Write `digit_frequency(n: u64) -> Vec<u64>` that returns a vector of ten counts where index `i` is how many times digit `i` appears in the decimal representation of `n`. Zero has one zero digit. Call it from `main` and test zero, single digits, repeated digits, mixed numbers and a pandigital number.",
+  "body": "pub fn digit_frequency(n: u64) -> Vec<u64> {\n    let counts: Vec<u64> = []\n    let d = 0u64\n    while d < 10u64 {\n        counts.push(0u64)\n        d += 1u64\n    }\n    if n == 0u64 {\n        counts[0] = 1u64\n        return counts\n    }\n    let v = n\n    while v > 0u64 {\n        let digit = v % 10u64\n        counts[digit] += 1u64\n        v = v / 10u64\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    if digit_frequency(0u64) == [1u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64] && digit_frequency(112233u64) == [0u64, 2u64, 2u64, 2u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero has a single zero digit\" {\n    assert digit_frequency(0u64) == [1u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64]\n}\n\ntest \"single digits count once\" {\n    assert digit_frequency(7u64) == [0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 1u64, 0u64, 0u64]\n    assert digit_frequency(1u64) == [0u64, 1u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64]\n}\n\ntest \"repeated and mixed digits\" {\n    assert digit_frequency(112233u64) == [0u64, 2u64, 2u64, 2u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64]\n    assert digit_frequency(909u64) == [1u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 2u64]\n    assert digit_frequency(100u64) == [2u64, 1u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64]\n}\n\ntest \"a pandigital number has one of each digit\" {\n    assert digit_frequency(1234567890u64) == [1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 1u64]\n}\n"
+}

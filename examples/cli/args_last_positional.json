@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_last_positional",
+  "title": "Return the last positional argument",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "positional"
+  ],
+  "prompt": "Write `last_positional(argv: Vec<str>) -> Option<str>` that returns the last positional token in `argv` as an owned string. Tokens starting with `-` are flags, except a lone `-`, and everything after a `--` separator is positional. Call it from `main` and test mixed argv, dashed tokens after `--`, lone dash, missing positionals and empty argv.",
+  "body": "pub fn last_positional(argv: Vec<str>) -> Option<str> {\n    let found: Option<str> = Option.None\n    let after_dd = false\n    for raw in argv {\n        let arg = \"${raw}\"\n        if !after_dd && arg == \"--\" {\n            after_dd = true\n        } else if after_dd || !arg.starts_with(\"-\") || arg == \"-\" {\n            found = Option.Some(arg)\n        }\n    }\n    found\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"app\", \"--verbose\", \"one\", \"two\", \"--out\", \"x\"]\n    if last_positional(argv) == .Some(\"two\") { 0u8 } else { 1u8 }\n}\n\ntest \"flags are skipped and the last positional wins\" {\n    let argv: Vec<str> = [\"app\", \"--verbose\", \"one\", \"--out\", \"file\", \"two\"]\n    assert last_positional(argv) == .Some(\"two\")\n}\n\ntest \"everything after the double dash is positional\" {\n    let argv: Vec<str> = [\"app\", \"--flag\", \"--\", \"--dashed\", \"-x\"]\n    assert last_positional(argv) == .Some(\"-x\")\n    let only_dd: Vec<str> = [\"app\", \"--\"]\n    assert last_positional(only_dd) == .Some(\"app\")\n    let bare_dd: Vec<str> = [\"--\"]\n    assert last_positional(bare_dd) is .None\n}\n\ntest \"a lone dash counts as positional\" {\n    let argv: Vec<str> = [\"app\", \"--out\", \"-\"]\n    assert last_positional(argv) == .Some(\"-\")\n    let dash_then_word: Vec<str> = [\"app\", \"-\", \"later\"]\n    assert last_positional(dash_then_word) == .Some(\"later\")\n}\n\ntest \"no positionals and empty argv return None\" {\n    let flags: Vec<str> = [\"--verbose\", \"-q\"]\n    let none: Vec<str> = []\n    assert last_positional(flags) is .None\n    assert last_positional(none) is .None\n}\n"
+}

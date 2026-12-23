@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_combinations_k",
+  "title": "Generate k-combinations recursively",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "combinations"
+  ],
+  "prompt": "Write `combinations(n: u64, k: u64) -> Vec<str>` that returns every k-element combination of `0..n` as comma-separated strings in ascending lexicographic order, using a recursive builder that carries the current prefix. Return a single empty string for `k == 0` and an empty vector when `k > n`. Call it from `main` and test pairs, triples, full and empty choices and impossible sizes.",
+  "body": "priv fn build(start: u64, n: u64, k: u64, prefix: str) -> Vec<str> {\n    let out: Vec<str> = []\n    if k == 0u64 {\n        out.push(\"${prefix}\")\n        return out\n    }\n    let v = start\n    while v < n {\n        let next = if prefix.len() == 0u64 {\n            \"${v}\"\n        } else {\n            \"${prefix},${v}\"\n        }\n        let sub = build(v + 1u64, n, k - 1u64, next)\n        for s in sub {\n            out.push(\"${s}\")\n        }\n        v += 1u64\n    }\n    out\n}\n\npub fn combinations(n: u64, k: u64) -> Vec<str> {\n    if k > n {\n        let none: Vec<str> = []\n        return none\n    }\n    build(0u64, n, k, \"\")\n}\n\npub fn main() -> u8 {\n    let pairs = combinations(4u64, 2u64)\n    if pairs == [\"0,1\", \"0,2\", \"0,3\", \"1,2\", \"1,3\", \"2,3\"] && combinations(3u64, 4u64).len() == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"pairs from four items\" {\n    let pairs = combinations(4u64, 2u64)\n    assert pairs.len() == 6u64\n    assert pairs[0] == \"0,1\"\n    assert pairs[5] == \"2,3\"\n}\n\ntest \"triples and single choices\" {\n    let triples = combinations(5u64, 3u64)\n    assert triples.len() == 10u64\n    assert triples[0] == \"0,1,2\"\n    assert triples[9] == \"2,3,4\"\n    let singles = combinations(3u64, 1u64)\n    assert singles == [\"0\", \"1\", \"2\"]\n}\n\ntest \"empty and full selections\" {\n    let empty = combinations(3u64, 0u64)\n    assert empty.len() == 1u64\n    assert empty[0] == \"\"\n    let full = combinations(3u64, 3u64)\n    assert full == [\"0,1,2\"]\n}\n\ntest \"impossible sizes return nothing\" {\n    assert combinations(2u64, 3u64).len() == 0u64\n    assert combinations(0u64, 1u64).len() == 0u64\n    assert combinations(0u64, 0u64) == [\"\"]\n}\n"
+}

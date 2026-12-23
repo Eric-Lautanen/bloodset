@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "push_unique_word",
+  "title": "Append a borrowed word only once",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "borrow"
+  ],
+  "prompt": "Write `push_unique(mut words: Vec<str>, word: str) -> bool` that compares the borrowed `word` against every existing element and appends an owned copy only when it is not present, returning whether it was appended. The caller's word stays usable after the call. Call it from `main` and test new words, duplicates, case sensitivity, an empty vector and repeated use of the same source string.",
+  "body": "pub fn push_unique(mut words: Vec<str>, word: str) -> bool {\n    let i = 0u64\n    while i < words.len() {\n        if words[i] == word {\n            return false\n        }\n        i += 1u64\n    }\n    words.push(\"${word}\")\n    true\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = []\n    let first = push_unique(mut words, \"alpha\")\n    let second = push_unique(mut words, \"alpha\")\n    let third = push_unique(mut words, \"beta\")\n    if first && !second && third && words == [\"alpha\", \"beta\"] { 0u8 } else { 1u8 }\n}\n\ntest \"new words are appended and duplicates rejected\" {\n    let words: Vec<str> = []\n    assert push_unique(mut words, \"one\")\n    assert push_unique(mut words, \"two\")\n    assert !push_unique(mut words, \"one\")\n    assert words == [\"one\", \"two\"]\n    assert words.len() == 2u64\n}\n\ntest \"comparison is case sensitive\" {\n    let words: Vec<str> = []\n    assert push_unique(mut words, \"Tag\")\n    assert push_unique(mut words, \"tag\")\n    assert push_unique(mut words, \"TAG\")\n    assert !push_unique(mut words, \"Tag\")\n    assert words.len() == 3u64\n}\n\ntest \"the borrowed source stays usable after appending\" {\n    let words: Vec<str> = []\n    let source = \"shared\"\n    assert push_unique(mut words, source)\n    assert push_unique(mut words, source) == false\n    assert source == \"shared\"\n    assert words[0] == \"shared\"\n}\n\ntest \"existing contents are preserved and empty words count once\" {\n    let words: Vec<str> = [\"keep\"]\n    assert push_unique(mut words, \"\")\n    assert !push_unique(mut words, \"\")\n    assert push_unique(mut words, \"keep\") == false\n    assert words == [\"keep\", \"\"]\n}\n"
+}

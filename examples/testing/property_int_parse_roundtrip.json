@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "property_int_parse_roundtrip",
+  "title": "Property test for integer text round-trips",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "property",
+    "parsing"
+  ],
+  "prompt": "Write `format_u64(n: u64) -> str` and `parse_u64_or_zero(text: str) -> u64` (using `std.num.parse_u64`, returning zero on malformed or overflowing input). Add a property test that formats many values across the u64 range and asserts the parsed result equals the original. Call the helpers from `main` and test malformed input in a separate case.",
+  "body": "pub fn format_u64(n: u64) -> str {\n    \"${n}\"\n}\n\npub fn parse_u64_or_zero(text: str) -> u64 {\n    let parsed: u64 = try {\n        std.num.parse_u64(text.trim())?\n    } catch {\n        std.Malformed { .. } => 0u64,\n        std.Overflow { .. } => 0u64,\n    }\n    parsed\n}\n\npub fn main() -> u8 {\n    if parse_u64_or_zero(format_u64(123456789u64)) == 123456789u64 && parse_u64_or_zero(\"nope\") == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"small values round-trip through text\" {\n    let n = 0u64\n    while n <= 500u64 {\n        assert parse_u64_or_zero(format_u64(n)) == n\n        n += 1u64\n    }\n}\n\ntest \"large and boundary values round-trip\" {\n    let samples: Vec<u64> = [999u64, 1000u64, 65535u64, 65536u64, 1000000007u64, 4294967295u64, 4294967296u64, 9223372036854775807u64, 18446744073709551615u64]\n    assert samples.len() == 9u64\n    let i = 0u64\n    while i < samples.len() {\n        assert parse_u64_or_zero(format_u64(samples[i])) == samples[i]\n        i += 1u64\n    }\n}\n\ntest \"whitespace is trimmed and junk parses to zero\" {\n    assert parse_u64_or_zero(\"  42  \") == 42u64\n    assert parse_u64_or_zero(\"\") == 0u64\n    assert parse_u64_or_zero(\"-7\") == 0u64\n    assert parse_u64_or_zero(\"12x\") == 0u64\n    assert parse_u64_or_zero(\"99999999999999999999999999\") == 0u64\n}\n"
+}

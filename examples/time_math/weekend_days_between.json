@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "weekend_days_between",
+  "title": "Count weekend days in an epoch day range",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "calendar",
+    "weekend"
+  ],
+  "prompt": "Write `weekend_days_between(start_day: i64, end_day: i64) -> u64` where days are counts since 1970-01-01 (a Thursday). Count Saturday and Sunday days in the half-open range `[start_day, end_day)`, handling negative day numbers. Call it from `main` and test full weeks, partial weeks, single weekend days, empty ranges and reversed ranges.",
+  "body": "pub fn weekend_days_between(start_day: i64, end_day: i64) -> u64 {\n    let count = 0u64\n    let d = start_day\n    while d < end_day {\n        let wd = ((d % 7i64) + 10i64) % 7i64\n        if wd == 5i64 || wd == 6i64 {\n            count += 1u64\n        }\n        d += 1i64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if weekend_days_between(0i64, 7i64) == 2u64 && weekend_days_between(4i64, 11i64) == 2u64 && weekend_days_between(0i64, 14i64) == 4u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"full weeks contain two weekend days\" {\n    assert weekend_days_between(0i64, 7i64) == 2u64\n    assert weekend_days_between(4i64, 11i64) == 2u64\n    assert weekend_days_between(0i64, 14i64) == 4u64\n    assert weekend_days_between(0i64, 70i64) == 20u64\n}\n\ntest \"partial weeks pick out Saturday and Sunday\" {\n    assert weekend_days_between(0i64, 4i64) == 2u64\n    assert weekend_days_between(2i64, 3i64) == 1u64\n    assert weekend_days_between(3i64, 4i64) == 1u64\n    assert weekend_days_between(4i64, 7i64) == 0u64\n    assert weekend_days_between(1i64, 2i64) == 0u64\n}\n\ntest \"negative days map to the same weekdays\" {\n    assert weekend_days_between(-3i64, 4i64) == 2u64\n    assert weekend_days_between(-7i64, 0i64) == 2u64\n    assert weekend_days_between(-1i64, 0i64) == 0u64\n}\n\ntest \"empty and reversed ranges count zero\" {\n    assert weekend_days_between(5i64, 5i64) == 0u64\n    assert weekend_days_between(10i64, 3i64) == 0u64\n}\n"
+}

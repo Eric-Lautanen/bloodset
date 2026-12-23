@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_chunk_reverse",
+  "title": "Reverse fixed-size chunks under a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "reverse"
+  ],
+  "prompt": "Write `reverse_chunks(move xs: Vec<u64>, size: u64) -> Vec<u64>` that stores the vector inside a `Mutex`, reverses each consecutive chunk of `size` elements in place under the lock (the final chunk may be shorter), leaves the vector unchanged when `size` is 0 or 1, and returns the unlocked vector. Call it from `main` and test even chunks, ragged tails, oversized chunks, size 1 and empty input.",
+  "body": "pub fn reverse_chunks(move xs: Vec<u64>, size: u64) -> Vec<u64> {\n    let m: Mutex<Vec<u64>> = Mutex.new(xs)\n    if size > 1u64 {\n        m.with { mut items => {\n            let start = 0u64\n            while start < items.len() {\n                let end0 = start + size\n                let end = if end0 < items.len() { end0 } else { items.len() }\n                let lo = start\n                let hi = end - 1u64\n                while lo < hi {\n                    let t = items[lo]\n                    items[lo] = items[hi]\n                    items[hi] = t\n                    lo += 1u64\n                    hi -= 1u64\n                }\n                start = end\n            }\n        } }\n    }\n    Mutex.into_inner(move m)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    if reverse_chunks(move xs, 2u64) == [2u64, 1u64, 4u64, 3u64, 5u64] { 0u8 } else { 1u8 }\n}\n\ntest \"even chunks reverse completely\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64, 6u64]\n    assert reverse_chunks(move xs, 3u64) == [3u64, 2u64, 1u64, 6u64, 5u64, 4u64]\n}\n\ntest \"a ragged final chunk reverses on its own\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64, 6u64, 7u64]\n    assert reverse_chunks(move xs, 3u64) == [3u64, 2u64, 1u64, 6u64, 5u64, 4u64, 7u64]\n    let ys: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert reverse_chunks(move ys, 3u64) == [3u64, 2u64, 1u64, 4u64]\n}\n\ntest \"oversized chunks reverse the whole vector\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    assert reverse_chunks(move xs, 10u64) == [3u64, 2u64, 1u64]\n}\n\ntest \"size zero or one leaves the vector alone\" {\n    let a: Vec<u64> = [4u64, 5u64, 6u64]\n    assert reverse_chunks(move a, 1u64) == [4u64, 5u64, 6u64]\n    let b: Vec<u64> = [4u64, 5u64, 6u64]\n    assert reverse_chunks(move b, 0u64) == [4u64, 5u64, 6u64]\n    let none: Vec<u64> = []\n    assert reverse_chunks(move none, 4u64).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "histogram_buckets",
+  "title": "Bucket counts for integer values",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "histogram",
+    "buckets"
+  ],
+  "prompt": "Write `histogram(values: Vec<u64>, width: u64) -> Vec<u64>` that counts how many values fall into each bucket `v / width`, returning enough buckets to cover the largest value. Return an empty vector for an empty input or a zero width. Call it from `main` and test mixed values, exact multiples of the width, zeros, and empty or zero-width inputs.",
+  "body": "pub fn histogram(values: Vec<u64>, width: u64) -> Vec<u64> {\n    let counts: Vec<u64> = []\n    if width == 0u64 || values.len() == 0u64 {\n        return counts\n    }\n    let max_v = 0u64\n    for v in values {\n        if v > max_v {\n            max_v = v\n        }\n    }\n    let buckets = max_v / width + 1u64\n    let i = 0u64\n    while i < buckets {\n        counts.push(0u64)\n        i += 1u64\n    }\n    for v in values {\n        counts[v / width] += 1u64\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    if histogram(xs, 2u64) == [1u64, 2u64, 2u64] && histogram(xs, 0u64).len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"values are grouped by integer division\" {\n    let xs: Vec<u64> = [0u64, 1u64, 2u64, 3u64, 4u64]\n    assert histogram(xs, 2u64) == [2u64, 2u64, 1u64]\n    let ys: Vec<u64> = [5u64, 15u64, 25u64]\n    assert histogram(ys, 10u64) == [1u64, 1u64, 1u64]\n}\n\ntest \"exact multiples open a bucket of their own\" {\n    let xs: Vec<u64> = [4u64]\n    assert histogram(xs, 2u64) == [0u64, 0u64, 1u64]\n    let ys: Vec<u64> = [0u64, 10u64]\n    assert histogram(ys, 10u64) == [1u64, 1u64]\n}\n\ntest \"zeros all land in the first bucket\" {\n    let zeros: Vec<u64> = [0u64, 0u64, 0u64]\n    assert histogram(zeros, 1u64) == [3u64]\n    assert histogram(zeros, 5u64) == [3u64]\n}\n\ntest \"empty inputs and zero width return empty\" {\n    let none: Vec<u64> = []\n    assert histogram(none, 3u64).len() == 0u64\n    let xs: Vec<u64> = [1u64, 2u64]\n    assert histogram(xs, 0u64).len() == 0u64\n}\n"
+}

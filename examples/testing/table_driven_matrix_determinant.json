@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_matrix_determinant",
+  "title": "Table-driven 2x2 determinant tests",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "matrix"
+  ],
+  "prompt": "Write `det2(a: i64, b: i64, c: i64, d: i64) -> i64` returning `a * d - b * c` and `invertible(a, b, c, d) -> bool` reporting a non-zero determinant. Test them with tables of parallel vectors covering positive, negative, zero and singular matrices. Call both helpers from `main`.",
+  "body": "pub fn det2(a: i64, b: i64, c: i64, d: i64) -> i64 {\n    a * d - b * c\n}\n\npub fn invertible(a: i64, b: i64, c: i64, d: i64) -> bool {\n    det2(a, b, c, d) != 0i64\n}\n\npub fn main() -> u8 {\n    if det2(1i64, 2i64, 3i64, 4i64) == -2i64 && invertible(1i64, 2i64, 3i64, 4i64) && !invertible(2i64, 4i64, 1i64, 2i64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"determinant table matches the formula\" {\n    let as_: Vec<i64> = [1i64, 2i64, 0i64, 3i64, -1i64]\n    let bs: Vec<i64> = [2i64, 4i64, 0i64, 5i64, 2i64]\n    let cs: Vec<i64> = [3i64, 1i64, 0i64, 7i64, 3i64]\n    let ds: Vec<i64> = [4i64, 2i64, 0i64, 11i64, 4i64]\n    let expected: Vec<i64> = [-2i64, 0i64, 0i64, -2i64, -10i64]\n    assert as_.len() == 5u64 && expected.len() == 5u64\n    let i = 0u64\n    while i < as_.len() {\n        assert det2(as_[i], bs[i], cs[i], ds[i]) == expected[i]\n        i += 1u64\n    }\n}\n\ntest \"singular matrices are not invertible\" {\n    let a: Vec<i64> = [2i64, 0i64, 5i64, 6i64]\n    let b: Vec<i64> = [4i64, 0i64, 10i64, 3i64]\n    let c: Vec<i64> = [1i64, 0i64, 1i64, 2i64]\n    let d: Vec<i64> = [2i64, 7i64, 2i64, 1i64]\n    assert a.len() == 4u64\n    let i = 0u64\n    while i < a.len() {\n        assert !invertible(a[i], b[i], c[i], d[i])\n        i += 1u64\n    }\n}\n\ntest \"non-singular matrices are invertible with either sign\" {\n    assert invertible(1i64, 0i64, 0i64, 1i64)\n    assert invertible(0i64, 1i64, 1i64, 0i64)\n    assert invertible(-1i64, 2i64, 3i64, -4i64)\n    assert det2(-1i64, 2i64, 3i64, -4i64) == -2i64\n    assert det2(0i64, 1i64, 1i64, 0i64) == -1i64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_missing_required_flags",
+  "title": "Report required CLI flags that are missing",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "args",
+    "validation"
+  ],
+  "prompt": "Write `missing_flags(argv: Vec<str>, required: Vec<str>) -> Vec<str>` that returns the required flag names not present in `argv`, in the order they were requested. A flag counts as present when it appears as `--name` or `--name=value`. Call it from `main` and test complete argv, missing flags, equals-form values, empty requirements and empty argv.",
+  "body": "pub fn missing_flags(argv: Vec<str>, required: Vec<str>) -> Vec<str> {\n    let out: Vec<str> = []\n    for req in required {\n        let found = false\n        let i = 0u64\n        while i < argv.len() {\n            let arg = \"${argv[i]}\"\n            if arg == req || arg.starts_with(\"${req}=\") {\n                found = true\n            }\n            i += 1u64\n        }\n        if !found {\n            out.push(\"${req}\")\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"app\", \"--host=localhost\", \"--port\", \"80\"]\n    let required: Vec<str> = [\"--host\", \"--port\", \"--token\"]\n    if missing_flags(argv, required) == [\"--token\"] { 0u8 } else { 1u8 }\n}\n\ntest \"complete argv reports nothing missing\" {\n    let argv: Vec<str> = [\"app\", \"--host\", \"db\", \"--port=5432\"]\n    let required: Vec<str> = [\"--host\", \"--port\"]\n    assert missing_flags(argv, required).len() == 0u64\n}\n\ntest \"missing flags keep the requested order\" {\n    let argv: Vec<str> = [\"app\", \"--port\", \"80\"]\n    let required: Vec<str> = [\"--host\", \"--token\", \"--port\", \"--user\"]\n    assert missing_flags(argv, required) == [\"--host\", \"--token\", \"--user\"]\n}\n\ntest \"equals form satisfies a requirement\" {\n    let argv: Vec<str> = [\"app\", \"--token=abc\"]\n    let required: Vec<str> = [\"--token\"]\n    assert missing_flags(argv, required).len() == 0u64\n    let prefix_only: Vec<str> = [\"app\", \"--tokenish\"]\n    assert missing_flags(prefix_only, required) == [\"--token\"]\n}\n\ntest \"empty requirements and empty argv\" {\n    let argv: Vec<str> = [\"app\"]\n    let none: Vec<str> = []\n    assert missing_flags(argv, none).len() == 0u64\n    let required: Vec<str> = [\"--a\", \"--b\"]\n    let empty: Vec<str> = []\n    assert missing_flags(empty, required) == [\"--a\", \"--b\"]\n}\n"
+}
