@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "string_array_total_len",
+  "title": "Total length of strings in a JSON array",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "decode",
+    "array",
+    "strings"
+  ],
+  "prompt": "Write `string_total_len(text: str) -> Option<u64>` that decodes `text` as `Vec<str>` with `std.json.decode<Vec<str>>` and returns the sum of byte lengths, or `None` on malformed JSON or wrong types. Test arrays of strings, empty arrays, non-string elements and bad JSON.",
+  "body": "pub fn string_total_len(text: str) -> Option<u64> {\n    try {\n        let items: Vec<str> = std.json.decode<Vec<str>>(text)?\n        let total = 0u64\n        for s in items {\n            total += s.len()\n        }\n        Option.Some(total)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if string_total_len(\"[\\\"a\\\",\\\"bb\\\",\\\"ccc\\\"]\") == .Some(6u64) && string_total_len(\"[]\") == .Some(0u64) && string_total_len(\"{}\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"string lengths are summed\" {\n    assert string_total_len(\"[\\\"a\\\",\\\"bb\\\",\\\"ccc\\\"]\") == .Some(6u64)\n    assert string_total_len(\"[\\\"\\\"]\") == .Some(0u64)\n    assert string_total_len(\"[\\\"hello\\\"]\") == .Some(5u64)\n}\n\ntest \"empty array sums to zero\" {\n    assert string_total_len(\"[]\") == .Some(0u64)\n}\n\ntest \"non-string elements and non-arrays return None\" {\n    assert string_total_len(\"[1,2,3]\") is .None\n    assert string_total_len(\"[\\\"a\\\",2]\") is .None\n    assert string_total_len(\"{}\") is .None\n    assert string_total_len(\"\\\"text\\\"\") is .None\n}\n\ntest \"malformed JSON returns None\" {\n    assert string_total_len(\"[\\\"a\\\"\") is .None\n    assert string_total_len(\"not json\") is .None\n    assert string_total_len(\"\") is .None\n}\n"
+}

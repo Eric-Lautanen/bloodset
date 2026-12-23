@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "map_keys_to_vec",
+  "title": "Collect map keys into an owned sorted vector",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "map",
+    "keys",
+    "vec"
+  ],
+  "prompt": "Write `sorted_keys(m: Map<str, u64>) -> Vec<str>` that iterates `m.keys_view()`, clones each borrowed key into a new vector, sorts it and returns it. Test empty maps, insertion order independence, keys with values and call it from `main`.",
+  "body": "pub fn sorted_keys(m: Map<str, u64>) -> Vec<str> {\n    let out: Vec<str> = []\n    for k in m.keys_view() {\n        out.push(k.clone())\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"cherry\", 3u64)\n    m.insert(\"apple\", 1u64)\n    m.insert(\"banana\", 2u64)\n    let keys = sorted_keys(m)\n    if keys.len() == 3u64 && keys[0] == \"apple\" && keys[1] == \"banana\" && keys[2] == \"cherry\" { 0u8 } else { 1u8 }\n}\n\ntest \"keys are sorted alphabetically\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"zebra\", 1u64)\n    m.insert(\"ant\", 2u64)\n    m.insert(\"moose\", 3u64)\n    assert sorted_keys(m) == [\"ant\", \"moose\", \"zebra\"]\n}\n\ntest \"an empty map gives an empty vector\" {\n    let m: Map<str, u64> = Map.new()\n    assert sorted_keys(m).len() == 0u64\n}\n\ntest \"single key and numeric-looking keys\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"only\", 9u64)\n    assert sorted_keys(m) == [\"only\"]\n    let m2: Map<str, u64> = Map.new()\n    m2.insert(\"b\", 1u64)\n    m2.insert(\"a\", 2u64)\n    m2.insert(\"10\", 3u64)\n    assert sorted_keys(m2)[0] == \"10\"\n}\n"
+}

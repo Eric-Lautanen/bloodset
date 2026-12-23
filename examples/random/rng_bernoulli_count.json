@@ -1,0 +1,14 @@
+{
+  "category": "random",
+  "slug": "rng_bernoulli_count",
+  "title": "Count successes in seeded Bernoulli trials",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "bernoulli",
+    "seeded",
+    "probability"
+  ],
+  "prompt": "Write `bernoulli_count(seed: u64, trials: u64, percent: u64) -> u64` that draws `trials` values with `std.rand.seeded(seed)` and `rng.below(100)`, counting how many are strictly less than `percent` (clamped to 0..100). Test 0 percent, 100 percent, determinism and that counts never exceed the trial count.",
+  "body": "pub fn bernoulli_count(seed: u64, trials: u64, percent: u64) -> u64 {\n    let p = if percent > 100u64 {\n        100u64\n    } else {\n        percent\n    }\n    let rng = std.rand.seeded(seed)\n    let hits = 0u64\n    let i = 0u64\n    while i < trials {\n        let draw = rng.below(100u64)\n        if draw < p {\n            hits += 1u64\n        }\n        i += 1u64\n    }\n    hits\n}\n\npub fn main() -> u8 {\n    if bernoulli_count(1u64, 50u64, 0u64) == 0u64 && bernoulli_count(1u64, 50u64, 100u64) == 50u64 && bernoulli_count(1u64, 50u64, 200u64) == 50u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero and one hundred percent are deterministic extremes\" {\n    assert bernoulli_count(9u64, 40u64, 0u64) == 0u64\n    assert bernoulli_count(9u64, 40u64, 100u64) == 40u64\n    assert bernoulli_count(9u64, 0u64, 50u64) == 0u64\n}\n\ntest \"the same seed repeats the count\" {\n    let a = bernoulli_count(42u64, 30u64, 50u64)\n    assert a == bernoulli_count(42u64, 30u64, 50u64)\n    assert a <= 30u64\n}\n\ntest \"percentages above one hundred clamp\" {\n    assert bernoulli_count(3u64, 10u64, 150u64) == 10u64\n}\n\ntest \"intermediate probabilities land inside the range\" {\n    let hits = bernoulli_count(7u64, 100u64, 25u64)\n    assert hits <= 100u64\n    let none = bernoulli_count(7u64, 100u64, 0u64)\n    assert none == 0u64\n}\n"
+}

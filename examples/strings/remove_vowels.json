@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "remove_vowels",
+  "title": "Remove vowels from ASCII text",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "vowels",
+    "filter",
+    "bytes"
+  ],
+  "prompt": "Write `remove_vowels(text: str) -> str` that drops ASCII vowels (a, e, i, o, u in either case) and keeps every other byte unchanged. Test mixed words, all-vowel text, text with punctuation and digits and empty input.",
+  "body": "pub fn remove_vowels(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let lower = if b >= 'A' && b <= 'Z' {\n            b + 32u8\n        } else {\n            b\n        }\n        let is_vowel = lower == 'a' || lower == 'e' || lower == 'i' || lower == 'o' || lower == 'u'\n        if !is_vowel {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if remove_vowels(\"hello world\") == \"hll wrld\" && remove_vowels(\"AEIOU\") == \"\" && remove_vowels(\"rhythm\") == \"rhythm\" { 0u8 } else { 1u8 }\n}\n\ntest \"vowels are dropped from words\" {\n    assert remove_vowels(\"hello world\") == \"hll wrld\"\n    assert remove_vowels(\"Blood\") == \"Bld\"\n    assert remove_vowels(\"queue\") == \"q\"\n}\n\ntest \"uppercase vowels are dropped too\" {\n    assert remove_vowels(\"AEIOU\") == \"\"\n    assert remove_vowels(\"Apple\") == \"ppl\"\n}\n\ntest \"consonants and non-letters are kept\" {\n    assert remove_vowels(\"rhythm\") == \"rhythm\"\n    assert remove_vowels(\"a1b2c3!\") == \"1b2c3!\"\n    assert remove_vowels(\"\") == \"\"\n}\n"
+}

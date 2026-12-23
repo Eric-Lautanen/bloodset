@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "validate_identifier_error",
+  "title": "Validate identifiers with typed errors",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "validate",
+    "identifier",
+    "error_enum"
+  ],
+  "prompt": "Define `enum IdentError { Empty, StartsWithDigit, BadChar }`. Write `validate_identifier(text: str) -> str fails { IdentError }` returning `text` when it is non-empty, starts with an ASCII letter or underscore and continues with ASCII letters, digits or underscores, and `ident_error(text: str) -> Option<str>` mapping failures to `\"empty\"`, `\"digit\"` or `\"char\"`. Test valid names, each failure and `main`.",
+  "body": "@derive(Eq, Show, Copy)\npub enum IdentError {\n    Empty,\n    StartsWithDigit,\n    BadChar,\n}\n\npriv fn is_letter(b: u8) -> bool {\n    (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z')\n}\n\npriv fn is_digit(b: u8) -> bool {\n    b >= '0' && b <= '9'\n}\n\npub fn validate_identifier(text: str) -> str fails { IdentError } {\n    if text.len() == 0u64 {\n        fail IdentError.Empty\n    }\n    let first = text.byte(0u64)\n    if is_digit(first) {\n        fail IdentError.StartsWithDigit\n    }\n    if !is_letter(first) && first != '_' {\n        fail IdentError.BadChar\n    }\n    let i = 1u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if !is_letter(b) && !is_digit(b) && b != '_' {\n            fail IdentError.BadChar\n        }\n        i += 1u64\n    }\n    text.clone()\n}\n\npub fn ident_error(text: str) -> Option<str> {\n    try {\n        let _ = validate_identifier(text)?\n        Option.None\n    } catch {\n        IdentError.Empty => Option.Some(\"empty\"),\n        IdentError.StartsWithDigit => Option.Some(\"digit\"),\n        IdentError.BadChar => Option.Some(\"char\"),\n    }\n}\n\npub fn main() -> u8 {\n    if ident_error(\"value_42\") is .None && ident_error(\"9lives\") == .Some(\"digit\") && ident_error(\"a-b\") == .Some(\"char\") && ident_error(\"\") == .Some(\"empty\") { 0u8 } else { 1u8 }\n}\n\ntest \"valid identifiers are returned unchanged\" {\n    assert validate_identifier(\"x\")? == \"x\"\n    assert validate_identifier(\"_private\")? == \"_private\"\n    assert validate_identifier(\"value_42\")? == \"value_42\"\n    assert validate_identifier(\"CamelCase\")? == \"CamelCase\"\n}\n\ntest \"each failure kind is reported\" {\n    assert ident_error(\"\") == .Some(\"empty\")\n    assert ident_error(\"9lives\") == .Some(\"digit\")\n    assert ident_error(\"a-b\") == .Some(\"char\")\n    assert ident_error(\"a b\") == .Some(\"char\")\n    assert ident_error(\"-start\") == .Some(\"char\")\n}\n\ntest \"underscores alone and trailing digits are valid\" {\n    assert validate_identifier(\"_\")? == \"_\"\n    assert validate_identifier(\"a1_b2\")? == \"a1_b2\"\n    assert ident_error(\"__init__\") is .None\n}\n"
+}

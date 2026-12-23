@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "args_flag_positional_counts",
+  "title": "Count flags and positionals in argv",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "flags",
+    "parser"
+  ],
+  "prompt": "Write `arg_counts(args: Vec<str>) -> (u64, u64)` returning `(flags, positionals)`: arguments starting with `-` before `--` count as flags, `--` switches everything after it to positionals, and `--` itself is not counted. Test mixed argv, double dash, flags at the end and empty input.",
+  "body": "pub fn arg_counts(args: Vec<str>) -> (u64, u64) {\n    let flags = 0u64\n    let positionals = 0u64\n    let after_dash = false\n    for a in args {\n        if !after_dash && a == \"--\" {\n            after_dash = true\n        } else if !after_dash && a.starts_with(\"-\") {\n            flags += 1u64\n        } else {\n            positionals += 1u64\n        }\n    }\n    (flags, positionals)\n}\n\npub fn main() -> u8 {\n    let (f, p) = arg_counts([\"-v\", \"file\", \"--out\", \"x\"])\n    if f == 2u64 && p == 2u64 && arg_counts([\"--\", \"-v\", \"x\"]) == (0u64, 2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"flags and positionals are separated\" {\n    let (f, p) = arg_counts([\"-v\", \"file\", \"--out\", \"x\"])\n    assert f == 2u64 && p == 2u64\n    let (f2, p2) = arg_counts([\"run\", \"--fast\", \"a\", \"b\"])\n    assert f2 == 1u64 && p2 == 3u64\n}\n\ntest \"double dash turns following flags into positionals\" {\n    let (f, p) = arg_counts([\"-v\", \"--\", \"-x\", \"file\"])\n    assert f == 1u64 && p == 2u64\n    let (f2, p2) = arg_counts([\"--\"])\n    assert f2 == 0u64 && p2 == 0u64\n}\n\ntest \"all flags and all positionals\" {\n    let (f, p) = arg_counts([\"-a\", \"-b\", \"-c\"])\n    assert f == 3u64 && p == 0u64\n    let (f2, p2) = arg_counts([\"one\", \"two\"])\n    assert f2 == 0u64 && p2 == 2u64\n}\n\ntest \"empty argv counts zero\" {\n    let empty: Vec<str> = []\n    let (f, p) = arg_counts(empty)\n    assert f == 0u64 && p == 0u64\n}\n"
+}

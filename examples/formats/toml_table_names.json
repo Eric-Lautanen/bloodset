@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_table_names",
+  "title": "List TOML table header names",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "toml",
+    "tables",
+    "lines"
+  ],
+  "prompt": "Write `table_names(text: str) -> Vec<str>` that scans TOML lines, returns the trimmed names from single-bracket table headers like `[server]` or `[ server.tls ]` in order, and ignores array-of-tables headers like `[[items]]` and key/value lines. Test nested names, whitespace, array tables and documents without tables.",
+  "body": "pub fn table_names(text: str) -> Vec<str> {\n    let out: Vec<str> = []\n    for raw in text.split(\"\\n\") {\n        let t = \"${raw.trim()}\"\n        if t.starts_with(\"[\") && t.ends_with(\"]\") && !t.starts_with(\"[[\") {\n            let inner = t[1u64..t.len() - 1u64].trim()\n            out.push(\"${inner}\")\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let doc = \"title = \\\"demo\\\"\\n[server]\\nport = 80\\n[server.tls]\\ncert = \\\"x\\\"\\n[[items]]\\nname = \\\"a\\\"\\n[database]\\n\"\n    let names = table_names(doc)\n    if names.len() == 3u64 && names[0] == \"server\" && names[1] == \"server.tls\" && names[2] == \"database\" { 0u8 } else { 1u8 }\n}\n\ntest \"nested table names are kept in order\" {\n    let doc = \"[alpha]\\nx = 1\\n[beta.gamma]\\ny = 2\"\n    assert table_names(doc) == [\"alpha\", \"beta.gamma\"]\n}\n\ntest \"whitespace inside brackets is trimmed\" {\n    let doc = \"[ spaced ]\\n[  a.b  ]\"\n    assert table_names(doc) == [\"spaced\", \"a.b\"]\n}\n\ntest \"array tables and key lines are ignored\" {\n    let doc = \"[[items]]\\nname = \\\"x\\\"\\nkey = [1, 2]\\n[real]\"\n    assert table_names(doc) == [\"real\"]\n    assert table_names(\"a = 1\\nb = \\\"x\\\"\").len() == 0u64\n    assert table_names(\"\").len() == 0u64\n}\n"
+}

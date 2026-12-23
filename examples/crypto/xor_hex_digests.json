@@ -1,0 +1,14 @@
+{
+  "category": "crypto",
+  "slug": "xor_hex_digests",
+  "title": "XOR two equal-length hex strings",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "xor",
+    "hex",
+    "digests"
+  ],
+  "prompt": "Write `xor_hex(a: str, b: str) -> Option<str>` that decodes both hex strings with `std.enc.hex_decode_vec`, returns `None` when either is malformed or their lengths differ, XORs the bytes pairwise and returns lowercase hex. Test equal digests cancelling to zeros, known byte pairs, mismatched lengths and bad hex.",
+  "body": "pub fn xor_hex(a: str, b: str) -> Option<str> {\n    try {\n        let left = std.enc.hex_decode_vec(a)?\n        let right = std.enc.hex_decode_vec(b)?\n        if left.len() != right.len() {\n            return Option.None\n        }\n        let out: Vec<u8> = []\n        let i = 0u64\n        while i < left.len() {\n            out.push(left[i] ^ right[i])\n            i += 1u64\n        }\n        Option.Some(std.enc.hex_str(out.view_of()))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if xor_hex(\"0f\", \"f0\") == .Some(\"ff\") && xor_hex(\"abcd\", \"abcd\") == .Some(\"0000\") && xor_hex(\"aa\", \"aabb\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"byte pairs are xored\" {\n    assert xor_hex(\"0f\", \"f0\") == .Some(\"ff\")\n    assert xor_hex(\"00ff\", \"ff00\") == .Some(\"ffff\")\n    assert xor_hex(\"1234\", \"0000\") == .Some(\"1234\")\n}\n\ntest \"a digest xor itself is all zeros\" {\n    assert xor_hex(\"deadbeef\", \"deadbeef\") == .Some(\"00000000\")\n}\n\ntest \"mismatched lengths and bad hex return None\" {\n    assert xor_hex(\"aa\", \"aabb\") is .None\n    assert xor_hex(\"zz\", \"00\") is .None\n    assert xor_hex(\"\", \"00\") is .None\n    assert xor_hex(\"\", \"\") == .Some(\"\")\n}\n"
+}

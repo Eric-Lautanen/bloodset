@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_trim_words",
+  "title": "Trim words in parallel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "trim",
+    "strings"
+  ],
+  "prompt": "Write `trimmed_words(words: Vec<str>) -> Vec<str> needs { std.tasks.Tasks }` using `std.tasks.par_map` to trim whitespace from each word, and `joined_trimmed(words: Vec<str>) -> str` joining the results with `|`. Test mixed padding, words without padding, empty input and the joined string under `Tasks.Deterministic`.",
+  "body": "pub fn trimmed_words(words: Vec<str>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => \"${w.trim()}\" }\n}\n\npub fn joined_trimmed(words: Vec<str>) -> str needs { std.tasks.Tasks } {\n    std.text.join(trimmed_words(words), \"|\")\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\" a \", \"b  \", \" c\"]\n        joined_trimmed(words) == \"a|b|c\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"trimmed_words preserves order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\" a \", \"b  \", \" c\"]\n        let out = trimmed_words(words)\n        assert out.len() == 3u64\n        assert out[0] == \"a\" && out[1] == \"b\" && out[2] == \"c\"\n    }\n}\n\ntest \"words without padding are unchanged\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"plain\", \"text\"]\n        assert trimmed_words(words) == [\"plain\", \"text\"]\n    }\n}\n\ntest \"empty input joins to an empty string\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let empty: Vec<str> = []\n        assert joined_trimmed(empty) == \"\"\n        assert trimmed_words(empty).len() == 0u64\n    }\n}\n"
+}

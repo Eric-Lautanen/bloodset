@@ -1,0 +1,14 @@
+{
+  "category": "encoding",
+  "slug": "non_ascii_count",
+  "title": "Count non-ASCII bytes in text",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "ascii",
+    "utf8",
+    "count"
+  ],
+  "prompt": "Write `non_ascii_count(text: str) -> u64` counting bytes with value 128 or above, and `is_ascii(text: str) -> bool` returning whether the count is zero. Test plain ASCII, accented characters (which occupy two bytes in UTF-8), symbols and empty input.",
+  "body": "pub fn non_ascii_count(text: str) -> u64 {\n    let count = 0u64\n    let i = 0u64\n    while i < text.len() {\n        if text.byte(i) >= 128u8 {\n            count += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn is_ascii(text: str) -> bool {\n    non_ascii_count(text) == 0u64\n}\n\npub fn main() -> u8 {\n    if is_ascii(\"plain\") && non_ascii_count(\"caf\\u{e9}\") == 2u64 && !is_ascii(\"caf\\u{e9}\") { 0u8 } else { 1u8 }\n}\n\ntest \"plain ASCII has no non-ASCII bytes\" {\n    assert non_ascii_count(\"hello\") == 0u64\n    assert is_ascii(\"hello\")\n    assert is_ascii(\"\")\n}\n\ntest \"accented letters count their UTF-8 bytes\" {\n    assert non_ascii_count(\"caf\\u{e9}\") == 2u64\n    assert !is_ascii(\"caf\\u{e9}\")\n    assert non_ascii_count(\"na\\u{ef}ve\") == 2u64\n}\n\ntest \"multiple non-ASCII characters accumulate\" {\n    assert non_ascii_count(\"\\u{e9}\\u{e9}\") == 4u64\n    assert non_ascii_count(\"\\u{20ac}\") == 3u64\n    assert non_ascii_count(\"a\\u{20ac}b\") == 3u64\n}\n"
+}

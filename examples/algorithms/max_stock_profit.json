@@ -1,0 +1,14 @@
+{
+  "category": "algorithms",
+  "slug": "max_stock_profit",
+  "title": "Best single buy-sell profit",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "profit",
+    "prices",
+    "scan"
+  ],
+  "prompt": "Write `max_profit(prices: Vec<u64>) -> u64` returning the largest profit from buying at one index and selling at a later index, using a single pass that tracks the lowest price so far, and 0 when no profit is possible. Test rising, falling, mixed and short price lists.",
+  "body": "pub fn max_profit(prices: Vec<u64>) -> u64 {\n    if prices.len() < 2u64 {\n        return 0u64\n    }\n    let lowest = prices[0]\n    let best = 0u64\n    let i = 1u64\n    while i < prices.len() {\n        let price = prices[i]\n        if price < lowest {\n            lowest = price\n        } else if price - lowest > best {\n            best = price - lowest\n        }\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    if max_profit([7u64, 1u64, 5u64, 3u64, 6u64, 4u64]) == 5u64 && max_profit([7u64, 6u64, 5u64]) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"buy low then sell high\" {\n    assert max_profit([7u64, 1u64, 5u64, 3u64, 6u64, 4u64]) == 5u64\n    assert max_profit([1u64, 2u64, 3u64, 4u64]) == 3u64\n    assert max_profit([2u64, 10u64, 1u64, 9u64]) == 8u64\n}\n\ntest \"falling prices give zero profit\" {\n    assert max_profit([7u64, 6u64, 4u64, 3u64, 1u64]) == 0u64\n    assert max_profit([5u64, 5u64, 5u64]) == 0u64\n}\n\ntest \"short price lists cannot profit\" {\n    let empty: Vec<u64> = []\n    assert max_profit(empty) == 0u64\n    assert max_profit([9u64]) == 0u64\n}\n"
+}

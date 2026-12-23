@@ -1,0 +1,14 @@
+{
+  "category": "collections",
+  "slug": "count_distinct",
+  "title": "Count distinct values in a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "distinct",
+    "vec",
+    "scan"
+  ],
+  "prompt": "Write `count_distinct(xs: Vec<u64>) -> u64` that counts unique values by scanning a `seen` vector (no set needed), and `distinct_values(xs: Vec<u64>) -> Vec<u64>` returning them in first-seen order. Test repeats, all-equal, all-distinct, zeros and empty input.",
+  "body": "pub fn distinct_values(xs: Vec<u64>) -> Vec<u64> {\n    let seen: Vec<u64> = []\n    for x in xs {\n        let found = false\n        let i = 0u64\n        while i < seen.len() {\n            if seen[i] == x {\n                found = true\n            }\n            i += 1u64\n        }\n        if !found {\n            seen.push(x)\n        }\n    }\n    seen\n}\n\npub fn count_distinct(xs: Vec<u64>) -> u64 {\n    distinct_values(xs).len()\n}\n\npub fn main() -> u8 {\n    if count_distinct([1u64, 2u64, 1u64, 3u64, 2u64]) == 3u64 && distinct_values([4u64, 4u64, 9u64]) == [4u64, 9u64] { 0u8 } else { 1u8 }\n}\n\ntest \"repeats are counted once\" {\n    assert count_distinct([1u64, 2u64, 1u64, 3u64, 2u64]) == 3u64\n    assert count_distinct([5u64, 5u64, 5u64]) == 1u64\n}\n\ntest \"first-seen order is preserved\" {\n    assert distinct_values([3u64, 1u64, 3u64, 2u64, 1u64]) == [3u64, 1u64, 2u64]\n    assert distinct_values([0u64, 9u64, 0u64]) == [0u64, 9u64]\n}\n\ntest \"all-distinct and empty inputs\" {\n    assert count_distinct([1u64, 2u64, 3u64, 4u64]) == 4u64\n    let empty: Vec<u64> = []\n    assert count_distinct(empty) == 0u64\n    let empty2: Vec<u64> = []\n    assert distinct_values(empty2).len() == 0u64\n}\n"
+}

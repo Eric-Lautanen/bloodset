@@ -1,0 +1,14 @@
+{
+  "category": "data_structures",
+  "slug": "grid_row_col_sums",
+  "title": "Row sums and column sums of a grid",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "grid",
+    "sum",
+    "matrix"
+  ],
+  "prompt": "Write `row_sums(grid: Vec<Vec<u64>>) -> Vec<u64>` and `col_sums(grid: Vec<Vec<u64>>) -> Vec<u64>` for a rectangular grid, returning empty vectors for an empty grid. Test a two-by-three grid, a single row, a single column, zeros and empty input.",
+  "body": "pub fn row_sums(grid: Vec<Vec<u64>>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for row in grid {\n        let total = 0u64\n        for x in row {\n            total += x\n        }\n        out.push(total)\n    }\n    out\n}\n\npub fn col_sums(grid: Vec<Vec<u64>>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if grid.len() == 0u64 {\n        return out\n    }\n    let width = grid[0].len()\n    let c = 0u64\n    while c < width {\n        let total = 0u64\n        for row in grid {\n            total += row[c]\n        }\n        out.push(total)\n        c += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let grid: Vec<Vec<u64>> = [\n        [1u64, 2u64, 3u64],\n        [4u64, 5u64, 6u64],\n    ]\n    if row_sums(grid) == [6u64, 15u64] && col_sums([\n        [1u64, 2u64, 3u64],\n        [4u64, 5u64, 6u64],\n    ]) == [5u64, 7u64, 9u64] { 0u8 } else { 1u8 }\n}\n\ntest \"row sums add each row\" {\n    let grid: Vec<Vec<u64>> = [\n        [1u64, 2u64, 3u64],\n        [4u64, 5u64, 6u64],\n    ]\n    assert row_sums(grid) == [6u64, 15u64]\n}\n\ntest \"column sums add down each column\" {\n    let grid: Vec<Vec<u64>> = [\n        [1u64, 2u64, 3u64],\n        [4u64, 5u64, 6u64],\n    ]\n    assert col_sums(grid) == [5u64, 7u64, 9u64]\n}\n\ntest \"single row and single column grids\" {\n    let row: Vec<Vec<u64>> = [[3u64, 4u64, 5u64]]\n    assert row_sums(row) == [12u64]\n    let row2: Vec<Vec<u64>> = [[3u64, 4u64, 5u64]]\n    assert col_sums(row2) == [3u64, 4u64, 5u64]\n    let col: Vec<Vec<u64>> = [[1u64], [2u64], [3u64]]\n    assert row_sums(col) == [1u64, 2u64, 3u64]\n    let col2: Vec<Vec<u64>> = [[1u64], [2u64], [3u64]]\n    assert col_sums(col2) == [6u64]\n}\n\ntest \"empty grids and zero values\" {\n    let empty: Vec<Vec<u64>> = []\n    assert row_sums(empty).len() == 0u64\n    let empty2: Vec<Vec<u64>> = []\n    assert col_sums(empty2).len() == 0u64\n    let zeros: Vec<Vec<u64>> = [[0u64, 0u64], [0u64, 0u64]]\n    assert row_sums(zeros) == [0u64, 0u64]\n    let zeros2: Vec<Vec<u64>> = [[0u64, 0u64], [0u64, 0u64]]\n    assert col_sums(zeros2) == [0u64, 0u64]\n}\n"
+}

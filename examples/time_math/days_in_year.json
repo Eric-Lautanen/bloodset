@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "days_in_year",
+  "title": "Days in a year with leap year rules",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "leap",
+    "year",
+    "calendar"
+  ],
+  "prompt": "Write `is_leap_year(year: u64) -> bool` using the divisible-by-4/100/400 rules and `days_in_year(year: u64) -> u64` returning 366 for leap years and 365 otherwise. Test regular years, century years, 400-year multiples and year 0.",
+  "body": "pub fn is_leap_year(year: u64) -> bool {\n    (year % 4u64 == 0u64 && year % 100u64 != 0u64) || year % 400u64 == 0u64\n}\n\npub fn days_in_year(year: u64) -> u64 {\n    if is_leap_year(year) {\n        366u64\n    } else {\n        365u64\n    }\n}\n\npub fn main() -> u8 {\n    if days_in_year(2024u64) == 366u64 && days_in_year(2023u64) == 365u64 && is_leap_year(2000u64) && !is_leap_year(1900u64) { 0u8 } else { 1u8 }\n}\n\ntest \"regular and leap years\" {\n    assert is_leap_year(2024u64)\n    assert !is_leap_year(2023u64)\n    assert days_in_year(2024u64) == 366u64\n    assert days_in_year(2023u64) == 365u64\n}\n\ntest \"century years follow the four hundred rule\" {\n    assert !is_leap_year(1900u64)\n    assert !is_leap_year(2100u64)\n    assert is_leap_year(2000u64)\n    assert is_leap_year(2400u64)\n}\n\ntest \"year zero and small years\" {\n    assert is_leap_year(0u64)\n    assert days_in_year(0u64) == 366u64\n    assert !is_leap_year(1u64)\n    assert is_leap_year(4u64)\n    assert days_in_year(4u64) == 366u64\n}\n"
+}

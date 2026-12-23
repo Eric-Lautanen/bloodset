@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "accordion_sections",
+  "title": "Two-section accordion with toggle buttons",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "accordion",
+    "toggle",
+    "state"
+  ],
+  "prompt": "Build an accordion with two sections: `Msg { ToggleA, ToggleB }`, `State { open_a, open_b }`, `apply` flipping the matching section, and `section_text(open: bool) -> str` returning `details shown` or `details hidden`. Draw both section rows with toggle buttons and text, call the helper from `main`, and test the reducer and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { ToggleA, ToggleB }\n\n@derive(Copy)\npub struct State { pub open_a: bool, pub open_b: bool }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .ToggleA => s.open_a = !s.open_a,\n        .ToggleB => s.open_b = !s.open_b,\n    }\n}\n\npub fn section_text(open: bool) -> str {\n    if open {\n        \"details shown\"\n    } else {\n        \"details hidden\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.row(\"row_a\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"toggle_a\", \"Shipping\", .ToggleA)\n            v.text(\"text_a\", section_text(s.open_a), ui.StyleId.none())\n        }\n        v.row(\"row_b\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"toggle_b\", \"Returns\", .ToggleB)\n            v.text(\"text_b\", section_text(s.open_b), ui.StyleId.none())\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { open_a: false, open_b: false }\n    apply(mut s, .ToggleA)\n    if s.open_a && !s.open_b && section_text(s.open_a) == \"details shown\" && section_text(s.open_b) == \"details hidden\" { 0u8 } else { 1u8 }\n}\n\ntest \"toggling flips only the matching section\" {\n    let s = State { open_a: false, open_b: false }\n    apply(mut s, .ToggleB)\n    assert !s.open_a && s.open_b\n    apply(mut s, .ToggleB)\n    assert !s.open_a && !s.open_b\n}\n\ntest \"section_text reports the open state\" {\n    assert section_text(true) == \"details shown\"\n    assert section_text(false) == \"details hidden\"\n}\n\ntest \"the accordion renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { open_a: true, open_b: false }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

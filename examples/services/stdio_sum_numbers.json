@@ -1,0 +1,14 @@
+{
+  "category": "services",
+  "slug": "stdio_sum_numbers",
+  "title": "Sum numbers read from stdin",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "capture",
+    "sum"
+  ],
+  "prompt": "Read stdin lines with `std.io.StdinLineReader` under `Stdio.Capture`, parse each trimmed non-empty line with `std.num.parse_u64` (skipping blank or invalid lines), write `sum=N` to stdout and return the total. Test numbers, blanks, invalid tokens and empty input.",
+  "body": "priv fn sum_stdin() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let total = 0u64\n    while reader.next_line()? is .Some(line) {\n        let t = line.trim()\n        if t.len() > 0u64 {\n            let parsed = try {\n                std.num.parse_u64(t)?\n            } catch {\n                std.Malformed { .. } => 0u64,\n                std.Overflow { .. } => 0u64,\n            }\n            total += parsed\n        }\n    }\n    std.sys.Stdio.write_out(\"sum=${total}\\n\")?\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"10\\n20\\n\")\n            sum_stdin()? == 30u64 && std.sys.Stdio.Capture.stdout_text()? == \"sum=30\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"numbers on each line are summed\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"1\\n2\\n3\\n4\\n\")\n        let n = sum_stdin()?\n        assert n == 10u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"sum=10\\n\"\n    }\n}\n\ntest \"blank and invalid lines are skipped\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"5\\n\\nabc\\n  7  \\n\")\n        let n = sum_stdin()?\n        assert n == 12u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"sum=12\\n\"\n    }\n}\n\ntest \"empty input sums to zero\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        let n = sum_stdin()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"sum=0\\n\"\n    }\n}\n"
+}

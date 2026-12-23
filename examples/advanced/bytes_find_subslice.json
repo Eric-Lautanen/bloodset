@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "bytes_find_subslice",
+  "title": "Index of the first matching byte subslice",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "search",
+    "subslice"
+  ],
+  "prompt": "Write `find_subslice(data: [u8], needle: [u8]) -> Option<u64>` returning the lowest index where `needle` occurs inside `data` (`Some(0)` for an empty needle), or `None` when it is absent or longer than the data. Test hits at the start, middle and end, overlapping candidates, absent needles and empty inputs.",
+  "body": "pub fn find_subslice(data: [u8], needle: [u8]) -> Option<u64> {\n    if needle.len() == 0u64 {\n        return Option.Some(0u64)\n    }\n    if needle.len() > data.len() {\n        return Option.None\n    }\n    let limit = data.len() - needle.len()\n    let start = 0u64\n    while start <= limit {\n        let matched = true\n        let j = 0u64\n        while j < needle.len() {\n            if data[start + j] != needle[j] {\n                matched = false\n            }\n            j += 1u64\n        }\n        if matched {\n            return Option.Some(start)\n        }\n        start += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let data: [u8] = \"banana\"\n    if find_subslice(data, \"ana\") == .Some(1u64) && find_subslice(data, \"na\") == .Some(2u64) && find_subslice(data, \"z\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"first match is returned even when later ones exist\" {\n    let data: [u8] = \"banana\"\n    assert find_subslice(data, \"ana\") == .Some(1u64)\n    assert find_subslice(data, \"a\") == .Some(1u64)\n    assert find_subslice(data, \"na\") == .Some(2u64)\n}\n\ntest \"matches at the start and end\" {\n    let data: [u8] = \"hello\"\n    assert find_subslice(data, \"he\") == .Some(0u64)\n    assert find_subslice(data, \"lo\") == .Some(3u64)\n    assert find_subslice(data, \"hello\") == .Some(0u64)\n}\n\ntest \"absent and too-long needles return None\" {\n    let data: [u8] = \"abc\"\n    assert find_subslice(data, \"d\") is .None\n    assert find_subslice(data, \"abcd\") is .None\n    assert find_subslice(data, \"cab\") is .None\n}\n\ntest \"empty needle and empty data\" {\n    let data: [u8] = \"abc\"\n    assert find_subslice(data, \"\") == .Some(0u64)\n    let empty: [u8] = \"\"\n    assert find_subslice(empty, \"\") == .Some(0u64)\n    assert find_subslice(empty, \"a\") is .None\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "basics",
+  "slug": "rect_overlap_area",
+  "title": "Overlap area of two axis-aligned rectangles",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "geometry",
+    "rectangle",
+    "overlap"
+  ],
+  "prompt": "Write `overlap_area(ax1: u64, ay1: u64, ax2: u64, ay2: u64, bx1: u64, by1: u64, bx2: u64, by2: u64) -> u64` returning the overlap area of two rectangles given by their corners with `x2 >= x1` and `y2 >= y1`, using zero when they do not overlap. Test partial overlaps, containment, identical rectangles, touching edges and disjoint rectangles.",
+  "body": "pub fn overlap_area(ax1: u64, ay1: u64, ax2: u64, ay2: u64, bx1: u64, by1: u64, bx2: u64, by2: u64) -> u64 {\n    let left = if ax1 > bx1 { ax1 } else { bx1 }\n    let right = if ax2 < bx2 { ax2 } else { bx2 }\n    let bottom = if ay1 > by1 { ay1 } else { by1 }\n    let top = if ay2 < by2 { ay2 } else { by2 }\n    if right <= left || top <= bottom {\n        0u64\n    } else {\n        (right - left) * (top - bottom)\n    }\n}\n\npub fn main() -> u8 {\n    if overlap_area(0u64, 0u64, 4u64, 4u64, 2u64, 2u64, 6u64, 6u64) == 4u64 && overlap_area(0u64, 0u64, 2u64, 2u64, 2u64, 0u64, 4u64, 2u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"partial overlaps multiply the shared width and height\" {\n    assert overlap_area(0u64, 0u64, 4u64, 4u64, 2u64, 2u64, 6u64, 6u64) == 4u64\n    assert overlap_area(0u64, 0u64, 10u64, 10u64, 5u64, 5u64, 12u64, 8u64) == 15u64\n}\n\ntest \"containment and identical rectangles\" {\n    assert overlap_area(0u64, 0u64, 10u64, 10u64, 2u64, 2u64, 4u64, 5u64) == 6u64\n    assert overlap_area(1u64, 1u64, 3u64, 3u64, 0u64, 0u64, 9u64, 9u64) == 4u64\n    assert overlap_area(0u64, 0u64, 3u64, 3u64, 0u64, 0u64, 3u64, 3u64) == 9u64\n}\n\ntest \"touching and disjoint rectangles have zero overlap\" {\n    assert overlap_area(0u64, 0u64, 2u64, 2u64, 2u64, 0u64, 4u64, 2u64) == 0u64\n    assert overlap_area(0u64, 0u64, 2u64, 2u64, 0u64, 2u64, 2u64, 4u64) == 0u64\n    assert overlap_area(0u64, 0u64, 2u64, 2u64, 5u64, 5u64, 7u64, 7u64) == 0u64\n}\n\ntest \"zero-sized rectangles overlap by zero\" {\n    assert overlap_area(0u64, 0u64, 0u64, 5u64, 0u64, 0u64, 5u64, 5u64) == 0u64\n    assert overlap_area(0u64, 0u64, 5u64, 5u64, 2u64, 2u64, 2u64, 4u64) == 0u64\n}\n"
+}

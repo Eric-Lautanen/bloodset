@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "table_driven_perfect_square",
+  "title": "Table-driven tests for perfect squares",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table_driven",
+    "squares",
+    "arithmetic"
+  ],
+  "prompt": "Write `is_perfect_square(n: u64) -> bool` by scanning `k` upward while `k * k < n`, and test it with a table of `(value, expected)` cases covering squares, near misses and zero. Call it from `main`.",
+  "body": "pub fn is_perfect_square(n: u64) -> bool {\n    let k = 0u64\n    while k * k < n {\n        k += 1u64\n    }\n    k * k == n\n}\n\npub fn main() -> u8 {\n    if is_perfect_square(0u64) && is_perfect_square(49u64) && !is_perfect_square(50u64) { 0u8 } else { 1u8 }\n}\n\ntest \"table of squares and near misses matches\" {\n    let cases: Vec<(u64, bool)> = [\n        (0u64, true),\n        (1u64, true),\n        (2u64, false),\n        (3u64, false),\n        (4u64, true),\n        (8u64, false),\n        (9u64, true),\n        (15u64, false),\n        (16u64, true),\n        (24u64, false),\n        (25u64, true),\n        (36u64, true),\n        (49u64, true),\n        (50u64, false),\n        (64u64, true),\n        (99u64, false),\n        (100u64, true),\n    ]\n    for c in cases {\n        assert is_perfect_square(c.0) == c.1\n    }\n}\n\ntest \"larger squares are recognized\" {\n    assert is_perfect_square(144u64)\n    assert is_perfect_square(10000u64)\n    assert !is_perfect_square(10001u64)\n}\n"
+}
