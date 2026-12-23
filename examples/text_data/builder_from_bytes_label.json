@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "builder_from_bytes_label",
+  "title": "Wrap validated UTF-8 bytes in a Builder",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "text",
+    "utf8",
+    "builder"
+  ],
+  "prompt": "Using `std.text.Builder.from_bytes`, write `finish_label(bytes, suffix)` that validates a `std.bytes.Bytes` value, appends a suffix, and finishes the label. Test multi-byte UTF-8, empty input, and invalid bytes.",
+  "body": "pub fn finish_label(move bytes: std.bytes.Bytes, suffix: str) -> str fails { std.Malformed } {\n    let b = std.text.Builder.from_bytes(move bytes)?\n    b.push_str(suffix)\n    b.finish()\n}\n\npub fn main() -> u8 {\n    let b = std.bytes.Bytes.new()\n    b.push_str(\"ok\")\n    let out = finish_label(move b, \"|done\") ?? \"\"\n    if out == \"ok|done\" { 0u8 } else { 1u8 }\n}\n\ntest \"valid UTF-8 bytes keep their text\" {\n    let b = std.bytes.Bytes.new()\n    b.push_str(\"café\")\n    assert finish_label(move b, \"!\")? == \"café!\"\n}\n\ntest \"empty bytes produce just the suffix\" {\n    let b = std.bytes.Bytes.new()\n    assert finish_label(move b, \"empty\")? == \"empty\"\n}\n\ntest \"invalid UTF-8 bytes fail validation\" {\n    let b = std.bytes.Bytes.new()\n    b.push_byte(0xffu8)\n    let bad: bool = try {\n        let _ = finish_label(move b, \"!\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}",
+  "engine": "vm",
+  "manifest": ""
+}

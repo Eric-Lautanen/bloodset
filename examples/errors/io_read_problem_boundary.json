@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "io_read_problem_boundary",
+  "title": "Map filesystem I/O failures to read problems",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "io",
+    "memfs",
+    "boundary"
+  ],
+  "prompt": "Using `std.sys.Fs.read_text` under `std.sys.MemFs`, write `load_profile(path) -> Result<str, ReadProblem>` and classify `std.sys.IoKind` values. Test a missing file, a written text round trip, and direct I/O kind classification.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum ReadProblem {\n    Missing,\n    Denied,\n    Busy,\n    Other,\n}\n\npriv fn classify_io(kind: std.sys.IoKind) -> ReadProblem {\n    match kind {\n        .NotFound => ReadProblem.Missing,\n        .Denied => ReadProblem.Denied,\n        .WouldBlock => ReadProblem.Busy,\n        .Exists | .NotDir | .IsDir | .Invalid | .NotEmpty | .TimedOut | .BrokenPipe | .UnexpectedEof | .Other { .. } => ReadProblem.Other,\n    }\n}\n\npub fn load_profile(path: str) -> Result<str, ReadProblem> needs { std.sys.Fs } {\n    try {\n        Result.Ok(std.sys.Fs.read_text(path)?)\n    } catch {\n        std.sys.IoError { kind, .. } => Result.Err(classify_io(kind)),\n        std.Malformed { .. } => Result.Err(ReadProblem.Other),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/profile.txt\", \"name=blood\")?\n            load_profile(\"/profile.txt\") == Result.Ok(\"name=blood\")\n                && load_profile(\"/missing.txt\") == Result.Err(ReadProblem.Missing)\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"missing file becomes a typed Missing problem\" {\n    provide { std.sys.MemFs } {\n        assert load_profile(\"/missing.txt\") == Result.Err(ReadProblem.Missing)\n    }\n}\n\ntest \"written text round trips through load_profile\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/p.txt\", \"ok\")?\n        assert load_profile(\"/p.txt\") == Result.Ok(\"ok\")\n    }\n}\n\ntest \"I/O kinds map to stable read problems\" {\n    assert classify_io(std.sys.IoKind.NotFound) == ReadProblem.Missing\n    assert classify_io(std.sys.IoKind.Denied) == ReadProblem.Denied\n    assert classify_io(std.sys.IoKind.WouldBlock) == ReadProblem.Busy\n    assert classify_io(std.sys.IoKind.Other { code: 5 }) == ReadProblem.Other\n}",
+  "engine": "vm",
+  "manifest": ""
+}

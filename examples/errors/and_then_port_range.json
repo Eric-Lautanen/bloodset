@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "and_then_port_range",
+  "title": "Chain port parsing checks with Result.and_then",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "result",
+    "and_then",
+    "parsing"
+  ],
+  "prompt": "Wrap `std.num.parse_u64` in a fallible helper and use `Result.and_then` in `checked_port(text)` to map the number to a valid TCP port. Return `PortError` variants for bad text, overflow, reserved ports, and too-large ports. Test each failure and boundary values.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum PortError {\n    BadText,\n    Overflow,\n    Reserved,\n    TooLarge,\n}\n\npriv fn parse_port_number(text: str) -> u64 fails { PortError } {\n    std.num.parse_u64(text) catch {\n        std.Malformed { .. } => fail PortError.BadText,\n        std.Overflow { .. } => fail PortError.Overflow,\n    }\n}\n\npub fn checked_port(text: str) -> Result<u16, PortError> {\n    let parsed: Result<u64, PortError> = try {\n        parse_port_number(text)?\n    }\n    parsed.and_then { move n =>\n        if n > 65535u64 {\n            Result.Err(PortError.TooLarge)\n        } else if n < 1024u64 {\n            Result.Err(PortError.Reserved)\n        } else {\n            Result.Ok(n.to_u16())\n        }\n    }\n}\n\npub fn main() -> u8 {\n    if checked_port(\"8080\") == Result.Ok(8080u16)\n        && checked_port(\"70000\") == Result.Err(PortError.TooLarge) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"valid ports become Ok with boundaries included\" {\n    assert checked_port(\"1024\") == Result.Ok(1024u16)\n    assert checked_port(\"443\") == Result.Err(PortError.Reserved)\n    assert checked_port(\"65535\") == Result.Ok(65535u16)\n}\n\ntest \"out-of-range ports fail TooLarge\" {\n    assert checked_port(\"65536\") == Result.Err(PortError.TooLarge)\n    assert checked_port(\"0\") == Result.Err(PortError.Reserved)\n}\n\ntest \"bad digit text and overflow fail before the range check\" {\n    assert checked_port(\"8o80\") == Result.Err(PortError.BadText)\n    assert checked_port(\"999999999999999999999999\") == Result.Err(PortError.Overflow)\n}",
+  "engine": "vm",
+  "manifest": ""
+}

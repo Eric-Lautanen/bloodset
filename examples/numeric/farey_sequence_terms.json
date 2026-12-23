@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "farey_sequence_terms",
+  "title": "List Farey sequence fractions in order",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "fractions",
+    "farey",
+    "number_theory"
+  ],
+  "prompt": "Write `farey_terms(n) -> Vec<(u64, u64)>` returning reduced fractions between 0 and 1 with denominator at most `n`, in increasing order. Use the Farey neighbor recurrence with numerator and denominator state, return an empty vector for `n == 0`, and test small orders, exact order five terms, and counts.",
+  "body": "pub fn farey_terms(n: u64) -> Vec<(u64, u64)> {\n    let out: Vec<(u64, u64)> = []\n    if n == 0u64 {\n        return out\n    }\n    out.push((0u64, 1u64))\n    let a = 0u64\n    let b = 1u64\n    let c = 1u64\n    let d = n\n    while c <= n {\n        out.push((c, d))\n        let k = (n + b) / d\n        let e = k * c - a\n        let f = k * d - b\n        a = c\n        b = d\n        c = e\n        d = f\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let terms = farey_terms(5u64)\n    if terms.len() == 11u64 && terms[0u64] == (0u64, 1u64) && terms[10u64] == (1u64, 1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"small Farey orders have the expected lengths\" {\n    assert farey_terms(0u64).len() == 0u64\n    assert farey_terms(1u64) == [(0u64, 1u64), (1u64, 1u64)]\n    assert farey_terms(2u64).len() == 3u64\n    assert farey_terms(3u64).len() == 5u64\n    assert farey_terms(4u64).len() == 7u64\n}\n\ntest \"order five lists all neighbors in order\" {\n    let expected: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 5u64), (1u64, 4u64), (1u64, 3u64), (2u64, 5u64), (1u64, 2u64), (3u64, 5u64), (2u64, 3u64), (3u64, 4u64), (4u64, 5u64), (1u64, 1u64)]\n    assert farey_terms(5u64) == expected\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "manual_show_install_error",
+  "title": "Format install failures with a manual Show impl",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "show",
+    "trait",
+    "message"
+  ],
+  "prompt": "Define `InstallError` with permission and disk-full variants and implement `std.Show` manually with context-rich messages. Add `install_message(e)` and test each variant, interpolation, and zero or large payloads.",
+  "body": "@derive(Copy, Eq)\npub enum InstallError {\n    Permission { stage: u16 },\n    DiskFull { needed_kb: u64 },\n}\n\nimpl std.Show for InstallError {\n    fn show(e: InstallError, mut s: str) {\n        match e {\n            .Permission { stage } => s.push(\"permission denied at stage ${stage}\"),\n            .DiskFull { needed_kb } => s.push(\"disk full; need ${needed_kb} KiB\"),\n        }\n    }\n}\n\npub fn install_message(e: InstallError) -> str {\n    \"install failed: ${e}\"\n}\n\npub fn main() -> u8 {\n    let msg = install_message(InstallError.DiskFull { needed_kb: 12u64 })\n    if msg == \"install failed: disk full; need 12 KiB\" { 0u8 } else { 1u8 }\n}\n\ntest \"permission failures name their stage\" {\n    let e = InstallError.Permission { stage: 3u16 }\n    assert std.text.show(e) == \"permission denied at stage 3\"\n    assert install_message(e) == \"install failed: permission denied at stage 3\"\n}\n\ntest \"disk-full failures include the needed size\" {\n    let small = InstallError.DiskFull { needed_kb: 0u64 }\n    let large = InstallError.DiskFull { needed_kb: 1_000_000u64 }\n    assert install_message(small) == \"install failed: disk full; need 0 KiB\"\n    assert install_message(large) == \"install failed: disk full; need 1000000 KiB\"\n}",
+  "engine": "vm",
+  "manifest": ""
+}

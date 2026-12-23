@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "json_bad_profile_boundary",
+  "title": "Classify JSON decode failures by field",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "json",
+    "decode",
+    "boundary"
+  ],
+  "prompt": "Define a JSON `Profile` record and use `std.json.decode` in `decode_profile(text)` to return `ProfileFault.BadPort { at }` when the `port` field is wrong and `ProfileFault.BadShape { at }` for other syntax or shape errors. Test a valid document, a bad port type, a missing value, and malformed JSON.",
+  "body": "@derive(std.Json)\npub struct Profile {\n    pub name: str,\n    pub port: u16,\n}\n\n@derive(Copy, Eq, std.Show)\npub enum ProfileFault {\n    BadPort { at: u64 },\n    BadShape { at: u64 },\n}\n\npriv fn classify_bad(at: u64, field: Option<str>) -> ProfileFault {\n    match field {\n        .Some(name) if name == \"port\" => ProfileFault.BadPort { at },\n        _ => ProfileFault.BadShape { at },\n    }\n}\n\npub fn decode_profile(text: str) -> Result<(str, u16), ProfileFault> {\n    let outcome: Result<Profile, std.json.Bad> = try {\n        std.json.decode<Profile>(text)?\n    }\n    match outcome {\n        .Ok(profile) => Result.Ok((profile.name, profile.port)),\n        .Err(std.json.Bad { at, field, .. }) => Result.Err(classify_bad(at, field)),\n    }\n}\n\npub fn main() -> u8 {\n    let ok = decode_profile(\"{\\\"name\\\":\\\"api\\\",\\\"port\\\":8080}\") == Result.Ok((\"api\", 8080u16))\n    let bad = decode_profile(\"{\\\"name\\\":\\\"api\\\",\\\"port\\\":\\\"x\\\"}\") is .Err(ProfileFault.BadPort { .. })\n    if ok && bad { 0u8 } else { 1u8 }\n}\n\ntest \"valid JSON decodes both fields\" {\n    assert decode_profile(\"{\\\"name\\\":\\\"api\\\",\\\"port\\\":8080}\") == Result.Ok((\"api\", 8080u16))\n    assert decode_profile(\"{\\\"name\\\":\\\"\\\",\\\"port\\\":0}\") == Result.Ok((\"\", 0u16))\n}\n\ntest \"a bad port field is reported as BadPort\" {\n    let outcome = decode_profile(\"{\\\"name\\\":\\\"api\\\",\\\"port\\\":\\\"x\\\"}\")\n    let got = match outcome {\n        .Ok(_) => false,\n        .Err(ProfileFault.BadPort { .. }) => true,\n        .Err(ProfileFault.BadShape { .. }) => false,\n    }\n    assert got\n}\n\ntest \"truncated JSON is reported as BadShape\" {\n    let outcome = decode_profile(\"{\\\"name\\\":\")\n    let got = match outcome {\n        .Ok(_) => false,\n        .Err(ProfileFault.BadShape { .. }) => true,\n        .Err(ProfileFault.BadPort { .. }) => false,\n    }\n    assert got\n}",
+  "engine": "vm",
+  "manifest": ""
+}

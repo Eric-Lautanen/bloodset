@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "next_field_cursor",
+  "title": "Walk separated fields with a byte cursor",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "text",
+    "split",
+    "cursor"
+  ],
+  "prompt": "Using `std.text.next_field`, write `collect_fields(line, sep)` that advances a byte cursor and collects each field until `NotFound`. Test empty middle fields, a trailing separator, and a multi-byte separator.",
+  "body": "priv fn next_piece(line: str, sep: str, mut at: u64) -> Option<str> {\n    try {\n        Option.Some(std.text.next_field(line, sep, mut at)?)\n    } catch {\n        std.NotFound { .. } => Option.None,\n    }\n}\n\npub fn collect_fields(line: str, sep: str) -> Vec<str> {\n    let fields: Vec<str> = []\n    let at = 0u64\n    while next_piece(line, sep, mut at) is .Some(piece) {\n        fields.push(piece)\n    }\n    fields\n}\n\npub fn main() -> u8 {\n    let fields = collect_fields(\"a,b,c\", \",\")\n    if fields.len() == 3u64 && fields[1] == \"b\" { 0u8 } else { 1u8 }\n}\n\ntest \"fields split on the separator and keep empty pieces\" {\n    let fields = collect_fields(\"a,,c\", \",\")\n    assert fields.len() == 3u64\n    assert fields[0] == \"a\" && fields[1] == \"\" && fields[2] == \"c\"\n}\n\ntest \"trailing and multi-byte separators work\" {\n    let fields = collect_fields(\"x::y::\", \"::\")\n    assert fields.len() == 3u64\n    assert fields[2] == \"\"\n}",
+  "engine": "vm",
+  "manifest": ""
+}

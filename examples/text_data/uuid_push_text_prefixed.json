@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "uuid_push_text_prefixed",
+  "title": "Append canonical UUID text after a prefix",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "uuid",
+    "std.Uuid",
+    "builder"
+  ],
+  "prompt": "Using `std.Uuid.parse` and `std.Uuid.push_text`, write `request_label(prefix, raw)` that appends the canonical lowercase UUID after the prefix. Test uppercase input normalization, the nil UUID, empty prefix, and malformed UUID rejection.",
+  "body": "pub fn request_label(prefix: str, raw: str) -> str fails { std.Malformed } {\n    let id = std.Uuid.parse(raw)?\n    let out = prefix.clone()\n    id.push_text(mut out)\n    out\n}\n\npub fn main() -> u8 {\n    let label = request_label(\"req-\", \"6f9619ff-8b86-d011-b42d-00c04fc964ff\") ?? \"\"\n    if label == \"req-6f9619ff-8b86-d011-b42d-00c04fc964ff\" { 0u8 } else { 1u8 }\n}\n\ntest \"push_text normalizes uppercase UUID input\" {\n    let got = request_label(\"id=\", \"6F9619FF-8B86-D011-B42D-00C04FC964FF\")?\n    assert got == \"id=6f9619ff-8b86-d011-b42d-00c04fc964ff\"\n}\n\ntest \"nil UUID and empty prefix are supported\" {\n    let nil = \"00000000-0000-0000-0000-000000000000\"\n    assert request_label(\"\", nil)? == nil\n    assert request_label(\"r:\", nil)? == \"r:00000000-0000-0000-0000-000000000000\"\n}\n\ntest \"malformed UUID text is rejected\" {\n    let bad: bool = try {\n        let _ = request_label(\"id=\", \"not-a-uuid\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}",
+  "engine": "vm",
+  "manifest": ""
+}

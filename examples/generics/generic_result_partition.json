@@ -1,0 +1,11 @@
+{
+  "category": "generics",
+  "slug": "generic_result_partition",
+  "title": "Split generic Results into success and error lists",
+  "difficulty": "beginner",
+  "tags": ["generics", "result", "vec"],
+  "prompt": "Write `partition_results<T: std.Copy, E: std.Copy>(items: Vec<Result<T, E>>) -> (Vec<T>, Vec<E>)` that keeps every success value and every error value in source order. Call it from `main` and test mixed results, all successes, all failures, empty input and typed values.",
+  "body": "pub fn partition_results<T: std.Copy, E: std.Copy>(items: Vec<Result<T, E>>) -> (Vec<T>, Vec<E>) {\n    let ok: Vec<T> = []\n    let err: Vec<E> = []\n    for item in items {\n        match item {\n            .Ok { value } => ok.push(value.clone()),\n            .Err { error } => err.push(error.clone()),\n        }\n    }\n    (ok, err)\n}\n\npub fn main() -> u8 {\n    let items: Vec<Result<u64, u64>> = [\n        Result.Ok { value: 4u64 },\n        Result.Err { error: 9u64 },\n        Result.Ok { value: 6u64 },\n        Result.Err { error: 2u64 },\n    ]\n    let split = partition_results(items)\n    if split.0 == [4u64, 6u64] && split.1 == [9u64, 2u64] { 0u8 } else { 1u8 }\n}\n\ntest \"mixed results keep source order in both lists\" {\n    let items: Vec<Result<u64, u64>> = [\n        Result.Ok { value: 1u64 },\n        Result.Err { error: 10u64 },\n        Result.Ok { value: 2u64 },\n        Result.Err { error: 20u64 },\n    ]\n    let split = partition_results(items)\n    assert split.0 == [1u64, 2u64]\n    assert split.1 == [10u64, 20u64]\n}\n\ntest \"all successes leave the error list empty\" {\n    let items: Vec<Result<i64, i64>> = [\n        Result.Ok { value: -1i64 },\n        Result.Ok { value: 3i64 },\n    ]\n    let split = partition_results(items)\n    assert split.0 == [-1i64, 3i64]\n    assert split.1.len() == 0u64\n}\n\ntest \"all failures and empty inputs are handled\" {\n    let failures: Vec<Result<u64, u64>> = [\n        Result.Err { error: 5u64 },\n        Result.Err { error: 5u64 },\n    ]\n    let split = partition_results(failures)\n    assert split.0.len() == 0u64\n    assert split.1 == [5u64, 5u64]\n    let empty: Vec<Result<u64, u64>> = []\n    let none = partition_results(empty)\n    assert none.0.len() == 0u64 && none.1.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

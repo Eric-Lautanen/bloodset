@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "url_view_host_budget",
+  "title": "Read a URL host view without heap allocation",
+  "difficulty": "advanced",
+  "tags": [
+    "text_data",
+    "url",
+    "views",
+    "budget"
+  ],
+  "prompt": "Using `std.url.parse_view`, write `view_host(raw)` that returns the host as a borrowed view and `view_host_len(raw)` that handles malformed input. Prove the path allocates no heap in a `@budget(max_heap_allocs: 0)` helper. Test original case, port removal, and malformed input.",
+  "body": "priv fn view_host(raw: str) -> Option<view str> {\n    let parsed = std.url.parse_view(raw) catch {\n        std.Malformed { .. } => return Option.None,\n    }\n    Option.Some(parsed.host)\n}\n\npub fn view_host_len(raw: str) -> u64 {\n    match view_host(raw) {\n        .Some(host) => host.len(),\n        .None => 0u64,\n    }\n}\n\n@budget(max_heap_allocs: 0)\npriv fn budgeted_host_prefix(raw: str) -> bool {\n    if view_host(raw) is .Some(host) {\n        host.len() > 0u64 && host.byte(0u64) == 'E'\n    } else {\n        false\n    }\n}\n\npub fn main() -> u8 {\n    if view_host_len(\"https://Example.COM:8443/a\") == 11u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parse_view keeps the host spelling and drops the port\" {\n    if view_host(\"HTTP://Example.COM:90/A\") is .Some(host) {\n        assert host == \"Example.COM\"\n    } else {\n        assert false\n    }\n    assert view_host_len(\"HTTP://Example.COM:90/A\") == 11u64\n}\n\ntest \"malformed URLs have no host view\" {\n    assert view_host(\"not a url\") is .None\n    assert view_host_len(\"not a url\") == 0u64\n}\n\ntest \"host parsing allocates nothing on the heap\" {\n    assert budgeted_host_prefix(\"HTTPS://Example.COM/a\")\n    assert !budgeted_host_prefix(\"bad url\")\n}",
+  "engine": "vm",
+  "manifest": ""
+}

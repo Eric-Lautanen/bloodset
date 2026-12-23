@@ -1,0 +1,11 @@
+{
+  "category": "ui",
+  "slug": "section_card_compact_switches",
+  "title": "Group compact switches in a section card",
+  "difficulty": "beginner",
+  "tags": ["ui", "kit", "switch", "card"],
+  "prompt": "Build a notifications section with `ui.kit.section_heading`, `ui.kit.card`, and `ui.kit.switch_compact`. Toggle email and digest preferences independently, summarize the enabled count, and test both the reducer and headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { ToggleEmail, ToggleDigest }\n\n@derive(Copy)\npub struct State {\n    pub email: bool = true,\n    pub digest: bool = false\n}\n\npub fn enabled_count(s: State) -> u64 {\n    let n = 0u64\n    if s.email { n += 1u64 }\n    if s.digest { n += 1u64 }\n    n\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .ToggleEmail => s.email = !s.email,\n        .ToggleDigest => s.digest = !s.digest,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0) }) { mut v =>\n        ui.kit.section_heading(mut v, \"heading\", \"Notifications\", .Dark)\n        ui.kit.card(mut v, \"card\", 12.0f32, 8.0f32, 8.0f32, .Dark, |mut v| {\n            ui.kit.switch_compact(mut v, \"email\", \"Email alerts\", s.email, .ToggleEmail, .Dark)\n            ui.kit.switch_compact(mut v, \"digest\", \"Weekly digest\", s.digest, .ToggleDigest, .Dark)\n        })\n        v.text(\"count\", \"Enabled: ${enabled_count(s)}\", ui.StyleId.none())\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .ToggleDigest)\n    if enabled_count(s) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"compact switches toggle independently and count enabled\" {\n    let s = State {}\n    assert enabled_count(s) == 1u64\n    apply(mut s, .ToggleDigest)\n    assert s.digest && enabled_count(s) == 2u64\n    apply(mut s, .ToggleEmail)\n    assert !s.email && enabled_count(s) == 1u64\n}\n\ntest \"notifications section renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 320.0, 200.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State {}, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

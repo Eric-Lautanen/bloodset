@@ -1,0 +1,11 @@
+{
+  "category": "traits",
+  "slug": "trait_iter_countdown",
+  "title": "Implement std.Iter for a countdown cursor",
+  "difficulty": "beginner",
+  "tags": ["traits", "std.Iter", "cursor"],
+  "prompt": "Implement `std.Iter<u64>` for a `Countdown { remaining }` cursor that yields values from `remaining` down to 1 and then returns `None` forever. Write `collect_countdown(start) -> Vec<u64>` using `std.Iter.next` and test the order, exhaustion, and zero input.",
+  "body": "@derive(Copy, Eq)\npub struct Countdown {\n    pub remaining: u64,\n}\n\nimpl std.Iter<u64> for Countdown {\n    fn next(mut s: Self) -> Option<u64> {\n        if s.remaining == 0u64 {\n            return Option.None\n        }\n        let value = s.remaining\n        s.remaining -= 1u64\n        Option.Some(value)\n    }\n}\n\npub fn collect_countdown(start: u64) -> Vec<u64> {\n    let cursor = Countdown { remaining: start }\n    let out: Vec<u64> = []\n    while std.Iter.next(mut cursor) is .Some(value) {\n        out.push(value)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let values = collect_countdown(3u64)\n    if values == [3u64, 2u64, 1u64] { 0u8 } else { 1u8 }\n}\n\ntest \"countdown yields descending values\" {\n    assert collect_countdown(4u64) == [4u64, 3u64, 2u64, 1u64]\n}\n\ntest \"exhausted cursor keeps returning none\" {\n    let cursor = Countdown { remaining: 1u64 }\n    assert std.Iter.next(mut cursor) == Option.Some(1u64)\n    assert std.Iter.next(mut cursor) is .None\n    assert std.Iter.next(mut cursor) is .None\n}\n\ntest \"zero countdown is already empty\" {\n    let values = collect_countdown(0u64)\n    assert values.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

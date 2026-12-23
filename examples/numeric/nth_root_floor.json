@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "nth_root_floor",
+  "title": "Floor of the nth integer root",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "root",
+    "binary_search",
+    "u64"
+  ],
+  "prompt": "Write `nth_root_floor(n, k) -> Option<u64>` returning the largest integer `r` with `r^k <= n`, using binary search and a division-guarded power comparison. Return `None` for `k == 0`, and test squares, cubes, fourth powers, exact boundaries, `u64.MAX`, and simple cases.",
+  "body": "priv fn power_le(base: u64, exp: u32, limit: u64) -> bool {\n    let p = 1u64\n    let i = 0u32\n    while i < exp {\n        if base == 0u64 {\n            return true\n        }\n        if p > limit / base {\n            return false\n        }\n        p *= base\n        i += 1u32\n    }\n    true\n}\n\npub fn nth_root_floor(n: u64, k: u32) -> Option<u64> {\n    if k == 0u32 {\n        return Option.None\n    }\n    if k == 1u32 || n <= 1u64 {\n        return Option.Some(n)\n    }\n    let lo = 1u64\n    let hi = n\n    let ans = 0u64\n    while lo <= hi {\n        let mid = lo + (hi - lo) / 2u64\n        if power_le(mid, k, n) {\n            ans = mid\n            lo = mid + 1u64\n        } else {\n            hi = mid - 1u64\n        }\n    }\n    Option.Some(ans)\n}\n\npub fn main() -> u8 {\n    if nth_root_floor(81u64, 2u32) == Option.Some(9u64) && nth_root_floor(80u64, 2u32) == Option.Some(8u64) { 0u8 } else { 1u8 }\n}\n\ntest \"squares and nearby values floor correctly\" {\n    assert nth_root_floor(81u64, 2u32) == Option.Some(9u64)\n    assert nth_root_floor(80u64, 2u32) == Option.Some(8u64)\n    assert nth_root_floor(2u64, 2u32) == Option.Some(1u64)\n    assert nth_root_floor(1u64, 2u32) == Option.Some(1u64)\n}\n\ntest \"cubes, fourth powers, and edge values\" {\n    assert nth_root_floor(27u64, 3u32) == Option.Some(3u64)\n    assert nth_root_floor(28u64, 3u32) == Option.Some(3u64)\n    assert nth_root_floor(16u64, 4u32) == Option.Some(2u64)\n    assert nth_root_floor(15u64, 4u32) == Option.Some(1u64)\n    assert nth_root_floor(0u64, 3u32) == Option.Some(0u64)\n    assert nth_root_floor(7u64, 1u32) == Option.Some(7u64)\n}\n\ntest \"u64 max and invalid degree\" {\n    assert nth_root_floor(std.u64.MAX, 2u32) == Option.Some(4294967295u64)\n    assert nth_root_floor(std.u64.MAX, 3u32) == Option.Some(2642245u64)\n    assert nth_root_floor(7u64, 0u32) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

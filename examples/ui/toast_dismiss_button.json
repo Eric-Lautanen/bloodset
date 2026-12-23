@@ -1,0 +1,11 @@
+{
+  "category": "ui",
+  "slug": "toast_dismiss_button",
+  "title": "Dismiss a saved-changes toast overlay",
+  "difficulty": "beginner",
+  "tags": ["ui", "kit", "toast", "overlay"],
+  "prompt": "Use `ui.kit.toast` with a dismiss action to show a saved-changes message over a billing page. Hide the toast on Dismiss, show it again with Show, and test that both states render headlessly.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Dismiss, Show }\n\n@derive(Copy)\npub struct State {\n    pub visible: bool = true\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Dismiss => s.visible = false,\n        .Show => s.visible = true,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.stack(\"root\", ui.Box { h: .Fill, w: .Fill }, |mut v| {\n        v.col(\"page\", ui.Box { h: .Fill, gap: 8.0, pad: ui.Insets.all(12.0) }, |mut v| {\n            v.text(\"title\", \"Billing\", ui.StyleId.none())\n            v.button(\"show\", \"Show toast\", .Show)\n        })\n        if s.visible {\n            ui.kit.toast(mut v, \"saved\", .Ok, \"Changes saved\", \"Dismiss\", .Dark, Option.Some(Msg.Dismiss))\n        }\n    })\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Dismiss)\n    if !s.visible { 0u8 } else { 1u8 }\n}\n\ntest \"toast hides on dismiss and returns on show\" {\n    let s = State {}\n    apply(mut s, .Dismiss)\n    assert !s.visible\n    apply(mut s, .Show)\n    assert s.visible\n}\n\ntest \"toast overlay renders shown and hidden\" {\n    let shown = ui.Scene.open<Msg>(32, 320.0, 200.0)\n    let sh1 = ui.FakeShell {}\n    let _ = shown.step_with(State { visible: true }, mut sh1, ui.OutlineText {}, draw)\n    assert shown.slab.v.decl.len() > 0u64\n    let hidden = ui.Scene.open<Msg>(32, 320.0, 200.0)\n    let sh2 = ui.FakeShell {}\n    let _ = hidden.step_with(State { visible: false }, mut sh2, ui.OutlineText {}, draw)\n    assert hidden.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

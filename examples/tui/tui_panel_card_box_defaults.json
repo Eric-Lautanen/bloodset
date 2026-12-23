@@ -1,0 +1,11 @@
+{
+  "category": "tui",
+  "slug": "tui_panel_card_box_defaults",
+  "title": "Resolve theme defaults for TUI panels and cards",
+  "difficulty": "beginner",
+  "tags": ["tui", "kit", "layout", "theme"],
+  "prompt": "Use `tui.kit.resolve_panel_box` and `tui.kit.resolve_card_box` to fill missing padding, borders, and background from a dark theme. Verify the defaults and that custom padding survives, then render a panel and card frame in a TestApp.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State {\n    pub compact: bool = false\n}\n\npub fn defaults_report() -> bool {\n    let th = tui.Theme.dark(terminal.ColorDepth.Truecolor)\n    let panel = tui.kit.resolve_panel_box(tui.Box {}, th)\n    let card = tui.kit.resolve_card_box(tui.Box {}, th)\n    let custom = tui.kit.resolve_panel_box(tui.Box { padding: .all(2) }, th)\n    panel.padding == tui.Insets.x(1)\n        && card.border is tui.Border.Rounded\n        && card.padding == tui.Insets.x(1)\n        && custom.padding == tui.Insets.all(2)\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, padding: .all(1), gap: 1) { mut v =>\n        tui.kit.panel(mut v, \"panel\", \"Resolved boxes\", width: .Fill) { mut v =>\n            v.text(\"Panel body\", .{})\n        }\n        tui.kit.card(mut v, \"card\", width: .Fill) { mut v =>\n            let label = if s.compact { \"Compact card\" } else { \"Rounded card\" }\n            v.text(label, .{})\n        }\n        v.button(\"toggle\", \"Toggle card\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    if defaults_report() && !s.compact { 0u8 } else { 1u8 }\n}\n\ntest \"panel and card defaults fill border and padding\" {\n    assert defaults_report()\n}\n\ntest \"panel and card screen renders in TestApp\" {\n    let app = tui.TestApp.new<Msg>(40, 12)\n    app.draw { mut v => draw(State {}, mut v) }\n    assert app.contains(\"Resolved boxes\")\n    assert app.contains(\"Rounded card\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "result_ok_err_inspect",
+  "title": "Inspect Result values and failures as Options",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "result",
+    "option",
+    "inspect"
+  ],
+  "prompt": "Using `Result.ok` and `Result.err`, write `probe(code)` returning `Result<u64, ProbeError>` and helpers `probe_value(code)` and `probe_error(code)`. Test success, timeout, closed, and absent branches.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum ProbeError {\n    Timeout,\n    Closed,\n}\n\npub fn probe(code: u64) -> Result<u64, ProbeError> {\n    if code == 1u64 {\n        Result.Err(ProbeError.Timeout)\n    } else if code == 2u64 {\n        Result.Err(ProbeError.Closed)\n    } else {\n        Result.Ok(7u64)\n    }\n}\n\npub fn probe_value(code: u64) -> Option<u64> {\n    probe(code).ok()\n}\n\npub fn probe_error(code: u64) -> Option<ProbeError> {\n    probe(code).err()\n}\n\npub fn main() -> u8 {\n    if probe_value(0u64) == Option.Some(7u64)\n        && probe_error(1u64) == Option.Some(ProbeError.Timeout) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"success keeps a value and has no error\" {\n    assert probe_value(0u64) == Option.Some(7u64)\n    assert probe_error(0u64) is .None\n}\n\ntest \"timeout and closed failures have no value\" {\n    assert probe_value(1u64) is .None\n    assert probe_value(2u64) is .None\n}\n\ntest \"failure codes map to their error values\" {\n    assert probe_error(1u64) == Option.Some(ProbeError.Timeout)\n    assert probe_error(2u64) == Option.Some(ProbeError.Closed)\n}",
+  "engine": "vm",
+  "manifest": ""
+}

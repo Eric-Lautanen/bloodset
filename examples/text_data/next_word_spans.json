@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "next_word_spans",
+  "title": "Collect byte spans for words without splitting",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "spans",
+    "words"
+  ],
+  "prompt": "Using `std.text.next_word`, write `word_spans(text)` that returns the `(start, end)` byte span of each non-whitespace run. Test leading and repeated spaces, tabs, punctuation inside a token, and empty input.",
+  "body": "pub fn word_spans(text: str) -> Vec<(u64, u64)> {\n    let spans: Vec<(u64, u64)> = []\n    let at = 0u64\n    while at < text.len() {\n        let span = std.text.next_word(text, at)\n        if span.0 >= text.len() {\n            break\n        }\n        spans.push(span)\n        at = span.1\n    }\n    spans\n}\n\npub fn main() -> u8 {\n    let spans = word_spans(\"one two\")\n    if spans.len() == 2u64 && spans[1] == (4u64, 7u64) { 0u8 } else { 1u8 }\n}\n\ntest \"leading spaces are skipped and spans use byte offsets\" {\n    let spans = word_spans(\"  one two\\tthree\")\n    assert spans.len() == 3u64\n    assert spans[0] == (2u64, 5u64)\n    assert spans[1] == (6u64, 9u64)\n    assert spans[2] == (10u64, 15u64)\n}\n\ntest \"punctuation stays inside a word span\" {\n    let spans = word_spans(\"a-b c\")\n    assert spans.len() == 2u64\n    assert spans[0] == (0u64, 3u64)\n    assert spans[1] == (4u64, 5u64)\n}\n\ntest \"empty and whitespace-only input has no spans\" {\n    let empty = word_spans(\"\")\n    let blank = word_spans(\"  \\t \")\n    assert empty.len() == 0u64\n    assert blank.len() == 0u64\n}",
+  "engine": "vm",
+  "manifest": ""
+}

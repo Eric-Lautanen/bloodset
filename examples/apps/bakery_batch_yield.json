@@ -1,0 +1,11 @@
+{
+  "category": "apps",
+  "slug": "bakery_batch_yield",
+  "title": "Plan bakery pans from rolls wanted and per pan",
+  "difficulty": "beginner",
+  "tags": ["apps", "bakery", "math", "option"],
+  "prompt": "Write `plan_batches(wanted, per_pan) -> Option<BatchPlan>` for a bakery where `BatchPlan { pans, rolls, leftover }`. Return `None` when `per_pan` is zero, plan zero pans for zero rolls, otherwise round up to whole pans and report the baked rolls and leftover rolls. Call it from `main` and test exact batches, partial batches, zero demand and an invalid pan size.",
+  "body": "@derive(Copy, Eq, std.Show)\npub struct BatchPlan {\n    pub pans: u64,\n    pub rolls: u64,\n    pub leftover: u64,\n}\n\npub fn plan_batches(wanted: u64, per_pan: u64) -> Option<BatchPlan> {\n    if per_pan == 0u64 {\n        return Option.None\n    }\n    if wanted == 0u64 {\n        return Option.Some(BatchPlan { pans: 0u64, rolls: 0u64, leftover: 0u64 })\n    }\n    let pans = (wanted + per_pan - 1u64) / per_pan\n    let rolls = pans * per_pan\n    Option.Some(BatchPlan { pans: pans, rolls: rolls, leftover: rolls - wanted })\n}\n\npub fn main() -> u8 {\n    let plan = plan_batches(25u64, 12u64)\n    if plan is .Some(BatchPlan { pans: 3u64, rolls: 36u64, leftover: 11u64 }) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"exact multiples use no extra pan\" {\n    let plan = plan_batches(36u64, 12u64)\n    assert plan is .Some(BatchPlan { pans: 3u64, rolls: 36u64, leftover: 0u64 })\n    let single = plan_batches(12u64, 12u64)\n    assert single is .Some(BatchPlan { pans: 1u64, rolls: 12u64, leftover: 0u64 })\n}\n\ntest \"partial trays round up and report leftovers\" {\n    let small = plan_batches(1u64, 12u64)\n    assert small is .Some(BatchPlan { pans: 1u64, rolls: 12u64, leftover: 11u64 })\n    let large = plan_batches(49u64, 20u64)\n    assert large is .Some(BatchPlan { pans: 3u64, rolls: 60u64, leftover: 11u64 })\n}\n\ntest \"zero demand and zero pan size are distinct cases\" {\n    let zero = plan_batches(0u64, 12u64)\n    assert zero is .Some(BatchPlan { pans: 0u64, rolls: 0u64, leftover: 0u64 })\n    assert plan_batches(10u64, 0u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

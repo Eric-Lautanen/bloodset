@@ -1,0 +1,11 @@
+{
+  "category": "traits",
+  "slug": "trait_enum_metadata_derive",
+  "title": "Derive enum names, parsing, and variants",
+  "difficulty": "intermediate",
+  "tags": ["traits", "derive", "enum"],
+  "prompt": "Derive `std.Enum` for a `JobState` enum with `Waiting`, `Running`, and `Done`. Override the printed names of `Waiting` to `queued` and `Running` to `in-progress`. Write `state_from_label(label) -> Option<JobState>` using `from_name` and `state_labels() -> Vec<str>` using `values` and `name`. Test printed names, parsing, unknown labels, and variant order.",
+  "body": "@derive(Copy, Eq, std.Enum)\npub enum JobState {\n    @std.Name(text: \"queued\")\n    Waiting,\n    @std.Name(text: \"in-progress\")\n    Running,\n    Done,\n}\n\npub fn state_from_label(label: str) -> Option<JobState> {\n    JobState.from_name(label)\n}\n\npub fn state_labels() -> Vec<str> {\n    let labels: Vec<str> = []\n    for state in JobState.values() {\n        labels.push(state.name())\n    }\n    labels\n}\n\npub fn main() -> u8 {\n    match state_from_label(\"in-progress\") {\n        .Some(state) => if state == JobState.Running && state_labels().len() == 3u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"printed names use overrides and snake case\" {\n    assert JobState.Waiting.name() == \"queued\"\n    assert JobState.Running.name() == \"in-progress\"\n    assert JobState.Done.name() == \"done\"\n}\n\ntest \"from_name parses printed labels only\" {\n    assert state_from_label(\"queued\") is .Some(state) && state == JobState.Waiting\n    assert state_from_label(\"done\") is .Some(state) && state == JobState.Done\n    assert state_from_label(\"Waiting\") is .None\n    assert state_from_label(\"unknown\") is .None\n}\n\ntest \"values lists all variants in declaration order\" {\n    let states = JobState.values()\n    assert states.len() == 3u64\n    assert states[0u64] == JobState.Waiting\n    assert states[2u64] == JobState.Done\n    assert state_labels() == [\"queued\", \"in-progress\", \"done\"]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

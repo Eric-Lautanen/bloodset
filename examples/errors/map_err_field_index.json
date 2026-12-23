@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "map_err_field_index",
+  "title": "Attach field context with Result.map_err",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "result",
+    "map_err",
+    "context"
+  ],
+  "prompt": "Parse a numeric field with a local `FieldProblem`, then use `Result.map_err` and `Result.and_then` in `parse_row_field(index, text)` to wrap failures in `RowError.Field { index, problem }` and enforce a maximum value. Test a valid value, bad text, overflow, and too-large input.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum FieldProblem {\n    BadText,\n    OutOfRange,\n}\n\n@derive(Copy, Eq, std.Show)\npub enum RowError {\n    Field { index: u64, problem: FieldProblem },\n}\n\npriv fn parse_number(text: str) -> u64 fails { FieldProblem } {\n    std.num.parse_u64(text) catch {\n        std.Malformed { .. } => fail FieldProblem.BadText,\n        std.Overflow { .. } => fail FieldProblem.OutOfRange,\n    }\n}\n\npub fn parse_row_field(index: u64, text: str) -> Result<u64, RowError> {\n    let parsed: Result<u64, FieldProblem> = try {\n        parse_number(text)?\n    }\n    parsed\n        .map_err { move problem => RowError.Field { index, problem } }\n        .and_then { move value =>\n            if value > 1000u64 {\n                Result.Err(RowError.Field { index, problem: FieldProblem.OutOfRange })\n            } else {\n                Result.Ok(value)\n            }\n        }\n}\n\npub fn main() -> u8 {\n    if parse_row_field(1u64, \"42\") == Result.Ok(42u64)\n        && parse_row_field(3u64, \"1001\") == Result.Err(RowError.Field { index: 3u64, problem: FieldProblem.OutOfRange }) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"valid fields become Ok at the boundary\" {\n    assert parse_row_field(0u64, \"0\") == Result.Ok(0u64)\n    assert parse_row_field(0u64, \"1000\") == Result.Ok(1000u64)\n}\n\ntest \"bad text carries the field index\" {\n    assert parse_row_field(2u64, \"4x\") == Result.Err(RowError.Field { index: 2u64, problem: FieldProblem.BadText })\n}\n\ntest \"large values and overflow carry the same index\" {\n    assert parse_row_field(4u64, \"1001\") == Result.Err(RowError.Field { index: 4u64, problem: FieldProblem.OutOfRange })\n    assert parse_row_field(5u64, \"999999999999999999999999\") == Result.Err(RowError.Field { index: 5u64, problem: FieldProblem.OutOfRange })\n}",
+  "engine": "vm",
+  "manifest": ""
+}

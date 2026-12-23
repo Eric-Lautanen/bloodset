@@ -1,0 +1,11 @@
+{
+  "category": "generics",
+  "slug": "generic_scan_prefix",
+  "title": "Scan a vector into running prefix accumulations",
+  "difficulty": "intermediate",
+  "tags": ["generics", "closures", "fold", "vec"],
+  "prompt": "Write `scan_prefix<T: std.Copy>(xs: Vec<T>, init: T, combine: |T, T| -> T) -> Vec<T>` that returns one running accumulator per input item, starting from `init` and taking the same length as `xs`. Call it from `main` and test sums, running maxima, products, a single element and empty input.",
+  "body": "pub fn scan_prefix<T: std.Copy>(xs: Vec<T>, init: T, combine: |T, T| -> T) -> Vec<T> {\n    let out: Vec<T> = []\n    let acc = init.clone()\n    for x in xs {\n        acc = combine(acc, x)\n        out.push(acc.clone())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2u64, 3u64, 4u64]\n    let sums = scan_prefix(xs, 0u64, |a: u64, b: u64| -> u64 { a + b })\n    if sums == [2u64, 5u64, 9u64] { 0u8 } else { 1u8 }\n}\n\ntest \"scan_prefix returns running sums\" {\n    let xs: Vec<u64> = [5u64, 1u64, 4u64, 2u64]\n    assert scan_prefix(xs, 0u64, |a: u64, b: u64| -> u64 { a + b }) == [5u64, 6u64, 10u64, 12u64]\n}\n\ntest \"scan_prefix works with a maximum combiner\" {\n    let xs: Vec<u64> = [3u64, 1u64, 7u64, 2u64]\n    let peaks = scan_prefix(xs, 0u64, |a: u64, b: u64| -> u64 {\n        if b > a { b } else { a }\n    })\n    assert peaks == [3u64, 3u64, 7u64, 7u64]\n}\n\ntest \"scan_prefix handles products and empty input\" {\n    let xs: Vec<i64> = [2i64, 3i64, 4i64]\n    assert scan_prefix(xs, 1i64, |a: i64, b: i64| -> i64 { a * b }) == [2i64, 6i64, 24i64]\n    let empty: Vec<u64> = []\n    assert scan_prefix(empty, 9u64, |a: u64, b: u64| -> u64 { a + b }).len() == 0u64\n    let one: Vec<u64> = [8u64]\n    assert scan_prefix(one, 2u64, |a: u64, b: u64| -> u64 { a * b }) == [16u64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

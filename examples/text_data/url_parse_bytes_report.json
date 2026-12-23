@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "url_parse_bytes_report",
+  "title": "Parse URL bytes without an intermediate string",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "std.url",
+    "bytes"
+  ],
+  "prompt": "Using `std.url.parse_bytes`, write `byte_url_parts(raw)` that parses raw UTF-8 URL bytes and returns `scheme|host|path`. Test a mixed-case authority, encoded path bytes, and invalid UTF-8 rejection.",
+  "body": "pub fn byte_url_parts(raw: [u8]) -> str fails { std.Malformed } {\n    let u = std.url.parse_bytes(raw)?\n    \"${u.scheme}|${u.host}|${u.path}\"\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"https://Example.COM:8443/a%20b\")\n    let got = byte_url_parts(raw.view_of()) ?? \"\"\n    if got == \"https|example.com|/a%20b\" { 0u8 } else { 1u8 }\n}\n\ntest \"URL bytes parse case-insensitively and keep encoded paths\" {\n    let raw = std.bytes.of_str(\"HTTPS://Example.COM:8443/a%20b?x=1\")\n    assert byte_url_parts(raw.view_of())? == \"https|example.com|/a%20b\"\n}\n\ntest \"invalid UTF-8 bytes are rejected\" {\n    let invalid: [u8; 2] = [0xffu8, 0xfeu8]\n    let bad: bool = try {\n        let _ = byte_url_parts(invalid)?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n\ntest \"plain HTTP URLs include their path\" {\n    let raw = std.bytes.of_str(\"http://example.com/health\")\n    assert byte_url_parts(raw.view_of())? == \"http|example.com|/health\"\n}",
+  "engine": "vm",
+  "manifest": ""
+}

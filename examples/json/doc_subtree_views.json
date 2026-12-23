@@ -1,0 +1,16 @@
+{
+  "category": "json",
+  "slug": "doc_subtree_views",
+  "title": "Extract and re-encode Doc subtrees into buffers",
+  "difficulty": "advanced",
+  "tags": [
+    "json",
+    "doc",
+    "encoding",
+    "std.json"
+  ],
+  "prompt": "Use `std.json.Doc`, `DocNode.get`, `DocNode.at`, `DocNode.to_value`, `DocNode.encode_into`, and `Doc.encode_into` to write `extract_payload(text) -> Option<(str, str, str)>`. Return the selected subtree as encoded `Value` text, `DocNode` buffer output, and whole-document buffer output. Test nested selects, missing paths, non-object roots, and malformed text.",
+  "body": "pub fn extract_payload(text: str) -> Option<(str, str, str)> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        if !root.is_object() {\n            return Option.None\n        }\n        let payload = root.get(\"payload\")?\n        let item = payload.at(1u64)?\n        let value: std.json.Value = item.to_value()\n        let value_text = value.encode()\n        let node_out = std.bytes.Bytes.new()\n        std.json.DocNode.encode_into(item, mut node_out)\n        let node_text = std.bytes.to_str(node_out.view_of())?\n        let full_out = std.bytes.Bytes.new()\n        std.json.Doc.encode_into(doc, mut full_out)\n        let full_text = std.bytes.to_str(full_out.view_of())?\n        Option.Some((value_text, node_text, full_text))\n    } catch {\n        std.json.Bad { .. } => Option.None,\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"{\\\"payload\\\": [{\\\"x\\\":0}, {\\\"x\\\":1,\\\"y\\\":[2,3]}], \\\"tail\\\": true}\"\n    match extract_payload(text) {\n        .Some((value_text, node_text, full_text)) => if value_text == \"{\\\"x\\\":1,\\\"y\\\":[2,3]}\" && node_text == value_text && full_text == \"{\\\"payload\\\":[{\\\"x\\\":0},{\\\"x\\\":1,\\\"y\\\":[2,3]}],\\\"tail\\\":true}\" { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"nested node and doc encode into buffers\" {\n    let text = \"{\\\"payload\\\": [{\\\"x\\\":0}, {\\\"x\\\":1,\\\"y\\\":[2,3]}], \\\"tail\\\": true}\"\n    match extract_payload(text) {\n        .Some((value_text, node_text, full_text)) => {\n            assert value_text == \"{\\\"x\\\":1,\\\"y\\\":[2,3]}\"\n            assert node_text == value_text\n            assert full_text == \"{\\\"payload\\\":[{\\\"x\\\":0},{\\\"x\\\":1,\\\"y\\\":[2,3]}],\\\"tail\\\":true}\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"missing paths, non-object roots, and malformed text return none\" {\n    assert extract_payload(\"{\\\"payload\\\":[1]}\") is .None\n    assert extract_payload(\"{\\\"other\\\":[1,2]}\") is .None\n    assert extract_payload(\"[1,2]\") is .None\n    assert extract_payload(\"{bad\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

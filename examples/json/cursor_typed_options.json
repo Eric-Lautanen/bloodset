@@ -1,0 +1,16 @@
+{
+  "category": "json",
+  "slug": "cursor_typed_options",
+  "title": "Read typed fields with Cursor fallback accessors",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "cursor",
+    "options",
+    "std.json"
+  ],
+  "prompt": "Use `std.json.Cursor` accessors `str_or`, `i64_or`, `f64_or`, `bool_or`, and `opt_u64` to write `server_settings(text) -> Option<(str, i64, f64, bool, Option<u64>)>`. Treat missing or `null` fields as defaults, and return `None` for wrong types or malformed JSON. Test defaults, explicit values, null handling, and errors.",
+  "body": "pub fn server_settings(text: str) -> Option<(str, i64, f64, bool, Option<u64>)> {\n    try {\n        let c: std.json.Cursor = std.json.Cursor.new(std.bytes.of_str(text))\n        let name = c.str_or(\"name\", \"service\")?\n        let offset = c.i64_or(\"offset\", -1i64)?\n        let ratio = c.f64_or(\"ratio\", 0.5f64)?\n        let debug = c.bool_or(\"debug\", false)?\n        let port = c.opt_u64(\"port\")?\n        Option.Some((name, offset, ratio, debug, port))\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match server_settings(\"{\\\"name\\\":\\\"api\\\",\\\"port\\\":8080,\\\"debug\\\":true}\") {\n        .Some((_, _, _, debug, port)) => if debug && port == Option.Some(8080u64) { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"missing and null fields use typed defaults\" {\n    match server_settings(\"{\\\"name\\\":null,\\\"port\\\":null}\") {\n        .Some((name, offset, ratio, debug, port)) => {\n            assert name == \"service\"\n            assert offset == -1i64\n            assert ratio == 0.5f64\n            assert !debug\n            assert port is .None\n        },\n        .None => assert false,\n    }\n}\n\ntest \"explicit fields decode with their types\" {\n    match server_settings(\"{\\\"name\\\":\\\"api\\\",\\\"offset\\\":-12,\\\"ratio\\\":0.75,\\\"debug\\\":true,\\\"port\\\":443}\") {\n        .Some((name, offset, ratio, debug, port)) => {\n            assert name == \"api\"\n            assert offset == -12i64\n            assert ratio == 0.75f64\n            assert debug\n            assert port == Option.Some(443u64)\n        },\n        .None => assert false,\n    }\n}\n\ntest \"wrong types and malformed input return none\" {\n    assert server_settings(\"{\\\"port\\\":\\\"80\\\"}\") is .None\n    assert server_settings(\"{\\\"ratio\\\":\\\"fast\\\"}\") is .None\n    assert server_settings(\"{\\\"debug\\\":1}\") is .None\n    assert server_settings(\"{bad\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

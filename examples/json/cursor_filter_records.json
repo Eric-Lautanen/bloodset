@@ -1,0 +1,16 @@
+{
+  "category": "json",
+  "slug": "cursor_filter_records",
+  "title": "Filter array records with Cursor.next_elem",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "cursor",
+    "decode",
+    "records"
+  ],
+  "prompt": "Define `Metric { name: str, value: u64, active: bool }` deriving `std.Json`. Write `active_total(text) -> Option<u64>` that walks a root array with `Cursor.next_elem`, decodes each element with `Cursor.decode<Metric>`, and sums active values. Return `None` for malformed input or wrong record types. Test mixed active flags, empty arrays, skipped records, and failures.",
+  "body": "@derive(std.Json)\npub struct Metric {\n    pub name: str,\n    pub value: u64,\n    pub active: bool,\n}\n\npub fn active_total(text: str) -> Option<u64> {\n    try {\n        let cur = std.json.Cursor.new(std.bytes.of_str(text))\n        let total = 0u64\n        loop {\n            match cur.next_elem()? {\n                .None => break,\n                .Some(elem) => {\n                    let metric = elem.decode<Metric>()?\n                    if metric.active {\n                        total += metric.value\n                    }\n                }\n            }\n        }\n        Option.Some(total)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"[{\\\"name\\\":\\\"cpu\\\",\\\"value\\\":3,\\\"active\\\":true},{\\\"name\\\":\\\"mem\\\",\\\"value\\\":5,\\\"active\\\":false},{\\\"name\\\":\\\"io\\\",\\\"value\\\":4,\\\"active\\\":true}]\"\n    if active_total(text) == Option.Some(7u64) { 0u8 } else { 1u8 }\n}\n\ntest \"active records are summed while inactive records are skipped\" {\n    let text = \"[{\\\"name\\\":\\\"cpu\\\",\\\"value\\\":3,\\\"active\\\":true},{\\\"name\\\":\\\"mem\\\",\\\"value\\\":5,\\\"active\\\":false},{\\\"name\\\":\\\"io\\\",\\\"value\\\":4,\\\"active\\\":true}]\"\n    assert active_total(text) == Option.Some(7u64)\n}\n\ntest \"empty arrays and all-inactive arrays total zero\" {\n    assert active_total(\"[]\") == Option.Some(0u64)\n    assert active_total(\"[{\\\"name\\\":\\\"a\\\",\\\"value\\\":9,\\\"active\\\":false}]\") == Option.Some(0u64)\n}\n\ntest \"wrong record shapes and malformed arrays return none\" {\n    assert active_total(\"[{\\\"name\\\":\\\"a\\\",\\\"value\\\":\\\"x\\\",\\\"active\\\":true}]\") is .None\n    assert active_total(\"[{\\\"name\\\":\\\"a\\\",\\\"value\\\":1}]\") is .None\n    assert active_total(\"[{\\\"name\\\":\\\"a\\\",\\\"value\\\":1,\\\"active\\\":true}\") is .None\n    assert active_total(\"{\\\"value\\\":1,\\\"active\\\":true}\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

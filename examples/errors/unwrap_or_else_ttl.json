@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "unwrap_or_else_ttl",
+  "title": "Compute a cache TTL fallback with unwrap_or_else",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "result",
+    "unwrap_or_else",
+    "cache"
+  ],
+  "prompt": "Using `Result.unwrap_or_else`, write `cache_ttl(outcome)` that keeps a successful TTL and computes a bounded fallback from `CacheError`: stale entries cap at 30 seconds, missing entries use 15, and unavailable entries use 0. Test every branch and cap boundary.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum CacheError {\n    Stale { age: u64 },\n    Missing,\n    Unavailable,\n}\n\npub fn cache_ttl(outcome: Result<u64, CacheError>) -> u64 {\n    outcome.unwrap_or_else { move error =>\n        match error {\n            .Stale { age } => if age > 30u64 { 30u64 } else { age },\n            .Missing => 15u64,\n            .Unavailable => 0u64,\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let ok = cache_ttl(Result.Ok(120u64))\n    let stale = cache_ttl(Result.Err(CacheError.Stale { age: 99u64 }))\n    if ok == 120u64 && stale == 30u64 { 0u8 } else { 1u8 }\n}\n\ntest \"successful TTL values pass through unchanged\" {\n    assert cache_ttl(Result.Ok(0u64)) == 0u64\n    assert cache_ttl(Result.Ok(120u64)) == 120u64\n}\n\ntest \"stale ages are capped at thirty seconds\" {\n    assert cache_ttl(Result.Err(CacheError.Stale { age: 10u64 })) == 10u64\n    assert cache_ttl(Result.Err(CacheError.Stale { age: 30u64 })) == 30u64\n    assert cache_ttl(Result.Err(CacheError.Stale { age: 31u64 })) == 30u64\n    assert cache_ttl(Result.Err(CacheError.Stale { age: 999u64 })) == 30u64\n}\n\ntest \"missing and unavailable errors have fixed fallbacks\" {\n    assert cache_ttl(Result.Err(CacheError.Missing)) == 15u64\n    assert cache_ttl(Result.Err(CacheError.Unavailable)) == 0u64\n}",
+  "engine": "vm",
+  "manifest": ""
+}

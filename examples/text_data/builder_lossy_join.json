@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "builder_lossy_join",
+  "title": "Join byte chunks with lossy UTF-8 conversion",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "text",
+    "utf8",
+    "builder"
+  ],
+  "prompt": "Using `std.text.Builder.push_utf8_lossy`, write `join_lossy(first, second, sep)` that appends two byte chunks with a separator only when both are non-empty and replaces malformed UTF-8 with U+FFFD. Test valid chunks, invalid bytes, empty chunks, and multi-byte text.",
+  "body": "pub fn join_lossy(first: [u8], second: [u8], sep: str) -> str {\n    let b: std.text.Builder = std.text.Builder.with_capacity(32u64)\n    b.push_utf8_lossy(first)\n    if first.len > 0u64 && second.len > 0u64 {\n        b.push_str(sep)\n    }\n    b.push_utf8_lossy(second)\n    b.finish()\n}\n\npub fn main() -> u8 {\n    let a: [u8; 2] = [104u8, 105u8]\n    let invalid: [u8; 1] = [0xffu8]\n    let out = join_lossy(a, invalid, \" | \")\n    if out == \"hi | \\u{fffd}\" { 0u8 } else { 1u8 }\n}\n\ntest \"valid UTF-8 chunks join with a separator\" {\n    let a: [u8; 2] = [104u8, 105u8]\n    let b: [u8; 2] = [0xc3u8, 0xa9u8]\n    assert join_lossy(a, b, \",\") == \"hi,é\"\n}\n\ntest \"invalid bytes become replacement characters\" {\n    let bad: [u8; 2] = [0xffu8, 0xfeu8]\n    let empty: [u8; 0] = []\n    assert join_lossy(bad, empty, \",\") == \"\\u{fffd}\\u{fffd}\"\n}\n\ntest \"separator appears only between non-empty chunks\" {\n    let empty: [u8; 0] = []\n    let word: [u8; 2] = [111u8, 107u8]\n    assert join_lossy(empty, word, \",\") == \"ok\"\n    assert join_lossy(word, empty, \",\") == \"ok\"\n}",
+  "engine": "vm",
+  "manifest": ""
+}

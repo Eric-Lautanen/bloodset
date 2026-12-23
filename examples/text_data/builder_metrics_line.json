@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "builder_metrics_line",
+  "title": "Format a metrics line with Builder scalar pushes",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "builder",
+    "format"
+  ],
+  "prompt": "Using `std.text.Builder`, write `metrics_line(ok, count, delta)` that builds `ok=<bool> count=<u64> delta=<i64>` plus a newline with `push_bool`, `push_u64`, `push_i64`, and `push_line`. Test true, false, zero, negative delta, and large values.",
+  "body": "pub fn metrics_line(ok: bool, count: u64, delta: i64) -> str {\n    let b = std.text.Builder.with_capacity(48u64)\n    b.push_str(\"ok=\")\n    b.push_bool(ok)\n    b.push_str(\" count=\")\n    b.push_u64(count)\n    b.push_str(\" delta=\")\n    b.push_i64(delta)\n    b.push_line(\"\")\n    b.finish()\n}\n\npub fn main() -> u8 {\n    let line = metrics_line(true, 3u64, -2i64)\n    if line == \"ok=true count=3 delta=-2\\n\" { 0u8 } else { 1u8 }\n}\n\ntest \"positive and negative values format without padding\" {\n    assert metrics_line(false, 0u64, 0i64) == \"ok=false count=0 delta=0\\n\"\n    assert metrics_line(true, 42u64, -17i64) == \"ok=true count=42 delta=-17\\n\"\n}\n\ntest \"large counters and deltas keep full precision\" {\n    let line = metrics_line(false, std.u64.MAX, -9223372036854775808i64)\n    assert line == \"ok=false count=18446744073709551615 delta=-9223372036854775808\\n\"\n}",
+  "engine": "vm",
+  "manifest": ""
+}

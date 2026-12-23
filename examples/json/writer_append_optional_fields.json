@@ -1,0 +1,16 @@
+{
+  "category": "json",
+  "slug": "writer_append_optional_fields",
+  "title": "Append optional fields with a reusable Writer",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "writer",
+    "optional",
+    "std.json"
+  ],
+  "prompt": "Use `std.json.Writer.from_bytes`, `Writer.field_opt`, and `Writer.finish_bytes` to write `append_record(prefix, port, tag) -> Option<str>` that appends one compact object to existing bytes, omits `None` fields, and returns the combined text. Test both fields present, one missing, an empty prefix, and both fields absent.",
+  "body": "pub fn append_record(prefix: str, port: Option<u64>, tag: Option<str>) -> Option<str> {\n    try {\n        let buf = std.bytes.Bytes.new()\n        buf.push_str(prefix)\n        let w = std.json.Writer.from_bytes(move buf)\n        w.begin_object()\n        w.field_opt(\"port\", port)\n        w.field_opt(\"tag\", tag)\n        w.end_object()\n        let out = w.finish_bytes()\n        Option.Some(std.bytes.to_str(out.view_of())?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match append_record(\"{\\\"id\\\":1}\\n\", Option.Some(8080u64), Option.Some(\"api\")) {\n        .Some(text) => if text == \"{\\\"id\\\":1}\\n{\\\"port\\\":8080,\\\"tag\\\":\\\"api\\\"}\" { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"both optional fields are written in order\" {\n    assert append_record(\"\", Option.Some(8080u64), Option.Some(\"api\")) == Option.Some(\"{\\\"port\\\":8080,\\\"tag\\\":\\\"api\\\"}\")\n}\n\ntest \"missing fields are omitted and the prefix is preserved\" {\n    assert append_record(\"{\\\"id\\\":1}\\n\", Option.Some(443u64), Option.None) == Option.Some(\"{\\\"id\\\":1}\\n{\\\"port\\\":443}\")\n    assert append_record(\"{\\\"id\\\":1}\\n\", Option.None, Option.Some(\"edge\")) == Option.Some(\"{\\\"id\\\":1}\\n{\\\"tag\\\":\\\"edge\\\"}\")\n    assert append_record(\"\", Option.None, Option.None) == Option.Some(\"{}\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

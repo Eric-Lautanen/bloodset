@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "option_map_or_limit",
+  "title": "Clamp optional limits with an Option.map_or fallback",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "map_or",
+    "limits"
+  ],
+  "prompt": "Using `Option.map_or`, write `effective_limit(setting)` that uses 256 when no limit is set, turns zero into 1, and caps values above 4096. Test absent, zero, ordinary, boundary, and oversized limits.",
+  "body": "pub fn effective_limit(setting: Option<u64>) -> u64 {\n    setting.map_or(256u64, { move value =>\n        if value == 0u64 {\n            1u64\n        } else if value > 4096u64 {\n            4096u64\n        } else {\n            value\n        }\n    })\n}\n\npub fn main() -> u8 {\n    if effective_limit(.None) == 256u64\n        && effective_limit(Option.Some(5000u64)) == 4096u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"absent limits use the default 256\" {\n    assert effective_limit(.None) == 256u64\n}\n\ntest \"zero becomes one and ordinary values pass through\" {\n    assert effective_limit(Option.Some(0u64)) == 1u64\n    assert effective_limit(Option.Some(100u64)) == 100u64\n    assert effective_limit(Option.Some(4096u64)) == 4096u64\n}\n\ntest \"oversized limits are capped at 4096\" {\n    assert effective_limit(Option.Some(4097u64)) == 4096u64\n    assert effective_limit(Option.Some(std.u64.MAX)) == 4096u64\n}",
+  "engine": "vm",
+  "manifest": ""
+}

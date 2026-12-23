@@ -1,0 +1,11 @@
+{
+  "category": "traits",
+  "slug": "trait_accumulator_absorb",
+  "title": "Fold values with a mutating Accumulator trait",
+  "difficulty": "beginner",
+  "tags": ["traits", "mutation", "fold"],
+  "prompt": "Define a custom `Accumulator` trait with `absorb(mut acc: Self, value: u64)` and `total(acc: Self) -> u64`. Implement it for `Sum { value }` and `HighWater { peak }`, then write generic `absorb_all<T: Accumulator>(acc, values) -> u64`. Test summing, maximum tracking, empty input, and initial state.",
+  "body": "pub trait Accumulator {\n    fn absorb(mut acc: Self, value: u64)\n    fn total(acc: Self) -> u64\n}\n\n@derive(Copy, Eq)\npub struct Sum {\n    pub value: u64,\n}\n\n@derive(Copy, Eq)\npub struct HighWater {\n    pub peak: u64,\n}\n\nimpl Accumulator for Sum {\n    fn absorb(mut acc: Self, value: u64) {\n        acc.value += value\n    }\n\n    fn total(acc: Self) -> u64 {\n        acc.value\n    }\n}\n\nimpl Accumulator for HighWater {\n    fn absorb(mut acc: Self, value: u64) {\n        if value > acc.peak {\n            acc.peak = value\n        }\n    }\n\n    fn total(acc: Self) -> u64 {\n        acc.peak\n    }\n}\n\npub fn absorb_all<T: Accumulator>(move acc: T, values: Vec<u64>) -> u64 {\n    let current = acc\n    for value in values {\n        Accumulator.absorb(mut current, value)\n    }\n    Accumulator.total(current)\n}\n\npub fn main() -> u8 {\n    let sum = absorb_all(move Sum { value: 0u64 }, [1u64, 2u64, 3u64])\n    let high = absorb_all(move HighWater { peak: 0u64 }, [3u64, 9u64, 4u64])\n    if sum == 6u64 && high == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sum accumulates every value\" {\n    assert absorb_all(move Sum { value: 10u64 }, [5u64, 6u64, 7u64]) == 28u64\n}\n\ntest \"high water keeps the largest value\" {\n    assert absorb_all(move HighWater { peak: 4u64 }, [3u64, 9u64, 4u64]) == 9u64\n    assert absorb_all(move HighWater { peak: 12u64 }, [3u64, 9u64]) == 12u64\n}\n\ntest \"empty values keep the initial total\" {\n    let empty: Vec<u64> = []\n    assert absorb_all(move Sum { value: 5u64 }, empty) == 5u64\n    let none: Vec<u64> = []\n    assert absorb_all(move HighWater { peak: 5u64 }, none) == 5u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

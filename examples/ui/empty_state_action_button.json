@@ -1,0 +1,11 @@
+{
+  "category": "ui",
+  "slug": "empty_state_action_button",
+  "title": "Create a project from a kit empty-state action",
+  "difficulty": "beginner",
+  "tags": ["ui", "kit", "empty_state"],
+  "prompt": "Use `ui.kit.empty_state` with its optional action message to offer a New project button. Toggle between the empty workspace placeholder and a ready project row, and test both state transitions and the headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Create, Delete }\n\n@derive(Copy)\npub struct State {\n    pub has_project: bool = false\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Create => s.has_project = true,\n        .Delete => s.has_project = false,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { h: .Fill, gap: 8.0 }) { mut v =>\n        if s.has_project {\n            v.text(\"project\", \"Project ready\", ui.StyleId.none())\n            v.button(\"delete\", \"Delete project\", .Delete)\n        } else {\n            ui.kit.empty_state(\n                mut v,\n                \"empty\",\n                \"folder\",\n                \"No projects yet\",\n                \"Create one to start tracking work.\",\n                \"New project\",\n                .Dark,\n                Option.Some(Msg.Create),\n            )\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Create)\n    if s.has_project { 0u8 } else { 1u8 }\n}\n\ntest \"empty state action creates and delete clears the project\" {\n    let s = State {}\n    assert !s.has_project\n    apply(mut s, .Create)\n    assert s.has_project\n    apply(mut s, .Delete)\n    assert !s.has_project\n}\n\ntest \"empty and filled project states render headless\" {\n    let empty = ui.Scene.open<Msg>(32, 320.0, 220.0)\n    let sh1 = ui.FakeShell {}\n    let _ = empty.step_with(State {}, mut sh1, ui.OutlineText {}, draw)\n    assert empty.slab.v.decl.len() > 0u64\n    let filled = ui.Scene.open<Msg>(32, 320.0, 220.0)\n    let sh2 = ui.FakeShell {}\n    let _ = filled.step_with(State { has_project: true }, mut sh2, ui.OutlineText {}, draw)\n    assert filled.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

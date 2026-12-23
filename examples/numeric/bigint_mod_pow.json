@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "bigint_mod_pow",
+  "title": "BigInt modular exponentiation",
+  "difficulty": "advanced",
+  "tags": [
+    "numeric",
+    "bigint",
+    "modular",
+    "exponentiation"
+  ],
+  "prompt": "Write `bigint_mod_pow(base, exp, modulus) -> Option<str>` using `std.bigint.BigInt.parse`, `mul`, and `div_rem`. Use repeated squaring on decimal strings, normalize negative bases into the positive modulus range, and return `None` for bad text, zero modulus, or negative modulus. Test known residues, exponent zero, modulus one, negative bases, and invalid inputs.",
+  "body": "pub fn bigint_mod_pow(base: str, exp: u64, modulus: str) -> Option<str> {\n    try {\n        let m = std.bigint.BigInt.parse(modulus)?\n        if m.is_zero() || m.is_neg() {\n            return Option.None\n        }\n        let raw = std.bigint.BigInt.parse(base)?\n        let reduced = raw.rem(m)?\n        let b0 = if reduced.is_neg() { reduced.add(m) } else { reduced }\n        let one = std.bigint.BigInt.one()\n        let res0 = one.rem(m)?\n        let res = res0\n        let p = b0\n        let e = exp\n        while e > 0u64 {\n            if e % 2u64 == 1u64 {\n                let prod = res.mul(p)\n                let (_, rem) = prod.div_rem(m)?\n                res = rem\n            }\n            let sq = p.mul(p)\n            let (_, rem_sq) = sq.div_rem(m)?\n            p = rem_sq\n            e /= 2u64\n        }\n        Option.Some(res.to_str())\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.DivByZero { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if bigint_mod_pow(\"2\", 100u64, \"1000000007\") == Option.Some(\"976371285\") { 0u8 } else { 1u8 }\n}\n\ntest \"modular exponentiation matches known residues\" {\n    assert bigint_mod_pow(\"2\", 100u64, \"1000000007\") == Option.Some(\"976371285\")\n    assert bigint_mod_pow(\"10\", 5u64, \"7\") == Option.Some(\"5\")\n    assert bigint_mod_pow(\"2\", 10u64, \"1000\") == Option.Some(\"24\")\n}\n\ntest \"negative bases are normalized and exponent zero yields one\" {\n    assert bigint_mod_pow(\"-2\", 3u64, \"5\") == Option.Some(\"2\")\n    assert bigint_mod_pow(\"3\", 0u64, \"7\") == Option.Some(\"1\")\n    assert bigint_mod_pow(\"7\", 0u64, \"1\") == Option.Some(\"0\")\n}\n\ntest \"bad text, zero modulus, and negative modulus return none\" {\n    assert bigint_mod_pow(\"2\", 5u64, \"0\") is .None\n    assert bigint_mod_pow(\"2\", 5u64, \"-7\") is .None\n    assert bigint_mod_pow(\"oops\", 5u64, \"7\") is .None\n    assert bigint_mod_pow(\"2\", 5u64, \"bad\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

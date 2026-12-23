@@ -1,0 +1,11 @@
+{
+  "category": "tui",
+  "slug": "tui_swap_theme_roundtrip",
+  "title": "Swap a TUI view theme and restore the old palette",
+  "difficulty": "beginner",
+  "tags": ["tui", "theme", "view"],
+  "prompt": "Use `v.swap_theme` to replace a dark TUI theme with a light theme and then restore the returned dark theme. Write `swap_roundtrip()` to verify both transitions, show the current mode in a small screen, and check the TestApp output.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Swap }\n\n@derive(Copy)\npub struct State {\n    pub swapped: bool = false\n}\n\npub fn swap_roundtrip() -> (bool, bool) {\n    let pal = tui.Theme.dark(terminal.ColorDepth.Truecolor)\n    let v: tui.View<Msg> = tui.View.new<Msg>(32u64, 40u16, 10u16, pal)\n    let old = v.swap_theme(tui.Theme.light(terminal.ColorDepth.Truecolor))\n    let light = v.theme().mode is ui.tokens.Theme.Light\n    let _ = v.swap_theme(move old)\n    let dark = v.theme().mode is ui.tokens.Theme.Dark\n    (light, dark)\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Swap => s.swapped = !s.swapped,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let mode = if s.swapped { \"Light\" } else { \"Dark\" }\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Theme swap demo\", .{ bold: true })\n        v.text(\"Mode: $mode\", .{})\n        v.button(\"swap\", \"Swap\", .Swap)\n    }\n}\n\npub fn main() -> u8 {\n    let got = swap_roundtrip()\n    if got.0 && got.1 { 0u8 } else { 1u8 }\n}\n\ntest \"swap_theme returns the old theme and restores it\" {\n    let got = swap_roundtrip()\n    assert got.0\n    assert got.1\n}\n\ntest \"theme swap screen toggles its mode label\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(32, 8)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Mode: Dark\")\n    apply(mut s, .Swap)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Mode: Light\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

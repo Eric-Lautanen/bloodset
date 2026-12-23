@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "url_punycode_label_codec",
+  "title": "Encode and decode one Punycode label",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "punycode",
+    "idna"
+  ],
+  "prompt": "Using `std.url.punycode_encode` and `std.url.punycode_decode`, write `punycode_pair(label)` returning the encoded label and decoded text. Test the RFC 3492 `bücher` vector, ASCII input including the trailing delimiter, and a Japanese round trip.",
+  "body": "pub fn punycode_pair(label: str) -> (str, str) fails { std.Malformed } {\n    let encoded = std.url.punycode_encode(label)?\n    let decoded = std.url.punycode_decode(encoded)?\n    (encoded, decoded)\n}\n\npub fn main() -> u8 {\n    let pair: (str, str) = punycode_pair(\"bücher\") ?? (\"\", \"\")\n    if pair.0 == \"bcher-kva\" && pair.1 == \"bücher\" { 0u8 } else { 1u8 }\n}\n\ntest \"the bücher label matches the Punycode vector\" {\n    let pair = punycode_pair(\"bücher\")?\n    assert pair.0 == \"bcher-kva\"\n    assert pair.1 == \"bücher\"\n}\n\ntest \"ASCII labels keep their bytes and add a delimiter\" {\n    let pair = punycode_pair(\"example\")?\n    assert pair.0 == \"example-\"\n    assert pair.1 == \"example\"\n}\n\ntest \"Japanese text survives the round trip\" {\n    let pair = punycode_pair(\"日本語\")?\n    assert pair.1 == \"日本語\"\n    assert pair.0 != \"日本語\"\n}",
+  "engine": "vm",
+  "manifest": ""
+}

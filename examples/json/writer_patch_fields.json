@@ -1,0 +1,16 @@
+{
+  "category": "json",
+  "slug": "writer_patch_fields",
+  "title": "Write three-state FieldPatch fields with Writer",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "writer",
+    "patch",
+    "std.json"
+  ],
+  "prompt": "Use `std.json.Writer.field_patch` and `std.FieldPatch` to write `render_patch(limit, label) -> str`. Omit `.Unchanged` fields, write `null` for `.Clear`, and write the value for `.Set`. Test unchanged, clear, set, mixed values, and an all-unchanged object.",
+  "body": "pub fn render_patch(limit: std.FieldPatch<u64>, label: std.FieldPatch<str>) -> str {\n    let w = std.json.Writer.new()\n    w.begin_object()\n    w.field_patch(\"limit\", limit)\n    w.field_patch(\"label\", label)\n    w.end_object()\n    w.finish()\n}\n\npub fn main() -> u8 {\n    let limit: std.FieldPatch<u64> = .Set(10u64)\n    let label: std.FieldPatch<str> = .Clear\n    if render_patch(limit, label) == \"{\\\"limit\\\":10,\\\"label\\\":null}\" { 0u8 } else { 1u8 }\n}\n\ntest \"unchanged fields are omitted while clear writes null\" {\n    let keep: std.FieldPatch<u64> = .Unchanged\n    let clear: std.FieldPatch<str> = .Clear\n    assert render_patch(keep, clear) == \"{\\\"label\\\":null}\"\n    let set_label: std.FieldPatch<str> = .Set(\"ready\")\n    assert render_patch(keep, set_label) == \"{\\\"label\\\":\\\"ready\\\"}\"\n}\n\ntest \"set values and all-unchanged objects render compactly\" {\n    let none_limit: std.FieldPatch<u64> = .Unchanged\n    let none_label: std.FieldPatch<str> = .Unchanged\n    assert render_patch(none_limit, none_label) == \"{}\"\n    let limit: std.FieldPatch<u64> = .Set(5u64)\n    let clear: std.FieldPatch<str> = .Clear\n    assert render_patch(limit, clear) == \"{\\\"limit\\\":5,\\\"label\\\":null}\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

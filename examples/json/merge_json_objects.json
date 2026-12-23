@@ -1,0 +1,16 @@
+{
+  "category": "json",
+  "slug": "merge_json_objects",
+  "title": "Merge JSON objects with Doc and Writer",
+  "difficulty": "advanced",
+  "tags": [
+    "json",
+    "doc",
+    "writer",
+    "merge"
+  ],
+  "prompt": "Use `std.json.Doc`, `DocNode.get`, `DocFields`, and `std.json.Writer.field_raw` to write `merge_objects(base, patch) -> Option<str>`. Override matching base keys with patch values, keep base key order, and append patch-only keys in patch order. Return `None` for malformed or non-object inputs. Test overrides, additions, nested values, empty objects, and failures.",
+  "body": "pub fn merge_objects(base: str, patch: str) -> Option<str> {\n    try {\n        let base_doc = std.json.Doc.parse(base)?\n        let patch_doc = std.json.Doc.parse(patch)?\n        let base_root = base_doc.root()\n        let patch_root = patch_doc.root()\n        if !base_root.is_object() || !patch_root.is_object() {\n            return Option.None\n        }\n        let w = std.json.Writer.new()\n        w.begin_object()\n        let base_fields: std.json.DocFields = base_root.fields()\n        while base_fields.next(base_root) is .Some(field) {\n            let key = field.key_str()\n            let chosen = match patch_root.get(key) {\n                .Some(node) => node,\n                .None => field.value,\n            }\n            w.field_raw(key, chosen.encode())?\n        }\n        let patch_fields: std.json.DocFields = patch_root.fields()\n        while patch_fields.next(patch_root) is .Some(field) {\n            let key = field.key_str()\n            if base_root.get(key) is .None {\n                w.field_raw(key, field.value.encode())?\n            }\n        }\n        w.end_object()\n        Option.Some(w.finish())\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let got = merge_objects(\"{\\\"a\\\":1,\\\"b\\\":2}\", \"{\\\"b\\\":20,\\\"c\\\":3}\")\n    if got == Option.Some(\"{\\\"a\\\":1,\\\"b\\\":20,\\\"c\\\":3}\") { 0u8 } else { 1u8 }\n}\n\ntest \"matching keys override while new keys append in order\" {\n    assert merge_objects(\"{\\\"a\\\":1,\\\"b\\\":2}\", \"{\\\"b\\\":20,\\\"c\\\":3}\") == Option.Some(\"{\\\"a\\\":1,\\\"b\\\":20,\\\"c\\\":3}\")\n    assert merge_objects(\"{\\\"b\\\":2,\\\"a\\\":1}\", \"{\\\"c\\\":3,\\\"a\\\":9}\") == Option.Some(\"{\\\"b\\\":2,\\\"a\\\":9,\\\"c\\\":3}\")\n}\n\ntest \"nested values and empty objects merge cleanly\" {\n    assert merge_objects(\"{\\\"cfg\\\":{\\\"x\\\":1},\\\"list\\\":[1,2]}\", \"{\\\"cfg\\\":{\\\"x\\\":2,\\\"y\\\":3}}\") == Option.Some(\"{\\\"cfg\\\":{\\\"x\\\":2,\\\"y\\\":3},\\\"list\\\":[1,2]}\")\n    assert merge_objects(\"{}\", \"{\\\"a\\\":1}\") == Option.Some(\"{\\\"a\\\":1}\")\n    assert merge_objects(\"{\\\"a\\\":1}\", \"{}\") == Option.Some(\"{\\\"a\\\":1}\")\n}\n\ntest \"malformed and non-object inputs return none\" {\n    assert merge_objects(\"[]\", \"{}\") is .None\n    assert merge_objects(\"{}\", \"1\") is .None\n    assert merge_objects(\"{bad\", \"{}\") is .None\n    assert merge_objects(\"{}\", \"{bad\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

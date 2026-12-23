@@ -1,0 +1,16 @@
+{
+  "category": "json",
+  "slug": "pull_array_mixed_stats",
+  "title": "Summarize mixed array values with Pull",
+  "difficulty": "advanced",
+  "tags": [
+    "json",
+    "pull",
+    "array",
+    "std.json"
+  ],
+  "prompt": "Use `std.json.Pull.enter_array`, `next_elem_kind`, `read_f64`, `read_bool`, `read_null`, `read_str`, and `skip_value` to write `summarize_array(text) -> Option<(u64, f64, u64, u64)>`. Return the number count, numeric sum, true count, and null count while ignoring strings and nested containers. Return `None` for malformed input or non-array roots. Test mixed values, empty arrays, nested containers, and failures.",
+  "body": "pub fn summarize_array(text: str) -> Option<(u64, f64, u64, u64)> {\n    try {\n        let p = std.json.Pull.new(std.bytes.of_str(text))\n        p.enter_array()?\n        let numbers = 0u64\n        let sum = 0.0f64\n        let trues = 0u64\n        let nulls = 0u64\n        loop {\n            let kind = match p.next_elem_kind()? {\n                .None => break,\n                .Some(k) => k,\n            }\n            if kind is .Number {\n                sum += p.read_f64()?\n                numbers += 1u64\n            } else if kind is .Bool {\n                if p.read_bool()? {\n                    trues += 1u64\n                }\n            } else if kind is .Null {\n                p.read_null()?\n                nulls += 1u64\n            } else if kind is .Str {\n                let _ = p.read_str()?\n            } else {\n                p.skip_value()?\n            }\n        }\n        if !p.at_end() {\n            return Option.None\n        }\n        Option.Some((numbers, sum, trues, nulls))\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let got = summarize_array(\"[true, 2, false, 1.5, null, \\\"skip\\\", [1], {\\\"a\\\":2}]\")\n    if got == Option.Some((2u64, 3.5f64, 1u64, 1u64)) { 0u8 } else { 1u8 }\n}\n\ntest \"mixed scalars and nested containers are summarized\" {\n    let got = summarize_array(\"[true, 2, false, 1.5, null, \\\"skip\\\", [1], {\\\"a\\\":2}]\")\n    assert got == Option.Some((2u64, 3.5f64, 1u64, 1u64))\n}\n\ntest \"empty and non-number arrays still produce counts\" {\n    assert summarize_array(\"[]\") == Option.Some((0u64, 0.0f64, 0u64, 0u64))\n    assert summarize_array(\"[false, null, \\\"x\\\"]\") == Option.Some((0u64, 0.0f64, 0u64, 1u64))\n}\n\ntest \"malformed input and non-array roots return none\" {\n    assert summarize_array(\"{\\\"a\\\":1}\") is .None\n    assert summarize_array(\"[1,\") is .None\n    assert summarize_array(\"[1] tail\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

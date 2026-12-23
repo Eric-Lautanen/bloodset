@@ -1,0 +1,16 @@
+{
+  "category": "json",
+  "slug": "pretty_budget_limit",
+  "title": "Guard pretty JSON output with max_output",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "pretty",
+    "limits",
+    "std.json"
+  ],
+  "prompt": "Use `std.json.PrettyOptions { indent: 4, max_output }` and `std.json.format_pretty_with` to write `pretty_within(text, max_output) -> Option<str>`. Return formatted text with four-space indentation, and return `None` when formatting fails or exceeds the byte budget. Test indentation, small budgets, the default zero budget, and malformed input.",
+  "body": "pub fn pretty_within(text: str, max_output: u64) -> Option<str> {\n    let options = std.json.PrettyOptions { indent: 4u64, max_output: max_output }\n    try {\n        Option.Some(std.json.format_pretty_with(text, options)?)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match pretty_within(\"[1,2]\", 1024u64) {\n        .Some(text) => if text == \"[\\n    1,\\n    2\\n]\" { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"four-space indent formats a short array\" {\n    assert pretty_within(\"[1,2]\", 1024u64) == Option.Some(\"[\\n    1,\\n    2\\n]\")\n}\n\ntest \"small budgets and malformed input return none\" {\n    assert pretty_within(\"[1,2]\", 4u64) is .None\n    assert pretty_within(\"{bad\", 1024u64) is .None\n}\n\ntest \"the default zero budget still formats valid input\" {\n    assert pretty_within(\"{\\\"a\\\":1}\", 0u64) == Option.Some(\"{\\n    \\\"a\\\": 1\\n}\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
