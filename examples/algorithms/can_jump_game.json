@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "can_jump_game",
+  "title": "Can you reach the end with jump lengths",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "greedy",
+    "arrays"
+  ],
+  "prompt": "Write `can_jump_game(jumps: Vec<u64>) -> bool` where `jumps[i]` is the maximum jump from index `i`; return true when the last index is reachable (empty and single-element vectors are trivially reachable). Call it from `main` and test reachable, stuck and boundary cases.",
+  "body": "pub fn can_jump_game(jumps: Vec<u64>) -> bool {\n    if jumps.len() == 0u64 {\n        return true\n    }\n    let reach = 0u64\n    let i = 0u64\n    while i < jumps.len() {\n        if i > reach {\n            return false\n        }\n        let candidate = i + jumps[i]\n        if candidate > reach {\n            reach = candidate\n        }\n        if reach >= jumps.len() - 1u64 {\n            return true\n        }\n        i += 1u64\n    }\n    reach >= jumps.len() - 1u64\n}\n\npub fn main() -> u8 {\n    let good: Vec<u64> = [2, 3, 1, 1, 4]\n    let bad: Vec<u64> = [3, 2, 1, 0, 4]\n    if can_jump_game(good) && !can_jump_game(bad) { 0u8 } else { 1u8 }\n}\n\ntest \"reachable paths return true\" {\n    let jumps: Vec<u64> = [2, 3, 1, 1, 4]\n    assert can_jump_game(jumps)\n    let one: Vec<u64> = [0]\n    assert can_jump_game(one)\n    let empty: Vec<u64> = []\n    assert can_jump_game(empty)\n}\n\ntest \"stuck paths return false\" {\n    let jumps: Vec<u64> = [3, 2, 1, 0, 4]\n    assert !can_jump_game(jumps)\n    let zero: Vec<u64> = [0, 1]\n    assert !can_jump_game(zero)\n}\n"
+}

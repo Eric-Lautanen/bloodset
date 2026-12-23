@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "is_digit_string",
+  "title": "Check whether a string holds only ASCII digits",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "validation"
+  ],
+  "prompt": "Write `is_digit_string(text: str) -> bool` returning true only when `text` is non-empty and every byte is an ASCII digit. Call it from `main` and test digits, empty input, spaces, signs and decimals.",
+  "body": "pub fn is_digit_string(text: str) -> bool {\n    if text.len() == 0u64 {\n        return false\n    }\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b < 48u8 || b > 57u8 {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if is_digit_string(\"2024\") && !is_digit_string(\"20a4\") { 0u8 } else { 1u8 }\n}\n\ntest \"digit strings contain only ASCII digits\" {\n    assert is_digit_string(\"0\")\n    assert is_digit_string(\"1234567890\")\n    assert !is_digit_string(\"\")\n    assert !is_digit_string(\"12 34\")\n    assert !is_digit_string(\"12.5\")\n    assert !is_digit_string(\"-42\")\n}\n\ntest \"letters and punctuation are rejected\" {\n    assert !is_digit_string(\"abc\")\n    assert !is_digit_string(\"12\\n\")\n    assert !is_digit_string(\"1_000\")\n}\n"
+}

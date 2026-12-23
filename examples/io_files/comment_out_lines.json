@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "comment_out_lines",
+  "title": "Comment out uncommented lines in a file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines"
+  ],
+  "prompt": "Write `comment_lines(text: str) -> str` that prefixes every non-empty line that does not already start with `#` with `# `, leaving blank lines and existing comments alone. Write `comment_file(path: str) -> bool` that reads a MemFs file, rewrites it when anything changed and returns whether the file changed. Call both from `main` and test plain lines, existing comments and the file wrapper.",
+  "body": "pub fn comment_lines(text: str) -> str {\n    let out: Vec<str> = []\n    for line in text.split(\"\\n\") {\n        if line.len() > 0u64 && !line.starts_with(\"#\") {\n            out.push(\"# ${line}\")\n        } else {\n            out.push(line.clone())\n        }\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn comment_file(path: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    let next = comment_lines(text)\n    if next == text {\n        return false\n    }\n    std.sys.write_text(path, next)?\n    true\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/conf.txt\", \"host=local\\n# keep\\n\")?\n            let first = comment_file(\"/conf.txt\")?\n            let text = std.sys.Fs.read_text(\"/conf.txt\")?\n            let second = comment_file(\"/conf.txt\")?\n            first && !second && text == \"# host=local\\n# keep\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"comment_lines prefixes plain lines once\" {\n    let text = \"alpha\\n# beta\\n\\ngamma\"\n    assert comment_lines(text) == \"# alpha\\n# beta\\n\\n# gamma\"\n}\n\ntest \"comment_lines is stable on already commented text\" {\n    let text = \"# one\\n# two\"\n    assert comment_lines(text) == \"# one\\n# two\"\n    assert comment_lines(\"\") == \"\"\n}\n"
+}

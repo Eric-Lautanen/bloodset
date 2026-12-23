@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_hex_words",
+  "title": "Format numbers as lowercase hex in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "hex"
+  ],
+  "prompt": "Write `hex_of(n: u64) -> str` (private or public) that renders a number in lowercase hexadecimal without a prefix, and `hex_words(xs: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks }` that maps `hex_of` over the input with `std.tasks.par_map`. Call it from `main` and test zero, powers of sixteen, mixed values, order and an empty list under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn hex_of(n: u64) -> str {\n    let hex = \"0123456789abcdef\"\n    let out = std.bytes.Bytes.new()\n    if n == 0u64 {\n        out.push_byte('0')\n        return out.to_str() ?? \"0\"\n    }\n    let buf: Vec<u8> = []\n    let x = n\n    while x > 0u64 {\n        let d = x % 16u64\n        buf.push(hex.byte(d))\n        x /= 16u64\n    }\n    let i = buf.len()\n    while i > 0u64 {\n        i -= 1u64\n        out.push_byte(buf[i])\n    }\n    out.to_str() ?? \"0\"\n}\n\npub fn hex_words(xs: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs) { x => hex_of(x) }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [0u64, 15u64, 255u64]\n        let got = hex_words(xs)\n        got.len() == 3u64 && got[0] == \"0\" && got[1] == \"f\" && got[2] == \"ff\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"hex_words formats values in input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [16u64, 4096u64, 15u64, 0u64]\n        let got = hex_words(xs)\n        assert got.len() == 4u64\n        assert got[0] == \"10\" && got[1] == \"1000\"\n        assert got[2] == \"f\" && got[3] == \"0\"\n    }\n}\n\ntest \"hex_words handles the empty list and large values\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert hex_words(none).len() == 0u64\n        let big: Vec<u64> = [4294967295u64]\n        let got = hex_words(big)\n        assert got.len() == 1u64 && got[0] == \"ffffffff\"\n    }\n}\n",
+  "engine": "vm"
+}

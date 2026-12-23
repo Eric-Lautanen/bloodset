@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "eq_fraction_equivalence",
+  "title": "Compare fractions by value with custom Eq",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "eq",
+    "custom-impl",
+    "math"
+  ],
+  "prompt": "Define `@derive(Copy) struct Fraction { pub num: u64, pub den: u64 }` and implement `std.Eq` so two fractions are equal when their cross products match, meaning 1/2 equals 2/4. Write `count_distinct(fractions: Vec<Fraction>) -> u64` that counts distinct values using `==`. Call both from `main` and test equivalent fractions, unequal fractions and deduplication.",
+  "body": "@derive(Copy)\npub struct Fraction {\n    pub num: u64,\n    pub den: u64,\n}\n\nimpl std.Eq for Fraction {\n    fn eq(a: Self, b: Self) -> bool {\n        a.num * b.den == b.num * a.den\n    }\n}\n\npub fn count_distinct(xs: Vec<Fraction>) -> u64 {\n    let kept: Vec<Fraction> = []\n    let i = 0u64\n    while i < xs.len() {\n        let cur: Fraction = xs[i]\n        let seen = false\n        let j = 0u64\n        while j < kept.len() {\n            let prev: Fraction = kept[j]\n            if prev == cur {\n                seen = true\n            }\n            j += 1u64\n        }\n        if !seen {\n            kept.push(cur)\n        }\n        i += 1u64\n    }\n    kept.len()\n}\n\npub fn main() -> u8 {\n    let half = Fraction { num: 1u64, den: 2u64 }\n    let equivalent = Fraction { num: 3u64, den: 6u64 }\n    let third = Fraction { num: 1u64, den: 3u64 }\n    let xs: Vec<Fraction> = [half, equivalent, third]\n    if half == equivalent && !(half == third) && count_distinct(xs) == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"equivalent fractions compare equal both ways\" {\n    let half = Fraction { num: 1u64, den: 2u64 }\n    let two_fourths = Fraction { num: 2u64, den: 4u64 }\n    let third = Fraction { num: 1u64, den: 3u64 }\n    assert half == two_fourths\n    assert two_fourths == half\n    assert half != third\n    assert two_fourths != third\n}\n\ntest \"whole fractions match their integer forms\" {\n    let one = Fraction { num: 1u64, den: 1u64 }\n    let three_thirds = Fraction { num: 3u64, den: 3u64 }\n    let two_fifths = Fraction { num: 2u64, den: 5u64 }\n    assert one == three_thirds\n    assert one != two_fifths\n}\n\ntest \"count_distinct merges equal fractions\" {\n    let xs: Vec<Fraction> = [\n        Fraction { num: 1u64, den: 2u64 },\n        Fraction { num: 2u64, den: 4u64 },\n        Fraction { num: 1u64, den: 3u64 },\n        Fraction { num: 3u64, den: 9u64 },\n        Fraction { num: 3u64, den: 6u64 },\n    ]\n    assert count_distinct(xs) == 2u64\n}\n\ntest \"count_distinct handles empty and equal inputs\" {\n    let empty: Vec<Fraction> = []\n    assert count_distinct(empty) == 0u64\n    let one: Vec<Fraction> = [Fraction { num: 5u64, den: 7u64 }]\n    assert count_distinct(one) == 1u64\n}\n"
+}

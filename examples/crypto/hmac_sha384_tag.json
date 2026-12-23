@@ -1,0 +1,9 @@
+{
+  "category": "crypto",
+  "slug": "hmac_sha384_tag",
+  "title": "HMAC-SHA-384 tag as hex",
+  "difficulty": "beginner",
+  "tags": ["crypto", "hmac", "sha384"],
+  "prompt": "Write `tag_hex(key: str, message: str) -> str` that computes `std.crypto.hmac_sha384` over the UTF-8 bytes of `message` with the bytes of `key` and returns lowercase hex. Call it from `main` and test that the tag is 96 hex characters, deterministic, changes when the key or message changes, and works with empty keys and messages.",
+  "body": "pub fn tag_hex(key: str, message: str) -> str {\n    std.enc.hex_str(std.crypto.hmac_sha384(std.bytes.of_str(key), std.bytes.of_str(message)))\n}\n\npub fn main() -> u8 {\n    let tag = tag_hex(\"secret-key\", \"payload\")\n    if tag.len() == 96u64 && tag == tag_hex(\"secret-key\", \"payload\") { 0u8 } else { 1u8 }\n}\n\ntest \"the tag is deterministic and 48 bytes of hex\" {\n    let a = tag_hex(\"key-one\", \"hello world\")\n    let b = tag_hex(\"key-one\", \"hello world\")\n    assert a == b\n    assert a.len() == 96u64\n    let i = 0u64\n    while i < a.len() {\n        let c = a.byte(i)\n        assert (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')\n        i += 1u64\n    }\n}\n\ntest \"key and message both affect the tag\" {\n    let base = tag_hex(\"key-one\", \"hello world\")\n    assert base != tag_hex(\"key-two\", \"hello world\")\n    assert base != tag_hex(\"key-one\", \"hello world!\")\n    assert base != tag_hex(\"key-one\", \"Hello world\")\n}\n\ntest \"empty keys and messages still produce full tags\" {\n    assert tag_hex(\"\", \"\").len() == 96u64\n    assert tag_hex(\"k\", \"\").len() == 96u64\n    assert tag_hex(\"\", \"m\").len() == 96u64\n    assert tag_hex(\"\", \"\") != tag_hex(\"k\", \"\")\n    assert tag_hex(\"k\", \"\") != tag_hex(\"k\", \"m\")\n}\n"
+}

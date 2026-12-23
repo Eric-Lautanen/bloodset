@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "channel_stop_at_zero",
+  "title": "Drain a channel until a zero sentinel",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "channels",
+    "sentinel"
+  ],
+  "prompt": "Write `drain_until_zero(items: Vec<u64>) -> Vec<u64>` that sends every item into a `std.sync.Channel.new<u64>(16)`, receives items with `try_recv` until a `0` sentinel or an empty channel is reached, discards the sentinel and anything after it, and returns the items before it in order. Call it from `main` and test a sentinel in the middle, a missing sentinel, a leading sentinel and an empty list.",
+  "body": "pub fn drain_until_zero(items: Vec<u64>) -> Vec<u64> {\n    let ch = std.sync.Channel.new<u64>(16u64)\n    for x in items {\n        let _ = ch.try_send(x)\n    }\n    let out: Vec<u64> = []\n    let stop = false\n    while !stop {\n        match ch.try_recv() {\n            .Ok(v) => {\n                if v == 0u64 {\n                    stop = true\n                } else {\n                    out.push(v)\n                }\n            },\n            .Err(.Empty) => stop = true,\n            .Err(.Closed) => stop = true,\n        }\n    }\n    std.sync.Channel.release(move ch)\n    out\n}\n\npub fn main() -> u8 {\n    let items: Vec<u64> = [4u64, 7u64, 0u64, 9u64, 2u64]\n    let got = drain_until_zero(items)\n    if got.len() == 2u64 && got[0] == 4u64 && got[1] == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"drain_until_zero stops at the sentinel\" {\n    let items: Vec<u64> = [4u64, 7u64, 0u64, 9u64, 2u64]\n    let got = drain_until_zero(items)\n    assert got.len() == 2u64\n    assert got[0] == 4u64 && got[1] == 7u64\n}\n\ntest \"drain_until_zero drains everything without a sentinel\" {\n    let items: Vec<u64> = [1u64, 2u64, 3u64]\n    assert drain_until_zero(items) == [1u64, 2u64, 3u64]\n    let leading: Vec<u64> = [0u64, 5u64]\n    assert drain_until_zero(leading).len() == 0u64\n    let none: Vec<u64> = []\n    assert drain_until_zero(none).len() == 0u64\n}\n",
+  "engine": "vm"
+}

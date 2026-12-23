@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "mutex_first_last",
+  "title": "Read the first and last values behind a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "options"
+  ],
+  "prompt": "Use a `Mutex<Vec<u64>>`: write `push_value(m, value: u64)` to append under the lock, and `ends(m: Mutex<Vec<u64>>) -> Option<(u64, u64)>` that returns `Some((first, last))` under the lock, or `None` when the vector is empty. Call both from `main` and test the empty vector, a single element, several values and `Mutex.into_inner`.",
+  "body": "pub fn push_value(m: Mutex<Vec<u64>>, value: u64) {\n    m.with { mut items => {\n        items.push(value)\n    } }\n}\n\npub fn ends(m: Mutex<Vec<u64>>) -> Option<(u64, u64)> {\n    m.with { items => {\n        if items.len() == 0u64 {\n            Option.None\n        } else {\n            Option.Some((items[0], items[items.len() - 1u64]))\n        }\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    let empty = ends(m)\n    push_value(m, 10u64)\n    push_value(m, 20u64)\n    let pair = ends(m)\n    let final_items = Mutex.into_inner(move m)\n    if empty is Option.None && pair == Option.Some((10u64, 20u64)) && final_items.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"ends returns the first and last values\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    assert ends(m) is Option.None\n    push_value(m, 7u64)\n    assert ends(m) == Option.Some((7u64, 7u64))\n    push_value(m, 3u64)\n    push_value(m, 9u64)\n    assert ends(m) == Option.Some((7u64, 9u64))\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"ends stays empty until the first push\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    assert ends(m) is Option.None\n    push_value(m, 0u64)\n    assert ends(m) == Option.Some((0u64, 0u64))\n    let left = Mutex.into_inner(move m)\n    assert left.len() == 1u64 && left[0] == 0u64\n}\n",
+  "engine": "vm"
+}

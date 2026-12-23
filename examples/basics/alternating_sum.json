@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "alternating_sum",
+  "title": "Alternating sum 1 - 2 + 3 - 4 and so on",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "signed-integers"
+  ],
+  "prompt": "Write `alternating_sum(n: u64) -> i64` that adds odd numbers from 1 to `n` and subtracts even ones. Call it from `main` and test small inputs and cases where pairs cancel.",
+  "body": "pub fn alternating_sum(n: u64) -> i64 {\n    let total = 0i64\n    let i = 1u64\n    while i <= n {\n        let term = i.to_i64()\n        if i % 2u64 == 1u64 {\n            total += term\n        } else {\n            total -= term\n        }\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if alternating_sum(4u64) == -2i64 && alternating_sum(5u64) == 3i64 { 0u8 } else { 1u8 }\n}\n\ntest \"alternating sum adds odd terms and subtracts even terms\" {\n    assert alternating_sum(0u64) == 0i64\n    assert alternating_sum(1u64) == 1i64\n    assert alternating_sum(2u64) == -1i64\n    assert alternating_sum(4u64) == -2i64\n    assert alternating_sum(5u64) == 3i64\n}\n\ntest \"consecutive pairs cancel out\" {\n    assert alternating_sum(10u64) == -5i64\n    assert alternating_sum(11u64) == 6i64\n}\n"
+}

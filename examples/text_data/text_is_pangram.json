@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "text_is_pangram",
+  "title": "Check whether text uses every ASCII letter",
+  "difficulty": "beginner",
+  "tags": ["text_data", "letters", "bitmask"],
+  "prompt": "Write `is_pangram(text: str) -> bool` that returns true when every letter `a` through `z` appears at least once, ignoring case and all non-letter characters. Use a 26-bit `u64` mask. Call it from `main` and test the alphabet, a famous pangram, a text missing one letter and non-letter input.",
+  "body": "pub fn is_pangram(text: str) -> bool {\n    let mask = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 'a' && b <= 'z' {\n            mask = mask | (1u64 << (b - 'a').to_u64())\n        } else if b >= 'A' && b <= 'Z' {\n            mask = mask | (1u64 << (b - 'A').to_u64())\n        }\n        i += 1u64\n    }\n    let full = (1u64 << 26u64) - 1u64\n    mask == full\n}\n\npub fn main() -> u8 {\n    let text = \"The quick brown fox jumps over the lazy dog\"\n    if is_pangram(text) && !is_pangram(\"hello world\") { 0u8 } else { 1u8 }\n}\n\ntest \"is_pangram accepts the alphabet and mixed-case pangrams\" {\n    assert is_pangram(\"abcdefghijklmnopqrstuvwxyz\")\n    assert is_pangram(\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\")\n    assert is_pangram(\"The quick brown fox jumps over the lazy dog!\")\n    assert is_pangram(\"Pack my box with five dozen liquor jugs\")\n}\n\ntest \"is_pangram rejects text missing any letter\" {\n    assert !is_pangram(\"abcdefghijklmnopqrstuvwxy\")\n    assert !is_pangram(\"The quick brown fox jumps over the lazy cat\")\n    assert !is_pangram(\"\")\n    assert !is_pangram(\"1234567890 !?\")\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_word_signatures",
+  "title": "Build word signatures in parallel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "strings"
+  ],
+  "prompt": "Write `signature(word: str) -> str` that returns the first character of a word followed by its length (for example `blood` becomes `b5`), or `0` for an empty word, and `word_signatures(words: Vec<str>) -> Vec<str> needs { std.tasks.Tasks }` that maps it over the input with `std.tasks.par_map`. Call both from `main` and test normal words, empty words, order and an empty list under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn signature(word: str) -> str {\n    if word.len() == 0u64 {\n        return \"0\"\n    }\n    let head = word[0u64..1u64]\n    \"${head}${word.len()}\"\n}\n\npub fn word_signatures(words: Vec<str>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => signature(w) }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"blood\", \"is\", \"go\"]\n        let got = word_signatures(words)\n        got.len() == 3u64 && got[0] == \"b5\" && got[1] == \"i2\" && got[2] == \"g2\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"word_signatures maps words in order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"alpha\", \"\", \"z\", \"rust\"]\n        let got = word_signatures(words)\n        assert got.len() == 4u64\n        assert got[0] == \"a5\" && got[1] == \"0\"\n        assert got[2] == \"z1\" && got[3] == \"r4\"\n    }\n}\n\ntest \"word_signatures returns an empty table for no words\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<str> = []\n        assert word_signatures(none).len() == 0u64\n        assert signature(\"single\") == \"s6\"\n    }\n}\n",
+  "engine": "vm"
+}

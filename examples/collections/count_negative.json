@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "count_negative",
+  "title": "Count negative numbers in a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "loops"
+  ],
+  "prompt": "Write `count_negative(xs: Vec<i64>) -> u64` counting values below zero. Call it from `main` and test mixed, empty, positive-only and negative-only vectors.",
+  "body": "pub fn count_negative(xs: Vec<i64>) -> u64 {\n    let count = 0u64\n    for x in xs {\n        if x < 0i64 {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let xs: Vec<i64> = [-2, 0, 3, -5]\n    if count_negative(xs) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count negative values strictly\" {\n    let xs: Vec<i64> = [-1, -2, 0, 1, 2]\n    assert count_negative(xs) == 2u64\n}\n\ntest \"empty and positive vectors have no negatives\" {\n    let empty: Vec<i64> = []\n    assert count_negative(empty) == 0u64\n    let pos: Vec<i64> = [0, 4, 9]\n    assert count_negative(pos) == 0u64\n    let all: Vec<i64> = [-3, -7]\n    assert count_negative(all) == 2u64\n}\n"
+}

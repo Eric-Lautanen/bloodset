@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "relative_under",
+  "title": "Make a path relative to a base directory",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "paths",
+    "basics"
+  ],
+  "prompt": "Write `relative_under(base: str, path: str) -> Option<str>` that returns the part of `path` below `base` (without a leading slash), accepting a `base` with or without a trailing slash, and returning `None` when `path` is not strictly inside `base` (including `path == base` or a sibling like `/data2`). Call it from `main` and test nested paths, trailing slashes, siblings, the base itself and empty input.",
+  "body": "pub fn relative_under(base: str, path: str) -> Option<str> {\n    let n = base.len()\n    if n == 0u64 {\n        return Option.None\n    }\n    let cut = if base.byte(n - 1u64) == '/' { n - 1u64 } else { n }\n    if path.len() <= cut {\n        return Option.None\n    }\n    if !path.starts_with(base[0u64..cut]) {\n        return Option.None\n    }\n    if path.byte(cut) != '/' {\n        return Option.None\n    }\n    Option.Some(path[cut + 1u64..path.len()].clone())\n}\n\npub fn main() -> u8 {\n    let ok = relative_under(\"/data\", \"/data/a/b.txt\") == Option.Some(\"a/b.txt\")\n    if ok && relative_under(\"/data/\", \"/data/a.txt\") == Option.Some(\"a.txt\") { 0u8 } else { 1u8 }\n}\n\ntest \"relative_under strips the base prefix\" {\n    assert relative_under(\"/data\", \"/data/a/b.txt\") == Option.Some(\"a/b.txt\")\n    assert relative_under(\"/data/\", \"/data/a.txt\") == Option.Some(\"a.txt\")\n    assert relative_under(\"/a/b\", \"/a/b/c\") == Option.Some(\"c\")\n}\n\ntest \"relative_under rejects paths outside the base\" {\n    assert relative_under(\"/data\", \"/data\") is Option.None\n    assert relative_under(\"/data\", \"/database/x\") is Option.None\n    assert relative_under(\"/data\", \"/other/x\") is Option.None\n    assert relative_under(\"\", \"/a\") is Option.None\n}\n"
+}

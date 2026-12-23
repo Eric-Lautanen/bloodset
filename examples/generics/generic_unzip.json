@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_unzip",
+  "title": "Unzip a vector of pairs into two vectors",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "tuples"
+  ],
+  "prompt": "Write `unzip<T: std.Copy, U: std.Copy>(pairs: Vec<(T, U)>) -> (Vec<T>, Vec<U>)` that splits a vector of pairs into the vector of first components and the vector of second components, preserving order. Call it from `main` and test number pairs, mixed types, single pairs and empty input.",
+  "body": "pub fn unzip<T: std.Copy, U: std.Copy>(pairs: Vec<(T, U)>) -> (Vec<T>, Vec<U>) {\n    let left: Vec<T> = []\n    let right: Vec<U> = []\n    for p in pairs {\n        left.push(p.0.clone())\n        right.push(p.1.clone())\n    }\n    (left, right)\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(u64, u64)> = [(1u64, 10u64), (2u64, 20u64)]\n    let (nums, scores) = unzip(pairs)\n    if nums == [1u64, 2u64] && scores == [10u64, 20u64] { 0u8 } else { 1u8 }\n}\n\ntest \"unzip splits equal-type pairs\" {\n    let pairs: Vec<(u64, u64)> = [(3u64, 4u64), (5u64, 6u64), (7u64, 8u64)]\n    let (left, right) = unzip(pairs)\n    assert left == [3u64, 5u64, 7u64]\n    assert right == [4u64, 6u64, 8u64]\n}\n\ntest \"unzip handles mixed component types\" {\n    let pairs: Vec<(u64, bool)> = [(1u64, true), (2u64, false), (3u64, true)]\n    let (numbers, flags) = unzip(pairs)\n    assert numbers.len() == 3u64\n    assert flags == [true, false, true]\n}\n\ntest \"unzip handles single pairs and empty input\" {\n    let one: Vec<(u64, bool)> = [(9u64, false)]\n    let (numbers, flags) = unzip(one)\n    assert numbers == [9u64] && flags == [false]\n    let none: Vec<(u64, u64)> = []\n    let (empty_left, empty_right) = unzip(none)\n    assert empty_left.len() == 0u64 && empty_right.len() == 0u64\n}\n"
+}

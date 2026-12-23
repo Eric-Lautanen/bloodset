@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "product_sign",
+  "title": "Sign of a product without multiplying",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "signed-integers"
+  ],
+  "prompt": "Write `product_sign(a: i64, b: i64) -> i64` returning -1, 0 or 1 for the sign of `a * b` without multiplying. Call it from `main` and test matching signs, opposite signs and zero factors.",
+  "body": "pub fn product_sign(a: i64, b: i64) -> i64 {\n    if a == 0i64 || b == 0i64 {\n        0i64\n    } else if (a > 0i64 && b > 0i64) || (a < 0i64 && b < 0i64) {\n        1i64\n    } else {\n        -1i64\n    }\n}\n\npub fn main() -> u8 {\n    if product_sign(-3i64, 4i64) == -1i64 && product_sign(-2i64, -5i64) == 1i64 { 0u8 } else { 1u8 }\n}\n\ntest \"product sign matches the product for nonzero factors\" {\n    assert product_sign(3i64, 4i64) == 1i64\n    assert product_sign(-3i64, 4i64) == -1i64\n    assert product_sign(-2i64, -5i64) == 1i64\n}\n\ntest \"a zero factor makes the sign zero\" {\n    assert product_sign(0i64, 9i64) == 0i64\n    assert product_sign(-4i64, 0i64) == 0i64\n    assert product_sign(0i64, 0i64) == 0i64\n}\n"
+}

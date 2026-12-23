@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "option_span_bounds",
+  "title": "Compute spans from Option bounds with question mark",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "chaining"
+  ],
+  "prompt": "Write `bounds_of(xs: Vec<u64>) -> Option<(u64, u64)>` returning the minimum and maximum in one pass or `None` for an empty vector. Write `span_of(xs) -> Option<u64>` and `midpoint_floor(xs) -> Option<u64>` that call `bounds_of` and propagate `None` with `?`. Call all three from `main` and test empty input, single elements and several values.",
+  "body": "pub fn bounds_of(xs: Vec<u64>) -> Option<(u64, u64)> {\n    if xs.len() == 0u64 {\n        return .None\n    }\n    let lo = xs[0]\n    let hi = xs[0]\n    let i = 1u64\n    while i < xs.len() {\n        let x = xs[i]\n        if x < lo {\n            lo = x\n        }\n        if x > hi {\n            hi = x\n        }\n        i += 1u64\n    }\n    .Some((lo, hi))\n}\n\npub fn span_of(xs: Vec<u64>) -> Option<u64> {\n    let (lo, hi) = bounds_of(xs)?\n    .Some(hi - lo)\n}\n\npub fn midpoint_floor(xs: Vec<u64>) -> Option<u64> {\n    let (lo, hi) = bounds_of(xs)?\n    .Some(lo + (hi - lo) / 2u64)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [9u64, 4u64, 7u64]\n    let bounds = bounds_of(xs)\n    let span = span_of(xs)\n    let mid = midpoint_floor(xs)\n    if bounds == .Some((4u64, 9u64)) && span == .Some(5u64) && mid == .Some(6u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"bounds_of finds both extremes\" {\n    let xs: Vec<u64> = [9u64, 4u64, 7u64, 4u64, 12u64]\n    assert bounds_of(xs) == .Some((4u64, 12u64))\n    let one: Vec<u64> = [42u64]\n    assert bounds_of(one) == .Some((42u64, 42u64))\n}\n\ntest \"span_of and midpoint_floor propagate None\" {\n    let empty: Vec<u64> = []\n    assert bounds_of(empty) is .None\n    let empty2: Vec<u64> = []\n    assert span_of(empty2) is .None\n    let empty3: Vec<u64> = []\n    assert midpoint_floor(empty3) is .None\n}\n\ntest \"span_of and midpoint_floor compute from the bounds\" {\n    let even: Vec<u64> = [2u64, 10u64]\n    assert span_of(even) == .Some(8u64)\n    let even2: Vec<u64> = [2u64, 10u64]\n    assert midpoint_floor(even2) == .Some(6u64)\n    let odd: Vec<u64> = [5u64, 6u64]\n    assert midpoint_floor(odd) == .Some(5u64)\n}\n"
+}

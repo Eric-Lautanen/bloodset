@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "delivery_window",
+  "title": "Delivery time windows with overlap checks",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "intervals"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Window { start: u64, end: u64 }` measured in minutes after midnight. Add methods `duration` returning `end - start` or 0 when the window is empty or inverted, `overlaps(other) -> bool` that is true only when the two windows share a non-zero stretch, and `contains(minute) -> bool` that checks start inclusive and end exclusive. Call them from `main` and test duration, touching windows, overlapping windows and containment.",
+  "body": "@derive(Copy, Eq)\npub struct Window {\n    pub start: u64,\n    pub end: u64,\n}\n\npub fn Window.duration(w: Window) -> u64 {\n    if w.end > w.start {\n        w.end - w.start\n    } else {\n        0u64\n    }\n}\n\npub fn Window.overlaps(w: Window, other: Window) -> bool {\n    w.start < other.end && other.start < w.end\n}\n\npub fn Window.contains(w: Window, minute: u64) -> bool {\n    minute >= w.start && minute < w.end\n}\n\npub fn main() -> u8 {\n    let morning = Window { start: 540u64, end: 720u64 }\n    let late = Window { start: 690u64, end: 840u64 }\n    let ok = morning.duration() == 180u64\n    let found = morning.contains(600u64) && !morning.contains(720u64) && morning.overlaps(late)\n    if ok && found {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"duration handles normal, empty and inverted windows\" {\n    assert Window { start: 60u64, end: 120u64 }.duration() == 60u64\n    assert Window { start: 100u64, end: 100u64 }.duration() == 0u64\n    assert Window { start: 200u64, end: 100u64 }.duration() == 0u64\n}\n\ntest \"touching windows do not overlap\" {\n    let a = Window { start: 540u64, end: 600u64 }\n    let b = Window { start: 600u64, end: 660u64 }\n    let c = Window { start: 570u64, end: 630u64 }\n    assert !a.overlaps(b) && !b.overlaps(a)\n    assert a.overlaps(c) && c.overlaps(a)\n    assert !a.overlaps(Window { start: 700u64, end: 800u64 })\n}\n\ntest \"contains is start inclusive and end exclusive\" {\n    let w = Window { start: 540u64, end: 720u64 }\n    assert w.contains(540u64)\n    assert w.contains(719u64)\n    assert !w.contains(720u64)\n    assert !w.contains(539u64)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "common_key_count",
+  "title": "Count keys shared by two maps",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "keys"
+  ],
+  "prompt": "Write `common_key_count(a: Map<str, u64>, b: Map<str, u64>) -> u64` that iterates the keys of `a` with `keys_view` and counts those present in `b` (using positive stored values). Call it from `main` and test overlap, disjoint keys and empty maps.",
+  "body": "pub fn common_key_count(a: Map<str, u64>, b: Map<str, u64>) -> u64 {\n    let count = 0u64\n    for k in a.keys_view() {\n        let hit = match b.lookup(k) {\n            .Some(v) => v,\n            .None => 0u64,\n        }\n        if hit > 0u64 {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let a: Map<str, u64> = Map.new()\n    a.insert(\"x\", 1u64)\n    a.insert(\"y\", 2u64)\n    let b: Map<str, u64> = Map.new()\n    b.insert(\"y\", 5u64)\n    b.insert(\"z\", 6u64)\n    if common_key_count(a, b) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"common_key_count counts shared keys once\" {\n    let a: Map<str, u64> = Map.new()\n    a.insert(\"red\", 1u64)\n    a.insert(\"green\", 1u64)\n    a.insert(\"blue\", 1u64)\n    let b: Map<str, u64> = Map.new()\n    b.insert(\"green\", 3u64)\n    b.insert(\"blue\", 4u64)\n    b.insert(\"black\", 5u64)\n    assert common_key_count(a, b) == 2u64\n}\n\ntest \"disjoint and empty maps share nothing\" {\n    let a: Map<str, u64> = Map.new()\n    a.insert(\"left\", 1u64)\n    let b: Map<str, u64> = Map.new()\n    b.insert(\"right\", 1u64)\n    assert common_key_count(a, b) == 0u64\n    let empty: Map<str, u64> = Map.new()\n    assert common_key_count(a, empty) == 0u64\n    assert common_key_count(empty, b) == 0u64\n}\n"
+}

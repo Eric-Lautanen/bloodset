@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "lamp_controller",
+  "title": "Lamp state with immutable methods",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "copy"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Lamp { on: bool, level: u64 }`. Add methods `turn_on` that sets `on` to true and defaults the level to 50 when it is 0, `turn_off` that keeps the level but sets `on` to false, `dimmed(amount)` that lowers the level without underflow and switches off at zero, and `is_lit` that is true only when the lamp is on with a positive level. Call them from `main` and test the default level, dimming and turning off.",
+  "body": "@derive(Copy, Eq)\npub struct Lamp {\n    pub on: bool,\n    pub level: u64,\n}\n\npub fn Lamp.turn_on(l: Lamp) -> Lamp {\n    let level = if l.level == 0u64 { 50u64 } else { l.level }\n    Lamp { on: true, level }\n}\n\npub fn Lamp.turn_off(l: Lamp) -> Lamp {\n    Lamp { on: false, ..l }\n}\n\npub fn Lamp.dimmed(l: Lamp, amount: u64) -> Lamp {\n    let level = if amount >= l.level { 0u64 } else { l.level - amount }\n    Lamp { on: l.on && level > 0u64, level }\n}\n\npub fn Lamp.is_lit(l: Lamp) -> bool {\n    l.on && l.level > 0u64\n}\n\npub fn main() -> u8 {\n    let dark = Lamp { on: false, level: 0u64 }\n    let lit = dark.turn_on().dimmed(10u64)\n    let off = lit.turn_off()\n    if lit.is_lit() && lit.level == 40u64 && !off.is_lit() && off.level == 40u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"turn_on lights an off lamp at half brightness\" {\n    let off = Lamp { on: false, level: 0u64 }\n    let on = off.turn_on()\n    assert on.on && on.level == 50u64\n    assert !off.on\n    let preset = Lamp { on: false, level: 80u64 }\n    assert preset.turn_on().level == 80u64\n}\n\ntest \"dimmed lowers the level and turns off at zero\" {\n    let lamp = Lamp { on: true, level: 30u64 }\n    let dim = lamp.dimmed(10u64)\n    assert dim.on && dim.level == 20u64\n    let zero = lamp.dimmed(30u64)\n    assert zero.level == 0u64 && !zero.on\n    let below = lamp.dimmed(99u64)\n    assert below.level == 0u64 && !below.is_lit()\n}\n\ntest \"turn_off keeps the level and turns off the light\" {\n    let lamp = Lamp { on: true, level: 75u64 }\n    let off = lamp.turn_off()\n    assert !off.on && off.level == 75u64\n    assert lamp.is_lit() && !off.is_lit()\n}\n"
+}

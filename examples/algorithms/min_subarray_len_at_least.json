@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "min_subarray_len_at_least",
+  "title": "Shortest subarray with sum at least a target",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "sliding-window",
+    "arrays"
+  ],
+  "prompt": "Write `min_subarray_len_at_least(xs: Vec<u64>, target: u64) -> u64` returning the length of the shortest contiguous window whose sum is at least `target`, or 0 when no window qualifies. Call it from `main` and test covering windows, single-value answers and impossible targets.",
+  "body": "pub fn min_subarray_len_at_least(xs: Vec<u64>, target: u64) -> u64 {\n    let best = 0u64\n    let left = 0u64\n    let sum = 0u64\n    let right = 0u64\n    while right < xs.len() {\n        sum += xs[right]\n        while sum >= target && left <= right {\n            let len = right - left + 1u64\n            if best == 0u64 || len < best {\n                best = len\n            }\n            sum -= xs[left]\n            left += 1u64\n        }\n        right += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2, 3, 1, 2, 4, 3]\n    if min_subarray_len_at_least(xs, 7u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"shortest covering window is found\" {\n    let xs: Vec<u64> = [2, 3, 1, 2, 4, 3]\n    assert min_subarray_len_at_least(xs, 7u64) == 2u64\n    let one: Vec<u64> = [1, 2, 3]\n    assert min_subarray_len_at_least(one, 3u64) == 1u64\n}\n\ntest \"impossible targets and empty input return zero\" {\n    let xs: Vec<u64> = [1, 1, 1]\n    assert min_subarray_len_at_least(xs, 5u64) == 0u64\n    let empty: Vec<u64> = []\n    assert min_subarray_len_at_least(empty, 1u64) == 0u64\n}\n"
+}

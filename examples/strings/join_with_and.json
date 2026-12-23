@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "join_with_and",
+  "title": "Join words with commas and a final and",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "join",
+    "formatting"
+  ],
+  "prompt": "Write `join_with_and(words: Vec<str>) -> str` joining an empty list to `\"\"`, one word to itself, two words with `\" and \"`, and longer lists like `\"a, b, and c\"`. Call it from `main` and test each length.",
+  "body": "pub fn join_with_and(words: Vec<str>) -> str {\n    if words.len() == 0u64 {\n        return \"\"\n    }\n    if words.len() == 1u64 {\n        return words[0].clone()\n    }\n    if words.len() == 2u64 {\n        return \"${words[0]} and ${words[1]}\"\n    }\n    let out = \"\"\n    let i = 0u64\n    while i + 1u64 < words.len() {\n        out = \"${out}${words[i]}, \"\n        i += 1u64\n    }\n    \"${out}and ${words[words.len() - 1u64]}\"\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"a\", \"b\", \"c\"]\n    if join_with_and(words) == \"a, b, and c\" { 0u8 } else { 1u8 }\n}\n\ntest \"join_with_and formats lists with the Oxford comma\" {\n    let three: Vec<str> = [\"red\", \"green\", \"blue\"]\n    assert join_with_and(three) == \"red, green, and blue\"\n    let four: Vec<str> = [\"1\", \"2\", \"3\", \"4\"]\n    assert join_with_and(four) == \"1, 2, 3, and 4\"\n}\n\ntest \"short lists skip the comma\" {\n    let one: Vec<str> = [\"solo\"]\n    assert join_with_and(one) == \"solo\"\n    let two: Vec<str> = [\"left\", \"right\"]\n    assert join_with_and(two) == \"left and right\"\n    let none: Vec<str> = []\n    assert join_with_and(none) == \"\"\n}\n"
+}

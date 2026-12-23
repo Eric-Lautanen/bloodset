@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "appliance_power",
+  "title": "Model appliances with payload enums",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "match",
+    "methods"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` enum `Appliance` with variants `Fan`, `Heater { watts: u64 }` and `Oven { celsius: u64 }`. Add a method `watts` returning 60 for the fan, the stored watts for the heater, and 2200 for ovens above 200 degrees or 1200 otherwise. Add `is_heavy` (true at 1500 watts or more) and `total_watts(items: Vec<Appliance>) -> u64`. Call them from `main` and test each variant, the oven threshold and total usage.",
+  "body": "@derive(Copy, Eq)\npub enum Appliance {\n    Fan,\n    Heater { watts: u64 },\n    Oven { celsius: u64 },\n}\n\npub fn Appliance.watts(a: Appliance) -> u64 {\n    match a {\n        .Fan => 60u64,\n        .Heater { watts } => watts,\n        .Oven { celsius } => if celsius > 200u64 { 2200u64 } else { 1200u64 },\n    }\n}\n\npub fn Appliance.is_heavy(a: Appliance) -> bool {\n    a.watts() >= 1500u64\n}\n\npub fn total_watts(items: Vec<Appliance>) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < items.len() {\n        total += items[i].watts()\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let mix: Vec<Appliance> = [Appliance.Fan, Appliance.Oven { celsius: 220u64 }]\n    let high = Appliance.Heater { watts: 1500u64 }\n    if total_watts(mix) == 2260u64 && high.is_heavy() && !Appliance.Fan.is_heavy() {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"watts reads each variant and its payload\" {\n    assert Appliance.Fan.watts() == 60u64\n    assert Appliance.Heater { watts: 900u64 }.watts() == 900u64\n    assert Appliance.Oven { celsius: 180u64 }.watts() == 1200u64\n    assert Appliance.Oven { celsius: 250u64 }.watts() == 2200u64\n}\n\ntest \"the oven threshold sits above 200 degrees\" {\n    assert Appliance.Oven { celsius: 200u64 }.watts() == 1200u64\n    assert Appliance.Oven { celsius: 201u64 }.watts() == 2200u64\n}\n\ntest \"is_heavy and total_watts sum the load\" {\n    assert Appliance.Heater { watts: 1500u64 }.is_heavy()\n    assert !Appliance.Heater { watts: 1499u64 }.is_heavy()\n    let shelf: Vec<Appliance> = [\n        Appliance.Fan,\n        Appliance.Heater { watts: 800u64 },\n        Appliance.Heater { watts: 1600u64 },\n    ]\n    assert total_watts(shelf) == 2460u64\n    let empty: Vec<Appliance> = []\n    assert total_watts(empty) == 0u64\n}\n"
+}

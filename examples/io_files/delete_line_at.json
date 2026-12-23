@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "delete_line_at",
+  "title": "Delete one line from a file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines"
+  ],
+  "prompt": "Write `delete_line(text: str, index: u64) -> Option<str>` that removes the 0-based line `index` and returns the remaining lines joined by newlines, or `None` when the text is empty or the index is out of range. Write `delete_line_file(path: str, index: u64) -> bool` that reads a MemFs file, rewrites it when the line exists and returns whether it changed the file. Call both from `main` and test deleting first, middle and last lines, the file wrapper and out-of-range indexes.",
+  "body": "pub fn delete_line(text: str, index: u64) -> Option<str> {\n    if text.len() == 0u64 {\n        return Option.None\n    }\n    let parts = text.split(\"\\n\")\n    if index >= parts.len() {\n        return Option.None\n    }\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < parts.len() {\n        if i != index {\n            out.push(parts[i].clone())\n        }\n        i += 1u64\n    }\n    Option.Some(std.text.join(out, \"\\n\"))\n}\n\npub fn delete_line_file(path: str, index: u64) -> bool needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    match delete_line(text, index) {\n        Option.Some(next) => {\n            std.sys.write_text(path, next)?\n            true\n        },\n        Option.None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/list.txt\", \"one\\ntwo\\nthree\")?\n            let changed = delete_line_file(\"/list.txt\", 1u64)?\n            let text = std.sys.Fs.read_text(\"/list.txt\")?\n            changed && text == \"one\\nthree\" && !delete_line_file(\"/list.txt\", 9u64)?\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"delete_line removes the requested line\" {\n    assert delete_line(\"a\\nb\\nc\", 0u64) == Option.Some(\"b\\nc\")\n    assert delete_line(\"a\\nb\\nc\", 1u64) == Option.Some(\"a\\nc\")\n    assert delete_line(\"a\\nb\\nc\", 2u64) == Option.Some(\"a\\nb\")\n}\n\ntest \"delete_line returns none for empty text and bad indexes\" {\n    assert delete_line(\"\", 0u64) is Option.None\n    assert delete_line(\"a\\nb\", 2u64) is Option.None\n    assert delete_line(\"a\\nb\", 10u64) is Option.None\n}\n"
+}

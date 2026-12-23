@@ -1,0 +1,9 @@
+{
+  "category": "apps",
+  "slug": "route_fuel_cost",
+  "title": "Fuel cost for a route",
+  "difficulty": "beginner",
+  "tags": ["apps", "fuel", "arithmetic"],
+  "prompt": "Write `fuel_cost_cents(distance_km: u64, litres_per_100km: u64, price_cents_per_litre: u64) -> u64` that multiplies distance by consumption and price then divides by 100, and `round_trip_cost_cents(one_way_km: u64, litres_per_100km: u64, price_cents_per_litre: u64) -> u64` that doubles the distance first. Call both from `main` and test typical trips, a round trip, zero distance and a cheap compact car.",
+  "body": "pub fn fuel_cost_cents(distance_km: u64, litres_per_100km: u64, price_cents_per_litre: u64) -> u64 {\n    distance_km * litres_per_100km * price_cents_per_litre / 100u64\n}\n\npub fn round_trip_cost_cents(one_way_km: u64, litres_per_100km: u64, price_cents_per_litre: u64) -> u64 {\n    fuel_cost_cents(one_way_km * 2u64, litres_per_100km, price_cents_per_litre)\n}\n\npub fn main() -> u8 {\n    if fuel_cost_cents(100u64, 8u64, 150u64) == 1200u64 && round_trip_cost_cents(100u64, 8u64, 150u64) == 2400u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"fuel_cost_cents scales with distance and consumption\" {\n    assert fuel_cost_cents(100u64, 8u64, 150u64) == 1200u64\n    assert fuel_cost_cents(250u64, 6u64, 180u64) == 2700u64\n    assert fuel_cost_cents(50u64, 5u64, 200u64) == 500u64\n    assert fuel_cost_cents(0u64, 9u64, 200u64) == 0u64\n    assert fuel_cost_cents(10u64, 5u64, 100u64) == 50u64\n}\n\ntest \"round trip doubles the distance\" {\n    assert round_trip_cost_cents(100u64, 8u64, 150u64) == 2400u64\n    assert round_trip_cost_cents(0u64, 8u64, 150u64) == 0u64\n    assert round_trip_cost_cents(75u64, 4u64, 150u64) == 900u64\n}\n"
+}

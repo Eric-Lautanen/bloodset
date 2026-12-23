@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "pantry_item",
+  "title": "Pantry inventory with take and restock methods",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "option"
+  ],
+  "prompt": "Define `struct PantryItem { name: str, qty: u64, unit: str }` with methods `take(item, amount) -> Option<PantryItem>` returning `None` when the amount exceeds the stock, `restock(item, amount) -> PantryItem` that adds to the stock, and `label(item) -> str` rendering `name: qty unit`. Call all three from `main` and test taking, failed takes, restocking and the rendered label.",
+  "body": "pub struct PantryItem {\n    pub name: str,\n    pub qty: u64,\n    pub unit: str,\n}\n\npub fn PantryItem.take(item: PantryItem, amount: u64) -> Option<PantryItem> {\n    if amount > item.qty {\n        return .None\n    }\n    .Some(PantryItem {\n        name: item.name.clone(),\n        qty: item.qty - amount,\n        unit: item.unit.clone(),\n    })\n}\n\npub fn PantryItem.restock(item: PantryItem, amount: u64) -> PantryItem {\n    PantryItem {\n        name: item.name.clone(),\n        qty: item.qty + amount,\n        unit: item.unit.clone(),\n    }\n}\n\npub fn PantryItem.label(item: PantryItem) -> str {\n    \"${item.name}: ${item.qty} ${item.unit}\"\n}\n\npriv fn remaining_qty(item: PantryItem, amount: u64) -> u64 {\n    match item.take(amount) {\n        .Some(rest) => rest.qty,\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let rice = PantryItem { name: \"rice\", qty: 8u64, unit: \"cup\" }\n    let after = rice.restock(2u64)\n    let label = after.label()\n    if remaining_qty(after, 3u64) == 7u64 && label == \"rice: 10 cup\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"take removes stock and refuses amounts above it\" {\n    let beans = PantryItem { name: \"beans\", qty: 5u64, unit: \"can\" }\n    assert remaining_qty(beans, 2u64) == 3u64\n    let too_many = PantryItem { name: \"beans\", qty: 2u64, unit: \"can\" }\n    assert too_many.take(3u64) is .None\n    assert remaining_qty(too_many, 2u64) == 0u64\n}\n\ntest \"restock adds stock and keeps the other fields\" {\n    let flour = PantryItem { name: \"flour\", qty: 1u64, unit: \"bag\" }\n    let more = flour.restock(4u64)\n    assert more.qty == 5u64\n    assert more.name == \"flour\" && more.unit == \"bag\"\n    assert more.label() == \"flour: 5 bag\"\n}\n\ntest \"label renders every field\" {\n    let oats = PantryItem { name: \"oats\", qty: 0u64, unit: \"g\" }\n    assert oats.label() == \"oats: 0 g\"\n}\n"
+}

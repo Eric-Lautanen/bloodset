@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "longest_consecutive_sequence",
+  "title": "Longest run of consecutive integers in a vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "sorting",
+    "runs"
+  ],
+  "prompt": "Write `longest_consecutive_sequence(mut xs: Vec<u64>) -> u64` that sorts the vector and returns the length of the longest run of consecutive values, ignoring duplicates. Call it from `main` and test mixed input, duplicates, empty and single-value vectors.",
+  "body": "pub fn longest_consecutive_sequence(mut xs: Vec<u64>) -> u64 {\n    if xs.len() == 0u64 {\n        return 0u64\n    }\n    xs.sort_by_key(|x: u64| -> u64 { x })\n    let best = 1u64\n    let run = 1u64\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] != xs[i - 1u64] {\n            if xs[i] == xs[i - 1u64] + 1u64 {\n                run += 1u64\n                if run > best {\n                    best = run\n                }\n            } else {\n                run = 1u64\n            }\n        }\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [100, 4, 200, 1, 3, 2]\n    if longest_consecutive_sequence(mut xs) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"longest run ignores order and duplicates\" {\n    let xs: Vec<u64> = [100, 4, 200, 1, 3, 2]\n    assert longest_consecutive_sequence(mut xs) == 4u64\n    let dup: Vec<u64> = [1, 2, 0, 1]\n    assert longest_consecutive_sequence(mut dup) == 3u64\n}\n\ntest \"repeated values and empty input behave\" {\n    let same: Vec<u64> = [5, 5, 5]\n    assert longest_consecutive_sequence(mut same) == 1u64\n    let empty: Vec<u64> = []\n    assert longest_consecutive_sequence(mut empty) == 0u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "job_stage",
+  "title": "Hiring pipeline states with payload enums",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "state-machine",
+    "match"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` enum `Stage` with variants `Applied`, `Screening { score: u64 }`, `Interview { passed: bool }`, `Offered` and `Rejected`. Add methods `advance(stage) -> Stage` (applied becomes screening with score 0, screening becomes interview passing at 60 or more, interview becomes offered when passed or rejected otherwise, and offered/rejected stay unchanged) and `is_open(stage) -> bool` that is false only for offered and rejected. Call them from `main` and test every transition and terminal stage.",
+  "body": "@derive(Copy, Eq)\npub enum Stage {\n    Applied,\n    Screening { score: u64 },\n    Interview { passed: bool },\n    Offered,\n    Rejected,\n}\n\npub fn Stage.advance(s: Stage) -> Stage {\n    match s {\n        .Applied => .Screening { score: 0u64 },\n        .Screening { score } => .Interview { passed: score >= 60u64 },\n        .Interview { passed } => if passed { .Offered } else { .Rejected },\n        .Offered => .Offered,\n        .Rejected => .Rejected,\n    }\n}\n\npub fn Stage.is_open(s: Stage) -> bool {\n    match s {\n        .Offered => false,\n        .Rejected => false,\n        _ => true,\n    }\n}\n\npub fn main() -> u8 {\n    let first = Stage.Applied.advance()\n    let second = first.advance().advance()\n    let hired = Stage.Screening { score: 75u64 }.advance().advance()\n    if second == Stage.Rejected && hired == Stage.Offered && !Stage.Offered.is_open() && first.is_open() {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"advance moves through the pipeline\" {\n    assert Stage.Applied.advance() == Stage.Screening { score: 0u64 }\n    assert Stage.Screening { score: 59u64 }.advance() == Stage.Interview { passed: false }\n    assert Stage.Screening { score: 60u64 }.advance() == Stage.Interview { passed: true }\n    assert Stage.Interview { passed: true }.advance() == Stage.Offered\n    assert Stage.Interview { passed: false }.advance() == Stage.Rejected\n}\n\ntest \"offered and rejected are terminal\" {\n    assert Stage.Offered.advance() == Stage.Offered\n    assert Stage.Rejected.advance() == Stage.Rejected\n    assert !Stage.Offered.is_open()\n    assert !Stage.Rejected.is_open()\n}\n\ntest \"is_open covers the active stages\" {\n    assert Stage.Applied.is_open()\n    assert Stage.Screening { score: 40u64 }.is_open()\n    assert Stage.Interview { passed: true }.is_open()\n    assert !Stage.Offered.is_open()\n}\n"
+}

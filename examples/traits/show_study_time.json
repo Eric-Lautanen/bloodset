@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "show_study_time",
+  "title": "Format study minutes as hours and minutes with custom Show",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl",
+    "time"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct StudyTime { pub minutes: u64 }` and implement `std.Show` so minutes below an hour render as `<n>m` and larger values render as `<hours>h <minutes>m` (for example 135 becomes `2h 15m`, 60 becomes `1h 0m`). Write `total_minutes(sessions: Vec<u64>) -> StudyTime` summing a list of session lengths. Call both from `main` and test short times, whole hours, mixed hours and an empty session list.",
+  "body": "@derive(Copy, Eq)\npub struct StudyTime {\n    pub minutes: u64,\n}\n\nimpl std.Show for StudyTime {\n    fn show(x: Self, mut s: str) {\n        if x.minutes < 60u64 {\n            s.push_u64(x.minutes)\n            s.push(\"m\")\n        } else {\n            s.push_u64(x.minutes / 60u64)\n            s.push(\"h \")\n            s.push_u64(x.minutes % 60u64)\n            s.push(\"m\")\n        }\n    }\n}\n\npub fn total_minutes(sessions: Vec<u64>) -> StudyTime {\n    let total = 0u64\n    for m in sessions {\n        total += m\n    }\n    StudyTime { minutes: total }\n}\n\npub fn main() -> u8 {\n    let sessions: Vec<u64> = [45u64, 50u64]\n    let total = total_minutes(sessions)\n    if std.text.show(total) == \"1h 35m\" && std.text.show(StudyTime { minutes: 45u64 }) == \"45m\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"short study times print only minutes\" {\n    assert std.text.show(StudyTime { minutes: 0u64 }) == \"0m\"\n    assert std.text.show(StudyTime { minutes: 45u64 }) == \"45m\"\n    assert std.text.show(StudyTime { minutes: 59u64 }) == \"59m\"\n}\n\ntest \"long study times split into hours and minutes\" {\n    assert std.text.show(StudyTime { minutes: 60u64 }) == \"1h 0m\"\n    assert std.text.show(StudyTime { minutes: 135u64 }) == \"2h 15m\"\n    assert std.text.show(StudyTime { minutes: 725u64 }) == \"12h 5m\"\n}\n\ntest \"total_minutes sums sessions\" {\n    let sessions: Vec<u64> = [30u64, 25u64, 65u64]\n    let total = total_minutes(sessions)\n    assert total.minutes == 120u64\n    assert std.text.show(total) == \"2h 0m\"\n    let none: Vec<u64> = []\n    assert total_minutes(none) == StudyTime { minutes: 0u64 }\n}\n"
+}

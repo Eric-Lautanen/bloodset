@@ -1,0 +1,9 @@
+{
+  "category": "numeric",
+  "slug": "catalan_number",
+  "title": "Catalan numbers by the ratio recurrence",
+  "difficulty": "intermediate",
+  "tags": ["numeric", "combinatorics", "sequences"],
+  "prompt": "Write `catalan(n: u64) -> u64` that computes the `n`-th Catalan number starting from 1 and stepping with `C(k+1) = C(k) * (4k + 2) / (k + 2)`, where the division is exact at every step. Call it from `main` and test the first several values, known larger values such as `C(10)` and `C(15)`, and `C(0)`.",
+  "body": "pub fn catalan(n: u64) -> u64 {\n    let c = 1u64\n    let k = 0u64\n    while k < n {\n        c = c * (4u64 * k + 2u64) / (k + 2u64)\n        k += 1u64\n    }\n    c\n}\n\npub fn main() -> u8 {\n    if catalan(0u64) == 1u64 && catalan(5u64) == 42u64 && catalan(10u64) == 16796u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the first Catalan numbers grow as expected\" {\n    assert catalan(0u64) == 1u64\n    assert catalan(1u64) == 1u64\n    assert catalan(2u64) == 2u64\n    assert catalan(3u64) == 5u64\n    assert catalan(4u64) == 14u64\n    assert catalan(5u64) == 42u64\n    assert catalan(6u64) == 132u64\n}\n\ntest \"larger Catalan numbers stay exact under u64\" {\n    assert catalan(8u64) == 1430u64\n    assert catalan(10u64) == 16796u64\n    assert catalan(15u64) == 9694845u64\n    assert catalan(19u64) == 1767263190u64\n}\n\ntest \"the recurrence is monotonic after the first term\" {\n    let i = 1u64\n    while i < 12u64 {\n        assert catalan(i + 1u64) > catalan(i)\n        i += 1u64\n    }\n}\n"
+}

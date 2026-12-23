@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "interleave_files",
+  "title": "Interleave lines from two files",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines"
+  ],
+  "prompt": "Write `interleave(a: str, b: str) -> str` that alternates lines from `a` and `b` (first line of `a`, first line of `b`, second line of `a`, and so on) and appends the leftover lines from the longer text. Write `interleave_files(path_a: str, path_b: str, out_path: str) -> u64` that reads two MemFs files, writes the interleaved result to `out_path` and returns the number of output lines. Call both from `main` and test equal lengths, unequal lengths and empty inputs.",
+  "body": "pub fn interleave(a: str, b: str) -> str {\n    let left = a.split(\"\\n\")\n    let right = b.split(\"\\n\")\n    let out: Vec<str> = []\n    let n = if left.len() > right.len() { left.len() } else { right.len() }\n    let i = 0u64\n    while i < n {\n        if i < left.len() {\n            out.push(left[i].clone())\n        }\n        if i < right.len() {\n            out.push(right[i].clone())\n        }\n        i += 1u64\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn interleave_files(path_a: str, path_b: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let a = std.sys.Fs.read_text(path_a)?\n    let b = std.sys.Fs.read_text(path_b)?\n    let joined = interleave(a, b)\n    let count = joined.split(\"\\n\").len()\n    std.sys.write_text(out_path, joined)?\n    count\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/a.txt\", \"a1\\na2\")?\n            std.sys.write_text(\"/b.txt\", \"b1\\nb2\\nb3\")?\n            let n = interleave_files(\"/a.txt\", \"/b.txt\", \"/out.txt\")?\n            let text = std.sys.Fs.read_text(\"/out.txt\")?\n            n == 5u64 && text == \"a1\\nb1\\na2\\nb2\\nb3\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"interleave alternates lines of equal texts\" {\n    assert interleave(\"a\\nb\", \"1\\n2\") == \"a\\n1\\nb\\n2\"\n    assert interleave(\"only\", \"x\") == \"only\\nx\"\n}\n\ntest \"interleave keeps leftover lines from the longer text\" {\n    assert interleave(\"a\", \"1\\n2\\n3\") == \"a\\n1\\n2\\n3\"\n    assert interleave(\"a\\nb\\nc\", \"1\") == \"a\\n1\\nb\\nc\"\n}\n\ntest \"empty sides leave the other text in order\" {\n    assert interleave(\"\", \"1\\n2\") == \"\\n1\\n2\"\n    assert interleave(\"x\", \"\") == \"x\\n\"\n}\n"
+}

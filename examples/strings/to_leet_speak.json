@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "to_leet_speak",
+  "title": "Translate letters to leet speak",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "mapping"
+  ],
+  "prompt": "Write `to_leet_speak(text: str) -> str` mapping a/A to 4, e/E to 3, i/I to 1, o/O to 0, s/S to 5 and t/T to 7, leaving other bytes unchanged. Call it from `main` and test lowercase, uppercase and unchanged characters.",
+  "body": "pub fn to_leet_speak(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let mapped = if b == 'a' || b == 'A' {\n            '4'\n        } else if b == 'e' || b == 'E' {\n            '3'\n        } else if b == 'i' || b == 'I' {\n            '1'\n        } else if b == 'o' || b == 'O' {\n            '0'\n        } else if b == 's' || b == 'S' {\n            '5'\n        } else if b == 't' || b == 'T' {\n            '7'\n        } else {\n            b\n        }\n        out.push_byte(mapped)\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if to_leet_speak(\"Blood\") == \"Bl00d\" && to_leet_speak(\"test\") == \"7357\" { 0u8 } else { 1u8 }\n}\n\ntest \"leet mapping rewrites common letters in both cases\" {\n    assert to_leet_speak(\"elite\") == \"3l173\"\n    assert to_leet_speak(\"SALT\") == \"54L7\"\n    assert to_leet_speak(\"hello\") == \"h3ll0\"\n}\n\ntest \"unmapped characters pass through\" {\n    assert to_leet_speak(\"\") == \"\"\n    assert to_leet_speak(\"xyz\") == \"xyz\"\n    assert to_leet_speak(\"blood-bath\") == \"bl00d-b47h\"\n}\n"
+}

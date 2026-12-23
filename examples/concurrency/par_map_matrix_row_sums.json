@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_matrix_row_sums",
+  "title": "Sum matrix rows in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "matrix"
+  ],
+  "prompt": "Write `row_sums(rows: Vec<Vec<u64>>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to sum each inner vector, plus `total_sum(rows) -> u64` that adds the row sums. Call both from `main` and test order, ragged rows, empty rows and an empty matrix under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn row_sums(rows: Vec<Vec<u64>>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(rows) { row => {\n        let total = 0u64\n        for x in row {\n            total += x\n        }\n        total\n    } }\n}\n\npub fn total_sum(rows: Vec<Vec<u64>>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for s in row_sums(rows) {\n        total += s\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let rows: Vec<Vec<u64>> = [[1u64, 2u64, 3u64], [4u64, 5u64]]\n        let sums = row_sums(rows)\n        sums.len() == 2u64 && sums[0] == 6u64 && sums[1] == 9u64 && total_sum([[1u64, 1u64], [2u64, 2u64]]) == 6u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"row_sums keeps row order and handles ragged rows\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let rows: Vec<Vec<u64>> = [[10u64], [1u64, 2u64, 3u64], []]\n        let sums = row_sums(rows)\n        assert sums.len() == 3u64\n        assert sums[0] == 10u64 && sums[1] == 6u64 && sums[2] == 0u64\n    }\n}\n\ntest \"total_sum adds every row sum\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let rows: Vec<Vec<u64>> = [[2u64, 4u64], [6u64, 8u64]]\n        assert total_sum(rows) == 20u64\n        let none: Vec<Vec<u64>> = []\n        assert row_sums(none).len() == 0u64\n        assert total_sum(none) == 0u64\n    }\n}\n",
+  "engine": "vm"
+}

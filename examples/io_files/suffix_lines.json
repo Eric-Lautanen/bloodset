@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "suffix_lines",
+  "title": "Append a suffix to every non-empty line in a file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines"
+  ],
+  "prompt": "Write `suffix_lines(text: str, suffix: str) -> str` that appends `suffix` to every non-empty line and leaves blank lines unchanged. Write `suffix_file(path: str, suffix: str) -> u64` that rewrites a MemFs file with the suffixed lines and returns how many lines were changed. Call both from `main` and test mixed empty and non-empty lines, a suffix on an empty file and the file wrapper.",
+  "body": "pub fn suffix_lines(text: str, suffix: str) -> str {\n    let out: Vec<str> = []\n    for line in text.split(\"\\n\") {\n        if line.len() > 0u64 {\n            out.push(\"${line}${suffix}\")\n        } else {\n            out.push(line.clone())\n        }\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn suffix_file(path: str, suffix: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    let changed = 0u64\n    for line in text.split(\"\\n\") {\n        if line.len() > 0u64 {\n            changed += 1u64\n        }\n    }\n    let next = suffix_lines(text, suffix)\n    std.sys.write_text(path, next)?\n    changed\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/notes.txt\", \"alpha\\n\\nbeta\\n\")?\n            let changed = suffix_file(\"/notes.txt\", \"!\")?\n            let text = std.sys.Fs.read_text(\"/notes.txt\")?\n            changed == 2u64 && text == \"alpha!\\n\\nbeta!\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"suffix_lines marks non-empty lines only\" {\n    assert suffix_lines(\"a\\n\\nb\", \"?\") == \"a?\\n\\nb?\"\n    assert suffix_lines(\"solo\", \"-done\") == \"solo-done\"\n}\n\ntest \"suffix_lines leaves empty text empty\" {\n    assert suffix_lines(\"\", \".\") == \"\"\n    assert suffix_lines(\"\\n\", \"x\") == \"\\n\"\n}\n"
+}

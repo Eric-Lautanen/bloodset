@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "mutex_remove_first",
+  "title": "Remove the first matching value behind a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "vec"
+  ],
+  "prompt": "Use a `Mutex<Vec<u64>>` to write `remove_first(m: Mutex<Vec<u64>>, target: u64) -> bool` that removes the first element equal to `target` under `m.with { mut items => ... }` and reports whether it removed one, and `contains_value(m, target) -> bool` that checks membership under the lock. Call both from `main` and test removing duplicates one at a time, removing a missing value and consuming the mutex with `Mutex.into_inner`.",
+  "body": "pub fn remove_first(m: Mutex<Vec<u64>>, target: u64) -> bool {\n    let removed = false\n    m.with { mut items => {\n        let out: Vec<u64> = []\n        let i = 0u64\n        while i < items.len() {\n            if !removed && items[i] == target {\n                removed = true\n            } else {\n                out.push(items[i])\n            }\n            i += 1u64\n        }\n        let _ = std.mem.replace(mut items, out)\n    } }\n    removed\n}\n\npub fn contains_value(m: Mutex<Vec<u64>>, target: u64) -> bool {\n    m.with { items => {\n        let found = false\n        for x in items {\n            if x == target {\n                found = true\n            }\n        }\n        found\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    for v in [5u64, 3u64, 5u64, 7u64] {\n        m.with { mut items => { items.push(v) } }\n    }\n    let first = remove_first(m, 5u64)\n    let still = contains_value(m, 5u64)\n    let second = remove_first(m, 5u64)\n    let gone = !contains_value(m, 5u64)\n    let left = Mutex.into_inner(move m)\n    if first && still && second && gone && left.len() == 2u64 && left[0] == 3u64 && left[1] == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"remove_first drops one matching value per call\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    m.with { mut items => { items.push(1u64); items.push(2u64); items.push(1u64) } }\n    assert remove_first(m, 1u64)\n    assert contains_value(m, 1u64)\n    assert remove_first(m, 1u64)\n    assert !contains_value(m, 1u64)\n    let left = Mutex.into_inner(move m)\n    assert left.len() == 1u64 && left[0] == 2u64\n}\n\ntest \"remove_first returns false for missing values\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    m.with { mut items => { items.push(8u64) } }\n    assert !remove_first(m, 9u64)\n    assert contains_value(m, 8u64)\n    let left = Mutex.into_inner(move m)\n    assert left.len() == 1u64\n}\n",
+  "engine": "vm"
+}

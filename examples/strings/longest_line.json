@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "longest_line",
+  "title": "Find the longest line in multiline text",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "lines",
+    "search"
+  ],
+  "prompt": "Write `longest_line(text: str) -> str` splitting on newlines and returning the longest line (the earliest one wins ties). Call it from `main` and test mixed lengths, ties, single-line text and empty input.",
+  "body": "pub fn longest_line(text: str) -> str {\n    let best = \"\"\n    for line in text.split(\"\\n\") {\n        if line.len() > best.len() {\n            best = \"${line}\"\n        }\n    }\n    best\n}\n\npub fn main() -> u8 {\n    if longest_line(\"a\\nbbb\\ncc\") == \"bbb\" && longest_line(\"same\\nsame\") == \"same\" { 0u8 } else { 1u8 }\n}\n\ntest \"longest_line picks the longest line\" {\n    assert longest_line(\"a\\nbbb\\ncc\") == \"bbb\"\n    assert longest_line(\"one\\ntwo\\nthree\") == \"three\"\n    assert longest_line(\"no newline here\") == \"no newline here\"\n}\n\ntest \"empty text and ties keep the earliest result\" {\n    assert longest_line(\"\") == \"\"\n    assert longest_line(\"aa\\nbb\\ncc\") == \"aa\"\n}\n"
+}

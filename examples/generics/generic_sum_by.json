@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_sum_by",
+  "title": "Sum a key selected by a closure",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "closures",
+    "vec"
+  ],
+  "prompt": "Write `sum_by<T>(xs: Vec<T>, key: |T| -> u64) -> u64` that adds the value of `key(x)` for every element. Call it from `main` with numeric keys and test doubling numbers, string lengths, a boolean-to-count mapping and empty input.",
+  "body": "pub fn sum_by<T>(xs: Vec<T>, key: |T| -> u64) -> u64 {\n    let total = 0u64\n    for x in xs {\n        total += key(x)\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    let doubled = sum_by(xs, |x: u64| -> u64 { x * 2u64 })\n    if doubled == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sum_by applies the key to numbers\" {\n    let xs: Vec<u64> = [4u64, 5u64, 6u64]\n    assert sum_by(xs, |x: u64| -> u64 { x }) == 15u64\n    let squares: Vec<u64> = [2u64, 3u64]\n    assert sum_by(squares, |x: u64| -> u64 { x * x }) == 13u64\n}\n\ntest \"sum_by works on strings and booleans\" {\n    let words: Vec<str> = [\"a\", \"bbb\", \"cc\"]\n    assert sum_by(words, |w: str| -> u64 { w.len() }) == 6u64\n    let flags: Vec<bool> = [true, false, true, true]\n    assert sum_by(flags, |b: bool| -> u64 { if b { 1u64 } else { 0u64 } }) == 3u64\n}\n\ntest \"sum_by returns zero for an empty vector\" {\n    let none: Vec<u64> = []\n    assert sum_by(none, |x: u64| -> u64 { x + 1u64 }) == 0u64\n}\n"
+}

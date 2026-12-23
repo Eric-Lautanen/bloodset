@@ -1,0 +1,9 @@
+{
+  "category": "crypto",
+  "slug": "ct_select_word",
+  "title": "Constant-time 64-bit word selection",
+  "difficulty": "beginner",
+  "tags": ["crypto", "constant-time", "bits"],
+  "prompt": "Write `select_word(bit: u64, a: u64, b: u64) -> Option<u64>` that returns `None` unless `bit` is exactly `0` or `1`, and otherwise wraps `std.crypto.ct_select_u64` so `1` selects `a` and `0` selects `b`. Call it from `main` and test both bits, invalid bits, boundary values and that the choice is returned unchanged for several pairs.",
+  "body": "pub fn select_word(bit: u64, a: u64, b: u64) -> Option<u64> {\n    if bit != 0u64 && bit != 1u64 {\n        return Option.None\n    }\n    Option.Some(std.crypto.ct_select_u64(bit, a, b))\n}\n\npub fn main() -> u8 {\n    if select_word(1u64, 10u64, 20u64) == Option.Some(10u64) && select_word(0u64, 10u64, 20u64) == Option.Some(20u64) && select_word(2u64, 10u64, 20u64) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"bit one picks the first word and bit zero picks the second\" {\n    assert select_word(1u64, 7u64, 9u64) == Option.Some(7u64)\n    assert select_word(0u64, 7u64, 9u64) == Option.Some(9u64)\n    assert select_word(1u64, 0u64, std.u64.MAX) == Option.Some(0u64)\n    assert select_word(0u64, 0u64, std.u64.MAX) == Option.Some(std.u64.MAX)\n}\n\ntest \"invalid bits return none\" {\n    assert select_word(2u64, 1u64, 2u64) is .None\n    assert select_word(3u64, 1u64, 2u64) is .None\n    assert select_word(std.u64.MAX, 1u64, 2u64) is .None\n}\n\ntest \"equal operands always return the same value\" {\n    assert select_word(1u64, 42u64, 42u64) == Option.Some(42u64)\n    assert select_word(0u64, 42u64, 42u64) == Option.Some(42u64)\n    let values: Vec<u64> = [0u64, 1u64, 255u64, 65536u64, 1234567890123u64]\n    for v in values {\n        assert select_word(1u64, v, 0u64) == Option.Some(v)\n        assert select_word(0u64, 0u64, v) == Option.Some(v)\n    }\n}\n"
+}

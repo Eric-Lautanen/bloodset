@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "next_greater_element",
+  "title": "Next greater element for every position",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "arrays",
+    "scanning"
+  ],
+  "prompt": "Write `next_greater_element(xs: Vec<i64>) -> Vec<i64>` returning for each index the first later value that is strictly greater, or `-1` when none exists. Call it from `main` and test mixed, decreasing and empty vectors.",
+  "body": "pub fn next_greater_element(xs: Vec<i64>) -> Vec<i64> {\n    let out: Vec<i64> = []\n    let i = 0u64\n    while i < xs.len() {\n        let found = -1i64\n        let j = i + 1u64\n        let searching = true\n        while j < xs.len() && searching {\n            if xs[j] > xs[i] {\n                found = xs[j]\n                searching = false\n            } else {\n                j += 1u64\n            }\n        }\n        out.push(found)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<i64> = [2, 1, 2, 4, 3]\n    if next_greater_element(xs) == [4i64, 2i64, 4i64, -1i64, -1i64] { 0u8 } else { 1u8 }\n}\n\ntest \"next greater element finds the closest larger value\" {\n    let xs: Vec<i64> = [2, 1, 2, 4, 3]\n    assert next_greater_element(xs) == [4i64, 2i64, 4i64, -1i64, -1i64]\n    let same: Vec<i64> = [5, 5]\n    assert next_greater_element(same) == [-1i64, -1i64]\n}\n\ntest \"decreasing and empty inputs have no greater elements\" {\n    let dec: Vec<i64> = [5, 4, 3]\n    assert next_greater_element(dec) == [-1i64, -1i64, -1i64]\n    let empty: Vec<i64> = []\n    assert next_greater_element(empty).len() == 0u64\n}\n"
+}

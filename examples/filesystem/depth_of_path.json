@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "depth_of_path",
+  "title": "Compute the normalized depth of a path",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "basics"
+  ],
+  "prompt": "Write `depth_of_path(path: str) -> u64` that counts the slash-separated segments of a path, ignoring empty segments and `.`, lowering the depth on `..` without going below zero. Call it from `main` and test absolute paths, relative paths, `.` and `..` segments and empty input.",
+  "body": "pub fn depth_of_path(path: str) -> u64 {\n    let depth = 0u64\n    for part in path.split(\"/\") {\n        if part == \"..\" {\n            if depth > 0u64 {\n                depth -= 1u64\n            }\n        } else if part.len() > 0u64 && part != \".\" {\n            depth += 1u64\n        }\n    }\n    depth\n}\n\npub fn main() -> u8 {\n    if depth_of_path(\"/a/b/c\") == 3u64 && depth_of_path(\"/a/../b\") == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"depth_of_path counts real segments\" {\n    assert depth_of_path(\"/a/b/c\") == 3u64\n    assert depth_of_path(\"one/two\") == 2u64\n    assert depth_of_path(\"a/./b\") == 2u64\n}\n\ntest \"depth_of_path resolves parent segments without underflow\" {\n    assert depth_of_path(\"/a/../b\") == 1u64\n    assert depth_of_path(\"/a/b/../..\") == 0u64\n    assert depth_of_path(\"/../a\") == 1u64\n    assert depth_of_path(\"\") == 0u64\n    assert depth_of_path(\"/\") == 0u64\n}\n"
+}

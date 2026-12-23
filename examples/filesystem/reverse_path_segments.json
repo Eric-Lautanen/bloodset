@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "reverse_path_segments",
+  "title": "Reverse the segments of a path",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "strings"
+  ],
+  "prompt": "Write `reverse_segments(path: str) -> str` that splits a slash-separated path into non-empty segments and joins them in reverse order with `/`, ignoring empty segments from leading or trailing slashes. Call it from `main` and test nested paths, trailing slashes, single segments and empty input.",
+  "body": "pub fn reverse_segments(path: str) -> str {\n    let parts: Vec<str> = []\n    for p in path.split(\"/\") {\n        if p.len() > 0u64 {\n            parts.push(p.clone())\n        }\n    }\n    let out: Vec<str> = []\n    let i = parts.len()\n    while i > 0u64 {\n        i -= 1u64\n        out.push(parts[i].clone())\n    }\n    std.text.join(out, \"/\")\n}\n\npub fn main() -> u8 {\n    if reverse_segments(\"/a/b/c\") == \"c/b/a\" && reverse_segments(\"/a/b/\") == \"b/a\" { 0u8 } else { 1u8 }\n}\n\ntest \"reverse_segments flips nested path parts\" {\n    assert reverse_segments(\"/a/b/c\") == \"c/b/a\"\n    assert reverse_segments(\"one/two\") == \"two/one\"\n    assert reverse_segments(\"/x/y/z/w\") == \"w/z/y/x\"\n}\n\ntest \"reverse_segments ignores empty segments\" {\n    assert reverse_segments(\"/a/b/\") == \"b/a\"\n    assert reverse_segments(\"///a///b///\") == \"b/a\"\n    assert reverse_segments(\"single\") == \"single\"\n    assert reverse_segments(\"\") == \"\"\n    assert reverse_segments(\"/\") == \"\"\n}\n"
+}

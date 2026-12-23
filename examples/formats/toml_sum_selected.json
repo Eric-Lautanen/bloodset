@@ -1,0 +1,10 @@
+{
+  "category": "formats",
+  "slug": "toml_sum_selected",
+  "title": "Sum selected integer keys from TOML",
+  "difficulty": "beginner",
+  "tags": ["formats", "toml", "config"],
+  "prompt": "Use the `toml` package to write `sum_selected(text: str, keys: Vec<str>) -> Option<u64>` that parses the document with `toml.parse`, reads each requested key with `doc.get_int`, adds every positive value, skips missing keys and negative values, and returns `None` for invalid TOML. Call it from `main` and test several keys, missing keys, negative values and malformed input.",
+  "body": "pub fn sum_selected(text: str, keys: Vec<str>) -> Option<u64> {\n    try {\n        let doc = toml.parse(text)?\n        let total = 0u64\n        for key in keys {\n            match doc.get_int(key) {\n                .Some(n) => if n > 0i64 {\n                    total += n.to_u64()\n                },\n                .None => {},\n            }\n        }\n        Option.Some(total)\n    } catch {\n        toml.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let keys: Vec<str> = [\"a\", \"b\"]\n    let text = \"a = 4\\nb = 6\\n\"\n    if sum_selected(text, keys) == .Some(10u64) { 0u8 } else { 1u8 }\n}\n\ntest \"sum_selected adds the requested positive keys\" {\n    let keys: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    let text = \"alpha = 5\\nbeta = 7\\ngamma = 1\\nother = 100\\n\"\n    assert sum_selected(text, keys) == .Some(13u64)\n}\n\ntest \"sum_selected skips missing keys and negative values\" {\n    let keys: Vec<str> = [\"present\", \"missing\", \"negative\"]\n    let text = \"present = 9\\nnegative = -4\\n\"\n    assert sum_selected(text, keys) == .Some(9u64)\n    let none: Vec<str> = [\"missing\"]\n    assert sum_selected(\"\" , none) == .Some(0u64)\n}\n\ntest \"sum_selected rejects invalid TOML\" {\n    let keys: Vec<str> = [\"a\"]\n    assert sum_selected(\"a = \\n\", keys) is .None\n    assert sum_selected(\"[broken\", keys) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

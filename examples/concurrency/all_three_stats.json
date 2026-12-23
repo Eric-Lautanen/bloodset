@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "all_three_stats",
+  "title": "Join three task arms into a stats tuple",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "all"
+  ],
+  "prompt": "Write `stats3(a: u64, b: u64, c: u64) -> (u64, u64, u64) needs { std.tasks.Tasks }` that uses `all { ... }` with three arms to compute the sum, product and largest value at the same time, plus `priv fn largest3` for the maximum. Call `stats3` from `main` and test positive values, zeros, repeated values under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn largest3(a: u64, b: u64, c: u64) -> u64 {\n    let m = a\n    if b > m {\n        m = b\n    }\n    if c > m {\n        m = c\n    }\n    m\n}\n\npub fn stats3(a: u64, b: u64, c: u64) -> (u64, u64, u64) needs { std.tasks.Tasks } {\n    let (s, p, m) = all { a + b + c, a * b * c, largest3(a, b, c) }\n    (s, p, m)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let (s, p, m) = stats3(2u64, 3u64, 4u64)\n        s == 9u64 && p == 24u64 && m == 4u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"stats3 returns sum product and max\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (s, p, m) = stats3(5u64, 1u64, 3u64)\n        assert s == 9u64 && p == 15u64 && m == 5u64\n    }\n}\n\ntest \"stats3 handles zeros and equal values\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (s0, p0, m0) = stats3(0u64, 4u64, 7u64)\n        assert s0 == 11u64 && p0 == 0u64 && m0 == 7u64\n        let (s1, p1, m1) = stats3(6u64, 6u64, 6u64)\n        assert s1 == 18u64 && p1 == 216u64 && m1 == 6u64\n        let (s2, p2, m2) = stats3(0u64, 0u64, 0u64)\n        assert s2 == 0u64 && p2 == 0u64 && m2 == 0u64\n    }\n}\n",
+  "engine": "vm"
+}

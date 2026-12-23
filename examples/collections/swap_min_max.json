@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "swap_min_max",
+  "title": "Swap the smallest and largest vector elements",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "in-place"
+  ],
+  "prompt": "Write `swap_min_max(mut xs: Vec<i64>)` that finds the first minimum and first maximum and swaps their positions (vectors shorter than two are untouched). Call it from `main` and test mixed, two-element, all-equal and single-element vectors.",
+  "body": "pub fn swap_min_max(mut xs: Vec<i64>) {\n    if xs.len() < 2u64 {\n        return\n    }\n    let min_i = 0u64\n    let max_i = 0u64\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] < xs[min_i] {\n            min_i = i\n        }\n        if xs[i] > xs[max_i] {\n            max_i = i\n        }\n        i += 1u64\n    }\n    let tmp = xs[min_i]\n    xs[min_i] = xs[max_i]\n    xs[max_i] = tmp\n}\n\npub fn main() -> u8 {\n    let xs: Vec<i64> = [3, -1, 7, 2]\n    swap_min_max(mut xs)\n    if xs[1] == 7i64 && xs[2] == -1i64 { 0u8 } else { 1u8 }\n}\n\ntest \"swap exchanges the smallest and largest values\" {\n    let xs: Vec<i64> = [3, -1, 7, 2]\n    swap_min_max(mut xs)\n    assert xs == [3i64, 7i64, -1i64, 2i64]\n}\n\ntest \"tiny and all-equal vectors stay valid\" {\n    let one: Vec<i64> = [5]\n    swap_min_max(mut one)\n    assert one[0] == 5i64\n    let same: Vec<i64> = [4, 4, 4]\n    swap_min_max(mut same)\n    assert same == [4i64, 4i64, 4i64]\n    let two: Vec<i64> = [9, 2]\n    swap_min_max(mut two)\n    assert two == [2i64, 9i64]\n}\n"
+}

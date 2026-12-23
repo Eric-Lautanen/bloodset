@@ -1,0 +1,9 @@
+{
+  "category": "apps",
+  "slug": "membership_discount",
+  "title": "Membership tier discounts",
+  "difficulty": "beginner",
+  "tags": ["apps", "pricing", "enums"],
+  "prompt": "Define `Tier` with `Basic`, `Silver` and `Gold` variants. Write `discount_percent(tier: Tier) -> u64` returning 0, 10 or 20 percent, and `final_price_cents(cents: u64, tier: Tier) -> u64` applying that percentage with integer division. Call both from `main` and test every tier, rounding down on small amounts and a zero price.",
+  "body": "@derive(Copy)\npub enum Tier {\n    Basic,\n    Silver,\n    Gold,\n}\n\npub fn discount_percent(tier: Tier) -> u64 {\n    match tier {\n        .Basic => 0u64,\n        .Silver => 10u64,\n        .Gold => 20u64,\n    }\n}\n\npub fn final_price_cents(cents: u64, tier: Tier) -> u64 {\n    let off = cents * discount_percent(tier) / 100u64\n    cents - off\n}\n\npub fn main() -> u8 {\n    if final_price_cents(2000u64, .Gold) == 1600u64 && final_price_cents(999u64, .Basic) == 999u64 { 0u8 } else { 1u8 }\n}\n\ntest \"each tier applies its percentage\" {\n    assert final_price_cents(10000u64, .Gold) == 8000u64\n    assert final_price_cents(10000u64, .Silver) == 9000u64\n    assert final_price_cents(10000u64, .Basic) == 10000u64\n    assert discount_percent(.Gold) == 20u64 && discount_percent(.Silver) == 10u64 && discount_percent(.Basic) == 0u64\n}\n\ntest \"discounts round down on small amounts\" {\n    assert final_price_cents(999u64, .Silver) == 900u64\n    assert final_price_cents(1u64, .Gold) == 1u64\n    assert final_price_cents(0u64, .Gold) == 0u64\n}\n"
+}

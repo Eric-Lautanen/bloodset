@@ -1,0 +1,9 @@
+{
+  "category": "apps",
+  "slug": "shelf_code",
+  "title": "Format warehouse shelf codes",
+  "difficulty": "beginner",
+  "tags": ["apps", "strings", "formatting"],
+  "prompt": "Write `shelf_code(floor: u64, section: str, index: u64) -> str` that returns `F<floor>-<section>-<index>` with the index left-padded with zeros to at least four digits, and keep the section text as given. Add a private `pad_four(n: u64) -> str` helper. Call `shelf_code` from `main` and test a small index, zero, a large index that needs no padding and a mixed-case section.",
+  "body": "priv fn pad_four(n: u64) -> str {\n    let digits = \"${n}\"\n    let pad = \"\"\n    while pad.len() + digits.len() < 4u64 {\n        pad = \"${pad}0\"\n    }\n    \"${pad}${digits}\"\n}\n\npub fn shelf_code(floor: u64, section: str, index: u64) -> str {\n    \"F${floor}-${section}-${pad_four(index)}\"\n}\n\npub fn main() -> u8 {\n    if shelf_code(2u64, \"A\", 12u64) == \"F2-A-0012\" && shelf_code(1u64, \"B\", 0u64) == \"F1-B-0000\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"shelf_code pads the index to four digits\" {\n    assert shelf_code(2u64, \"A\", 12u64) == \"F2-A-0012\"\n    assert shelf_code(7u64, \"C\", 3u64) == \"F7-C-0003\"\n    assert shelf_code(0u64, \"Z\", 999u64) == \"F0-Z-0999\"\n}\n\ntest \"large indexes and mixed-case sections pass through\" {\n    assert shelf_code(10u64, \"Dry\", 12345u64) == \"F10-Dry-12345\"\n    assert shelf_code(3u64, \"a-b\", 1000u64) == \"F3-a-b-1000\"\n    assert pad_four(42u64) == \"0042\"\n}\n"
+}

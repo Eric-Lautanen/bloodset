@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "within_percent",
+  "title": "Check a value against a percentage tolerance",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "comparisons"
+  ],
+  "prompt": "Write `within_percent(actual: u64, expected: u64, tolerance_percent: u64) -> bool` that is true when `actual` is within the given percent of `expected` (zero tolerance needs an exact match, and expected zero only accepts zero). Call it from `main` and test inside, outside and zero cases.",
+  "body": "pub fn within_percent(actual: u64, expected: u64, tolerance_percent: u64) -> bool {\n    if expected == 0u64 {\n        return actual == 0u64\n    }\n    let diff = if actual >= expected { actual - expected } else { expected - actual }\n    diff * 100u64 <= expected * tolerance_percent\n}\n\npub fn main() -> u8 {\n    if within_percent(105u64, 100u64, 5u64) && !within_percent(106u64, 100u64, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"values inside the band pass\" {\n    assert within_percent(100u64, 100u64, 0u64)\n    assert within_percent(105u64, 100u64, 5u64)\n    assert within_percent(95u64, 100u64, 5u64)\n    assert within_percent(220u64, 200u64, 10u64)\n}\n\ntest \"values outside the band and zero expectations fail correctly\" {\n    assert !within_percent(106u64, 100u64, 5u64)\n    assert !within_percent(94u64, 100u64, 5u64)\n    assert !within_percent(1u64, 0u64, 50u64)\n    assert within_percent(0u64, 0u64, 0u64)\n}\n"
+}

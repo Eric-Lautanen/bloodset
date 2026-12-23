@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_last_n",
+  "title": "Copy the last n elements of a generic vector",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "slice"
+  ],
+  "prompt": "Write `last_n<T: std.Clone>(xs: Vec<T>, n: u64) -> Vec<T>` that returns a new vector holding the last `n` elements in order, or the whole vector when `n` is larger than its length, and an empty vector when `n` is zero. Call it from `main` with numbers and test numbers, strings, oversized counts and empty input.",
+  "body": "pub fn last_n<T: std.Clone>(xs: Vec<T>, n: u64) -> Vec<T> {\n    let out: Vec<T> = []\n    if n == 0u64 || xs.len() == 0u64 {\n        return out\n    }\n    let start = if n >= xs.len() { 0u64 } else { xs.len() - n }\n    let i = start\n    while i < xs.len() {\n        out.push(xs[i].clone())\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let tail = last_n(xs, 2u64)\n    if tail == [3u64, 4u64] { 0u8 } else { 1u8 }\n}\n\ntest \"last_n copies the tail of a number vector\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64]\n    assert last_n(xs, 1u64) == [30u64]\n    let xs2: Vec<u64> = [10u64, 20u64, 30u64]\n    assert last_n(xs2, 3u64) == [10u64, 20u64, 30u64]\n}\n\ntest \"last_n works on strings\" {\n    let words: Vec<str> = [\"red\", \"green\", \"blue\", \"gold\"]\n    let tail = last_n(words, 2u64)\n    assert tail.len() == 2u64\n    assert tail[0] == \"blue\" && tail[1] == \"gold\"\n}\n\ntest \"last_n clamps oversized counts and handles zero or empty input\" {\n    let xs: Vec<u64> = [5u64, 6u64]\n    assert last_n(xs, 9u64) == [5u64, 6u64]\n    let xs2: Vec<u64> = [5u64, 6u64]\n    assert last_n(xs2, 0u64).len() == 0u64\n    let none: Vec<u64> = []\n    assert last_n(none, 3u64).len() == 0u64\n}\n"
+}

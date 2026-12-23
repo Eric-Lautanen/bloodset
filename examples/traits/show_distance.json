@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_distance",
+  "title": "Format distances in metres and kilometres with custom Show",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct Distance { pub meters: u64 }` and implement `std.Show` so distances below 1000 render as `<n> m` and larger ones as kilometres with three padded decimals such as `1.500 km` and `2.005 km`. Add `longest(a: Distance, b: Distance) -> Distance` returning the larger distance. Call both from `main` and test short distances, padded kilometres, zero and picking the longer distance.",
+  "body": "@derive(Copy, Eq)\npub struct Distance {\n    pub meters: u64,\n}\n\nimpl std.Show for Distance {\n    fn show(x: Self, mut s: str) {\n        if x.meters < 1000u64 {\n            s.push_u64(x.meters)\n            s.push(\" m\")\n        } else {\n            let km = x.meters / 1000u64\n            let rem = x.meters % 1000u64\n            s.push_u64(km)\n            s.push(\".\")\n            if rem < 100u64 {\n                s.push(\"0\")\n            }\n            if rem < 10u64 {\n                s.push(\"0\")\n            }\n            s.push_u64(rem)\n            s.push(\" km\")\n        }\n    }\n}\n\npub fn longest(a: Distance, b: Distance) -> Distance {\n    if a.meters >= b.meters {\n        a\n    } else {\n        b\n    }\n}\n\npub fn main() -> u8 {\n    let run = Distance { meters: 1500u64 }\n    let walk = Distance { meters: 450u64 }\n    let best = longest(run, walk)\n    if std.text.show(best) == \"1.500 km\" && std.text.show(walk) == \"450 m\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"short distances print in metres\" {\n    assert std.text.show(Distance { meters: 0u64 }) == \"0 m\"\n    assert std.text.show(Distance { meters: 450u64 }) == \"450 m\"\n    assert std.text.show(Distance { meters: 999u64 }) == \"999 m\"\n}\n\ntest \"kilometres pad the remainder to three digits\" {\n    assert std.text.show(Distance { meters: 1000u64 }) == \"1.000 km\"\n    assert std.text.show(Distance { meters: 2005u64 }) == \"2.005 km\"\n    assert std.text.show(Distance { meters: 2500u64 }) == \"2.500 km\"\n    assert std.text.show(Distance { meters: 12345u64 }) == \"12.345 km\"\n}\n\ntest \"longest returns the larger distance\" {\n    let short = Distance { meters: 300u64 }\n    let long = Distance { meters: 1200u64 }\n    assert longest(short, long) == long\n    assert longest(long, short) == long\n    assert longest(short, short) == short\n}\n"
+}

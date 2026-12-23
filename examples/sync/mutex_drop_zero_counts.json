@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "mutex_drop_zero_counts",
+  "title": "Drop zero-valued pairs behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "pairs"
+  ],
+  "prompt": "Use a `Mutex<Vec<(str, u64)>>` of name/count pairs: write `drop_zeros(m) -> u64` that removes every pair whose count is zero while keeping the remaining pairs in order and returns how many were removed, and `names(m) -> Vec<str>` that copies the remaining names. Call both from `main` and test mixed zero and non-zero counts, all-zero input and an already clean list.",
+  "body": "pub fn drop_zeros(m: Mutex<Vec<(str, u64)>>) -> u64 {\n    let removed = 0u64\n    m.with { mut items => {\n        let kept: Vec<(str, u64)> = []\n        for pair in items {\n            if pair.1 == 0u64 {\n                removed += 1u64\n            } else {\n                kept.push((pair.0.clone(), pair.1))\n            }\n        }\n        let _ = std.mem.replace(mut items, kept)\n    } }\n    removed\n}\n\npub fn names(m: Mutex<Vec<(str, u64)>>) -> Vec<str> {\n    m.with { items => {\n        let out: Vec<str> = []\n        for pair in items {\n            out.push(pair.0.clone())\n        }\n        out\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<(str, u64)>> = Mutex.new(Vec.new())\n    m.with { mut items => {\n        items.push((\"apples\", 4u64))\n        items.push((\"pears\", 0u64))\n        items.push((\"plums\", 2u64))\n    } }\n    let removed = drop_zeros(m)\n    let left = names(m)\n    let _ = Mutex.into_inner(move m)\n    if removed == 1u64 && left.len() == 2u64 && left[0] == \"apples\" && left[1] == \"plums\" { 0u8 } else { 1u8 }\n}\n\ntest \"drop_zeros removes only zero counts\" {\n    let m: Mutex<Vec<(str, u64)>> = Mutex.new(Vec.new())\n    m.with { mut items => {\n        items.push((\"a\", 0u64))\n        items.push((\"b\", 3u64))\n        items.push((\"c\", 0u64))\n        items.push((\"d\", 1u64))\n    } }\n    assert drop_zeros(m) == 2u64\n    let left = names(m)\n    assert left.len() == 2u64 && left[0] == \"b\" && left[1] == \"d\"\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"drop_zeros handles an empty or clean list\" {\n    let m: Mutex<Vec<(str, u64)>> = Mutex.new(Vec.new())\n    assert drop_zeros(m) == 0u64\n    m.with { mut items => { items.push((\"only\", 7u64)) } }\n    assert drop_zeros(m) == 0u64\n    assert names(m) == [\"only\"]\n    let _ = Mutex.into_inner(move m)\n}\n",
+  "engine": "vm"
+}

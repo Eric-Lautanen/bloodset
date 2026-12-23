@@ -1,0 +1,15 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_digit_products",
+  "title": "Bounded parallel digit products",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "bounded",
+    "digits"
+  ],
+  "prompt": "Write `priv fn digit_product(n: u64) -> u64` that multiplies the decimal digits of `n` (with `0` for zero), `digit_products(n: u64) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.for_n_bounded<u64>(n, 2u64, ...)` to compute `digit_product(i)` for `0 <= i < n`, and `digit_products_total(n) -> u64` that sums the table. Call them from `main` and test table order, small inputs and zero under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn digit_product(n: u64) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let x = n\n    let p = 1u64\n    while x > 0u64 {\n        p *= x % 10u64\n        x /= 10u64\n    }\n    p\n}\n\npub fn digit_products(n: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<u64>(n, 2u64, |i: u64| -> u64 { digit_product(i) })\n}\n\npub fn digit_products_total(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for p in digit_products(n) {\n        total += p\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let table = digit_products(6u64)\n        table.len() == 6u64 && table[0] == 0u64 && table[5] == 5u64 && digit_products_total(4u64) == 6u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"digit_products keeps index order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let table = digit_products(12u64)\n        assert table.len() == 12u64\n        assert table[9] == 9u64 && table[10] == 0u64 && table[11] == 1u64\n    }\n}\n\ntest \"digit_products_total sums the table\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert digit_products_total(0u64) == 0u64\n        assert digit_products_total(1u64) == 0u64\n        assert digit_products_total(5u64) == 10u64\n        assert digit_product(239u64) == 54u64\n    }\n}\n",
+  "engine": "vm"
+}

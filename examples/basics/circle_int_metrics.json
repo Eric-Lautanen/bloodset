@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "circle_int_metrics",
+  "title": "Circle circumference and area with integer pi",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "geometry"
+  ],
+  "prompt": "Write `circle_int_metrics(radius: u64) -> (u64, u64)` returning the integer circumference and area using `628 / 100` for pi. Call it from `main` and test zero, small radii and scaling.",
+  "body": "pub fn circle_int_metrics(radius: u64) -> (u64, u64) {\n    let circumference = 628u64 * radius / 100u64\n    let area = 314u64 * radius * radius / 100u64\n    (circumference, area)\n}\n\npub fn main() -> u8 {\n    let (c, a) = circle_int_metrics(10u64)\n    if c == 62u64 && a == 314u64 { 0u8 } else { 1u8 }\n}\n\ntest \"circle metrics use integer pi approximations\" {\n    let (c, a) = circle_int_metrics(10u64)\n    assert c == 62u64\n    assert a == 314u64\n    let (c0, a0) = circle_int_metrics(0u64)\n    assert c0 == 0u64 && a0 == 0u64\n}\n\ntest \"radius three scales circumference and area\" {\n    let (c, a) = circle_int_metrics(3u64)\n    assert c == 18u64\n    assert a == 28u64\n}\n"
+}

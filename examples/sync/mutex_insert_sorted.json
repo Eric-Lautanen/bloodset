@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "mutex_insert_sorted",
+  "title": "Keep a sorted vector behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "sorted"
+  ],
+  "prompt": "Use a `Mutex<Vec<u64>>` as a sorted list: write `insert_sorted(m: Mutex<Vec<u64>>, value: u64)` that inserts `value` at the correct position under the lock (keeping duplicates), and `sorted_copy(m) -> Vec<u64>` that returns the current contents. Call both from `main` and test inserts that become first, middle and last, duplicates, an empty start and `Mutex.into_inner`.",
+  "body": "pub fn insert_sorted(m: Mutex<Vec<u64>>, value: u64) {\n    m.with { mut items => {\n        let out: Vec<u64> = []\n        let placed = false\n        for x in items {\n            if !placed && value < x {\n                out.push(value)\n                placed = true\n            }\n            out.push(x)\n        }\n        if !placed {\n            out.push(value)\n        }\n        let _ = std.mem.replace(mut items, out)\n    } }\n}\n\npub fn sorted_copy(m: Mutex<Vec<u64>>) -> Vec<u64> {\n    m.with { items => {\n        let out: Vec<u64> = []\n        for x in items {\n            out.push(x)\n        }\n        out\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    insert_sorted(m, 5u64)\n    insert_sorted(m, 1u64)\n    insert_sorted(m, 9u64)\n    insert_sorted(m, 5u64)\n    let seen = sorted_copy(m)\n    let final_items = Mutex.into_inner(move m)\n    if seen == [1u64, 5u64, 5u64, 9u64] && final_items == seen { 0u8 } else { 1u8 }\n}\n\ntest \"insert_sorted keeps ascending order\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    insert_sorted(m, 30u64)\n    insert_sorted(m, 10u64)\n    insert_sorted(m, 20u64)\n    insert_sorted(m, 40u64)\n    assert sorted_copy(m) == [10u64, 20u64, 30u64, 40u64]\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"insert_sorted allows duplicate values\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    insert_sorted(m, 2u64)\n    insert_sorted(m, 2u64)\n    insert_sorted(m, 1u64)\n    assert sorted_copy(m) == [1u64, 2u64, 2u64]\n    let _ = Mutex.into_inner(move m)\n}\n",
+  "engine": "vm"
+}

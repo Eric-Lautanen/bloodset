@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "text_html_escape",
+  "title": "Escape text for safe HTML output",
+  "difficulty": "beginner",
+  "tags": ["text_data", "html", "escaping"],
+  "prompt": "Write `html_escape(text: str) -> str` that replaces `&` with `&amp;`, `<` with `&lt;`, `>` with `&gt;`, `\"` with `&quot;` and `'` with `&#39;` in one pass using a `Bytes` builder. Call it from `main` and test each special character, plain text without specials and empty input.",
+  "body": "pub fn html_escape(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == '&' {\n            out.push_str(\"&amp;\")\n        } else if b == '<' {\n            out.push_str(\"&lt;\")\n        } else if b == '>' {\n            out.push_str(\"&gt;\")\n        } else if b == '\"' {\n            out.push_str(\"&quot;\")\n        } else if b == '\\'' {\n            out.push_str(\"&#39;\")\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if html_escape(\"a < b & c\") == \"a &lt; b &amp; c\" { 0u8 } else { 1u8 }\n}\n\ntest \"html_escape replaces all five special characters\" {\n    assert html_escape(\"1 < 2 && 3 > 2\") == \"1 &lt; 2 &amp;&amp; 3 &gt; 2\"\n    assert html_escape(\"say \\\"hi\\\"\") == \"say &quot;hi&quot;\"\n    assert html_escape(\"it's ok\") == \"it&#39;s ok\"\n}\n\ntest \"html_escape escapes ampersands before entities\" {\n    assert html_escape(\"&lt;\") == \"&amp;lt;\"\n    assert html_escape(\"<tag>x</tag>\") == \"&lt;tag&gt;x&lt;/tag&gt;\"\n}\n\ntest \"html_escape leaves plain text and empty input unchanged\" {\n    assert html_escape(\"plain text 123\") == \"plain text 123\"\n    assert html_escape(\"\") == \"\"\n}\n"
+}

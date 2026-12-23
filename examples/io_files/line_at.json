@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "line_at",
+  "title": "Read one line by index from a file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lookup"
+  ],
+  "prompt": "Write `line_at(text: str, index: u64) -> Option<str>` that returns the 0-based line `index` as an owned string, or `None` when the text is empty or the index is past the last line. Write `file_line_at(path: str, index: u64) -> Option<str>` that reads a MemFs file and returns that line. Call both from `main` and test first, middle and last lines, an empty file and out-of-range indexes.",
+  "body": "pub fn line_at(text: str, index: u64) -> Option<str> {\n    if text.len() == 0u64 {\n        return Option.None\n    }\n    let parts = text.split(\"\\n\")\n    if index >= parts.len() {\n        return Option.None\n    }\n    Option.Some(parts[index].clone())\n}\n\npub fn file_line_at(path: str, index: u64) -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    line_at(text, index)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/log.txt\", \"boot\\nready\\ndone\")?\n            file_line_at(\"/log.txt\", 1u64)? == Option.Some(\"ready\") && file_line_at(\"/log.txt\", 3u64)? is Option.None\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"line_at returns the line for a valid index\" {\n    let text = \"first\\nsecond\\nthird\"\n    assert line_at(text, 0u64) == Option.Some(\"first\")\n    assert line_at(text, 1u64) == Option.Some(\"second\")\n    assert line_at(text, 2u64) == Option.Some(\"third\")\n}\n\ntest \"line_at rejects empty text and large indexes\" {\n    assert line_at(\"\", 0u64) is Option.None\n    assert line_at(\"only\", 1u64) is Option.None\n    assert line_at(\"only\", 99u64) is Option.None\n}\n"
+}

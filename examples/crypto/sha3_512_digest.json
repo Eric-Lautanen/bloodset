@@ -1,0 +1,9 @@
+{
+  "category": "crypto",
+  "slug": "sha3_512_digest",
+  "title": "SHA3-512 digest as lowercase hex",
+  "difficulty": "beginner",
+  "tags": ["crypto", "sha3", "hashing"],
+  "prompt": "Write `sha3_512_hex(text: str) -> str` that hashes the UTF-8 bytes of `text` with `std.crypto.sha3_512` and returns lowercase hex. Call it from `main` and test the 128-character digest length, lowercase hex characters, determinism, empty input and that small input changes produce different digests.",
+  "body": "pub fn sha3_512_hex(text: str) -> str {\n    std.enc.hex_str(std.crypto.sha3_512(std.bytes.of_str(text)))\n}\n\ntest \"sha3_512_hex returns 128 lowercase hex characters\" {\n    let digest = sha3_512_hex(\"\")\n    assert digest.len() == 128u64\n    let i = 0u64\n    while i < digest.len() {\n        let b = digest.byte(i)\n        assert (b >= '0' && b <= '9') || (b >= 'a' && b <= 'f')\n        i += 1u64\n    }\n    assert sha3_512_hex(\"abc\").len() == 128u64\n}\n\ntest \"the digest is deterministic and input sensitive\" {\n    assert sha3_512_hex(\"blood\") == sha3_512_hex(\"blood\")\n    let base = sha3_512_hex(\"blood\")\n    assert base != sha3_512_hex(\"Blood\")\n    assert base != sha3_512_hex(\"blood \")\n    assert base != sha3_512_hex(\"bloo\")\n    assert sha3_512_hex(\"\") != sha3_512_hex(\"a\")\n}\n\ntest \"sha3_512 differs from the shorter sha3_256 digest\" {\n    let wide = sha3_512_hex(\"message\")\n    let narrow = std.enc.hex_str(std.crypto.sha3_256(std.bytes.of_str(\"message\")))\n    assert wide.len() == 128u64\n    assert narrow.len() == 64u64\n    assert wide != narrow\n}\n\npub fn main() -> u8 {\n    if sha3_512_hex(\"blood\") == sha3_512_hex(\"blood\") && sha3_512_hex(\"a\") != sha3_512_hex(\"b\") { 0u8 } else { 1u8 }\n}\n"
+}

@@ -1,0 +1,10 @@
+{
+  "category": "formats",
+  "slug": "semver_is_prerelease",
+  "title": "Check whether a semantic version is a prerelease",
+  "difficulty": "beginner",
+  "tags": ["formats", "semver", "prerelease"],
+  "prompt": "Use the `semver` package to write `is_prerelease(text: str) -> Option<bool>` that parses a version with `semver.Version.parse` and returns whether its prerelease identifier (`v.pre.as_str()`) is non-empty. Build metadata alone does not make a version a prerelease. Return `None` for invalid versions. Call it from `main` and test prereleases, releases, releases with build metadata and malformed input.",
+  "body": "pub fn is_prerelease(text: str) -> Option<bool> {\n    try {\n        let v = semver.Version.parse(text)?\n        Option.Some(v.pre.as_str().len() > 0u64)\n    } catch {\n        semver.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if is_prerelease(\"1.0.0-rc.1\") == .Some(true) && is_prerelease(\"1.0.0\") == .Some(false) { 0u8 } else { 1u8 }\n}\n\ntest \"is_prerelease detects prerelease suffixes\" {\n    assert is_prerelease(\"1.0.0-alpha\") == .Some(true)\n    assert is_prerelease(\"2.3.4-beta.2\") == .Some(true)\n    assert is_prerelease(\"1.0.0-rc.1+build.5\") == .Some(true)\n    assert is_prerelease(\"0.0.1-0\") == .Some(true)\n}\n\ntest \"is_prerelease is false for plain releases and build metadata\" {\n    assert is_prerelease(\"1.0.0\") == .Some(false)\n    assert is_prerelease(\"1.0.0+build.5\") == .Some(false)\n    assert is_prerelease(\"10.20.30+sha.abc\") == .Some(false)\n}\n\ntest \"is_prerelease rejects invalid versions\" {\n    assert is_prerelease(\"1.0\") is .None\n    assert is_prerelease(\"v1.0.0\") is .None\n    assert is_prerelease(\"\") is .None\n    assert is_prerelease(\"1.0.0-\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}
