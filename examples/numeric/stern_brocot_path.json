@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "stern_brocot_path",
+  "title": "Stern-Brocot path from subtraction",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "fractions",
+    "euclid"
+  ],
+  "prompt": "Write `stern_brocot_path(num: u64, den: u64) -> Option<str>` that returns the `L`/`R` path from `1/1` to the positive fraction `num/den` using repeated subtraction: subtract the smaller value from the larger, appending `L` when the denominator is larger and `R` when the numerator is larger, and stopping when equal. Return `None` when either value is zero. Call it from `main` and test `1/1`, `1/2`, `2/1`, `5/2`, `2/5`, unreduced fractions and zero input.",
+  "body": "pub fn stern_brocot_path(num: u64, den: u64) -> Option<str> {\n    if num == 0u64 || den == 0u64 {\n        return Option.None\n    }\n    let p = num\n    let q = den\n    let out = std.bytes.Bytes.new()\n    while p != q {\n        if p < q {\n            out.push_byte('L')\n            q -= p\n        } else {\n            out.push_byte('R')\n            p -= q\n        }\n    }\n    Option.Some(out.to_str() ?? \"\")\n}\n\npub fn main() -> u8 {\n    if stern_brocot_path(5u64, 2u64) == .Some(\"RRL\") && stern_brocot_path(1u64, 1u64) == .Some(\"\") { 0u8 } else { 1u8 }\n}\n\ntest \"roots and single steps follow the path rules\" {\n    assert stern_brocot_path(1u64, 1u64) == .Some(\"\")\n    assert stern_brocot_path(1u64, 2u64) == .Some(\"L\")\n    assert stern_brocot_path(2u64, 1u64) == .Some(\"R\")\n    assert stern_brocot_path(1u64, 3u64) == .Some(\"LL\")\n    assert stern_brocot_path(3u64, 1u64) == .Some(\"RR\")\n}\n\ntest \"longer fractions alternate directions\" {\n    assert stern_brocot_path(5u64, 2u64) == .Some(\"RRL\")\n    assert stern_brocot_path(2u64, 5u64) == .Some(\"LLR\")\n    assert stern_brocot_path(3u64, 2u64) == .Some(\"RL\")\n    assert stern_brocot_path(2u64, 3u64) == .Some(\"LR\")\n}\n\ntest \"unreduced fractions keep the reduced path\" {\n    assert stern_brocot_path(6u64, 4u64) == stern_brocot_path(3u64, 2u64)\n    assert stern_brocot_path(10u64, 4u64) == stern_brocot_path(5u64, 2u64)\n    assert stern_brocot_path(6u64, 4u64) == .Some(\"RL\")\n}\n\ntest \"zero values have no path\" {\n    assert stern_brocot_path(0u64, 1u64) is .None\n    assert stern_brocot_path(1u64, 0u64) is .None\n    assert stern_brocot_path(0u64, 0u64) is .None\n}\n"
+}

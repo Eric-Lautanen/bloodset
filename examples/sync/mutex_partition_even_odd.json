@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_partition_even_odd",
+  "title": "Partition values into even and odd buckets behind a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "structs"
+  ],
+  "prompt": "Define `Buckets { pub even: Vec<u64>, pub odd: Vec<u64> }`. Write `place(m: Mutex<Buckets>, value: u64)` that pushes even values into `even` and odd values into `odd` under `m.with { mut b => ... }`, and `counts(m: Mutex<Buckets>) -> (u64, u64)` returning both lengths under the lock. Call both from `main`, read the final buckets with `Mutex.into_inner`, and test mixed, all-even, all-odd and empty input.",
+  "body": "pub struct Buckets {\n    pub even: Vec<u64>,\n    pub odd: Vec<u64>,\n}\n\npub fn place(m: Mutex<Buckets>, value: u64) {\n    m.with { mut b => {\n        if value % 2u64 == 0u64 {\n            b.even.push(value)\n        } else {\n            b.odd.push(value)\n        }\n    } }\n}\n\npub fn counts(m: Mutex<Buckets>) -> (u64, u64) {\n    m.with { b => (b.even.len(), b.odd.len()) }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Buckets> = Mutex.new(Buckets { even: Vec.new(), odd: Vec.new() })\n    place(m, 2u64)\n    place(m, 3u64)\n    place(m, 8u64)\n    let got = counts(m)\n    let final = Mutex.into_inner(move m)\n    if got.0 == 2u64 && got.1 == 1u64 && final.even == [2u64, 8u64] { 0u8 } else { 1u8 }\n}\n\ntest \"place sorts values into the right buckets\" {\n    let m: Mutex<Buckets> = Mutex.new(Buckets { even: Vec.new(), odd: Vec.new() })\n    place(m, 5u64)\n    place(m, 3u64)\n    place(m, 4u64)\n    place(m, 6u64)\n    let got = counts(m)\n    assert got.0 == 2u64 && got.1 == 2u64\n    let final = Mutex.into_inner(move m)\n    assert final.even == [4u64, 6u64]\n    assert final.odd == [5u64, 3u64]\n}\n\ntest \"empty buckets start at zero\" {\n    let m: Mutex<Buckets> = Mutex.new(Buckets { even: Vec.new(), odd: Vec.new() })\n    let got = counts(m)\n    assert got.0 == 0u64 && got.1 == 0u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

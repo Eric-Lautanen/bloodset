@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "limit_lines",
+  "title": "Limit every line of text to a byte width",
+  "difficulty": "beginner",
+  "tags": ["strings", "bytes", "formatting"],
+  "prompt": "Write `limit_lines(text: str, width: u64) -> str` that keeps at most the first `width` bytes of each `\\n`-separated line and drops the rest of that line, keeping newline bytes and empty lines in place. Call it from `main` and test a long line, short lines, width zero and empty input.",
+  "body": "pub fn limit_lines(text: str, width: u64) -> str {\n    let out = std.bytes.Bytes.new()\n    let col = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == '\\n' {\n            out.push_byte(b)\n            col = 0u64\n        } else if col < width {\n            out.push_byte(b)\n            col += 1u64\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if limit_lines(\"abcdef\\nxy\\n\", 3u64) == \"abc\\nxy\\n\" { 0u8 } else { 1u8 }\n}\n\ntest \"limit_lines truncates each line independently\" {\n    assert limit_lines(\"abcdef\\nxy\\n\", 3u64) == \"abc\\nxy\\n\"\n    assert limit_lines(\"abcd\\nefgh\\n\", 2u64) == \"ab\\nef\\n\"\n    assert limit_lines(\"abcdef\", 4u64) == \"abcd\"\n}\n\ntest \"limit_lines keeps newlines at width zero and on empty input\" {\n    assert limit_lines(\"ab\\ncd\", 0u64) == \"\\n\"\n    assert limit_lines(\"\", 5u64) == \"\"\n    assert limit_lines(\"abc\", 5u64) == \"abc\"\n}\n"
+}

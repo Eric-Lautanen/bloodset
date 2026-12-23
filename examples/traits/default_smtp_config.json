@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "default_smtp_config",
+  "title": "Implement std.Default for an SMTP configuration struct",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "custom-impl",
+    "builder"
+  ],
+  "prompt": "Define `struct SmtpConfig { pub host: str, pub port: u64, pub tls: bool }` and implement `std.Default` with host `localhost`, port 25 and TLS off. Add a builder `SmtpConfig.with_tls(c, tls) -> SmtpConfig` that copies the host and changes only the flag, and `endpoint(c) -> str` returning `smtp://host:port` or `smtps://host:port`. Call all of them from `main` and test the defaults, toggling TLS and both endpoint schemes.\"",
+  "body": "pub struct SmtpConfig {\n    pub host: str,\n    pub port: u64,\n    pub tls: bool,\n}\n\nimpl std.Default for SmtpConfig {\n    fn default() -> Self {\n        SmtpConfig { host: \"localhost\", port: 25u64, tls: false }\n    }\n}\n\npub fn SmtpConfig.with_tls(c: SmtpConfig, tls: bool) -> SmtpConfig {\n    SmtpConfig { host: c.host.clone(), port: c.port, tls: tls }\n}\n\npub fn endpoint(c: SmtpConfig) -> str {\n    let scheme = if c.tls { \"smtps\" } else { \"smtp\" }\n    \"${scheme}://${c.host}:${c.port}\"\n}\n\npub fn main() -> u8 {\n    let base: SmtpConfig = std.Default.default()\n    let secure = base.with_tls(true)\n    let ok = base.port == 25u64 && !base.tls && endpoint(base) == \"smtp://localhost:25\" && endpoint(secure) == \"smtps://localhost:25\"\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"default SmtpConfig uses localhost on port 25 without tls\" {\n    let c: SmtpConfig = std.Default.default()\n    assert c.host == \"localhost\"\n    assert c.port == 25u64\n    assert !c.tls\n}\n\ntest \"with_tls flips only the tls flag\" {\n    let base: SmtpConfig = std.Default.default()\n    let secure = base.with_tls(true)\n    assert secure.tls\n    assert secure.host == \"localhost\"\n    assert secure.port == 25u64\n    let back = secure.with_tls(false)\n    assert !back.tls\n}\n\ntest \"endpoint shows the scheme for both modes\" {\n    let base: SmtpConfig = std.Default.default()\n    assert endpoint(base) == \"smtp://localhost:25\"\n    let secure = base.with_tls(true)\n    assert endpoint(secure) == \"smtps://localhost:25\"\n}\n"
+}

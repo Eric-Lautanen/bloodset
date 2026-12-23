@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_roman_numerals",
+  "title": "Convert numbers to Roman numerals with par_map",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "strings"
+  ],
+  "prompt": "Write `to_roman(n: u64) -> str` for values from 1 to 3999 (zero returns an empty string) using subtractive pairs, and `roman_all(xs: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks }` that maps it over the input with `std.tasks.par_map`. Call both from `main` and test typical values, 3999 and empty input under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn to_roman(n: u64) -> str {\n    let value = n\n    let out = \"\"\n    while value >= 1000u64 {\n        out.push(\"M\")\n        value -= 1000u64\n    }\n    if value >= 900u64 {\n        out.push(\"CM\")\n        value -= 900u64\n    }\n    if value >= 500u64 {\n        out.push(\"D\")\n        value -= 500u64\n    }\n    if value >= 400u64 {\n        out.push(\"CD\")\n        value -= 400u64\n    }\n    while value >= 100u64 {\n        out.push(\"C\")\n        value -= 100u64\n    }\n    if value >= 90u64 {\n        out.push(\"XC\")\n        value -= 90u64\n    }\n    if value >= 50u64 {\n        out.push(\"L\")\n        value -= 50u64\n    }\n    if value >= 40u64 {\n        out.push(\"XL\")\n        value -= 40u64\n    }\n    while value >= 10u64 {\n        out.push(\"X\")\n        value -= 10u64\n    }\n    if value >= 9u64 {\n        out.push(\"IX\")\n        value -= 9u64\n    }\n    if value >= 5u64 {\n        out.push(\"V\")\n        value -= 5u64\n    }\n    if value >= 4u64 {\n        out.push(\"IV\")\n        value -= 4u64\n    }\n    while value >= 1u64 {\n        out.push(\"I\")\n        value -= 1u64\n    }\n    out\n}\n\npub fn roman_all(xs: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs, |n: u64| -> str { to_roman(n) })\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [4u64, 1994u64]\n        let got = roman_all(xs)\n        got.len() == 2u64 && got[0] == \"IV\" && got[1] == \"MCMXCIV\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"roman_all converts values in order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1u64, 9u64, 58u64, 3999u64]\n        let got = roman_all(xs)\n        assert got.len() == 4u64\n        assert got[0] == \"I\" && got[1] == \"IX\"\n        assert got[2] == \"LVIII\" && got[3] == \"MMMCMXCIX\"\n    }\n}\n\ntest \"zero and empty inputs are handled\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let zero: Vec<u64> = [0u64]\n        assert roman_all(zero)[0] == \"\"\n        let none: Vec<u64> = []\n        assert roman_all(none).len() == 0u64\n        assert to_roman(0u64) == \"\"\n    }\n}\n"
+}

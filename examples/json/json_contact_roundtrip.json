@@ -1,0 +1,10 @@
+{
+  "category": "json",
+  "slug": "json_contact_roundtrip",
+  "title": "Encode and decode a contact with optional fields",
+  "difficulty": "beginner",
+  "tags": ["json", "std.Json", "roundtrip"],
+  "prompt": "Define `@derive(std.Json)` struct `Contact { name: str, email: Option<str>, phone: Option<str> }`. Write `contact_line(contact: Contact) -> Option<str>` that encodes the contact to JSON with `std.json.encode`, decodes it back into a `Contact`, and returns `\"<name> <<email>>\"` when an email exists or `\"<name> (no email)\"` otherwise. Call it from `main` and test contacts with an email, without an email and with a phone only.",
+  "body": "@derive(std.Json)\npub struct Contact {\n    pub name: str,\n    pub email: Option<str>,\n    pub phone: Option<str>,\n}\n\npub fn contact_line(contact: Contact) -> Option<str> {\n    let text = std.json.encode(contact)\n    try {\n        let back = std.json.decode<Contact>(text)?\n        match back.email {\n            .Some(address) => Option.Some(\"${back.name} <${address}>\"),\n            .None => Option.Some(\"${back.name} (no email)\"),\n        }\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let with_mail = Contact { name: \"ada\", email: .Some(\"ada@example.com\"), phone: .None }\n    let no_mail = Contact { name: \"bo\", email: .None, phone: .Some(\"555-0100\") }\n    let a = contact_line(with_mail)\n    let b = contact_line(no_mail)\n    if a == .Some(\"ada <ada@example.com>\") && b == .Some(\"bo (no email)\") { 0u8 } else { 1u8 }\n}\n\ntest \"contact_line keeps the email across the round trip\" {\n    let c = Contact { name: \"cy\", email: .Some(\"cy@test.org\"), phone: .Some(\"123\") }\n    assert contact_line(c) == .Some(\"cy <cy@test.org>\")\n}\n\ntest \"contact_line marks contacts without an email\" {\n    let c = Contact { name: \"di\", email: .None, phone: .None }\n    assert contact_line(c) == .Some(\"di (no email)\")\n    let p = Contact { name: \"ed\", email: .None, phone: .Some(\"999\") }\n    assert contact_line(p) == .Some(\"ed (no email)\")\n}\n",
+  "engine": "vm"
+}

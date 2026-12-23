@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "xmodem_checksum",
+  "title": "XMODEM 8-bit sum checksum",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "checksum",
+    "bytes"
+  ],
+  "prompt": "Write `xmodem_sum(data: [u8]) -> u8` that adds the byte values modulo 256 and `verify_block(data: [u8], checksum: u8) -> bool` that checks a received checksum against the data. Call both from `main` and test ASCII blocks, empty input, wrap-around sums and a wrong checksum.",
+  "body": "pub fn xmodem_sum(data: [u8]) -> u8 {\n    let sum = 0u64\n    for b in data {\n        sum += b.to_u64()\n    }\n    (sum % 256u64).to_u8()\n}\n\npub fn verify_block(data: [u8], checksum: u8) -> bool {\n    xmodem_sum(data) == checksum\n}\n\npub fn main() -> u8 {\n    let abc: [u8] = \"ABC\"\n    if xmodem_sum(abc) == 198u8 && verify_block(abc, 198u8) { 0u8 } else { 1u8 }\n}\n\ntest \"xmodem_sum adds bytes modulo 256\" {\n    let abc: [u8] = \"ABC\"\n    assert xmodem_sum(abc) == 198u8\n    let xyz: [u8] = \"xyz\"\n    assert xmodem_sum(xyz) == 107u8\n    let single: [u8] = [42u8]\n    assert xmodem_sum(single) == 42u8\n}\n\ntest \"empty blocks sum to zero\" {\n    let empty: [u8] = []\n    assert xmodem_sum(empty) == 0u8\n    assert verify_block(empty, 0u8)\n}\n\ntest \"sums above 255 wrap around\" {\n    let raw: [u8] = [255u8, 1u8]\n    assert xmodem_sum(raw) == 0u8\n    let pair: [u8] = [200u8, 100u8]\n    assert xmodem_sum(pair) == 44u8\n}\n\ntest \"verify_block rejects a wrong checksum\" {\n    let data: [u8] = \"hello\"\n    let good = xmodem_sum(data)\n    assert verify_block(data, good)\n    assert !verify_block(data, good + 1u8)\n    assert !verify_block(data, 0u8)\n}\n"
+}

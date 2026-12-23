@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "show_grade_report",
+  "title": "Custom Show for a grade report with pass and fail labels",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl",
+    "formatting"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct Grade { pub student_id: u64, pub score: u64 }` and implement `std.Show` so it prints `student #<id>: <score>/100`. Add `grade_label(g: Grade) -> str` that appends ` pass` when the score is at least 60 and ` fail` otherwise. Call both from `main` and test the format, the 59/60 boundary and interpolation.\"",
+  "body": "@derive(Copy, Eq)\npub struct Grade {\n    pub student_id: u64,\n    pub score: u64,\n}\n\nimpl std.Show for Grade {\n    fn show(g: Self, mut s: str) {\n        s.push(\"student #\")\n        s.push_u64(g.student_id)\n        s.push(\": \")\n        s.push_u64(g.score)\n        s.push(\"/100\")\n    }\n}\n\npub fn grade_label(g: Grade) -> str {\n    let text = std.text.show(g)\n    if g.score >= 60u64 {\n        \"${text} pass\"\n    } else {\n        \"${text} fail\"\n    }\n}\n\npub fn main() -> u8 {\n    let g = Grade { student_id: 7u64, score: 85u64 }\n    let ok = grade_label(g) == \"student #7: 85/100 pass\" && grade_label(Grade { student_id: 2u64, score: 40u64 }) == \"student #2: 40/100 fail\"\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"Show formats the student id and score\" {\n    assert std.text.show(Grade { student_id: 1u64, score: 100u64 }) == \"student #1: 100/100\"\n    assert std.text.show(Grade { student_id: 42u64, score: 0u64 }) == \"student #42: 0/100\"\n}\n\ntest \"grade_label appends pass or fail at the boundary\" {\n    assert grade_label(Grade { student_id: 3u64, score: 60u64 }) == \"student #3: 60/100 pass\"\n    assert grade_label(Grade { student_id: 3u64, score: 59u64 }) == \"student #3: 59/100 fail\"\n}\n\ntest \"Show output works in interpolation\" {\n    let g = Grade { student_id: 9u64, score: 75u64 }\n    assert \"grade ${g}\" == \"grade student #9: 75/100\"\n}\n"
+}

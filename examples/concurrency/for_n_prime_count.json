@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "for_n_prime_count",
+  "title": "Count primes below a limit with for_n_bounded",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "for_n_bounded",
+    "primes"
+  ],
+  "prompt": "Write a private `is_prime(n: u64) -> bool` helper and `prime_count(limit: u64) -> u64 needs { std.tasks.Tasks }` that checks every number below `limit` with `std.tasks.for_n_bounded<bool>(limit, 4u64, ...)` and returns how many are prime. Call it from `main` and test small limits, ten, thirty and zero under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn is_prime(n: u64) -> bool {\n    if n < 2u64 {\n        return false\n    }\n    let d = 2u64\n    while d * d <= n {\n        if n % d == 0u64 {\n            return false\n        }\n        d += 1u64\n    }\n    true\n}\n\npub fn prime_count(limit: u64) -> u64 needs { std.tasks.Tasks } {\n    let flags: Vec<bool> = std.tasks.for_n_bounded<bool>(limit, 4u64, |n: u64| -> bool { is_prime(n) })\n    let count = 0u64\n    for flag in flags {\n        if flag {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { prime_count(30u64) == 10u64 }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"prime_count matches known prefix counts\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert prime_count(0u64) == 0u64\n        assert prime_count(1u64) == 0u64\n        assert prime_count(2u64) == 0u64\n        assert prime_count(3u64) == 1u64\n        assert prime_count(10u64) == 4u64\n        assert prime_count(30u64) == 10u64\n    }\n}\n\ntest \"prime_count counts values below the limit only\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert prime_count(11u64) == 4u64\n        assert prime_count(12u64) == 5u64\n    }\n}\n"
+}

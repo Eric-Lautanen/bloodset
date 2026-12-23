@@ -1,0 +1,9 @@
+{
+  "category": "basics",
+  "slug": "toggle_lights",
+  "title": "Count lights left on after divisor toggles",
+  "difficulty": "intermediate",
+  "tags": ["basics", "loops", "booleans"],
+  "prompt": "Write `lights_on(n: u64) -> u64` for `n` lights numbered `1..n`, all off at first. For each step `k` from `1` to `n`, toggle every lamp whose number is a multiple of `k`. Return how many lamps are on at the end. Call it from `main` and test small sizes and the perfect-square sequence.",
+  "body": "pub fn lights_on(n: u64) -> u64 {\n    let on: Vec<bool> = []\n    let i = 0u64\n    while i < n {\n        on.push(false)\n        i += 1u64\n    }\n    let step = 1u64\n    while step <= n {\n        let lamp = step\n        while lamp <= n {\n            on[lamp - 1u64] = !on[lamp - 1u64]\n            lamp += step\n        }\n        step += 1u64\n    }\n    let count = 0u64\n    for lit in on {\n        if lit {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if lights_on(10u64) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"lights_on equals the number of perfect squares\" {\n    assert lights_on(0u64) == 0u64\n    assert lights_on(1u64) == 1u64\n    assert lights_on(4u64) == 2u64\n    assert lights_on(9u64) == 3u64\n    assert lights_on(10u64) == 3u64\n}\n"
+}

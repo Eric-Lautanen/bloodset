@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "loyalty_progress",
+  "title": "Loyalty tiers with enum payloads and progress methods",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "methods",
+    "options"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum Tier { Bronze, Silver, Gold }` and `@derive(Copy, Eq) struct Member { pub points: u64, pub tier: Tier }`. Write `threshold(tier) -> u64` returning 0, 100 and 500, `tier_for(points) -> Tier`, `Member.next_tier(m) -> Option<Tier>`, and `Member.points_to_next(m) -> u64` returning the gap to the next tier or 0 at Gold. Call all of them from `main` and test threshold boundaries, next tiers and gaps.",
+  "body": "@derive(Copy, Eq)\npub enum Tier {\n    Bronze,\n    Silver,\n    Gold,\n}\n\n@derive(Copy, Eq)\npub struct Member {\n    pub points: u64,\n    pub tier: Tier,\n}\n\npub fn threshold(tier: Tier) -> u64 {\n    match tier {\n        .Bronze => 0u64,\n        .Silver => 100u64,\n        .Gold => 500u64,\n    }\n}\n\npub fn tier_for(points: u64) -> Tier {\n    if points >= 500u64 {\n        .Gold\n    } else if points >= 100u64 {\n        .Silver\n    } else {\n        .Bronze\n    }\n}\n\npub fn Member.next_tier(m: Member) -> Option<Tier> {\n    match m.tier {\n        .Bronze => Option.Some(.Silver),\n        .Silver => Option.Some(.Gold),\n        .Gold => Option.None,\n    }\n}\n\npub fn Member.points_to_next(m: Member) -> u64 {\n    match m.next_tier() {\n        .Some(next) => threshold(next) - m.points,\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let m = Member { points: 60u64, tier: tier_for(60u64) }\n    let next = m.next_tier()\n    if m.tier == .Bronze && next == .Some(.Silver) && m.points_to_next() == 40u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"tier_for picks the highest reached threshold\" {\n    assert tier_for(0u64) == .Bronze\n    assert tier_for(99u64) == .Bronze\n    assert tier_for(100u64) == .Silver\n    assert tier_for(499u64) == .Silver\n    assert tier_for(500u64) == .Gold\n    assert tier_for(9000u64) == .Gold\n}\n\ntest \"points_to_next reports the gap to the next tier\" {\n    let bronze = Member { points: 0u64, tier: .Bronze }\n    assert bronze.points_to_next() == 100u64\n    let silver = Member { points: 80u64, tier: .Silver }\n    assert silver.points_to_next() == 420u64\n    let gold = Member { points: 500u64, tier: .Gold }\n    assert gold.points_to_next() == 0u64\n}\n\ntest \"gold has no next tier\" {\n    let top = Member { points: 700u64, tier: .Gold }\n    assert top.next_tier() is .None\n    assert threshold(.Gold) == 500u64\n    assert threshold(.Silver) == 100u64\n}\n"
+}

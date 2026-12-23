@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "swap_two_files",
+  "title": "Swap the contents of two files",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "swap"
+  ],
+  "prompt": "Write `swap_files(a: str, b: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads both files and writes each text into the other path. Call it from `main` and test two different texts, swapping back and a missing file under `provide { std.sys.MemFs }`.",
+  "body": "pub fn swap_files(a: str, b: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text_a = std.sys.Fs.read_text(a)?\n    let text_b = std.sys.Fs.read_text(b)?\n    std.sys.write_text(a, text_b)?\n    std.sys.write_text(b, text_a)?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/one.txt\", \"first\")?\n            std.sys.write_text(\"/two.txt\", \"second\")?\n            swap_files(\"/one.txt\", \"/two.txt\")?\n            let a = std.sys.Fs.read_text(\"/one.txt\")?\n            let b = std.sys.Fs.read_text(\"/two.txt\")?\n            a == \"second\" && b == \"first\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"swap_files exchanges both contents\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/x.txt\", \"alpha\")?\n        std.sys.write_text(\"/y.txt\", \"beta\")?\n        swap_files(\"/x.txt\", \"/y.txt\")?\n        assert std.sys.Fs.read_text(\"/x.txt\")? == \"beta\"\n        assert std.sys.Fs.read_text(\"/y.txt\")? == \"alpha\"\n        swap_files(\"/x.txt\", \"/y.txt\")?\n        assert std.sys.Fs.read_text(\"/x.txt\")? == \"alpha\"\n        assert std.sys.Fs.read_text(\"/y.txt\")? == \"beta\"\n    }\n}\n\ntest \"swapping with a missing file leaves both unchanged\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/only.txt\", \"keep\")?\n        let failed: bool = try {\n            swap_files(\"/only.txt\", \"/missing.txt\")?\n            false\n        } catch {\n            std.sys.IoError { .. } => true,\n            std.Malformed { .. } => true,\n        }\n        assert failed\n        assert std.sys.Fs.read_text(\"/only.txt\")? == \"keep\"\n    }\n}\n"
+}

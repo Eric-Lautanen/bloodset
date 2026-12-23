@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "rotate_string_left",
+  "title": "Rotate a string left by n bytes",
+  "difficulty": "beginner",
+  "tags": ["strings", "bytes", "rotation"],
+  "prompt": "Write `rotate_left(text: str, n: u64) -> str` that moves the first `n` bytes of `text` to the end, wrapping more than one full turn with modulo. Return the text unchanged when `n` is a multiple of its length and return an empty string for empty text. Call it from `main` and test a short shift, a full turn and a shift longer than the text.",
+  "body": "pub fn rotate_left(text: str, n: u64) -> str {\n    if text.len() == 0u64 {\n        return \"\"\n    }\n    let k = n % text.len()\n    let out = std.bytes.Bytes.new()\n    let i = k\n    while i < text.len() {\n        out.push_byte(text.byte(i))\n        i += 1u64\n    }\n    i = 0u64\n    while i < k {\n        out.push_byte(text.byte(i))\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if rotate_left(\"hello\", 2u64) == \"llohe\" { 0u8 } else { 1u8 }\n}\n\ntest \"rotate_left shifts bytes to the front and back\" {\n    assert rotate_left(\"hello\", 2u64) == \"llohe\"\n    assert rotate_left(\"abcde\", 1u64) == \"bcdea\"\n    assert rotate_left(\"abcde\", 4u64) == \"eabcd\"\n}\n\ntest \"rotate_left wraps around full turns\" {\n    assert rotate_left(\"hello\", 0u64) == \"hello\"\n    assert rotate_left(\"hello\", 5u64) == \"hello\"\n    assert rotate_left(\"hello\", 7u64) == \"llohe\"\n    assert rotate_left(\"\", 3u64) == \"\"\n}\n"
+}

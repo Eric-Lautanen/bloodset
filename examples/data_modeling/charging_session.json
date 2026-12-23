@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "charging_session",
+  "title": "Charging session methods for power and cost",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "energy"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `ChargingSession { pub kwh_milli: u64, pub minutes: u64 }` where `kwh_milli` is thousandths of a kilowatt-hour. Add methods `ChargingSession.average_watts(s) -> u64` returning `kwh_milli * 60 / minutes` (0 when minutes is 0), and `ChargingSession.cost_cents(s, cents_per_kwh) -> u64` returning `kwh_milli * cents_per_kwh / 1000`. Call both from `main` and test typical sessions, zero minutes, zero energy and a zero tariff.",
+  "body": "@derive(Copy, Eq)\npub struct ChargingSession {\n    pub kwh_milli: u64,\n    pub minutes: u64,\n}\n\npub fn ChargingSession.average_watts(s: ChargingSession) -> u64 {\n    if s.minutes == 0u64 {\n        return 0u64\n    }\n    s.kwh_milli * 60u64 / s.minutes\n}\n\npub fn ChargingSession.cost_cents(s: ChargingSession, cents_per_kwh: u64) -> u64 {\n    s.kwh_milli * cents_per_kwh / 1000u64\n}\n\npub fn main() -> u8 {\n    let s = ChargingSession { kwh_milli: 12500u64, minutes: 60u64 }\n    let watts = s.average_watts()\n    let cents = s.cost_cents(30u64)\n    if watts == 12500u64 && cents == 375u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"average_watts converts milli-kWh over minutes\" {\n    assert ChargingSession { kwh_milli: 6000u64, minutes: 60u64 }.average_watts() == 6000u64\n    assert ChargingSession { kwh_milli: 3000u64, minutes: 30u64 }.average_watts() == 6000u64\n    assert ChargingSession { kwh_milli: 2500u64, minutes: 150u64 }.average_watts() == 1000u64\n}\n\ntest \"cost_cents scales with energy and tariff\" {\n    let s = ChargingSession { kwh_milli: 20000u64, minutes: 90u64 }\n    assert s.cost_cents(25u64) == 500u64\n    assert s.cost_cents(0u64) == 0u64\n    assert ChargingSession { kwh_milli: 0u64, minutes: 10u64 }.cost_cents(40u64) == 0u64\n}\n\ntest \"zero minutes cannot divide\" {\n    let s = ChargingSession { kwh_milli: 5000u64, minutes: 0u64 }\n    assert s.average_watts() == 0u64\n    assert s.cost_cents(20u64) == 100u64\n}\n"
+}

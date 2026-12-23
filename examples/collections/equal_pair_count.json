@@ -1,0 +1,9 @@
+{
+  "category": "collections",
+  "slug": "equal_pair_count",
+  "title": "Count unordered pairs of equal values",
+  "difficulty": "intermediate",
+  "tags": ["collections", "map", "counting"],
+  "prompt": "Write `equal_pair_count(xs: Vec<u64>) -> u64` that counts how many unordered index pairs `(i, j)` with `i < j` have equal values. Count frequencies in a `Map`, then add `count * (count - 1) / 2` for every key using `keys_view`. Call it from `main` and test repeated groups, all-distinct input and empty input.",
+  "body": "pub fn equal_pair_count(xs: Vec<u64>) -> u64 {\n    let counts: Map<u64, u64> = Map.new()\n    for x in xs {\n        let next = (counts.lookup(x) ?? 0u64) + 1u64\n        counts.insert(x, next)\n    }\n    let total = 0u64\n    for key in counts.keys_view() {\n        let c = counts.lookup(key) ?? 0u64\n        total += c * (c - 1u64) / 2u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 1, 1, 2, 2, 3]\n    if equal_pair_count(xs) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"equal_pair_count counts pairs inside each group\" {\n    let xs: Vec<u64> = [1, 1, 1, 2, 2, 3]\n    assert equal_pair_count(xs) == 4u64\n    let pair: Vec<u64> = [5, 5]\n    assert equal_pair_count(pair) == 1u64\n}\n\ntest \"equal_pair_count is zero without duplicates\" {\n    let distinct: Vec<u64> = [1, 2, 3, 4]\n    assert equal_pair_count(distinct) == 0u64\n    let empty: Vec<u64> = []\n    assert equal_pair_count(empty) == 0u64\n    let one: Vec<u64> = [7]\n    assert equal_pair_count(one) == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "bike_share_fees",
+  "title": "Bike-share ride fee with free minutes",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "pricing",
+    "rounding"
+  ],
+  "prompt": "Write `extra_blocks(minutes: u64, free: u64) -> u64` that returns how many started 15-minute blocks follow the free window, and `ride_fee(minutes: u64, is_member: bool) -> u64` with a 150-cent unlock fee, a 45-minute free window for members at 10 cents per extra block, and a 30-minute free window for others at 25 cents per extra block. Call both from `main` and test the free window boundary and block rounding.",
+  "body": "priv fn extra_blocks(minutes: u64, free: u64) -> u64 {\n    if minutes <= free {\n        0u64\n    } else {\n        (minutes - free + 14u64) / 15u64\n    }\n}\n\npub fn ride_fee(minutes: u64, is_member: bool) -> u64 {\n    let base = 150u64\n    if is_member {\n        base + extra_blocks(minutes, 45u64) * 10u64\n    } else {\n        base + extra_blocks(minutes, 30u64) * 25u64\n    }\n}\n\npub fn main() -> u8 {\n    if ride_fee(30u64, false) == 150u64 && ride_fee(45u64, true) == 150u64 && ride_fee(46u64, true) == 160u64 { 0u8 } else { 1u8 }\n}\n\ntest \"rides within the free window cost only the unlock fee\" {\n    assert ride_fee(0u64, false) == 150u64\n    assert ride_fee(30u64, false) == 150u64\n    assert ride_fee(45u64, true) == 150u64\n    assert ride_fee(20u64, true) == 150u64\n}\n\ntest \"extra minutes charge per started 15-minute block\" {\n    assert ride_fee(31u64, false) == 175u64\n    assert ride_fee(45u64, false) == 175u64\n    assert ride_fee(46u64, false) == 200u64\n    assert ride_fee(46u64, true) == 160u64\n    assert ride_fee(60u64, true) == 160u64\n    assert ride_fee(61u64, true) == 170u64\n}\n\ntest \"long rides scale by whole blocks\" {\n    assert ride_fee(15u64, false) == 150u64\n    assert ride_fee(90u64, false) == 250u64\n    assert ride_fee(75u64, true) == 170u64\n}\n"
+}

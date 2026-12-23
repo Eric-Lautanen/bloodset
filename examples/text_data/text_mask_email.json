@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "text_mask_email",
+  "title": "Mask the local part of an email address",
+  "difficulty": "beginner",
+  "tags": ["text_data", "email", "privacy"],
+  "prompt": "Write `mask_email(text: str) -> str` that turns a simple email address `local@domain` into `first-letter***@domain`. Return the input unchanged when there is no `@`, more than one `@`, an empty local part, an empty domain or a space anywhere. Call it from `main` and test normal addresses, single-letter local parts and invalid input.",
+  "body": "pub fn mask_email(text: str) -> str {\n    let at = text.find(\"@\") ?? text.len()\n    if at == 0u64 || at >= text.len() {\n        return text.clone()\n    }\n    if (text.find(\" \") ?? text.len()) < text.len() {\n        return text.clone()\n    }\n    let domain = text[at + 1u64..text.len()]\n    if domain.len() == 0u64 {\n        return text.clone()\n    }\n    if (domain.find(\"@\") ?? domain.len()) < domain.len() {\n        return text.clone()\n    }\n    let out = std.bytes.Bytes.new()\n    out.push_byte(text.byte(0u64))\n    out.push_str(\"***@\")\n    out.push_str(domain)\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if mask_email(\"alice@example.com\") == \"a***@example.com\" { 0u8 } else { 1u8 }\n}\n\ntest \"mask_email keeps the first letter and the domain\" {\n    assert mask_email(\"bob@test.org\") == \"b***@test.org\"\n    assert mask_email(\"x@a.io\") == \"x***@a.io\"\n    assert mask_email(\"long.name+tag@mail.example\") == \"l***@mail.example\"\n}\n\ntest \"mask_email returns invalid addresses unchanged\" {\n    assert mask_email(\"no-at-sign\") == \"no-at-sign\"\n    assert mask_email(\"@example.com\") == \"@example.com\"\n    assert mask_email(\"user@\") == \"user@\"\n    assert mask_email(\"a@b@c\") == \"a@b@c\"\n    assert mask_email(\"bad user@example.com\") == \"bad user@example.com\"\n    assert mask_email(\"\") == \"\"\n}\n"
+}

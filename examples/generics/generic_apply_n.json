@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_apply_n",
+  "title": "Apply a closure to a value N times",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "closures",
+    "higher-order"
+  ],
+  "prompt": "Write `apply_n<T>(move value: T, n: u64, f: |T| -> T) -> T` that applies the closure `f` to the value `n` times and returns the final result, returning the original value when `n` is 0. Call it from `main` with a doubling closure on `u64` and a suffix closure on `str`, and test zero, one and several applications.\"",
+  "body": "pub fn apply_n<T>(move value: T, n: u64, f: |T| -> T) -> T {\n    let current = move value\n    let i = 0u64\n    while i < n {\n        current = f(current)\n        i += 1u64\n    }\n    current\n}\n\npub fn main() -> u8 {\n    let doubled = apply_n(1u64, 10u64, |x: u64| -> u64 { x * 2u64 })\n    let label = apply_n(\"ha\", 3u64, |s: str| -> str { \"${s}!\" })\n    if doubled == 1024u64 && label == \"ha!!!\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero applications return the original value\" {\n    assert apply_n(7u64, 0u64, |x: u64| -> u64 { x + 1u64 }) == 7u64\n    assert apply_n(\"start\", 0u64, |s: str| -> str { \"${s}!\" }) == \"start\"\n}\n\ntest \"one and several applications compose the closure\" {\n    assert apply_n(5u64, 1u64, |x: u64| -> u64 { x + 1u64 }) == 6u64\n    assert apply_n(5u64, 3u64, |x: u64| -> u64 { x + 1u64 }) == 8u64\n    assert apply_n(2u64, 5u64, |x: u64| -> u64 { x * 3u64 }) == 486u64\n}\n\ntest \"apply_n works on owned strings\" {\n    let out = apply_n(\"\", 4u64, |s: str| -> str { \"${s}ab\" })\n    assert out == \"abababab\"\n}\n"
+}

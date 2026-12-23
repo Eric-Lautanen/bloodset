@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "recipe_unit_scale",
+  "title": "Scale recipe gram amounts with rounding",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "recipes",
+    "rounding"
+  ],
+  "prompt": "Write `scale_grams(grams: u64, num: u64, den: u64) -> u64` that scales a gram amount by `num / den` and rounds half up, leaving the amount unchanged when `den` is zero, plus `scale_recipe(grams: Vec<u64>, num: u64, den: u64) -> Vec<u64>` that scales every ingredient. Call both from `main` and test doubling, halving, rounding ties and a zero denominator.",
+  "body": "pub fn scale_grams(grams: u64, num: u64, den: u64) -> u64 {\n    if den == 0u64 {\n        return grams\n    }\n    (grams * num + den / 2u64) / den\n}\n\npub fn scale_recipe(grams: Vec<u64>, num: u64, den: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for g in grams {\n        out.push(scale_grams(g, num, den))\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let base: Vec<u64> = [100u64, 250u64, 75u64]\n    let doubled = scale_recipe(base, 2u64, 1u64)\n    let halved = scale_recipe(base, 1u64, 2u64)\n    if doubled[1] == 500u64 && halved[2] == 38u64 { 0u8 } else { 1u8 }\n}\n\ntest \"doubling and tripling keep proportions\" {\n    assert scale_grams(120u64, 2u64, 1u64) == 240u64\n    assert scale_grams(120u64, 3u64, 2u64) == 180u64\n    assert scale_grams(0u64, 5u64, 2u64) == 0u64\n}\n\ntest \"halving rounds to the nearest gram\" {\n    assert scale_grams(75u64, 1u64, 2u64) == 38u64\n    assert scale_grams(101u64, 1u64, 2u64) == 51u64\n    assert scale_grams(100u64, 1u64, 2u64) == 50u64\n}\n\ntest \"a zero denominator leaves amounts unchanged\" {\n    assert scale_grams(80u64, 5u64, 0u64) == 80u64\n    let xs: Vec<u64> = [10u64, 20u64]\n    assert scale_recipe(xs, 2u64, 0u64) == [10u64, 20u64]\n}\n"
+}

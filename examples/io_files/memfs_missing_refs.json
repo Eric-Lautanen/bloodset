@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "memfs_missing_refs",
+  "title": "Report index entries whose files are missing",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "index"
+  ],
+  "prompt": "Write `missing_refs(index_path: str, base: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads one file name per line from a list file (ignoring blank lines) and returns the names whose file does not exist under `base`. Call it from `main` and test a mixed index, a complete index and an empty file under `provide { std.sys.MemFs }`.",
+  "body": "pub fn missing_refs(index_path: str, base: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(index_path)?\n    let missing: Vec<str> = []\n    for raw in text.split(\"\\n\") {\n        let name = \"${raw.trim()}\"\n        if name.len() > 0u64 {\n            let full = \"${base}/${name}\"\n            if !std.sys.Fs.exists(full)? {\n                missing.push(name)\n            }\n        }\n    }\n    missing\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.Fs.make_dir_all(\"/refs\")?\n            std.sys.write_text(\"/refs/a.txt\", \"a\")?\n            std.sys.write_text(\"/refs/c.txt\", \"c\")?\n            std.sys.write_text(\"/index.txt\", \"a.txt\\nmissing.txt\\n\\nc.txt\\n\")?\n            let got = missing_refs(\"/index.txt\", \"/refs\")?\n            got.len() == 1u64 && got[0] == \"missing.txt\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"missing_refs lists only absent files in order\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/refs\")?\n        std.sys.write_text(\"/refs/keep.txt\", \"x\")?\n        std.sys.write_text(\"/list.txt\", \"keep.txt\\ngone.txt\\nalso_gone.txt\\n\")?\n        let got = missing_refs(\"/list.txt\", \"/refs\")?\n        assert got.len() == 2u64\n        assert got[0] == \"gone.txt\" && got[1] == \"also_gone.txt\"\n    }\n}\n\ntest \"blank lines and complete indexes are handled\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/refs\")?\n        std.sys.write_text(\"/refs/one.txt\", \"1\")?\n        std.sys.write_text(\"/good.txt\", \"\\n one.txt \\n\\n\")?\n        assert missing_refs(\"/good.txt\", \"/refs\")?.len() == 0u64\n        std.sys.write_text(\"/empty.txt\", \"   \\n\")?\n        assert missing_refs(\"/empty.txt\", \"/refs\")?.len() == 0u64\n    }\n}\n"
+}

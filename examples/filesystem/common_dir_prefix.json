@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "common_dir_prefix",
+  "title": "Longest common directory prefix of two paths",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "paths",
+    "prefix"
+  ],
+  "prompt": "Write `common_prefix(a: str, b: str) -> str` that returns the leading segments shared by two `/`-separated paths, keeping a leading `/` only when both paths are absolute, returning `/` when both are absolute but share only the root, and returning an empty string when one path is absolute and the other is relative. Call it from `main` and test absolute paths, relative paths, mixed forms and identical paths.",
+  "body": "pub fn common_prefix(a: str, b: str) -> str {\n    let abs_a = a.starts_with(\"/\")\n    let abs_b = b.starts_with(\"/\")\n    if abs_a != abs_b {\n        return \"\"\n    }\n    let pa: Vec<str> = []\n    for seg in a.split(\"/\") {\n        let s = \"${seg}\"\n        if s.len() > 0u64 {\n            pa.push(s)\n        }\n    }\n    let pb: Vec<str> = []\n    for seg in b.split(\"/\") {\n        let s = \"${seg}\"\n        if s.len() > 0u64 {\n            pb.push(s)\n        }\n    }\n    let limit = if pa.len() < pb.len() { pa.len() } else { pb.len() }\n    let shared: Vec<str> = []\n    let i = 0u64\n    while i < limit {\n        if pa[i] != pb[i] {\n            i = limit\n        } else {\n            shared.push(pa[i].clone())\n            i += 1u64\n        }\n    }\n    if shared.len() == 0u64 {\n        if abs_a {\n            return \"/\"\n        }\n        return \"\"\n    }\n    let joined = std.text.join(shared, \"/\")\n    if abs_a {\n        \"/${joined}\"\n    } else {\n        joined\n    }\n}\n\npub fn main() -> u8 {\n    if common_prefix(\"/a/b/c.txt\", \"/a/b/d.txt\") == \"/a/b\" { 0u8 } else { 1u8 }\n}\n\ntest \"absolute paths share their leading directories\" {\n    assert common_prefix(\"/a/b/c.txt\", \"/a/b/d.txt\") == \"/a/b\"\n    assert common_prefix(\"/home/user/a\", \"/home/user/b/c\") == \"/home/user\"\n    assert common_prefix(\"/a/b\", \"/x/y\") == \"/\"\n}\n\ntest \"relative paths keep no leading slash\" {\n    assert common_prefix(\"src/app/main.blood\", \"src/app/lib.blood\") == \"src/app\"\n    assert common_prefix(\"src/a\", \"tests/a\") == \"\"\n    assert common_prefix(\"same/path\", \"same/path\") == \"same/path\"\n}\n\ntest \"mixed absolute and relative paths share nothing\" {\n    assert common_prefix(\"/src/a\", \"src/a\") == \"\"\n    assert common_prefix(\"src/a\", \"/src/a\") == \"\"\n}\n"
+}

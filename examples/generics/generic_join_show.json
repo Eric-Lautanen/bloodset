@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_join_show",
+  "title": "Join any Show values into a separated string",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "traits",
+    "show",
+    "strings"
+  ],
+  "prompt": "Write `join_show<T: std.Show + std.Clone>(xs: Vec<T>, sep: str) -> str` that renders each element with `std.text.show` and joins the text with `sep`, returning an empty string for an empty vector. Call it from `main` with numbers and booleans and test the separator, single elements, an empty separator and an empty vector.\"",
+  "body": "pub fn join_show<T: std.Show + std.Clone>(xs: Vec<T>, sep: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < xs.len() {\n        if i > 0u64 {\n            out.push_str(sep)\n        }\n        out.push_str(std.text.show(xs[i].clone()))\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1u64, 2u64, 3u64]\n    let flags: Vec<bool> = [true, false, true]\n    let empty: Vec<u64> = []\n    let ok = join_show(nums, \"-\") == \"1-2-3\" && join_show(flags, \",\") == \"true,false,true\" && join_show(empty, \",\") == \"\"\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"join_show inserts the separator between items\" {\n    let nums: Vec<u64> = [7u64, 8u64, 9u64]\n    assert join_show(nums, \", \") == \"7, 8, 9\"\n    let one: Vec<u64> = [42u64]\n    assert join_show(one, \"-\") == \"42\"\n}\n\ntest \"separator and empty inputs\" {\n    let nums: Vec<u64> = [1u64, 2u64]\n    assert join_show(nums, \"\") == \"12\"\n    let none: Vec<bool> = []\n    assert join_show(none, \"|\") == \"\"\n}\n\ntest \"booleans render as words\" {\n    let flags: Vec<bool> = [false, true]\n    assert join_show(flags, \" / \") == \"false / true\"\n}\n"
+}

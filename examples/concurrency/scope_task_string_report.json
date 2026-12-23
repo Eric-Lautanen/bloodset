@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "scope_task_string_report",
+  "title": "Join string results from two scoped forks into a report",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "fork",
+    "strings"
+  ],
+  "prompt": "Write private `left_label(x: u64) -> str` returning `L${x}` and `right_label(x: u64) -> str` returning `R${x}`, and `pair_report(a: u64, b: u64) -> str needs { std.tasks.Tasks }` that forks both labels in one `scope`, joins them with `std.tasks.Task.join_ok(move task)` and returns `${left}|${right}`. Call it from `main` and test several number pairs and zero under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn left_label(x: u64) -> str {\n    \"L${x}\"\n}\n\npriv fn right_label(x: u64) -> str {\n    \"R${x}\"\n}\n\npub fn pair_report(a: u64, b: u64) -> str needs { std.tasks.Tasks } {\n    scope {\n        let t1: std.tasks.Task<str, std.tasks.NoError> = fork { left_label(a) }\n        let t2: std.tasks.Task<str, std.tasks.NoError> = fork { right_label(b) }\n        let left = std.tasks.Task.join_ok(move t1)\n        let right = std.tasks.Task.join_ok(move t2)\n        \"${left}|${right}\"\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        pair_report(3u64, 4u64) == \"L3|R4\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"pair_report formats both joined labels\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert pair_report(1u64, 2u64) == \"L1|R2\"\n        assert pair_report(10u64, 20u64) == \"L10|R20\"\n        assert pair_report(0u64, 0u64) == \"L0|R0\"\n    }\n}\n"
+}

@@ -1,0 +1,9 @@
+{
+  "category": "algorithms",
+  "slug": "stock_profit_many",
+  "title": "Sum profits from many stock trades",
+  "difficulty": "beginner",
+  "tags": ["algorithms", "greedy", "prices"],
+  "prompt": "Write `max_profit(prices: Vec<u64>) -> u64` where any number of buy-then-sell trades is allowed, at most one share held at a time. Add every positive day-to-day gain to get the best total profit. Call it from `main` and test a falling price, a rising price and a zigzag series.",
+  "body": "pub fn max_profit(prices: Vec<u64>) -> u64 {\n    let total = 0u64\n    let i = 1u64\n    while i < prices.len() {\n        if prices[i] > prices[i - 1u64] {\n            total += prices[i] - prices[i - 1u64]\n        }\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let prices: Vec<u64> = [7, 1, 5, 3, 6, 4]\n    if max_profit(prices) == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"max_profit adds every rising step\" {\n    let zigzag: Vec<u64> = [7, 1, 5, 3, 6, 4]\n    assert max_profit(zigzag) == 7u64\n    let rising: Vec<u64> = [1, 2, 3, 4, 5]\n    assert max_profit(rising) == 4u64\n}\n\ntest \"max_profit is zero without gains\" {\n    let falling: Vec<u64> = [5, 4, 3, 2]\n    assert max_profit(falling) == 0u64\n    let flat: Vec<u64> = [3, 3, 3]\n    assert max_profit(flat) == 0u64\n    let empty: Vec<u64> = []\n    assert max_profit(empty) == 0u64\n}\n"
+}

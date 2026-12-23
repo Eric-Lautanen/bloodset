@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "channel_dedupe_adjacent",
+  "title": "Drop adjacent duplicates from a channel stream",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "channels",
+    "dedupe"
+  ],
+  "prompt": "Write `dedupe_stream(items: Vec<u64>) -> Vec<u64>` that sends every item into a `std.sync.Channel.new<u64>(16)`, drains it with `try_recv` until empty, keeps a value only when it differs from the previous item, releases the channel and returns the kept items in order. Call it from `main` and test mixed runs, all-equal values, alternating values and an empty list.",
+  "body": "pub fn dedupe_stream(items: Vec<u64>) -> Vec<u64> {\n    let ch = std.sync.Channel.new<u64>(16u64)\n    for x in items {\n        let _ = ch.try_send(x)\n    }\n    let out: Vec<u64> = []\n    let have_last = false\n    let last = 0u64\n    let done = false\n    while !done {\n        match ch.try_recv() {\n            .Ok(v) => {\n                if !have_last || v != last {\n                    out.push(v)\n                    last = v\n                    have_last = true\n                }\n            }\n            .Err(.Empty) => done = true,\n            .Err(.Closed) => done = true,\n        }\n    }\n    std.sync.Channel.release(move ch)\n    out\n}\n\npub fn main() -> u8 {\n    let items: Vec<u64> = [1u64, 1u64, 2u64, 2u64, 2u64, 1u64, 3u64]\n    let got = dedupe_stream(items)\n    if got == [1u64, 2u64, 1u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"dedupe_stream removes only adjacent repeats\" {\n    let items: Vec<u64> = [4u64, 4u64, 5u64, 4u64, 4u64, 6u64]\n    assert dedupe_stream(items) == [4u64, 5u64, 4u64, 6u64]\n}\n\ntest \"single runs and alternating values pass through\" {\n    let same: Vec<u64> = [7u64, 7u64, 7u64]\n    assert dedupe_stream(same) == [7u64]\n    let alt: Vec<u64> = [1u64, 2u64, 1u64, 2u64]\n    assert dedupe_stream(alt) == [1u64, 2u64, 1u64, 2u64]\n    let none: Vec<u64> = []\n    assert dedupe_stream(none).len() == 0u64\n}\n"
+}

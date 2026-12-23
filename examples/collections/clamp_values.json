@@ -1,0 +1,9 @@
+{
+  "category": "collections",
+  "slug": "clamp_values",
+  "title": "Clamp every value in a vector to a range",
+  "difficulty": "beginner",
+  "tags": ["collections", "vec", "bounds"],
+  "prompt": "Write `clamp_values(xs: Vec<u64>, lo: u64, hi: u64) -> Vec<u64>` that replaces every value below `lo` with `lo` and every value above `hi` with `hi`, keeping values inside the range unchanged. When `lo > hi`, clamp to `lo` for everything. Call it from `main` and test values on both sides, values inside the range and an empty vector.",
+  "body": "pub fn clamp_values(xs: Vec<u64>, lo: u64, hi: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in xs {\n        let v = if x < lo {\n            lo\n        } else if x > hi {\n            hi\n        } else {\n            x\n        }\n        out.push(v)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 5, 12]\n    if clamp_values(xs, 3u64, 10u64) == [3u64, 5u64, 10u64] { 0u8 } else { 1u8 }\n}\n\ntest \"clamp_values limits values at both ends\" {\n    let xs: Vec<u64> = [1, 5, 12, 10, 3]\n    assert clamp_values(xs, 3u64, 10u64) == [3u64, 5u64, 10u64, 10u64, 3u64]\n}\n\ntest \"clamp_values handles equal bounds and empty input\" {\n    let xs: Vec<u64> = [2, 4, 6]\n    assert clamp_values(xs, 5u64, 5u64) == [5u64, 5u64, 5u64]\n    let empty: Vec<u64> = []\n    assert clamp_values(empty, 1u64, 9u64).len() == 0u64\n}\n"
+}

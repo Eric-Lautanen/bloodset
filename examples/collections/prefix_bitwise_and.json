@@ -1,0 +1,9 @@
+{
+  "category": "collections",
+  "slug": "prefix_bitwise_and",
+  "title": "Running bitwise AND of a vector",
+  "difficulty": "intermediate",
+  "tags": ["collections", "vec", "bits"],
+  "prompt": "Write `prefix_and(xs: Vec<u64>) -> Vec<u64>` that returns for each index the bitwise AND of all elements from the start up to that index. Return an empty vector for empty input. Call it from `main` and test bits dropping across the vector, repeated values and an empty vector.",
+  "body": "pub fn prefix_and(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if xs.len() == 0u64 {\n        return out\n    }\n    let acc = xs[0]\n    out.push(acc)\n    let i = 1u64\n    while i < xs.len() {\n        acc = acc & xs[i]\n        out.push(acc)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [7, 3, 1, 15]\n    if prefix_and(xs) == [7u64, 3u64, 1u64, 1u64] { 0u8 } else { 1u8 }\n}\n\ntest \"prefix_and keeps only bits shared by all earlier values\" {\n    let xs: Vec<u64> = [7, 3, 1, 15]\n    assert prefix_and(xs) == [7u64, 3u64, 1u64, 1u64]\n    let same: Vec<u64> = [6, 6, 6]\n    assert prefix_and(same) == [6u64, 6u64, 6u64]\n}\n\ntest \"prefix_and handles one element and empty input\" {\n    let one: Vec<u64> = [9]\n    assert prefix_and(one) == [9u64]\n    let empty: Vec<u64> = []\n    assert prefix_and(empty).len() == 0u64\n}\n"
+}

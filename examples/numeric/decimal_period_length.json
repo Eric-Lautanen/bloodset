@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "decimal_period_length",
+  "title": "Repeating decimal period length of 1/n",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "decimals",
+    "remainders"
+  ],
+  "prompt": "Write `decimal_period(n: u64) -> Option<u64>` that returns how many digits repeat in the decimal expansion of `1/n`, or `Some(0)` when the expansion terminates (n divisible only by 2 and 5), and `None` for `n == 0`. Strip factors of 2 and 5 from `n`, then multiply remainders by 10 modulo the stripped value until the remainder returns to 1. Call it from `main` and test terminating values, repeating values and zero.",
+  "body": "pub fn decimal_period(n: u64) -> Option<u64> {\n    if n == 0u64 {\n        return Option.None\n    }\n    let m = n\n    while m % 2u64 == 0u64 {\n        m /= 2u64\n    }\n    while m % 5u64 == 0u64 {\n        m /= 5u64\n    }\n    if m == 1u64 {\n        return Option.Some(0u64)\n    }\n    let r = 10u64 % m\n    let length = 1u64\n    while r != 1u64 {\n        r = (r * 10u64) % m\n        length += 1u64\n    }\n    Option.Some(length)\n}\n\npub fn main() -> u8 {\n    if decimal_period(7u64) == .Some(6u64) && decimal_period(8u64) == .Some(0u64) && decimal_period(0u64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"terminating decimals have period zero\" {\n    assert decimal_period(1u64) == .Some(0u64)\n    assert decimal_period(2u64) == .Some(0u64)\n    assert decimal_period(4u64) == .Some(0u64)\n    assert decimal_period(5u64) == .Some(0u64)\n    assert decimal_period(8u64) == .Some(0u64)\n    assert decimal_period(20u64) == .Some(0u64)\n    assert decimal_period(125u64) == .Some(0u64)\n}\n\ntest \"repeating decimals report their cycle length\" {\n    assert decimal_period(3u64) == .Some(1u64)\n    assert decimal_period(6u64) == .Some(1u64)\n    assert decimal_period(7u64) == .Some(6u64)\n    assert decimal_period(11u64) == .Some(2u64)\n    assert decimal_period(12u64) == .Some(1u64)\n    assert decimal_period(14u64) == .Some(6u64)\n}\n\ntest \"longer cycles appear for larger primes\" {\n    assert decimal_period(13u64) == .Some(6u64)\n    assert decimal_period(17u64) == .Some(16u64)\n    assert decimal_period(21u64) == .Some(6u64)\n}\n\ntest \"zero has no decimal period\" {\n    assert decimal_period(0u64) is .None\n}\n"
+}

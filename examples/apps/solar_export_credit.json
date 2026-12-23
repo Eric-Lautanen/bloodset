@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "solar_export_credit",
+  "title": "Solar export energy and feed-in credit",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "energy",
+    "structs"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Meter { pub produced_kwh: u64, pub used_kwh: u64 }`. Write `exported_kwh(m: Meter) -> u64` that returns production above self-use and zero when the home used more than it produced, and `credit_cents(m: Meter, export_rate: u64) -> u64` that pays the export rate per exported kilowatt-hour. Call both from `main` and test surplus, deficit and break-even meters.",
+  "body": "@derive(Copy, Eq)\npub struct Meter {\n    pub produced_kwh: u64,\n    pub used_kwh: u64,\n}\n\npub fn exported_kwh(m: Meter) -> u64 {\n    if m.produced_kwh > m.used_kwh {\n        m.produced_kwh - m.used_kwh\n    } else {\n        0u64\n    }\n}\n\npub fn credit_cents(m: Meter, export_rate: u64) -> u64 {\n    exported_kwh(m) * export_rate\n}\n\npub fn main() -> u8 {\n    let m = Meter { produced_kwh: 32u64, used_kwh: 20u64 }\n    if exported_kwh(m) == 12u64 && credit_cents(m, 15u64) == 180u64 { 0u8 } else { 1u8 }\n}\n\ntest \"exported energy is production above self-use\" {\n    assert exported_kwh(Meter { produced_kwh: 10u64, used_kwh: 4u64 }) == 6u64\n    assert exported_kwh(Meter { produced_kwh: 4u64, used_kwh: 10u64 }) == 0u64\n    assert exported_kwh(Meter { produced_kwh: 5u64, used_kwh: 5u64 }) == 0u64\n}\n\ntest \"credit multiplies exported energy by the rate\" {\n    let m = Meter { produced_kwh: 30u64, used_kwh: 12u64 }\n    assert credit_cents(m, 0u64) == 0u64\n    assert credit_cents(m, 10u64) == 180u64\n    assert credit_cents(m, 25u64) == 450u64\n    let deficit = Meter { produced_kwh: 3u64, used_kwh: 9u64 }\n    assert credit_cents(deficit, 25u64) == 0u64\n}\n"
+}

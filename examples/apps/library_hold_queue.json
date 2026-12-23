@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "library_hold_queue",
+  "title": "Library hold queue with limited copies",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "queues",
+    "strings"
+  ],
+  "prompt": "Write `fulfill(queue: Vec<str>, copies: u64) -> (Vec<str>, Vec<str>)` that returns the holders who get the first `copies` places and the remaining waitlist in the same order, and `wait_position(queue: Vec<str>, target: str) -> Option<u64>` that returns the one-based place of `target` or `None` when absent. Call both from `main` and test ordered allocation, zero copies, and missing names.",
+  "body": "pub fn fulfill(queue: Vec<str>, copies: u64) -> (Vec<str>, Vec<str>) {\n    let ready: Vec<str> = []\n    let waiting: Vec<str> = []\n    let i = 0u64\n    while i < queue.len() {\n        if i < copies {\n            ready.push(queue[i].clone())\n        } else {\n            waiting.push(queue[i].clone())\n        }\n        i += 1u64\n    }\n    (ready, waiting)\n}\n\npub fn wait_position(queue: Vec<str>, target: str) -> Option<u64> {\n    let i = 0u64\n    while i < queue.len() {\n        if queue[i] == target {\n            return Option.Some(i + 1u64)\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let queue: Vec<str> = [\"ana\", \"ben\", \"cleo\", \"dan\"]\n    let (ready, waiting) = fulfill(queue, 2u64)\n    if ready.len() == 2u64 && waiting.len() == 2u64 && wait_position(waiting, \"dan\") == .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"fulfill hands out copies in queue order\" {\n    let queue: Vec<str> = [\"ana\", \"ben\", \"cleo\"]\n    let (ready, waiting) = fulfill(queue, 2u64)\n    assert ready.len() == 2u64 && ready[0] == \"ana\" && ready[1] == \"ben\"\n    assert waiting.len() == 1u64 && waiting[0] == \"cleo\"\n}\n\ntest \"fulfill keeps everyone waiting when there are no copies\" {\n    let queue: Vec<str> = [\"ana\", \"ben\"]\n    let (ready, waiting) = fulfill(queue, 0u64)\n    assert ready.len() == 0u64 && waiting.len() == 2u64\n    assert waiting[1] == \"ben\"\n}\n\ntest \"wait_position reports one-based places\" {\n    let queue: Vec<str> = [\"ana\", \"ben\", \"cleo\"]\n    assert wait_position(queue, \"ana\") is .Some(1u64)\n    assert wait_position(queue, \"cleo\") is .Some(3u64)\n    assert wait_position(queue, \"missing\") is .None\n}\n"
+}

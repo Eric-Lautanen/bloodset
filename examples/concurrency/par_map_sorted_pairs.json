@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_sorted_pairs",
+  "title": "Normalize number pairs with par_map",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "tuples"
+  ],
+  "prompt": "Write `sorted_pairs(xs: Vec<(u64, u64)>) -> Vec<(u64, u64)> needs { std.tasks.Tasks }` that returns each pair with the smaller number first using `std.tasks.par_map`. Call it from `main` and test unsorted pairs, equal values, order preservation and an empty list under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn sorted_pairs(xs: Vec<(u64, u64)>) -> Vec<(u64, u64)> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs, |p: (u64, u64)| -> (u64, u64) {\n        if p.0 <= p.1 {\n            p\n        } else {\n            (p.1, p.0)\n        }\n    })\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<(u64, u64)> = [(7u64, 2u64), (3u64, 9u64)]\n        let got = sorted_pairs(xs)\n        got.len() == 2u64 && got[0] == (2u64, 7u64) && got[1] == (3u64, 9u64)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"sorted_pairs puts the smaller value first\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<(u64, u64)> = [(8u64, 1u64), (4u64, 4u64), (2u64, 6u64), (9u64, 0u64)]\n        let got = sorted_pairs(xs)\n        assert got.len() == 4u64\n        assert got[0] == (1u64, 8u64) && got[1] == (4u64, 4u64)\n        assert got[2] == (2u64, 6u64) && got[3] == (0u64, 9u64)\n    }\n}\n\ntest \"sorted_pairs returns an empty vector for no pairs\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<(u64, u64)> = []\n        assert sorted_pairs(none).len() == 0u64\n    }\n}\n"
+}

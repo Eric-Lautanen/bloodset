@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "text_number_lines",
+  "title": "Prefix each line with a 1-based line number",
+  "difficulty": "beginner",
+  "tags": ["text_data", "lines", "format"],
+  "prompt": "Write `number_lines(text: str) -> str` that splits text on newline characters and prefixes every line with its 1-based number and `\": \"`, joining lines with `\\n`. Empty text has one empty line and becomes `\"1: \"`, and trailing newlines create a final empty numbered line the same way. Call it from `main` and test several lines, empty input, a trailing newline and text with an empty middle line.",
+  "body": "pub fn number_lines(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let number = 0u64\n    for line in text.split(\"\\n\") {\n        number += 1u64\n        if number > 1u64 {\n            out.push_byte(10u8)\n        }\n        out.push_u64(number)\n        out.push_str(\": \")\n        out.push_str(line)\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if number_lines(\"first\\nsecond\") == \"1: first\\n2: second\" { 0u8 } else { 1u8 }\n}\n\ntest \"number_lines numbers each line in order\" {\n    assert number_lines(\"alpha\\nbeta\\ngamma\") == \"1: alpha\\n2: beta\\n3: gamma\"\n    assert number_lines(\"only\") == \"1: only\"\n}\n\ntest \"number_lines handles empty text and trailing newlines\" {\n    assert number_lines(\"\") == \"1: \"\n    assert number_lines(\"a\\nb\\n\") == \"1: a\\n2: b\\n3: \"\n}\n\ntest \"number_lines keeps blank middle lines numbered\" {\n    assert number_lines(\"a\\n\\nc\") == \"1: a\\n2: \\n3: c\"\n    assert number_lines(\"\\n\") == \"1: \\n2: \"\n}\n"
+}

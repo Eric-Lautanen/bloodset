@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "apply_backspaces",
+  "title": "Apply backspace bytes to a text buffer",
+  "difficulty": "intermediate",
+  "tags": ["strings", "bytes", "editing"],
+  "prompt": "Write `apply_backspaces(text: str) -> Option<str>` that processes byte `8` as a backspace: remove the most recent ordinary byte from the buffer, or ignore the backspace when the buffer is empty. Return the resulting UTF-8 string, or `None` when the remaining bytes are not valid UTF-8. Call it from `main` and test deletions, leading backspaces and plain text.",
+  "body": "pub fn apply_backspaces(text: str) -> Option<str> {\n    let stack: Vec<u8> = []\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 8u8 {\n            if stack.len() > 0u64 {\n                let _ = stack.pop() catch {\n                    std.NotFound { .. } => 0u8,\n                }\n            }\n        } else {\n            stack.push(b)\n        }\n        i += 1u64\n    }\n    try {\n        Option.Some(std.text.from_utf8(stack)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if apply_backspaces(\"abc\\x08\\x08d\") == .Some(\"ad\") { 0u8 } else { 1u8 }\n}\n\ntest \"apply_backspaces removes the most recent byte\" {\n    assert apply_backspaces(\"abc\\x08\\x08d\") == .Some(\"ad\")\n    assert apply_backspaces(\"hello\\x08\") == .Some(\"hell\")\n    assert apply_backspaces(\"\\x08\\x08a\") == .Some(\"a\")\n}\n\ntest \"apply_backspaces keeps text without backspaces\" {\n    assert apply_backspaces(\"plain\") == .Some(\"plain\")\n    assert apply_backspaces(\"\") == .Some(\"\")\n}\n"
+}

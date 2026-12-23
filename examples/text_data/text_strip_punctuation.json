@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "text_strip_punctuation",
+  "title": "Strip punctuation but keep ASCII letters, digits and spaces",
+  "difficulty": "beginner",
+  "tags": ["text_data", "strings", "filter"],
+  "prompt": "Write `strip_punctuation(text: str) -> str` that keeps ASCII letters (`A-Z`, `a-z`), ASCII digits (`0-9`) and spaces, and drops every other byte, including tabs and newlines. Call it from `main` and test mixed punctuation, digits next to letters, whitespace kinds and text that is already clean.",
+  "body": "pub fn strip_punctuation(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let upper = b >= 'A' && b <= 'Z'\n        let lower = b >= 'a' && b <= 'z'\n        let digit = b >= '0' && b <= '9'\n        if upper || lower || digit || b == ' ' {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if strip_punctuation(\"Hello, world!\") == \"Hello world\" { 0u8 } else { 1u8 }\n}\n\ntest \"strip_punctuation removes punctuation and symbols\" {\n    assert strip_punctuation(\"a,b.c;d:e!\") == \"abcde\"\n    assert strip_punctuation(\"(x + y) = 42?\") == \"x  y  42\"\n    assert strip_punctuation(\"#hash @user $5\") == \"hash user 5\"\n}\n\ntest \"strip_punctuation drops tabs and newlines but keeps spaces\" {\n    assert strip_punctuation(\"one\\ttwo\\nthree\") == \"onetwothree\"\n    assert strip_punctuation(\"  keep  spaces  \") == \"  keep  spaces  \"\n}\n\ntest \"strip_punctuation returns empty text unchanged\" {\n    assert strip_punctuation(\"\") == \"\"\n    assert strip_punctuation(\"!?.,\") == \"\"\n    assert strip_punctuation(\"abc 123\") == \"abc 123\"\n}\n"
+}

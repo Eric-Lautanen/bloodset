@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "keyboard_shortcut",
+  "title": "Build keyboard shortcut labels from a struct",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "strings"
+  ],
+  "prompt": "Define a struct `Shortcut { pub ctrl: bool, pub shift: bool, pub alt: bool, pub key: str }`. Add `Shortcut.mod_count(s) -> u64` counting how many modifiers are held, and `Shortcut.label(s) -> str` that joins the held modifiers in the fixed order `Ctrl`, `Shift`, `Alt` with `+` and appends the key (for example `Ctrl+Shift+Alt+K`). Call both from `main` and test a plain key, one modifier, two modifiers and all three modifiers.",
+  "body": "pub struct Shortcut {\n    pub ctrl: bool,\n    pub shift: bool,\n    pub alt: bool,\n    pub key: str,\n}\n\npub fn Shortcut.mod_count(s: Shortcut) -> u64 {\n    let n = 0u64\n    if s.ctrl {\n        n += 1u64\n    }\n    if s.shift {\n        n += 1u64\n    }\n    if s.alt {\n        n += 1u64\n    }\n    n\n}\n\npub fn Shortcut.label(s: Shortcut) -> str {\n    let out = std.bytes.Bytes.new()\n    if s.ctrl {\n        out.push_str(\"Ctrl+\")\n    }\n    if s.shift {\n        out.push_str(\"Shift+\")\n    }\n    if s.alt {\n        out.push_str(\"Alt+\")\n    }\n    out.push_str(s.key)\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let save = Shortcut { ctrl: true, shift: false, alt: false, key: \"S\" }\n    let all = Shortcut { ctrl: true, shift: true, alt: true, key: \"K\" }\n    if save.label() == \"Ctrl+S\" && save.mod_count() == 1u64 && all.label() == \"Ctrl+Shift+Alt+K\" && all.mod_count() == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"label joins held modifiers in fixed order\" {\n    let plain = Shortcut { ctrl: false, shift: false, alt: false, key: \"F5\" }\n    assert plain.label() == \"F5\"\n    let both = Shortcut { ctrl: true, shift: false, alt: true, key: \"P\" }\n    assert both.label() == \"Ctrl+Alt+P\"\n    let shifted = Shortcut { ctrl: false, shift: true, alt: false, key: \"Tab\" }\n    assert shifted.label() == \"Shift+Tab\"\n}\n\ntest \"mod_count counts held modifiers\" {\n    let plain = Shortcut { ctrl: false, shift: false, alt: false, key: \"Enter\" }\n    assert plain.mod_count() == 0u64\n    let two = Shortcut { ctrl: true, shift: true, alt: false, key: \"Z\" }\n    assert two.mod_count() == 2u64\n}\n"
+}

@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "split_last_word",
+  "title": "Split off the last word of a trimmed line",
+  "difficulty": "beginner",
+  "tags": ["strings", "split", "bytes"],
+  "prompt": "Write `split_last_word(text: str) -> (str, str)` that trims spaces from both ends, finds the last inner space and returns the text before it and the text after it as owned strings. When there is no inner space, return the whole trimmed text and an empty string. Call it from `main` and test several words, one word and padded input.",
+  "body": "priv fn last_space(text: str) -> u64 {\n    let found = text.len()\n    let i = text.len()\n    while i > 0u64 {\n        if found == text.len() && text.byte(i - 1u64) == ' ' {\n            found = i - 1u64\n        }\n        i -= 1u64\n    }\n    found\n}\n\npub fn split_last_word(text: str) -> (str, str) {\n    let trimmed = text.trim()\n    let at = last_space(trimmed)\n    let head = trimmed[0..at].clone()\n    let tail = if at < trimmed.len() { trimmed[at + 1u64..trimmed.len()].clone() } else { \"\" }\n    (head, tail)\n}\n\npub fn main() -> u8 {\n    let (head, tail) = split_last_word(\"hello brave world\")\n    if head == \"hello brave\" && tail == \"world\" { 0u8 } else { 1u8 }\n}\n\ntest \"split_last_word splits at the final space\" {\n    let (a, b) = split_last_word(\"hello brave world\")\n    assert a == \"hello brave\" && b == \"world\"\n    let (c, d) = split_last_word(\"two words\")\n    assert c == \"two\" && d == \"words\"\n}\n\ntest \"split_last_word trims and handles a single word\" {\n    let (a, b) = split_last_word(\"  padded end  \")\n    assert a == \"padded\" && b == \"end\"\n    let (c, d) = split_last_word(\"solo\")\n    assert c == \"solo\" && d == \"\"\n    let (e, f) = split_last_word(\"\")\n    assert e == \"\" && f == \"\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_drain_jobs",
+  "title": "Queue jobs behind a mutex and drain them in one batch",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "queue"
+  ],
+  "prompt": "Write `add_job(m: Mutex<Vec<u64>>, id: u64)` that pushes a job id under the lock, and `drain_jobs(m: Mutex<Vec<u64>>) -> (u64, u64)` that returns `(count, id sum)` for all pending jobs and clears the queue. Call both from `main` and test several jobs, a second drain, and an empty queue.",
+  "body": "pub fn add_job(m: Mutex<Vec<u64>>, id: u64) {\n    m.with { mut xs => {\n        xs.push(id)\n    } }\n}\n\npub fn drain_jobs(m: Mutex<Vec<u64>>) -> (u64, u64) {\n    m.with { mut xs => {\n        let total = 0u64\n        let i = 0u64\n        while i < xs.len() {\n            total += xs[i]\n            i += 1u64\n        }\n        let count = xs.len()\n        xs.clear()\n        (count, total)\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    add_job(m, 4u64)\n    add_job(m, 10u64)\n    add_job(m, 7u64)\n    let (count, sum) = drain_jobs(m)\n    let _ = Mutex.into_inner(move m)\n    if count == 3u64 && sum == 21u64 { 0u8 } else { 1u8 }\n}\n\ntest \"drain_jobs returns every queued id once\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    add_job(m, 5u64)\n    add_job(m, 6u64)\n    let first = drain_jobs(m)\n    assert first.0 == 2u64 && first.1 == 11u64\n    let second = drain_jobs(m)\n    assert second.0 == 0u64 && second.1 == 0u64\n    let items = Mutex.into_inner(move m)\n    assert items.len() == 0u64\n}\n\ntest \"an empty queue drains to zero\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    let out = drain_jobs(m)\n    assert out.0 == 0u64 && out.1 == 0u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

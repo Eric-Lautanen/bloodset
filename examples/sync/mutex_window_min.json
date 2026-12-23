@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_window_min",
+  "title": "Track the minimum of a sliding window behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "window"
+  ],
+  "prompt": "Write `push_window(m: Mutex<Vec<u64>>, value: u64, cap: u64)` that appends `value` under `m.with { mut xs => ... }` and drops the oldest item with `drop_front` while the length exceeds `cap`, and `window_min(m: Mutex<Vec<u64>>) -> u64` that returns the smallest item under the lock, or 0 for an empty window. Call both from `main` and test eviction, an empty window and duplicate values.",
+  "body": "pub fn push_window(m: Mutex<Vec<u64>>, value: u64, cap: u64) {\n    m.with { mut xs => {\n        xs.push(value)\n        while cap > 0u64 && xs.len() > cap {\n            xs.drop_front(1)\n        }\n    } }\n}\n\npub fn window_min(m: Mutex<Vec<u64>>) -> u64 {\n    m.with { xs => {\n        if xs.len() == 0u64 {\n            return 0u64\n        }\n        let best = xs[0]\n        let i = 1u64\n        while i < xs.len() {\n            if xs[i] < best {\n                best = xs[i]\n            }\n            i += 1u64\n        }\n        best\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    push_window(m, 5u64, 3u64)\n    push_window(m, 2u64, 3u64)\n    push_window(m, 8u64, 3u64)\n    push_window(m, 1u64, 3u64)\n    let got = window_min(m)\n    let _ = Mutex.into_inner(move m)\n    if got == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"push_window evicts the oldest item past capacity\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    push_window(m, 9u64, 2u64)\n    push_window(m, 4u64, 2u64)\n    assert window_min(m) == 4u64\n    push_window(m, 6u64, 2u64)\n    assert window_min(m) == 4u64\n    push_window(m, 7u64, 2u64)\n    assert window_min(m) == 6u64\n    let items = Mutex.into_inner(move m)\n    assert items == [6u64, 7u64]\n}\n\ntest \"an empty window and duplicate values behave correctly\" {\n    let empty: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    assert window_min(empty) == 0u64\n    push_window(empty, 3u64, 3u64)\n    push_window(empty, 3u64, 3u64)\n    assert window_min(empty) == 3u64\n    let _ = Mutex.into_inner(move empty)\n}\n"
+}

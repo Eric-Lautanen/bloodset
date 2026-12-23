@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "snack_macros",
+  "title": "Scale nutrition macros and compute calories",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "nutrition"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Macros { pub protein_mg: u64, pub carbs_mg: u64, pub fat_mg: u64 }` holding macros per 100 grams. Add methods `Macros.scaled(m, total_g) -> Macros` that multiplies each macro by `total_g / 100`, and `Macros.calories(m) -> u64` returning `(protein_mg * 4 + carbs_mg * 4 + fat_mg * 9) / 1000`. Call both from `main` and test scaling to 50 grams and 0 grams, protein and fat calories, and a mixed food.",
+  "body": "@derive(Copy, Eq)\npub struct Macros {\n    pub protein_mg: u64,\n    pub carbs_mg: u64,\n    pub fat_mg: u64,\n}\n\npub fn Macros.scaled(m: Macros, total_g: u64) -> Macros {\n    Macros {\n        protein_mg: m.protein_mg * total_g / 100u64,\n        carbs_mg: m.carbs_mg * total_g / 100u64,\n        fat_mg: m.fat_mg * total_g / 100u64,\n    }\n}\n\npub fn Macros.calories(m: Macros) -> u64 {\n    (m.protein_mg * 4u64 + m.carbs_mg * 4u64 + m.fat_mg * 9u64) / 1000u64\n}\n\npub fn main() -> u8 {\n    let per100 = Macros { protein_mg: 10000u64, carbs_mg: 20000u64, fat_mg: 5000u64 }\n    let bar = per100.scaled(50u64)\n    if bar.protein_mg == 5000u64 && bar.calories() == 82u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"scaled multiplies each macro by grams over one hundred\" {\n    let per100 = Macros { protein_mg: 20000u64, carbs_mg: 10000u64, fat_mg: 4000u64 }\n    let half = per100.scaled(50u64)\n    assert half.protein_mg == 10000u64 && half.carbs_mg == 5000u64 && half.fat_mg == 2000u64\n    let none = per100.scaled(0u64)\n    assert none.protein_mg == 0u64 && none.calories() == 0u64\n}\n\ntest \"calories uses four, four and nine per gram\" {\n    let pure_protein = Macros { protein_mg: 10000u64, carbs_mg: 0u64, fat_mg: 0u64 }\n    assert pure_protein.calories() == 40u64\n    let pure_fat = Macros { protein_mg: 0u64, carbs_mg: 0u64, fat_mg: 10000u64 }\n    assert pure_fat.calories() == 90u64\n    let mixed = Macros { protein_mg: 5000u64, carbs_mg: 30000u64, fat_mg: 2000u64 }\n    assert mixed.calories() == 158u64\n}\n"
+}

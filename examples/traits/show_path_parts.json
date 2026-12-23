@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "show_path_parts",
+  "title": "Custom Show for a path built from string segments",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl",
+    "strings"
+  ],
+  "prompt": "Define `struct PathParts { pub segments: Vec<str> }` and implement `std.Show` so it prints a leading `/` plus each segment separated by `/`, with an empty segment list printing just `/`. Add `render_path(move segments: Vec<str>) -> str` using `std.text.show`. Call it from `main` and test three segments, one segment, the empty list and interpolation.\"",
+  "body": "pub struct PathParts {\n    pub segments: Vec<str>,\n}\n\nimpl std.Show for PathParts {\n    fn show(p: Self, mut s: str) {\n        if p.segments.len() == 0u64 {\n            s.push(\"/\")\n        } else {\n            for seg in p.segments {\n                s.push(\"/\")\n                s.push(\"${seg}\")\n            }\n        }\n    }\n}\n\npub fn render_path(move segments: Vec<str>) -> str {\n    std.text.show(PathParts { segments: segments })\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"usr\", \"local\", \"bin\"]\n    let empty: Vec<str> = []\n    let ok = render_path(move parts) == \"/usr/local/bin\" && render_path(move empty) == \"/\"\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"Show prefixes every segment with a slash\" {\n    let parts: Vec<str> = [\"etc\", \"hosts\"]\n    assert render_path(move parts) == \"/etc/hosts\"\n    let one: Vec<str> = [\"tmp\"]\n    assert render_path(move one) == \"/tmp\"\n}\n\ntest \"empty segment list prints the root path\" {\n    let empty: Vec<str> = []\n    assert render_path(move empty) == \"/\"\n}\n\ntest \"Show output works in interpolation\" {\n    let parts: Vec<str> = [\"home\", \"ada\"]\n    let p = PathParts { segments: parts }\n    assert \"path ${p}\" == \"path /home/ada\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha384_digest",
+  "title": "SHA-384 hex digest",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha384",
+    "hash"
+  ],
+  "prompt": "Write `sha384_hex(text: str) -> str` that hashes the UTF-8 bytes of `text` with `std.crypto.sha384` and returns lowercase hex. Call it from `main` and test the `abc` test vector, the 96-character output length, determinism, sensitivity to input changes and that joining two strings before hashing matches hashing the joined text.",
+  "body": "pub fn sha384_hex(text: str) -> str {\n    let data: [u8] = text\n    std.enc.hex_str(std.crypto.sha384(data))\n}\n\npub fn main() -> u8 {\n    let tag = sha384_hex(\"abc\")\n    if tag == \"cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7\" { 0u8 } else { 1u8 }\n}\n\ntest \"sha384 matches the abc test vector\" {\n    assert sha384_hex(\"abc\") == \"cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7\"\n}\n\ntest \"the digest is deterministic and 96 hex characters\" {\n    let a = sha384_hex(\"blood\")\n    let b = sha384_hex(\"blood\")\n    assert a == b\n    assert a.len() == 96u64\n    assert sha384_hex(\"\").len() == 96u64\n}\n\ntest \"different inputs give different digests\" {\n    let base = sha384_hex(\"hello\")\n    assert base != sha384_hex(\"hello!\")\n    assert base != sha384_hex(\"Hello\")\n    assert base != sha384_hex(\"\")\n}\n\ntest \"concatenated text hashes the same as the joined strings\" {\n    let left = \"hello\"\n    let right = \" blood\"\n    let joined = \"${left}${right}\"\n    assert sha384_hex(joined) == sha384_hex(\"hello blood\")\n    assert sha384_hex(left) != sha384_hex(\"hello blood\")\n    assert sha384_hex(right) != sha384_hex(\"hello blood\")\n}\n"
+}

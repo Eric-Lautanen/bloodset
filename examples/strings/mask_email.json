@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "mask_email",
+  "title": "Mask the local part of an email address",
+  "difficulty": "beginner",
+  "tags": ["strings", "bytes", "privacy"],
+  "prompt": "Write `mask_email(address: str) -> str` that keeps the first character of the local part, replaces the remaining local characters with `*`, and keeps the `@` and domain unchanged. Return `\"***\"` when there is no `@` or the local part is empty. Call it from `main` and test a normal address, a one-letter local part and invalid inputs.",
+  "body": "priv fn at_index(text: str) -> u64 {\n    let i = 0u64\n    while i < text.len() {\n        if text.byte(i) == '@' {\n            return i\n        }\n        i += 1u64\n    }\n    text.len()\n}\n\npub fn mask_email(address: str) -> str {\n    let at = at_index(address)\n    if at == 0u64 || at == address.len() {\n        return \"***\"\n    }\n    let out = std.bytes.Bytes.new()\n    out.push_byte(address.byte(0u64))\n    let i = 1u64\n    while i < at {\n        out.push_byte('*')\n        i += 1u64\n    }\n    while i < address.len() {\n        out.push_byte(address.byte(i))\n        i += 1u64\n    }\n    out.to_str() ?? \"***\"\n}\n\npub fn main() -> u8 {\n    if mask_email(\"alice@example.com\") == \"a****@example.com\" { 0u8 } else { 1u8 }\n}\n\ntest \"mask_email hides the local part after the first byte\" {\n    assert mask_email(\"alice@example.com\") == \"a****@example.com\"\n    assert mask_email(\"a@b.co\") == \"a@b.co\"\n    assert mask_email(\"bob.smith@mail.net\") == \"b********@mail.net\"\n}\n\ntest \"mask_email rejects missing or empty local parts\" {\n    assert mask_email(\"nope\") == \"***\"\n    assert mask_email(\"@example.com\") == \"***\"\n    assert mask_email(\"\") == \"***\"\n}\n"
+}

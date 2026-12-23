@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_zip3",
+  "title": "Zip three vectors into triples",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "vec",
+    "tuples",
+    "zip"
+  ],
+  "prompt": "Write `zip3<A: std.Clone, B: std.Clone, C: std.Clone>(xs: Vec<A>, ys: Vec<B>, zs: Vec<C>) -> Vec<(A, B, C)>` that pairs values by index up to the shortest input length. Call it from `main` and test equal lengths, each side being the shortest and empty inputs.\"",
+  "body": "pub fn zip3<A: std.Clone, B: std.Clone, C: std.Clone>(xs: Vec<A>, ys: Vec<B>, zs: Vec<C>) -> Vec<(A, B, C)> {\n    let out: Vec<(A, B, C)> = []\n    let first_two = if xs.len() < ys.len() { xs.len() } else { ys.len() }\n    let n = if first_two < zs.len() { first_two } else { zs.len() }\n    let i = 0u64\n    while i < n {\n        out.push((xs[i].clone(), ys[i].clone(), zs[i].clone()))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let ids: Vec<u64> = [1u64, 2u64, 3u64]\n    let names: Vec<str> = [\"a\", \"b\", \"c\"]\n    let flags: Vec<bool> = [true, false, true]\n    let rows = zip3(ids, names, flags)\n    let ok = rows.len() == 3u64 && rows[1].0 == 2u64 && rows[1].1 == \"b\" && rows[1].2 == false\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zip3 stops at the first shortest side\" {\n    let a: Vec<u64> = [1u64, 2u64]\n    let b: Vec<str> = [\"x\", \"y\", \"z\"]\n    let c: Vec<bool> = [true, false]\n    let rows = zip3(a, b, c)\n    assert rows.len() == 2u64\n    assert rows[0].0 == 1u64 && rows[0].1 == \"x\" && rows[0].2 == true\n    assert rows[1].0 == 2u64 && rows[1].1 == \"y\" && rows[1].2 == false\n}\n\ntest \"any short input truncates the result\" {\n    let one: Vec<u64> = [9u64]\n    let two: Vec<u64> = [8u64, 7u64]\n    let three: Vec<u64> = [6u64, 5u64, 4u64]\n    assert zip3(one, two, three).len() == 1u64\n    assert zip3(two, three, one).len() == 1u64\n    assert zip3(three, one, two).len() == 1u64\n}\n\ntest \"empty inputs produce no triples\" {\n    let nums: Vec<u64> = [1u64, 2u64]\n    let empty_u: Vec<u64> = []\n    let words: Vec<str> = [\"a\", \"b\"]\n    assert zip3(empty_u, nums, words).len() == 0u64\n    assert zip3(nums, words, empty_u).len() == 0u64\n}\n"
+}

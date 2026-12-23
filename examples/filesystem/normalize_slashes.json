@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "normalize_slashes",
+  "title": "Convert backslashes and collapse repeated slashes",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "normalization"
+  ],
+  "prompt": "Write `normalize_slashes(path: str) -> str` that turns every backslash into `/`, collapses repeated `/` into one, and drops a trailing `/` unless the path is the root `/`. Call it from `main` and test Windows-style paths, repeated separators, trailing slashes, the root and the empty string.",
+  "body": "pub fn normalize_slashes(path: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let prev_slash = false\n    let i = 0u64\n    while i < path.len() {\n        let b = path.byte(i)\n        if b == '\\\\' || b == '/' {\n            if !prev_slash {\n                out.push_byte('/')\n            }\n            prev_slash = true\n        } else {\n            out.push_byte(b)\n            prev_slash = false\n        }\n        i += 1u64\n    }\n    let text = out.to_str() ?? \"\"\n    if text.len() > 1u64 && text.byte(text.len() - 1u64) == '/' {\n        return text[0u64..text.len() - 1u64].clone()\n    }\n    text\n}\n\npub fn main() -> u8 {\n    if normalize_slashes(\"a\\\\b//c/\") == \"a/b/c\" { 0u8 } else { 1u8 }\n}\n\ntest \"backslashes become forward slashes\" {\n    assert normalize_slashes(\"a\\\\b\\\\c\") == \"a/b/c\"\n    assert normalize_slashes(\"\\\\server\\\\share\") == \"/server/share\"\n}\n\ntest \"repeated and trailing slashes are trimmed\" {\n    assert normalize_slashes(\"a///b\") == \"a/b\"\n    assert normalize_slashes(\"/a/b/\") == \"/a/b\"\n    assert normalize_slashes(\"///\") == \"/\"\n    assert normalize_slashes(\"/\") == \"/\"\n    assert normalize_slashes(\"\") == \"\"\n}\n"
+}

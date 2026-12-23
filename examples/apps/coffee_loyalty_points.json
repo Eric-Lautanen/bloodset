@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "coffee_loyalty_points",
+  "title": "Coffee loyalty points and free-cup redemption",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "loyalty",
+    "arithmetic"
+  ],
+  "prompt": "Write `earn_points(cents: u64, tier: u64) -> u64` that awards one point per whole dollar spent and doubles that for tier 2 and above, and `redeem_free_cups(points: u64) -> (u64, u64)` that returns the number of free cups at 150 points each and the leftover points. Call both from `main` and test partial dollars, tier doubling, and redemption remainders.",
+  "body": "pub fn earn_points(cents: u64, tier: u64) -> u64 {\n    let dollars = cents / 100u64\n    if tier >= 2u64 {\n        dollars * 2u64\n    } else {\n        dollars\n    }\n}\n\npub fn redeem_free_cups(points: u64) -> (u64, u64) {\n    (points / 150u64, points % 150u64)\n}\n\npub fn main() -> u8 {\n    let pts = earn_points(1499u64, 2u64)\n    let (cups, rest) = redeem_free_cups(pts)\n    if pts == 28u64 && cups == 0u64 && rest == 28u64 { 0u8 } else { 1u8 }\n}\n\ntest \"earn_points pays one point per dollar and doubles for gold\" {\n    assert earn_points(0u64, 1u64) == 0u64\n    assert earn_points(99u64, 1u64) == 0u64\n    assert earn_points(999u64, 1u64) == 9u64\n    assert earn_points(1000u64, 1u64) == 10u64\n    assert earn_points(1499u64, 2u64) == 28u64\n    assert earn_points(200u64, 5u64) == 4u64\n}\n\ntest \"redeem_free_cups trades 150 points per cup\" {\n    assert redeem_free_cups(0u64) == (0u64, 0u64)\n    assert redeem_free_cups(149u64) == (0u64, 149u64)\n    assert redeem_free_cups(150u64) == (1u64, 0u64)\n    assert redeem_free_cups(320u64) == (2u64, 20u64)\n    assert redeem_free_cups(1000u64) == (6u64, 100u64)\n}\n"
+}

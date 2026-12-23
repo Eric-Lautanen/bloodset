@@ -1,0 +1,9 @@
+{
+  "category": "basics",
+  "slug": "dial_rotation",
+  "title": "Rotation distance of a dial code",
+  "difficulty": "beginner",
+  "tags": ["basics", "loops", "bytes"],
+  "prompt": "Write `dial_rotation(code: str) -> u64` that starts a dial at `'0'` and adds the shortest rotation distance (`0..5`) to each digit in `code`. Treat a dial as circular with ten positions. Stop and return the total counted so far at the first non-digit byte. Call it from `main` and test zero distance, wrap-around and a non-digit stop.",
+  "body": "pub fn dial_rotation(code: str) -> u64 {\n    let total = 0u64\n    let prev = '0'\n    let i = 0u64\n    while i < code.len() {\n        let d = code.byte(i)\n        if d < '0' || d > '9' {\n            return total\n        }\n        let step = if d > prev { (d - prev).to_u64() } else { (prev - d).to_u64() }\n        if step < 5u64 {\n            total += step\n        } else {\n            total += 10u64 - step\n        }\n        prev = d\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if dial_rotation(\"911\") == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"dial_rotation counts shortest circular steps\" {\n    assert dial_rotation(\"000\") == 0u64\n    assert dial_rotation(\"911\") == 3u64\n    assert dial_rotation(\"55\") == 5u64\n}\n\ntest \"dial_rotation stops at the first non-digit\" {\n    assert dial_rotation(\"1a9\") == 1u64\n    assert dial_rotation(\"x\") == 0u64\n    assert dial_rotation(\"\") == 0u64\n}\n"
+}

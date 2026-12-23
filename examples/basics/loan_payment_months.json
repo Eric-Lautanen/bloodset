@@ -1,0 +1,9 @@
+{
+  "category": "basics",
+  "slug": "loan_payment_months",
+  "title": "Months to repay a loan with fixed payments",
+  "difficulty": "beginner",
+  "tags": ["basics", "loops", "finance"],
+  "prompt": "Write `months_to_repay(principal: u64, payment: u64) -> u64` that subtracts `payment` from `principal` each month until the debt reaches zero, allowing the last payment to be smaller, and returns the number of months. Return `0` when the payment is zero or the principal is already zero. Call it from `main` and test an uneven payoff, an exact payoff and the zero cases.",
+  "body": "pub fn months_to_repay(principal: u64, payment: u64) -> u64 {\n    if payment == 0u64 {\n        return 0u64\n    }\n    let owed = principal\n    let months = 0u64\n    while owed > 0u64 {\n        if owed < payment {\n            owed = 0u64\n        } else {\n            owed -= payment\n        }\n        months += 1u64\n    }\n    months\n}\n\npub fn main() -> u8 {\n    if months_to_repay(100u64, 30u64) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"months_to_repay handles a smaller final payment\" {\n    assert months_to_repay(100u64, 30u64) == 4u64\n    assert months_to_repay(100u64, 100u64) == 1u64\n    assert months_to_repay(101u64, 50u64) == 3u64\n}\n\ntest \"months_to_repay returns zero for zero debt or payment\" {\n    assert months_to_repay(0u64, 25u64) == 0u64\n    assert months_to_repay(250u64, 0u64) == 0u64\n}\n"
+}

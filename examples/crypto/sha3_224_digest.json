@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha3_224_digest",
+  "title": "SHA3-224 hex digest",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha3",
+    "hash"
+  ],
+  "prompt": "Write `sha3_224_hex(text: str) -> str` that hashes the UTF-8 bytes of `text` with `std.crypto.sha3_224` and returns lowercase hex. Call it from `main` and test the `abc` test vector, the 56-character output length, determinism and sensitivity to input changes.",
+  "body": "pub fn sha3_224_hex(text: str) -> str {\n    let data: [u8] = text\n    std.enc.hex_str(std.crypto.sha3_224(data))\n}\n\npub fn main() -> u8 {\n    let tag = sha3_224_hex(\"abc\")\n    if tag == \"e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf\" { 0u8 } else { 1u8 }\n}\n\ntest \"sha3_224 matches the abc test vector\" {\n    assert sha3_224_hex(\"abc\") == \"e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf\"\n}\n\ntest \"the digest is deterministic and 56 hex characters\" {\n    let a = sha3_224_hex(\"blood\")\n    let b = sha3_224_hex(\"blood\")\n    assert a == b\n    assert a.len() == 56u64\n    assert sha3_224_hex(\"\").len() == 56u64\n}\n\ntest \"different inputs give different digests\" {\n    let base = sha3_224_hex(\"hello\")\n    assert base != sha3_224_hex(\"hello!\")\n    assert base != sha3_224_hex(\"Hello\")\n    assert base != sha3_224_hex(\"\")\n    assert sha3_224_hex(\"a\") != sha3_224_hex(\"aa\")\n}\n"
+}

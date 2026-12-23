@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_group_adjacent",
+  "title": "Group adjacent equal elements into sub-vectors",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "vec",
+    "equality",
+    "grouping"
+  ],
+  "prompt": "Write `group_adjacent<T: std.Eq + std.Clone>(xs: Vec<T>) -> Vec<Vec<T>>` that collapses runs of equal neighbours into sub-vectors, preserving order. Call it from `main` with numbers and test mixed runs, one long run, all-distinct input, single elements and empty input.\"",
+  "body": "pub fn group_adjacent<T: std.Eq + std.Clone>(xs: Vec<T>) -> Vec<Vec<T>> {\n    let groups: Vec<Vec<T>> = []\n    let i = 0u64\n    while i < xs.len() {\n        let current: Vec<T> = []\n        current.push(xs[i].clone())\n        i += 1u64\n        while i < xs.len() && xs[i].clone() == current[0].clone() {\n            current.push(xs[i].clone())\n            i += 1u64\n        }\n        groups.push(current)\n    }\n    groups\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 1u64, 2u64, 3u64, 3u64]\n    let groups = group_adjacent(xs)\n    if groups.len() == 3u64 && groups[0].len() == 2u64 && groups[1][0] == 2u64 && groups[2].len() == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"adjacent equal values share a group\" {\n    let xs: Vec<u64> = [4u64, 4u64, 4u64, 9u64, 2u64, 2u64]\n    let groups = group_adjacent(xs)\n    assert groups.len() == 3u64\n    assert groups[0].len() == 3u64\n    assert groups[1].len() == 1u64 && groups[1][0] == 9u64\n    assert groups[2].len() == 2u64\n}\n\ntest \"distinct and empty inputs behave\" {\n    let xs: Vec<bool> = [true, false, true]\n    let groups = group_adjacent(xs)\n    assert groups.len() == 3u64\n    let none: Vec<u64> = []\n    assert group_adjacent(none).len() == 0u64\n    let one: Vec<u64> = [7u64]\n    let single = group_adjacent(one)\n    assert single.len() == 1u64 && single[0][0] == 7u64\n}\n\ntest \"strings group by equal text\" {\n    let words: Vec<str> = [\"a\", \"a\", \"b\", \"a\"]\n    let groups = group_adjacent(words)\n    assert groups.len() == 3u64\n    assert groups[0].len() == 2u64\n    assert groups[2][0] == \"a\"\n}\n"
+}

@@ -1,0 +1,9 @@
+{
+  "category": "basics",
+  "slug": "grade_curve_top",
+  "title": "Apply a bonus to a score capped at one hundred",
+  "difficulty": "beginner",
+  "tags": ["basics", "conditionals", "scores"],
+  "prompt": "Write `curved(score: u64, bonus: u64) -> u64` that adds `bonus` to `score` but never returns more than `100`. Write `passed(score: u64, bonus: u64) -> bool` that is true when the curved score is at least `60`. Call both from `main` and test below the cap, at the cap and a zero bonus.",
+  "body": "pub fn curved(score: u64, bonus: u64) -> u64 {\n    if score + bonus > 100u64 {\n        100u64\n    } else {\n        score + bonus\n    }\n}\n\npub fn passed(score: u64, bonus: u64) -> bool {\n    curved(score, bonus) >= 60u64\n}\n\npub fn main() -> u8 {\n    if curved(95u64, 10u64) == 100u64 && passed(55u64, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"curved caps the total score at one hundred\" {\n    assert curved(40u64, 10u64) == 50u64\n    assert curved(95u64, 10u64) == 100u64\n    assert curved(100u64, 0u64) == 100u64\n    assert curved(100u64, 50u64) == 100u64\n}\n\ntest \"passed checks the curved score against sixty\" {\n    assert !passed(50u64, 5u64)\n    assert passed(55u64, 5u64)\n    assert passed(70u64, 0u64)\n}\n"
+}

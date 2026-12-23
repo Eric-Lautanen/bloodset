@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_top_two_gap",
+  "title": "Track the gap between the two best scores behind a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "scores"
+  ],
+  "prompt": "Define `@derive(Copy) pub struct TopTwo { pub best: u64, pub second: u64 }`. Write `offer(m: Mutex<TopTwo>, score: u64)` that keeps the two highest values seen so far under `m.with { mut t => ... }`, and `gap(m: Mutex<TopTwo>) -> u64` returning `best - second` under the lock. Call both from `main` and test an unsorted sequence, repeated top scores and an untouched mutex.",
+  "body": "@derive(Copy)\npub struct TopTwo {\n    pub best: u64,\n    pub second: u64,\n}\n\npub fn offer(m: Mutex<TopTwo>, score: u64) {\n    m.with { mut t => {\n        if score > t.best {\n            t.second = t.best\n            t.best = score\n        } else if score > t.second {\n            t.second = score\n        }\n    } }\n}\n\npub fn gap(m: Mutex<TopTwo>) -> u64 {\n    m.with { t => t.best - t.second }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<TopTwo> = Mutex.new(TopTwo { best: 0u64, second: 0u64 })\n    offer(m, 5u64)\n    offer(m, 9u64)\n    offer(m, 7u64)\n    let got = gap(m)\n    let final = Mutex.into_inner(move m)\n    if got == 2u64 && final.best == 9u64 && final.second == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"offer keeps the two highest scores\" {\n    let m: Mutex<TopTwo> = Mutex.new(TopTwo { best: 0u64, second: 0u64 })\n    offer(m, 2u64)\n    offer(m, 8u64)\n    offer(m, 5u64)\n    offer(m, 6u64)\n    assert gap(m) == 2u64\n    let final = Mutex.into_inner(move m)\n    assert final.best == 8u64 && final.second == 6u64\n}\n\ntest \"equal top scores close the gap and an empty mutex has none\" {\n    let empty: Mutex<TopTwo> = Mutex.new(TopTwo { best: 0u64, second: 0u64 })\n    assert gap(empty) == 0u64\n    offer(empty, 4u64)\n    offer(empty, 4u64)\n    assert gap(empty) == 0u64\n    let final = Mutex.into_inner(move empty)\n    assert final.best == 4u64 && final.second == 4u64\n}\n"
+}
