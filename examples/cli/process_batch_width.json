@@ -1,0 +1,16 @@
+{
+  "category": "cli",
+  "slug": "process_batch_width",
+  "title": "Run child processes with bounded batch width",
+  "difficulty": "advanced",
+  "tags": [
+    "cli",
+    "process",
+    "batch",
+    "native"
+  ],
+  "prompt": "Using `std.sys.run_batch` on the native engine (`ffi: Ffi {}` manifest), write `shell_command(script)` that uses `cmd.exe /c` on Windows and `/bin/sh -c` elsewhere, plus `batch_lines(words)` that runs echo commands at width 2 and returns trimmed stdout in input order. Test output order, empty input, and each child exit status.",
+  "body": "priv fn shell_command(script: str) -> std.sys.Command {\n    if std.os.target_os() == 2u8 {\n        let cmd = std.sys.command(\"cmd.exe\")\n        std.sys.arg(mut cmd, \"/c\")\n        std.sys.arg(mut cmd, script)\n        cmd\n    } else {\n        let cmd = std.sys.command(\"/bin/sh\")\n        std.sys.arg(mut cmd, \"-c\")\n        std.sys.arg(mut cmd, script)\n        cmd\n    }\n}\n\npriv fn echo_command(word: str) -> std.sys.Command {\n    shell_command(\"echo ${word}\")\n}\n\npub fn batch_lines(words: Vec<str>) -> Vec<str> needs { std.sys.Process } fails { std.sys.IoError } {\n    let cmds: Vec<std.sys.Command> = []\n    for word in words {\n        cmds.push(echo_command(word))\n    }\n    let outputs = std.sys.run_batch(cmds, 2u64)?\n    let lines: Vec<str> = []\n    for out in outputs {\n        lines.push(out.stdout.trim().clone())\n    }\n    lines\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.SystemProcess } {\n        try {\n            let words: Vec<str> = [\"one\", \"two\", \"three\"]\n            let lines = batch_lines(words)?\n            lines.len() == 3u64 && lines[0] == \"one\" && lines[2] == \"three\"\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"batch results keep input order with width two\" {\n    provide { std.sys.SystemProcess } {\n        let words: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n        let lines = batch_lines(words)?\n        assert lines.len() == 4u64\n        assert lines[0] == \"alpha\" && lines[1] == \"beta\"\n        assert lines[2] == \"gamma\" && lines[3] == \"delta\"\n    }\n}\n\ntest \"empty batch returns no outputs\" {\n    provide { std.sys.SystemProcess } {\n        let none: Vec<str> = []\n        assert batch_lines(none)?.len() == 0u64\n    }\n}\n\ntest \"batch reports each child exit status\" {\n    provide { std.sys.SystemProcess } {\n        let cmds: Vec<std.sys.Command> = [echo_command(\"ok\"), shell_command(\"exit 3\")]\n        let outputs = std.sys.run_batch(cmds, 2u64)?\n        assert outputs.len() == 2u64\n        assert outputs[0].stdout.trim() == \"ok\"\n        let ok_code = match outputs[0].status {\n            std.sys.Exit.Code { code } => code == 0u8,\n            _ => false,\n        }\n        let fail_code = match outputs[1].status {\n            std.sys.Exit.Code { code } => code == 3u8,\n            _ => false,\n        }\n        assert ok_code && fail_code\n        assert !outputs[0].timed_out && !outputs[1].timed_out\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

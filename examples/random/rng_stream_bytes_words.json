@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_stream_bytes_words",
+  "title": "Decode SplitMix stream bytes into words",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "bytes"
+  ],
+  "prompt": "Using `std.rand.stream_bytes(seed, n)`, write `stream_prefix(seed, count)` and `stream_words(seed, words)` that decode each 8-byte group as a big-endian `u64`. Test byte length, empty streams, determinism, and parity with `std.rand.splitmix_word`.",
+  "body": "pub fn stream_prefix(seed: u64, count: u64) -> Vec<u8> {\n    std.rand.stream_bytes(seed, count)\n}\n\npub fn stream_words(seed: u64, words: u64) -> Vec<u64> {\n    let bytes = std.rand.stream_bytes(seed, words * 8u64)\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < words {\n        let base = i * 8u64\n        let value = 0u64\n        let j = 0u64\n        while j < 8u64 {\n            value = (value << 8u64) | bytes[base + j].to_u64()\n            j += 1u64\n        }\n        out.push(value)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let prefix = stream_prefix(5u64, 10u64)\n    let words = stream_words(5u64, 3u64)\n    if prefix.len() == 10u64\n        && words.len() == 3u64\n        && words[0u64] == std.rand.splitmix_word(5u64, 0u64)\n        && words[2u64] == std.rand.splitmix_word(5u64, 2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"stream prefix length and repeatability\" {\n    assert stream_prefix(8u64, 0u64).len() == 0u64\n    assert stream_prefix(8u64, 17u64).len() == 17u64\n    assert stream_prefix(8u64, 32u64) == stream_prefix(8u64, 32u64)\n    assert stream_prefix(8u64, 32u64) != stream_prefix(9u64, 32u64)\n}\n\ntest \"decoded words match direct SplitMix words\" {\n    let decoded = stream_words(2024u64, 5u64)\n    let i = 0u64\n    while i < 5u64 {\n        assert decoded[i] == std.rand.splitmix_word(2024u64, i)\n        i += 1u64\n    }\n    assert stream_words(2024u64, 0u64).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

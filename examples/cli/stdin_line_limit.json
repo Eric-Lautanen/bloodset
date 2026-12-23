@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "stdin_line_limit",
+  "title": "Bound stdin lines with StdinLineReader options",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "stdin",
+    "limits",
+    "errors"
+  ],
+  "prompt": "Write `line_count(max_bytes)` that reads stdin with `std.io.StdinLineReader` configured with `std.io.Options { max_line_bytes, buffer_bytes }` and returns `(count, truncated)`, catching `std.io.TooLong` as `truncated = true`. Test lines at the limit, one byte over, a short line followed by a long line, and empty input under `std.sys.Stdio.Capture`.",
+  "body": "pub fn line_count(max_bytes: u64) -> (u64, bool) needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {\n    let opts = std.io.Options { max_line_bytes: max_bytes, buffer_bytes: 0u64 }\n    let reader = std.io.StdinLineReader.new(opts)\n    let count = 0u64\n    try {\n        while reader.next_line()? is .Some(line) {\n            let _ = line\n            count += 1u64\n        }\n        (count, false)\n    } catch {\n        std.io.TooLong { .. } => (count, true),\n        _ => ?,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"alpha\\nbeta\\n\")\n        try {\n            line_count(8u64)? == (2u64, false)\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"a line exactly at the limit is accepted\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"12345678\\n\")\n        assert line_count(8u64)? == (1u64, false)\n    }\n}\n\ntest \"a line one byte over the limit is rejected\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"123456789\\n\")\n        assert line_count(8u64)? == (0u64, true)\n    }\n}\n\ntest \"earlier lines are counted before a too-long line\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"ok\\n123456789\\nmore\\n\")\n        assert line_count(8u64)? == (1u64, true)\n    }\n}\n\ntest \"empty stdin reports zero without truncation\" {\n    provide { std.sys.Stdio.Capture } {\n        assert line_count(8u64)? == (0u64, false)\n    }\n}\n"
+}

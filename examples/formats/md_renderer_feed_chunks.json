@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "md_renderer_feed_chunks",
+  "title": "Stream Markdown chunks through Renderer.feed",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "md",
+    "markdown",
+    "streaming"
+  ],
+  "prompt": "Use `md.Renderer.html`, `Renderer.feed`, `Renderer.finish_into`, and `md.Out` to write `render_chunks(src, chunk_size)` that renders Markdown in fixed chunk sizes. Compare it with `md.to_html_with` for headings, code fences, lists, CRLF input, and empty input.",
+  "body": "pub fn render_chunks(src: str, chunk_size: u64) -> str {\n    let out = md.Out.new(src.len + 64u64)\n    let renderer = md.Renderer.html(md.Options.gfm())\n    let data: [u8] = std.bytes.of_str(src)\n    let pos = 0u64\n    while pos < data.len {\n        let end: u64 = std.num.min<u64>(pos + chunk_size, data.len)\n        renderer.feed(data[pos..end], mut out)\n        pos = end\n    }\n    renderer.finish_into(mut out)\n    out.finish()\n}\n\npub fn render_whole(src: str) -> str {\n    md.to_html_with(src, md.Options.gfm())\n}\n\npub fn main() -> u8 {\n    let sample = \"# Title\\n\\nA **bold** line.\\n\\n```blood\\nlet x = 1\\n```\\n\"\n    if render_chunks(sample, 1u64) == render_whole(sample) { 0u8 } else { 1u8 }\n}\n\ntest \"chunked rendering matches whole rendering at small sizes\" {\n    let sample = \"# Title\\n\\nA **bold** line.\\n\\n- one\\n- two\\n\"\n    let whole = render_whole(sample)\n    let size = 1u64\n    while size <= 9u64 {\n        assert render_chunks(sample, size) == whole\n        size += 1u64\n    }\n}\n\ntest \"code fence split across chunks keeps tags balanced\" {\n    let sample = \"```blood\\nlet x = 1\\n```\\n\"\n    let html = render_chunks(sample, 2u64)\n    assert html == render_whole(sample)\n    assert html.contains(\"<pre>\")\n    assert html.contains(\"<code\")\n}\n\ntest \"crlf and empty input render consistently\" {\n    let crlf = \"line one\\r\\n\\r\\nline **two**\\r\\n\"\n    assert render_chunks(crlf, 1u64) == render_whole(crlf)\n    assert render_chunks(\"\", 4u64) == \"\"\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

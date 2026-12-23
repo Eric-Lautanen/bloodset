@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_bootstrap_mean",
+  "title": "Bootstrap resample mean from seeded draws",
+  "difficulty": "advanced",
+  "tags": [
+    "random",
+    "bootstrap",
+    "statistics"
+  ],
+  "prompt": "Using `std.rand.seeded` and `Rng.below`, write `bootstrap_mean(seed, data, samples)` that builds each sample by drawing `data.len()` random elements with replacement, averages each sample, and returns the mean of those sample means. Test empty input, zero samples, a constant dataset, repeatability, and result bounds.",
+  "body": "pub fn bootstrap_mean(seed: u64, data: Vec<f64>, samples: u64) -> f64 {\n    if data.len() == 0u64 || samples == 0u64 {\n        return 0.0f64\n    }\n    let rng = std.rand.seeded(seed)\n    let total = 0.0f64\n    let s = 0u64\n    while s < samples {\n        let sum = 0.0f64\n        let j = 0u64\n        while j < data.len() {\n            let index = rng.below(data.len())\n            sum += data[index]\n            j += 1u64\n        }\n        total += sum / data.len().to_f64()\n        s += 1u64\n    }\n    total / samples.to_f64()\n}\n\npub fn main() -> u8 {\n    let data: Vec<f64> = [1.0, 2.0, 3.0, 4.0]\n    let mean = bootstrap_mean(8u64, data, 40u64)\n    if mean >= 1.0f64 && mean <= 4.0f64 && mean == bootstrap_mean(8u64, data, 40u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"constant data gives a constant bootstrap mean\" {\n    let data: Vec<f64> = [4.0, 4.0, 4.0]\n    assert bootstrap_mean(3u64, data, 25u64) == 4.0f64\n}\n\ntest \"bootstrap mean repeats and stays within data bounds\" {\n    let data: Vec<f64> = [1.0, 2.0, 3.0, 4.0]\n    let a = bootstrap_mean(15u64, data, 60u64)\n    let b = bootstrap_mean(15u64, data, 60u64)\n    assert a == b\n    assert a >= 1.0f64 && a <= 4.0f64\n    assert a > 2.0f64 && a < 3.0f64\n}\n\ntest \"empty input and zero samples return zero\" {\n    let empty: Vec<f64> = []\n    assert bootstrap_mean(1u64, empty, 10u64) == 0.0f64\n    let data: Vec<f64> = [2.0, 3.0]\n    assert bootstrap_mean(1u64, data, 0u64) == 0.0f64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

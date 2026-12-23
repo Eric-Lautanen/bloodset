@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "semver_format_into_buffer",
+  "title": "Format semantic versions into a caller buffer",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "semver",
+    "format",
+    "buffer"
+  ],
+  "prompt": "Use `pkg/semver` `Version.parse`, `formatted_len`, and `format_into` to write `format_version(text)` that writes the version into a fixed byte buffer and returns its length and text. Test full prerelease and build tags, negative-parse rejection, and zero-allocation-friendly length checks.",
+  "body": "pub fn format_version(text: str) -> Option<(u64, str)> {\n    try {\n        let version = semver.Version.parse(text)?\n        let need = version.formatted_len()\n        let buf: [u8; 64] = [0u8; 64]\n        let written = version.format_into(mut buf)?\n        let out: str = std.bytes.to_str(buf[0u64..written])?.clone()\n        Option.Some((need, out))\n    } catch {\n        semver.Error { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let got = format_version(\"1.2.3-alpha.1+build.7\")\n    if got == Option.Some((21u64, \"1.2.3-alpha.1+build.7\")) { 0u8 } else { 1u8 }\n}\n\ntest \"prerelease and build metadata format into the buffer\" {\n    let text = \"1.2.3-alpha.1+build.7\"\n    let got = format_version(text) ?? (0u64, \"\")\n    assert got.0 == text.len\n    assert got.1 == text\n    assert semver.Version.parse(text)?.to_str() == text\n}\n\ntest \"plain versions report exact written length\" {\n    let got = format_version(\"10.0.1\") ?? (0u64, \"\")\n    assert got.0 == 6u64\n    assert got.1 == \"10.0.1\"\n    assert got.0 == semver.Version.parse(\"10.0.1\")?.formatted_len()\n}\n\ntest \"invalid versions are rejected\" {\n    assert format_version(\"01.2.3\") is .None\n    assert format_version(\"1.2\") is .None\n    assert format_version(\"v1.2.3\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}

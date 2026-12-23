@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "regex_named_capture_groups",
+  "title": "Extract named regex captures into pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "captures",
+    "named_groups"
+  ],
+  "prompt": "Compile the pattern `(?P<key>[a-z]+)=(?<value>[0-9]+)` with `pkg/regex`, then write `parse_assignment(line)` that reads spans with `Captures.name` and slices the matched text. Test valid assignments, non-matches, and exposure of named group indexes.",
+  "body": "pub fn parse_assignment(line: str) -> Option<(str, str)> {\n    try {\n        let matcher = regex.Matcher.compile(\"(?P<key>[a-z]+)=(?<value>[0-9]+)\", regex.CompileOptions {})?\n        let caps = match matcher.captures(line) {\n            .Some(found) => found,\n            .None => return Option.None,\n        }\n        let key_span = match caps.name(\"key\") {\n            .Some(span) => span,\n            .None => return Option.None,\n        }\n        let value_span = match caps.name(\"value\") {\n            .Some(span) => span,\n            .None => return Option.None,\n        }\n        let key: str = line[key_span.lo..key_span.hi].clone()\n        let value: str = line[value_span.lo..value_span.hi].clone()\n        Option.Some((key, value))\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let got = parse_assignment(\"port=8080\")\n    if got == Option.Some((\"port\", \"8080\")) && parse_assignment(\"not an assignment\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"named groups extract key and value\" {\n    assert parse_assignment(\"port=8080\") == Option.Some((\"port\", \"8080\"))\n    assert parse_assignment(\"x=1\") == Option.Some((\"x\", \"1\"))\n    assert parse_assignment(\"plan=42\") == Option.Some((\"plan\", \"42\"))\n}\n\ntest \"partial or missing matches return none\" {\n    assert parse_assignment(\"port=\") is .None\n    assert parse_assignment(\"=8080\") is .None\n    assert parse_assignment(\"PORT=8080\") is .None\n    assert parse_assignment(\"\") is .None\n}\n\ntest \"capture names and indexes are exposed by Matcher\" {\n    let matcher = regex.Matcher.compile(\"(?P<key>[a-z]+)=(?<value>[0-9]+)\", regex.CompileOptions {})?\n    assert matcher.capture_names().len() >= 2u64\n    assert matcher.capture_index(\"key\") == Option.Some(1u64)\n    assert matcher.capture_index(\"value\") == Option.Some(2u64)\n    assert matcher.capture_index(\"missing\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

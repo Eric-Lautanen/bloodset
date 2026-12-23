@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "patch_field_apply",
+  "title": "Apply nullable field patches from JSON",
+  "difficulty": "advanced",
+  "tags": [
+    "json",
+    "std.json",
+    "patch",
+    "cursor"
+  ],
+  "prompt": "Use `Cursor.patch_field<u64>` and `std.FieldPatch.apply` to write `apply_limit(doc, current)` that updates an optional limit: absent keeps the current value, `null` clears it, and a number sets it. Return `None` for bad types or malformed JSON. Test unchanged, clear, set, and error cases.",
+  "body": "pub fn apply_limit(doc: str, current: Option<u64>) -> Option<Option<u64>> {\n    try {\n        let cur: std.json.Cursor = std.json.Cursor.new(std.bytes.of_str(doc))\n        let patch: std.FieldPatch<u64> = cur.patch_field<u64>(\"limit\")?\n        let next = current\n        patch.apply(mut next)\n        Option.Some(next)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let kept = apply_limit(\"{}\", Option.Some(5u64))\n    let cleared = apply_limit(\"{\\\"limit\\\":null}\", Option.Some(5u64))\n    let set = apply_limit(\"{\\\"limit\\\":42}\", Option.None)\n    if kept is .Some(.Some(5)) && cleared is .Some(.None) && set is .Some(.Some(42)) { 0u8 } else { 1u8 }\n}\n\ntest \"absent field leaves the current value unchanged\" {\n    assert apply_limit(\"{}\", Option.Some(9u64)) == Option.Some(Option.Some(9u64))\n    assert apply_limit(\"{\\\"other\\\":1}\", Option.None) == Option.Some(Option.None)\n}\n\ntest \"null clears and number sets the value\" {\n    assert apply_limit(\"{\\\"limit\\\":null}\", Option.Some(3u64)) == Option.Some(Option.None)\n    assert apply_limit(\"{\\\"limit\\\":7}\", Option.Some(3u64)) == Option.Some(Option.Some(7u64))\n    assert apply_limit(\"{\\\"limit\\\":0}\", Option.None) == Option.Some(Option.Some(0u64))\n}\n\ntest \"wrong type and malformed input fail\" {\n    assert apply_limit(\"{\\\"limit\\\":\\\"many\\\"}\", Option.Some(1u64)) is .None\n    assert apply_limit(\"{\\\"limit\\\":-2}\", Option.Some(1u64)) is .None\n    assert apply_limit(\"{\\\"limit\\\":\", Option.Some(1u64)) is .None\n}\n",
+  "manifest": ""
+}

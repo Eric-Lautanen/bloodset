@@ -1,0 +1,15 @@
+{
+  "category": "crypto",
+  "slug": "shake128_squeeze_stages",
+  "title": "Squeeze SHAKE128 output in caller-sized stages",
+  "difficulty": "advanced",
+  "tags": [
+    "crypto",
+    "shake128",
+    "std.crypto",
+    "xof"
+  ],
+  "prompt": "Use `std.crypto.Shake128.new`, `update`, `squeeze`, `fork`, and `wipe`. Write `staged_shake(seed, total)` that squeezes into 13-byte chunks and compare it with `std.crypto.shake128`. Test empty and short outputs, fork independence, and wiping.",
+  "body": "pub fn staged_shake(seed: str, total: u64) -> Vec<u8> {\n    let state = std.crypto.Shake128.new()\n    state.update(std.bytes.of_str(seed))\n    let out: Vec<u8> = Vec.filled(total, 0u8)\n    let pos = 0u64\n    while pos < total {\n        let end = if pos + 13u64 <= total { pos + 13u64 } else { total }\n        let dst: [u8] = Vec.slice_mut<u8>(mut out, pos, end)\n        state.squeeze(mut dst)\n        pos = end\n    }\n    state.wipe()\n    out\n}\n\npub fn main() -> u8 {\n    let seed = \"stage-seed\"\n    let staged = staged_shake(seed, 70u64)\n    let one_shot = std.crypto.shake128(std.bytes.of_str(seed), 70u64)\n    if staged.len() == 70u64\n        && std.bytes.eq(staged.view_of(), one_shot.view_of())\n        && staged_shake(seed, 0u64).len() == 0u64\n        && staged_shake(seed, 5u64).len() == 5u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"staged squeeze matches one-shot output for several lengths\" {\n    let seed = \"abc\"\n    for total in [0u64, 1u64, 13u64, 14u64, 70u64, 200u64] {\n        let staged = staged_shake(seed, total)\n        let direct = std.crypto.shake128(std.bytes.of_str(seed), total)\n        assert staged.len() == total\n        assert std.bytes.eq(staged.view_of(), direct.view_of())\n    }\n}\n\ntest \"forked SHAKE128 state produces independent streams\" {\n    let base = std.crypto.Shake128.new()\n    base.update(\"shared\")\n    let branch = base.fork()\n    base.update(\"-left\")\n    branch.update(\"-right\")\n    let left: [u8; 20] = [0u8; 20]\n    let right: [u8; 20] = [0u8; 20]\n    base.squeeze(mut left)\n    branch.squeeze(mut right)\n    let want_left = std.crypto.shake128(\"shared-left\", 20u64)\n    let want_right = std.crypto.shake128(\"shared-right\", 20u64)\n    assert std.bytes.eq(left, want_left.view_of())\n    assert std.bytes.eq(right, want_right.view_of())\n    assert !std.bytes.eq(left, right)\n    base.wipe()\n    branch.wipe()\n}\n\ntest \"wiping a SHAKE128 state is observable\" {\n    let state = std.crypto.Shake128.new()\n    state.update(\"secret\")\n    assert !state.is_wiped() && !state.is_squeezing()\n    let buf: [u8; 1] = [0u8; 1]\n    state.squeeze(mut buf[0..0])\n    assert state.is_squeezing()\n    state.wipe()\n    assert state.is_wiped()\n}\n",
+  "manifest": ""
+}

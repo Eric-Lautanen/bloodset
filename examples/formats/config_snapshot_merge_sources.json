@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "config_snapshot_merge_sources",
+  "title": "Merge config snapshots and read typed values",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "config",
+    "snapshot",
+    "merge"
+  ],
+  "prompt": "Use `pkg/config` `Snapshot.from_pairs`, `Snapshot.merge`, `Snapshot.get<T>`, `contains`, and `origin` to write `merged_snapshot()` over default and environment layers. Test that higher layers override keys, lower-only keys survive, origins exist, and missing keys report none.",
+  "body": "priv fn sample_merged() -> config.Snapshot {\n    let defaults: Vec<(str, str)> = [(\"HOST\", \"localhost\"), (\"PORT\", \"80\")]\n    let env: Vec<(str, str)> = [(\"PORT\", \"443\"), (\"MODE\", \"prod\")]\n    config.Snapshot.merge(\n        config.Snapshot.from_pairs(move defaults, \"defaults\"),\n        config.Snapshot.from_pairs(move env, \"env\"),\n    )\n}\n\npub fn merged_snapshot() -> (str, u64, bool, bool) fails { config.Error } {\n    let snap = sample_merged()\n    let host = snap.get<str>(\"HOST\")? ?? \"\"\n    let port = snap.get<u64>(\"PORT\")? ?? 0u64\n    let has_mode = snap.contains(\"MODE\")\n    let has_origin = snap.origin(\"PORT\") is .Some(_)\n    (host, port, has_mode, has_origin)\n}\n\npub fn main() -> u8 {\n    let got: (str, u64, bool, bool) = merged_snapshot() ?? (\"\", 0u64, false, false)\n    if got.0 == \"localhost\" && got.1 == 443u64 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"higher layer overrides shared keys and keeps lower-only keys\" {\n    let snap = sample_merged()\n    assert snap.get_str(\"HOST\") == Option.Some(\"localhost\")\n    assert snap.get<u64>(\"PORT\")? == Option.Some(443u64)\n    assert snap.get<str>(\"MODE\")? == Option.Some(\"prod\")\n    assert snap.len() == 3u64\n}\n\ntest \"origin lookups exist for merged keys and missing keys are none\" {\n    let snap = sample_merged()\n    assert snap.origin(\"PORT\") is .Some(_)\n    assert snap.origin(\"MISSING\") is .None\n    assert snap.get<u64>(\"MISSING\")? is .None\n    assert !snap.contains(\"MISSING\")\n}\n\ntest \"duplicate pairs keep the last value with the first position\" {\n    let pairs: Vec<(str, str)> = [(\"A\", \"one\"), (\"B\", \"two\"), (\"A\", \"three\")]\n    let snap = config.Snapshot.from_pairs(move pairs, \"inline\")\n    assert snap.len() == 2u64\n    assert snap.get_str(\"A\") == Option.Some(\"three\")\n    assert snap.get_str(\"B\") == Option.Some(\"two\")\n}\n",
+  "manifest": "deps: [Dep { name: \"config\", source: .Blood, caps: [.Env, .Fs] }]"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "try_parse_env_typed",
+  "title": "Parse typed CLI options with environment fallbacks",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "env",
+    "derive",
+    "typed"
+  ],
+  "prompt": "Declare a `@derive(cli.Command)` struct with a `--mode` option that falls back to environment variable `ENVTOOL_MODE` (default `dev`) and a positional input path. Write `parse_from_env() -> Args` using `cli.try_parse_env_as`, and test argv values, environment fallback, flag override, and a missing positional error under `std.sys.Env.Test`.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"envtool\", about: \"Read typed settings\")\npub struct Args {\n    @cli.Command(long: \"mode\", env: \"ENVTOOL_MODE\", default: \"dev\", help: \"Run mode\")\n    mode: str,\n    @cli.Command(positional: true, help: \"Input path\")\n    input: str,\n}\n\npub fn parse_from_env() -> Args needs { std.sys.Env } fails { cli.Usage } {\n    cli.try_parse_env_as<Args>(\"envtool\", \"1.0.0\")?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"ENVTOOL_MODE\", \"staging\")\n        std.sys.Env.Test.push_arg(\"config.yml\")\n        try {\n            let s = parse_from_env()?\n            s.mode == \"staging\" && s.input == \"config.yml\"\n        } catch {\n            cli.Usage { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"argv supplies mode and input\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.push_arg(\"--mode\")\n        std.sys.Env.Test.push_arg(\"prod\")\n        std.sys.Env.Test.push_arg(\"data.txt\")\n        let s = parse_from_env()?\n        assert s.mode == \"prod\" && s.input == \"data.txt\"\n    }\n}\n\ntest \"environment fills mode when the flag is absent\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"ENVTOOL_MODE\", \"staging\")\n        std.sys.Env.Test.push_arg(\"data.txt\")\n        let s = parse_from_env()?\n        assert s.mode == \"staging\" && s.input == \"data.txt\"\n    }\n}\n\ntest \"explicit flag overrides environment\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"ENVTOOL_MODE\", \"staging\")\n        std.sys.Env.Test.push_arg(\"--mode\")\n        std.sys.Env.Test.push_arg(\"prod\")\n        std.sys.Env.Test.push_arg(\"data.txt\")\n        let s = parse_from_env()?\n        assert s.mode == \"prod\" && s.input == \"data.txt\"\n    }\n}\n\ntest \"missing positional input is a usage error\" {\n    provide { std.sys.Env.Test } {\n        let refused: bool = try {\n            let _ = parse_from_env()?\n            false\n        } catch {\n            cli.Usage { .. } => true,\n        }\n        assert refused\n    }\n}\n"
+}

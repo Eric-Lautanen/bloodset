@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "pretty_custom_indent_unicode",
+  "title": "Format JSON with custom indent and Unicode escapes",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "std.json",
+    "pretty",
+    "unicode"
+  ],
+  "prompt": "Use `std.json.encode_pretty_with` and `std.json.PrettyOptions` to write `pretty_profile()` with 4-space indentation and non-ASCII escaping, plus `format_compact_lines(raw)` using `format_pretty_with` with zero indent and a small output budget. Test indentation, escaped Unicode, and invalid input.",
+  "body": "@derive(std.Json)\npub struct Profile {\n    pub name: str,\n    pub tags: Vec<str>,\n}\n\npub fn pretty_profile() -> str {\n    let profile = Profile { name: \"café\", tags: [\"α\", \"β\"] }\n    std.json.encode_pretty_with(profile, std.json.PrettyOptions { indent: 4u64, escape_non_ascii: true })\n}\n\npub fn format_compact_lines(raw: str) -> Option<str> {\n    try {\n        Option.Some(std.json.format_pretty_with(raw, std.json.PrettyOptions { indent: 0u64, max_output: 4096u64 })?)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let pretty = pretty_profile()\n    let compact = format_compact_lines(\"[1,2]\") ?? \"\"\n    if pretty.contains(\"    \\\"name\\\"\")\n        && pretty.contains(\"\\\\u00e9\")\n        && pretty.contains(\"\\\\u03b1\")\n        && compact.contains(\"\\n1\")\n        && compact.contains(\"\\n2\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"custom indent uses four spaces per level\" {\n    let pretty = pretty_profile()\n    assert pretty.starts_with(\"{\\n    \\\"name\\\":\")\n    assert pretty.contains(\"\\n    \\\"tags\\\": [\")\n    assert pretty.contains(\"\\n        \\\"\\\\u03b1\\\"\")\n}\n\ntest \"non-ASCII scalars are escaped\" {\n    let pretty = pretty_profile()\n    assert pretty.contains(\"caf\\\\u00e9\")\n    assert !pretty.contains(\"café\")\n    assert pretty.contains(\"\\\\u03b2\")\n}\n\ntest \"zero-indent formatter breaks lines without padding\" {\n    let lines = format_compact_lines(\"{\\\"a\\\":1}\") ?? \"\"\n    assert lines.contains(\"\\n\\\"a\\\": 1\")\n    assert !lines.contains(\"\\n  \")\n    assert format_compact_lines(\"{bad\") is .None\n}\n",
+  "manifest": ""
+}

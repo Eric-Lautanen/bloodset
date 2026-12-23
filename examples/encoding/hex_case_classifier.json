@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "hex_case_classifier",
+  "title": "Classify hex text and append uppercase hex",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hex",
+    "std.enc",
+    "buffers"
+  ],
+  "prompt": "Use `std.enc.is_lower_hex`, `hex_decode_vec`, `hex_32`, and `push_hex_in`. Write `classify_hex` that returns 1 for lowercase hex, 2 for valid non-lowercase hex, and 0 for invalid or odd-length text. Also write `tag_hex32` and `append_upper`, then test all cases.",
+  "body": "pub fn classify_hex(text: str) -> u8 {\n    if text.len == 0u64 || (text.len % 2u64) != 0u64 {\n        return 0u8\n    }\n    if std.enc.is_lower_hex(text) {\n        return 1u8\n    }\n    match (try std.enc.hex_decode_vec(text)) {\n        .Ok(_) => 2u8,\n        .Err(_) => 0u8,\n    }\n}\n\npub fn tag_hex32(byte: u8) -> str {\n    std.enc.hex_32([byte; 32])\n}\n\npub fn append_upper(prefix: str, bytes: [u8]) -> str {\n    let out = prefix.clone()\n    std.enc.push_hex_in(mut out, bytes, bytes.len(), .Upper)\n    out\n}\n\npub fn main() -> u8 {\n    let tag = tag_hex32(0xabu8)\n    if classify_hex(\"00ff\") == 1u8\n        && classify_hex(\"00FF\") == 2u8\n        && classify_hex(\"0g\") == 0u8\n        && classify_hex(\"abc\") == 0u8\n        && tag.len() == 64u64\n        && tag.starts_with(\"abab\")\n        && append_upper(\"v=\", [0x0au8, 0xffu8]) == \"v=0AFF\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"lowercase full uppercase and mixed text classify separately\" {\n    assert classify_hex(\"0123456789abcdef\") == 1u8\n    assert classify_hex(\"0123456789ABCDEF\") == 2u8\n    assert classify_hex(\"deadBEEF\") == 2u8\n    assert classify_hex(\"\") == 0u8\n    assert classify_hex(\"abc\") == 0u8\n    assert classify_hex(\"0g\") == 0u8\n    assert classify_hex(\"ff \") == 0u8\n}\n\ntest \"hex_32 renders every byte and append_upper preserves prefix\" {\n    let tag = tag_hex32(0u8)\n    assert tag.len() == 64u64\n    assert tag == \"0000000000000000000000000000000000000000000000000000000000000000\"\n    let upper = append_upper(\"id:\", [0x00u8, 0x7fu8, 0x80u8, 0xffu8])\n    assert upper == \"id:007F80FF\"\n}\n",
+  "manifest": ""
+}

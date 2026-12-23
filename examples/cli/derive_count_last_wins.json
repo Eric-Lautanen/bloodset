@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "derive_count_last_wins",
+  "title": "Count repeat flags and keep the last repeated option",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "count",
+    "last_wins",
+    "derive"
+  ],
+  "prompt": "Declare a `scan` command with a repeatable `-v` count flag, a `-t <TAG>` last-wins option stored as `Option<str>`, and positional paths. Write `describe_args(a)` and test repeated verbosity, default values, last tag winning, multiple paths, and the rendered help with custom value names.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"scan\", about: \"Scan files with verbosity and multiple tags\")\npub struct Args {\n    @cli.Command(short: \"v\", count: true, help: \"Increase verbosity\")\n    verbose: u8,\n    @cli.Command(short: \"t\", last_wins: true, value_name: \"TAG\", help: \"Tag to apply\")\n    tag: Option<str>,\n    @cli.Command(positional: true, value_name: \"PATH\", help: \"Files to scan\")\n    paths: Vec<str>,\n}\n\npub fn describe_args(a: Args) -> str {\n    let tag = a.tag ?? \"none\"\n    \"v=${a.verbose}:tag=${tag}:paths=${a.paths.len()}\"\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let a: Args = cli.parse<Args>([\"-v\", \"-v\", \"-t\", \"one\", \"-t\", \"two\", \"a.txt\", \"b.txt\"])?\n        describe_args(a) == \"v=2:tag=two:paths=2\"\n    } catch {\n        cli.Usage { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"repeated count flags accumulate and the last tag wins\" {\n    let a: Args = cli.parse<Args>([\"-v\", \"-v\", \"-v\", \"-t\", \"old\", \"-t\", \"new\", \"one.txt\"])?\n    assert describe_args(a) == \"v=3:tag=new:paths=1\"\n}\n\ntest \"defaults apply when optional flags are omitted\" {\n    let a: Args = cli.parse<Args>([\"only.txt\"])?\n    assert describe_args(a) == \"v=0:tag=none:paths=1\"\n    let none: Vec<str> = []\n    let b: Args = cli.parse<Args>(none)?\n    assert describe_args(b) == \"v=0:tag=none:paths=0\"\n}\n\ntest \"help exposes custom value names and count flag\" {\n    let spec = cli.describe<Args>(\"scan\")\n    let page = cli.help(spec, cli.ROOT_CMD, cli.HelpLevel.Long)\n    assert page.contains(\"-v\")\n    assert page.contains(\"-t, --tag <TAG>\")\n    assert page.contains(\"[PATH]...\")\n}\n"
+}

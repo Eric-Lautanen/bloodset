@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "csv_write_tsv_fields",
+  "title": "Encode TSV fields with package quoting helpers",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "csv",
+    "tsv",
+    "encoding"
+  ],
+  "prompt": "Use `pkg/csv` `write_field`, `needs_quotes`, and `Options.tsv` to write `encode_tsv(fields)` that joins fields with tabs and quotes only when needed, plus `quote_flags()` reporting which sample cells require quoting. Test plain cells, embedded tabs, quotes, newlines, and commas.",
+  "body": "pub fn encode_tsv(fields: [str]) -> str {\n    let out = std.bytes.Bytes.new()\n    let opts = csv.Options.tsv()\n    let i = 0u64\n    while i < fields.len {\n        if i > 0u64 {\n            out.push_byte(opts.delimiter)\n        }\n        csv.write_field(mut out, fields[i], opts)\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn quote_flags() -> (bool, bool, bool, bool, bool) {\n    let opts = csv.Options.tsv()\n    (\n        csv.needs_quotes(\"plain\", opts),\n        csv.needs_quotes(\"two words\", opts),\n        csv.needs_quotes(\"a\\tb\", opts),\n        csv.needs_quotes(\"say \\\"hi\\\"\", opts),\n        csv.needs_quotes(\"a,b\", opts),\n    )\n}\n\npub fn main() -> u8 {\n    let line = encode_tsv([\"x\", \"a\\tb\", \"say \\\"hi\\\"\"])\n    let flags = quote_flags()\n    if line == \"x\\t\\\"a\\tb\\\"\\t\\\"say \\\"\\\"hi\\\"\\\"\\\"\"\n        && !flags.0\n        && !flags.1\n        && flags.2\n        && flags.3\n        && !flags.4 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"plain fields join with tabs\" {\n    let fields: Vec<str> = [\"name\", \"score\", \"note\"]\n    assert encode_tsv(fields) == \"name\\tscore\\tnote\"\n}\n\ntest \"special characters trigger quotes and doubled quotes\" {\n    let fields: Vec<str> = [\"a\\tb\", \"say \\\"hi\\\"\", \"line1\\nline2\"]\n    let text = encode_tsv(fields)\n    assert text.contains(\"\\\"a\\tb\\\"\")\n    assert text.contains(\"\\\"say \\\"\\\"hi\\\"\\\"\\\"\")\n    assert text.contains(\"\\\"line1\\nline2\\\"\")\n}\n\ntest \"tab options need quotes only for tab, quote, or newline\" {\n    let flags = quote_flags()\n    assert !flags.0 && !flags.1 && flags.2 && flags.3 && !flags.4\n    assert encode_tsv([\"a,b\"]) == \"a,b\"\n}\n",
+  "manifest": "deps: [Dep { name: \"csv\", source: .Blood }]"
+}

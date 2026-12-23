@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "run_as_capture",
+  "title": "Run a typed CLI entry with help and error reporting",
+  "difficulty": "advanced",
+  "tags": [
+    "cli",
+    "run_as",
+    "stdio",
+    "derive"
+  ],
+  "prompt": "Build a `@derive(cli.Command)` greeter with a positional name and an `--upper` flag. Write `entry()` using `cli.run_as` to write the greeting through `std.sys.Stdio`, and test normal output, `--help`, and an unknown option under `std.sys.Env.Test` and `std.sys.Stdio.Capture`.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"greeter\", about: \"Greet someone\", version: \"0.2.0\")\npub struct Args {\n    @cli.Command(positional: true, help: \"Name\")\n    name: str,\n    @cli.Command(short: \"u\", long: \"upper\", help: \"Shout\")\n    upper: bool,\n}\n\npub fn entry() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {\n    cli.run_as<Args>(\"greeter\", \"\", |a: Args| -> u8 {\n        let line = if a.upper { \"HELLO ${a.name}\" } else { \"hello ${a.name}\" }\n        std.sys.Stdio.write_out(\"${line}\\n\")?\n        0u8\n    })\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test, std.sys.Stdio.Capture } {\n        std.sys.Env.Test.push_arg(\"--upper\")\n        std.sys.Env.Test.push_arg(\"Ada\")\n        try {\n            let code = entry()?\n            code == 0u8 && std.sys.Stdio.Capture.stdout_text()? == \"HELLO Ada\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"run_as calls the body and writes output\" {\n    provide { std.sys.Env.Test, std.sys.Stdio.Capture } {\n        std.sys.Env.Test.push_arg(\"Ada\")\n        let code = entry()?\n        assert code == 0u8\n        assert std.sys.Stdio.Capture.stdout_text()? == \"hello Ada\\n\"\n    }\n}\n\ntest \"run_as help exits zero and prints usage\" {\n    provide { std.sys.Env.Test, std.sys.Stdio.Capture } {\n        std.sys.Env.Test.push_arg(\"--help\")\n        let code = entry()?\n        assert code == 0u8\n        let out = std.sys.Stdio.Capture.stdout_text()?\n        assert out.contains(\"Greet someone\")\n        assert out.contains(\"Usage: greeter\")\n    }\n}\n\ntest \"unknown option exits two with stderr text\" {\n    provide { std.sys.Env.Test, std.sys.Stdio.Capture } {\n        std.sys.Env.Test.push_arg(\"--bogus\")\n        let code = entry()?\n        assert code == 2u8\n        let err = std.sys.Stdio.Capture.stderr_text()?\n        assert err.contains(\"--bogus\")\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n"
+}

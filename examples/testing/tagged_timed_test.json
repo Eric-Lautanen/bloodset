@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "tagged_timed_test",
+  "title": "Tag tests and cap their runtime with attributes",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "tag",
+    "timeout",
+    "attributes"
+  ],
+  "prompt": "Write `square(n)` and test it with two test blocks annotated with `@tag` labels and `@timeout(ms: 1000)`. Call `square` from `main` and cover zero, a small value, and a larger value.",
+  "body": "pub fn square(n: u64) -> u64 {\n    n * n\n}\n\npub fn main() -> u8 {\n    if square(7u64) == 49u64 { 0u8 } else { 1u8 }\n}\n\n@tag(\"fast\") @timeout(ms: 1000) test \"tagged square check passes quickly\" {\n    assert square(0u64) == 0u64\n    assert square(7u64) == 49u64\n}\n\n@tag(\"math\", \"fast\") @timeout(ms: 1000) test \"timed square boundaries\" {\n    assert square(1u64) == 1u64\n    assert square(12u64) == 144u64\n    assert square(100u64) == 10000u64\n}\n"
+}

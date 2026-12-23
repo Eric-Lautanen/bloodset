@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "defer_resource_cleanup",
+  "title": "Clean up fixtures with defer on early returns",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "defer",
+    "cleanup",
+    "memfs"
+  ],
+  "prompt": "Write `run_guarded(save)` using `std.sys.Fs` with a `defer` cleanup helper for a `/lab` fixture tree under `std.sys.MemFs`. Make one path return early and one succeed. Test that `/lab` is gone after both calls and that the saved value was readable before cleanup.",
+  "body": "priv fn cleanup_tree() needs { std.sys.Fs } {\n    let _ = try {\n        std.sys.Fs.remove_tree(\"/lab\")?\n        true\n    } catch {\n        std.sys.IoError { .. } => false,\n    }\n}\n\npriv fn run_guarded(save: bool) -> bool needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    std.sys.Fs.make_dir_all(\"/lab\")?\n    defer cleanup_tree()\n    std.sys.write_text(\"/lab/data.txt\", \"kept\")?\n    let readable = std.sys.Fs.read_text(\"/lab/data.txt\")? == \"kept\"\n    if !save {\n        return false\n    }\n    readable\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        let first = try { run_guarded(true)? } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        let gone_first = try { !(std.sys.Fs.exists(\"/lab\")?) } catch {\n            std.sys.IoError { .. } => false,\n        }\n        let second = try { run_guarded(false)? } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        let gone_second = try { !(std.sys.Fs.exists(\"/lab\")?) } catch {\n            std.sys.IoError { .. } => false,\n        }\n        first && gone_first && !second && gone_second\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"defer removes the fixture after a successful run\" {\n    provide { std.sys.MemFs } {\n        assert run_guarded(true)?\n        assert !(std.sys.Fs.exists(\"/lab\")?)\n    }\n}\n\ntest \"defer removes the fixture after an early return\" {\n    provide { std.sys.MemFs } {\n        assert !(run_guarded(false)?)\n        assert !(std.sys.Fs.exists(\"/lab\")?)\n    }\n}\n"
+}

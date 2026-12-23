@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "memfs_symlink_lstat_dangling",
+  "title": "Inspect symlink kinds and dangling links in MemFs",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "symlink",
+    "memfs",
+    "lstat"
+  ],
+  "prompt": "Under `std.sys.MemFs`, write `symlink_summary()` that creates a target file and a symlink, checks `std.sys.Fs.stat` reports `FileKind.Symlink`, reads through the link, removes the target, and checks `exists` is still true for the dangling link. Test lstat kind, read-through, dangling links, and that removing a link keeps its target.",
+  "body": "pub fn symlink_summary() -> (bool, bool, bool) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    std.sys.write_text(\"/target.txt\", \"payload\")?\n    std.sys.Fs.symlink(\"/target.txt\", \"/link.txt\")?\n    let link_kind = std.sys.Fs.stat(\"/link.txt\")?.kind is std.sys.FileKind.Symlink\n    let read_through = std.sys.Fs.read_text(\"/link.txt\")? == \"payload\"\n    std.sys.Fs.remove(\"/target.txt\")?\n    let dangling = std.sys.Fs.exists(\"/link.txt\")?\n    (link_kind, read_through, dangling)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            symlink_summary()? == (true, true, true)\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"symlink stat reports symlink kind and reads target text\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/real.txt\", \"hello\")?\n        std.sys.Fs.symlink(\"/real.txt\", \"/alias.txt\")?\n        assert std.sys.Fs.stat(\"/real.txt\")?.kind is std.sys.FileKind.File\n        assert std.sys.Fs.stat(\"/alias.txt\")?.kind is std.sys.FileKind.Symlink\n        assert std.sys.Fs.read_text(\"/alias.txt\")? == \"hello\"\n    }\n}\n\ntest \"dangling symlink still exists after target removal\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/real.txt\", \"x\")?\n        std.sys.Fs.symlink(\"/real.txt\", \"/alias.txt\")?\n        std.sys.Fs.remove(\"/real.txt\")?\n        assert !std.sys.Fs.exists(\"/real.txt\")?\n        assert std.sys.Fs.exists(\"/alias.txt\")?\n        assert std.sys.Fs.stat(\"/alias.txt\")?.kind is std.sys.FileKind.Symlink\n    }\n}\n\ntest \"removing a symlink leaves its target intact\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/keep.txt\", \"kept\")?\n        std.sys.Fs.symlink(\"/keep.txt\", \"/drop.txt\")?\n        std.sys.Fs.remove(\"/drop.txt\")?\n        assert !std.sys.Fs.exists(\"/drop.txt\")?\n        assert std.sys.Fs.read_text(\"/keep.txt\")? == \"kept\"\n    }\n}\n"
+}

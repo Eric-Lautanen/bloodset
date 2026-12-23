@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "base64_unpadded_lenient_modes",
+  "title": "Unpadded base64 alphabets and lenient decode modes",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "base64",
+    "std.enc",
+    "strict"
+  ],
+  "prompt": "Use `std.enc.base64_str` and `std.enc.base64_decode_vec_with` with `.StandardNoPad`, `.UrlNoPad`, and both `Base64Mode.Strict` and `.Lenient`. Write `encode_nopad` and `decode_mode`, then test alphabet differences, strict padding rejection, non-zero tail bits, and lenient acceptance.",
+  "body": "pub fn encode_nopad(data: [u8], url: bool) -> str {\n    let alphabet: std.enc.Base64 = if url { .UrlNoPad } else { .StandardNoPad }\n    std.enc.base64_str(data, alphabet)\n}\n\npriv fn decode_mode(text: str, url: bool, strict: bool) -> Option<Vec<u8>> {\n    let alphabet: std.enc.Base64 = if url { .UrlNoPad } else { .StandardNoPad }\n    let mode: std.enc.Base64Mode = if strict { .Strict } else { .Lenient }\n    match (try std.enc.base64_decode_vec_with(std.bytes.of_str(text), alphabet, mode)) {\n        .Ok(bytes) => Option.Some(move bytes),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let raw: [u8] = [0xfbu8, 0xffu8]\n    let std_text = encode_nopad(raw, false)\n    let url_text = encode_nopad(raw, true)\n    let back = decode_mode(url_text, true, true) ?? Vec.new<u8>()\n    if std_text == \"+/8\"\n        && url_text == \"-_8\"\n        && back.len() == 2u64\n        && back[0u64] == 0xfbu8\n        && back[1u64] == 0xffu8\n        && decode_mode(\"Zg==\", false, true) is .None\n        && (decode_mode(\"Zg==\", false, false) ?? Vec.new<u8>()).len() == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"unpadded alphabets differ on plus slash bytes\" {\n    let raw: [u8] = [0xfbu8, 0xffu8]\n    assert encode_nopad(raw, false) == \"+/8\"\n    assert encode_nopad(raw, true) == \"-_8\"\n    let a = decode_mode(\"+/8\", false, true) ?? Vec.new<u8>()\n    let b = decode_mode(\"-_8\", true, true) ?? Vec.new<u8>()\n    assert a.len() == 2u64 && b.len() == 2u64\n    assert a[0u64] == raw[0] && a[1u64] == raw[1]\n    assert b[0u64] == raw[0] && b[1u64] == raw[1]\n}\n\ntest \"strict rejects padding while lenient stops at equals\" {\n    assert decode_mode(\"Zg==\", false, true) is .None\n    let lenient = decode_mode(\"Zg==\", false, false) ?? Vec.new<u8>()\n    assert lenient.len() == 1u64 && lenient[0u64] == 0x66u8\n}\n\ntest \"strict rejects non-zero trailing bits and lenient ignores them\" {\n    assert decode_mode(\"Zh\", false, true) is .None\n    let lenient = decode_mode(\"Zh\", false, false) ?? Vec.new<u8>()\n    assert lenient.len() == 1u64 && lenient[0u64] == 0x66u8\n    assert decode_mode(\"Z$\", false, false) is .None\n}\n",
+  "manifest": ""
+}

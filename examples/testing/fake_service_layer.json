@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "fake_service_layer",
+  "title": "Swap a rate service with a test layer",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "service",
+    "layer",
+    "test_double"
+  ],
+  "prompt": "Define a `RateSource` service with `fn rate() -> u64`, a `Staging` layer with rate 20, and a `Production` layer with rate 100. Write `calculate(units)` that needs `RateSource` and multiplies units by the layer rate. Call it under `Production` from `main` and test both layers by providing them in tests.",
+  "body": "pub service RateSource {\n    fn rate() -> u64\n}\n\npub layer RateSource.Staging: RateSource {\n    fn rate() -> u64 {\n        20u64\n    }\n}\n\npub layer RateSource.Production: RateSource {\n    fn rate() -> u64 {\n        100u64\n    }\n}\n\npub fn calculate(units: u64) -> u64 needs { RateSource } {\n    units * RateSource.rate()\n}\n\npub fn main() -> u8 {\n    let total = provide { RateSource.Production } { calculate(3u64) }\n    if total == 300u64 { 0u8 } else { 1u8 }\n}\n\ntest \"production layer supplies full rate\" {\n    let total = provide { RateSource.Production } { calculate(4u64) }\n    assert total == 400u64\n}\n\ntest \"staging layer swaps the rate without changing logic\" {\n    let total = provide { RateSource.Staging } { calculate(4u64) }\n    assert total == 80u64\n    let zero = provide { RateSource.Staging } { calculate(0u64) }\n    assert zero == 0u64\n}\n"
+}

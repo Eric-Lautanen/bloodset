@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "memfs_read_into_buffer",
+  "title": "Append several files into one reusable buffer",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "memfs",
+    "read_into",
+    "buffer"
+  ],
+  "prompt": "Under `std.sys.MemFs`, write `collect_files(paths)` that appends multiple files into one `std.bytes.Bytes` with `std.sys.Fs.read_into`, then tries a missing file and returns the text plus whether the failed read left the buffer unchanged. Test ordered concatenation, empty files, and buffer preservation after `NotFound`.",
+  "body": "pub fn collect_files(paths: [str]) -> (str, bool) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let buf = std.bytes.Bytes.new()\n    for p in paths {\n        std.sys.Fs.read_into(p, mut buf)?\n    }\n    let before = buf.len()\n    let missing = try {\n        std.sys.Fs.read_into(\"/missing.txt\", mut buf)?\n        false\n    } catch {\n        std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => true,\n        _ => ?,\n    }\n    (buf.to_str()?, missing && buf.len() == before)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/a.txt\", \"alpha\")?\n            std.sys.write_text(\"/b.txt\", \"beta\")?\n            let paths: Vec<str> = [\"/a.txt\", \"/b.txt\"]\n            collect_files(paths)? == (\"alphabeta\", true)\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"files concatenate in argument order\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/one.txt\", \"first-\")?\n        std.sys.write_text(\"/two.txt\", \"second\")?\n        let paths: Vec<str> = [\"/one.txt\", \"/two.txt\"]\n        let got = collect_files(paths)?\n        assert got.0 == \"first-second\"\n        assert got.1\n    }\n}\n\ntest \"empty files add no bytes and missing reads preserve the buffer\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        std.sys.write_text(\"/data.txt\", \"abc\")?\n        let paths: Vec<str> = [\"/empty.txt\", \"/data.txt\", \"/empty.txt\"]\n        let got = collect_files(paths)?\n        assert got.0 == \"abc\"\n        assert got.1\n    }\n}\n"
+}

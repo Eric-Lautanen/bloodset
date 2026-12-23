@@ -1,0 +1,17 @@
+{
+  "category": "filesystem",
+  "slug": "native_open_pread_pwrite",
+  "title": "Patch files with positioned reads and writes",
+  "difficulty": "advanced",
+  "tags": [
+    "filesystem",
+    "native",
+    "open",
+    "read_at",
+    "write_at"
+  ],
+  "prompt": "On the native engine (`ffi: Ffi {}` manifest), write `patch_file(path)` that writes `hello world`, opens it with `OpenHow.ReadWrite`, overwrites bytes at offset 6 with `BLOOD` using `std.sys.Fs.write_at`, and reads the result with `read_at` into a `std.bytes.Bytes` buffer. Test the patched text, a bounded slice read, end-of-file reads, and cleanup via `TempDir`.",
+  "body": "pub fn patch_file(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    std.sys.write_text(path, \"hello world\")?\n    let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWrite)?\n    defer std.sys.Fs.close_quiet(move fd)\n    std.sys.Fs.write_at(fd, 6u64, std.bytes.of_str(\"BLOOD\"))?\n    let buf = std.bytes.Bytes.new()\n    let _ = std.sys.Fs.read_at(fd, 0u64, 64u64, mut buf)?\n    buf.to_str()?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        try {\n            let dir = std.r#test.TempDir.with_prefix(\"blood_pread\")?\n            defer std.r#test.TempDir.close_quiet(move dir)\n            let path = std.path.join(std.r#test.TempDir.path(dir), \"data.txt\")\n            patch_file(path)? == \"hello BLOOD\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"write_at patches bytes and read_at returns the whole file\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_pread\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"patch.txt\")\n        assert patch_file(path)? == \"hello BLOOD\"\n    }\n}\n\ntest \"read_at reads a bounded slice without moving the file\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_pread\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"slice.txt\")\n        std.sys.write_text(path, \"abcdefghij\")?\n        let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?\n        defer std.sys.Fs.close_quiet(move fd)\n        let buf = std.bytes.Bytes.new()\n        let n = std.sys.Fs.read_at(fd, 3u64, 4u64, mut buf)?\n        assert n == 4u64\n        assert buf.to_str()? == \"defg\"\n        assert std.sys.Fs.read_at(fd, 0u64, 2u64, mut buf)? == 2u64\n        assert buf.to_str()? == \"defgab\"\n    }\n}\n\ntest \"read_at beyond end of file appends nothing\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_pread\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"end.txt\")\n        std.sys.write_text(path, \"xyz\")?\n        let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?\n        defer std.sys.Fs.close_quiet(move fd)\n        let buf = std.bytes.Bytes.new()\n        assert std.sys.Fs.read_at(fd, 50u64, 5u64, mut buf)? == 0u64\n        assert buf.len() == 0u64\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

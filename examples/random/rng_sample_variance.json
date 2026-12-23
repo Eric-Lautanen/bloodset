@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_sample_variance",
+  "title": "Unbiased sample variance of seeded draws",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "statistics"
+  ],
+  "prompt": "Using `std.rand.seeded` and `Rng.unit`, write `sample_variance(seed, count)` that draws `count` floats and returns the unbiased sample variance using `count - 1` in the denominator. Return 0 for fewer than two draws. Test determinism, non-negativity, and a plausible unit-range value.",
+  "body": "pub fn sample_variance(seed: u64, count: u64) -> f64 {\n    if count < 2u64 {\n        return 0.0f64\n    }\n    let rng = std.rand.seeded(seed)\n    let values: Vec<f64> = []\n    let sum = 0.0f64\n    let i = 0u64\n    while i < count {\n        let x = rng.unit()\n        values.push(x)\n        sum += x\n        i += 1u64\n    }\n    let mean = sum / count.to_f64()\n    let sq = 0.0f64\n    for x in values {\n        let diff = x - mean\n        sq += diff * diff\n    }\n    sq / (count - 1u64).to_f64()\n}\n\npub fn main() -> u8 {\n    let v = sample_variance(42u64, 200u64)\n    if v > 0.0f64 && v < 0.25f64 && v == sample_variance(42u64, 200u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"fewer than two draws give zero variance\" {\n    assert sample_variance(1u64, 0u64) == 0.0f64\n    assert sample_variance(1u64, 1u64) == 0.0f64\n}\n\ntest \"variance repeats and is plausible for unit draws\" {\n    let v = sample_variance(9u64, 100u64)\n    assert v == sample_variance(9u64, 100u64)\n    assert v >= 0.0f64\n    assert v < 0.3f64\n    assert v > 0.01f64\n}\n\ntest \"different seeds change the variance\" {\n    let a = sample_variance(3u64, 50u64)\n    let b = sample_variance(4u64, 50u64)\n    assert a != b\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

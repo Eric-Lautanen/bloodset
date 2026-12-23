@@ -1,0 +1,15 @@
+{
+  "category": "logging",
+  "slug": "trace_flags_high_bits",
+  "title": "Toggle sampled bit while keeping trace flag high bits",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "trace",
+    "flags",
+    "w3c"
+  ],
+  "prompt": "Write `set_sampled_flag(flags: u8, on: bool) -> u8` preserving every flag bit except bit 0, and `flags_roundtrip(flags: u8) -> Option<u8>` that builds a `SpanContext` with fixed trace and span ids and round-trips it through `to_traceparent` and `parse_traceparent`. Test toggling with extra bits set and header parsing.",
+  "body": "pub fn set_sampled_flag(flags: u8, on: bool) -> u8 {\n    if on {\n        flags | 1u8\n    } else {\n        flags & 254u8\n    }\n}\n\npub fn flags_roundtrip(flags: u8) -> Option<u8> {\n    let ctx = std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(1u64, 2u64),\n        span_id: std.log.SpanId.from_u64(3u64),\n        flags,\n    }\n    let header = ctx.to_traceparent()?\n    let parsed = std.log.parse_traceparent(header)?\n    Option.Some(parsed.flags)\n}\n\npub fn main() -> u8 {\n    if set_sampled_flag(3u8, false) == 2u8 && flags_roundtrip(3u8) == Option.Some(3u8) { 0u8 } else { 1u8 }\n}\n\ntest \"toggling sampled keeps other flag bits\" {\n    assert set_sampled_flag(0u8, true) == 1u8\n    assert set_sampled_flag(2u8, true) == 3u8\n    assert set_sampled_flag(3u8, false) == 2u8\n    assert set_sampled_flag(254u8, false) == 254u8\n}\n\ntest \"flags round-trip through traceparent\" {\n    assert flags_roundtrip(0u8) == Option.Some(0u8)\n    assert flags_roundtrip(1u8) == Option.Some(1u8)\n    assert flags_roundtrip(3u8) == Option.Some(3u8)\n    assert flags_roundtrip(255u8) == Option.Some(255u8)\n}\n\ntest \"high flag bits do not mark a trace sampled\" {\n    let ctx = std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(9u64, 8u64),\n        span_id: std.log.SpanId.from_u64(7u64),\n        flags: 6u8,\n    }\n    assert !ctx.is_sampled()\n    let header = ctx.to_traceparent() ?? \"\"\n    assert header.ends_with(\"-06\")\n    let parsed = std.log.parse_traceparent(header)\n    assert parsed is .Some\n}\n",
+  "manifest": ""
+}

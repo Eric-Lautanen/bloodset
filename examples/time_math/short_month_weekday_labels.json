@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "short_month_weekday_labels",
+  "title": "Short weekday and month labels from dates",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "labels",
+    "dates"
+  ],
+  "prompt": "Using `std.time.parse_date`, `weekday`, `weekday_short`, `month_short`, and `month_long`, write `labels(iso) -> Option<(str, str, str)>` returning short weekday, short month, and long month. Test Monday and Thursday dates, December, and invalid dates.",
+  "body": "pub fn labels(iso: str) -> Option<(str, str, str)> {\n    try {\n        let d = std.time.parse_date(iso)?\n        let weekday = std.time.weekday_short(std.time.weekday(d))\n        let month_short = std.time.month_short(d.month)\n        let month_long = std.time.month_long(d.month)\n        Option.Some((weekday, month_short, month_long))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if labels(\"2024-02-29\") == Option.Some((\"Thu\", \"Feb\", \"February\"))\n        && labels(\"2024-01-01\") == Option.Some((\"Mon\", \"Jan\", \"January\"))\n        && labels(\"2024-12-31\") == Option.Some((\"Tue\", \"Dec\", \"December\")) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"leap day labels are Thursday February\" {\n    assert labels(\"2024-02-29\") == .Some((\"Thu\", \"Feb\", \"February\"))\n    assert labels(\"2023-02-28\") == .Some((\"Tue\", \"Feb\", \"February\"))\n}\n\ntest \"first and last days use matching labels\" {\n    assert labels(\"2024-01-01\") == .Some((\"Mon\", \"Jan\", \"January\"))\n    assert labels(\"2024-12-31\") == .Some((\"Tue\", \"Dec\", \"December\"))\n    assert labels(\"2025-06-15\") == .Some((\"Sun\", \"Jun\", \"June\"))\n}\n\ntest \"invalid dates return none\" {\n    assert labels(\"2024-02-30\") is .None\n    assert labels(\"2024-00-10\") is .None\n    assert labels(\"bad\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

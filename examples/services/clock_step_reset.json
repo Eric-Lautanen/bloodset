@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "clock_step_reset",
+  "title": "Per-read clock step and reset on the test clock",
+  "difficulty": "advanced",
+  "tags": [
+    "services",
+    "clock",
+    "testing",
+    "step"
+  ],
+  "prompt": "Write `read_now_twice() -> (u64, u64) needs { std.sys.Clock }`. Under `provide { std.sys.Clock.Test }`, set a 7ns per-read step, check that two reads return 7 and 14, that `reading()` does not step, and that `reset()` returns the clock to 0 with no step. Also test a 250ns step and wall clock.",
+  "body": "pub fn read_now_twice() -> (u64, u64) needs { std.sys.Clock } {\n    (std.sys.Clock.now(), std.sys.Clock.now())\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.set_step(std.time.nanos(7u64))\n        let pair = read_now_twice()\n        let first = pair.0 == 0u64 && pair.1 == 7u64\n        let reading = std.sys.Clock.Test.reading() == 14u64\n        std.sys.Clock.Test.reset()\n        let reset = std.sys.Clock.Test.reading() == 0u64 && std.sys.Clock.now() == 0u64\n        first && reading && reset\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"each clock read advances after returning\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.set_step(std.time.nanos(3u64))\n        assert std.sys.Clock.now() == 0u64\n        assert std.sys.Clock.now() == 3u64\n        assert std.sys.Clock.Test.reading() == 6u64\n        assert std.sys.Clock.now() == 6u64\n        assert std.sys.Clock.Test.reading() == 9u64\n    }\n}\n\ntest \"reading does not consume the next step\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.nanos(100u64))\n        std.sys.Clock.Test.set_step(std.time.nanos(10u64))\n        assert std.sys.Clock.Test.reading() == 100u64\n        assert std.sys.Clock.Test.reading() == 100u64\n        assert std.sys.Clock.now() == 100u64\n        assert std.sys.Clock.Test.reading() == 110u64\n        assert std.sys.Clock.now() == 110u64\n    }\n}\n\ntest \"reset clears reading and per-read step\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.set_step(std.time.nanos(250u64))\n        assert std.sys.Clock.now() == 0u64\n        assert std.sys.Clock.Test.reading() == 250u64\n        std.sys.Clock.Test.reset()\n        assert std.sys.Clock.Test.reading() == 0u64\n        assert std.sys.Clock.now() == 0u64\n        assert std.sys.Clock.Test.reading() == 0u64\n        assert std.sys.Clock.wall().ns == 0i64\n    }\n}\n",
+  "manifest": ""
+}

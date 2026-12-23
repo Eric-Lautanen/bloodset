@@ -1,0 +1,16 @@
+{
+  "category": "testing",
+  "slug": "tempdir_scoped_fixture",
+  "title": "Run filesystem work in a scoped temporary directory",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "tempdir",
+    "fixture",
+    "native"
+  ],
+  "prompt": "Use `std.r#test.with_temp_dir` to write and read a fixture file inside a disposable native directory. Write `write_fixture()` and test that the file round-trips, that the directory is removed after the closure returns, and that `main` runs under the system filesystem provider.",
+  "body": "pub fn write_fixture() -> bool needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let ok: bool = std.r#test.with_temp_dir(\"fixture\", |dir: str| -> bool {\n        let path = std.path.join(dir, \"note.txt\")\n        std.sys.write_text(path, \"inside\")?\n        std.sys.Fs.read_text(path)? == \"inside\"\n    })?\n    ok\n}\n\npub fn main() -> u8 {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        if write_fixture() ?? false { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"scoped temporary directory supports read and write\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        assert write_fixture()?\n    }\n}\n\ntest \"scoped temporary directory removes its files after return\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let path = std.r#test.with_temp_dir(\"cleanup\", |dir: str| -> str {\n            let file = std.path.join(dir, \"probe.txt\")\n            std.sys.write_text(file, \"x\")?\n            file\n        })?\n        assert !(std.sys.Fs.exists(path)?)\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

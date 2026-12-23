@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "cursor_field_listing",
+  "title": "List object keys with Cursor.next_field",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "std.json",
+    "cursor",
+    "fields"
+  ],
+  "prompt": "Using `std.json.Cursor.next_field`, write `key_names(text)` that walks a root object and collects each decoded key with `std.json.key_str` in order. Test empty objects, nested values, escaped keys, and malformed JSON returning `None`.",
+  "body": "pub fn key_names(text: str) -> Option<Vec<str>> {\n    try {\n        let cur: std.json.Cursor = std.json.Cursor.new(std.bytes.of_str(text))\n        let out: Vec<str> = []\n        loop {\n            match cur.next_field()? {\n                .None => break,\n                .Some(field) => {\n                    let key: str = std.json.key_str(field.key_raw)?\n                    out.push(key)\n                }\n            }\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let names = key_names(\"{\\\"b\\\":1,\\\"a\\\":[2,3],\\\"c\\\":{\\\"d\\\":4}}\") ?? Vec.new<str>()\n    if names.len() == 3u64 && names[0] == \"b\" && names[1] == \"a\" && names[2] == \"c\" { 0u8 } else { 1u8 }\n}\n\ntest \"keys come out in document order\" {\n    let names = key_names(\"{\\\"z\\\":null,\\\"nested\\\":{\\\"x\\\":true},\\\"list\\\":[1,2,3]}\") ?? Vec.new<str>()\n    assert names.len() == 3u64\n    assert names[0] == \"z\"\n    assert names[1] == \"nested\"\n    assert names[2] == \"list\"\n}\n\ntest \"escaped key is decoded\" {\n    let names = key_names(\"{\\\"\\\\u006bey\\\":1}\") ?? Vec.new<str>()\n    assert names.len() == 1u64\n    assert names[0] == \"key\"\n}\n\ntest \"empty and malformed objects are handled\" {\n    let empty = key_names(\"{}\") ?? Vec.new<str>()\n    assert empty.len() == 0u64\n    assert key_names(\"{\\\"a\\\":\") is .None\n    assert key_names(\"[1,2]\") is .None\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "add_days_checked_limits",
+  "title": "Checked day shifts at calendar limits",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "checked",
+    "dates"
+  ],
+  "prompt": "Using `std.time.parse_date`, `add_days_checked`, and `format_date`, write `shift_days_checked(iso, days)` that returns the shifted ISO date or `None` when parsing fails or the shift leaves the calendar range. Test leaps, negative shifts, huge shifts, and invalid dates.",
+  "body": "pub fn shift_days_checked(iso: str, days: i64) -> Option<str> {\n    try {\n        let d = std.time.parse_date(iso)?\n        match std.time.add_days_checked(d, days) {\n            .Some(moved) => Option.Some(std.time.format_date(moved)),\n            .None => Option.None,\n        }\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if shift_days_checked(\"2024-02-28\", 1i64) == Option.Some(\"2024-02-29\")\n        && shift_days_checked(\"2023-02-28\", 1i64) == Option.Some(\"2023-03-01\")\n        && shift_days_checked(\"2024-03-01\", -1i64) == Option.Some(\"2024-02-29\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"checked shifts cross leap days and years\" {\n    assert shift_days_checked(\"2024-02-28\", 1i64) == .Some(\"2024-02-29\")\n    assert shift_days_checked(\"2024-12-31\", 1i64) == .Some(\"2025-01-01\")\n    assert shift_days_checked(\"2024-01-01\", -1i64) == .Some(\"2023-12-31\")\n}\n\ntest \"shifts round-trip inside the range\" {\n    let forward = shift_days_checked(\"2024-02-27\", 10i64) ?? \"\"\n    assert forward == \"2024-03-08\"\n    assert shift_days_checked(forward, -10i64) == .Some(\"2024-02-27\")\n}\n\ntest \"huge shifts and invalid dates return none\" {\n    assert shift_days_checked(\"2024-01-01\", std.i64.MAX) is .None\n    assert shift_days_checked(\"2024-01-01\", std.i64.MIN) is .None\n    assert shift_days_checked(\"2023-02-29\", 1i64) is .None\n    assert shift_days_checked(\"not-a-date\", 1i64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

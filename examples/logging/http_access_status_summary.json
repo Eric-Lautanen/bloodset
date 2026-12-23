@@ -1,0 +1,15 @@
+{
+  "category": "logging",
+  "slug": "http_access_status_summary",
+  "title": "Summarize HTTP access log status classes and bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "access-log",
+    "http",
+    "summary"
+  ],
+  "prompt": "Write `summarize_access(lines: [str]) -> (u64, u64, u64, u64, u64, u64)` that parses lines shaped `METHOD path status bytes`, skips malformed lines or invalid statuses outside 100..599, and returns `(parsed, 2xx, 3xx, 4xx, 5xx, total_bytes)`. Test mixed classes, malformed rows and empty input.",
+  "body": "priv fn parse_opt(text: str) -> Option<u64> {\n    try {\n        Option.Some(std.num.parse_u64(text)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn summarize_access(lines: [str]) -> (u64, u64, u64, u64, u64, u64) {\n    let parsed = 0u64\n    let c2 = 0u64\n    let c3 = 0u64\n    let c4 = 0u64\n    let c5 = 0u64\n    let bytes = 0u64\n    for line in lines {\n        let tokens: Vec<str> = []\n        for part in line.split(\" \") {\n            if part.len() > 0u64 {\n                tokens.push(part.clone())\n            }\n        }\n        if tokens.len() != 4u64 {\n            continue\n        }\n        let status = parse_opt(tokens[2]) ?? 0u64\n        if status < 100u64 || status > 599u64 {\n            continue\n        }\n        let size = parse_opt(tokens[3]) ?? 0u64\n        parsed += 1u64\n        bytes += size\n        if status >= 200u64 && status < 300u64 {\n            c2 += 1u64\n        } else if status >= 300u64 && status < 400u64 {\n            c3 += 1u64\n        } else if status >= 400u64 && status < 500u64 {\n            c4 += 1u64\n        } else if status >= 500u64 && status < 600u64 {\n            c5 += 1u64\n        }\n    }\n    (parsed, c2, c3, c4, c5, bytes)\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = [\"GET / 200 5\", \"POST /x 404 10\", \"BAD LINE\"]\n    let got = summarize_access(lines)\n    if got.0 == 2u64 && got.1 == 1u64 && got.2 == 0u64 && got.3 == 1u64 && got.4 == 0u64 && got.5 == 15u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"mixed status classes add up\" {\n    let lines: Vec<str> = [\n        \"GET /health 200 12\",\n        \"POST /items 201 340\",\n        \"GET /old 301 0\",\n        \"GET /missing 404 55\",\n        \"POST /fail 503 90\",\n        \"GET /skip abc 10\",\n        \"GET /skip 99 4\",\n        \"malformed\",\n    ]\n    let got = summarize_access(lines)\n    assert got.0 == 5u64\n    assert got.1 == 2u64 && got.2 == 1u64 && got.3 == 1u64 && got.4 == 1u64\n    assert got.5 == 497u64\n}\n\ntest \"empty input returns zeros\" {\n    let lines: Vec<str> = []\n    let got = summarize_access(lines)\n    assert got.0 == 0u64 && got.1 == 0u64 && got.2 == 0u64 && got.3 == 0u64 && got.4 == 0u64 && got.5 == 0u64\n}\n",
+  "manifest": ""
+}

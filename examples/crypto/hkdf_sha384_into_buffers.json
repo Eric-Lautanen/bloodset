@@ -1,0 +1,15 @@
+{
+  "category": "crypto",
+  "slug": "hkdf_sha384_into_buffers",
+  "title": "Expand SHA-384 HKDF keys into preset slices",
+  "difficulty": "advanced",
+  "tags": [
+    "crypto",
+    "hkdf",
+    "sha384",
+    "std.crypto"
+  ],
+  "prompt": "Use `std.crypto.hkdf_sha384_extract` and `hkdf_sha384_expand_into`. Write `derive_pair(master, salt, label)` that fills a 32-byte key and a 48-byte key from the same PRK, returning both as hex. Test determinism, label separation, independent expansion parity, and output-too-long rejection.",
+  "body": "pub fn derive_pair(master: str, salt: str, label: str) -> (str, str) fails { std.crypto.HkdfError } {\n    let prk: [u8; 48] = std.crypto.hkdf_sha384_extract(std.bytes.of_str(salt), std.bytes.of_str(master))\n    let first: [u8; 32] = [0u8; 32]\n    std.crypto.hkdf_sha384_expand_into(prk, std.bytes.of_str(label), mut first)?\n    let second: [u8; 48] = [0u8; 48]\n    std.crypto.hkdf_sha384_expand_into(prk, b\"backup\", mut second)?\n    (std.enc.hex_str(first), std.enc.hex_str(second))\n}\n\npub fn main() -> u8 {\n    let (a, b) = derive_pair(\"master\", \"salt\", \"session\") ?? (\"\", \"\")\n    let (c, d) = derive_pair(\"master\", \"salt\", \"session\") ?? (\"\", \"\")\n    let (e, _f) = derive_pair(\"master\", \"salt\", \"other\") ?? (\"\", \"\")\n    let too_long = std.crypto.HKDF_SHA384_MAX_LEN + 1u64\n    let reject = try {\n        let _ = std.crypto.hkdf_sha384_expand(std.bytes.of_str(\"prk\"), b\"info\", too_long)?\n        false\n    } catch {\n        std.crypto.HkdfError.OutputTooLong => true\n    }\n    if a != \"\" && b != \"\" && a == c && b == d && a != e && reject {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"pair is deterministic and separates labels\" {\n    let (a, b) = derive_pair(\"root-secret\", \"fixed-salt\", \"encrypt\")?\n    let (c, d) = derive_pair(\"root-secret\", \"fixed-salt\", \"encrypt\")?\n    let (e, _f) = derive_pair(\"root-secret\", \"fixed-salt\", \"sign\")?\n    assert a == c && b == d\n    assert a != e\n    assert a.len() == 64u64 && b.len() == 96u64\n}\n\ntest \"expand_into matches allocating expansion\" {\n    let prk: [u8; 48] = std.crypto.hkdf_sha384_extract(b\"salt\", b\"master\")\n    let info = b\"purpose\"\n    let out: [u8; 40] = [0u8; 40]\n    std.crypto.hkdf_sha384_expand_into(prk, info, mut out)?\n    let alloc = std.crypto.hkdf_sha384_expand(prk, info, 40u64)?\n    assert std.enc.hex_str(out) == std.enc.hex_str(alloc.view_of())\n}\n\ntest \"changing salt or info changes output and oversize fails\" {\n    let (a, b) = derive_pair(\"m\", \"s1\", \"label\")?\n    let (c, _d) = derive_pair(\"m\", \"s2\", \"label\")?\n    assert a != c\n    let too_long = std.crypto.HKDF_SHA384_MAX_LEN + 1u64\n    let bad_buf: Vec<u8> = Vec.filled(too_long, 0x5au8)\n    let rejected = try {\n        let dst: [u8] = Vec.slice_mut<u8>(mut bad_buf, 0u64, too_long)\n        std.crypto.hkdf_sha384_expand_into(b\"prk\", b\"info\", mut dst)?\n        false\n    } catch {\n        std.crypto.HkdfError.OutputTooLong => true\n    }\n    assert rejected\n    assert bad_buf[0u64] == 0x5au8\n}\n",
+  "manifest": ""
+}

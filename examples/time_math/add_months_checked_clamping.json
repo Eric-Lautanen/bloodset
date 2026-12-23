@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "add_months_checked_clamping",
+  "title": "Checked month shifts that clamp month ends",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "checked",
+    "months"
+  ],
+  "prompt": "Using `std.time.parse_date`, `add_months_checked`, and `format_date`, write `shift_months_checked(iso, months)` that returns the clamped date or `None` for parse errors and out-of-range shifts. Test Jan 31 clamping in leap and common years, negative shifts, and extreme values.",
+  "body": "pub fn shift_months_checked(iso: str, months: i64) -> Option<str> {\n    try {\n        let d = std.time.parse_date(iso)?\n        match std.time.add_months_checked(d, months) {\n            .Some(moved) => Option.Some(std.time.format_date(moved)),\n            .None => Option.None,\n        }\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if shift_months_checked(\"2024-01-31\", 1i64) == Option.Some(\"2024-02-29\")\n        && shift_months_checked(\"2023-01-31\", 1i64) == Option.Some(\"2023-02-28\")\n        && shift_months_checked(\"2024-03-31\", -2i64) == Option.Some(\"2024-01-31\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"month ends clamp to the target month\" {\n    assert shift_months_checked(\"2024-01-31\", 1i64) == .Some(\"2024-02-29\")\n    assert shift_months_checked(\"2023-01-31\", 1i64) == .Some(\"2023-02-28\")\n    assert shift_months_checked(\"2024-02-29\", 12i64) == .Some(\"2025-02-28\")\n}\n\ntest \"negative month shifts cross years\" {\n    assert shift_months_checked(\"2024-03-31\", -2i64) == .Some(\"2024-01-31\")\n    assert shift_months_checked(\"2024-01-15\", -13i64) == .Some(\"2022-12-15\")\n    assert shift_months_checked(\"2024-06-30\", -6i64) == .Some(\"2023-12-30\")\n}\n\ntest \"out-of-range shifts and bad dates return none\" {\n    assert shift_months_checked(\"2024-01-01\", std.i64.MAX) is .None\n    assert shift_months_checked(\"2024-01-01\", std.i64.MIN) is .None\n    assert shift_months_checked(\"2024-13-01\", 1i64) is .None\n    assert shift_months_checked(\"2024-02-30\", 1i64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "object_builder_key_order",
+  "title": "Build a JSON object manually with ObjectBuilder",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "std.json",
+    "object_builder",
+    "value"
+  ],
+  "prompt": "Use `std.json.object` and `std.json.ObjectBuilder.push` to build an object from `Value.from_i64` scalars, then return its encoded text, first and last values for a duplicate key via `get_first_view`/`get_view`, and member count. Test insertion order, duplicate lookup rules, and scalar constructors.",
+  "body": "pub fn build_summary() -> (str, Option<i64>, Option<i64>, u64) {\n    let builder: std.json.ObjectBuilder = std.json.object()\n    builder.push(\"b\", std.json.Value.from_i64(2i64))\n    builder.push(\"a\", std.json.Value.from_i64(-1i64))\n    builder.push(\"dup\", std.json.Value.from_i64(1i64))\n    builder.push(\"dup\", std.json.Value.from_i64(2i64))\n    let value: std.json.Value = builder.finish()\n    let last = match value.get_view(\"dup\") {\n        .Some(v) => v.as_i64(),\n        .None => Option<i64>.None,\n    }\n    let first = match value.get_first_view(\"dup\") {\n        .Some(v) => v.as_i64(),\n        .None => Option<i64>.None,\n    }\n    (value.encode(), first, last, value.len())\n}\n\npub fn main() -> u8 {\n    let got = build_summary()\n    if got.0.starts_with(\"{\\\"b\\\":2,\\\"a\\\":-1\")\n        && got.1 == Option.Some(1i64)\n        && got.2 == Option.Some(2i64)\n        && got.3 == 4u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"object builder preserves insertion order\" {\n    let got = build_summary()\n    assert got.0.starts_with(\"{\\\"b\\\":2,\\\"a\\\":-1,\\\"dup\\\":1,\\\"dup\\\":2\")\n    assert got.0.ends_with(\"}\")\n}\n\ntest \"duplicate key lookup returns first and last\" {\n    let got = build_summary()\n    assert got.1 == Option.Some(1i64)\n    assert got.2 == Option.Some(2i64)\n    assert got.3 == 4u64\n}\n\ntest \"value constructors encode scalar numbers\" {\n    assert std.json.Value.from_u64(7u64).encode() == \"7\"\n    assert std.json.Value.from_i64(-3i64).encode() == \"-3\"\n    assert std.json.Value.from_f64(1.5).encode() == \"1.5\"\n}\n",
+  "manifest": ""
+}

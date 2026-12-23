@@ -1,0 +1,14 @@
+{
+  "category": "logging",
+  "slug": "hash_bucket_sampler",
+  "title": "Sample log keys deterministically by hash bucket",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "sampling",
+    "hash"
+  ],
+  "prompt": "Write a wrapping FNV-1a helper, `sample_by_per_mille(key: str, rate: u16) -> bool` that keeps a key when its hash modulo 1000 is below the rate, and `kept_count(keys: [str], rate: u16) -> u64`. Test rate boundaries 0 and 1000, deterministic repeats, and monotonic rates.",
+  "body": "@overflow(wrap)\npriv fn fnv1a(text: str) -> u64 {\n    let hash: u64 = 14_695_981_039_346_656_037u64\n    let i = 0u64\n    while i < text.len() {\n        hash = hash ^ text.byte(i).to_u64()\n        hash = hash * 1_099_511_628_211u64\n        i += 1u64\n    }\n    hash\n}\n\npub fn sample_by_per_mille(key: str, rate: u16) -> bool {\n    if rate == 0u16 {\n        return false\n    }\n    if rate >= 1000u16 {\n        return true\n    }\n    (fnv1a(key) % 1000u64) < rate.to_u64()\n}\n\npub fn kept_count(keys: [str], rate: u16) -> u64 {\n    let kept = 0u64\n    for key in keys {\n        if sample_by_per_mille(key, rate) {\n            kept += 1u64\n        }\n    }\n    kept\n}\n\npub fn main() -> u8 {\n    let keys: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n    let none = kept_count(keys, 0u16)\n    let all = kept_count(keys, 1000u16)\n    if none == 0u64 && all == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"rate boundaries keep none or all keys\" {\n    let keys: Vec<str> = [\"a\", \"b\", \"c\", \"d\", \"e\"]\n    assert kept_count(keys, 0u16) == 0u64\n    assert kept_count(keys, 1000u16) == 5u64\n    assert kept_count(keys, 1500u16) == 5u64\n}\n\ntest \"sampling is stable for repeated keys\" {\n    let key = \"tenant-42/request\"\n    let first = sample_by_per_mille(key, 400u16)\n    assert first == sample_by_per_mille(key, 400u16)\n    assert sample_by_per_mille(key, 0u16) == false\n    assert sample_by_per_mille(key, 1000u16) == true\n}\n\ntest \"higher rates keep a superset\" {\n    let keys: Vec<str> = [\"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\"]\n    let low = kept_count(keys, 250u16)\n    let mid = kept_count(keys, 500u16)\n    let high = kept_count(keys, 750u16)\n    assert low <= mid && mid <= high\n    assert high <= 8u64\n}\n",
+  "manifest": ""
+}

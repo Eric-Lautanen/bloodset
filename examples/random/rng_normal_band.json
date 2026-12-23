@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_normal_band",
+  "title": "Standard normal draws inside a sigma band",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "normal"
+  ],
+  "prompt": "Using `std.rand.seeded`, write `normal_draws(seed, count)` that draws values with `Rng.normal`, and `normal_band(seed, count)` that counts how many fall in `-1.0..=1.0`. Wire from `main` and test determinism, finite values, and a plausible band share.",
+  "body": "pub fn normal_draws(seed: u64, count: u64) -> Vec<f64> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<f64> = []\n    let i = 0u64\n    while i < count {\n        out.push(rng.normal())\n        i += 1u64\n    }\n    out\n}\n\npub fn normal_band(seed: u64, count: u64) -> u64 {\n    let inside = 0u64\n    for x in normal_draws(seed, count) {\n        if x >= -1.0f64 && x <= 1.0f64 {\n            inside += 1u64\n        }\n    }\n    inside\n}\n\npub fn main() -> u8 {\n    let values = normal_draws(42u64, 100u64)\n    let inside = normal_band(42u64, 100u64)\n    if values.len() == 100u64 && inside > 40u64 && inside < 90u64 { 0u8 } else { 1u8 }\n}\n\ntest \"normal draws repeat for the same seed\" {\n    assert normal_draws(11u64, 12u64) == normal_draws(11u64, 12u64)\n    assert normal_band(11u64, 50u64) == normal_band(11u64, 50u64)\n}\n\ntest \"normal draws are finite and bounded\" {\n    let values = normal_draws(7u64, 120u64)\n    assert values.len() == 120u64\n    for x in values {\n        assert x == x\n        assert x.abs() < 10.0f64\n    }\n}\n\ntest \"about two thirds of draws fall in one sigma\" {\n    let inside = normal_band(9u64, 300u64)\n    assert inside > 130u64\n    assert inside < 260u64\n    assert normal_band(9u64, 0u64) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "filesystem",
+  "slug": "native_copy_file_with_options",
+  "title": "Copy files with overwrite policy and fail-if-exists",
+  "difficulty": "advanced",
+  "tags": [
+    "filesystem",
+    "native",
+    "copy",
+    "overwrite"
+  ],
+  "prompt": "On the native engine (`ffi: Ffi {}` manifest), write `copy_summary(src, dst)` that copies with `std.sys.Fs.copy_file_with` and verifies the bytes match. Test default replacement, `CopyOverwrite.FailIfExists` leaving the target unchanged and raising `IoKind.Exists`, `CopyMode.Default`, and `TempDir` cleanup.",
+  "body": "pub fn copy_summary(src: str, dst: str) -> (u64, bool) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let n = std.sys.Fs.copy_file_with(src, dst, std.sys.CopyOptions {})?\n    (n, std.sys.Fs.read_text(dst)? == std.sys.Fs.read_text(src)?)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        try {\n            let dir = std.r#test.TempDir.with_prefix(\"blood_copyopt\")?\n            defer std.r#test.TempDir.close_quiet(move dir)\n            let root = std.r#test.TempDir.path(dir)\n            let src = std.path.join(root, \"src.txt\")\n            let dst = std.path.join(root, \"dst.txt\")\n            std.sys.write_text(src, \"new content\")?\n            std.sys.write_text(dst, \"old content\")?\n            let got = copy_summary(src, dst)?\n            got.0 == 11u64 && got.1 && std.sys.Fs.read_text(dst)? == \"new content\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"default copy replaces an existing target\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_copyopt\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let src = std.path.join(root, \"src.txt\")\n        let dst = std.path.join(root, \"dst.txt\")\n        std.sys.write_text(src, \"fresh\")?\n        std.sys.write_text(dst, \"stale\")?\n        let got = copy_summary(src, dst)?\n        assert got.0 == 5u64 && got.1\n        assert std.sys.Fs.read_text(dst)? == \"fresh\"\n    }\n}\n\ntest \"FailIfExists reports Exists and keeps target bytes\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_copyopt\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let src = std.path.join(root, \"src.txt\")\n        let dst = std.path.join(root, \"dst.txt\")\n        std.sys.write_text(src, \"new\")?\n        std.sys.write_text(dst, \"keep me\")?\n        let opts = std.sys.CopyOptions { overwrite: std.sys.CopyOverwrite.FailIfExists, mode: std.sys.CopyMode.Default }\n        let refused: bool = try {\n            let _ = std.sys.Fs.copy_file_with(src, dst, opts)?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.Exists, .. } => true,\n            _ => ?,\n        }\n        assert refused\n        assert std.sys.Fs.read_text(dst)? == \"keep me\"\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

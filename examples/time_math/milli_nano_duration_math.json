@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "milli_nano_duration_math",
+  "title": "Add milliseconds and nanoseconds to timestamps",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "timestamp",
+    "fractional"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339`, `std.time.millis`, `std.time.nanos`, `std.time.add`, and `std.time.format_rfc3339`, write `shift_millis(ts, ms)` and `shift_nanos(ts, ns)` returning `Option<str>`. Test whole and fractional results, negative shifts, nanosecond precision, and overflow.",
+  "body": "pub fn shift_millis(ts: str, delta_ms: i64) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        let moved = std.time.add(t, std.time.millis(delta_ms))?\n        Option.Some(std.time.format_rfc3339(moved))\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn shift_nanos(ts: str, delta_ns: u64) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        let moved = std.time.add(t, std.time.nanos(delta_ns))?\n        Option.Some(std.time.format_rfc3339(moved))\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if shift_millis(\"2024-01-01T00:00:00Z\", 1500i64) == Option.Some(\"2024-01-01T00:00:01.5Z\")\n        && shift_millis(\"2024-01-01T00:00:00Z\", -500i64) == Option.Some(\"2023-12-31T23:59:59.5Z\")\n        && shift_nanos(\"2024-01-01T00:00:00Z\", 1000000001u64) == Option.Some(\"2024-01-01T00:00:01.000000001Z\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"whole milliseconds shift without a fraction\" {\n    assert (shift_millis(\"2024-01-01T00:00:00Z\", 1000i64) ?? \"\") == \"2024-01-01T00:00:01Z\"\n    assert (shift_millis(\"2024-01-01T00:00:00Z\", 250i64) ?? \"\") == \"2024-01-01T00:00:00.25Z\"\n    assert (shift_millis(\"2024-02-28T23:59:59Z\", 1000i64) ?? \"\") == \"2024-02-29T00:00:00Z\"\n}\n\ntest \"negative millisecond shifts move backwards\" {\n    assert (shift_millis(\"2024-01-01T00:00:00Z\", -1000i64) ?? \"\") == \"2023-12-31T23:59:59Z\"\n    assert (shift_millis(\"2024-01-01T00:00:00Z\", -1500i64) ?? \"\") == \"2023-12-31T23:59:58.5Z\"\n}\n\ntest \"nanoseconds preserve low digits\" {\n    assert (shift_nanos(\"1970-01-01T00:00:00Z\", 42u64) ?? \"\") == \"1970-01-01T00:00:00.000000042Z\"\n    assert (shift_nanos(\"1970-01-01T00:00:00Z\", 2000000000u64) ?? \"\") == \"1970-01-01T00:00:02Z\"\n}\n\ntest \"overflow and malformed input return none\" {\n    assert shift_millis(\"2262-04-11T23:47:15.854775807Z\", 2000i64) is .None\n    assert shift_millis(\"bad\", 1i64) is .None\n    assert shift_nanos(\"bad\", 1u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

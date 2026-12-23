@@ -1,0 +1,14 @@
+{
+  "category": "logging",
+  "slug": "merge_timestamp_streams",
+  "title": "Merge two sorted log streams by timestamp",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "merge",
+    "timestamps"
+  ],
+  "prompt": "Write `merge_streams(left: [str], right: [str]) -> Vec<str>` that merges two streams already sorted by their leading 8-character `HH:MM:SS` timestamp. Take the left line first on equal timestamps, and compare shorter prefixes safely. Test interleaving, ties, one empty side and both empty.",
+  "body": "priv fn stamp(line: str) -> str {\n    let n = if line.len() < 8u64 { line.len() } else { 8u64 }\n    line[0u64..n].clone()\n}\n\npub fn merge_streams(left: [str], right: [str]) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 0u64\n    let j = 0u64\n    while i < left.len() && j < right.len() {\n        if stamp(left[i]) <= stamp(right[j]) {\n            out.push(left[i].clone())\n            i += 1u64\n        } else {\n            out.push(right[j].clone())\n            j += 1u64\n        }\n    }\n    while i < left.len() {\n        out.push(left[i].clone())\n        i += 1u64\n    }\n    while j < right.len() {\n        out.push(right[j].clone())\n        j += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let left: Vec<str> = [\"01:00:02 a\", \"01:00:04 c\"]\n    let right: Vec<str> = [\"01:00:01 b\", \"01:00:02 d\"]\n    let merged = merge_streams(left, right)\n    if merged.len() == 4u64 && merged[0] == \"01:00:01 b\" && merged[1] == \"01:00:02 a\" { 0u8 } else { 1u8 }\n}\n\ntest \"streams interleave by timestamp\" {\n    let left: Vec<str> = [\"01:00:02 a\", \"01:00:04 c\", \"01:00:06 e\"]\n    let right: Vec<str> = [\"01:00:01 b\", \"01:00:03 d\", \"01:00:05 f\"]\n    let merged = merge_streams(left, right)\n    assert merged.len() == 6u64\n    assert merged[0] == \"01:00:01 b\"\n    assert merged[1] == \"01:00:02 a\"\n    assert merged[5] == \"01:00:06 e\"\n}\n\ntest \"equal timestamps keep left line first\" {\n    let left: Vec<str> = [\"02:00:00 left-1\", \"02:00:01 left-2\"]\n    let right: Vec<str> = [\"02:00:00 right-1\", \"02:00:02 right-2\"]\n    let merged = merge_streams(left, right)\n    assert merged[0] == \"02:00:00 left-1\"\n    assert merged[1] == \"02:00:00 right-1\"\n    assert merged[3] == \"02:00:02 right-2\"\n}\n\ntest \"empty sides copy the other stream\" {\n    let left: Vec<str> = [\"03:00:00 only\"]\n    let right: Vec<str> = []\n    assert merge_streams(left, right) == left\n    assert merge_streams(right, left) == left\n    assert merge_streams(right, right).len() == 0u64\n}\n",
+  "manifest": ""
+}

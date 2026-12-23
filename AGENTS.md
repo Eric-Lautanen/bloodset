@@ -329,7 +329,7 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 2689 rows)
+## 5. Categories (46, 2791 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -345,7 +345,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 86
  |
-| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 83
+| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 92
  |
 | `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 89
  |
@@ -359,41 +359,41 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 83
  |
-| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 81
+| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 90
  |
-| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 71
+| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 79
  |
 | `sync` | `Mutex`, `Atomic`, `Channel` | 89
  |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 85
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 93
  |
 | `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 70
  |
-| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 71
+| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 80
  |
 | `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 84
  |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 75
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 83
  |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 71
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 79
  |
 | `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 66
  |
 | `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 66
  |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 69
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 78
  |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 83
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 91
  |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 69
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 78
  |
 | `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 84
  |
-| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 82
+| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 90
  |
 | `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 85
  |
-| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 67
+| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 76
  |
 | `compression` | `std.compress.{gzip,deflate,zstd}` round trips, bounded decode, error enums | 10
  |

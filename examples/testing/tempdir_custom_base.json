@@ -1,0 +1,16 @@
+{
+  "category": "testing",
+  "slug": "tempdir_custom_base",
+  "title": "Place scoped fixtures under a chosen base directory",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "tempdir",
+    "base",
+    "native"
+  ],
+  "prompt": "Write `scoped_write(base)` that uses `std.r#test.with_temp_dir_in` to write `data.txt` inside a scoped directory under `base` and checks the path is gone after the closure. Call it from `main` inside `std.r#test.with_temp_dir` for the base, and test a nested cleanup plus a missing-base error.",
+  "body": "pub fn scoped_write(base: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    let path: str = std.r#test.with_temp_dir_in(base, \"run\", |dir: str| -> str {\n        let file = \"${dir}/data.txt\"\n        std.sys.write_text(file, \"payload\")?\n        file\n    })?\n    !(std.sys.Fs.exists(path)?)\n}\n\npub fn main() -> u8 {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let ok: bool = std.r#test.with_temp_dir(\"root\", |base: str| -> bool {\n            scoped_write(base) ?? false\n        }) ?? false\n        if ok { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"nested fixture under a chosen base is removed\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let ok: bool = std.r#test.with_temp_dir(\"root\", |base: str| -> bool {\n            scoped_write(base) ?? false\n        }) ?? false\n        assert ok\n    }\n}\n\ntest \"missing base reports an io error\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let failed: bool = try {\n            let _ = std.r#test.with_temp_dir_in(\"/definitely-not-a-base\", \"run\", |_d: str| -> u64 { 1u64 })?\n            false\n        } catch {\n            std.sys.IoError { .. } => true,\n        }\n        assert failed\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

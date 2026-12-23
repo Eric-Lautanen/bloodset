@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "value_parse_accessors",
+  "title": "Inspect parsed JSON values with Value helpers",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "std.json",
+    "value",
+    "accessors"
+  ],
+  "prompt": "Parse JSON with `std.json.Value.parse` and use `kind`, `get_view`, `as_bool`, and `len` to write `value_report(text)` returning the root kind name, item count, and active flag. Test objects, arrays, scalar kinds, missing keys, and malformed text.",
+  "body": "pub fn value_report(text: str) -> Option<(str, u64, bool)> {\n    try {\n        let value = std.json.Value.parse(text)?\n        let kind: str = match value.kind() {\n            .Object => \"object\",\n            .Array => \"array\",\n            .Number => \"number\",\n            .Str => \"string\",\n            .Bool => \"bool\",\n            .Null => \"null\",\n        }\n        let count = match value.get_view(\"items\") {\n            .Some(items) => items.len(),\n            .None => 0u64,\n        }\n        let active = match value.get_view(\"active\") {\n            .Some(flag) => flag.as_bool() ?? false,\n            .None => false,\n        }\n        Option.Some((kind, count, active))\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let got = value_report(\"{\\\"items\\\":[10,20,30],\\\"active\\\":true}\") ?? (\"\", 0u64, false)\n    if got == (\"object\", 3u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"object report counts items and reads active flag\" {\n    let got = value_report(\"{\\\"items\\\":[\\\"a\\\",\\\"b\\\"],\\\"active\\\":true}\") ?? (\"\", 0u64, false)\n    assert got == (\"object\", 2u64, true)\n    let off = value_report(\"{\\\"items\\\":[],\\\"active\\\":false}\") ?? (\"\", 0u64, false)\n    assert off == (\"object\", 0u64, false)\n}\n\ntest \"missing keys produce zero count and false flag\" {\n    let got = value_report(\"{\\\"other\\\":1}\") ?? (\"\", 0u64, false)\n    assert got == (\"object\", 0u64, false)\n}\n\ntest \"scalar kinds and array indexing use Value accessors\" {\n    let got = value_report(\"\\\"hello\\\"\") ?? (\"\", 0u64, false)\n    assert got.0 == \"string\"\n    let arr = std.json.Value.parse(\"[10,20]\") ?? std.json.Value.from_i64(0i64)\n    assert arr.kind() is .Array\n    match arr.at_view(1u64) {\n        .Some(v) => assert v.as_u64() == Option.Some(20u64),\n        .None => assert false,\n    }\n    assert std.json.Value.parse(\"null\")?.is_null()\n    assert value_report(\"{bad\") is .None\n}\n",
+  "manifest": ""
+}

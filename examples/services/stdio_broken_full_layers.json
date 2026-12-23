@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "stdio_broken_full_layers",
+  "title": "Handle broken pipe and full stdout layers",
+  "difficulty": "advanced",
+  "tags": [
+    "services",
+    "stdio",
+    "errors",
+    "layers"
+  ],
+  "prompt": "Write `write_status() -> Result<str, std.sys.IoError>` needing `std.sys.Stdio` that writes `banner` to stdout and returns `sent` on success. Test success under `Stdio.Capture`, silent success under `Stdio.Null`, and write failures under both `Stdio.BrokenPipe` and `Stdio.Full`, while reads still end.",
+  "body": "priv fn write_banner() -> str needs { std.sys.Stdio } fails { std.sys.IoError } {\n    std.sys.Stdio.write_out(\"banner\")?\n    \"sent\"\n}\n\npub fn write_status() -> Result<str, std.sys.IoError> needs { std.sys.Stdio } {\n    try {\n        Result.Ok(write_banner()?)\n    } catch {\n        e => Result.Err(e)\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        let status = write_status()\n        match status {\n            .Ok(text) => text == \"sent\" && (std.sys.Stdio.Capture.stdout_text() ?? \"\") == \"banner\",\n            .Err(_) => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"capture records stdout and reports success\" {\n    provide { std.sys.Stdio.Capture } {\n        match write_status() {\n            .Ok(text) => {\n                assert text == \"sent\"\n                assert (std.sys.Stdio.Capture.stdout_text() ?? \"\") == \"banner\"\n            },\n            .Err(_) => assert false,\n        }\n    }\n}\n\ntest \"null stdio accepts writes and reads end of input\" {\n    provide { std.sys.Stdio.Null } {\n        assert write_status() is Result.Ok(_)\n        assert !std.sys.Stdio.is_tty(1i32)\n        let reader = std.io.StdinLineReader.new(std.io.Options.default())\n        assert reader.next_line()? is .None\n    }\n}\n\ntest \"broken pipe and full layers reject stdout writes\" {\n    provide { std.sys.Stdio.BrokenPipe } {\n        assert write_status() is Result.Err(_)\n        assert !std.sys.Stdio.is_tty(1i32)\n    }\n    provide { std.sys.Stdio.Full } {\n        assert write_status() is Result.Err(_)\n        assert !std.sys.Stdio.is_tty(2i32)\n    }\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "regex_aho_longest_match",
+  "title": "Find overlapping dictionary matches with Aho-Corasick",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "regex",
+    "aho_corasick",
+    "matching"
+  ],
+  "prompt": "Use `regex.aho_build` with a compiled `Matcher` and `AhoCorasick.find_at_mode` to write `dictionary_hit(hay, longest)` for needles (`alpha`, `alphabet`, `beta`). Test that longest mode picks `alphabet` while shortest prefers `alpha`, and that absent needles return `None`.",
+  "body": "pub fn dictionary_hit(hay: str, longest: bool) -> Option<(u64, u64)> {\n    try {\n        let needles: Vec<str> = [\"alpha\", \"alphabet\", \"beta\"]\n        let ac = match regex.aho_build(needles) {\n            .Some(found) => found,\n            .None => return Option.None,\n        }\n        let matcher = regex.Matcher.compile(\"alpha|alphabet|beta\", regex.CompileOptions {})?\n        let data: [u8] = std.bytes.of_str(hay)\n        match ac.find_at_mode(matcher, data, 0u64, longest) {\n            .Some(span) => Option.Some((span.lo, span.hi)),\n            .None => Option.None,\n        }\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let long = dictionary_hit(\"xxalphabet yy beta\", true)\n    let short = dictionary_hit(\"xxalphabet yy beta\", false)\n    if long == Option.Some((2u64, 10u64)) && short == Option.Some((2u64, 7u64)) { 0u8 } else { 1u8 }\n}\n\ntest \"longest and shortest modes resolve overlapping needles\" {\n    assert dictionary_hit(\"alphabet\", true) == Option.Some((0u64, 8u64))\n    assert dictionary_hit(\"alphabet\", false) == Option.Some((0u64, 5u64))\n}\n\ntest \"later dictionary words are found\" {\n    assert dictionary_hit(\"go beta now\", true) == Option.Some((3u64, 7u64))\n    assert dictionary_hit(\"say alpha\", false) == Option.Some((4u64, 9u64))\n}\n\ntest \"no dictionary word returns none\" {\n    assert dictionary_hit(\"gamma delta\", true) is .None\n    assert dictionary_hit(\"\", false) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

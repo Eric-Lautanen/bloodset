@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "be64_counter_frame",
+  "title": "Pack big-endian 64-bit counters into a frame",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "endian",
+    "std.bytes",
+    "frame"
+  ],
+  "prompt": "Use `std.bytes.store_u64_be_slice` and `std.bytes.load_u64_be`. Write `encode_frame(counts)` and `decode_frame(bytes)` for a frame of consecutive big-endian 64-bit counters. Test exact byte order, large boundary values, an empty frame, and a truncated frame rejection.",
+  "body": "pub fn encode_frame(counts: [u64]) -> Vec<u8> {\n    let out: Vec<u8> = Vec.with_capacity<u8>(counts.len * 8u64)\n    for value in counts {\n        let word: [u8; 8] = [0u8; 8]\n        std.bytes.store_u64_be_slice(mut word, 0u64, value)\n        for b in word {\n            out.push(b)\n        }\n    }\n    out\n}\n\npub fn decode_frame(bytes: [u8]) -> Option<Vec<u64>> {\n    if (bytes.len % 8u64) != 0u64 {\n        return Option.None\n    }\n    let out: Vec<u64> = Vec.with_capacity<u64>(bytes.len / 8u64)\n    let i = 0u64\n    while i < bytes.len {\n        out.push(std.bytes.load_u64_be(bytes, i))\n        i += 8u64\n    }\n    Option.Some(move out)\n}\n\npub fn main() -> u8 {\n    let counts: Vec<u64> = [1u64, 0x0102_0304_0506_0708u64, 0u64]\n    let frame = encode_frame(counts)\n    let back = decode_frame(frame) ?? Vec.new<u64>()\n    if frame.len() == 24u64\n        && frame[0u64] == 0u8\n        && frame[7u64] == 1u8\n        && frame[8u64] == 1u8\n        && frame[15u64] == 8u8\n        && back.len() == 3u64\n        && back[1u64] == 0x0102_0304_0506_0708u64\n        && decode_frame(frame[0..7u64]) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"single counter uses network byte order\" {\n    let frame = encode_frame([0x0102_0304_0506_0708u64])\n    assert frame.len() == 8u64\n    assert frame[0u64] == 1u8 && frame[1u64] == 2u8 && frame[6u64] == 7u8 && frame[7u64] == 8u8\n    let back = decode_frame(frame) ?? Vec.new<u64>()\n    assert back.len() == 1u64 && back[0u64] == 0x0102_0304_0506_0708u64\n}\n\ntest \"boundary counters round-trip\" {\n    let counts: Vec<u64> = [0u64, std.u64.MAX, 0x8000_0000_0000_0000u64]\n    let back = decode_frame(encode_frame(counts)) ?? Vec.new<u64>()\n    assert back.len() == 3u64\n    assert back[0u64] == 0u64 && back[1u64] == std.u64.MAX && back[2u64] == 0x8000_0000_0000_0000u64\n}\n\ntest \"empty and malformed frames are handled\" {\n    let empty = encode_frame([])\n    assert empty.len() == 0u64\n    let decoded = decode_frame(empty) ?? Vec.new<u64>()\n    assert decoded.len() == 0u64\n    let one: [u8] = [0u8]\n    assert decode_frame(one) is .None\n    let seven: [u8] = [0u8; 7]\n    assert decode_frame(seven) is .None\n}\n",
+  "manifest": ""
+}

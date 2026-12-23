@@ -1,0 +1,15 @@
+{
+  "category": "crypto",
+  "slug": "aes_gcm_key_lifecycle",
+  "title": "Reuse and wipe an AES-GCM key handle",
+  "difficulty": "advanced",
+  "tags": [
+    "crypto",
+    "aes_gcm",
+    "std.crypto",
+    "key_management"
+  ],
+  "prompt": "Use `std.crypto.AesGcmKey.new`, `rounds`, `seal`, `open`, `is_wiped`, and `wipe`. Write `key_lifecycle()` that seals and opens two messages with different nonces under one key object and wipes it. Test round-trip, round count, wrong AAD rejection, and wiping.",
+  "body": "pub fn key_lifecycle() -> (u8, bool, bool) fails { std.crypto.AeadError } {\n    let key: [u8; 16] = [0x11u8; 16]\n    let n1: [u8; 12] = [1u8; 12]\n    let n2: [u8; 12] = [2u8; 12]\n    let ak = std.crypto.AesGcmKey.new(key)?\n    let rounds = ak.rounds()\n    let c1 = std.bytes.Bytes.new()\n    ak.seal(n1, b\"header-a\", b\"alpha payload\", mut c1)?\n    let p1 = std.bytes.Bytes.new()\n    ak.open(n1, b\"header-a\", c1.view_of(), mut p1)?\n    let ok1 = std.bytes.eq(p1.view_of(), b\"alpha payload\")\n    let c2 = std.bytes.Bytes.new()\n    ak.seal(n2, b\"header-b\", b\"beta payload\", mut c2)?\n    let p2 = std.bytes.Bytes.new()\n    ak.open(n2, b\"header-b\", c2.view_of(), mut p2)?\n    let ok2 = std.bytes.eq(p2.view_of(), b\"beta payload\")\n    ak.wipe()\n    let wiped = ak.is_wiped()\n    (rounds, ok1 && ok2, wiped)\n}\n\npub fn main() -> u8 {\n    let result: (u8, bool, bool) = key_lifecycle() ?? (0u8, false, false)\n    if result.0 == 10u8 && result.1 && result.2 { 0u8 } else { 1u8 }\n}\n\ntest \"one key handle seals and opens two messages\" {\n    let result = key_lifecycle()?\n    assert result.0 == 10u8\n    assert result.1\n    assert result.2\n}\n\ntest \"wrong AAD is rejected by the key handle\" {\n    let key: [u8; 32] = [0x22u8; 32]\n    let nonce: [u8; 12] = [0x33u8; 12]\n    let ak = std.crypto.AesGcmKey.new(key)?\n    assert ak.rounds() == 14u8\n    let sealed = std.bytes.Bytes.new()\n    ak.seal(nonce, b\"good-aad\", b\"message body\", mut sealed)?\n    let out = std.bytes.Bytes.new()\n    let rejected = try {\n        ak.open(nonce, b\"bad-aad\", sealed.view_of(), mut out)?\n        false\n    } catch {\n        std.crypto.AeadError.BadTag => true,\n        err => fail err,\n    }\n    assert rejected\n    ak.wipe()\n}\n\ntest \"wiped key fails closed on open and invalid key length is rejected\" {\n    let key: [u8; 16] = [0x44u8; 16]\n    let nonce: [u8; 12] = [0x55u8; 12]\n    let ak = std.crypto.AesGcmKey.new(key)?\n    let sealed = std.bytes.Bytes.new()\n    ak.seal(nonce, b\"aad\", b\"payload\", mut sealed)?\n    ak.wipe()\n    assert ak.is_wiped()\n    let out = std.bytes.Bytes.new()\n    let closed = try {\n        ak.open(nonce, b\"aad\", sealed.view_of(), mut out)?\n        false\n    } catch {\n        std.crypto.AeadError.BadTag => true,\n        err => fail err,\n    }\n    assert closed\n    let short: [u8; 15] = [0u8; 15]\n    let bad_len = try {\n        let _ = std.crypto.AesGcmKey.new(short)?\n        false\n    } catch {\n        std.crypto.AeadError.InvalidKeyLength => true,\n        err => fail err,\n    }\n    assert bad_len\n}\n",
+  "manifest": ""
+}

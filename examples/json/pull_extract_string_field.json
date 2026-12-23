@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "pull_extract_string_field",
+  "title": "Walk object fields with Pull and extract a string",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "std.json",
+    "pull",
+    "streaming"
+  ],
+  "prompt": "Write `extract_named(text, want)` using `std.json.Pull`: enter the root object, loop with `next_field_key`, compare decoded keys with `std.json.key_str`, skip non-target values, and return the matching string through `read_str`. Test fields in different orders, non-string targets, missing keys, and malformed input.",
+  "body": "pub fn extract_named(text: str, want: str) -> Option<str> {\n    try {\n        let p: std.json.Pull = std.json.Pull.new(std.bytes.of_str(text))\n        p.enter_object()?\n        loop {\n            match p.next_field_key()? {\n                .None => return Option.None,\n                .Some(raw_key) => {\n                    let key: str = std.json.key_str(raw_key)?\n                    if key == want {\n                        if p.peek_kind()? is .Str {\n                            return Option.Some(p.read_str()?)\n                        }\n                        p.skip_value()?\n                        return Option.None\n                    }\n                    p.skip_value()?\n                }\n            }\n        }\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let doc = \"{\\\"port\\\":8080,\\\"name\\\":\\\"ada\\\",\\\"tag\\\":true}\"\n    let name = extract_named(doc, \"name\") ?? \"\"\n    let port = extract_named(doc, \"port\") ?? \"\"\n    if name == \"ada\" && port == \"\" && extract_named(doc, \"missing\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"string field is found before and after other kinds\" {\n    let doc = \"{\\\"port\\\":8080,\\\"name\\\":\\\"ada\\\",\\\"tag\\\":true}\"\n    assert extract_named(doc, \"name\") == Option.Some(\"ada\")\n    let first = \"{\\\"name\\\":\\\"grace\\\",\\\"port\\\":80}\"\n    assert extract_named(first, \"name\") == Option.Some(\"grace\")\n}\n\ntest \"non-string target and missing key return none\" {\n    let doc = \"{\\\"port\\\":8080,\\\"tag\\\":false}\"\n    assert extract_named(doc, \"port\") is .None\n    assert extract_named(doc, \"tag\") is .None\n    assert extract_named(doc, \"missing\") is .None\n}\n\ntest \"malformed or non-object input returns none\" {\n    assert extract_named(\"{\\\"name\\\":\", \"name\") is .None\n    assert extract_named(\"[1,2]\", \"name\") is .None\n    assert extract_named(\"not json\", \"name\") is .None\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_signed_range_i64",
+  "title": "Signed integer draws with range_i64",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "signed"
+  ],
+  "prompt": "Using `std.rand.seeded`, write `signed_draws(seed, count, lo, hi)` that draws values with `Rng.range_i64` in the half-open range `[lo, hi)`. Also write `degenerate_signed(seed, value)` using `Rng.range_i64(value, value)`. Test bounds, determinism, and the empty range result.",
+  "body": "pub fn signed_draws(seed: u64, count: u64, lo: i64, hi: i64) -> Vec<i64> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<i64> = []\n    let i = 0u64\n    while i < count {\n        out.push(rng.range_i64(lo, hi))\n        i += 1u64\n    }\n    out\n}\n\npub fn degenerate_signed(seed: u64, value: i64) -> i64 {\n    let rng = std.rand.seeded(seed)\n    rng.range_i64(value, value)\n}\n\npub fn main() -> u8 {\n    let values = signed_draws(5u64, 50u64, -50i64, 50i64)\n    let ok = 0u64\n    for x in values {\n        if x >= -50i64 && x < 50i64 {\n            ok += 1u64\n        }\n    }\n    if ok == 50u64 && degenerate_signed(5u64, -7i64) == -7i64 { 0u8 } else { 1u8 }\n}\n\ntest \"signed draws stay inside the range\" {\n    for x in signed_draws(13u64, 200u64, -100i64, 25i64) {\n        assert x >= -100i64\n        assert x < 25i64\n    }\n}\n\ntest \"signed draws repeat and differ by seed\" {\n    let a = signed_draws(6u64, 10u64, 0i64, 100i64)\n    assert a == signed_draws(6u64, 10u64, 0i64, 100i64)\n    assert a != signed_draws(7u64, 10u64, 0i64, 100i64)\n}\n\ntest \"degenerate signed range returns the low value\" {\n    assert degenerate_signed(1u64, 9i64) == 9i64\n    assert signed_draws(1u64, 3u64, 4i64, 4i64) == [4i64, 4i64, 4i64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

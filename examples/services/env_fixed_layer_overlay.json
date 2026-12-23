@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "env_fixed_layer_overlay",
+  "title": "Layer environment overlays over a fixed map",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "layers",
+    "provide"
+  ],
+  "prompt": "Write `effective() -> (str, str, bool) needs { std.sys.Env }` returning `HOST`, `MODE` and whether `TEMP` is absent. Test a `std.sys.Env.Fixed` map directly and a nested `std.sys.Env.Overlay` that shadows `MODE`, adds `NEW` and unsets `TEMP`, while the outer values stay unchanged after the overlay exits.",
+  "body": "pub fn effective() -> (str, str, bool) needs { std.sys.Env } {\n    let host = std.sys.Env.var(\"HOST\") ?? \"none\"\n    let mode = std.sys.Env.var(\"MODE\") ?? \"none\"\n    let temp_missing = std.sys.Env.var(\"TEMP\") is .None\n    (host, mode, temp_missing)\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let base = std.sys.EnvMap.from_in(.Exact, [\n            (\"HOST\", \"127.0.0.1\"),\n            (\"MODE\", \"dev\"),\n            (\"TEMP\", \"tmp\"),\n        ])?\n        let patch = std.sys.EnvPatch.new().set(\"MODE\", \"prod\")?.unset(\"TEMP\")\n        provide { std.sys.Env.Fixed(move base) } {\n            provide { std.sys.Env.Overlay(move patch) } {\n                let got = effective()\n                got.0 == \"127.0.0.1\" && got.1 == \"prod\" && got.2\n            }\n        }\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"fixed layer serves base variables\" {\n    let base = std.sys.EnvMap.from_in(.Exact, [(\"HOST\", \"10.0.0.5\"), (\"MODE\", \"test\"), (\"TEMP\", \"tmp\")])?\n    provide { std.sys.Env.Fixed(move base) } {\n        let got = effective()\n        assert got.0 == \"10.0.0.5\"\n        assert got.1 == \"test\"\n        assert !got.2\n    }\n}\n\ntest \"overlay shadows, adds and removes without changing outer\" {\n    let base = std.sys.EnvMap.from_in(.Exact, [(\"HOST\", \"10.0.0.5\"), (\"MODE\", \"dev\"), (\"TEMP\", \"tmp\")])?\n    let patch = std.sys.EnvPatch.new().set(\"MODE\", \"prod\")?.set(\"NEW\", \"yes\")?.unset(\"TEMP\")\n    provide { std.sys.Env.Fixed(move base) } {\n        provide { std.sys.Env.Overlay(move patch) } {\n            let got = effective()\n            assert got.0 == \"10.0.0.5\"\n            assert got.1 == \"prod\"\n            assert got.2\n            assert std.sys.Env.var(\"NEW\") == Option.Some(\"yes\")\n        }\n        assert std.sys.Env.var(\"MODE\") == Option.Some(\"dev\")\n        assert std.sys.Env.var(\"TEMP\") == Option.Some(\"tmp\")\n        assert std.sys.Env.var(\"NEW\") is .None\n    }\n}\n",
+  "manifest": ""
+}

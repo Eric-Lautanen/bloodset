@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "cli_usage_kind_classify",
+  "title": "Classify parse outcomes with UsageKind",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "errors",
+    "usage",
+    "typed"
+  ],
+  "prompt": "Declare a `@derive(cli.Command)` calculator taking two positional u64 values with version `2.1.0`. Write `classify(argv)` that parses and returns `ok:<sum>`, or uses `cli.Usage.kind` to return `help:short`, `help:long`, `help:all`, `version`, `completion`, or `error`. Test valid input, help flags, version, missing value, and unknown option.",
+  "body": "@derive(cli.Command, Copy)\n@cli.Command(name: \"calc\", about: \"Add two numbers\", version: \"2.1.0\")\npub struct Args {\n    @cli.Command(positional: true, help: \"First number\")\n    left: u64,\n    @cli.Command(positional: true, help: \"Second number\")\n    right: u64,\n}\n\npub fn classify(argv: Vec<str>) -> str {\n    try {\n        let args = cli.parse<Args>(argv)?\n        \"ok:${args.left + args.right}\"\n    } catch {\n        cli.Usage { kind, .. } => match kind {\n            cli.UsageKind.Help { level } => match level {\n                cli.HelpLevel.Short => \"help:short\",\n                cli.HelpLevel.Long => \"help:long\",\n                cli.HelpLevel.All => \"help:all\",\n            },\n            cli.UsageKind.Version => \"version\",\n            cli.UsageKind.Completion { .. } => \"completion\",\n            cli.UsageKind.Error { .. } => \"error\",\n        },\n    }\n}\n\npub fn main() -> u8 {\n    if classify([\"3\", \"4\"]) == \"ok:7\" && classify([\"--help\"]) == \"help:long\" && classify([\"--version\"]) == \"version\" { 0u8 } else { 1u8 }\n}\n\ntest \"valid arguments report the sum\" {\n    assert classify([\"3\", \"4\"]) == \"ok:7\"\n    assert classify([\"10\", \"0\"]) == \"ok:10\"\n}\n\ntest \"help levels map to distinct labels\" {\n    assert classify([\"-h\"]) == \"help:short\"\n    assert classify([\"--help\"]) == \"help:long\"\n    assert classify([\"--help-all\"]) == \"help:all\"\n}\n\ntest \"version and errors map to their kinds\" {\n    assert classify([\"--version\"]) == \"version\"\n    assert classify([\"3\"]) == \"error\"\n    assert classify([\"3\", \"4\", \"--bad\"]) == \"error\"\n}\n"
+}

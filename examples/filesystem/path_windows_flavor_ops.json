@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "path_windows_flavor_ops",
+  "title": "Use Windows path flavor for joins, normalization, and drives",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "path",
+    "windows",
+    "flavor"
+  ],
+  "prompt": "Using `std.path` with `PathFlavor.Windows`, write `windows_path_checks()` that returns normalized path, relative path between different drive-letter case, absolute checks for a UNC path and a drive-relative path, and a join where a child with its own drive replaces the base. Test mixed separators, `..` folding, and drive-relative rejection.",
+  "body": "pub fn windows_path_checks() -> (str, str, bool, bool, str) {\n    let w = std.path.PathFlavor.Windows\n    let normalized = std.path.normalize_in(w, \"C:/repo/src/../docs/./guide.md\")\n    let relative = std.path.relative_in(w, \"C:\\\\repo\\\\sub\", \"c:/repo/src/main.blood\")\n    let unc_abs = std.path.is_abs_in(w, \"\\\\\\\\server\\\\share\\\\file.txt\")\n    let drive_rel = std.path.is_abs_in(w, \"C:foo\")\n    let replaced = std.path.join_in(w, \"C:\\\\repo\", \"D:\\\\other\\\\file.txt\")\n    (normalized, relative, unc_abs, drive_rel, replaced)\n}\n\npub fn main() -> u8 {\n    let got = windows_path_checks()\n    if got.0 == \"C:\\\\repo\\\\docs\\\\guide.md\"\n        && got.1 == \"..\\\\src\\\\main.blood\"\n        && got.2\n        && !got.3\n        && got.4 == \"D:\\\\other\\\\file.txt\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"Windows normalization folds dots and uses backslashes\" {\n    let w = std.path.PathFlavor.Windows\n    assert std.path.normalize_in(w, \"C:/a\\\\b/../c/./d//\") == \"C:\\\\a\\\\c\\\\d\"\n    assert std.path.normalize_in(w, \"\\\\\\\\server\\\\share\\\\a\\\\..\\\\b\") == \"\\\\\\\\server\\\\share\\\\b\"\n    assert std.path.normalize_in(w, \"C:a\\\\..\\\\..\\\\b\") == \"C:..\\\\b\"\n}\n\ntest \"Windows relative paths compare drive letters case-insensitively\" {\n    let w = std.path.PathFlavor.Windows\n    assert std.path.relative_in(w, \"C:\\\\repo\", \"c:\\\\repo\\\\src\\\\main.blood\") == \"src\\\\main.blood\"\n    assert std.path.relative_in(w, \"C:\\\\repo\\\\sub\", \"c:/repo/src/main.blood\") == \"..\\\\src\\\\main.blood\"\n    assert std.path.relative_in(w, \"C:\\\\a\", \"D:/b/../c/\") == \"D:\\\\c\"\n    assert std.path.relative_in(w, \"C:\\\\repo\", \"C:\\\\repo\") == \".\"\n}\n\ntest \"Windows joins replace base when child has its own drive\" {\n    let w = std.path.PathFlavor.Windows\n    assert std.path.join_in(w, \"C:\\\\repo\", \"D:\\\\other\\\\file.txt\") == \"D:\\\\other\\\\file.txt\"\n    assert std.path.join_in(w, \"C:\\\\repo\", \"src\") == \"C:\\\\repo\\\\src\"\n    assert std.path.join_in(w, \"C:\\\\\", \"Users\") == \"C:\\\\Users\"\n    assert !std.path.is_abs_in(w, \"C:foo\")\n    assert std.path.is_abs_in(w, \"\\\\\\\\server\\\\share\\\\file.txt\")\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "wall_clock_at_offset",
+  "title": "Wall clock text at fixed offsets",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "timezone",
+    "offset"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339`, `std.time.at_offset`, and `std.time.format_civil`, write `clock_at(ts, offset) -> Option<str>` that renders `YYYY-MM-DD HH:MM:SS` on a clock offset in seconds east of UTC. Test positive and negative offsets, midnight rollover, leap day rollover, and malformed input.",
+  "body": "pub fn clock_at(ts: str, offset: i64) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        let dt = std.time.at_offset(t, offset)\n        Option.Some(std.time.format_civil(dt, \"%F %T\"))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let stamp = \"2024-01-01T02:00:00Z\"\n    if clock_at(stamp, 19800i64) == Option.Some(\"2024-01-01 07:30:00\")\n        && clock_at(stamp, -28800i64) == Option.Some(\"2023-12-31 18:00:00\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"half-hour and whole-hour offsets\" {\n    assert (clock_at(\"2024-01-01T02:00:00Z\", 19800i64) ?? \"\") == \"2024-01-01 07:30:00\"\n    assert (clock_at(\"2024-01-01T02:00:00Z\", -18000i64) ?? \"\") == \"2023-12-31 21:00:00\"\n    assert (clock_at(\"2024-01-01T02:00:00Z\", 0i64) ?? \"\") == \"2024-01-01 02:00:00\"\n}\n\ntest \"offset crosses midnight and leap day\" {\n    assert (clock_at(\"2024-02-29T23:30:00Z\", 3600i64) ?? \"\") == \"2024-03-01 00:30:00\"\n    assert (clock_at(\"2024-03-01T00:30:00Z\", -3600i64) ?? \"\") == \"2024-02-29 23:30:00\"\n}\n\ntest \"negative offsets wrap the year\" {\n    assert (clock_at(\"2024-01-01T01:00:00Z\", -7200i64) ?? \"\") == \"2023-12-31 23:00:00\"\n    assert clock_at(\"not-a-time\", 3600i64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

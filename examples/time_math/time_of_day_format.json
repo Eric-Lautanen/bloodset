@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "time_of_day_format",
+  "title": "Format time of day from timestamps",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "time_of_day",
+    "formatting"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339`, `std.time.utc`, and `std.time.format_time`, write `time_text(ts) -> Option<str>` that returns the UTC `HH:MM:SS` clock text. Test midnight, padded fields, fractional seconds, offset input, and malformed input.",
+  "body": "pub fn time_text(ts: str) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        let dt = std.time.utc(t)\n        Option.Some(std.time.format_time(dt.time))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if time_text(\"1970-01-01T00:00:00Z\") == Option.Some(\"00:00:00\")\n        && time_text(\"2024-03-01T09:07:05Z\") == Option.Some(\"09:07:05\")\n        && time_text(\"2024-03-01T01:00:00+02:00\") == Option.Some(\"23:00:00\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"clock text uses zero-padded fields\" {\n    assert (time_text(\"2024-12-31T23:59:59Z\") ?? \"\") == \"23:59:59\"\n    assert (time_text(\"2024-12-31T05:06:07Z\") ?? \"\") == \"05:06:07\"\n    assert (time_text(\"2024-12-31T12:00:00Z\") ?? \"\") == \"12:00:00\"\n}\n\ntest \"fractional seconds are cut from the clock text\" {\n    assert (time_text(\"2024-03-01T09:07:05.123456789Z\") ?? \"\") == \"09:07:05\"\n    assert (time_text(\"2024-03-01T09:07:05.999Z\") ?? \"\") == \"09:07:05\"\n}\n\ntest \"offsets convert before formatting\" {\n    assert (time_text(\"2024-03-01T01:00:00+02:00\") ?? \"\") == \"23:00:00\"\n    assert (time_text(\"2024-03-01T22:00:00-05:00\") ?? \"\") == \"03:00:00\"\n    assert time_text(\"bad\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

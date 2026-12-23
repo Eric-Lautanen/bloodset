@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "path_dotfile_extension_rules",
+  "title": "Rewrite extensions on dotfiles and root paths",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "path",
+    "extensions",
+    "dotfiles"
+  ],
+  "prompt": "Using `std.path` functions `extension_in`, `with_extension_in`, `file_name_in`, and `parent_in`, write `rewrite_extension(p, ext)` returning old extension, changed path, and stripped path for POSIX paths. Test multi-dot names, dotfiles such as `.bashrc` and `.env.local`, trailing separators, roots, and a Windows dotfile path.",
+  "body": "pub fn rewrite_extension(p: str, ext: str) -> (str, str, str) {\n    let flavor = std.path.PathFlavor.Posix\n    let old = std.path.extension_in(flavor, p) ?? \"\"\n    let changed = std.path.with_extension_in(flavor, p, ext) ?? \"\"\n    let stripped = std.path.with_extension_in(flavor, p, \"\") ?? \"\"\n    (old, changed, stripped)\n}\n\npub fn main() -> u8 {\n    let got = rewrite_extension(\"notes.tar.gz\", \"md\")\n    if got == (\"gz\", \"notes.tar.md\", \"notes.tar\")\n        && rewrite_extension(\".bashrc\", \"bak\") == (\"\", \".bashrc.bak\", \".bashrc\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"compound extensions keep earlier dots\" {\n    let got = rewrite_extension(\"archive.tar.gz\", \"zst\")\n    assert got.0 == \"gz\"\n    assert got.1 == \"archive.tar.zst\"\n    assert got.2 == \"archive.tar\"\n}\n\ntest \"dotfiles append or replace only their visible extension\" {\n    assert rewrite_extension(\".bashrc\", \"bak\") == (\"\", \".bashrc.bak\", \".bashrc\")\n    assert rewrite_extension(\".env.local\", \"prod\") == (\"local\", \".env.prod\", \".env\")\n}\n\ntest \"trailing separators are trimmed and roots have no extension\" {\n    assert std.path.with_extension_in(std.path.PathFlavor.Posix, \"dir/file.txt/\", \"md\")? == \"dir/file.md\"\n    assert rewrite_extension(\"/\", \"md\") == (\"\", \"\", \"\")\n}\n\ntest \"Windows dotfile and extension helpers keep drive paths\" {\n    let w = std.path.PathFlavor.Windows\n    assert std.path.extension_in(w, \"C:\\\\dir\\\\.env.local\")? == \"local\"\n    assert std.path.with_extension_in(w, \"C:\\\\dir\\\\.env.local\", \"prod\")? == \"C:\\\\dir\\\\.env.prod\"\n    assert std.path.file_name_in(w, \"C:\\\\dir\\\\file.txt\")? == \"file.txt\"\n    assert std.path.parent_in(w, \"C:\\\\dir\\\\file.txt\")? == \"C:\\\\dir\"\n}\n"
+}

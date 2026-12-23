@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "md_flavor_table_tasks_diff",
+  "title": "Compare GFM and CommonMark Markdown output",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "md",
+    "markdown",
+    "gfm"
+  ],
+  "prompt": "Use `pkg/md` with `Options.gfm` and `Options.commonmark` via `md.to_html_with` to write `gfm_table()`, `commonmark_table()`, and `heading_html()`. Test that GFM renders tables and task lists while CommonMark leaves tables as text and omits heading ids.",
+  "body": "pub fn gfm_table() -> str {\n    let text = \"| Name | Done |\\n| --- | --- |\\n| A | yes |\\n\"\n    md.to_html_with(text, md.Options.gfm())\n}\n\npub fn commonmark_table() -> str {\n    let text = \"| Name | Done |\\n| --- | --- |\\n| A | yes |\\n\"\n    md.to_html_with(text, md.Options.commonmark())\n}\n\npub fn heading_html(use_gfm: bool) -> str {\n    let opts = if use_gfm {\n        md.Options { flavor: .Gfm, heading_ids: true }\n    } else {\n        md.Options.commonmark()\n    }\n    md.to_html_with(\"# Release Notes\\n\", opts)\n}\n\npub fn main() -> u8 {\n    let gfm = gfm_table()\n    let cm = commonmark_table()\n    let heading = heading_html(false)\n    if gfm.contains(\"<table>\")\n        && !cm.contains(\"<table>\")\n        && heading.contains(\"<h1>Release Notes</h1>\")\n        && !heading.contains(\"id=\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"gfm renders table markup\" {\n    let html = gfm_table()\n    assert html.contains(\"<table>\")\n    assert html.contains(\"<th>Name</th>\")\n    assert html.contains(\"<td>yes</td>\")\n}\n\ntest \"commonmark keeps table pipes as paragraph text\" {\n    let html = commonmark_table()\n    assert !html.contains(\"<table>\")\n    assert html.contains(\"| Name | Done |\")\n}\n\ntest \"gfm task list renders checkbox input\" {\n    let html = md.to_html_with(\"- [x] ship\\n- [ ] test\\n\", md.Options.gfm())\n    assert html.contains(\"checkbox\")\n    assert html.contains(\"checked\")\n}\n\ntest \"heading ids differ by flavor\" {\n    assert heading_html(false).contains(\"<h1>Release Notes</h1>\")\n    assert !heading_html(false).contains(\"id=\")\n    assert heading_html(true).contains(\"<h1 id=\\\"release-notes\\\">Release Notes</h1>\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

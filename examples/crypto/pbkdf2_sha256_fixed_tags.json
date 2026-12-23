@@ -1,0 +1,15 @@
+{
+  "category": "crypto",
+  "slug": "pbkdf2_sha256_fixed_tags",
+  "title": "Derive PBKDF2-HMAC-SHA-256 tags into a fixed buffer",
+  "difficulty": "advanced",
+  "tags": [
+    "crypto",
+    "pbkdf2",
+    "std.crypto",
+    "key_derivation"
+  ],
+  "prompt": "Use `std.crypto.pbkdf2_hmac_sha256_into` to write `stretch_label(password, salt, rounds)` returning the 32-byte derived key as lowercase hex. Test the RFC 7914 `passwd`/`salt` vector, determinism, input separation, and zero-iteration rejection.",
+  "body": "pub fn stretch_label(password: str, salt: str, rounds: u32) -> str fails { std.crypto.Pbkdf2Error } {\n    let out: [u8; 32] = [0u8; 32]\n    std.crypto.pbkdf2_hmac_sha256_into(std.bytes.of_str(password), std.bytes.of_str(salt), rounds, mut out)?\n    std.enc.hex_str(out)\n}\n\npub fn main() -> u8 {\n    let good = stretch_label(\"passwd\", \"salt\", 1u32) ?? \"\"\n    let bad_zero = try {\n        let _ = stretch_label(\"passwd\", \"salt\", 0u32)?\n        false\n    } catch {\n        std.crypto.Pbkdf2Error.InvalidIterations => true,\n        std.crypto.Pbkdf2Error.EmptyOutput => false,\n        std.crypto.Pbkdf2Error.OutputTooLong => false,\n    }\n    if good == \"55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc\" && bad_zero {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"RFC 7914 SHA-256 vector matches at one iteration\" {\n    assert stretch_label(\"passwd\", \"salt\", 1u32)?\n        == \"55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc\"\n}\n\ntest \"password salt and rounds separate derived tags\" {\n    let base = stretch_label(\"password\", \"salt\", 2u32)?\n    assert stretch_label(\"password\", \"salt\", 2u32)? == base\n    assert stretch_label(\"password2\", \"salt\", 2u32)? != base\n    assert stretch_label(\"password\", \"salt2\", 2u32)? != base\n    assert stretch_label(\"password\", \"salt\", 3u32)? != base\n}\n\ntest \"zero iterations and empty output are rejected\" {\n    let zero_iters = try {\n        let _ = stretch_label(\"pw\", \"salt\", 0u32)?\n        false\n    } catch {\n        std.crypto.Pbkdf2Error.InvalidIterations => true,\n        err => fail err,\n    }\n    assert zero_iters\n    let empty: [u8; 1] = [0u8; 1]\n    let empty_out = try {\n        std.crypto.pbkdf2_hmac_sha256_into(std.bytes.of_str(\"pw\"), std.bytes.of_str(\"salt\"), 1u32, mut empty[0..0])?\n        false\n    } catch {\n        std.crypto.Pbkdf2Error.EmptyOutput => true,\n        err => fail err,\n    }\n    assert empty_out\n}\n",
+  "manifest": ""
+}

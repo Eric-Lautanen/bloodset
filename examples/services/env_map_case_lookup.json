@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "env_map_case_lookup",
+  "title": "Look up environment values with exact and case-folded maps",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "EnvMap",
+    "case"
+  ],
+  "prompt": "Use `std.sys.EnvMap.from_in` with `.Exact` and `.AsciiFold` to write `mode_lookup()` returning `(exact_path, folded_path, folded_len, exact_is_empty)` for pairs `Path=/bin`, `path=/other`, `HOME=/home/user`. Test case-sensitive misses, folded first-wins lookups, map length and empty maps.",
+  "body": "pub fn mode_lookup() -> (Option<str>, Option<str>, u64, bool) fails { std.Malformed } {\n    let exact = std.sys.EnvMap.from_in(.Exact, [\n        (\"Path\", \"/bin\"),\n        (\"path\", \"/other\"),\n        (\"HOME\", \"/home/user\"),\n    ])?\n    let folded = std.sys.EnvMap.from_in(.AsciiFold, [\n        (\"Path\", \"/bin\"),\n        (\"path\", \"/other\"),\n        (\"HOME\", \"/home/user\"),\n    ])?\n    (exact.get(\"PATH\"), folded.get(\"PATH\"), folded.len(), exact.is_empty())\n}\n\npub fn main() -> u8 {\n    let got: (Option<str>, Option<str>, u64, bool) = mode_lookup() ?? (Option.Some(\"bad\"), Option.Some(\"bad\"), 0u64, true)\n    if got.0 is .None && got.1 == Option.Some(\"/bin\") && got.2 == 3u64 && !got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"exact maps are case-sensitive\" {\n    let map = std.sys.EnvMap.from_in(.Exact, [(\"Path\", \"/bin\"), (\"path\", \"/other\")])?\n    assert map.get(\"Path\") == Option.Some(\"/bin\")\n    assert map.get(\"path\") == Option.Some(\"/other\")\n    assert map.get(\"PATH\") is .None\n    assert map.get(\"path\") == Option.Some(\"/other\")\n}\n\ntest \"folded maps return the first matching entry\" {\n    let map = std.sys.EnvMap.from_in(.AsciiFold, [(\"Path\", \"/bin\"), (\"path\", \"/other\")])?\n    assert map.get(\"PATH\") == Option.Some(\"/bin\")\n    assert map.get(\"path\") == Option.Some(\"/bin\")\n    assert map.get(\"PaTh\") == Option.Some(\"/bin\")\n    assert map.len() == 2u64\n}\n\ntest \"empty maps report empty and no entries\" {\n    let empty = std.sys.EnvMap.empty_in(.Exact)\n    assert empty.is_empty()\n    assert empty.len() == 0u64\n    assert empty.get(\"ANY\") is .None\n}\n",
+  "manifest": ""
+}

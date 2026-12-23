@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "env_patch_apply_order",
+  "title": "Apply ordered environment patches with EnvPatch",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "EnvPatch",
+    "EnvMap"
+  ],
+  "prompt": "Use `std.sys.EnvPatch` to write `apply_patch()` that sets `MODE=prod`, unsets `KEEP`, sets `MODE=live` last and unsets all of `DROP` and `TEMP` on a base `EnvMap`. Return the final `MODE`, `KEEP`, `DROP`, length and patch length. Test operation order and last-write-wins.",
+  "body": "pub fn apply_patch() -> (Option<str>, Option<str>, Option<str>, u64, u64) fails { std.Malformed } {\n    let base = std.sys.EnvMap.from_in(.Exact, [\n        (\"MODE\", \"dev\"),\n        (\"KEEP\", \"yes\"),\n        (\"DROP\", \"x\"),\n        (\"TEMP\", \"tmp\"),\n    ])?\n    let patch = std.sys.EnvPatch.new()\n        .set(\"MODE\", \"prod\")?\n        .unset(\"KEEP\")\n        .set(\"MODE\", \"live\")?\n        .unset_all([\"DROP\", \"TEMP\"])\n    let patched_len = patch.len()\n    let after = base.apply(patch)\n    (after.get(\"MODE\"), after.get(\"KEEP\"), after.get(\"DROP\"), after.len(), patched_len)\n}\n\npub fn main() -> u8 {\n    let got: (Option<str>, Option<str>, Option<str>, u64, u64) = apply_patch() ?? (Option.Some(\"bad\"), Option.Some(\"bad\"), Option.Some(\"bad\"), 0u64, 0u64)\n    if got.0 == Option.Some(\"live\") && got.1 is .None && got.2 is .None && got.3 == 1u64 && got.4 == 5u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"later operations override earlier ones\" {\n    let base = std.sys.EnvMap.from_in(.Exact, [(\"MODE\", \"dev\"), (\"KEEP\", \"yes\")])?\n    let patch = std.sys.EnvPatch.new().set(\"MODE\", \"prod\")?.set(\"MODE\", \"live\")?.unset(\"KEEP\")\n    assert patch.len() == 3u64 && !patch.is_empty()\n    let after = base.apply(patch)\n    assert after.get(\"MODE\") == Option.Some(\"live\")\n    assert after.get(\"KEEP\") is .None\n    assert after.len() == 1u64\n}\n\ntest \"unset all removes nested names\" {\n    let base = std.sys.EnvMap.from_in(.Exact, [(\"DROP\", \"1\"), (\"TEMP\", \"2\"), (\"KEEP\", \"3\")])?\n    let patch = std.sys.EnvPatch.new().unset_all([\"DROP\", \"TEMP\"])\n    let after = base.apply(patch)\n    assert after.get(\"DROP\") is .None\n    assert after.get(\"TEMP\") is .None\n    assert after.get(\"KEEP\") == Option.Some(\"3\")\n    assert after.len() == 1u64\n}\n\ntest \"empty patch leaves values unchanged\" {\n    let base = std.sys.EnvMap.from_in(.Exact, [(\"A\", \"1\")])?\n    let patch = std.sys.EnvPatch.new()\n    assert patch.is_empty() && patch.len() == 0u64\n    let after = base.apply(patch)\n    assert after.get(\"A\") == Option.Some(\"1\")\n}\n",
+  "manifest": ""
+}

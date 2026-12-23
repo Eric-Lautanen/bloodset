@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "stdio_tty_stdin_left",
+  "title": "Toggle capture TTY state and track remaining stdin",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "stdio",
+    "capture",
+    "tty"
+  ],
+  "prompt": "Write `read_first_line() -> Option<str>` using `std.io.StdinLineReader`. Test under `Stdio.Capture` that `set_tty` switches `Stdio.is_tty` for descriptors, that `feed_text` sets `stdin_left` to the byte count, and that each line read lowers the remaining count until EOF.",
+  "body": "pub fn read_first_line() -> Option<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    reader.next_line()?\n}\n\npriv fn first_or_empty() -> str needs { std.sys.Stdio } {\n    let line: Option<str> = try {\n        read_first_line()?\n    } catch {\n        std.sys.IoError { .. } => Option.None,\n        std.Malformed { .. } => Option.None,\n        std.io.TooLong { .. } => Option.None,\n    }\n    line ?? \"\"\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"alpha\\nbeta\\n\")\n        let before = std.sys.Stdio.Capture.stdin_left() == 11u64\n        std.sys.Stdio.Capture.set_tty(true)\n        let tty_on = std.sys.Stdio.is_tty(1i32) && std.sys.Stdio.is_tty(2i32)\n        let first = first_or_empty()\n        std.sys.Stdio.Capture.set_tty(false)\n        let tty_off = !std.sys.Stdio.is_tty(1i32)\n        before && tty_on && first == \"alpha\" && tty_off\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"tty state toggles independently of stdin\" {\n    provide { std.sys.Stdio.Capture } {\n        assert !std.sys.Stdio.is_tty(1i32)\n        std.sys.Stdio.Capture.set_tty(true)\n        assert std.sys.Stdio.is_tty(1i32) && std.sys.Stdio.is_tty(0i32) && std.sys.Stdio.is_tty(2i32)\n        std.sys.Stdio.Capture.set_tty(false)\n        assert !std.sys.Stdio.is_tty(0i32) && !std.sys.Stdio.is_tty(2i32)\n    }\n}\n\ntest \"one reader returns lines until stdin_left reaches zero\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"one\\ntwo\\nlast\")\n        assert std.sys.Stdio.Capture.stdin_left() == 12u64\n        let reader = std.io.StdinLineReader.new(std.io.Options.default())\n        assert reader.next_line()? == Option.Some(\"one\")\n        assert reader.next_line()? == Option.Some(\"two\")\n        assert reader.next_line()? == Option.Some(\"last\")\n        assert reader.next_line()? is .None\n        assert std.sys.Stdio.Capture.stdin_left() == 0u64\n    }\n}\n\ntest \"partial final line is still returned\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"solo\")\n        assert std.sys.Stdio.Capture.stdin_left() == 4u64\n        assert read_first_line()? == Option.Some(\"solo\")\n        assert std.sys.Stdio.Capture.stdin_left() == 0u64\n    }\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "derive_help_tiers",
+  "title": "Render short, long, and all help tiers",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "help",
+    "derive",
+    "hidden"
+  ],
+  "prompt": "Declare a `@derive(cli.Command)` program with a `--format` option, a `--verbose` flag, a hidden `--debug-bundle` flag, version `1.2.3`, and `after_help` example text. Write `help_page(level)` using `cli.describe` and `cli.help`, and test short, long, and all tiers plus parsing the hidden flag.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"pkgtool\", about: \"Inspect package metadata\", version: \"1.2.3\", after_help: \"Examples:\\n  pkgtool --format json\")\npub struct Args {\n    @cli.Command(short: \"f\", default: \"text\", help: \"Output format\")\n    format: str,\n    @cli.Command(long: \"verbose\", help: \"Print extra details\")\n    verbose: bool,\n    @cli.Command(long: \"debug-bundle\", hidden: true, help: \"Write hidden debug archive\")\n    debug_bundle: bool,\n}\n\npub fn help_page(level: cli.HelpLevel) -> str {\n    let spec = cli.describe<Args>(\"pkgtool\")\n    cli.help(spec, cli.ROOT_CMD, level)\n}\n\npub fn main() -> u8 {\n    let short = help_page(cli.HelpLevel.Short)\n    let long = help_page(cli.HelpLevel.Long)\n    let all = help_page(cli.HelpLevel.All)\n    if short.contains(\"Inspect package metadata\")\n        && long.contains(\"--format\")\n        && long.contains(\"--verbose\")\n        && !long.contains(\"--debug-bundle\")\n        && all.contains(\"--debug-bundle\")\n        && all.contains(\"Examples:\")\n        && all.contains(\"pkgtool --format json\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"long help omits hidden option and all help reveals it\" {\n    let long = help_page(cli.HelpLevel.Long)\n    let all = help_page(cli.HelpLevel.All)\n    assert long.contains(\"Inspect package metadata\")\n    assert long.contains(\"--format\")\n    assert !long.contains(\"--debug-bundle\")\n    assert all.contains(\"--debug-bundle\")\n}\n\ntest \"after help text appears in every help tier\" {\n    assert help_page(cli.HelpLevel.Short).contains(\"pkgtool --format json\")\n    assert help_page(cli.HelpLevel.Long).contains(\"pkgtool --format json\")\n    assert help_page(cli.HelpLevel.All).contains(\"pkgtool --format json\")\n}\n\ntest \"hidden option parses and defaults still apply\" {\n    let a: Args = cli.parse<Args>([\"--debug-bundle\", \"--format\", \"json\"])?\n    assert a.debug_bundle && a.format == \"json\"\n    let b: Args = cli.parse<Args>([\"--verbose\"])?\n    assert b.verbose && b.format == \"text\" && !b.debug_bundle\n}\n"
+}

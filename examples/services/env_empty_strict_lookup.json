@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "env_empty_strict_lookup",
+  "title": "Strict UTF-8 and non-empty environment lookups",
+  "difficulty": "advanced",
+  "tags": [
+    "services",
+    "env",
+    "utf8",
+    "validation"
+  ],
+  "prompt": "Write `non_empty_or(name, fallback)` using `Env.var_non_empty` and `strict_value(name)` using `Env.var_strict`. Test a valid value, an empty value, an unset key, a raw invalid-UTF-8 value under `Env.Fixed` that fails `std.Malformed` only for the strict lookup, and `Env.Empty` defaults.",
+  "body": "pub fn non_empty_or(name: str, fallback: str) -> str needs { std.sys.Env } {\n    std.sys.Env.var_non_empty(name) ?? fallback\n}\n\npub fn strict_value(name: str) -> Option<str> needs { std.sys.Env } fails { std.Malformed } {\n    std.sys.Env.var_strict(name)?\n}\n\npub fn main() -> u8 {\n    let map = try {\n        std.sys.EnvMap.from_in(.Exact, [(\"OK\", \"value\"), (\"EMPTY\", \"\")])?\n    } catch {\n        std.Malformed { .. } => std.sys.EnvMap.empty_in(.Exact),\n    }\n    provide { std.sys.Env.Fixed(move map) } {\n        let checked: Option<str> = try {\n            strict_value(\"OK\")?\n        } catch {\n            std.Malformed { .. } => Option.None,\n        }\n        let ok = match checked {\n            .Some(v) => v == \"value\",\n            .None => false,\n        }\n        if ok && non_empty_or(\"EMPTY\", \"fallback\") == \"fallback\" { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"empty and missing values use the fallback\" {\n    let map = std.sys.EnvMap.from_in(.Exact, [(\"OK\", \"value\"), (\"EMPTY\", \"\")])?\n    provide { std.sys.Env.Fixed(move map) } {\n        assert non_empty_or(\"EMPTY\", \"fallback\") == \"fallback\"\n        assert non_empty_or(\"MISSING\", \"fallback\") == \"fallback\"\n        assert non_empty_or(\"OK\", \"fallback\") == \"value\"\n        assert strict_value(\"OK\")? == Option.Some(\"value\")\n        assert strict_value(\"EMPTY\")? == Option.Some(\"\")\n        assert strict_value(\"MISSING\")? is Option.None\n    }\n}\n\ntest \"invalid UTF-8 is hidden from loose reads and fails strict reads\" {\n    let map = std.sys.EnvMap.from_in(.Exact, [(\"GOOD\", \"yes\")])?.set_bytes(b\"BAD\", [0xffu8])?\n    provide { std.sys.Env.Fixed(move map) } {\n        assert std.sys.Env.var(\"BAD\") is .None\n        assert std.sys.Env.var_non_empty(\"BAD\") is .None\n        let failed: bool = try {\n            let _ = strict_value(\"BAD\")?\n            false\n        } catch {\n            std.Malformed { .. } => true,\n        }\n        assert failed\n        assert non_empty_or(\"GOOD\", \"no\") == \"yes\"\n    }\n}\n\ntest \"Env.Empty has no variables and keeps defaults\" {\n    provide { std.sys.Env.Empty } {\n        assert non_empty_or(\"ANY\", \"fallback\") == \"fallback\"\n        assert strict_value(\"ANY\")? is .None\n        assert std.sys.Env.vars().len() == 0u64\n    }\n}\n",
+  "manifest": ""
+}

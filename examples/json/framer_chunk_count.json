@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "framer_chunk_count",
+  "title": "Count JSON values from chunked Framer input",
+  "difficulty": "advanced",
+  "tags": [
+    "json",
+    "std.json",
+    "framer",
+    "streaming"
+  ],
+  "prompt": "Use `std.json.Framer` to write `count_framed(text, chunk_size)` that feeds a stream in fixed chunks and counts complete top-level values from `feed` and `finish`, returning `None` on invalid or truncated input. Test concatenated objects and arrays across several chunk sizes, empty input, and broken JSON.",
+  "body": "pub fn count_framed(text: str, chunk_size: u64) -> Option<u64> {\n    if chunk_size == 0u64 {\n        return Option.None\n    }\n    let data: [u8] = std.bytes.of_str(text)\n    let f: std.json.Framer = std.json.Framer.new()\n    let count = 0u64\n    let pos = 0u64\n    while pos < data.len {\n        let end: u64 = std.num.min<u64>(pos + chunk_size, data.len)\n        let chunk: [u8] = data[pos..end]\n        let at = 0u64\n        while at < chunk.len {\n            let slice: [u8] = chunk[at..chunk.len]\n            match f.feed(slice) {\n                .Value { span: _, consumed } => {\n                    count += 1u64\n                    at += consumed\n                }\n                .NeedMore => break,\n                .Invalid { .. } => return Option.None,\n                .Eof => break,\n            }\n        }\n        pos = end\n    }\n    loop {\n        match f.finish() {\n            .Value { span: _, consumed: _ } => count += 1u64,\n            .Eof => break,\n            .Invalid { .. } => return Option.None,\n            .NeedMore => return Option.None,\n        }\n    }\n    Option.Some(count)\n}\n\npub fn main() -> u8 {\n    let text = \"{\\\"a\\\":1} [2,3] \\\"tail\\\"\"\n    let one = count_framed(text, 1u64) ?? 0u64\n    let four = count_framed(text, 4u64) ?? 0u64\n    if one == 3u64 && four == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"concatenated values survive every small chunk size\" {\n    let text = \"{\\\"a\\\":1} [2,3] \\\"tail\\\" true\"\n    let size = 1u64\n    while size <= 7u64 {\n        assert count_framed(text, size) == Option.Some(4u64)\n        size += 1u64\n    }\n}\n\ntest \"empty input has zero values\" {\n    assert count_framed(\"   \", 2u64) == Option.Some(0u64)\n}\n\ntest \"truncated or malformed input returns none\" {\n    assert count_framed(\"{\\\"a\\\":\", 1u64) is .None\n    assert count_framed(\"{\\\"a\\\":1} {bad}\", 3u64) is .None\n    assert count_framed(\"{}\", 0u64) is .None\n}\n",
+  "manifest": ""
+}

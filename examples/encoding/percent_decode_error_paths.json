@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "percent_decode_error_paths",
+  "title": "Percent-decode raw bytes and report malformed offsets",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "percent",
+    "std.enc",
+    "errors"
+  ],
+  "prompt": "Use `std.enc.percent_decode_bytes`, `percent_decode_form_bytes`, and `push_percent_decode`. Write `decode_pct` and `decode_pct_utf8`, then test binary escapes, plus-to-space form decoding, malformed escape offsets, and invalid UTF-8 rejection.",
+  "body": "pub fn decode_pct(text: str) -> Option<Vec<u8>> {\n    match (try std.enc.percent_decode_bytes(std.bytes.of_str(text))) {\n        .Ok(bytes) => Option.Some(move bytes),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn decode_pct_utf8(text: str) -> Option<str> {\n    let out = \"\"\n    let ok: bool = try {\n        std.enc.push_percent_decode(mut out, text)?\n        true\n    } catch {\n        std.Malformed { at: _ } => false\n    }\n    if ok { Option.Some(out) } else { Option.None }\n}\n\npub fn main() -> u8 {\n    let raw = decode_pct(\"%00%FFa\") ?? Vec.new<u8>()\n    let text = decode_pct_utf8(\"caf%C3%A9%20ok\") ?? \"\"\n    let rejected = decode_pct_utf8(\"bad%FF\") is .None\n    if raw.len() == 3u64\n        && raw[0u64] == 0u8\n        && raw[1u64] == 0xffu8\n        && raw[2u64] == 0x61u8\n        && text == \"café ok\"\n        && rejected {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"binary escapes keep every byte value\" {\n    let raw = decode_pct(\"%00%01%7F%80%FF\") ?? Vec.new<u8>()\n    assert raw.len() == 5u64\n    assert raw[0u64] == 0u8 && raw[1u64] == 1u8 && raw[2u64] == 0x7fu8\n    assert raw[3u64] == 0x80u8 && raw[4u64] == 0xffu8\n}\n\ntest \"form bytes turn plus into space but keep escaped plus\" {\n    let form = std.enc.percent_decode_form_bytes(std.bytes.of_str(\"a+b%2Bc\"))?\n    assert form.len() == 5u64\n    assert form[0u64] == 0x61u8 && form[1u64] == 0x20u8 && form[2u64] == 0x62u8\n    assert form[3u64] == 0x2bu8 && form[4u64] == 0x63u8\n}\n\ntest \"malformed escapes report their byte offset\" {\n    let at: u64 = try {\n        let _ = std.enc.percent_decode_bytes(std.bytes.of_str(\"ok%zz\"))?\n        999u64\n    } catch {\n        std.Malformed { at } => at\n    }\n    assert at == 2u64\n    let short: u64 = try {\n        let _ = std.enc.percent_decode_bytes(std.bytes.of_str(\"ok%2\"))?\n        999u64\n    } catch {\n        std.Malformed { at } => at\n    }\n    assert short == 2u64\n    assert decode_pct(\"ok%GG\") is .None\n}\n\ntest \"UTF-8 helper rejects a lone continuation escape\" {\n    assert decode_pct_utf8(\"%FF\") is .None\n    assert decode_pct_utf8(\"%C3%28\") is .None\n    assert decode_pct_utf8(\"plain+text\") == Option.Some(\"plain+text\")\n}\n",
+  "manifest": ""
+}

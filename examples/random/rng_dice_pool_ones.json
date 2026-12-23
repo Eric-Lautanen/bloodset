@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_dice_pool_ones",
+  "title": "Reroll ones once in a dice pool",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "dice"
+  ],
+  "prompt": "Using `std.rand.seeded` and `Rng.below(6)`, write `pool_successes(seed, dice, threshold)` that rolls a d6 per die, rerolls any 1 once, and counts final rolls at or above `threshold`. Test determinism, bounds, and extreme thresholds 1 and 7.",
+  "body": "pub fn pool_successes(seed: u64, dice: u64, threshold: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let hits = 0u64\n    let i = 0u64\n    while i < dice {\n        let roll = rng.below(6u64) + 1u64\n        let final = if roll == 1u64 {\n            rng.below(6u64) + 1u64\n        } else {\n            roll\n        }\n        if final >= threshold {\n            hits += 1u64\n        }\n        i += 1u64\n    }\n    hits\n}\n\npub fn main() -> u8 {\n    let hit = pool_successes(17u64, 12u64, 4u64)\n    if hit <= 12u64\n        && pool_successes(17u64, 12u64, 4u64) == hit\n        && pool_successes(17u64, 8u64, 1u64) == 8u64\n        && pool_successes(17u64, 8u64, 7u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"pool result is deterministic and bounded\" {\n    let a = pool_successes(33u64, 20u64, 5u64)\n    let b = pool_successes(33u64, 20u64, 5u64)\n    assert a == b\n    assert a <= 20u64\n    assert pool_successes(33u64, 0u64, 4u64) == 0u64\n}\n\ntest \"thresholds below and above the die are total\" {\n    assert pool_successes(1u64, 15u64, 1u64) == 15u64\n    assert pool_successes(1u64, 15u64, 7u64) == 0u64\n    assert pool_successes(1u64, 15u64, 6u64) <= 15u64\n}\n\ntest \"different seeds change the pool count\" {\n    let a = pool_successes(2u64, 40u64, 3u64)\n    let b = pool_successes(3u64, 40u64, 3u64)\n    let c = pool_successes(4u64, 40u64, 3u64)\n    let differs = a != b || b != c || a != c\n    assert differs\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

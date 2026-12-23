@@ -1,0 +1,16 @@
+{
+  "category": "filesystem",
+  "slug": "native_file_lock_nonblocking",
+  "title": "Detect a held non-blocking file lock",
+  "difficulty": "advanced",
+  "tags": [
+    "filesystem",
+    "native",
+    "lock",
+    "wouldblock"
+  ],
+  "prompt": "On the native engine (`ffi: Ffi {}` manifest), write `lock_summary(path)` that opens a file with `OpenHow.ReadWriteCreate`, takes an exclusive non-blocking lock, opens a second descriptor, and reports whether its lock raises `IoKind.WouldBlock`. Then unlock the first descriptor, acquire the lock on the second, and test both states under `TempDir`.",
+  "body": "pub fn lock_summary(path: str) -> (bool, bool) needs { std.sys.Fs } fails { std.sys.IoError } {\n    let first: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWriteCreate)?\n    defer std.sys.Fs.close_quiet(move first)\n    std.sys.Fs.lock(first, std.os.FlockMode.ExclusiveNonBlocking)?\n    let second: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWrite)?\n    defer std.sys.Fs.close_quiet(move second)\n    let blocked: bool = try {\n        std.sys.Fs.lock(second, std.os.FlockMode.ExclusiveNonBlocking)?\n        false\n    } catch {\n        std.sys.IoError { kind: std.sys.IoKind.WouldBlock, .. } => true,\n        _ => ?,\n    }\n    std.sys.Fs.lock(first, std.os.FlockMode.Unlock)?\n    let acquired: bool = try {\n        std.sys.Fs.lock(second, std.os.FlockMode.ExclusiveNonBlocking)?\n        true\n    } catch {\n        std.sys.IoError { kind: std.sys.IoKind.WouldBlock, .. } => false,\n        _ => ?,\n    }\n    std.sys.Fs.lock(second, std.os.FlockMode.Unlock)?\n    (blocked, acquired)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        try {\n            let dir = std.r#test.TempDir.with_prefix(\"blood_lock\")?\n            defer std.r#test.TempDir.close_quiet(move dir)\n            let path = std.path.join(std.r#test.TempDir.path(dir), \"lock.txt\")\n            lock_summary(path)? == (true, true)\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"second non-blocking lock is blocked until the first releases\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_lock\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"guard.lock\")\n        let result = lock_summary(path)?\n        assert result.0\n        assert result.1\n    }\n}\n\ntest \"unlocked file can be locked exclusively\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_lock\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"free.lock\")\n        std.sys.write_text(path, \"body\")?\n        let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWrite)?\n        defer std.sys.Fs.close_quiet(move fd)\n        std.sys.Fs.lock(fd, std.os.FlockMode.ExclusiveNonBlocking)?\n        std.sys.Fs.lock(fd, std.os.FlockMode.Unlock)?\n        assert std.sys.Fs.read_text(path)? == \"body\"\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

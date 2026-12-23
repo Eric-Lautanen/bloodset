@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "format_civil_pattern",
+  "title": "Format UTC civil times with directives",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "formatting",
+    "rfc3339"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339`, `std.time.utc`, and `std.time.format_civil`, write `format_at(ts, fmt) -> Option<str>` that renders a timestamp in UTC with the civil template. Test `%F %T`, weekday and month names, padded and 2-digit fields, literal percent, and offset conversion.",
+  "body": "pub fn format_at(ts: str, fmt: str) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        Option.Some(std.time.format_civil(std.time.utc(t), fmt))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let stamp = \"2024-02-29T13:05:09Z\"\n    if format_at(stamp, \"%F %T\") == Option.Some(\"2024-02-29 13:05:09\")\n        && format_at(stamp, \"%A, %B %e, %Y\") == Option.Some(\"Thursday, February 29, 2024\")\n        && format_at(stamp, \"%a %b %d %y\") == Option.Some(\"Thu Feb 29 24\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"full date and time directives\" {\n    assert (format_at(\"2024-02-29T13:05:09Z\", \"%F %T\") ?? \"\") == \"2024-02-29 13:05:09\"\n    assert (format_at(\"2024-02-29T13:05:09Z\", \"%Y-%m-%d %H:%M:%S\") ?? \"\") == \"2024-02-29 13:05:09\"\n}\n\ntest \"names and padding directives\" {\n    assert (format_at(\"2024-02-29T13:05:09Z\", \"%A, %B %e, %Y\") ?? \"\") == \"Thursday, February 29, 2024\"\n    assert (format_at(\"2024-01-03T04:05:06Z\", \"%a %b %d %y\") ?? \"\") == \"Wed Jan 03 24\"\n    assert (format_at(\"2024-01-03T04:05:06.007Z\", \"%N\") ?? \"\") == \"007000000\"\n}\n\ntest \"literal percent and unknown codes\" {\n    assert (format_at(\"2024-01-01T00:00:00Z\", \"100%% %Q %\") ?? \"\") == \"100% %Q %\"\n}\n\ntest \"offset timestamps format in UTC\" {\n    assert (format_at(\"2024-02-29T23:05:09-05:00\", \"%F %T\") ?? \"\") == \"2024-03-01 04:05:09\"\n    assert format_at(\"bad\", \"%F\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

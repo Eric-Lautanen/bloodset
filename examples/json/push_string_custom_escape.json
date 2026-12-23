@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "push_string_custom_escape",
+  "title": "Escape JSON strings with DEL and non-ASCII options",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "std.json",
+    "escape",
+    "writer"
+  ],
+  "prompt": "Use `std.json.PutStrOptions` with `std.json.push_str_with` to write `escaped_text(s)` that escapes DEL and non-ASCII scalars, and `encoded_lengths(s)` comparing `std.json.str_encoded_len` and `std.json.bytes_encoded_len` with default `push_str` output. Test DEL, non-ASCII, plain ASCII, and escaped controls.",
+  "body": "pub fn escaped_text(s: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let options = std.json.PutStrOptions { escape_del: true, escape_non_ascii: true }\n    std.json.push_str_with(mut out, s, options)\n    out.to_str() ?? \"\"\n}\n\npub fn encoded_lengths(s: str) -> (u64, u64, u64) {\n    let out = std.bytes.Bytes.new()\n    std.json.push_str(mut out, s)\n    let text = out.to_str() ?? \"\"\n    (std.json.str_encoded_len(s), std.json.bytes_encoded_len(s), text.len())\n}\n\npub fn main() -> u8 {\n    let escaped = escaped_text(\"a\\x7fé\")\n    let lengths = encoded_lengths(\"plain\")\n    if escaped == \"\\\"a\\\\u007f\\\\u00e9\\\"\" && lengths.0 == 7u64 && lengths.1 == 7u64 && lengths.2 == 7u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"DEL and non-ASCII are escaped when requested\" {\n    assert escaped_text(\"a\\x7f\") == \"\\\"a\\\\u007f\\\"\"\n    assert escaped_text(\"é\") == \"\\\"\\\\u00e9\\\"\"\n    assert escaped_text(\"αβ\") == \"\\\"\\\\u03b1\\\\u03b2\\\"\"\n}\n\ntest \"plain ASCII stays quoted without extra escapes\" {\n    assert escaped_text(\"hello\") == \"\\\"hello\\\"\"\n    assert escaped_text(\"\") == \"\\\"\\\"\"\n}\n\ntest \"encoded length helpers match default string output\" {\n    assert encoded_lengths(\"plain\") == (7u64, 7u64, 7u64)\n    assert encoded_lengths(\"a\\\"b\") == (6u64, 6u64, 6u64)\n    assert encoded_lengths(\"a\\nb\") == (6u64, 6u64, 6u64)\n}\n",
+  "manifest": ""
+}

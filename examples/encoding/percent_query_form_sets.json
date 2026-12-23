@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "percent_query_form_sets",
+  "title": "Percent-encode component, path, query, and form values",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "percent",
+    "std.enc",
+    "url"
+  ],
+  "prompt": "Use `std.enc.push_percent` with `PercentSet.Component`, `.Path`, `.Query`, and `.Form`, plus `push_percent_decode_form`. Write helpers for each encoding and a `decode_form` that returns `None` for bad escapes. Test spaces, slashes, plus signs, and reserved characters per set.",
+  "body": "pub fn encode_component(text: str) -> str {\n    let out = \"\"\n    std.enc.push_percent(mut out, text, .Component)\n    out\n}\n\npub fn encode_path(text: str) -> str {\n    let out = \"\"\n    std.enc.push_percent(mut out, text, .Path)\n    out\n}\n\npub fn encode_query(text: str) -> str {\n    let out = \"\"\n    std.enc.push_percent(mut out, text, .Query)\n    out\n}\n\npub fn encode_form(text: str) -> str {\n    let out = \"\"\n    std.enc.push_percent(mut out, text, .Form)\n    out\n}\n\npub fn decode_form(text: str) -> Option<str> {\n    let out = \"\"\n    let ok: bool = try {\n        std.enc.push_percent_decode_form(mut out, text)?\n        true\n    } catch {\n        std.Malformed { at: _ } => false\n    }\n    if ok { Option.Some(out) } else { Option.None }\n}\n\npub fn main() -> u8 {\n    let comp = encode_component(\"a b/c~\")\n    let path = encode_path(\"a b/c:d\")\n    let query = encode_query(\"a b?c&d\")\n    let form = encode_form(\"a b+c*d\")\n    let decoded = decode_form(\"a+b%2Bc%2Ad\") ?? \"\"\n    if comp == \"a%20b%2Fc~\"\n        && path == \"a%20b/c:d\"\n        && query == \"a%20b?c%26d\"\n        && form == \"a+b%2Bc*d\"\n        && decoded == \"a b+c*d\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"component escapes space slash and keeps unreserved marks\" {\n    assert encode_component(\"AZaz09-._~\") == \"AZaz09-._~\"\n    assert encode_component(\"a b/c?d\") == \"a%20b%2Fc%3Fd\"\n}\n\ntest \"path query and form keep their own reserved characters\" {\n    assert encode_path(\"/a/b:c@!$&'()*+,;= ?\") == \"/a/b:c@!$&'()*+,;=%20%3F\"\n    assert encode_query(\"x?y/z&a=b+c\") == \"x?y/z%26a%3Db%2Bc\"\n    assert encode_form(\"a b+c*\") == \"a+b%2Bc*\"\n}\n\ntest \"form decoding treats plus as space and rejects bad escapes\" {\n    assert decode_form(\"a+b%2Bc\") == Option.Some(\"a b+c\")\n    assert decode_form(\"a%20b\") == Option.Some(\"a b\")\n    assert decode_form(\"bad%2\") is .None\n    assert decode_form(\"bad%GG\") is .None\n}\n",
+  "manifest": ""
+}

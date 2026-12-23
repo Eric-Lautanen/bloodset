@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "base32hex_alphabet_codec",
+  "title": "Base32hex encoding with padded and unpadded alphabets",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "base32",
+    "std.enc",
+    "roundtrip"
+  ],
+  "prompt": "Use `std.enc.base32_str` and `std.enc.base32_decode_vec` with the `.Hex` and `.HexNoPad` alphabets. Write `encode_hex32(data, padded)` and `decode_hex32(text, padded)`. Test the `foo` vector (`CPNMU===`), no-pad output, arbitrary-byte round-trips, and invalid input rejection.",
+  "body": "pub fn encode_hex32(data: [u8], padded: bool) -> str {\n    let alphabet: std.enc.Base32 = if padded { .Hex } else { .HexNoPad }\n    std.enc.base32_str(data, alphabet)\n}\n\npub fn decode_hex32(text: str, padded: bool) -> Option<Vec<u8>> {\n    let alphabet: std.enc.Base32 = if padded { .Hex } else { .HexNoPad }\n    match (try std.enc.base32_decode_vec(std.bytes.of_str(text), alphabet)) {\n        .Ok(bytes) => Option.Some(move bytes),\n        .Err(_) => Option.None,\n    }\n}\n\npriv fn bytes_eq(vec: Vec<u8>, want: [u8]) -> bool {\n    if vec.len() != want.len { return false }\n    let i = 0u64\n    while i < want.len {\n        if vec[i] != want[i] { return false }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let foo: [u8] = [0x66u8, 0x6fu8, 0x6fu8]\n    let decoded = decode_hex32(\"CPNMU===\", true) ?? Vec.new<u8>()\n    if encode_hex32(foo, true) == \"CPNMU===\"\n        && encode_hex32(foo, false) == \"CPNMU\"\n        && bytes_eq(decoded, foo) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"foo uses the base32hex alphabet\" {\n    let foo: [u8] = [0x66u8, 0x6fu8, 0x6fu8]\n    assert encode_hex32(foo, true) == \"CPNMU===\"\n    assert encode_hex32(foo, false) == \"CPNMU\"\n    let back = decode_hex32(\"CPNMU\", false) ?? Vec.new<u8>()\n    assert bytes_eq(back, foo)\n}\n\ntest \"arbitrary bytes round-trip under both paddings\" {\n    let raw: [u8] = [0u8, 1u8, 0xfeu8, 0xffu8]\n    let padded = encode_hex32(raw, true)\n    let plain = encode_hex32(raw, false)\n    assert padded.ends_with(\"=\")\n    assert !plain.contains(\"=\")\n    let a = decode_hex32(padded, true) ?? Vec.new<u8>()\n    let b = decode_hex32(plain, false) ?? Vec.new<u8>()\n    assert bytes_eq(a, raw)\n    assert bytes_eq(b, raw)\n}\n\ntest \"bad alphabet characters and padding are rejected\" {\n    assert decode_hex32(\"!!!!\", true) is .None\n    assert decode_hex32(\"CPNMU===\", false) is .None\n    assert decode_hex32(\"CP!MU===\", true) is .None\n}\n",
+  "manifest": ""
+}

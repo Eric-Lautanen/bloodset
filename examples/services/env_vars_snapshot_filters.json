@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "env_vars_snapshot_filters",
+  "title": "Enumerate valid text and snapshot raw environment entries",
+  "difficulty": "advanced",
+  "tags": [
+    "services",
+    "env",
+    "snapshot",
+    "utf8"
+  ],
+  "prompt": "Write `text_entries() -> Vec<(str, str)>` using `Env.vars` and `snapshot_get(key)` using `Env.snapshot().get(key)`. Under `Env.Test` with text entries, an empty value and one raw invalid-UTF-8 value, test that `Env.vars` skips the invalid entry, the snapshot keeps its key with `get` returning `None`, and unsetting removes it from later snapshots.",
+  "body": "pub fn text_entries() -> Vec<(str, str)> needs { std.sys.Env } {\n    std.sys.Env.vars()\n}\n\npub fn snapshot_get(key: str) -> Option<str> needs { std.sys.Env } {\n    std.sys.Env.snapshot().get(key)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"ALPHA\", \"one\")\n        std.sys.Env.Test.set(\"EMPTY\", \"\")\n        let ok_raw = match (try std.sys.Env.Test.set_bytes(\"RAW\", [0x80u8, 0x81u8])) {\n            .Ok(_) => true,\n            .Err(std.Malformed { .. }) => false,\n        }\n        let entries = text_entries()\n        ok_raw && entries.len() == 2u64 && snapshot_get(\"RAW\") is .None && snapshot_get(\"ALPHA\") == Option.Some(\"one\")\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"vars returns only UTF-8 entries in order\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"ALPHA\", \"one\")\n        std.sys.Env.Test.set(\"EMPTY\", \"\")\n        std.sys.Env.Test.set_bytes(\"RAW\", [0x80u8, 0x81u8])?\n        let entries = text_entries()\n        assert entries.len() == 2u64\n        assert entries[0].0 == \"ALPHA\" && entries[0].1 == \"one\"\n        assert entries[1].0 == \"EMPTY\" && entries[1].1 == \"\"\n    }\n}\n\ntest \"snapshots keep raw keys but hide invalid text\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"GOOD\", \"value\")\n        std.sys.Env.Test.set_bytes(\"RAW\", [0x80u8, 0x81u8])?\n        let snap = std.sys.Env.snapshot()\n        assert snap.len() == 2u64\n        assert snap.get(\"GOOD\") == Option.Some(\"value\")\n        assert snap.get(\"RAW\") is .None\n        assert snap.get(\"MISSING\") is .None\n    }\n}\n\ntest \"unset entries disappear from snapshots\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"KEEP\", \"yes\")\n        std.sys.Env.Test.set(\"DROP\", \"bye\")\n        assert snapshot_get(\"DROP\") == Option.Some(\"bye\")\n        std.sys.Env.Test.unset(\"DROP\")\n        assert snapshot_get(\"DROP\") is .None\n        assert snapshot_get(\"KEEP\") == Option.Some(\"yes\")\n    }\n}\n",
+  "manifest": ""
+}

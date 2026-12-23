@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "golden_snapshot_report",
+  "title": "Compare formatted reports against golden text",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "golden",
+    "snapshot",
+    "text"
+  ],
+  "prompt": "Write `render_report(title, rows)` that builds a deterministic text report with `std.bytes.Bytes` and compare its output in tests against exact golden strings. Call it from `main` and test a multi-row report plus an empty table.",
+  "body": "pub fn render_report(title: str, rows: Vec<(str, u64)>) -> str {\n    let out = std.bytes.Bytes.new()\n    out.push_str(\"== \")\n    out.push_str(title)\n    out.push_str(\" ==\\n\")\n    for row in rows {\n        out.push_str(row.0)\n        out.push_str(\":\")\n        out.push_u64(row.1)\n        out.push_str(\"\\n\")\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let rows: Vec<(str, u64)> = [(\"alpha\", 3u64), (\"beta\", 7u64)]\n    let golden = \"== daily ==\\nalpha:3\\nbeta:7\\n\"\n    if render_report(\"daily\", rows) == golden { 0u8 } else { 1u8 }\n}\n\ntest \"multi-row report matches the golden snapshot\" {\n    let rows: Vec<(str, u64)> = [(\"alpha\", 3u64), (\"beta\", 7u64)]\n    let want = \"== daily ==\\nalpha:3\\nbeta:7\\n\"\n    assert render_report(\"daily\", rows) == want\n}\n\ntest \"empty report still matches its header snapshot\" {\n    let rows: Vec<(str, u64)> = []\n    let want = \"== empty ==\\n\"\n    assert render_report(\"empty\", rows) == want\n}\n\ntest \"titles and blank keys are rendered exactly\" {\n    let rows: Vec<(str, u64)> = [(\"\", 0u64)]\n    let want = \"== ledger ==\\n:0\\n\"\n    assert render_report(\"ledger\", rows) == want\n}\n"
+}

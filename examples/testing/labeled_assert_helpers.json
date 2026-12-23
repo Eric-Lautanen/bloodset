@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "labeled_assert_helpers",
+  "title": "Use labeled assertion helpers from std.test",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "assertions",
+    "std.test",
+    "labels"
+  ],
+  "prompt": "Write `slugify(text)` that lowercases ASCII letters and turns spaces into hyphens. Call it from `main` and test it with `std.test.assert_eq_str`, `std.test.assert_eq`, `std.test.expect`, and `std.test.assert_msg` so failures carry labels.",
+  "body": "pub fn slugify(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 'A' && b <= 'Z' {\n            out.push_byte(b + 32u8)\n        } else if b == ' ' {\n            out.push_byte('-')\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if slugify(\"Blood Set\") == \"blood-set\" { 0u8 } else { 1u8 }\n}\n\ntest \"slugify lowercases and replaces spaces\" {\n    std.test.assert_eq_str(\"slug: mixed case\", slugify(\"Blood Set\"), \"blood-set\")\n    std.test.assert_eq(\"slug: length\", slugify(\"A B\").len(), 3u64)\n    std.test.expect(slugify(\"HTTP Server\"), \"http-server\")\n}\n\ntest \"slugify keeps punctuation and handles empty text\" {\n    std.test.assert_eq_str(\"slug: empty\", slugify(\"\"), \"\")\n    std.test.assert_eq_str(\"slug: punctuation\", slugify(\"v1.2-rc\"), \"v1.2-rc\")\n    std.test.assert_msg(slugify(\"x y\") == \"x-y\", \"space converts to hyphen\")\n}\n"
+}
