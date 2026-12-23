@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "compact_zeros_in_place",
+  "title": "Move non-zero values to the front in place",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "in-place",
+    "vec"
+  ],
+  "prompt": "Write `compact_nonzero(mut xs: Vec<u64>) -> u64` that moves every non-zero value to the front of the vector preserving order, fills the remaining tail with zeros and returns how many non-zero values remain. Call it from `main` and test mixed values, all zeros, no zeros and an empty vector.",
+  "body": "pub fn compact_nonzero(mut xs: Vec<u64>) -> u64 {\n    let write = 0u64\n    let read = 0u64\n    while read < xs.len() {\n        if xs[read] != 0u64 {\n            xs[write] = xs[read]\n            write += 1u64\n        }\n        read += 1u64\n    }\n    let kept = write\n    while write < xs.len() {\n        xs[write] = 0u64\n        write += 1u64\n    }\n    kept\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [0u64, 5u64, 0u64, 3u64, 7u64, 0u64]\n    let kept = compact_nonzero(mut xs)\n    if kept == 3u64 && xs == [5u64, 3u64, 7u64, 0u64, 0u64, 0u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"non-zero values keep their order and zeros fill the tail\" {\n    let xs: Vec<u64> = [9u64, 0u64, 4u64, 0u64, 0u64, 2u64]\n    assert compact_nonzero(mut xs) == 3u64\n    assert xs == [9u64, 4u64, 2u64, 0u64, 0u64, 0u64]\n}\n\ntest \"all zeros and no zeros\" {\n    let zeros: Vec<u64> = [0u64, 0u64, 0u64]\n    assert compact_nonzero(mut zeros) == 0u64\n    assert zeros == [0u64, 0u64, 0u64]\n    let full: Vec<u64> = [1u64, 2u64, 3u64]\n    assert compact_nonzero(mut full) == 3u64\n    assert full == [1u64, 2u64, 3u64]\n}\n\ntest \"empty vectors stay empty\" {\n    let empty: Vec<u64> = []\n    assert compact_nonzero(mut empty) == 0u64\n    assert empty.len() == 0u64\n}\n"
+}

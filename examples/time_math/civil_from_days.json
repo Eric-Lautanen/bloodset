@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "civil_from_days",
+  "title": "Convert days since epoch to year, month, day",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "calendar",
+    "dates"
+  ],
+  "prompt": "Write `civil_from_days(z0: i64) -> Date` where `Date { year, month, day }` derives `Copy` and `Eq`, implementing the Howard Hinnant civil-from-days algorithm with era arithmetic so negative day counts work. Day 0 is 1970-01-01. Call it from `main` and test the epoch, adjacent days, leap days, year boundaries and a pre-1970 date.",
+  "body": "@derive(Copy, Eq)\npub struct Date {\n    pub year: i64,\n    pub month: i64,\n    pub day: i64,\n}\n\npub fn civil_from_days(z0: i64) -> Date {\n    let z = z0 + 719468i64\n    let era = if z >= 0i64 { z / 146097i64 } else { (z - 146096i64) / 146097i64 }\n    let doe = z - era * 146097i64\n    let yoe = (doe - doe / 1460i64 + doe / 36524i64 - doe / 146096i64) / 365i64\n    let y = yoe + era * 400i64\n    let doy = doe - (365i64 * yoe + yoe / 4i64 - yoe / 100i64)\n    let mp = (5i64 * doy + 2i64) / 153i64\n    let d = doy - (153i64 * mp + 2i64) / 5i64 + 1i64\n    let m = if mp < 10i64 { mp + 3i64 } else { mp - 9i64 }\n    let year = if m <= 2i64 { y + 1i64 } else { y }\n    Date { year: year, month: m, day: d }\n}\n\npriv fn ymd(year: i64, month: i64, day: i64) -> Date {\n    Date { year: year, month: month, day: day }\n}\n\npub fn main() -> u8 {\n    let epoch = civil_from_days(0i64)\n    let leap = civil_from_days(19782i64)\n    let epoch_ok = epoch == ymd(1970i64, 1i64, 1i64)\n    let leap_ok = leap == ymd(2024i64, 2i64, 29i64)\n    if epoch_ok && leap_ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"epoch and adjacent days\" {\n    assert civil_from_days(0i64) == ymd(1970i64, 1i64, 1i64)\n    assert civil_from_days(1i64) == ymd(1970i64, 1i64, 2i64)\n    assert civil_from_days(-1i64) == ymd(1969i64, 12i64, 31i64)\n}\n\ntest \"known calendar dates and leap days\" {\n    assert civil_from_days(10957i64) == ymd(2000i64, 1i64, 1i64)\n    assert civil_from_days(19723i64) == ymd(2024i64, 1i64, 1i64)\n    assert civil_from_days(19782i64) == ymd(2024i64, 2i64, 29i64)\n    assert civil_from_days(19783i64) == ymd(2024i64, 3i64, 1i64)\n}\n\ntest \"month ends and year boundaries\" {\n    assert civil_from_days(19722i64) == ymd(2023i64, 12i64, 31i64)\n    assert civil_from_days(19724i64) == ymd(2024i64, 1i64, 2i64)\n    assert civil_from_days(11016i64) == ymd(2000i64, 2i64, 29i64)\n}\n"
+}

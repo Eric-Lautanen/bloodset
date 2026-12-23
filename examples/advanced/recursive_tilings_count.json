@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_tilings_count",
+  "title": "Count domino tilings of a 2 by n board",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursion",
+    "memoization"
+  ],
+  "prompt": "Write `tiling_count(n: u64) -> i64` that counts the ways to tile a `2 x n` board with `1 x 2` and `2 x 1` dominoes. Use a recursive helper with a `Vec<i64>` memo where `tiling_at(0)` and `tiling_at(1)` both return 1 and larger values sum the previous two. Call it from `main` and test small boards, a known larger board and `n = 0`.",
+  "body": "priv fn tilings_at(n: u64, mut memo: Vec<i64>) -> i64 {\n    if n <= 1u64 {\n        return 1i64\n    }\n    if memo[n] >= 0i64 {\n        return memo[n]\n    }\n    let value = tilings_at(n - 1u64, mut memo) + tilings_at(n - 2u64, mut memo)\n    memo[n] = value\n    value\n}\n\npub fn tiling_count(n: u64) -> i64 {\n    let memo: Vec<i64> = []\n    let i = 0u64\n    while i <= n {\n        memo.push(-1i64)\n        i += 1u64\n    }\n    tilings_at(n, mut memo)\n}\n\npub fn main() -> u8 {\n    if tiling_count(0u64) == 1i64 && tiling_count(2u64) == 2i64 && tiling_count(5u64) == 8i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"small boards follow the Fibonacci sequence\" {\n    assert tiling_count(0u64) == 1i64\n    assert tiling_count(1u64) == 1i64\n    assert tiling_count(2u64) == 2i64\n    assert tiling_count(3u64) == 3i64\n    assert tiling_count(4u64) == 5i64\n    assert tiling_count(5u64) == 8i64\n}\n\ntest \"larger boards are memoized correctly\" {\n    assert tiling_count(10u64) == 89i64\n    assert tiling_count(20u64) == 10946i64\n    assert tiling_count(30u64) == 1346269i64\n}\n"
+}

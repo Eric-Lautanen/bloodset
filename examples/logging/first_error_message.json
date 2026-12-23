@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "first_error_message",
+  "title": "Return the first error line from log text",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "filter",
+    "option"
+  ],
+  "prompt": "Write `first_error_message(lines: Vec<str>) -> Option<str>` that trims each line and returns an owned copy of the first one that starts with `\"ERROR\"`, starts with `\"[ERROR]\"`, or contains `\" ERROR \"`. Return `.None` when no line qualifies. Call it from `main` and test each matching form, priority order, empty input and lines with unrelated levels.",
+  "body": "pub fn first_error_message(lines: Vec<str>) -> Option<str> {\n    for raw in lines {\n        let line = raw.trim()\n        if line.starts_with(\"ERROR\") || line.starts_with(\"[ERROR]\") || line.contains(\" ERROR \") {\n            return .Some(line.clone())\n        }\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = [\n        \"2024-01-01 INFO boot\",\n        \"2024-01-01 WARN slow\",\n        \"2024-01-01 ERROR disk full\",\n        \"2024-01-01 ERROR second error\",\n    ]\n    match first_error_message(lines) {\n        .Some(msg) => if msg == \"2024-01-01 ERROR disk full\" { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"first matching error wins\" {\n    let lines: Vec<str> = [\"INFO ok\", \"ERROR first\", \"[ERROR] second\", \" ERROR third \"]\n    match first_error_message(lines) {\n        .Some(msg) => assert msg == \"ERROR first\",\n        .None => assert false,\n    }\n}\n\ntest \"bracket and inline forms match\" {\n    let bracket: Vec<str> = [\"[ERROR] bad input\"]\n    match first_error_message(bracket) {\n        .Some(msg) => assert msg == \"[ERROR] bad input\",\n        .None => assert false,\n    }\n    let inline: Vec<str> = [\"req 7 ERROR timeout after 3s\"]\n    match first_error_message(inline) {\n        .Some(msg) => assert msg == \"req 7 ERROR timeout after 3s\",\n        .None => assert false,\n    }\n}\n\ntest \"no error lines and empty input return none\" {\n    let ok: Vec<str> = [\"INFO a\", \"WARN b\", \"DEBUG c\", \"WARN ERRORS are not errors\"]\n    assert first_error_message(ok) is .None\n    let none: Vec<str> = []\n    assert first_error_message(none) is .None\n}\n"
+}

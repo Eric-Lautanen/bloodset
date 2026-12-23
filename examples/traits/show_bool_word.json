@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_bool_word",
+  "title": "Custom Show prints booleans as on or off",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "bool"
+  ],
+  "prompt": "Define `Flag { pub on: bool }` and implement `std.Show` for it so `\"${flag}\"` renders `\"on\"` when true and `\"off\"` when false. Write `render_flag(on: bool) -> str` using `std.text.show`. Call it from `main` and test both states, interpolation and a small list of flags.",
+  "body": "@derive(Copy, Eq)\npub struct Flag {\n    pub on: bool,\n}\n\nimpl std.Show for Flag {\n    fn show(f: Self, mut s: str) {\n        if f.on {\n            s.push(\"on\")\n        } else {\n            s.push(\"off\")\n        }\n    }\n}\n\npub fn render_flag(on: bool) -> str {\n    std.text.show(Flag { on: on })\n}\n\npub fn main() -> u8 {\n    if render_flag(true) == \"on\" && render_flag(false) == \"off\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"true renders on and false renders off\" {\n    assert render_flag(true) == \"on\"\n    assert render_flag(false) == \"off\"\n    assert \"${Flag { on: true }}\" == \"on\"\n    assert \"${Flag { on: false }}\" == \"off\"\n}\n\ntest \"flags compare by value\" {\n    assert Flag { on: true } == Flag { on: true }\n    assert Flag { on: true } != Flag { on: false }\n}\n\ntest \"rendering a list of flags\" {\n    let flags: Vec<Flag> = [Flag { on: true }, Flag { on: false }, Flag { on: true }]\n    let out: Vec<str> = []\n    for f in flags {\n        out.push(std.text.show(f))\n    }\n    assert std.text.join(out, \",\") == \"on,off,on\"\n}\n"
+}

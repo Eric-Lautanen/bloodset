@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "partition_evens_odds_in_place",
+  "title": "Partition evens before odds in place",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "in-place",
+    "partition"
+  ],
+  "prompt": "Write `partition_evens_odds(mut xs: Vec<u64>) -> u64` that rearranges the vector in place so all even values come before all odd values, using a low and high pointer that swap misplaced odds with values from the end. Return the count of even values, which is the boundary index. Call it from `main` and test mixed values, all-even, all-odd and empty inputs.",
+  "body": "pub fn partition_evens_odds(mut xs: Vec<u64>) -> u64 {\n    let lo = 0u64\n    let hi = xs.len()\n    while lo < hi {\n        if xs[lo] % 2u64 == 0u64 {\n            lo += 1u64\n        } else {\n            hi -= 1u64\n            let t = xs[lo]\n            xs[lo] = xs[hi]\n            xs[hi] = t\n        }\n    }\n    lo\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64, 6u64]\n    let evens = partition_evens_odds(mut xs)\n    if evens == 3u64 && xs == [6u64, 2u64, 4u64, 5u64, 3u64, 1u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"evens end up before odds\" {\n    let xs: Vec<u64> = [3u64, 8u64, 1u64, 4u64, 7u64, 2u64]\n    let n = partition_evens_odds(mut xs)\n    assert n == 3u64\n    assert xs.len() == 6u64\n    let i = 0u64\n    while i < xs.len() {\n        if i < n {\n            assert xs[i] % 2u64 == 0u64\n        } else {\n            assert xs[i] % 2u64 == 1u64\n        }\n        i += 1u64\n    }\n}\n\ntest \"all even, all odd and empty vectors\" {\n    let evens: Vec<u64> = [2u64, 4u64, 6u64]\n    assert partition_evens_odds(mut evens) == 3u64\n    let odds: Vec<u64> = [1u64, 3u64, 5u64]\n    assert partition_evens_odds(mut odds) == 0u64\n    let empty: Vec<u64> = []\n    assert partition_evens_odds(mut empty) == 0u64\n}\n\ntest \"single odd value swaps with itself safely\" {\n    let one: Vec<u64> = [9u64]\n    assert partition_evens_odds(mut one) == 0u64\n    assert one == [9u64]\n}\n"
+}

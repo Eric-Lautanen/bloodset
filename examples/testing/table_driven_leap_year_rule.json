@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_leap_year_rule",
+  "title": "Table-driven leap year rule test",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "calendar"
+  ],
+  "prompt": "Write `is_leap(year: u64) -> bool` implementing the Gregorian rule: divisible by 4, except centuries that are not divisible by 400. Drive a table of leap and common years with parallel input and expected vectors and a length assertion before the loop. Call `is_leap` from `main`.",
+  "body": "pub fn is_leap(year: u64) -> bool {\n    if year % 400u64 == 0u64 {\n        true\n    } else if year % 100u64 == 0u64 {\n        false\n    } else {\n        year % 4u64 == 0u64\n    }\n}\n\npub fn main() -> u8 {\n    if is_leap(2024u64) && !is_leap(1900u64) && is_leap(2000u64) && !is_leap(2023u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"leap year table\" {\n    let inputs: Vec<u64> = [4u64, 100u64, 400u64, 1600u64, 1700u64, 1900u64, 2000u64, 2023u64, 2024u64, 2100u64, 2400u64]\n    let expected: Vec<bool> = [true, false, true, true, false, false, true, false, true, false, true]\n    assert inputs.len() == 11u64 && expected.len() == 11u64\n    let i = 0u64\n    while i < inputs.len() {\n        assert is_leap(inputs[i]) == expected[i]\n        i += 1u64\n    }\n}\n\ntest \"recent years alternate every four years\" {\n    assert is_leap(2020u64)\n    assert !is_leap(2021u64)\n    assert !is_leap(2022u64)\n    assert !is_leap(2023u64)\n    assert is_leap(2024u64)\n    assert !is_leap(2025u64)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_list_brackets",
+  "title": "Custom Show prints numbers in brackets",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "formatting"
+  ],
+  "prompt": "Define `NumberList { pub items: Vec<u64> }` and implement `std.Show` for it so `\"${list}\"` renders `\"[1, 2, 3]\"` with commas and spaces, and an empty list renders `\"[]\"`. Write `render_list(items: Vec<u64>) -> str` using `std.text.show`. Call it from `main` and test empty, single, multiple and repeated values.",
+  "body": "pub struct NumberList {\n    pub items: Vec<u64>,\n}\n\nimpl std.Show for NumberList {\n    fn show(x: Self, mut s: str) {\n        s.push(\"[\")\n        let i = 0u64\n        while i < x.items.len() {\n            if i > 0u64 {\n                s.push(\", \")\n            }\n            s.push_u64(x.items[i])\n            i += 1u64\n        }\n        s.push(\"]\")\n    }\n}\n\npub fn render_list(items: Vec<u64>) -> str {\n    std.text.show(NumberList { items: items.clone() })\n}\n\npub fn main() -> u8 {\n    let items: Vec<u64> = [1u64, 2u64, 3u64]\n    if render_list(items) == \"[1, 2, 3]\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"lists render with brackets and separators\" {\n    let single: Vec<u64> = [42u64]\n    assert render_list(single) == \"[42]\"\n    let many: Vec<u64> = [4u64, 8u64, 15u64, 16u64]\n    assert render_list(many) == \"[4, 8, 15, 16]\"\n    let dup: Vec<u64> = [7u64, 7u64, 7u64]\n    assert render_list(dup) == \"[7, 7, 7]\"\n}\n\ntest \"empty list renders as empty brackets\" {\n    let none: Vec<u64> = []\n    assert render_list(none) == \"[]\"\n    let list = NumberList { items: [] }\n    assert \"${list}\" == \"[]\"\n}\n\ntest \"interpolation uses the custom Show impl\" {\n    let one: Vec<u64> = [9u64]\n    let list = NumberList { items: one }\n    assert \"${list}\" == \"[9]\"\n}\n"
+}
