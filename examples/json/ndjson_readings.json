@@ -1,0 +1,10 @@
+{
+  "category": "json",
+  "slug": "ndjson_readings",
+  "title": "Parse NDJSON and skip bad lines",
+  "difficulty": "intermediate",
+  "tags": ["json", "ndjson", "error-handling"],
+  "prompt": "Define `@derive(std.Json) struct Reading { sensor: str, value: u64 }` and `parse_readings(text: str) -> Vec<Reading>` that decodes one object per non-empty line and skips malformed lines. Test multiple valid lines, blank lines, malformed lines and documents that decode but miss fields.",
+  "body": "@derive(std.Json)\npub struct Reading {\n    pub sensor: str,\n    pub value: u64,\n}\n\npriv fn decode_reading(line: str) -> Option<Reading> {\n    try {\n        .Some(std.json.decode<Reading>(line)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn parse_readings(text: str) -> Vec<Reading> {\n    let out: Vec<Reading> = []\n    for line in text.split(\"\\n\") {\n        let trimmed = line.trim()\n        if trimmed.len() > 0u64 {\n            match decode_reading(trimmed) {\n                .Some(reading) => out.push(reading),\n                .None => {\n                    let skipped = 0u64\n                    let _ = skipped\n                },\n            }\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let out = parse_readings(\"{\\\"sensor\\\":\\\"t1\\\",\\\"value\\\":21}\\n\\nbad\\n\")\n    if out.len() == 1u64 && out[0].sensor == \"t1\" && out[0].value == 21u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"parse_readings decodes every valid line\" {\n    let out = parse_readings(\"{\\\"sensor\\\":\\\"t1\\\",\\\"value\\\":21}\\n{\\\"sensor\\\":\\\"t2\\\",\\\"value\\\":19}\\n\")\n    assert out.len() == 2u64\n    assert out[0].sensor == \"t1\" && out[1].value == 19u64\n}\n\ntest \"parse_readings skips blank and malformed lines\" {\n    let out = parse_readings(\"\\nnot json\\n{\\\"sensor\\\":\\\"ok\\\",\\\"value\\\":1}\\n\")\n    assert out.len() == 1u64\n    assert out[0].sensor == \"ok\"\n    assert parse_readings(\"nope\\n{}\\n\").len() == 0u64\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "profile_card",
+  "title": "Themed profile card with follow toggle",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "theme",
+    "styling"
+  ],
+  "prompt": "Build a profile card with `ui.Theme.dark()` and `ui.Style`: `Msg { Like, Follow }`, `State { likes, following }`, `apply`, a `follow_label(s)` helper and a `draw` with a styled card, name, like count and two buttons. Test the reducer and render headless.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Like, Follow }\n\n@derive(Copy)\npub struct State { pub likes: u64, pub following: bool }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Like => s.likes += 1u64,\n        .Follow => s.following = !s.following,\n    }\n}\n\npriv fn follow_label(s: State) -> str {\n    if s.following { \"Following\" } else { \"Follow\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let t = ui.Theme.dark()\n    let card = v.style(ui.Style {\n        radius: 8.0,\n        corners: .Squircle,\n        bg: .Some(t.surface),\n        border_w: 1.0,\n        border: .Some(t.border),\n        pad: ui.Insets.all(12.0),\n    })\n    v.col(\"root\", ui.Box { gap: 10.0, style: card }) { mut v =>\n        v.text(\"name\", \"Ada Lovelace\", ui.StyleId.none())\n        v.text(\"likes\", \"${s.likes} likes\", ui.StyleId.none())\n        v.row(\"actions\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"like\", \"Like\", .Like)\n            v.button(\"follow\", follow_label(s), .Follow)\n        }\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"likes accumulate and follow toggles\" {\n    let s = State { likes: 0, following: false }\n    apply(mut s, .Like)\n    apply(mut s, .Like)\n    assert s.likes == 2\n    assert follow_label(s) == \"Follow\"\n    apply(mut s, .Follow)\n    assert s.following && follow_label(s) == \"Following\"\n    apply(mut s, .Follow)\n    assert !s.following\n}\n\ntest \"profile card renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 320.0, 200.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { likes: 5, following: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

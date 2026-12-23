@@ -1,0 +1,10 @@
+{
+  "category": "text_data",
+  "slug": "line_widths",
+  "title": "Widest line and overlong lines in columns",
+  "difficulty": "beginner",
+  "tags": ["text_data", "unicode", "layout"],
+  "prompt": "Write `widest_line(text: str) -> u64` returning the largest terminal column width of any `\\n`-separated line using `std.text.str_width`, and `lines_over(text: str, limit: u64) -> u64` counting lines wider than `limit`. Test wide CJK characters, empty text and text with trailing newlines.",
+  "body": "pub fn widest_line(text: str) -> u64 {\n    let best = 0u64\n    for line in text.split(\"\\n\") {\n        let width = std.text.str_width(line)\n        if width > best {\n            best = width\n        }\n    }\n    best\n}\n\npub fn lines_over(text: str, limit: u64) -> u64 {\n    let count = 0u64\n    for line in text.split(\"\\n\") {\n        if std.text.str_width(line) > limit {\n            count += 1\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let text = \"hi\\na中\\n\"\n    if widest_line(text) == 3u64 && lines_over(text, 2u64) == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"widest_line measures every line in columns\" {\n    assert widest_line(\"hi\\na中\\n\") == 3u64\n    assert widest_line(\"\") == 0u64\n    assert widest_line(\"abc\") == 3u64\n}\n\ntest \"lines_over counts lines wider than the limit\" {\n    assert lines_over(\"hi\\na中\\n\", 2u64) == 1u64\n    assert lines_over(\"one\\ntwo\\nthree\\n\", 3u64) == 1u64\n    assert lines_over(\"a\\nb\\n\", 5u64) == 0u64\n}\n",
+  "engine": "vm"
+}

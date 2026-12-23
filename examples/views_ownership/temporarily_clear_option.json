@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "temporarily_clear_option",
+  "title": "Temporarily take an option and restore it with defer",
+  "difficulty": "intermediate",
+  "tags": [
+    "ownership",
+    "defer",
+    "std.mem"
+  ],
+  "prompt": "Write `temporarily_clear(mut slot: Option<u64>) -> u64` that takes the value out of `slot` with `std.mem.take`, registers a `defer` with `std.mem.replace` to put the old value back, and returns the taken value or 0. Test that a present value is returned and restored, and that an empty slot stays empty.",
+  "body": "pub fn temporarily_clear(mut slot: Option<u64>) -> u64 {\n    let old = std.mem.take(mut slot)\n    defer std.mem.replace(mut slot, old)\n    old ?? 0\n}\n\npub fn main() -> u8 {\n    let slot: Option<u64> = .Some(7)\n    let value = temporarily_clear(mut slot)\n    if value == 7 && slot is .Some(7) { 0 } else { 1 }\n}\n\ntest \"temporarily_clear returns the taken value\" {\n    let slot: Option<u64> = .Some(42)\n    assert temporarily_clear(mut slot) == 42\n}\n\ntest \"temporarily_clear restores the original slot\" {\n    let slot: Option<u64> = .Some(7)\n    let _ = temporarily_clear(mut slot)\n    if slot is .Some(v) {\n        assert v == 7\n    } else {\n        assert false\n    }\n    let empty: Option<u64> = .None\n    assert temporarily_clear(mut empty) == 0\n    assert empty is .None\n}\n"
+}

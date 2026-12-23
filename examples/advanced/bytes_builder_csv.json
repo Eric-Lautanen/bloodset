@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_builder_csv",
+  "title": "Building CSV lines with Bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "csv"
+  ],
+  "prompt": "Write `csv_row(id, name, score) -> str` using `std.bytes.Bytes` with `push_u64`, `push_str` and `push_byte` to build `id,name,score` lines, and test field order and byte length.",
+  "body": "pub fn csv_row(id: u64, name: str, score: u64) -> str {\n    let out = std.bytes.Bytes.new()\n    out.push_u64(id)\n    out.push_byte(44u8)\n    out.push_str(name)\n    out.push_byte(44u8)\n    out.push_u64(score)\n    out.to_str() ?? \"\"\n}\n\npub fn row_bytes(id: u64, name: str, score: u64) -> u64 {\n    let out = std.bytes.Bytes.new()\n    out.push_u64(id)\n    out.push_byte(44u8)\n    out.push_str(name)\n    out.push_byte(44u8)\n    out.push_u64(score)\n    out.len()\n}\n\npub fn main() -> u8 {\n    if csv_row(7u64, \"ada\", 95u64) == \"7,ada,95\" && row_bytes(7u64, \"ada\", 95u64) == 8u64 { 0u8 } else { 1u8 }\n}\n\ntest \"csv_row joins numbers and text with commas\" {\n    assert csv_row(1u64, \"zoe\", 0u64) == \"1,zoe,0\"\n    assert csv_row(100u64, \"blood\", 42u64) == \"100,blood,42\"\n}\n\ntest \"row_bytes matches the rendered length\" {\n    assert row_bytes(1u64, \"a\", 2u64) == 5u64\n    assert row_bytes(10u64, \"abc\", 20u64) == 9u64\n    assert row_bytes(0u64, \"\", 0u64) == 4u64\n}\n"
+}

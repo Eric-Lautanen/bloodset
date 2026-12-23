@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "delete_confirm",
+  "title": "Two-step delete confirmation UI",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "state",
+    "confirmation"
+  ],
+  "prompt": "Build a delete confirmation flow: `Msg { Ask, Confirm, Cancel }`, `State { open, deleted }`, `apply` opening, cancelling or confirming, a `status(s)` helper returning `Deleted`/`Saved`, and a conditional `draw`. Test the transitions and render headless.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Ask, Confirm, Cancel }\n\n@derive(Copy)\npub struct State { pub open: bool, pub deleted: bool }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Ask => s.open = true,\n        .Confirm => {\n            s.open = false\n            s.deleted = true\n        },\n        .Cancel => s.open = false,\n    }\n}\n\npriv fn status(s: State) -> str {\n    if s.deleted { \"Deleted\" } else { \"Saved\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"status\", status(s), ui.StyleId.none())\n        if s.open {\n            v.text(\"prompt\", \"Delete this item?\", ui.StyleId.none())\n            v.button(\"confirm\", \"Delete\", .Confirm)\n            v.button(\"cancel\", \"Keep\", .Cancel)\n        } else {\n            v.button(\"ask\", \"Delete...\", .Ask)\n        }\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"confirm deletes and cancel keeps the item\" {\n    let s = State { open: false, deleted: false }\n    apply(mut s, .Ask)\n    assert s.open && !s.deleted\n    apply(mut s, .Cancel)\n    assert !s.open && !s.deleted\n    apply(mut s, .Ask)\n    apply(mut s, .Confirm)\n    assert !s.open && s.deleted\n    assert status(s) == \"Deleted\"\n}\n\ntest \"delete confirmation renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 300.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { open: true, deleted: false }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

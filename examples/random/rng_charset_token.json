@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_charset_token",
+  "title": "Generating tokens from a seeded character set",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "token",
+    "seeded"
+  ],
+  "prompt": "Write `token(seed, len)` that picks characters from `abcdef0123456789` with `std.rand.seeded` and `Rng.below`. Test length, allowed characters, determinism and seed sensitivity.",
+  "body": "priv fn charset() -> str {\n    \"abcdef0123456789\"\n}\n\npub fn token(seed: u64, len: u64) -> str {\n    let alphabet = charset()\n    let rng = std.rand.seeded(seed)\n    let out = \"\"\n    let i = 0u64\n    while i < len {\n        let idx = rng.below(16u64)\n        std.text.push(mut out, alphabet[idx..idx + 1u64])\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let t = token(7u64, 12u64)\n    if t.len() == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"tokens have the requested length and alphabet\" {\n    let t = token(1u64, 32u64)\n    assert t.len() == 32u64\n    for i in 0..32u64 {\n        let c = t[i..i + 1u64]\n        assert charset().contains(c)\n    }\n}\n\ntest \"same seed reproduces the token\" {\n    let a = token(99u64, 16u64)\n    let b = token(99u64, 16u64)\n    assert a == b\n    assert a != token(100u64, 16u64)\n}\n\ntest \"zero length yields an empty token\" {\n    assert token(5u64, 0u64) == \"\"\n}\n"
+}

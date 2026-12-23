@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "parse_key_values",
+  "title": "Parse semicolon-separated key=value pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "parsing",
+    "split",
+    "trim"
+  ],
+  "prompt": "Write `parse_key_values(line: str) -> Vec<(str, str)>` that splits `line` on `;`, keeps parts that contain `=`, trims the key and value around the first `=`, and skips parts without `=` or empty parts. Test pairs with spaces, repeated keys, parts without `=` and empty input.",
+  "body": "pub fn parse_key_values(line: str) -> Vec<(str, str)> {\n    let out: Vec<(str, str)> = []\n    if line.len() == 0 {\n        return out\n    }\n    for part in line.split(\";\") {\n        if part.len() > 0 {\n            let eq = part.find(\"=\") ?? part.len()\n            if eq < part.len() {\n                let key = part[0..eq].trim().clone()\n                let value = part[eq + 1..part.len()].trim().clone()\n                out.push((key, value))\n            }\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let pairs = parse_key_values(\"a=1; b=2\")\n    if pairs.len() == 2 { 0 } else { 1 }\n}\n\ntest \"parse_key_values trims keys and values\" {\n    let pairs = parse_key_values(\" host = local ; port=8080 \")\n    assert pairs.len() == 2\n    let (k0, v0) = pairs[0]\n    let (k1, v1) = pairs[1]\n    assert k0 == \"host\" && v0 == \"local\"\n    assert k1 == \"port\" && v1 == \"8080\"\n}\n\ntest \"parse_key_values skips malformed and empty parts\" {\n    let pairs = parse_key_values(\";novalue;a=b=c;;flag\")\n    assert pairs.len() == 1\n    let (k, v) = pairs[0]\n    assert k == \"a\" && v == \"b=c\"\n    let empty = parse_key_values(\"\")\n    assert empty.len() == 0\n}\n"
+}

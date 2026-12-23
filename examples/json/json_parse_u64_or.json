@@ -1,0 +1,10 @@
+{
+  "category": "json",
+  "slug": "json_parse_u64_or",
+  "title": "Decode a JSON integer with a fallback",
+  "difficulty": "beginner",
+  "tags": ["json", "numbers", "fallback"],
+  "prompt": "Write `parse_u64_or(text: str, fallback: u64) -> u64` that decodes a single JSON unsigned integer with `std.json.decode<u64>` and returns `fallback` for any `std.json.Bad` error. Test valid numbers, strings, negative numbers, null and malformed input.",
+  "body": "pub fn parse_u64_or(text: str, fallback: u64) -> u64 {\n    try {\n        std.json.decode<u64>(text)?\n    } catch {\n        std.json.Bad { .. } => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = parse_u64_or(\"42\", 0u64) == 42u64 && parse_u64_or(\"\\\"42\\\"\", 7u64) == 7u64\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"parse_u64_or decodes valid unsigned integers\" {\n    assert parse_u64_or(\"42\", 0u64) == 42u64\n    assert parse_u64_or(\"0\", 9u64) == 0u64\n}\n\ntest \"parse_u64_or falls back for other values and bad JSON\" {\n    assert parse_u64_or(\"\\\"42\\\"\", 7u64) == 7u64\n    assert parse_u64_or(\"-1\", 7u64) == 7u64\n    assert parse_u64_or(\"null\", 7u64) == 7u64\n    assert parse_u64_or(\"{\", 7u64) == 7u64\n}\n",
+  "engine": "vm"
+}

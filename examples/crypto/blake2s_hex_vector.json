@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "blake2s_hex_vector",
+  "title": "BLAKE2s-256 digests",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "blake2s",
+    "digest"
+  ],
+  "prompt": "Write `blake2s_hex(text)` using `std.crypto.blake2s_256` and test the `abc` vector plus determinism.",
+  "body": "pub fn blake2s_hex(text: str) -> str {\n    let data: [u8] = text\n    std.enc.hex_str(std.crypto.blake2s_256(data))\n}\n\npub fn main() -> u8 {\n    if blake2s_hex(\"abc\") == \"508c5e8c327c14e2e1a72ba34eeb452f37458b209ed63a294d999b4c86675982\" { 0u8 } else { 1u8 }\n}\n\ntest \"blake2s-256 matches the abc vector\" {\n    assert blake2s_hex(\"abc\") == \"508c5e8c327c14e2e1a72ba34eeb452f37458b209ed63a294d999b4c86675982\"\n    assert blake2s_hex(\"\").len() == 64u64\n}\n\ntest \"blake2s-256 is deterministic and input sensitive\" {\n    let a = blake2s_hex(\"bloodset\")\n    let b = blake2s_hex(\"bloodset\")\n    let c = blake2s_hex(\"bloodset \")\n    assert a == b\n    assert a != c\n}\n"
+}

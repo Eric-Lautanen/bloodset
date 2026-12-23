@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "clock_retry_window",
+  "title": "Retry windows driven by a test clock",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "clock",
+    "retry"
+  ],
+  "prompt": "Write `elapsed_ms(start_ms)` and `should_retry(start_ms, window_ms)` using `std.sys.Clock`. Test a retry window with `Clock.Test.advance`.",
+  "body": "priv fn elapsed_ms(start_ms: u64) -> u64 needs { std.sys.Clock } {\n    let now_ms = std.sys.Clock.now() / 1_000_000u64\n    if now_ms <= start_ms { 0u64 } else { now_ms - start_ms }\n}\n\npriv fn should_retry(start_ms: u64, window_ms: u64) -> bool needs { std.sys.Clock } {\n    elapsed_ms(start_ms) < window_ms\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Clock.Test } {\n        if should_retry(0u64, 1000u64) { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"retry stays allowed inside the window\" {\n    provide { std.sys.Clock.Test } {\n        assert elapsed_ms(0u64) == 0u64\n        assert should_retry(0u64, 500u64)\n        std.sys.Clock.Test.advance(std.time.millis(499))\n        assert elapsed_ms(0u64) == 499u64\n        assert should_retry(0u64, 500u64)\n    }\n}\n\ntest \"retry stops once the window elapses\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(500))\n        assert elapsed_ms(0u64) == 500u64\n        assert !should_retry(0u64, 500u64)\n        std.sys.Clock.Test.advance(std.time.seconds(2))\n        assert elapsed_ms(0u64) == 2500u64\n        assert !should_retry(0u64, 500u64)\n    }\n}\n"
+}

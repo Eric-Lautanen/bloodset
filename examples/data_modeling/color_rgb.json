@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "color_rgb",
+  "title": "RGB color struct with blending",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "derives",
+    "math"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) struct Color { r: u8, g: u8, b: u8 }` with `blend(a, b) -> Color` that averages each channel without overflow, `brightest(c) -> u8` returning the largest channel, and `is_gray(c) -> bool`. Test blending, brightest channel and gray detection.",
+  "body": "@derive(Copy, Eq, Show)\npub struct Color {\n    pub r: u8,\n    pub g: u8,\n    pub b: u8,\n}\n\npriv fn avg(a: u8, b: u8) -> u8 {\n    if a > b {\n        b + (a - b) / 2\n    } else {\n        a + (b - a) / 2\n    }\n}\n\npub fn blend(a: Color, b: Color) -> Color {\n    Color { r: avg(a.r, b.r), g: avg(a.g, b.g), b: avg(a.b, b.b) }\n}\n\npub fn brightest(c: Color) -> u8 {\n    let m = if c.r > c.g { c.r } else { c.g }\n    if c.b > m { c.b } else { m }\n}\n\npub fn is_gray(c: Color) -> bool {\n    c.r == c.g && c.g == c.b\n}\n\npub fn main() -> u8 {\n    let a = Color { r: 10, g: 20, b: 30 }\n    let b = Color { r: 30, g: 40, b: 50 }\n    let mid = blend(a, b)\n    if mid.r == 20 && brightest(a) == 30 && !is_gray(a) { 0 } else { 1 }\n}\n\ntest \"blend averages each channel without overflow\" {\n    let a = Color { r: 0, g: 100, b: 200 }\n    let b = Color { r: 100, g: 200, b: 255 }\n    assert blend(a, b) == Color { r: 50, g: 150, b: 227 }\n    let white = Color { r: 255, g: 255, b: 255 }\n    assert blend(white, white) == white\n}\n\ntest \"brightest returns the largest channel\" {\n    assert brightest(Color { r: 10, g: 50, b: 30 }) == 50\n    assert brightest(Color { r: 90, g: 50, b: 30 }) == 90\n    assert brightest(Color { r: 10, g: 50, b: 120 }) == 120\n}\n\ntest \"is_gray checks that all channels match\" {\n    assert is_gray(Color { r: 40, g: 40, b: 40 })\n    assert !is_gray(Color { r: 40, g: 40, b: 41 })\n}\n"
+}

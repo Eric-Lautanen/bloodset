@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "sorted_slice_insert",
+  "title": "Inserting into a sorted vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "vec",
+    "sorted"
+  ],
+  "prompt": "Write `insert_sorted(xs, value) -> Vec<u64>` returning a new sorted vector with `value` inserted at its position, and `insert_all(xs, values)`. Test duplicates, front and back insertion and an empty start.",
+  "body": "pub fn insert_sorted(xs: Vec<u64>, value: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let placed = false\n    for x in xs {\n        if !placed && value < x {\n            out.push(value)\n            placed = true\n        }\n        out.push(x)\n    }\n    if !placed {\n        out.push(value)\n    }\n    out\n}\n\npub fn insert_all(xs: Vec<u64>, values: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x)\n    }\n    for v in values {\n        out = insert_sorted(out, v)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 4, 7]\n    let got = insert_all(xs, [5, 0, 7])\n    if got == [0, 1, 4, 5, 7, 7] { 0u8 } else { 1u8 }\n}\n\ntest \"insert_sorted places values at front, middle and back\" {\n    let xs: Vec<u64> = [2, 4, 6]\n    assert insert_sorted(xs, 1u64) == [1, 2, 4, 6]\n    assert insert_sorted(xs, 5u64) == [2, 4, 5, 6]\n    assert insert_sorted(xs, 9u64) == [2, 4, 6, 9]\n}\n\ntest \"duplicates go after equal values\" {\n    let xs: Vec<u64> = [1, 3, 3]\n    assert insert_sorted(xs, 3u64) == [1, 3, 3, 3]\n    let empty: Vec<u64> = []\n    assert insert_sorted(empty, 5u64) == [5]\n}\n\ntest \"insert_all builds a sorted vector from scratch\" {\n    let start: Vec<u64> = []\n    let vals: Vec<u64> = [3, 1, 4, 1, 5, 9, 2, 6]\n    let got = insert_all(start, vals)\n    assert got.len() == 8u64\n    assert got == [1, 1, 2, 3, 4, 5, 6, 9]\n}\n"
+}

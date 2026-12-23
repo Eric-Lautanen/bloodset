@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "weekday_name",
+  "title": "Map weekday numbers to names",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "match",
+    "strings"
+  ],
+  "prompt": "Write `weekday_name(day: u64) -> str` that returns \"Monday\" through \"Sunday\" for days 1 through 7 and \"invalid\" for any other number. Wire it from `main` and test names and out-of-range days.",
+  "body": "pub fn weekday_name(day: u64) -> str {\n    match day {\n        1 => \"Monday\",\n        2 => \"Tuesday\",\n        3 => \"Wednesday\",\n        4 => \"Thursday\",\n        5 => \"Friday\",\n        6 => \"Saturday\",\n        7 => \"Sunday\",\n        _ => \"invalid\",\n    }\n}\n\npub fn main() -> u8 {\n    if weekday_name(3) == \"Wednesday\" && weekday_name(0) == \"invalid\" { 0 } else { 1 }\n}\n\ntest \"weekday_name maps numbers to names\" {\n    assert weekday_name(1) == \"Monday\"\n    assert weekday_name(4) == \"Thursday\"\n    assert weekday_name(7) == \"Sunday\"\n}\n\ntest \"weekday_name rejects out of range days\" {\n    assert weekday_name(0) == \"invalid\"\n    assert weekday_name(8) == \"invalid\"\n}\n"
+}

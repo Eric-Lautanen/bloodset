@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "field_kind_counts",
+  "title": "Classify and count log field kinds",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "counting"
+  ],
+  "prompt": "Write `kind_name(index) -> str` naming the five field kinds (`str`, `int`, `uint`, `float`, `bool`) and `kind_counts(fields) -> Vec<(str, u64)>` returning a count per kind in that fixed order. Test a mixed field list, an empty list and that the counts sum to the field count.",
+  "body": "pub fn kind_name(index: u64) -> str {\n    match index {\n        0u64 => \"str\",\n        1u64 => \"int\",\n        2u64 => \"uint\",\n        3u64 => \"float\",\n        4u64 => \"bool\",\n        _ => \"other\",\n    }\n}\n\npriv fn kind_index(f: std.log.Field) -> u64 {\n    match f {\n        .Str(_, _) => 0u64,\n        .Int(_, _) => 1u64,\n        .Uint(_, _) => 2u64,\n        .Float(_, _) => 3u64,\n        .Bool(_, _) => 4u64,\n    }\n}\n\npub fn kind_counts(fields: Vec<std.log.Field>) -> Vec<(str, u64)> {\n    let counts: Vec<u64> = [0u64, 0u64, 0u64, 0u64, 0u64]\n    for field in fields {\n        let idx = kind_index(field)\n        counts[idx] += 1u64\n    }\n    let out: Vec<(str, u64)> = []\n    let i = 0u64\n    while i < counts.len() {\n        out.push((kind_name(i), counts[i]))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [.Str(\"k\", \"v\"), .Uint(\"n\", 2u64), .Bool(\"ok\", true)]\n    let counts = kind_counts(fields)\n    if counts[0u64] == (\"str\", 1u64) && counts[2u64] == (\"uint\", 1u64) && counts[4u64] == (\"bool\", 1u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"kind_counts tallies each variant\" {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"a\", \"b\"),\n        .Int(\"c\", -1i64),\n        .Uint(\"d\", 1u64),\n        .Uint(\"e\", 2u64),\n        .Float(\"f\", 0.5f64),\n        .Bool(\"g\", true),\n        .Bool(\"h\", false),\n    ]\n    let counts = kind_counts(fields)\n    assert counts.len() == 5u64\n    assert counts[0u64] == (\"str\", 1u64)\n    assert counts[1u64] == (\"int\", 1u64)\n    assert counts[2u64] == (\"uint\", 2u64)\n    assert counts[3u64] == (\"float\", 1u64)\n    assert counts[4u64] == (\"bool\", 2u64)\n}\n\ntest \"empty fields count zero for every kind\" {\n    let none: Vec<std.log.Field> = []\n    let counts = kind_counts(none)\n    let i = 0u64\n    while i < counts.len() {\n        assert counts[i].1 == 0u64\n        i += 1u64\n    }\n    assert kind_name(9u64) == \"other\"\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "checked_mul",
+  "title": "Checked multiplication with overflow detection",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "overflow",
+    "fails",
+    "numeric"
+  ],
+  "prompt": "Define `@derive(Eq, Show, Copy) enum MulError { Overflow }`, a failing `checked_mul(a: u64, b: u64) -> u64 fails { MulError }` that fails when the product would overflow, and `mul_or_zero(a: u64, b: u64) -> u64` that recovers with zero. Test normal products, zero operands and overflow.",
+  "body": "@derive(Eq, Show, Copy)\npub enum MulError {\n    Overflow,\n}\n\npub fn checked_mul(a: u64, b: u64) -> u64 fails { MulError } {\n    if a != 0 && b > std.u64.MAX / a {\n        fail MulError.Overflow\n    }\n    a * b\n}\n\npub fn mul_or_zero(a: u64, b: u64) -> u64 {\n    try {\n        checked_mul(a, b)?\n    } catch {\n        MulError.Overflow => 0,\n    }\n}\n\npub fn main() -> u8 {\n    let product = try {\n        checked_mul(6, 7)?\n    } catch {\n        MulError.Overflow => 0,\n    }\n    let ok = product == 42 && mul_or_zero(2, 3) == 6 && mul_or_zero(std.u64.MAX, 2) == 0\n    if ok { 0 } else { 1 }\n}\n\ntest \"checked_mul multiplies within range\" {\n    assert checked_mul(6, 7)? == 42\n    assert checked_mul(0, std.u64.MAX)? == 0\n    assert checked_mul(1, std.u64.MAX)? == std.u64.MAX\n}\n\ntest \"checked_mul fails on overflow\" {\n    let overflow: bool = try {\n        let _ = checked_mul(std.u64.MAX, 2)?\n        false\n    } catch {\n        MulError.Overflow => true,\n    }\n    assert overflow\n    assert mul_or_zero(std.u64.MAX, 2) == 0\n    assert mul_or_zero(3, 4) == 12\n}\n"
+}

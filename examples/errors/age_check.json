@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "age_check",
+  "title": "Validate an age with a payload failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "catch",
+    "validation"
+  ],
+  "prompt": "Define `struct AgeError { age: u64 }`, a failing `validate_age(age: u64) -> u64 fails { AgeError }` that rejects ages above 120, and `is_adult(age: u64) -> bool` that treats out-of-range ages as not adult and checks `>= 18` otherwise. Test valid adults, minors, rejected ages and the failure payload.",
+  "body": "pub struct AgeError {\n    pub age: u64,\n}\n\npub fn validate_age(age: u64) -> u64 fails { AgeError } {\n    if age > 120u64 {\n        fail AgeError { age }\n    }\n    age\n}\n\npub fn is_adult(age: u64) -> bool {\n    try {\n        let ok = validate_age(age)?\n        ok >= 18u64\n    } catch {\n        AgeError { .. } => false,\n    }\n}\n\npub fn main() -> u8 {\n    if is_adult(20) && !is_adult(10) && !is_adult(130) { 0 } else { 1 }\n}\n\ntest \"is_adult checks the threshold and rejects impossible ages\" {\n    assert is_adult(18)\n    assert is_adult(65)\n    assert !is_adult(17)\n    assert !is_adult(121)\n}\n\ntest \"validate_age returns valid ages and carries the rejected age\" {\n    assert validate_age(30)? == 30\n    assert validate_age(120)? == 120\n    let seen = try {\n        let _ = validate_age(200)?\n        0u64\n    } catch {\n        AgeError { age } => age,\n    }\n    assert seen == 200\n}\n"
+}

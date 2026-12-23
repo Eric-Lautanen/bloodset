@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "md5_hex_vector",
+  "title": "MD5 digests for legacy checksums",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "md5",
+    "digest"
+  ],
+  "prompt": "Write `md5_hex(text)` using `std.crypto.md5` and test the standard `abc` and empty-input vectors.",
+  "body": "pub fn md5_hex(text: str) -> str {\n    let data: [u8] = text\n    std.enc.hex_str(std.crypto.md5(data))\n}\n\npub fn main() -> u8 {\n    if md5_hex(\"abc\") == \"900150983cd24fb0d6963f7d28e17f72\" { 0u8 } else { 1u8 }\n}\n\ntest \"md5 matches the classic vectors\" {\n    assert md5_hex(\"\") == \"d41d8cd98f00b204e9800998ecf8427e\"\n    assert md5_hex(\"abc\") == \"900150983cd24fb0d6963f7d28e17f72\"\n    assert md5_hex(\"message digest\") == \"f96b697d7cb7938d525a2f31aaf161d0\"\n}\n\ntest \"md5 digests are 32 hex characters\" {\n    assert md5_hex(\"blood\").len() == 32u64\n    assert md5_hex(\"blood\") != md5_hex(\"blood!\")\n    assert md5_hex(\"blood\") == md5_hex(\"blood\")\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "arena_linked_list",
+  "title": "Singly linked list over a Vec arena",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "linked-list",
+    "arena"
+  ],
+  "prompt": "Implement a singly linked list without pointers using an arena `Vec<ListNode>` and an optional head index. Provide `new_list`, `list_push` (prepend), `list_pop` and `list_to_vec`. Test LIFO order, popping past the end and iteration through the arena links.",
+  "body": "@derive(Copy)\npub struct ListNode {\n    pub value: u64,\n    pub next: Option<u64>,\n}\n\npub struct List {\n    pub nodes: Vec<ListNode>,\n    pub head: Option<u64>,\n}\n\npub fn new_list() -> List {\n    List { nodes: Vec.new(), head: .None }\n}\n\npub fn list_push(mut l: List, value: u64) {\n    let id = l.nodes.len()\n    l.nodes.push(ListNode { value, next: l.head })\n    l.head = .Some(id)\n}\n\npub fn list_pop(mut l: List) -> Option<u64> {\n    match l.head {\n        .Some(id) => {\n            l.head = l.nodes[id].next\n            .Some(l.nodes[id].value)\n        },\n        .None => .None,\n    }\n}\n\npub fn list_to_vec(l: List) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let cur = l.head\n    let done = false\n    while !done {\n        match cur {\n            .Some(id) => {\n                out.push(l.nodes[id].value)\n                cur = l.nodes[id].next\n            },\n            .None => done = true,\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let l = new_list()\n    list_push(mut l, 1u64)\n    list_push(mut l, 2u64)\n    list_push(mut l, 3u64)\n    let items = list_to_vec(l)\n    let popped = list_pop(mut l)\n    if items.len() == 3u64 && items[0] == 3u64 && popped == .Some(3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"list is last in first out\" {\n    let l = new_list()\n    assert list_pop(mut l) is .None\n    list_push(mut l, 10u64)\n    list_push(mut l, 20u64)\n    list_push(mut l, 30u64)\n    assert list_pop(mut l) == .Some(30u64)\n    assert list_to_vec(l).len() == 2u64\n    assert list_pop(mut l) == .Some(20u64)\n    assert list_pop(mut l) == .Some(10u64)\n    assert list_pop(mut l) is .None\n}\n\ntest \"to_vec follows arena links from the head\" {\n    let l = new_list()\n    list_push(mut l, 1u64)\n    list_push(mut l, 2u64)\n    list_push(mut l, 3u64)\n    let items = list_to_vec(l)\n    assert items[0] == 3u64 && items[1] == 2u64 && items[2] == 1u64\n    assert l.nodes[0u64].next is .None\n    assert l.nodes[2u64].next == .Some(1u64)\n}\n"
+}

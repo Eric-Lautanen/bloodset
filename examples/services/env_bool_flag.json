@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_bool_flag",
+  "title": "Parsing boolean flags from environment variables",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "config"
+  ],
+  "prompt": "Write `env_flag(name, default) -> bool` that reads an environment variable and treats `1`, `true` and `yes` as true. Test defaults, overrides and unset variables under `Env.Test`.",
+  "body": "priv fn env_flag(name: str, default: bool) -> bool needs { std.sys.Env } {\n    match std.sys.Env.var(name) {\n        .Some(raw) => raw == \"1\" || raw == \"true\" || raw == \"yes\",\n        .None => default,\n    }\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Env.Test } {\n        if env_flag(\"FEATURE_X\", false) { 1u8 } else { 0u8 }\n    }\n}\n\ntest \"missing variables fall back to the default\" {\n    provide { std.sys.Env.Test } {\n        assert !env_flag(\"FEATURE_X\", false)\n        assert env_flag(\"FEATURE_Y\", true)\n    }\n}\n\ntest \"truthy strings enable the flag\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"DEBUG\", \"1\")\n        assert env_flag(\"DEBUG\", false)\n        std.sys.Env.Test.set(\"DEBUG\", \"true\")\n        assert env_flag(\"DEBUG\", false)\n        std.sys.Env.Test.set(\"DEBUG\", \"yes\")\n        assert env_flag(\"DEBUG\", false)\n    }\n}\n\ntest \"other values keep the flag off\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"DEBUG\", \"0\")\n        assert !env_flag(\"DEBUG\", true)\n        std.sys.Env.Test.set(\"DEBUG\", \"no\")\n        assert !env_flag(\"DEBUG\", true)\n        std.sys.Env.Test.set(\"DEBUG\", \"\")\n        assert !env_flag(\"DEBUG\", true)\n    }\n}\n"
+}

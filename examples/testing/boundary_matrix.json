@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "boundary_matrix",
+  "title": "Boundary matrix tests for a clamp helper",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "boundaries",
+    "cases"
+  ],
+  "prompt": "Write `clamp_to(value: u64, lo: u64, hi: u64) -> u64` and test it with a boundary matrix covering below `lo`, at `lo`, inside, at `hi`, above `hi`, plus a degenerate range where `lo == hi`. Use a small `check_case` helper so the table stays compact.",
+  "body": "pub fn clamp_to(value: u64, lo: u64, hi: u64) -> u64 {\n    if value < lo {\n        lo\n    } else if value > hi {\n        hi\n    } else {\n        value\n    }\n}\n\npriv fn check_case(value: u64, lo: u64, hi: u64, want: u64) -> bool {\n    clamp_to(value, lo, hi) == want\n}\n\npub fn main() -> u8 {\n    if check_case(5u64, 0u64, 10u64, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"boundary matrix around lo, hi and the middle\" {\n    let values: Vec<u64> = [0u64, 4u64, 5u64, 6u64, 10u64]\n    let wanted: Vec<u64> = [4u64, 4u64, 5u64, 6u64, 10u64]\n    for i in 0..values.len() {\n        assert check_case(values[i], 4u64, 10u64, wanted[i])\n    }\n}\n\ntest \"degenerate range always returns the bound\" {\n    assert clamp_to(0u64, 7u64, 7u64) == 7u64\n    assert clamp_to(100u64, 7u64, 7u64) == 7u64\n}\n"
+}

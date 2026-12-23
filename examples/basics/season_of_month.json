@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "season_of_month",
+  "title": "Season for a month number",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "ranges"
+  ],
+  "prompt": "Write `season_of_month(month: u64) -> str` that returns \"winter\" for December through February, \"spring\" for March through May, \"summer\" for June through August, \"autumn\" for September through November, and \"invalid\" for 0 or numbers above 12. Test every season and invalid inputs.",
+  "body": "pub fn season_of_month(month: u64) -> str {\n    if month == 12 || month == 1 || month == 2 {\n        \"winter\"\n    } else if month >= 3 && month <= 5 {\n        \"spring\"\n    } else if month >= 6 && month <= 8 {\n        \"summer\"\n    } else if month >= 9 && month <= 11 {\n        \"autumn\"\n    } else {\n        \"invalid\"\n    }\n}\n\npub fn main() -> u8 {\n    if season_of_month(4) == \"spring\" && season_of_month(13) == \"invalid\" { 0 } else { 1 }\n}\n\ntest \"season_of_month covers each season\" {\n    assert season_of_month(1) == \"winter\"\n    assert season_of_month(4) == \"spring\"\n    assert season_of_month(7) == \"summer\"\n    assert season_of_month(10) == \"autumn\"\n    assert season_of_month(12) == \"winter\"\n}\n\ntest \"season_of_month rejects bad month numbers\" {\n    assert season_of_month(0) == \"invalid\"\n    assert season_of_month(13) == \"invalid\"\n}\n"
+}

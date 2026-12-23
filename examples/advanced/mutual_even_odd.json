@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "mutual_even_odd",
+  "title": "Mutually recursive even and odd checks",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "recursion",
+    "functions"
+  ],
+  "prompt": "Write `is_even(n: u64) -> bool` and `is_odd(n: u64) -> bool` that call each other instead of using modulo, with zero as the base case for both. Wire them from `main` and test zero, small values and a larger value.",
+  "body": "pub fn is_even(n: u64) -> bool {\n    if n == 0 {\n        true\n    } else {\n        is_odd(n - 1)\n    }\n}\n\npub fn is_odd(n: u64) -> bool {\n    if n == 0 {\n        false\n    } else {\n        is_even(n - 1)\n    }\n}\n\npub fn main() -> u8 {\n    if is_even(10) && is_odd(7) { 0 } else { 1 }\n}\n\ntest \"mutual recursion classifies parity\" {\n    assert is_even(0)\n    assert is_odd(1)\n    assert is_even(2)\n    assert is_odd(3)\n    assert is_even(24)\n    assert is_odd(25)\n}\n"
+}

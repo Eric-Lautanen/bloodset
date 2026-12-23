@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "mime_extension_table",
+  "title": "Mapping file extensions to MIME types",
+  "difficulty": "beginner",
+  "tags": [
+    "text",
+    "mime",
+    "files"
+  ],
+  "prompt": "Write `kind_of(path, fallback)` using `std.mime.from_path` and `from_extension`, and test common extensions, uppercase names, unknown extensions and paths without a dot.",
+  "body": "pub fn kind_of(path: str, fallback: str) -> str {\n    std.mime.from_path(path) ?? fallback\n}\n\npub fn extension_kind(ext: str) -> str {\n    std.mime.from_extension(ext) ?? \"application/octet-stream\"\n}\n\npub fn main() -> u8 {\n    if kind_of(\"index.html\", \"text/plain\") == \"text/html\" && extension_kind(\"csv\") == \"text/csv\" { 0u8 } else { 1u8 }\n}\n\ntest \"common extensions resolve\" {\n    assert extension_kind(\"json\") == \"application/json\"\n    assert extension_kind(\"png\") == \"image/png\"\n    assert extension_kind(\"txt\") == \"text/plain\"\n    assert extension_kind(\"css\") == \"text/css\"\n}\n\ntest \"from_path reads the last extension case-insensitively\" {\n    assert kind_of(\"dir/photo.JPG\", \"none\") == \"image/jpeg\"\n    assert kind_of(\"archive.tar.gz\", \"none\") != \"none\"\n    assert kind_of(\"Makefile\", \"fallback\") == \"fallback\"\n}\n\ntest \"unknown extensions fall back\" {\n    assert extension_kind(\"blod\") == \"application/octet-stream\"\n    assert std.mime.from_extension(\"\") is .None\n    assert kind_of(\"data.unknown\", \"application/x-custom\") == \"application/x-custom\"\n}\n"
+}

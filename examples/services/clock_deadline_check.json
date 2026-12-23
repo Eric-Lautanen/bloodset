@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "clock_deadline_check",
+  "title": "Track remaining time budget with Clock layers",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "clock",
+    "timeouts"
+  ],
+  "prompt": "Write `remaining_budget(start: u64, budget: u64) -> u64` needing `std.sys.Clock` that subtracts elapsed clock nanoseconds from the budget and saturates at zero. Test that `Clock.Fixed` never consumes budget and `Clock.Test` burns it as time advances.",
+  "body": "pub fn remaining_budget(start: u64, budget: u64) -> u64 needs { std.sys.Clock } {\n    let elapsed = std.sys.Clock.now() - start\n    if elapsed >= budget {\n        0u64\n    } else {\n        budget - elapsed\n    }\n}\n\npub fn main() -> u8 {\n    let left: u64 = provide { std.sys.Clock.Test } {\n        let start = std.sys.Clock.now()\n        remaining_budget(start, 100u64)\n    }\n    if left == 100u64 { 0u8 } else { 1u8 }\n}\n\ntest \"Fixed clock leaves the whole budget\" {\n    provide { std.sys.Clock.Fixed } {\n        assert remaining_budget(0u64, 500u64) == 500u64\n    }\n}\n\ntest \"Test clock burns the budget as time advances\" {\n    provide { std.sys.Clock.Test } {\n        let start = std.sys.Clock.now()\n        std.sys.Clock.Test.advance(std.time.nanos(250))\n        assert remaining_budget(start, 1000u64) == 750u64\n        std.sys.Clock.Test.advance(std.time.nanos(800))\n        assert remaining_budget(start, 1000u64) == 0u64\n    }\n}\n"
+}

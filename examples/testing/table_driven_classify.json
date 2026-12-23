@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_classify",
+  "title": "Table-driven tests for number classification",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "cases"
+  ],
+  "prompt": "Write `classify(n: u64) -> str` returning `zero`, `even` or `odd`. Add a `matches_case` helper and test the function with parallel input/expected vectors in a loop plus a test that wrong expectations fail the helper.",
+  "body": "pub fn classify(n: u64) -> str {\n    if n == 0u64 {\n        \"zero\"\n    } else if n % 2u64 == 0u64 {\n        \"even\"\n    } else {\n        \"odd\"\n    }\n}\n\npriv fn matches_case(n: u64, want: str) -> bool {\n    classify(n) == want\n}\n\npub fn main() -> u8 {\n    if matches_case(2u64, \"even\") { 0u8 } else { 1u8 }\n}\n\ntest \"classification table covers zero, odd and even\" {\n    let inputs: Vec<u64> = [0u64, 1u64, 8u64, 13u64]\n    let expected: Vec<str> = [\"zero\", \"odd\", \"even\", \"odd\"]\n    for i in 0..inputs.len() {\n        assert matches_case(inputs[i], expected[i])\n    }\n}\n\ntest \"wrong expectation is reported as false\" {\n    assert !matches_case(4u64, \"odd\")\n    assert !matches_case(0u64, \"even\")\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "seeded_formula_oracle",
+  "title": "Comparing a seeded loop against a closed-form oracle",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "seeded",
+    "property"
+  ],
+  "prompt": "Write `loop_sum(n)` and `formula_sum(n) = n * (n + 1) / 2`. Use a seeded test to compare them for random `n` and a fixed test for small values.",
+  "body": "priv fn loop_sum(n: u64) -> u64 {\n    let total = 0u64\n    let i = 1u64\n    while i <= n {\n        total += i\n        i += 1u64\n    }\n    total\n}\n\npriv fn formula_sum(n: u64) -> u64 {\n    n * (n + 1u64) / 2u64\n}\n\npub fn main() -> u8 {\n    if loop_sum(10u64) == 55u64 && formula_sum(10u64) == 55u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small sums match the closed form\" {\n    assert loop_sum(0u64) == 0u64\n    assert loop_sum(1u64) == 1u64\n    assert formula_sum(0u64) == 0u64\n    assert formula_sum(1u64) == 1u64\n    assert formula_sum(100u64) == 5050u64\n}\n\ntest \"the loop agrees with the formula for seeded n\" (seed: u64) {\n    let n = seed % 200u64\n    assert loop_sum(n) == formula_sum(n)\n}\n"
+}

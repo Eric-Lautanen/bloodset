@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "thermostat",
+  "title": "Thermostat mode enum drives a decision",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match",
+    "structs"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum Mode { Heat, Cool, Off }` and `@derive(Copy, Eq) struct Thermostat { mode: Mode, target: i64 }`. Add `decision(t, reading: i64) -> str` returning `\"heating\"`, `\"cooling\"` or `\"idle\"`, and `retarget(t, target: i64) -> Thermostat`. Test every mode and retargeting.",
+  "body": "@derive(Copy, Eq)\npub enum Mode {\n    Heat,\n    Cool,\n    Off,\n}\n\n@derive(Copy, Eq)\npub struct Thermostat {\n    pub mode: Mode,\n    pub target: i64,\n}\n\npub fn decision(t: Thermostat, reading: i64) -> str {\n    match t.mode {\n        .Off => \"idle\",\n        .Heat => {\n            if reading < t.target { \"heating\" } else { \"idle\" }\n        },\n        .Cool => {\n            if reading > t.target { \"cooling\" } else { \"idle\" }\n        },\n    }\n}\n\npub fn retarget(t: Thermostat, target: i64) -> Thermostat {\n    Thermostat { mode: t.mode, target }\n}\n\npub fn main() -> u8 {\n    let t = Thermostat { mode: .Heat, target: 20 }\n    let warm = retarget(t, 18)\n    if decision(t, 15) == \"heating\" && warm.target == 18 { 0 } else { 1 }\n}\n\ntest \"decision reacts to readings in each mode\" {\n    let heat = Thermostat { mode: .Heat, target: 20 }\n    assert decision(heat, 15) == \"heating\"\n    assert decision(heat, 20) == \"idle\"\n    let cool = Thermostat { mode: .Cool, target: 24 }\n    assert decision(cool, 30) == \"cooling\"\n    assert decision(cool, 24) == \"idle\"\n    let off = Thermostat { mode: .Off, target: 20 }\n    assert decision(off, 5) == \"idle\"\n}\n\ntest \"retarget keeps the mode\" {\n    let t = Thermostat { mode: .Cool, target: 20 }\n    let moved = retarget(t, 22)\n    assert moved.target == 22 && moved.mode == .Cool\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "day_of_year",
+  "title": "Day-of-year number with leap years",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "dates"
+  ],
+  "prompt": "Write `days_in_month(month: u64, leap: bool) -> u64` and `day_of_year(month: u64, day: u64, leap: bool) -> u64` that sums the days of earlier months. Return 0 when the month is outside 1..12 or the day is invalid for that month. Test leap and non-leap dates and an invalid date.",
+  "body": "pub fn days_in_month(month: u64, leap: bool) -> u64 {\n    if month == 2 {\n        if leap { 29 } else { 28 }\n    } else if month == 4 || month == 6 || month == 9 || month == 11 {\n        30\n    } else {\n        31\n    }\n}\n\npub fn day_of_year(month: u64, day: u64, leap: bool) -> u64 {\n    if month == 0 || month > 12 || day == 0 || day > days_in_month(month, leap) {\n        return 0\n    }\n    let total = day\n    let m = 1\n    while m < month {\n        total += days_in_month(m, leap)\n        m += 1\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if day_of_year(3, 1, false) == 60 && day_of_year(3, 1, true) == 61 { 0 } else { 1 }\n}\n\ntest \"day_of_year counts earlier months\" {\n    assert day_of_year(1, 1, false) == 1\n    assert day_of_year(2, 29, true) == 60\n    assert day_of_year(3, 1, false) == 60\n    assert day_of_year(12, 31, false) == 365\n}\n\ntest \"day_of_year rejects invalid dates\" {\n    assert day_of_year(0, 1, false) == 0\n    assert day_of_year(13, 1, false) == 0\n    assert day_of_year(2, 29, false) == 0\n    assert day_of_year(4, 31, false) == 0\n}\n"
+}

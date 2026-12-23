@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_balance_withdraw",
+  "title": "Guarded balance updates through a Mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "bank"
+  ],
+  "prompt": "Write `deposit(m, amount)` and `withdraw(m, amount) -> bool` over `Mutex<u64>`, refusing withdrawals above the balance. Test deposits, successful withdrawals and insufficient funds.",
+  "body": "pub fn deposit(m: Mutex<u64>, amount: u64) {\n    m.with { mut bal => bal += amount }\n}\n\npub fn withdraw(m: Mutex<u64>, amount: u64) -> bool {\n    m.with { mut bal => {\n        if amount > bal {\n            false\n        } else {\n            bal -= amount\n            true\n        }\n    } }\n}\n\npub fn main() -> u8 {\n    let m = Mutex.new(100u64)\n    deposit(m, 50u64)\n    let ok = withdraw(m, 120u64) && !withdraw(m, 40u64)\n    let left = Mutex.into_inner(move m)\n    if ok && left == 30u64 { 0u8 } else { 1u8 }\n}\n\ntest \"deposit and withdraw keep the balance exact\" {\n    let m = Mutex.new(0u64)\n    deposit(m, 500u64)\n    assert withdraw(m, 200u64)\n    deposit(m, 50u64)\n    assert withdraw(m, 350u64)\n    assert Mutex.into_inner(move m) == 0u64\n}\n\ntest \"withdraw refuses overdrafts without changing the balance\" {\n    let m = Mutex.new(40u64)\n    assert !withdraw(m, 41u64)\n    assert !withdraw(m, 100u64)\n    assert withdraw(m, 40u64)\n    assert !withdraw(m, 1u64)\n    assert Mutex.into_inner(move m) == 0u64\n}\n"
+}

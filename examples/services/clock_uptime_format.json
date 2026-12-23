@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "clock_uptime_format",
+  "title": "Formatting uptime from the test clock",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "clock",
+    "format"
+  ],
+  "prompt": "Write `uptime_text()` that reads `std.sys.Clock.now()` and formats nanoseconds as `Hh Mm Ss`. Test with `Clock.Test.advance` and `reset`.",
+  "body": "priv fn uptime_text() -> str needs { std.sys.Clock } {\n    let total_s = std.sys.Clock.now() / 1_000_000_000u64\n    let h = total_s / 3600u64\n    let m = (total_s % 3600u64) / 60u64\n    let s = total_s % 60u64\n    \"${h}h ${m}m ${s}s\"\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Clock.Test } {\n        if uptime_text() == \"0h 0m 0s\" { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"uptime splits hours, minutes and seconds\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(3661))\n        assert uptime_text() == \"1h 1m 1s\"\n        std.sys.Clock.Test.advance(std.time.seconds(3599))\n        assert uptime_text() == \"2h 1m 0s\"\n    }\n}\n\ntest \"reset rewinds uptime to zero\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(59))\n        assert uptime_text() == \"0h 0m 59s\"\n        std.sys.Clock.Test.reset()\n        assert uptime_text() == \"0h 0m 0s\"\n    }\n}\n"
+}

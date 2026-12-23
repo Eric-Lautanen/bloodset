@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "copy_struct_semantics",
+  "title": "Copy structs keep both values",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "copy",
+    "structs"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) pub struct Point { pub x: u64, pub y: u64 }` with `shift(p: Point, dx: u64, dy: u64) -> Point` and `mirror(p: Point) -> Point`. Show in tests that assigning and passing a `Copy` struct leaves the original point unchanged. Wire both helpers from `main`.",
+  "body": "@derive(Copy, Eq)\npub struct Point {\n    pub x: u64,\n    pub y: u64,\n}\n\npub fn shift(p: Point, dx: u64, dy: u64) -> Point {\n    Point { x: p.x + dx, y: p.y + dy }\n}\n\npub fn mirror(p: Point) -> Point {\n    Point { x: p.y, y: p.x }\n}\n\npub fn main() -> u8 {\n    let p = Point { x: 1, y: 2 }\n    let moved = shift(p, 3, 4)\n    let original_kept = p == Point { x: 1, y: 2 }\n    let flipped = mirror(p)\n    let shifted_ok = moved == Point { x: 4, y: 6 }\n    let mirrored_ok = flipped == Point { x: 2, y: 1 }\n    if original_kept && shifted_ok && mirrored_ok { 0 } else { 1 }\n}\n\ntest \"copy structs survive assignment and passing by value\" {\n    let p = Point { x: 1, y: 2 }\n    let copy = p\n    let moved = shift(p, 3, 4)\n    assert p == Point { x: 1, y: 2 }\n    assert copy == p\n    assert moved == Point { x: 4, y: 6 }\n}\n\ntest \"mirror swaps the coordinates of a copy\" {\n    let p = Point { x: 3, y: 7 }\n    assert mirror(p) == Point { x: 7, y: 3 }\n    assert p == Point { x: 3, y: 7 }\n}\n"
+}

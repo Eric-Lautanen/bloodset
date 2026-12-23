@@ -1,0 +1,10 @@
+{
+  "category": "text_data",
+  "slug": "mime_groups",
+  "title": "Group file extensions by media type",
+  "difficulty": "beginner",
+  "tags": ["text_data", "mime", "files"],
+  "prompt": "Write `group_of(extension: str) -> str` that looks up `std.mime.from_extension` and returns `image`, `text`, `audio`, `video`, `other` for other known media types, or `unknown` when the extension is not in the table. Test one extension per group and an unknown extension.",
+  "body": "pub fn group_of(extension: str) -> str {\n    match std.mime.from_extension(extension) {\n        .Some(media) => {\n            if media.starts_with(\"image/\") {\n                \"image\"\n            } else if media.starts_with(\"text/\") {\n                \"text\"\n            } else if media.starts_with(\"audio/\") {\n                \"audio\"\n            } else if media.starts_with(\"video/\") {\n                \"video\"\n            } else {\n                \"other\"\n            }\n        },\n        .None => \"unknown\",\n    }\n}\n\npub fn main() -> u8 {\n    let ok = group_of(\"png\") == \"image\" && group_of(\"txt\") == \"text\"\n    if ok && group_of(\"nope\") == \"unknown\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"group_of classifies media types by prefix\" {\n    assert group_of(\"png\") == \"image\"\n    assert group_of(\"txt\") == \"text\"\n    assert group_of(\"mp3\") == \"audio\"\n    assert group_of(\"mp4\") == \"video\"\n    assert group_of(\"gz\") == \"other\"\n}\n\ntest \"group_of reports unknown extensions\" {\n    assert group_of(\"nope\") == \"unknown\"\n    assert group_of(\"\") == \"unknown\"\n}\n",
+  "engine": "vm"
+}

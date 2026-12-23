@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "ord_ranking_names",
+  "title": "Sorting named records by derived Ord",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "ord",
+    "strings"
+  ],
+  "prompt": "Define `Runner { name: str, laps: u64 }` deriving `Eq, Ord, Show` and write `rank(runners)` that sorts a copy by laps then name. Test tie-breaking on the name field and the rendered leaderboard.",
+  "body": "@derive(Eq, Ord, Show)\npub struct Runner {\n    pub laps: u64,\n    pub name: str,\n}\n\npub fn rank(runners: Vec<Runner>) -> Vec<Runner> {\n    let out: Vec<Runner> = []\n    for r in runners {\n        out.push(Runner { name: r.name.clone(), laps: r.laps })\n    }\n    out.sort()\n    out\n}\n\npub fn leaderboard(runners: Vec<Runner>) -> str {\n    let sorted = rank(runners)\n    let lines: Vec<str> = []\n    let place = 1u64\n    for r in sorted {\n        lines.push(\"${place}. ${r.name} (${r.laps})\")\n        place += 1u64\n    }\n    std.text.join(lines, \"\\n\")\n}\n\npub fn main() -> u8 {\n    let runners: Vec<Runner> = [\n        Runner { name: \"zoe\", laps: 4u64 },\n        Runner { name: \"amy\", laps: 4u64 },\n        Runner { name: \"bob\", laps: 3u64 },\n    ]\n    let board = leaderboard(runners)\n    if board == \"1. bob (3)\\n2. amy (4)\\n3. zoe (4)\" { 0u8 } else { 1u8 }\n}\n\ntest \"rank sorts by laps then name\" {\n    let runners: Vec<Runner> = [\n        Runner { name: \"zoe\", laps: 4u64 },\n        Runner { name: \"amy\", laps: 4u64 },\n        Runner { name: \"bob\", laps: 3u64 },\n    ]\n    let sorted = rank(runners)\n    assert sorted.len() == 3u64\n    assert sorted[0].name == \"bob\"\n    assert sorted[1].name == \"amy\"\n    assert sorted[2].name == \"zoe\"\n}\n\ntest \"rank keeps equal records stable and empty lists empty\" {\n    let same: Vec<Runner> = [\n        Runner { name: \"a\", laps: 1u64 },\n        Runner { name: \"a\", laps: 1u64 },\n    ]\n    assert rank(same).len() == 2u64\n    let empty: Vec<Runner> = []\n    assert rank(empty).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "dutch_flag_partition",
+  "title": "Three-way partition around a pivot",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "partition",
+    "vec"
+  ],
+  "prompt": "Write `partition_less(mut xs: Vec<u64>, pivot: u64) -> u64` that reorders `xs` in place so elements smaller than `pivot` come first, then elements equal to `pivot`, then larger ones. Return the count of elements smaller than `pivot`. Test a mixed vector, all equal elements, and a pivot larger than everything.",
+  "body": "pub fn partition_less(mut xs: Vec<u64>, pivot: u64) -> u64 {\n    let lo: u64 = 0\n    let i: u64 = 0\n    let hi: u64 = xs.len()\n    while i < hi {\n        if xs[i] < pivot {\n            let t = xs[lo]\n            xs[lo] = xs[i]\n            xs[i] = t\n            lo += 1\n            i += 1\n        } else if xs[i] > pivot {\n            hi -= 1\n            let t = xs[hi]\n            xs[hi] = xs[i]\n            xs[i] = t\n        } else {\n            i += 1\n        }\n    }\n    lo\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 5, 1, 4, 2, 4, 0]\n    if partition_less(mut xs, 4) == 4 { 0 } else { 1 }\n}\n\ntest \"partition_less groups lower, equal and higher values\" {\n    let xs: Vec<u64> = [3, 5, 1, 4, 2, 4, 0]\n    let boundary = partition_less(mut xs, 4)\n    assert boundary == 4\n    assert xs[0] < 4 && xs[1] < 4 && xs[2] < 4 && xs[3] < 4\n    assert xs[4] == 4 && xs[5] == 4\n    assert xs[6] == 5\n}\n\ntest \"partition_less handles all-equal and extreme pivots\" {\n    let same: Vec<u64> = [2, 2, 2]\n    assert partition_less(mut same, 2) == 0\n    assert same[0] == 2 && same[2] == 2\n    let edge: Vec<u64> = [1, 2, 3]\n    assert partition_less(mut edge, 10) == 3\n    assert edge[2] < 10\n}\n"
+}

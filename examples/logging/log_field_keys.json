@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "log_field_keys",
+  "title": "Building structured log fields",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "keys"
+  ],
+  "prompt": "Write `request_fields(method, status, ms)` returning `Vec<std.log.Field>` with string, uint, int, float and bool kinds. Test keys and logging under `Log.Null`.",
+  "body": "priv fn request_fields(method: str, status: u64, ms: u64) -> Vec<std.log.Field> {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"method\", method),\n        .Uint(\"status\", status),\n        .Uint(\"duration_ms\", ms),\n        .Int(\"delta\", -1i64),\n        .Float(\"ratio\", 0.25f64),\n        .Bool(\"ok\", status < 400u64),\n    ]\n    fields\n}\n\npub fn main() -> u8 {\n    provide { std.Log.Null } {\n        let fields = request_fields(\"GET\", 200u64, 12u64)\n        std.Log.log(.Info, \"http\", \"request\", fields)\n        if fields.len() == 6u64 && fields[1].key() == \"status\" { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"field keys follow the declaration order\" {\n    let fields = request_fields(\"POST\", 500u64, 30u64)\n    let want: Vec<str> = [\"method\", \"status\", \"duration_ms\", \"delta\", \"ratio\", \"ok\"]\n    assert fields.len() == 6u64 && want.len() == 6u64\n    let i = 0u64\n    while i < fields.len() {\n        assert fields[i].key() == want[i]\n        i += 1u64\n    }\n    assert i == 6u64\n}\n\ntest \"logging with fields is a no-op under Null\" {\n    provide { std.Log.Null } {\n        assert !std.Log.enabled(.Warn, \"http\")\n        std.Log.log(.Warn, \"http\", \"slow\", request_fields(\"GET\", 504u64, 900u64))\n    }\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "counter_limits",
+  "title": "Counter with upper and lower limits",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "state",
+    "limits"
+  ],
+  "prompt": "Build a bounded counter UI: `Msg { Inc, Dec }`, `State { count }`, `apply` stopping at `MAX_COUNT` and at zero, a `hint(s)` helper showing remaining steps or `Limit reached`, and a `draw` with the count label and two buttons. Test the limits and render headless.",
+  "body": "const MAX_COUNT: u64 = 5\n\n@derive(Copy, Eq)\npub enum Msg { Inc, Dec }\n\n@derive(Copy)\npub struct State { pub count: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Inc => {\n            if s.count < MAX_COUNT {\n                s.count += 1u64\n            }\n        },\n        .Dec => {\n            if s.count > 0u64 {\n                s.count -= 1u64\n            }\n        },\n    }\n}\n\npriv fn hint(s: State) -> str {\n    if s.count == MAX_COUNT {\n        \"Limit reached\"\n    } else {\n        \"${MAX_COUNT - s.count} left\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 6.0 }) { mut v =>\n        v.text(\"count\", \"Count: ${s.count} (${hint(s)})\", ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 6.0 }) { mut v =>\n            v.button(\"dec\", \"-1\", .Dec)\n            v.button(\"inc\", \"+1\", .Inc)\n        }\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"counter stops at the limit and at zero\" {\n    let s = State { count: 4 }\n    apply(mut s, .Inc)\n    apply(mut s, .Inc)\n    assert s.count == 5\n    assert hint(s) == \"Limit reached\"\n    apply(mut s, .Dec)\n    assert s.count == 4 && hint(s) == \"1 left\"\n    let low = State { count: 0 }\n    apply(mut low, .Dec)\n    assert low.count == 0\n}\n\ntest \"limited counter renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 280.0, 140.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { count: 5 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "u64_carry_borrow",
+  "title": "Multi-limb arithmetic with carry and borrow",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bits",
+    "arithmetic"
+  ],
+  "prompt": "Write `add_with_carry(a, b, carry_in) -> (u64, u64)` and `sub_with_borrow(a, b, borrow_in) -> (u64, u64)` wrapping `std.u64.add_carry` and `sub_borrow`. Test overflow, underflow and chained carries.",
+  "body": "pub fn add_with_carry(a: u64, b: u64, carry_in: u64) -> (u64, u64) {\n    std.u64.add_carry(a, b, carry_in)\n}\n\npub fn sub_with_borrow(a: u64, b: u64, borrow_in: u64) -> (u64, u64) {\n    std.u64.sub_borrow(a, b, borrow_in)\n}\n\npub fn main() -> u8 {\n    let (sum, carry) = add_with_carry(std.u64.MAX, 1u64, 0u64)\n    let (diff, borrow) = sub_with_borrow(5u64, 6u64, 0u64)\n    if sum == 0u64 && carry == 1u64 && diff == std.u64.MAX && borrow == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"add_with_carry propagates carries\" {\n    let (sum, carry) = add_with_carry(1u64, 2u64, 0u64)\n    assert sum == 3u64 && carry == 0u64\n    let (sum2, carry2) = add_with_carry(std.u64.MAX, 0u64, 1u64)\n    assert sum2 == 0u64 && carry2 == 1u64\n    let (sum3, carry3) = add_with_carry(std.u64.MAX, std.u64.MAX, 0u64)\n    assert sum3 == std.u64.MAX - 1u64 && carry3 == 1u64\n}\n\ntest \"sub_with_borrow propagates borrows\" {\n    let (diff, borrow) = sub_with_borrow(10u64, 3u64, 0u64)\n    assert diff == 7u64 && borrow == 0u64\n    let (diff2, borrow2) = sub_with_borrow(0u64, 0u64, 1u64)\n    assert diff2 == std.u64.MAX && borrow2 == 1u64\n    let (diff3, borrow3) = sub_with_borrow(5u64, 6u64, 0u64)\n    assert diff3 == std.u64.MAX && borrow3 == 1u64\n}\n\ntest \"carry chains across two limbs\" {\n    let (lo, carry) = add_with_carry(std.u64.MAX, 1u64, 0u64)\n    let (hi, carry2) = add_with_carry(0u64, 0u64, carry)\n    assert lo == 0u64 && hi == 1u64 && carry2 == 0u64\n}\n"
+}

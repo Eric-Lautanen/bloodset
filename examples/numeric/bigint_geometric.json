@@ -1,0 +1,10 @@
+{
+  "category": "numeric",
+  "slug": "bigint_geometric",
+  "title": "BigInt powers and geometric series",
+  "difficulty": "intermediate",
+  "tags": ["numeric", "bigint", "powers"],
+  "prompt": "Use `std.bigint.BigInt` to write `power(base: u64, exponent: u32) -> BigInt` with `from_u64` and `pow`, and `sum_powers(base: u64, count: u32) -> BigInt` that sums `base^0` through `base^(count-1)` with `zero` and `add`. Test values past `u64`, the zero exponent, and geometric sums.",
+  "body": "pub fn power(base: u64, exponent: u32) -> std.bigint.BigInt {\n    std.bigint.BigInt.from_u64(base).pow(exponent)\n}\n\npub fn sum_powers(base: u64, count: u32) -> std.bigint.BigInt {\n    let total = std.bigint.BigInt.zero()\n    let exp = 0u32\n    while exp < count {\n        total = total.add(power(base, exp))\n        exp += 1u32\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok = sum_powers(2u64, 4u32).to_str() == \"15\"\n    let ok = ok && power(3u64, 40u32).to_str() == \"12157665459056928801\"\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"power grows past u64\" {\n    assert power(2u64, 100u32).to_str() == \"1267650600228229401496703205376\"\n    assert power(5u64, 0u32).to_str() == \"1\"\n    assert power(10u64, 18u32).to_str() == \"1000000000000000000\"\n}\n\ntest \"sum_powers adds a geometric series\" {\n    assert sum_powers(2u64, 4u32).to_str() == \"15\"\n    assert sum_powers(10u64, 3u32).to_str() == \"111\"\n    assert sum_powers(7u64, 0u32).to_str() == \"0\"\n    assert sum_powers(7u64, 1u32).to_str() == \"1\"\n}\n",
+  "engine": "vm"
+}

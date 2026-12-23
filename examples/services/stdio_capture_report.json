@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_capture_report",
+  "title": "Write a key=value report through Stdio",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "reporting"
+  ],
+  "prompt": "Write `emit_rows(rows: Vec<Row>) -> u64` needing `std.sys.Stdio` that writes one `name=count` line per row with `write_out` and returns the number of lines. Test the captured output for two rows and for an empty list under `provide { std.sys.Stdio.Capture }`.",
+  "body": "pub struct Row {\n    pub name: str,\n    pub count: u64,\n}\n\npriv fn emit_rows(rows: Vec<Row>) -> u64 needs { std.sys.Stdio } fails { std.sys.IoError } {\n    let written = 0u64\n    for row in rows {\n        std.sys.Stdio.write_out(\"${row.name}=${row.count}\\n\")?\n        written += 1u64\n    }\n    written\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            let input: Vec<Row> = [Row { name: \"ok\", count: 2u64 }]\n            emit_rows(input)? == 1u64\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"emit_rows writes one key=value line per row\" {\n    provide { std.sys.Stdio.Capture } {\n        let rows: Vec<Row> = [\n            Row { name: \"alpha\", count: 1u64 },\n            Row { name: \"beta\", count: 4u64 },\n        ]\n        let n = emit_rows(rows)?\n        assert n == 2u64\n        let text = std.sys.Stdio.Capture.stdout_text()?\n        assert text == \"alpha=1\\nbeta=4\\n\"\n    }\n}\n\ntest \"emit_rows writes nothing for an empty list\" {\n    provide { std.sys.Stdio.Capture } {\n        let rows: Vec<Row> = []\n        assert emit_rows(rows)? == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n"
+}

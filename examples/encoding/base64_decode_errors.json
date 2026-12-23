@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "base64_decode_errors",
+  "title": "Rejecting malformed base64 input",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "base64",
+    "errors"
+  ],
+  "prompt": "Write `try_decode(text) -> Option<Vec<u8>>` using `base64_decode_vec` and test bad characters, bad lengths and missing padding.",
+  "body": "pub fn try_decode(text: str) -> Option<Vec<u8>> {\n    try {\n        Option.Some(std.enc.base64_decode_vec(std.bytes.of_str(text), .Standard)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if try_decode(\"aGk=\") is .Some(_) && try_decode(\"!!!!\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"valid base64 decodes to bytes\" {\n    match try_decode(\"aGk=\") {\n        .Some(bs) => {\n            assert bs.len() == 2u64\n            assert bs[0] == 104u8 && bs[1] == 105u8\n        },\n        .None => assert false,\n    }\n}\n\ntest \"invalid characters and lengths are rejected\" {\n    assert try_decode(\"!!!!\") is .None\n    assert try_decode(\"a\") is .None\n    assert try_decode(\"aGk\") is .None\n    assert try_decode(\"aG=k\") is .None\n}\n\ntest \"the empty string decodes to no bytes\" {\n    match try_decode(\"\") {\n        .Some(bs) => assert bs.len() == 0u64,\n        .None => assert false,\n    }\n}\n"
+}

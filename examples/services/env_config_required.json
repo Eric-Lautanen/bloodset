@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_config_required",
+  "title": "Read defaults and required settings from Env",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "config"
+  ],
+  "prompt": "Write `load_config() -> Config` needing `std.sys.Env` that reads `HOST` (default `127.0.0.1`) and parses `PORT` (default `8080`) with `std.num.parse_u64`, failing on bad ports. Test defaults, explicit values and a malformed port under `provide { std.sys.Env.Test }`.",
+  "body": "pub struct Config {\n    pub host: str,\n    pub port: u64,\n}\n\npriv fn env_or(key: str, fallback: str) -> str needs { std.sys.Env } {\n    std.sys.Env.var(key) ?? fallback\n}\n\npub fn load_config() -> Config needs { std.sys.Env } fails { std.Malformed, std.Overflow } {\n    let port_text = env_or(\"PORT\", \"8080\")\n    let port = std.num.parse_u64(port_text)?\n    Config { host: env_or(\"HOST\", \"127.0.0.1\"), port }\n}\n\npub fn main() -> u8 {\n    let cfg: Config = provide { std.sys.Env.Test } {\n        try {\n            load_config()?\n        } catch {\n            std.Malformed { .. } => Config { host: \"bad\", port: 0u64 },\n            std.Overflow { .. } => Config { host: \"bad\", port: 0u64 },\n        }\n    }\n    if cfg.port > 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"load_config falls back to defaults when env is empty\" {\n    provide { std.sys.Env.Test } {\n        let cfg = load_config()?\n        assert cfg.host == \"127.0.0.1\"\n        assert cfg.port == 8080u64\n    }\n}\n\ntest \"load_config reads host and port and rejects a bad port\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"HOST\", \"db.local\")\n        std.sys.Env.Test.set(\"PORT\", \"5432\")\n        let cfg = load_config()?\n        assert cfg.host == \"db.local\"\n        assert cfg.port == 5432u64\n        std.sys.Env.Test.set(\"PORT\", \"abc\")\n        let failed = try {\n            load_config()?\n            false\n        } catch {\n            std.Malformed { .. } => true,\n            std.Overflow { .. } => true,\n        }\n        assert failed\n    }\n}\n"
+}

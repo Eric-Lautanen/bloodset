@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "arena_weighted_sum",
+  "title": "Weighted sum over an arena slice",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "arena",
+    "slices"
+  ],
+  "prompt": "Write `arena_weighted_sum(n: u64, seed: u64) -> u64` that allocates a `[u64]` slice of length `n` filled with `seed` inside `provide { std.mem.Arena }` and returns the sum of each element multiplied by its one-based position. Test zero length, one element and several elements.",
+  "body": "pub fn arena_weighted_sum(n: u64, seed: u64) -> u64 {\n    provide { std.mem.Arena } {\n        let xs: [u64] = std.slice.new(n, seed)\n        let total = 0\n        let i = 0\n        while i < xs.len() {\n            total += xs[i] * (i + 1)\n            i += 1\n        }\n        total\n    }\n}\n\npub fn main() -> u8 {\n    if arena_weighted_sum(3, 2) == 12 { 0 } else { 1 }\n}\n\ntest \"arena_weighted_sum weights each element by position\" {\n    assert arena_weighted_sum(0, 9) == 0\n    assert arena_weighted_sum(1, 5) == 5\n    assert arena_weighted_sum(3, 2) == 12\n    assert arena_weighted_sum(4, 1) == 10\n}\n"
+}

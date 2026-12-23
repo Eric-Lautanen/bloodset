@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "queue_two_stacks",
+  "title": "FIFO queue built from two stacks",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "queue",
+    "stack"
+  ],
+  "prompt": "Implement a queue `TwoStackQueue { inbox: Vec<u64>, outbox: Vec<u64> }` with `q_push`, `q_pop` and `q_peek`. Test FIFO order across refills, empty behavior and interleaved pushes.",
+  "body": "pub struct TwoStackQueue {\n    pub inbox: Vec<u64>,\n    pub outbox: Vec<u64>,\n}\n\npub fn new_queue() -> TwoStackQueue {\n    TwoStackQueue { inbox: Vec.new(), outbox: Vec.new() }\n}\n\npriv fn refill(mut q: TwoStackQueue) {\n    if q.outbox.len() == 0u64 {\n        while q.inbox.len() > 0u64 {\n            let v = q.inbox.pop() ?? 0u64\n            q.outbox.push(v)\n        }\n    }\n}\n\npub fn q_push(mut q: TwoStackQueue, value: u64) {\n    q.inbox.push(value)\n}\n\npub fn q_peek(mut q: TwoStackQueue) -> Option<u64> {\n    refill(mut q)\n    if q.outbox.len() == 0u64 {\n        return .None\n    }\n    .Some(q.outbox[q.outbox.len() - 1u64])\n}\n\npub fn q_pop(mut q: TwoStackQueue) -> Option<u64> {\n    refill(mut q)\n    if q.outbox.len() == 0u64 {\n        return .None\n    }\n    let value = q.outbox.pop() ?? 0u64\n    .Some(value)\n}\n\npub fn main() -> u8 {\n    let q = new_queue()\n    q_push(mut q, 1u64)\n    q_push(mut q, 2u64)\n    let first = q_pop(mut q)\n    if first == .Some(1u64) && q_peek(mut q) == .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"queue pops in first-in first-out order\" {\n    let q = new_queue()\n    q_push(mut q, 10u64)\n    q_push(mut q, 20u64)\n    q_push(mut q, 30u64)\n    assert q_pop(mut q) == .Some(10u64)\n    assert q_pop(mut q) == .Some(20u64)\n    assert q_pop(mut q) == .Some(30u64)\n    assert q_pop(mut q) is .None\n}\n\ntest \"refill happens when the outbox is empty\" {\n    let q = new_queue()\n    q_push(mut q, 1u64)\n    q_push(mut q, 2u64)\n    assert q_pop(mut q) == .Some(1u64)\n    q_push(mut q, 3u64)\n    assert q_peek(mut q) == .Some(2u64)\n    assert q_pop(mut q) == .Some(2u64)\n    assert q_pop(mut q) == .Some(3u64)\n    assert q_peek(mut q) is .None\n}\n\ntest \"an empty queue has nothing to peek\" {\n    let q = new_queue()\n    assert q_peek(mut q) is .None\n    assert q_pop(mut q) is .None\n}\n"
+}

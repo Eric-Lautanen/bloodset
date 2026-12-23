@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "mixed_env_fs_settings",
+  "title": "Load settings from Env-selected file in MemFs",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "memfs"
+  ],
+  "prompt": "Write `load_settings() -> Settings` needing both `std.sys.Fs` and `std.sys.Env` that reads `SETTINGS_PATH` (default `/settings.txt`), takes the first non-empty line as the name and the second as a boolean debug flag. Test with `provide { std.sys.MemFs }` and `provide { std.sys.Env.Test }`.",
+  "body": "pub struct Settings {\n    pub name: str,\n    pub debug: bool,\n}\n\npriv fn parse_flag(text: str) -> bool {\n    text == \"true\" || text == \"1\"\n}\n\npub fn load_settings() -> Settings needs { std.sys.Fs, std.sys.Env } fails { std.sys.IoError, std.Malformed } {\n    let path = std.sys.Env.var(\"SETTINGS_PATH\") ?? \"/settings.txt\"\n    let text = std.sys.Fs.read_text(path)?\n    let name = \"unnamed\"\n    let debug = false\n    let line_no = 0u64\n    for line in text.split(\"\\n\") {\n        let trimmed = line.trim()\n        if trimmed.len() > 0u64 {\n            if line_no == 0u64 {\n                name = trimmed.clone()\n            } else if line_no == 1u64 {\n                debug = parse_flag(trimmed)\n            }\n            line_no += 1u64\n        }\n    }\n    Settings { name, debug }\n}\n\npub fn main() -> u8 {\n    let s: Settings = provide { std.sys.MemFs } {\n        provide { std.sys.Env.Test } {\n            try {\n                std.sys.write_text(\"/settings.txt\", \"demo\\ntrue\\n\")?\n                load_settings()?\n            } catch {\n                std.sys.IoError { .. } => Settings { name: \"bad\", debug: false },\n                std.Malformed { .. } => Settings { name: \"bad\", debug: false },\n            }\n        }\n    }\n    if s.name.len() > 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"load_settings reads the default path and sparse flag\" {\n    provide { std.sys.MemFs } {\n        provide { std.sys.Env.Test } {\n            std.sys.write_text(\"/settings.txt\", \"alpha\\n\")?\n            let s = load_settings()?\n            assert s.name == \"alpha\"\n            assert !s.debug\n        }\n    }\n}\n\ntest \"load_settings reads debug flag from the env-selected path\" {\n    provide { std.sys.MemFs } {\n        provide { std.sys.Env.Test } {\n            std.sys.Env.Test.set(\"SETTINGS_PATH\", \"/custom.cfg\")\n            std.sys.write_text(\"/custom.cfg\", \"beta\\n1\\n\")?\n            let s = load_settings()?\n            assert s.name == \"beta\"\n            assert s.debug\n        }\n    }\n}\n"
+}

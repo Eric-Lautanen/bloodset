@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "bigint_parse_bases",
+  "title": "Parsing and printing BigInt in different bases",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bigint",
+    "bases"
+  ],
+  "prompt": "Use `std.bigint.BigInt.parse` and `to_str_radix` to write `from_hex(hex) -> Option<str>` that converts a hex string to decimal text. Test large values, invalid digits and round-trips.",
+  "body": "pub fn from_hex(hex: str) -> Option<str> {\n    try {\n        let x = std.bigint.BigInt.parse_radix(hex, 16u32)?\n        Option.Some(x.to_str())\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn to_hex(decimal: str) -> Option<str> {\n    try {\n        let x = std.bigint.BigInt.parse(decimal)?\n        Option.Some(x.to_str_radix(16u32))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if from_hex(\"ff\") == .Some(\"255\") && to_hex(\"255\") == .Some(\"ff\") { 0u8 } else { 1u8 }\n}\n\ntest \"hex converts to decimal text\" {\n    assert from_hex(\"0\") == .Some(\"0\")\n    assert from_hex(\"10\") == .Some(\"16\")\n    assert from_hex(\"ffffffffffffffffffff\") == .Some(\"1208925819614629174706175\")\n}\n\ntest \"decimal converts to hex text\" {\n    assert to_hex(\"0\") == .Some(\"0\")\n    assert to_hex(\"16\") == .Some(\"10\")\n    assert to_hex(\"1208925819614629174706175\") == .Some(\"ffffffffffffffffffff\")\n}\n\ntest \"invalid input returns None\" {\n    assert from_hex(\"zz\") is .None\n    assert to_hex(\"12x\") is .None\n}\n"
+}

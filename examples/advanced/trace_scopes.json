@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "trace_scopes",
+  "title": "Deferred pushes across nested calls",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "defer",
+    "ordering"
+  ],
+  "prompt": "Write `trace_scopes(mut log: Vec<u64>) -> u64` and a private helper `inner(mut log: Vec<u64>)` that push numbers to `log` and register `defer` pushes, so the final log shows body entries before deferred ones, with inner defers running before outer defers. Return 5 from `trace_scopes`. Test the exact log order.",
+  "body": "priv fn inner(mut log: Vec<u64>) {\n    defer log.push(20)\n    log.push(10)\n}\n\npub fn trace_scopes(mut log: Vec<u64>) -> u64 {\n    defer log.push(1)\n    log.push(2)\n    inner(mut log)\n    log.push(3)\n    5\n}\n\npub fn main() -> u8 {\n    let log: Vec<u64> = []\n    if trace_scopes(mut log) == 5 && log.len() == 5 { 0 } else { 1 }\n}\n\ntest \"trace_scopes records defers in nested order\" {\n    let log: Vec<u64> = []\n    let result = trace_scopes(mut log)\n    assert result == 5\n    assert log.len() == 5\n    assert log[0] == 2\n    assert log[1] == 10\n    assert log[2] == 20\n    assert log[3] == 3\n    assert log[4] == 1\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "ord_enum_ranking",
+  "title": "Ordering enum variants with derived Ord",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "ord",
+    "enum"
+  ],
+  "prompt": "Define `Priority { Low, Normal, High, Critical }` deriving `Eq, Ord, Copy, Show` and write `sort_desc(list)` returning priorities from highest to lowest. Test variant order and sorting.",
+  "body": "@derive(Eq, Ord, Copy, Show)\npub enum Priority {\n    Low,\n    Normal,\n    High,\n    Critical,\n}\n\npub fn sort_desc(items: Vec<Priority>) -> Vec<Priority> {\n    let out: Vec<Priority> = []\n    for p in items {\n        out.push(p)\n    }\n    out.sort()\n    let reversed: Vec<Priority> = []\n    let i = out.len()\n    while i > 0u64 {\n        i -= 1u64\n        reversed.push(out[i])\n    }\n    reversed\n}\n\npub fn highest(items: Vec<Priority>) -> Option<Priority> {\n    if items.len() == 0u64 {\n        return .None\n    }\n    let best = items[0]\n    for p in items {\n        if p > best {\n            best = p\n        }\n    }\n    .Some(best)\n}\n\npub fn main() -> u8 {\n    let items: Vec<Priority> = [.Low, .Critical, .Normal]\n    let sorted = sort_desc(items)\n    if sorted[0] == .Critical && sorted[2] == .Low && highest(items) == .Some(.Critical) { 0u8 } else { 1u8 }\n}\n\ntest \"variants compare in declaration order\" {\n    assert Priority.Low < Priority.Normal\n    assert Priority.Normal < Priority.High\n    assert Priority.High < Priority.Critical\n    assert !(Priority.High < Priority.High)\n}\n\ntest \"sort_desc orders highest first\" {\n    let items: Vec<Priority> = [.Low, .High, .Normal, .Critical, .High]\n    let sorted = sort_desc(items)\n    assert sorted.len() == 5u64\n    assert sorted[0] == .Critical\n    assert sorted[1] == .High && sorted[2] == .High\n    assert sorted[3] == .Normal && sorted[4] == .Low\n}\n\ntest \"highest handles empty and singleton lists\" {\n    let empty: Vec<Priority> = []\n    assert highest(empty) is .None\n    let one: Vec<Priority> = [.Normal]\n    assert highest(one) == .Some(.Normal)\n}\n"
+}

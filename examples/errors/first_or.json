@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "first_or",
+  "title": "Option helpers for the first element",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "vec",
+    "defaults"
+  ],
+  "prompt": "Write `first(xs: Vec<u64>) -> Option<u64>` returning the first element or `.None`, and `first_or(xs: Vec<u64>, fallback: u64) -> u64` using the `??` operator to substitute the fallback. Test non-empty vectors, empty vectors and fallbacks.",
+  "body": "pub fn first(xs: Vec<u64>) -> Option<u64> {\n    if xs.len() == 0 {\n        .None\n    } else {\n        .Some(xs[0])\n    }\n}\n\npub fn first_or(xs: Vec<u64>, fallback: u64) -> u64 {\n    first(xs) ?? fallback\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [7, 8]\n    let empty: Vec<u64> = []\n    if first_or(xs, 0) == 7 && first_or(empty, 5) == 5 { 0 } else { 1 }\n}\n\ntest \"first returns Some for non-empty vectors\" {\n    let xs: Vec<u64> = [7, 8, 9]\n    assert first(xs) == .Some(7)\n}\n\ntest \"first_or substitutes the fallback only when empty\" {\n    let xs: Vec<u64> = [4]\n    assert first_or(xs, 99) == 4\n    let empty: Vec<u64> = []\n    assert first_or(empty, 99) == 99\n}\n\ntest \"first returns None for an empty vector\" {\n    let empty: Vec<u64> = []\n    assert first(empty) is .None\n}\n"
+}

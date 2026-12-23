@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_square_sum",
+  "title": "Parallel map over numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "tasks"
+  ],
+  "prompt": "Write `squares(xs)` with `std.tasks.par_map` and `sum_squares(xs)` summing the result. Test order preservation, the empty input and the total under `Tasks.Deterministic`.",
+  "body": "pub fn squares(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs) { x => x * x }\n}\n\npub fn sum_squares(xs: Vec<u64>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in squares(xs) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1, 2, 3]\n        sum_squares(xs) == 14u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"squares keeps input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [3, 1, 4, 2]\n        let out = squares(xs)\n        assert out.len() == 4u64\n        assert out[0] == 9u64 && out[1] == 1u64 && out[2] == 16u64 && out[3] == 4u64\n    }\n}\n\ntest \"empty input maps to an empty vector\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = []\n        assert squares(xs).len() == 0u64\n        let more: Vec<u64> = []\n        assert sum_squares(more) == 0u64\n    }\n}\n"
+}

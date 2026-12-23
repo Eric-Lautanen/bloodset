@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "mask_digits",
+  "title": "Mask digits in text",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "redaction"
+  ],
+  "prompt": "Write `mask_digits(s: str) -> str` that replaces every ASCII digit with `'*'` and keeps all other bytes unchanged, using `std.bytes.Bytes`. Test phone-like text, text with no digits and an empty string.",
+  "body": "pub fn mask_digits(s: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let n = s.len()\n    let i: u64 = 0\n    while i < n {\n        let b = s.byte(i)\n        let masked = if b >= '0' && b <= '9' { '*' } else { b }\n        out.push_byte(masked)\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if mask_digits(\"id 42\") == \"id **\" { 0 } else { 1 }\n}\n\ntest \"mask_digits hides every digit\" {\n    assert mask_digits(\"call 555-0100\") == \"call ***-****\"\n    assert mask_digits(\"42\") == \"**\"\n}\n\ntest \"mask_digits preserves non-digits\" {\n    assert mask_digits(\"no digits here\") == \"no digits here\"\n    assert mask_digits(\"\") == \"\"\n}\n"
+}

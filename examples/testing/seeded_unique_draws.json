@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "seeded_unique_draws",
+  "title": "Seeded unique draws with a property test",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "seeded",
+    "random"
+  ],
+  "prompt": "Write `unique_draws(seed, bound, n)` that draws `n` distinct values in `0..bound` from a seeded RNG. Test the property with a seeded test `(seed: u64)` and a fixed-seed regression test.",
+  "body": "priv fn contains(xs: Vec<u64>, v: u64) -> bool {\n    for x in xs {\n        if x == v {\n            return true\n        }\n    }\n    false\n}\n\npriv fn unique_draws(seed: u64, bound: u64, n: u64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<u64> = []\n    let guard = 0u64\n    let limit = bound * 4u64 + 16u64\n    while out.len() < n && guard < limit {\n        let v = rng.below(bound)\n        if !contains(out, v) {\n            out.push(v)\n        }\n        guard += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs = unique_draws(7u64, 100u64, 10u64)\n    if xs.len() == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"every draw is distinct and in range\" (seed: u64) {\n    let xs = unique_draws(seed, 500u64, 20u64)\n    assert xs.len() == 20u64\n    let i = 0u64\n    while i < xs.len() {\n        assert xs[i] < 500u64\n        let j = i + 1u64\n        while j < xs.len() {\n            assert xs[i] != xs[j]\n            j += 1u64\n        }\n        i += 1u64\n    }\n    assert i == 20u64\n}\n\ntest \"the same seed yields the same sequence\" {\n    let a = unique_draws(42u64, 200u64, 12u64)\n    let b = unique_draws(42u64, 200u64, 12u64)\n    assert a == b\n    assert a.len() == 12u64\n}\n\ntest \"impossible requests stop at the bound\" {\n    let xs = unique_draws(1u64, 3u64, 10u64)\n    assert xs.len() == 3u64\n}\n"
+}

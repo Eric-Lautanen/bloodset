@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "errdefer_restore_option",
+  "title": "Restore a taken value when a check fails",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "errdefer",
+    "std.mem"
+  ],
+  "prompt": "Define a failure struct `Marker { needed: u64 }` and write `take_at_least(mut slot: Option<u64>, minimum: u64) -> u64 fails { Marker }` that takes the value with `std.mem.take`, fails when the slot is empty or below `minimum`, and uses `errdefer` with `std.mem.replace` to put the old value back on failure. Test success, failure with restore, and an empty slot.",
+  "body": "@derive(Copy)\npub struct Marker {\n    pub needed: u64,\n}\n\npub fn take_at_least(mut slot: Option<u64>, minimum: u64) -> u64 fails { Marker } {\n    let old = std.mem.take(mut slot)\n    errdefer std.mem.replace(mut slot, old)\n    match old {\n        .Some(v) => {\n            if v >= minimum {\n                v\n            } else {\n                fail Marker { needed: minimum }\n            }\n        },\n        .None => fail Marker { needed: minimum },\n    }\n}\n\npub fn main() -> u8 {\n    let slot: Option<u64> = .Some(5)\n    let taken = try {\n        take_at_least(mut slot, 3)?\n    } catch {\n        Marker { .. } => 0,\n    }\n    if taken == 5 && slot is .None { 0 } else { 1 }\n}\n\ntest \"take_at_least returns the value and empties the slot\" {\n    let slot: Option<u64> = .Some(9)\n    assert take_at_least(mut slot, 4)? == 9\n    assert slot is .None\n}\n\ntest \"take_at_least restores the slot when the value is too small\" {\n    let slot: Option<u64> = .Some(2)\n    let needed = try {\n        take_at_least(mut slot, 4)?\n        0\n    } catch {\n        Marker { needed } => needed,\n    }\n    assert needed == 4\n    if slot is .Some(v) {\n        assert v == 2\n    } else {\n        assert false\n    }\n}\n\ntest \"take_at_least fails on an empty slot\" {\n    let slot: Option<u64> = .None\n    let failed = try {\n        take_at_least(mut slot, 1)?\n        false\n    } catch {\n        Marker { .. } => true,\n    }\n    assert failed\n    assert slot is .None\n}\n"
+}

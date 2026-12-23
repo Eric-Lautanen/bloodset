@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "inventory_alerts",
+  "title": "Inventory reorder alerts",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "inventory",
+    "structs"
+  ],
+  "prompt": "Define `Stock { sku: str, qty: u64, threshold: u64 }` and write `low_stock(items)` returning SKUs at or below threshold and `restock_cost(items, unit_cost)` for the missing units. Test alerts, ordering and fully stocked items.",
+  "body": "pub struct Stock {\n    pub sku: str,\n    pub qty: u64,\n    pub threshold: u64,\n}\n\npub fn low_stock(items: Vec<Stock>) -> Vec<str> {\n    let out: Vec<str> = []\n    for item in items {\n        if item.qty <= item.threshold {\n            out.push(item.sku.clone())\n        }\n    }\n    out\n}\n\npub fn restock_cost(items: Vec<Stock>, unit_cost: u64) -> u64 {\n    let total = 0u64\n    for item in items {\n        if item.qty < item.threshold {\n            total += (item.threshold - item.qty) * unit_cost\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let items: Vec<Stock> = [\n        Stock { sku: \"A1\", qty: 2u64, threshold: 5u64 },\n        Stock { sku: \"B2\", qty: 9u64, threshold: 4u64 },\n    ]\n    let low = low_stock(items)\n    if low.len() == 1u64 && low[0] == \"A1\" && restock_cost(items, 10u64) == 30u64 { 0u8 } else { 1u8 }\n}\n\ntest \"low_stock includes items at the threshold\" {\n    let items: Vec<Stock> = [\n        Stock { sku: \"a\", qty: 5u64, threshold: 5u64 },\n        Stock { sku: \"b\", qty: 6u64, threshold: 5u64 },\n        Stock { sku: \"c\", qty: 0u64, threshold: 1u64 },\n    ]\n    let low = low_stock(items)\n    assert low.len() == 2u64\n    assert low[0] == \"a\" && low[1] == \"c\"\n}\n\ntest \"restock_cost only counts shortages\" {\n    let items: Vec<Stock> = [\n        Stock { sku: \"a\", qty: 1u64, threshold: 4u64 },\n        Stock { sku: \"b\", qty: 10u64, threshold: 3u64 },\n        Stock { sku: \"c\", qty: 2u64, threshold: 2u64 },\n    ]\n    assert restock_cost(items, 5u64) == 15u64\n    let empty: Vec<Stock> = []\n    assert restock_cost(empty, 100u64) == 0u64\n    assert low_stock(empty).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "run_workers_squares",
+  "title": "Worker-indexed squares with run_workers",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "workers",
+    "tasks"
+  ],
+  "prompt": "Write `worker_squares(workers)` using `std.tasks.run_workers<u64>(workers, |w| ...)` returning `w * w` per worker. Test zero workers, one worker and four workers.",
+  "body": "pub fn worker_squares(workers: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.run_workers<u64>(workers, |w: u64| -> u64 { w * w })\n}\n\npub fn worker_sum(workers: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in worker_squares(workers) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { worker_sum(4u64) == 14u64 }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"one result per worker in worker order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = worker_squares(4u64)\n        assert xs.len() == 4u64\n        assert xs[0] == 0u64 && xs[1] == 1u64 && xs[2] == 4u64 && xs[3] == 9u64\n    }\n}\n\ntest \"zero workers produce no results\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert worker_squares(0u64).len() == 0u64\n        assert worker_sum(0u64) == 0u64\n        assert worker_sum(1u64) == 0u64\n    }\n}\n"
+}

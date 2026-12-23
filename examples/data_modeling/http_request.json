@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "http_request",
+  "title": "Request struct with route comparison and URL text",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "strings",
+    "comparison"
+  ],
+  "prompt": "Define `struct Request { method: str, path: str, secure: bool }` with `same_route(a: Request, b: Request) -> bool` comparing method and path (ignoring `secure`) and `describe(r: Request) -> str` returning text like `GET https://example.com/health`. Test equal routes, different methods and the scheme text.",
+  "body": "pub struct Request {\n    pub method: str,\n    pub path: str,\n    pub secure: bool,\n}\n\npub fn same_route(a: Request, b: Request) -> bool {\n    a.method == b.method && a.path == b.path\n}\n\npub fn describe(r: Request) -> str {\n    let scheme = if r.secure { \"https\" } else { \"http\" }\n    \"${r.method} ${scheme}://example.com${r.path}\"\n}\n\npub fn main() -> u8 {\n    let a = Request { method: \"GET\", path: \"/health\", secure: true }\n    let b = Request { method: \"GET\", path: \"/health\", secure: false }\n    let c = Request { method: \"POST\", path: \"/health\", secure: true }\n    let d = Request { method: \"GET\", path: \"/health\", secure: false }\n    if same_route(a, b) && !same_route(a, c) && describe(d) == \"GET http://example.com/health\" { 0 } else { 1 }\n}\n\ntest \"same_route compares method and path only\" {\n    let a = Request { method: \"GET\", path: \"/users\", secure: true }\n    let b = Request { method: \"GET\", path: \"/users\", secure: false }\n    let c = Request { method: \"POST\", path: \"/users\", secure: true }\n    assert same_route(a, b)\n    assert !same_route(a, c)\n}\n\ntest \"same_route rejects different paths\" {\n    let a = Request { method: \"GET\", path: \"/a\", secure: false }\n    let b = Request { method: \"GET\", path: \"/b\", secure: false }\n    assert !same_route(a, b)\n}\n\ntest \"describe formats the scheme and path\" {\n    let a = Request { method: \"PUT\", path: \"/items/1\", secure: true }\n    assert describe(a) == \"PUT https://example.com/items/1\"\n    let b = Request { method: \"GET\", path: \"/\", secure: false }\n    assert describe(b) == \"GET http://example.com/\"\n}\n"
+}

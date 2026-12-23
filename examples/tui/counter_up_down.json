@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "counter_up_down",
+  "title": "Terminal UI stepper with minus and plus",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "buttons",
+    "state"
+  ],
+  "prompt": "Build a terminal UI stepper: `Msg { Inc, Dec }`, `State { count }`, `draw` showing the value above a row with `-` and `+` buttons, and `update` changing the count with a zero floor. Test `update` in both directions and render the value with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Inc, Dec }\n\n@derive(Copy)\npub struct State { pub count: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Value: ${s.count}\", .{ bold: true })\n        v.row(tui.Box { padding: .all(1) }) { mut v =>\n            v.button(\"dec\", \"-\", .Dec)\n            v.button(\"inc\", \"+\", .Inc)\n        }\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Inc => {\n            s.count += 1\n            .Redraw\n        },\n        .Dec => {\n            if s.count > 0 {\n                s.count -= 1\n            }\n            .Redraw\n        },\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"inc and dec update the value\" {\n    let state = State { count: 1 }\n    let _ = update(mut state, .Inc)\n    assert state.count == 2\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Value: 2\")\n    assert app.contains(\"+\") && app.contains(\"-\")\n}\n\ntest \"decrement stops at zero\" {\n    let state = State { count: 0 }\n    let _ = update(mut state, .Dec)\n    assert state.count == 0\n    let _ = update(mut state, .Inc)\n    assert state.count == 1\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "circular_deque",
+  "title": "Fixed-capacity circular deque",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "deque",
+    "ring-buffer"
+  ],
+  "prompt": "Implement a fixed-capacity double-ended queue `Deque { slots, head, len }` with `new_deque(capacity)`, `push_back`, `push_front`, `pop_front` and `pop_back`. Pushes return false when full; pops return Option<u64>. Test wrap-around order and empty pops.",
+  "body": "pub struct Deque {\n    pub slots: Vec<u64>,\n    pub head: u64,\n    pub len: u64,\n}\n\npub fn new_deque(capacity: u64) -> Deque {\n    let slots: Vec<u64> = []\n    let i = 0u64\n    while i < capacity {\n        slots.push(0u64)\n        i += 1u64\n    }\n    Deque { slots, head: 0u64, len: 0u64 }\n}\n\npriv fn capacity(d: Deque) -> u64 {\n    d.slots.len()\n}\n\npub fn push_back(mut d: Deque, value: u64) -> bool {\n    if d.len == capacity(d) {\n        return false\n    }\n    let at = (d.head + d.len) % capacity(d)\n    d.slots[at] = value\n    d.len += 1u64\n    true\n}\n\npub fn push_front(mut d: Deque, value: u64) -> bool {\n    if d.len == capacity(d) {\n        return false\n    }\n    let at = (d.head + capacity(d) - 1u64) % capacity(d)\n    d.slots[at] = value\n    d.head = at\n    d.len += 1u64\n    true\n}\n\npub fn pop_front(mut d: Deque) -> Option<u64> {\n    if d.len == 0u64 {\n        return .None\n    }\n    let value = d.slots[d.head]\n    d.head = (d.head + 1u64) % capacity(d)\n    d.len -= 1u64\n    .Some(value)\n}\n\npub fn pop_back(mut d: Deque) -> Option<u64> {\n    if d.len == 0u64 {\n        return .None\n    }\n    let at = (d.head + d.len - 1u64) % capacity(d)\n    d.len -= 1u64\n    .Some(d.slots[at])\n}\n\npub fn main() -> u8 {\n    let d = new_deque(2u64)\n    let _ = push_back(mut d, 1u64)\n    let _ = push_front(mut d, 2u64)\n    let back = pop_back(mut d)\n    let front = pop_front(mut d)\n    if back == .Some(1u64) && front == .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"deque serves both ends and rejects overflow\" {\n    let d = new_deque(3u64)\n    assert push_back(mut d, 10u64)\n    assert push_back(mut d, 20u64)\n    assert push_front(mut d, 5u64)\n    assert !push_front(mut d, 1u64)\n    assert pop_front(mut d) == .Some(5u64)\n    assert push_back(mut d, 30u64)\n    assert pop_back(mut d) == .Some(30u64)\n    assert pop_back(mut d) == .Some(20u64)\n    assert pop_front(mut d) == .Some(10u64)\n    assert pop_front(mut d) is .None\n}\n\ntest \"empty deque returns none from both ends\" {\n    let d = new_deque(2u64)\n    assert pop_back(mut d) is .None\n    assert pop_front(mut d) is .None\n}\n"
+}

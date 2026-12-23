@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "username_rules",
+  "title": "Validate usernames with located failures",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "validation",
+    "fails",
+    "strings"
+  ],
+  "prompt": "Define `@derive(Eq, Show, Copy) enum NameError { TooShort { len: u64 }, BadChar { at: u64 } }` and `validate_username(text: str) -> str fails { NameError }` requiring at least 3 characters and only lowercase ASCII letters, digits and underscores. Add `check_username(text: str) -> bool` that catches and returns false. Test valid names, short names, bad characters and the reported index.",
+  "body": "@derive(Eq, Show, Copy)\npub enum NameError {\n    TooShort { len: u64 },\n    BadChar { at: u64 },\n}\n\npub fn validate_username(text: str) -> str fails { NameError } {\n    let n = text.len()\n    if n < 3u64 {\n        fail NameError.TooShort { len: n }\n    }\n    let i: u64 = 0\n    while i < n {\n        let b = text.byte(i)\n        let ok = (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '_'\n        if !ok {\n            fail NameError.BadChar { at: i }\n        }\n        i += 1\n    }\n    text.clone()\n}\n\npub fn check_username(text: str) -> bool {\n    try {\n        let _ = validate_username(text)?\n        true\n    } catch {\n        NameError.TooShort { .. } => false,\n        NameError.BadChar { .. } => false,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = check_username(\"ada_9\") && !check_username(\"ab\") && !check_username(\"Ada\")\n    if ok { 0 } else { 1 }\n}\n\ntest \"validate_username accepts valid names\" {\n    assert validate_username(\"ada\")? == \"ada\"\n    assert validate_username(\"user_42\")? == \"user_42\"\n}\n\ntest \"validate_username reports short names with their length\" {\n    let short = try {\n        let _ = validate_username(\"ab\")? \n        0u64\n    } catch {\n        NameError.TooShort { len } => len,\n        NameError.BadChar { .. } => 0,\n    }\n    assert short == 2\n    assert !check_username(\"\")\n}\n\ntest \"validate_username reports the index of the bad character\" {\n    let at = try {\n        let _ = validate_username(\"ab-C\")? \n        99u64\n    } catch {\n        NameError.TooShort { .. } => 99,\n        NameError.BadChar { at } => at,\n    }\n    assert at == 2\n    assert !check_username(\"has space\")\n}\n"
+}

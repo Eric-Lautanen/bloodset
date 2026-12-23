@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "zfill",
+  "title": "Pad a string with leading zeros",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "padding",
+    "formatting"
+  ],
+  "prompt": "Write `zfill(s: str, width: u64) -> str` that returns `s` padded on the left with `'0'` until its length reaches `width`. Strings already at or above the width are returned unchanged. Test padding, exact width, longer input and empty input.",
+  "body": "pub fn zfill(s: str, width: u64) -> str {\n    if s.len() >= width {\n        return s.clone()\n    }\n    let pad = width - s.len()\n    let out: str = \"\"\n    let i: u64 = 0\n    while i < pad {\n        out = \"${out}0\"\n        i += 1\n    }\n    \"${out}${s}\"\n}\n\npub fn main() -> u8 {\n    if zfill(\"7\", 3) == \"007\" { 0 } else { 1 }\n}\n\ntest \"zfill pads short strings\" {\n    assert zfill(\"7\", 3) == \"007\"\n    assert zfill(\"\", 4) == \"0000\"\n    assert zfill(\"42\", 5) == \"00042\"\n}\n\ntest \"zfill leaves strings at or above the width alone\" {\n    assert zfill(\"123\", 3) == \"123\"\n    assert zfill(\"12345\", 2) == \"12345\"\n    assert zfill(\"abc\", 0) == \"abc\"\n}\n"
+}

@@ -1,0 +1,10 @@
+{
+  "category": "json",
+  "slug": "json_string_escape",
+  "title": "Encode and decode JSON string values",
+  "difficulty": "beginner",
+  "tags": ["json", "strings", "escaping"],
+  "prompt": "Write `encode_string(s: str) -> str` using `std.json.encode`, `decode_string(text: str) -> Option<str>` using `std.json.decode<str>`, and `round_trip_ok(s: str) -> bool`. Test quoting, control-character escapes, rejected non-strings and round-trips of text with newlines, tabs and Unicode.",
+  "body": "pub fn encode_string(s: str) -> str {\n    std.json.encode(s)\n}\n\npub fn decode_string(text: str) -> Option<str> {\n    try {\n        .Some(std.json.decode<str>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn round_trip_ok(s: str) -> bool {\n    match decode_string(encode_string(s)) {\n        .Some(out) => out == s,\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = encode_string(\"hi\") == \"\\\"hi\\\"\" && round_trip_ok(\"a\\nb\")\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"encode_string wraps text in JSON quotes\" {\n    assert encode_string(\"hi\") == \"\\\"hi\\\"\"\n    assert encode_string(\"a b\") == \"\\\"a b\\\"\"\n}\n\ntest \"encode_string escapes control characters\" {\n    assert encode_string(\"a\\nb\") == \"\\\"a\\\\nb\\\"\"\n    assert encode_string(\"a\\tb\") == \"\\\"a\\\\tb\\\"\"\n}\n\ntest \"decode_string parses valid JSON strings\" {\n    assert decode_string(\"\\\"hi\\\"\") is .Some(\"hi\")\n    assert decode_string(\"\\\"a\\\\nb\\\"\") is .Some(\"a\\nb\")\n    assert decode_string(\"123\") is .None\n    assert decode_string(\"\\\"unterminated\") is .None\n}\n\ntest \"round_trip_ok restores controls and unicode\" {\n    assert round_trip_ok(\"line\\nbreak\")\n    assert round_trip_ok(\"tab\\there\")\n    assert round_trip_ok(\"caf\\u{e9}\")\n    assert round_trip_ok(\"\")\n}\n",
+  "engine": "vm"
+}

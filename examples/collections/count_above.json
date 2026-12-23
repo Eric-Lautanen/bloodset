@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "count_above",
+  "title": "Count values above a threshold",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "loops"
+  ],
+  "prompt": "Write `count_above(xs: Vec<u64>, limit: u64) -> u64` that counts how many values are strictly greater than `limit`. Test values equal to the limit, values on both sides and an empty vector.",
+  "body": "pub fn count_above(xs: Vec<u64>, limit: u64) -> u64 {\n    let n: u64 = 0\n    for x in xs {\n        if x > limit {\n            n += 1\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 5, 8]\n    if count_above(xs, 4) == 2 { 0 } else { 1 }\n}\n\ntest \"count_above counts values strictly above the limit\" {\n    let xs: Vec<u64> = [1, 4, 5, 8]\n    assert count_above(xs, 4) == 2\n}\n\ntest \"count_above returns zero when nothing qualifies\" {\n    let xs: Vec<u64> = [1, 2]\n    assert count_above(xs, 10) == 0\n    let empty: Vec<u64> = []\n    assert count_above(empty, 0) == 0\n}\n"
+}

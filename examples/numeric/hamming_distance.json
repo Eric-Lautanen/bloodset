@@ -1,0 +1,10 @@
+{
+  "category": "numeric",
+  "slug": "hamming_distance",
+  "title": "Hamming distance and differing bit positions",
+  "difficulty": "beginner",
+  "tags": ["numeric", "bits", "popcount"],
+  "prompt": "Use `std.u64.popcount` and `std.u64.trailing_zeros` to write `hamming_distance(a: u64, b: u64) -> u64` and `differing_bits(a: u64, b: u64) -> Vec<u64>`, which returns the set bit indexes of `a ^ b` in ascending order. Test equal values, an all-ones mask and mixed bit pairs.",
+  "body": "pub fn hamming_distance(a: u64, b: u64) -> u64 {\n    std.u64.popcount(a ^ b)\n}\n\npub fn differing_bits(a: u64, b: u64) -> Vec<u64> {\n    let diff = a ^ b\n    let positions: Vec<u64> = []\n    while diff != 0u64 {\n        positions.push(std.u64.trailing_zeros(diff))\n        diff = diff & (diff - 1u64)\n    }\n    positions\n}\n\npub fn main() -> u8 {\n    let d = hamming_distance(0b1010u64, 0b0011u64)\n    let bits = differing_bits(0b1010u64, 0b0011u64)\n    if d == 2u64 && bits.len() == 2u64 && bits[0] == 0u64 && bits[1] == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"hamming_distance counts differing bits\" {\n    assert hamming_distance(0u64, 0u64) == 0u64\n    assert hamming_distance(0u64, 0xffu64) == 8u64\n    assert hamming_distance(0b1010u64, 0b0011u64) == 2u64\n}\n\ntest \"differing_bits lists positions from low to high\" {\n    let bits = differing_bits(0b1010u64, 0b0011u64)\n    assert bits.len() == 2u64\n    assert bits[0] == 0u64 && bits[1] == 3u64\n    assert differing_bits(5u64, 5u64).len() == 0u64\n    let one = differing_bits(0u64, 0b1000u64)\n    assert one.len() == 1u64 && one[0] == 3u64\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "meeting_overlap",
+  "title": "Detecting overlapping meeting intervals",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "intervals",
+    "scheduling"
+  ],
+  "prompt": "Write `overlaps(a, b)` for half-open intervals `(start, end)` and `count_overlaps(meetings)` counting pairs that overlap. Test touching endpoints, containment, identical intervals and an empty schedule.",
+  "body": "pub fn overlaps(a: (u64, u64), b: (u64, u64)) -> bool {\n    if a.0 >= a.1 || b.0 >= b.1 {\n        return false\n    }\n    a.0 < b.1 && b.0 < a.1\n}\n\npub fn count_overlaps(meetings: Vec<(u64, u64)>) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < meetings.len() {\n        let j = i + 1u64\n        while j < meetings.len() {\n            if overlaps(meetings[i], meetings[j]) {\n                n += 1u64\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let meetings: Vec<(u64, u64)> = [(9, 10), (10, 11), (10, 12)]\n    if count_overlaps(meetings) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"touching intervals do not overlap\" {\n    assert !overlaps((9u64, 10u64), (10u64, 11u64))\n    assert overlaps((9u64, 11u64), (10u64, 12u64))\n}\n\ntest \"containment and identical intervals overlap\" {\n    assert overlaps((9u64, 12u64), (10u64, 11u64))\n    assert overlaps((10u64, 11u64), (10u64, 11u64))\n    assert !overlaps((9u64, 9u64), (9u64, 10u64))\n    assert !overlaps((9u64, 10u64), (10u64, 10u64))\n}\n\ntest \"count_overlaps tallies every conflicting pair\" {\n    let none: Vec<(u64, u64)> = []\n    assert count_overlaps(none) == 0u64\n    let stacked: Vec<(u64, u64)> = [(1, 4), (2, 5), (3, 6)]\n    assert count_overlaps(stacked) == 3u64\n}\n"
+}

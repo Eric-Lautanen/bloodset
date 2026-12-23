@@ -1,0 +1,10 @@
+{
+  "category": "text_data",
+  "slug": "uuid_version",
+  "title": "Inspect UUID version and nil value",
+  "difficulty": "beginner",
+  "tags": ["text_data", "uuid", "parsing"],
+  "prompt": "Use `std.Uuid.parse` and `std.Uuid.version` to write `inspect(raw: str) -> Option<str>` that returns `v<version>` for a valid UUID, and `is_nil(raw: str) -> bool` that checks for the all-zero UUID. Test a generated v7 UUID, the nil UUID and invalid text.",
+  "body": "pub fn inspect(raw: str) -> Option<str> {\n    try {\n        let id = std.Uuid.parse(raw)?\n        let version = id.version()\n        .Some(\"v${version}\")\n    } catch {\n        std.Malformed { .. } => .None,\n    }\n}\n\npub fn is_nil(raw: str) -> bool {\n    try {\n        let id = std.Uuid.parse(raw)?\n        id.text() == \"00000000-0000-0000-0000-000000000000\"\n    } catch {\n        std.Malformed { .. } => false,\n    }\n}\n\npub fn main() -> u8 {\n    let id = std.Uuid.v7_from(1_700_000_000_000u64, 3u64, 4u64).text()\n    let ok = inspect(id) is .Some(\"v7\") && !is_nil(id)\n    if ok && is_nil(\"00000000-0000-0000-0000-000000000000\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"inspect reports the version nibble\" {\n    let v7 = std.Uuid.v7_from(1u64, 2u64, 3u64).text()\n    assert inspect(v7) is .Some(\"v7\")\n    assert inspect(\"00000000-0000-0000-0000-000000000000\") is .Some(\"v0\")\n    assert inspect(\"not a uuid\") is .None\n}\n\ntest \"is_nil recognises the zero UUID\" {\n    assert is_nil(\"00000000-0000-0000-0000-000000000000\")\n    assert !is_nil(\"11111111-1111-7111-8111-111111111111\")\n    assert !is_nil(\"garbage\")\n}\n",
+  "engine": "vm"
+}

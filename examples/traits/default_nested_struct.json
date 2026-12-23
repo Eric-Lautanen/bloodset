@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "default_nested_struct",
+  "title": "Nested defaults with std.Default",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "default",
+    "structs"
+  ],
+  "prompt": "Define `Retry { attempts: u64, backoff_ms: u64 }` and `Client { name: str, retry: Retry, tls: bool }` deriving `std.Default, Eq, Show`. Test default values, struct update syntax and a custom constructor.",
+  "body": "@derive(std.Default, Eq, Show)\npub struct Retry {\n    pub attempts: u64,\n    pub backoff_ms: u64,\n}\n\n@derive(std.Default, Eq, Show)\npub struct Client {\n    pub name: str,\n    pub retry: Retry,\n    pub tls: bool,\n}\n\npub fn strict_client(name: str) -> Client {\n    let base: Client = std.Default.default()\n    Client { name: name.clone(), retry: Retry { attempts: 5u64, backoff_ms: 250u64 }, tls: true, ..base }\n}\n\npub fn main() -> u8 {\n    let c: Client = std.Default.default()\n    let s = strict_client(\"api\")\n    if c.retry.attempts == 0u64 && s.retry.attempts == 5u64 && s.tls { 0u8 } else { 1u8 }\n}\n\ntest \"nested structs default to zero values\" {\n    let c: Client = std.Default.default()\n    assert c.name == \"\"\n    assert c.retry.attempts == 0u64 && c.retry.backoff_ms == 0u64\n    assert !c.tls\n}\n\ntest \"struct update syntax overrides selected fields\" {\n    let base: Client = std.Default.default()\n    let c = Client { name: \"worker\", tls: true, ..base }\n    assert c.name == \"worker\" && c.tls\n    assert c.retry == Retry { attempts: 0u64, backoff_ms: 0u64 }\n}\n\ntest \"Show prints nested fields\" {\n    let c = strict_client(\"api\")\n    let text = std.text.show(c)\n    assert text.contains(\"Client\") && text.contains(\"attempts\") && text.contains(\"250\")\n}\n"
+}

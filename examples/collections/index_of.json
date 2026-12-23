@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "index_of",
+  "title": "Find the first index of a value",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "option"
+  ],
+  "prompt": "Write `index_of(xs: Vec<u64>, target: u64) -> Option<u64>` that returns the index of the first matching value or `.None`. Test a hit, a miss, repeated values and an empty vector.",
+  "body": "pub fn index_of(xs: Vec<u64>, target: u64) -> Option<u64> {\n    let i: u64 = 0\n    while i < xs.len() {\n        if xs[i] == target {\n            return .Some(i)\n        }\n        i += 1\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let found: Vec<u64> = [4, 8, 4]\n    let missing: Vec<u64> = [1, 2]\n    if index_of(found, 8) == .Some(1) && index_of(missing, 9) is .None { 0 } else { 1 }\n}\n\ntest \"index_of returns the first matching position\" {\n    let xs: Vec<u64> = [4, 8, 8]\n    assert index_of(xs, 8) == .Some(1)\n}\n\ntest \"index_of returns None for missing and empty input\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert index_of(xs, 9) is .None\n    let empty: Vec<u64> = []\n    assert index_of(empty, 0) is .None\n}\n"
+}

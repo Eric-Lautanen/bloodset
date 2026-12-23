@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_indent",
+  "title": "Indent every line with a byte builder",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "text"
+  ],
+  "prompt": "Write `bytes_indent(text: str, spaces: u64) -> str` that returns a copy of `text` with `spaces` spaces added at the start of every line, using one `std.bytes.Bytes` builder. Return an empty string for empty input. Test multiple lines, one line, zero spaces and empty input.",
+  "body": "pub fn bytes_indent(text: str, spaces: u64) -> str {\n    if text.len() == 0 {\n        return \"\"\n    }\n    let out = std.bytes.Bytes.new()\n    let lines = text.split(\"\\n\")\n    let i = 0\n    while i < lines.len() {\n        if i > 0 {\n            out.push_byte('\\n')\n        }\n        let k = 0\n        while k < spaces {\n            out.push_byte(' ')\n            k += 1\n        }\n        out.push_str(lines[i])\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if bytes_indent(\"a\\nb\", 2) == \"  a\\n  b\" { 0 } else { 1 }\n}\n\ntest \"bytes_indent prefixes every line\" {\n    assert bytes_indent(\"a\\nb\", 2) == \"  a\\n  b\"\n    assert bytes_indent(\"one\", 1) == \" one\"\n    assert bytes_indent(\"keep\", 0) == \"keep\"\n}\n\ntest \"bytes_indent handles empty input and blank lines\" {\n    assert bytes_indent(\"\", 4) == \"\"\n    assert bytes_indent(\"a\\n\\nb\", 1) == \" a\\n \\n b\"\n}\n"
+}

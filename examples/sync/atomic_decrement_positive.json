@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_decrement_positive",
+  "title": "Compare-exchange decrement loop on an Atomic",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomic",
+    "cas"
+  ],
+  "prompt": "Write `take_one(a: Atomic<u64>) -> bool` that decrements the counter with a `compare_exchange` loop and returns false at zero. Test draining, the zero floor and the final value.",
+  "body": "priv fn take_one(a: Atomic<u64>) -> bool {\n    let running = true\n    let taken = false\n    while running {\n        let cur = a.load(.SeqCst)\n        if cur == 0u64 {\n            running = false\n        } else {\n            let (_, ok) = a.compare_exchange(cur, cur - 1u64, .SeqCst, .SeqCst)\n            if ok {\n                taken = true\n                running = false\n            }\n        }\n    }\n    taken\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(1u64)\n    if take_one(a) && !take_one(a) && a.load(.SeqCst) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"take_one drains the counter to zero\" {\n    let a = std.sync.Atomic.new(3u64)\n    assert take_one(a)\n    assert a.load(.SeqCst) == 2u64\n    assert take_one(a)\n    assert take_one(a)\n    assert !take_one(a)\n    assert a.load(.SeqCst) == 0u64\n}\n\ntest \"an empty counter never goes negative\" {\n    let a = std.sync.Atomic.new(0u64)\n    assert !take_one(a)\n    assert !take_one(a)\n    assert a.load(.SeqCst) == 0u64\n}\n"
+}

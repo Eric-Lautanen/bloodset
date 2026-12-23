@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha256_chain",
+  "title": "Iterated SHA-256 hash chain",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha256",
+    "hashing"
+  ],
+  "prompt": "Write `sha256_hex(text: str) -> str` and `hash_chain(start: str, rounds: u64) -> str` that hashes the start text once and then rehashes the hex digest `rounds` more times, feeding each digest's UTF-8 hex text into the next SHA-256. Test that zero rounds equals one SHA-256, determinism, length, and divergence between inputs or round counts.",
+  "body": "pub fn sha256_hex(text: str) -> str {\n    std.enc.hex_str(std.crypto.sha256(std.bytes.of_str(text)))\n}\n\npub fn hash_chain(start: str, rounds: u64) -> str {\n    let current = sha256_hex(start)\n    let i = 0u64\n    while i < rounds {\n        current = sha256_hex(current)\n        i += 1u64\n    }\n    current\n}\n\npub fn main() -> u8 {\n    let digest = hash_chain(\"blood\", 3u64)\n    if digest.len() == 64u64 && digest == hash_chain(\"blood\", 3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"zero rounds is a single sha256\" {\n    assert hash_chain(\"abc\", 0u64) == sha256_hex(\"abc\")\n    assert hash_chain(\"abc\", 0u64) == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n}\n\ntest \"each round hashes the previous hex digest\" {\n    let once = hash_chain(\"seed\", 0u64)\n    let twice = hash_chain(\"seed\", 1u64)\n    assert twice == sha256_hex(once)\n    assert twice != once\n    assert hash_chain(\"seed\", 5u64) == sha256_hex(hash_chain(\"seed\", 4u64))\n}\n\ntest \"chains are deterministic and depend on input and count\" {\n    assert hash_chain(\"a\", 2u64) == hash_chain(\"a\", 2u64)\n    assert hash_chain(\"a\", 2u64) != hash_chain(\"b\", 2u64)\n    assert hash_chain(\"a\", 2u64) != hash_chain(\"a\", 3u64)\n    assert hash_chain(\"\", 1u64).len() == 64u64\n}\n"
+}

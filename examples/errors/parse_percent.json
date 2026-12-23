@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "parse_percent",
+  "title": "Parse a percentage with distinct failures",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "parsing",
+    "enum",
+    "catch"
+  ],
+  "prompt": "Define `@derive(Eq, Show, Copy) enum PercentError { Empty, NotNumber, OutOfRange { value: u64 } }`, a failing `parse_percent(text: str) -> u64 fails { PercentError }` that accepts `50`, `50%` or `50 %` (trimmed) in 0..=100, and `describe_percent(text: str) -> str` mapping each outcome to text. Test success, each failure kind and the out-of-range payload.",
+  "body": "@derive(Eq, Show, Copy)\npub enum PercentError {\n    Empty,\n    NotNumber,\n    OutOfRange { value: u64 },\n}\n\npub fn parse_percent(text: str) -> u64 fails { PercentError } {\n    let t = text.trim()\n    if t.len() == 0 {\n        fail PercentError.Empty\n    }\n    let body = if t.ends_with(\"%\") { t[0..t.len() - 1].trim() } else { t }\n    let n: u64 = try {\n        std.num.parse_u64(body)?\n    } catch {\n        std.Malformed { .. } => {\n            fail PercentError.NotNumber\n        },\n        std.Overflow { .. } => {\n            fail PercentError.NotNumber\n        },\n    }\n    if n > 100u64 {\n        fail PercentError.OutOfRange { value: n }\n    }\n    n\n}\n\npub fn describe_percent(text: str) -> str {\n    try {\n        let n = parse_percent(text)?\n        \"${n}%\"\n    } catch {\n        PercentError.Empty => \"empty\",\n        PercentError.NotNumber => \"not a number\",\n        PercentError.OutOfRange { value } => \"out of range: ${value}\",\n    }\n}\n\npub fn main() -> u8 {\n    let ok = describe_percent(\"50%\") == \"50%\" && describe_percent(\"\") == \"empty\"\n    let bad = describe_percent(\"abc\") == \"not a number\" && describe_percent(\"150\") == \"out of range: 150\"\n    if ok && bad { 0 } else { 1 }\n}\n\ntest \"parse_percent accepts plain and percent-suffixed input\" {\n    assert parse_percent(\"0\")? == 0\n    assert parse_percent(\"50%\")? == 50\n    assert parse_percent(\" 75 % \")? == 75\n    assert parse_percent(\"100\")? == 100\n}\n\ntest \"parse_percent rejects empty and non-numeric input\" {\n    let empty: bool = try {\n        let _ = parse_percent(\"   \")? \n        false\n    } catch {\n        PercentError.Empty => true,\n        PercentError.NotNumber => false,\n        PercentError.OutOfRange { .. } => false,\n    }\n    assert empty\n    assert describe_percent(\"ten\") == \"not a number\"\n    assert describe_percent(\"%\") == \"not a number\"\n}\n\ntest \"parse_percent carries out-of-range values\" {\n    assert describe_percent(\"150\") == \"out of range: 150\"\n    let seen = try {\n        let _ = parse_percent(\"200%\")? \n        0u64\n    } catch {\n        PercentError.Empty => 0,\n        PercentError.NotNumber => 0,\n        PercentError.OutOfRange { value } => value,\n    }\n    assert seen == 200\n}\n"
+}

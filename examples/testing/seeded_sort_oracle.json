@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "seeded_sort_oracle",
+  "title": "Seeded property test against a sort oracle",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "seeded",
+    "properties"
+  ],
+  "prompt": "Write `sorted_copy(move xs: Vec<u64>) -> Vec<u64>` and a `total(xs)` helper. Add a `test \"...\" (seed: u64)` that builds 20 seeded values with `std.rand.seeded`, sorts them, and checks that order, length and total sum are preserved.",
+  "body": "pub fn sorted_copy(move xs: Vec<u64>) -> Vec<u64> {\n    xs.sort()\n    xs\n}\n\npriv fn total(xs: Vec<u64>) -> u64 {\n    let sum = 0u64\n    for x in xs {\n        sum += x\n    }\n    sum\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 1, 2]\n    let sorted = sorted_copy(move xs)\n    if sorted[0] == 1 { 0u8 } else { 1u8 }\n}\n\ntest \"sorted_copy keeps order, length and sum for seeded inputs\" (seed: u64) {\n    let rng = std.rand.seeded(seed)\n    let xs: Vec<u64> = []\n    let i = 0u64\n    while i < 20u64 {\n        xs.push(rng.below(1000u64))\n        i += 1u64\n    }\n    let before = total(xs)\n    let out = sorted_copy(move xs)\n    assert out.len() == 20u64\n    assert total(out) == before\n    let j = 1u64\n    while j < out.len() {\n        assert out[j - 1u64] <= out[j]\n        j += 1u64\n    }\n}\n"
+}

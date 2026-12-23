@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "grid_counters",
+  "title": "Terminal UI grid of independent counters",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "layout",
+    "state"
+  ],
+  "prompt": "Build a three-row terminal UI counter grid: `Msg { Add(u64) }`, `State { counts: [u64; 3] }`, a `draw` that loops over rows with a label, the current count and a `+1` button, and `update` incrementing only the chosen row. Test rendering all rows and updating one row.",
+  "body": "const LABELS: [str; 3] = [\"Alpha\", \"Beta\", \"Gamma\"]\n\n@derive(Copy)\npub enum Msg { Add(u64) }\n\n@derive(Copy)\npub struct State { pub counts: [u64; 3] }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        for i in 0..3u64 {\n            v.row(tui.Box { padding: .all(1) }) { mut v =>\n                v.text(\"${LABELS[i]}: ${s.counts[i]}\", .{ bold: false })\n                v.button(\"add-${i}\", \"+1\", .Add(i))\n            }\n        }\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Add(i) => {\n            s.counts[i] += 1\n            .Redraw\n        },\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"three counters display their values\" {\n    let state = State { counts: [1, 2, 3] }\n    let app = tui.TestApp.new<Msg>(40, 12)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Alpha: 1\")\n    assert app.contains(\"Beta: 2\")\n    assert app.contains(\"Gamma: 3\")\n}\n\ntest \"update increments only the chosen counter\" {\n    let state = State { counts: [0, 0, 0] }\n    let _ = update(mut state, .Add(2u64))\n    assert state.counts[0] == 0 && state.counts[1] == 0 && state.counts[2] == 1\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

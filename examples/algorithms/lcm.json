@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "lcm",
+  "title": "Least common multiple from gcd",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "math",
+    "gcd"
+  ],
+  "prompt": "Write `gcd(a: u64, b: u64) -> u64` with the Euclidean algorithm and `lcm(a: u64, b: u64) -> u64` from it. Return 0 from `lcm` when either input is 0. Test shared factors, coprime numbers and zero.",
+  "body": "pub fn gcd(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    x\n}\n\npub fn lcm(a: u64, b: u64) -> u64 {\n    if a == 0 || b == 0 {\n        return 0\n    }\n    (a / gcd(a, b)) * b\n}\n\npub fn main() -> u8 {\n    if gcd(12, 18) == 6 && lcm(4, 6) == 12 { 0 } else { 1 }\n}\n\ntest \"gcd finds the greatest common divisor\" {\n    assert gcd(12, 18) == 6\n    assert gcd(7, 13) == 1\n    assert gcd(0, 5) == 5\n}\n\ntest \"lcm multiplies shared factors once\" {\n    assert lcm(4, 6) == 12\n    assert lcm(7, 13) == 91\n    assert lcm(5, 10) == 10\n}\n\ntest \"lcm is zero when an input is zero\" {\n    assert lcm(0, 5) == 0\n    assert lcm(5, 0) == 0\n}\n"
+}

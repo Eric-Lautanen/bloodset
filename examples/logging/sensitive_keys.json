@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "sensitive_keys",
+  "title": "Filter sensitive keys from log fields",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "privacy",
+    "fields"
+  ],
+  "prompt": "Write `public_keys(fields: Vec<std.log.Field>) -> Vec<str>` that returns only the keys whose names are not sensitive (`password`, `token`, `secret`, `api_key`), preserving order. Test mixed fields, all-sensitive input and an empty list, then log the filtered keys under `std.Log.Null`.",
+  "body": "priv fn is_sensitive(key: str) -> bool {\n    key == \"password\" || key == \"token\" || key == \"secret\" || key == \"api_key\"\n}\n\npub fn public_keys(fields: Vec<std.log.Field>) -> Vec<str> {\n    let out: Vec<str> = []\n    for field in fields {\n        let key = field.key()\n        if !is_sensitive(key) {\n            out.push(\"${key}\")\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"user\", \"ada\"),\n        .Str(\"password\", \"hunter2\"),\n        .Str(\"token\", \"abc\"),\n    ]\n    let keys = public_keys(fields)\n    provide { std.Log.Null } {\n        std.Log.info(\"login\", [.Str(\"kept\", keys[0u64])])\n    }\n    if keys.len() == 1u64 && keys[0u64] == \"user\" { 0u8 } else { 1u8 }\n}\n\ntest \"public_keys keeps non-sensitive keys in order\" {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"user\", \"ada\"),\n        .Uint(\"status\", 200u64),\n        .Str(\"password\", \"x\"),\n        .Uint(\"api_key\", 12345u64),\n        .Bool(\"retry\", true),\n        .Str(\"secret\", \"y\"),\n        .Str(\"token\", \"z\"),\n    ]\n    let keys = public_keys(fields)\n    assert keys.len() == 3u64\n    assert keys[0u64] == \"user\" && keys[1u64] == \"status\" && keys[2u64] == \"retry\"\n}\n\ntest \"all sensitive or empty fields yield no public keys\" {\n    let secrets: Vec<std.log.Field> = [.Str(\"password\", \"a\"), .Str(\"token\", \"b\"), .Str(\"secret\", \"c\")]\n    assert public_keys(secrets).len() == 0u64\n    let none: Vec<std.log.Field> = []\n    assert public_keys(none).len() == 0u64\n}\n"
+}

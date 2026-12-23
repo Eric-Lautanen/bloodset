@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "uuid_pair_distinct",
+  "title": "Generating distinct UUID v7 pairs",
+  "difficulty": "beginner",
+  "tags": [
+    "text",
+    "uuid",
+    "ids"
+  ],
+  "prompt": "Write `pair(ms, seq) -> (str, str)` using `std.Uuid.v7_from` twice with consecutive counters and `same_variant(a, b) -> bool` comparing parsed variants. Test distinctness, ordering and version 7 bits.",
+  "body": "pub fn pair(ms: u64, seq: u64) -> (str, str) {\n    let a = std.Uuid.v7_from(ms, seq, seq + 1u64)\n    let b = std.Uuid.v7_from(ms, seq + 2u64, seq + 3u64)\n    (a.text(), b.text())\n}\n\npub fn same_variant(a: str, b: str) -> bool {\n    try {\n        let x = std.Uuid.parse(a)?\n        let y = std.Uuid.parse(b)?\n        x.version() == y.version()\n    } catch {\n        std.Malformed { .. } => false,\n    }\n}\n\npub fn main() -> u8 {\n    let (a, b) = pair(1_700_000_000_000u64, 5u64)\n    if a != b && a < b && same_variant(a, b) { 0u8 } else { 1u8 }\n}\n\ntest \"pair produces ordered distinct v7 ids\" {\n    let (a, b) = pair(1_700_000_000_000u64, 1u64)\n    assert a.len == 36 && b.len == 36\n    assert a != b\n    assert a < b\n    assert same_variant(a, b)\n}\n\ntest \"parsing the pair yields version 7\" {\n    let (a, b) = pair(42u64, 0u64)\n    let x = std.Uuid.parse(a)?\n    let y = std.Uuid.parse(b)?\n    assert x.version() == 7u8 && y.version() == 7u8\n    assert x.text() == a && y.text() == b\n}\n\ntest \"same_variant rejects invalid text\" {\n    let (a, _) = pair(1u64, 0u64)\n    assert !same_variant(a, \"not-a-uuid\")\n    assert !same_variant(\"bad\", \"also bad\")\n}\n"
+}

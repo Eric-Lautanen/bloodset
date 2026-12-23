@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "span_nested_fields",
+  "title": "Nested spans with structured fields",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "span",
+    "fields"
+  ],
+  "prompt": "Create an outer span with fields, run a nested span that ends with `.Ok` and extra fields, and mark the outer span with an error. Test under `Log.Null`.",
+  "body": "priv fn sync_rows(rows: u64) -> u64 needs { std.Log } {\n    let span = std.Log.span(\"sync\", [.Uint(\"rows\", rows), .Str(\"mode\", \"batch\")])\n    let inner = std.Log.span(\"validate\", [.Uint(\"checked\", rows)])\n    inner.end_with(.Ok, [.Bool(\"clean\", true)])\n    if rows == 0u64 {\n        span.mark_error()\n    } else {\n        span.set_status(.Ok)\n    }\n    span.end()\n    rows\n}\n\npub fn main() -> u8 {\n    provide { std.Log.Null } {\n        if sync_rows(4u64) == 4u64 { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"nested spans return the original value\" {\n    provide { std.Log.Null } {\n        assert sync_rows(0u64) == 0u64\n        assert sync_rows(9u64) == 9u64\n    }\n}\n\ntest \"spans can be closed with end_with\" {\n    provide { std.Log.Null } {\n        let span = std.Log.span(\"job\", [.Str(\"id\", \"a1\")])\n        assert span.is_active() == false\n        span.end_with(.Ok, [.Uint(\"items\", 3u64), .Bool(\"cached\", false)])\n    }\n}\n"
+}

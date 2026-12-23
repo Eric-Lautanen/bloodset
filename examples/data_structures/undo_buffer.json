@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "undo_buffer",
+  "title": "An undo stack for string edits",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "stack",
+    "history"
+  ],
+  "prompt": "Implement `History { states: Vec<str>, current: str }` with `edit(mut h, next)`, `undo(mut h) -> bool`, `current(h) -> str` and `depth(h)`. Test undo ordering, undo at the bottom and multiple edits.",
+  "body": "pub struct History {\n    pub states: Vec<str>,\n    pub current: str,\n}\n\npub fn new_history() -> History {\n    History { states: Vec.new(), current: \"\" }\n}\n\npub fn edit(mut h: History, next: str) {\n    h.states.push(h.current.clone())\n    h.current = next.clone()\n}\n\npub fn undo(mut h: History) -> bool {\n    if h.states.len() == 0u64 {\n        return false\n    }\n    h.current = h.states.pop() ?? \"\"\n    true\n}\n\npub fn current(h: History) -> str {\n    h.current.clone()\n}\n\npub fn depth(h: History) -> u64 {\n    h.states.len()\n}\n\npub fn main() -> u8 {\n    let h = new_history()\n    edit(mut h, \"a\")\n    edit(mut h, \"ab\")\n    let ok = undo(mut h) && current(h) == \"a\" && undo(mut h) && current(h) == \"\"\n    if ok && !undo(mut h) && depth(h) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"undo walks back through every edit\" {\n    let h = new_history()\n    edit(mut h, \"one\")\n    edit(mut h, \"two\")\n    edit(mut h, \"three\")\n    assert depth(h) == 3u64\n    assert current(h) == \"three\"\n    assert undo(mut h) && current(h) == \"two\"\n    assert undo(mut h) && current(h) == \"one\"\n    assert undo(mut h) && current(h) == \"\"\n    assert depth(h) == 0u64\n    assert !undo(mut h)\n}\n\ntest \"a new edit clears nothing from the stack\" {\n    let h = new_history()\n    edit(mut h, \"x\")\n    assert undo(mut h)\n    edit(mut h, \"y\")\n    assert current(h) == \"y\" && depth(h) == 1u64\n}\n"
+}

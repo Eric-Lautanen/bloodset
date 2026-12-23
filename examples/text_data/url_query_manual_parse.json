@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_query_manual_parse",
+  "title": "Splitting query strings into key-value pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "text",
+    "url",
+    "query"
+  ],
+  "prompt": "Write `query_pairs(raw) -> Vec<(str, str)>` that parses a URL with `std.url.parse`, splits its query on `&` and `=`, and decodes keys and values. Test missing query, empty values and encoded characters.",
+  "body": "priv fn decode_part(raw: str) -> str {\n    let out = \"\"\n    try {\n        std.url.decode_component(raw, mut out)?\n    } catch {\n        std.Malformed { .. } => return raw.clone(),\n    }\n    out\n}\n\npub fn query_pairs(raw: str) -> Vec<(str, str)> fails { std.Malformed } {\n    let pairs: Vec<(str, str)> = []\n    let u = std.url.parse(raw)?\n    let query: str = match u.query {\n        .Some(q) => q.clone(),\n        .None => \"\",\n    }\n    if query.len() == 0u64 {\n        return pairs\n    }\n    for part in query.split(\"&\") {\n        let kv = part.split(\"=\")\n        if kv.len() >= 2u64 {\n            pairs.push((decode_part(kv[0]), decode_part(kv[1])))\n        } else if kv.len() == 1u64 && kv[0].len() > 0u64 {\n            pairs.push((decode_part(kv[0]), \"\"))\n        }\n    }\n    pairs\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let pairs = query_pairs(\"https://example.test/search?q=blood+lang&page=2\")?\n        pairs.len() == 2u64 && pairs[0].1 == \"blood lang\" && pairs[1].1 == \"2\"\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"query pairs keep order and decode escapes\" {\n    let pairs = query_pairs(\"https://x.test/p?first=a%20b&second=1&third=two+words\")?\n    assert pairs.len() == 3u64\n    assert pairs[0].0 == \"first\" && pairs[0].1 == \"a b\"\n    assert pairs[1].0 == \"second\" && pairs[1].1 == \"1\"\n    assert pairs[2].1 == \"two words\"\n}\n\ntest \"missing or empty queries yield no pairs\" {\n    let none = query_pairs(\"https://x.test/path\")?\n    assert none.len() == 0u64\n    let empty = query_pairs(\"https://x.test/path?\")?\n    assert empty.len() == 0u64\n}\n\ntest \"keys without values parse and malformed URLs are rejected\" {\n    let pairs = query_pairs(\"https://x.test/?flag&k=v\")?\n    assert pairs.len() == 2u64\n    assert pairs[0].0 == \"flag\" && pairs[0].1 == \"\"\n    assert pairs[1].1 == \"v\"\n    let bad: bool = try {\n        let _ = query_pairs(\"not a url\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

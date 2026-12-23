@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "split_thirds",
+  "title": "Split a total into three near-equal parts",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "tuples",
+    "arithmetic"
+  ],
+  "prompt": "Write `split_thirds(total: u64) -> (u64, u64, u64)` that splits `total` into three parts that differ by at most one, giving the remainder to the first parts. Test totals divisible by three, with remainders 1 and 2, and zero.",
+  "body": "pub fn split_thirds(total: u64) -> (u64, u64, u64) {\n    let base = total / 3\n    let rem = total % 3\n    let first = if rem >= 1 { base + 1 } else { base }\n    let second = if rem >= 2 { base + 1 } else { base }\n    (first, second, base)\n}\n\npub fn main() -> u8 {\n    let (a, b, c) = split_thirds(10)\n    if a + b + c == 10 && a == 4 && b == 3 && c == 3 { 0 } else { 1 }\n}\n\ntest \"split_thirds spreads the remainder forward\" {\n    assert split_thirds(9) == (3, 3, 3)\n    assert split_thirds(10) == (4, 3, 3)\n    assert split_thirds(11) == (4, 4, 3)\n}\n\ntest \"split_thirds allots nothing for zero\" {\n    assert split_thirds(0) == (0, 0, 0)\n}\n"
+}

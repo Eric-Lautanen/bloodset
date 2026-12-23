@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha1_hex_vector",
+  "title": "SHA-1 digests and hex output",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha1",
+    "digest"
+  ],
+  "prompt": "Write `sha1_hex(text)` using `std.crypto.sha1` and check the FIPS vectors for empty input and `abc`.",
+  "body": "pub fn sha1_hex(text: str) -> str {\n    let data: [u8] = text\n    std.enc.hex_str(std.crypto.sha1(data))\n}\n\npub fn main() -> u8 {\n    if sha1_hex(\"abc\") == \"a9993e364706816aba3e25717850c26c9cd0d89d\" { 0u8 } else { 1u8 }\n}\n\ntest \"sha1 matches FIPS 180-4 vectors\" {\n    assert sha1_hex(\"\") == \"da39a3ee5e6b4b0d3255bfef95601890afd80709\"\n    assert sha1_hex(\"abc\") == \"a9993e364706816aba3e25717850c26c9cd0d89d\"\n    assert sha1_hex(\"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq\") == \"84983e441c3bd26ebaae4aa1f95129e5e54670f1\"\n}\n\ntest \"sha1 output is deterministic and 40 chars\" {\n    assert sha1_hex(\"bloodset\").len() == 40u64\n    assert sha1_hex(\"bloodset\") == sha1_hex(\"bloodset\")\n    assert sha1_hex(\"bloodset\") != sha1_hex(\"bloodset2\")\n}\n"
+}

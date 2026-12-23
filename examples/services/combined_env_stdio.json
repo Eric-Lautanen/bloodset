@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "combined_env_stdio",
+  "title": "Greet a user using Env and Stdio together",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "stdio"
+  ],
+  "prompt": "Write `greet_user() -> str` needing `std.sys.Env` and `std.sys.Stdio` that reads `USER_NAME` with a `guest` fallback, writes `hello, <name>` and returns it. Test both the default and a set name under nested `provide { std.sys.Stdio.Capture }` and `provide { std.sys.Env.Test }`.",
+  "body": "priv fn greet_user() -> str needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {\n    let user = std.sys.Env.var(\"USER_NAME\") ?? \"guest\"\n    let line = \"hello, ${user}\"\n    std.sys.Stdio.write_out(line)?\n    line\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        provide { std.sys.Env.Test } {\n            try {\n                greet_user()? == \"hello, guest\"\n            } catch {\n                std.sys.IoError { .. } => false,\n            }\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"greet_user defaults to guest and writes the line\" {\n    provide { std.sys.Stdio.Capture } {\n        provide { std.sys.Env.Test } {\n            assert greet_user()? == \"hello, guest\"\n            assert std.sys.Stdio.Capture.stdout_text()? == \"hello, guest\"\n        }\n    }\n}\n\ntest \"greet_user reads the user name from env\" {\n    provide { std.sys.Stdio.Capture } {\n        provide { std.sys.Env.Test } {\n            std.sys.Env.Test.set(\"USER_NAME\", \"Ada\")\n            assert greet_user()? == \"hello, Ada\"\n            assert std.sys.Stdio.Capture.stdout_text()? == \"hello, Ada\"\n        }\n    }\n}\n"
+}

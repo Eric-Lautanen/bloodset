@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "consume_vec_sum",
+  "title": "Consume a vector with a move parameter",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "move",
+    "vec"
+  ],
+  "prompt": "Write `sum_owned(move xs: Vec<u64>) -> u64` that takes ownership of its vector argument and sums the elements. Call it from `main` and test a normal vector and an empty one.",
+  "body": "pub fn sum_owned(move xs: Vec<u64>) -> u64 {\n    let total = 0\n    for x in xs {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    if sum_owned(move xs) == 6 { 0 } else { 1 }\n}\n\ntest \"sum_owned consumes the vector and returns its total\" {\n    let xs: Vec<u64> = [4, 5, 6]\n    assert sum_owned(move xs) == 15\n    let single: Vec<u64> = [9]\n    assert sum_owned(move single) == 9\n}\n\ntest \"sum_owned returns zero for an empty vector\" {\n    let empty: Vec<u64> = []\n    assert sum_owned(move empty) == 0\n}\n"
+}

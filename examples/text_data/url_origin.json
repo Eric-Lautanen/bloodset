@@ -1,0 +1,10 @@
+{
+  "category": "text_data",
+  "slug": "url_origin",
+  "title": "Extract a URL origin and path",
+  "difficulty": "beginner",
+  "tags": ["text_data", "url", "origin"],
+  "prompt": "Use `std.url.parse` to write `origin(raw: str) -> Option<str>` that returns `scheme://host[:port]`, keeping an explicit port only, and `path_or_root(raw: str) -> Option<str>` that returns the path or `/` when the path is empty. Test default and explicit ports, paths and malformed URLs.",
+  "body": "pub fn origin(raw: str) -> Option<str> {\n    try {\n        let u = std.url.parse(raw)?\n        let port: str = match u.port {\n            .Some(p) => \":${p}\",\n            .None => \"\",\n        }\n        .Some(\"${u.scheme}://${u.host}${port}\")\n    } catch {\n        std.Malformed { .. } => .None,\n    }\n}\n\npub fn path_or_root(raw: str) -> Option<str> {\n    try {\n        let u = std.url.parse(raw)?\n        if u.path.len() == 0u64 {\n            .Some(\"/\")\n        } else {\n            .Some(u.path.clone())\n        }\n    } catch {\n        std.Malformed { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let a = origin(\"https://example.com:8443/a?x=1\")\n    let b = path_or_root(\"https://example.com\")\n    if a is .Some(\"https://example.com:8443\") && b is .Some(\"/\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"origin keeps the scheme, host and explicit port\" {\n    assert origin(\"https://example.com:8443/a?x=1\") is .Some(\"https://example.com:8443\")\n    assert origin(\"http://example.com/path\") is .Some(\"http://example.com\")\n}\n\ntest \"path_or_root normalizes an empty path\" {\n    assert path_or_root(\"https://example.com\") is .Some(\"/\")\n    assert path_or_root(\"https://example.com/docs/intro\") is .Some(\"/docs/intro\")\n}\n\ntest \"malformed URLs have no origin or path\" {\n    assert origin(\"not a url\") is .None\n    assert path_or_root(\"http://bad host/\") is .None\n}\n",
+  "engine": "vm"
+}

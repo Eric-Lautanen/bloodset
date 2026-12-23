@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "errdefer_cleanup_counter",
+  "title": "Resource cleanup with defer and errdefer",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "defer",
+    "errdefer"
+  ],
+  "prompt": "Write `use_resource(log: Vec<str>, fail_after: u64) -> Vec<str> fails { std.NotFound }` that pushes `open`, uses `defer` to push `close` and `errdefer` to push `rollback` when it fails. Test success and failure cleanup order.",
+  "body": "priv fn use_resource(mut log: Vec<str>, fail_after: u64) -> () fails { std.NotFound } {\n    log.push(\"open\")\n    defer log.push(\"close\")\n    errdefer log.push(\"rollback\")\n    log.push(\"work\")\n    if fail_after == 0u64 {\n        fail std.NotFound {}\n    }\n    log.push(\"commit\")\n}\n\npub fn main() -> u8 {\n    let ok: Vec<str> = []\n    let good: bool = try {\n        use_resource(mut ok, 1u64)?\n        ok == [\"open\", \"work\", \"commit\", \"close\"]\n    } catch {\n        std.NotFound { .. } => false,\n    }\n    if good { 0u8 } else { 1u8 }\n}\n\ntest \"success runs only the deferred close\" {\n    let log: Vec<str> = []\n    use_resource(mut log, 1u64)?\n    assert log.len() == 4u64\n    assert log[0] == \"open\" && log[1] == \"work\" && log[2] == \"commit\" && log[3] == \"close\"\n}\n\ntest \"failure runs errdefer before defer\" {\n    let log: Vec<str> = []\n    let failed: bool = try {\n        use_resource(mut log, 0u64)?\n        false\n    } catch {\n        std.NotFound { .. } => true,\n    }\n    assert failed\n    assert log.len() == 4u64\n    assert log[0] == \"open\" && log[1] == \"work\"\n    assert log[2] == \"rollback\" && log[3] == \"close\"\n}\n"
+}

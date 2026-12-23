@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "base64_padding_cases",
+  "title": "Base64 padding by input length",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "base64",
+    "padding"
+  ],
+  "prompt": "Write `encode(text)` using `std.enc.base64_str(..., .Standard)` and test inputs whose byte lengths need zero, one and two padding characters.",
+  "body": "pub fn encode(text: str) -> str {\n    std.enc.base64_str(std.bytes.of_str(text), .Standard)\n}\n\npub fn decode(text: str) -> Option<str> {\n    try {\n        let raw = std.enc.base64_decode_vec(std.bytes.of_str(text), .Standard)?\n        Option.Some(std.text.from_utf8(raw)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if encode(\"a\") == \"YQ==\" && encode(\"ab\") == \"YWI=\" && encode(\"abc\") == \"YWJj\" && decode(\"YQ==\") == .Some(\"a\") { 0u8 } else { 1u8 }\n}\n\ntest \"lengths map to zero, one or two pad characters\" {\n    assert encode(\"\") == \"\"\n    assert encode(\"a\") == \"YQ==\"\n    assert encode(\"ab\") == \"YWI=\"\n    assert encode(\"abc\") == \"YWJj\"\n    assert encode(\"abcd\") == \"YWJjZA==\"\n}\n\ntest \"encoded text decodes back\" {\n    assert decode(\"YQ==\") == .Some(\"a\")\n    assert decode(\"YWI=\") == .Some(\"ab\")\n    assert decode(\"YWJj\") == .Some(\"abc\")\n    assert decode(encode(\"padding check!\")) == .Some(\"padding check!\")\n}\n"
+}

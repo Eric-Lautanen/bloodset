@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_shuffle_copy_original",
+  "title": "Shuffling a copy leaves the input intact",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "shuffle",
+    "vec"
+  ],
+  "prompt": "Write `shuffled(seed, items) -> Vec<u64>` that copies `items` and calls `Rng.shuffle`, plus `is_sorted(xs)`. Test that the original order is untouched, the output is a permutation and sorting recovers the input.",
+  "body": "pub fn shuffled(seed: u64, items: Vec<u64>) -> Vec<u64> {\n    let copy: Vec<u64> = []\n    for x in items {\n        copy.push(x)\n    }\n    let rng = std.rand.seeded(seed)\n    rng.shuffle(mut copy)\n    copy\n}\n\npub fn is_sorted(xs: Vec<u64>) -> bool {\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i - 1u64] > xs[i] {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let items: Vec<u64> = [1, 2, 3, 4, 5]\n    let mixed = shuffled(3u64, items)\n    let ordered: Vec<u64> = []\n    for x in mixed {\n        ordered.push(x)\n    }\n    ordered.sort()\n    if items == [1, 2, 3, 4, 5] && mixed.len() == 5u64 && is_sorted(ordered) { 0u8 } else { 1u8 }\n}\n\ntest \"shuffling does not mutate the input vector\" {\n    let items: Vec<u64> = [10, 20, 30, 40]\n    let out = shuffled(8u64, items)\n    assert items == [10, 20, 30, 40]\n    assert out.len() == 4u64\n    out.sort()\n    assert out == [10, 20, 30, 40]\n}\n\ntest \"sorted output always matches the input\" {\n    let items: Vec<u64> = [5, 1, 4, 2, 3]\n    let out = shuffled(21u64, items)\n    out.sort()\n    assert is_sorted(out)\n    assert out == [1, 2, 3, 4, 5]\n}\n\ntest \"an empty vector shuffles to empty\" {\n    let empty: Vec<u64> = []\n    assert shuffled(1u64, empty).len() == 0u64\n    assert is_sorted(empty)\n}\n"
+}

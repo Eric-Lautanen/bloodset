@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "hmac_verify_wrong_key",
+  "title": "Verifying HMAC tags with the wrong key",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "hmac",
+    "verify"
+  ],
+  "prompt": "Write `sign(key, data)` returning the HMAC-SHA256 tag as hex and `check(key, data, tag_hex)` that verifies it. Test tampered data, wrong keys and truncated tags.",
+  "body": "pub fn sign_hex(key: str, data: str) -> str {\n    let k: [u8] = key\n    let d: [u8] = data\n    std.enc.hex_str(std.crypto.hmac_sha256(k, d))\n}\n\npub fn check(key: str, data: str, tag_hex: str) -> bool {\n    let k: [u8] = key\n    let d: [u8] = data\n    let tag: Option<Vec<u8>> = try {\n        Option.Some(std.text.from_hex(tag_hex)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n    match tag {\n        .Some(bytes) => std.crypto.hmac_sha256_verify(k, d, bytes.view_of()),\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let tag = sign_hex(\"secret\", \"payload\")\n    if check(\"secret\", \"payload\", tag) && !check(\"other\", \"payload\", tag) { 0u8 } else { 1u8 }\n}\n\ntest \"the right key and data verify\" {\n    let tag = sign_hex(\"secret\", \"payload\")\n    assert tag.len() == 64u64\n    assert check(\"secret\", \"payload\", tag)\n}\n\ntest \"wrong keys, changed data and bad hex fail\" {\n    let tag = sign_hex(\"secret\", \"payload\")\n    assert !check(\"secret\", \"payload!\", tag)\n    assert !check(\"secret!\", \"payload\", tag)\n    assert !check(\"secret\", \"payload\", \"zz\")\n    assert !check(\"secret\", \"payload\", \"abcd\")\n    assert !check(\"secret\", \"payload\", \"\")\n}\n\ntest \"signing is deterministic\" {\n    assert sign_hex(\"k\", \"m\") == sign_hex(\"k\", \"m\")\n    assert sign_hex(\"k\", \"m\") != sign_hex(\"k\", \"n\")\n}\n"
+}

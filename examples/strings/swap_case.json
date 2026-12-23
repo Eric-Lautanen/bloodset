@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "swap_case",
+  "title": "Swap ASCII letter case",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "case"
+  ],
+  "prompt": "Write `swap_case(s: str) -> str` that flips the case of every ASCII letter and leaves all other bytes unchanged, using `std.bytes.Bytes`. Test mixed text, all upper, all lower and punctuation.",
+  "body": "pub fn swap_case(s: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let n = s.len()\n    let i: u64 = 0\n    while i < n {\n        let b = s.byte(i)\n        let flipped = if b >= 'a' && b <= 'z' {\n            b - 32\n        } else if b >= 'A' && b <= 'Z' {\n            b + 32\n        } else {\n            b\n        }\n        out.push_byte(flipped)\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if swap_case(\"Blood\") == \"bLOOD\" { 0 } else { 1 }\n}\n\ntest \"swap_case flips letter case\" {\n    assert swap_case(\"Hello\") == \"hELLO\"\n    assert swap_case(\"HELLO\") == \"hello\"\n    assert swap_case(\"hello\") == \"HELLO\"\n}\n\ntest \"swap_case keeps digits and punctuation\" {\n    assert swap_case(\"Ab3!\") == \"aB3!\"\n    assert swap_case(\"\") == \"\"\n}\n"
+}

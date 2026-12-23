@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "library_card",
+  "title": "Library book copies with borrow and return",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "methods",
+    "state"
+  ],
+  "prompt": "Define `struct Book { title: str, copies: u64, borrowed: u64 }` with functions `available(b: Book) -> u64`, `borrow_copy(mut b: Book) -> bool` that refuses when all copies are out, and `return_copy(mut b: Book) -> bool` that refuses when nothing is borrowed. Test both paths.",
+  "body": "pub struct Book {\n    pub title: str,\n    pub copies: u64,\n    pub borrowed: u64,\n}\n\npub fn available(b: Book) -> u64 {\n    if b.copies > b.borrowed { b.copies - b.borrowed } else { 0 }\n}\n\npub fn borrow_copy(mut b: Book) -> bool {\n    if b.borrowed >= b.copies {\n        return false\n    }\n    b.borrowed += 1\n    true\n}\n\npub fn return_copy(mut b: Book) -> bool {\n    if b.borrowed == 0 {\n        return false\n    }\n    b.borrowed -= 1\n    true\n}\n\npub fn main() -> u8 {\n    let b = Book { title: \"Dune\", copies: 1, borrowed: 0 }\n    let ok = borrow_copy(mut b) && !borrow_copy(mut b) && available(b) == 0\n    let back = return_copy(mut b) && available(b) == 1\n    if ok && back { 0 } else { 1 }\n}\n\ntest \"borrow_copy tracks available copies\" {\n    let b = Book { title: \"Dune\", copies: 2, borrowed: 0 }\n    assert available(b) == 2\n    assert borrow_copy(mut b)\n    assert b.borrowed == 1\n    assert available(b) == 1\n    assert borrow_copy(mut b)\n    assert !borrow_copy(mut b)\n    assert available(b) == 0\n}\n\ntest \"return_copy refuses when nothing is borrowed\" {\n    let b = Book { title: \"Dune\", copies: 2, borrowed: 0 }\n    assert !return_copy(mut b)\n    assert b.borrowed == 0\n    borrow_copy(mut b)\n    assert return_copy(mut b)\n    assert b.borrowed == 0\n}\n"
+}

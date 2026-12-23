@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_walk_bounds",
+  "title": "Bounded random walk with a seeded RNG",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "walk",
+    "seeded"
+  ],
+  "prompt": "Write `walk(seed, steps) -> (i64, i64, i64)` returning the final position, minimum and maximum of a ±1 walk. Test bounds, zero steps, determinism and seed divergence.",
+  "body": "pub fn walk(seed: u64, steps: u64) -> (i64, i64, i64) {\n    let rng = std.rand.seeded(seed)\n    let pos = 0i64\n    let lo = 0i64\n    let hi = 0i64\n    let i = 0u64\n    while i < steps {\n        if rng.below(2u64) == 0u64 {\n            pos -= 1i64\n        } else {\n            pos += 1i64\n        }\n        if pos < lo {\n            lo = pos\n        }\n        if pos > hi {\n            hi = pos\n        }\n        i += 1u64\n    }\n    (pos, lo, hi)\n}\n\npub fn main() -> u8 {\n    let (pos, lo, hi) = walk(3u64, 10u64)\n    if pos >= lo && pos <= hi && lo >= -10i64 && hi <= 10i64 { 0u8 } else { 1u8 }\n}\n\ntest \"walk stays inside the step budget\" {\n    let (pos, lo, hi) = walk(11u64, 50u64)\n    assert lo >= -50i64 && hi <= 50i64\n    assert lo <= 0i64 && hi >= 0i64\n    assert pos >= lo && pos <= hi\n}\n\ntest \"zero steps keep everything at the origin\" {\n    let (pos, lo, hi) = walk(1u64, 0u64)\n    assert pos == 0i64 && lo == 0i64 && hi == 0i64\n}\n\ntest \"same seed repeats the walk\" {\n    assert walk(5u64, 20u64) == walk(5u64, 20u64)\n    assert walk(5u64, 20u64) != walk(6u64, 20u64)\n}\n"
+}

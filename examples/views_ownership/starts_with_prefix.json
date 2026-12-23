@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "starts_with_prefix",
+  "title": "Compare a borrowed string slice to a prefix",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "views",
+    "strings"
+  ],
+  "prompt": "Write `starts_with_prefix(text: str, prefix: str) -> bool` that compares the leading slice `text[0..prefix.len()]` as a borrowed view against `prefix`, returning false when `prefix` is longer than `text`. Test matching, non-matching, empty prefix and longer prefix.",
+  "body": "pub fn starts_with_prefix(text: str, prefix: str) -> bool {\n    if prefix.len() > text.len() {\n        return false\n    }\n    text[0..prefix.len()] == prefix\n}\n\npub fn main() -> u8 {\n    if starts_with_prefix(\"bloodset\", \"blood\") && !starts_with_prefix(\"blood\", \"bloodset\") { 0 } else { 1 }\n}\n\ntest \"starts_with_prefix compares a borrowed slice\" {\n    assert starts_with_prefix(\"bloodset\", \"blood\")\n    assert starts_with_prefix(\"bloodset\", \"bloodset\")\n    assert !starts_with_prefix(\"bloodset\", \"set\")\n}\n\ntest \"starts_with_prefix handles empty and long prefixes\" {\n    assert starts_with_prefix(\"abc\", \"\")\n    assert !starts_with_prefix(\"\", \"a\")\n    assert !starts_with_prefix(\"ab\", \"abc\")\n}\n"
+}

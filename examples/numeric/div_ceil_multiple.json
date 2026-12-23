@@ -1,0 +1,10 @@
+{
+  "category": "numeric",
+  "slug": "div_ceil_multiple",
+  "title": "Ceiling division and next multiple",
+  "difficulty": "beginner",
+  "tags": ["numeric", "integer-division", "rounding"],
+  "prompt": "Write `div_ceil(a: u64, b: u64) -> Option<u64>` that rounds integer division up without adding to `a`, and `ceil_multiple(value: u64, multiple: u64) -> Option<u64>` that rounds a value up to the next multiple. Both return `None` for a zero divisor. Test exact division, non-multiples, zero and division by zero.",
+  "body": "pub fn div_ceil(a: u64, b: u64) -> Option<u64> {\n    if b == 0u64 {\n        return .None\n    }\n    if a == 0u64 {\n        return .Some(0u64)\n    }\n    .Some((a - 1u64) / b + 1u64)\n}\n\npub fn ceil_multiple(value: u64, multiple: u64) -> Option<u64> {\n    match div_ceil(value, multiple) {\n        .Some(q) => {\n            let result = q * multiple\n            if result < value { .None } else { .Some(result) }\n        },\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = div_ceil(9u64, 4u64) == .Some(3u64) && ceil_multiple(9u64, 4u64) == .Some(12u64)\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"div_ceil rounds integer division up\" {\n    assert div_ceil(9u64, 4u64) == .Some(3u64)\n    assert div_ceil(8u64, 4u64) == .Some(2u64)\n    assert div_ceil(0u64, 4u64) == .Some(0u64)\n    assert div_ceil(1u64, 4u64) == .Some(1u64)\n}\n\ntest \"div_ceil rejects division by zero\" {\n    assert div_ceil(9u64, 0u64) is .None\n    assert ceil_multiple(9u64, 0u64) is .None\n}\n\ntest \"ceil_multiple rounds values to the next multiple\" {\n    assert ceil_multiple(9u64, 4u64) == .Some(12u64)\n    assert ceil_multiple(12u64, 4u64) == .Some(12u64)\n    assert ceil_multiple(0u64, 4u64) == .Some(0u64)\n    assert ceil_multiple(13u64, 5u64) == .Some(15u64)\n}\n",
+  "engine": "vm"
+}

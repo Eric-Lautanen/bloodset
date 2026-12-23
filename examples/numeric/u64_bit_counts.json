@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "u64_bit_counts",
+  "title": "Counting leading, trailing and set bits",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "bits",
+    "u64"
+  ],
+  "prompt": "Write `describe(x) -> (u64, u64, u64)` returning `(leading_zeros, trailing_zeros, popcount)` using `std.u64`. Test zero, powers of two and dense masks.",
+  "body": "pub fn describe(x: u64) -> (u64, u64, u64) {\n    (std.u64.leading_zeros(x), std.u64.trailing_zeros(x), std.u64.popcount(x))\n}\n\npub fn main() -> u8 {\n    let (lead, trail, ones) = describe(8u64)\n    if lead == 60u64 && trail == 3u64 && ones == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"powers of two have one set bit\" {\n    let (lead, trail, ones) = describe(1u64)\n    assert lead == 63u64 && trail == 0u64 && ones == 1u64\n    let (lead2, trail2, ones2) = describe(1u64 << 63u64)\n    assert lead2 == 0u64 && trail2 == 63u64 && ones2 == 1u64\n}\n\ntest \"zero has 64 leading and trailing zeros\" {\n    let (lead, trail, ones) = describe(0u64)\n    assert lead == 64u64 && trail == 64u64 && ones == 0u64\n}\n\ntest \"masks count every set bit\" {\n    let (_, _, ones) = describe(0xffu64)\n    assert ones == 8u64\n    let (_, _, all) = describe(std.u64.MAX)\n    assert all == 64u64\n    let (lead, trail, ones) = describe(0b1010_0000u64)\n    assert lead == 56u64 && trail == 5u64 && ones == 2u64\n}\n"
+}

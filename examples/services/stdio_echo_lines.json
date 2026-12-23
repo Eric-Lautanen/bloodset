@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_echo_lines",
+  "title": "Echoing stdin lines to captured stdout",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "stdio",
+    "lines"
+  ],
+  "prompt": "Read lines with `StdinLineReader` under `Stdio.Capture`, write each trimmed line back as `> line` with `write_out`, and test the captured streams.",
+  "body": "priv fn echo_lines() -> Vec<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let seen: Vec<str> = []\n    while reader.next_line()? is .Some(line) {\n        let text = line.trim()\n        std.sys.Stdio.write_out(\"> ${text}\\n\")?\n        seen.push(text.clone())\n    }\n    seen\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Stdio.Capture } {\n        let ok: bool = try {\n            std.sys.Stdio.Capture.feed_text(\"one\\ntwo\\n\")\n            let seen = echo_lines()?\n            seen.len() == 2u64 && std.sys.Stdio.Capture.stdout_text()? == \"> one\\n> two\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n        if ok { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"echo_lines trims input and mirrors it to stdout\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  first  \\nsecond\\n\")\n        let seen = echo_lines()?\n        assert seen.len() == 2u64\n        assert seen[0] == \"first\" && seen[1] == \"second\"\n        assert std.sys.Stdio.Capture.stdout_text()? == \"> first\\n> second\\n\"\n        assert std.sys.Stdio.Capture.stdin_left() == 0u64\n    }\n}\n\ntest \"empty input produces no output\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        let seen = echo_lines()?\n        assert seen.len() == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_odd_table",
+  "title": "Bounded parallel table of odd numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "for_n_bounded",
+    "tasks"
+  ],
+  "prompt": "Write `odds(n)` using `std.tasks.for_n_bounded<u64>(n, 2u64, ...)` returning `2*i + 1` for `i in 0..n`. Test values, the empty case and the total.",
+  "body": "pub fn odds(n: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<u64>(n, 2u64, |i: u64| -> u64 { i * 2u64 + 1u64 })\n}\n\npub fn odd_sum(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in odds(n) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs = odds(4u64)\n        xs.len() == 4u64 && odd_sum(4u64) == 16u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"odds produces ascending odd numbers\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = odds(5u64)\n        assert xs.len() == 5u64\n        assert xs[0] == 1u64 && xs[1] == 3u64 && xs[2] == 5u64 && xs[4] == 9u64\n    }\n}\n\ntest \"zero rows give an empty table and zero sum\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert odds(0u64).len() == 0u64\n        assert odd_sum(0u64) == 0u64\n        assert odd_sum(1u64) == 1u64\n    }\n}\n"
+}

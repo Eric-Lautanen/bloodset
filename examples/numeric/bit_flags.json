@@ -1,0 +1,10 @@
+{
+  "category": "numeric",
+  "slug": "bit_flags",
+  "title": "Set, clear and test flag bits",
+  "difficulty": "beginner",
+  "tags": ["numeric", "bits", "flags"],
+  "prompt": "Define a copyable `Flags { bits: u64 }` and write `with_flag`, `without_flag` and `has_flag` that set, clear and test one bit index. Indexes of 64 or more must be ignored. Test setting, clearing while keeping other bits, and out-of-range indexes.",
+  "body": "@derive(Copy, Eq)\npub struct Flags {\n    pub bits: u64,\n}\n\npub fn with_flag(f: Flags, index: u64) -> Flags {\n    if index < 64u64 {\n        Flags { bits: f.bits | (1u64 << index) }\n    } else {\n        f\n    }\n}\n\npub fn without_flag(f: Flags, index: u64) -> Flags {\n    if index < 64u64 {\n        Flags { bits: f.bits & (std.u64.MAX ^ (1u64 << index)) }\n    } else {\n        f\n    }\n}\n\npub fn has_flag(f: Flags, index: u64) -> bool {\n    index < 64u64 && std.u64.bit(f.bits, index)\n}\n\npub fn main() -> u8 {\n    let f = with_flag(Flags { bits: 0u64 }, 3u64)\n    let g = without_flag(f, 3u64)\n    if has_flag(f, 3u64) && !has_flag(g, 3u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"with_flag and has_flag set and read a bit\" {\n    let f = with_flag(Flags { bits: 0u64 }, 3u64)\n    assert has_flag(f, 3u64)\n    assert !has_flag(f, 2u64)\n    assert f.bits == 8u64\n}\n\ntest \"without_flag clears only the chosen bit\" {\n    let f = with_flag(with_flag(Flags { bits: 0u64 }, 1u64), 5u64)\n    let g = without_flag(f, 1u64)\n    assert g.bits == 32u64\n    assert has_flag(g, 5u64) && !has_flag(g, 1u64)\n}\n\ntest \"out-of-range flag indexes are ignored\" {\n    let f = with_flag(Flags { bits: 0u64 }, 64u64)\n    assert f.bits == 0u64\n    assert !has_flag(f, 64u64)\n    let g = without_flag(Flags { bits: 7u64 }, 99u64)\n    assert g.bits == 7u64\n}\n",
+  "engine": "vm"
+}

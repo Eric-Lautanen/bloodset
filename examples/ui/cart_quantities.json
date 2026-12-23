@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "cart_quantities",
+  "title": "Shopping cart quantities and total",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "state",
+    "ecommerce"
+  ],
+  "prompt": "Build a cart UI: `Msg { Inc(u64), Dec(u64) }`, `State { qty: [u64; 3] }`, `apply` changing one quantity with a zero floor, a `total(s)` helper using a `PRICES` table, and `draw` showing the total and three action buttons. Test quantity changes, total math and a headless render.",
+  "body": "const PRICES: [u64; 3] = [250, 120, 400]\n\n@derive(Copy, Eq)\npub enum Msg { Inc(u64), Dec(u64) }\n\n@derive(Copy)\npub struct State { pub qty: [u64; 3] }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Inc(i) => s.qty[i] += 1u64,\n        .Dec(i) => {\n            if s.qty[i] > 0u64 {\n                s.qty[i] -= 1u64\n            }\n        },\n    }\n}\n\npriv fn total(s: State) -> u64 {\n    let cents = 0u64\n    let i = 0u64\n    while i < 3u64 {\n        cents += s.qty[i] * PRICES[i]\n        i += 1u64\n    }\n    cents\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 6.0 }) { mut v =>\n        v.text(\"total\", \"Total: ${total(s)} cents\", ui.StyleId.none())\n        v.row(\"items\", ui.Box { gap: 6.0 }) { mut v =>\n            v.button(\"inc-0\", \"Add tea\", .Inc(0))\n            v.button(\"inc-1\", \"Add cake\", .Inc(1))\n            v.button(\"dec-0\", \"Remove tea\", .Dec(0))\n        }\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"inc adds price and dec stops at zero\" {\n    let s = State { qty: [1, 0, 0] }\n    assert total(s) == 250\n    apply(mut s, .Inc(1))\n    assert total(s) == 370\n    apply(mut s, .Dec(0))\n    apply(mut s, .Dec(0))\n    assert s.qty[0] == 0\n    assert total(s) == 120\n}\n\ntest \"cart renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { qty: [2, 1, 0] }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

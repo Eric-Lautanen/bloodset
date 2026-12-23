@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_pure_helpers",
+  "title": "Budget checks on allocation-free helpers",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "budget",
+    "allocation"
+  ],
+  "prompt": "Annotate `gcd` and `is_palindrome` with `@budget(max_heap_allocs: 0)` so tests fail if they touch the heap, and wire both from `main`. Test Euclid edge cases and a byte-scanning palindrome check including empty and even-length strings.",
+  "body": "@budget(max_heap_allocs: 0)\npub fn gcd(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    x\n}\n\n@budget(max_heap_allocs: 0)\npub fn is_palindrome(text: str) -> bool {\n    if text.len() < 2u64 {\n        return true\n    }\n    let lo = 0u64\n    let hi = text.len() - 1u64\n    while lo < hi {\n        if text.byte(lo) != text.byte(hi) {\n            return false\n        }\n        lo += 1u64\n        hi -= 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let _ = gcd(12u64, 8u64)\n    let _ = is_palindrome(\"aba\")\n    0\n}\n\ntest \"gcd needs no heap allocation\" {\n    assert gcd(48u64, 18u64) == 6u64\n    assert gcd(7u64, 0u64) == 7u64\n    assert gcd(0u64, 9u64) == 9u64\n}\n\ntest \"is_palindrome scans bytes without allocating\" {\n    assert is_palindrome(\"level\")\n    assert is_palindrome(\"\")\n    assert !is_palindrome(\"ab\")\n    assert is_palindrome(\"abba\")\n    assert !is_palindrome(\"blood\")\n}\n"
+}

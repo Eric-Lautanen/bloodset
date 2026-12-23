@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "sum_multiples",
+  "title": "Sum multiples up to a limit",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "math"
+  ],
+  "prompt": "Write `sum_multiples(step: u64, limit: u64) -> u64` that adds every positive multiple of `step` up to and including `limit`. Return 0 when `step` is 0. Test a normal case, no matches, and step 1.",
+  "body": "pub fn sum_multiples(step: u64, limit: u64) -> u64 {\n    if step == 0 {\n        return 0\n    }\n    let total = 0\n    let n = step\n    while n <= limit {\n        total += n\n        n += step\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if sum_multiples(3, 10) == 18 && sum_multiples(0, 10) == 0 { 0 } else { 1 }\n}\n\ntest \"sum_multiples adds matching numbers\" {\n    assert sum_multiples(3, 10) == 18\n    assert sum_multiples(1, 5) == 15\n    assert sum_multiples(5, 5) == 5\n}\n\ntest \"sum_multiples handles empty ranges and zero step\" {\n    assert sum_multiples(5, 4) == 0\n    assert sum_multiples(0, 10) == 0\n    assert sum_multiples(1, 0) == 0\n}\n"
+}

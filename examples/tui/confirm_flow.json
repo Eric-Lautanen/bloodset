@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "confirm_flow",
+  "title": "Terminal UI delete confirmation flow",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "dialog",
+    "state"
+  ],
+  "prompt": "Build a terminal UI delete flow: `Msg { Ask, Confirm, Cancel }`, `State { open, deleted }`, `update` transitioning between saved, asking, cancelled and deleted, and a `draw` that shows the status text, a Delete button and `tui.kit.confirm_dialog` while open. Test transitions and dialog rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Ask, Confirm, Cancel }\n\n@derive(Copy)\npub struct State { pub open: bool, pub deleted: bool }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        if s.deleted {\n            v.text(\"Note deleted\", .{ bold: true })\n        } else {\n            v.text(\"Note saved\", .{ bold: false })\n            v.button(\"ask\", \"Delete...\", .Ask)\n        }\n        if s.open {\n            tui.kit.confirm_dialog(mut v, \"dlg\", \"Delete note?\", \"This cannot be undone.\", .Confirm, .Cancel, ok_label: \"Delete\", cancel_label: \"Cancel\")\n        }\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Ask => {\n            s.open = true\n            .Redraw\n        },\n        .Confirm => {\n            s.open = false\n            s.deleted = true\n            .Redraw\n        },\n        .Cancel => {\n            s.open = false\n            .Redraw\n        },\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"confirm moves to deleted and cancel stays saved\" {\n    let state = State { open: false, deleted: false }\n    let _ = update(mut state, .Ask)\n    assert state.open\n    let _ = update(mut state, .Cancel)\n    assert !state.open && !state.deleted\n    let _ = update(mut state, .Ask)\n    let _ = update(mut state, .Confirm)\n    assert !state.open && state.deleted\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Note deleted\")\n}\n\ntest \"open dialog renders its labels\" {\n    let state = State { open: true, deleted: false }\n    let app = tui.TestApp.new<Msg>(44, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Delete note?\")\n    assert app.contains(\"Cancel\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

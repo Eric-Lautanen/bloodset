@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "coin_ways",
+  "title": "Count coin combinations for an amount",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "coins"
+  ],
+  "prompt": "Write `coin_ways(amount: u64, coins: Vec<u64>) -> u64` that counts the number of distinct combinations of `coins` that add up to `amount` using bottom-up dynamic programming. Test a classic coin set, zero amount, and an amount that cannot be made.",
+  "body": "pub fn coin_ways(amount: u64, coins: Vec<u64>) -> u64 {\n    let dp: Vec<u64> = []\n    let i = 0\n    while i <= amount {\n        dp.push(0u64)\n        i += 1\n    }\n    dp[0] = 1\n    for coin in coins {\n        if coin > 0 {\n            let a = coin\n            while a <= amount {\n                dp[a] += dp[a - coin]\n                a += 1\n            }\n        }\n    }\n    dp[amount]\n}\n\npub fn main() -> u8 {\n    let coins: Vec<u64> = [1, 2, 5]\n    if coin_ways(5, coins) == 4 { 0 } else { 1 }\n}\n\ntest \"coin_ways counts combinations regardless of order\" {\n    let coins: Vec<u64> = [1, 2, 5]\n    assert coin_ways(5, coins) == 4\n    let pair: Vec<u64> = [2, 5]\n    assert coin_ways(7, pair) == 1\n}\n\ntest \"coin_ways handles empty targets and impossible amounts\" {\n    let coins: Vec<u64> = [1, 2, 5]\n    assert coin_ways(0, coins) == 1\n    let twos: Vec<u64> = [2]\n    assert coin_ways(3, twos) == 0\n    let none: Vec<u64> = []\n    assert coin_ways(5, none) == 0\n}\n"
+}

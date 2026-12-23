@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tab_switcher",
+  "title": "Terminal UI tab switcher",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "tabs",
+    "state"
+  ],
+  "prompt": "Build a terminal UI tab bar: `Msg { Select(u64) }`, `State { tab }`, a `tab_name(tab)` helper mapping 0/1/2 to Overview/Logs/Settings, `draw` showing the active tab and three tab buttons, and `update` selecting tabs. Test switching through `update` and rendering the active tab with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Select(u64) }\n\n@derive(Copy)\npub struct State { pub tab: u64 }\n\npriv fn tab_name(tab: u64) -> str {\n    if tab == 0u64 {\n        \"Overview\"\n    } else if tab == 1u64 {\n        \"Logs\"\n    } else {\n        \"Settings\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Tab: ${tab_name(s.tab)}\", .{ bold: true })\n        v.button(\"tab-0\", \"Overview\", .Select(0))\n        v.button(\"tab-1\", \"Logs\", .Select(1))\n        v.button(\"tab-2\", \"Settings\", .Select(2))\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Select(i) => {\n            s.tab = i\n            .Redraw\n        },\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"select updates the active tab label\" {\n    let state = State { tab: 0 }\n    let _ = update(mut state, .Select(1u64))\n    assert state.tab == 1\n    assert tab_name(state.tab) == \"Logs\"\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Tab: Logs\")\n    assert app.contains(\"Settings\")\n}\n\ntest \"unknown tab numbers fall back to settings\" {\n    assert tab_name(9u64) == \"Settings\"\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "xor_stream_hex",
+  "title": "Repeating-key XOR with hex output",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "xor",
+    "hex"
+  ],
+  "prompt": "Implement a repeating-key XOR helper: `xor_bytes(data, key)` cycles the key over the data and returns an empty Vec for an empty key, `xor_hex(text, key)` returns lowercase hex, and `decrypt_hex(hex, key)` decodes hex, XORs it back and validates UTF-8. Test a known hex result, a round-trip, and malformed inputs.",
+  "body": "pub fn xor_bytes(data: [u8], key: [u8]) -> Vec<u8> {\n    let out: Vec<u8> = []\n    if key.len() == 0u64 {\n        return out\n    }\n    let i = 0u64\n    while i < data.len() {\n        out.push(data[i] ^ key[i % key.len()])\n        i += 1u64\n    }\n    out\n}\n\npub fn xor_hex(text: str, key: str) -> str {\n    let data = std.bytes.of_str(text)\n    let k = std.bytes.of_str(key)\n    let out = xor_bytes(data, k)\n    std.enc.hex_str(out.view_of())\n}\n\npub fn decrypt_hex(hex: str, key: str) -> Option<str> {\n    let decoded: Vec<u8> = try {\n        std.enc.hex_decode_vec(hex)?\n    } catch {\n        std.Malformed { .. } => return .None,\n    }\n    let k = std.bytes.of_str(key)\n    let plain = xor_bytes(decoded.view_of(), k)\n    let text: str = try {\n        std.text.from_utf8(plain)?\n    } catch {\n        std.Malformed { .. } => return .None,\n    }\n    .Some(text)\n}\n\npub fn main() -> u8 {\n    if xor_hex(\"ab\", \"kk\") != \"0a09\" {\n        return 1u8\n    }\n    match decrypt_hex(\"0a09\", \"kk\") {\n        .Some(text) => if text == \"ab\" { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"xor cycles the key and emits hex\" {\n    assert xor_hex(\"ab\", \"kk\") == \"0a09\"\n    assert xor_hex(\"\", \"key\") == \"\"\n    assert xor_hex(\"abc\", \"\") == \"\"\n    assert xor_bytes(std.bytes.of_str(\"ab\"), std.bytes.of_str(\"kc\")) == [10u8, 1u8]\n}\n\ntest \"decrypt_hex undoes xor_hex\" {\n    let key = \"secret\"\n    let encoded = xor_hex(\"hello blood\", key)\n    match decrypt_hex(encoded, key) {\n        .Some(text) => assert text == \"hello blood\",\n        .None => assert false,\n    }\n}\n\ntest \"decrypt_hex rejects bad hex and wrong keys\" {\n    assert decrypt_hex(\"zz\", \"key\") is .None\n    assert decrypt_hex(\"0a\", \"key\") == .Some(\"a\")\n    assert decrypt_hex(\"\", \"key\") == .Some(\"\")\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "priority_fee",
+  "title": "Shipping priority enum computes days and fees",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match",
+    "pricing"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) enum Priority { Standard, Express, Overnight }` with methods `days(p) -> u64`, `fee_cents(p, grams: u64) -> u64` using a base fee plus a per-100-gram surcharge, and `from_name(name: str) -> Option<Priority>`. Test every variant and an unknown name.",
+  "body": "@derive(Copy, Eq, Show)\npub enum Priority {\n    Standard,\n    Express,\n    Overnight,\n}\n\npub fn Priority.days(p: Priority) -> u64 {\n    match p {\n        .Standard => 5u64,\n        .Express => 2u64,\n        .Overnight => 1u64,\n    }\n}\n\npub fn Priority.fee_cents(p: Priority, grams: u64) -> u64 {\n    let base: u64 = match p {\n        .Standard => 400u64,\n        .Express => 900u64,\n        .Overnight => 2500u64,\n    }\n    let per_100g: u64 = match p {\n        .Standard => 25u64,\n        .Express => 60u64,\n        .Overnight => 120u64,\n    }\n    base + grams / 100u64 * per_100g\n}\n\npub fn Priority.from_name(name: str) -> Option<Priority> {\n    match name {\n        \"standard\" => .Some(.Standard),\n        \"express\" => .Some(.Express),\n        \"overnight\" => .Some(.Overnight),\n        _ => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let p = Priority.from_name(\"express\") ?? .Standard\n    if p.days() == 2 && p.fee_cents(250) == 1020 { 0 } else { 1 }\n}\n\ntest \"days returns the delivery time per priority\" {\n    assert Priority.Standard.days() == 5\n    assert Priority.Express.days() == 2\n    assert Priority.Overnight.days() == 1\n}\n\ntest \"fee_cents adds the weight surcharge\" {\n    assert Priority.Standard.fee_cents(0) == 400\n    assert Priority.Standard.fee_cents(250) == 450\n    assert Priority.Express.fee_cents(250) == 1020\n    assert Priority.Overnight.fee_cents(500) == 3100\n}\n\ntest \"from_name maps known names and rejects others\" {\n    assert Priority.from_name(\"standard\") == .Some(.Standard)\n    assert Priority.from_name(\"overnight\") == .Some(.Overnight)\n    assert Priority.from_name(\"same-day\") is .None\n}\n"
+}

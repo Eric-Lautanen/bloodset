@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_enum_variants",
+  "title": "Deriving Show for payload enums",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "enum"
+  ],
+  "prompt": "Define `Event { Tick, Message(str), Progress { done: u64, total: u64 }, Failed(u64) }` deriving `Show, Eq`. Test the rendered text for each variant and equality of values.",
+  "body": "@derive(Show, Eq)\npub enum Event {\n    Tick,\n    Message(str),\n    Progress { done: u64, total: u64 },\n    Failed(u64),\n}\n\npub fn render(e: Event) -> str {\n    std.text.show(e)\n}\n\npub fn main() -> u8 {\n    let text = render(Event.Progress { done: 1u64, total: 4u64 })\n    if text.contains(\"Progress\") && text.contains(\"4\") { 0u8 } else { 1u8 }\n}\n\ntest \"each variant shows its name and payload\" {\n    assert render(Event.Tick) == \"Event.Tick\"\n    assert render(Event.Message(\"hi\")).contains(\"Message\") && render(Event.Message(\"hi\")).contains(\"hi\")\n    assert render(Event.Progress { done: 2u64, total: 9u64 }).contains(\"done\")\n    assert render(Event.Failed(404u64)).contains(\"404\")\n}\n\ntest \"equality compares variant and payload\" {\n    assert Event.Tick == Event.Tick\n    assert Event.Message(\"a\") == Event.Message(\"a\")\n    assert Event.Message(\"a\") != Event.Message(\"b\")\n    assert Event.Failed(1u64) != Event.Failed(2u64)\n    assert Event.Progress { done: 1u64, total: 2u64 } != Event.Progress { done: 2u64, total: 1u64 }\n}\n"
+}

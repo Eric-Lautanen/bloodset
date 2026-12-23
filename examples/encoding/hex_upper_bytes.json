@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "hex_upper_bytes",
+  "title": "Uppercase hex encoding of raw bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hex",
+    "bytes"
+  ],
+  "prompt": "Write `to_upper_hex(bytes)` using `std.enc.hex_str_in(..., .Upper)` and `decode_bytes(hex)` using `hex_decode_vec`. Test raw byte values and malformed input.",
+  "body": "pub fn to_upper_hex(bytes: [u8]) -> str {\n    std.enc.hex_str_in(bytes, .Upper)\n}\n\npub fn decode_bytes(hex: str) -> Option<Vec<u8>> {\n    try {\n        Option.Some(std.enc.hex_decode_vec(hex)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let raw: [u8] = [0u8, 15u8, 16u8, 255u8]\n    if to_upper_hex(raw) == \"000F10FF\" && decode_bytes(\"00FF\") is .Some(_) { 0u8 } else { 1u8 }\n}\n\ntest \"upper hex pads single nibbles\" {\n    assert to_upper_hex([0u8, 1u8, 15u8]) == \"00010F\"\n    assert to_upper_hex([255u8]) == \"FF\"\n    let empty: [u8] = []\n    assert to_upper_hex(empty) == \"\"\n}\n\ntest \"decode_bytes accepts both hex cases\" {\n    match decode_bytes(\"000F10FF\") {\n        .Some(bs) => {\n            assert bs.len() == 4u64\n            assert bs[0] == 0u8 && bs[1] == 15u8 && bs[2] == 16u8 && bs[3] == 255u8\n        },\n        .None => assert false,\n    }\n    match decode_bytes(\"000f10ff\") {\n        .Some(bs) => assert bs[3] == 255u8,\n        .None => assert false,\n    }\n}\n\ntest \"malformed hex returns None\" {\n    assert decode_bytes(\"0\") is .None\n    assert decode_bytes(\"zz\") is .None\n    assert decode_bytes(\"0g\") is .None\n}\n"
+}

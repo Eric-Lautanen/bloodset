@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "shared_value_read",
+  "title": "Reading shared values through Shared.with",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "shared",
+    "refcount"
+  ],
+  "prompt": "Use `Shared.new`, `share`, `with` and `strong_count` to write `read_all() -> (u64, u64, u64)` returning the shared value, the value doubled through a closure and the reference count. Test cloning and release.",
+  "body": "pub fn read_all() -> (u64, u64, u64) {\n    let base = Shared.new<u64>(21u64)\n    let second = base.share()\n    let third = second.share()\n    let value = third.with(|v: u64| -> u64 { v })\n    let doubled = second.with(|v: u64| -> u64 { v * 2u64 })\n    let count = base.strong_count()\n    Shared.release<u64>(move third)\n    Shared.release<u64>(move second)\n    Shared.release<u64>(move base)\n    (value, doubled, count)\n}\n\npub fn main() -> u8 {\n    let (value, doubled, count) = read_all()\n    if value == 21u64 && doubled == 42u64 && count == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sharing keeps the same value visible to every handle\" {\n    let base = Shared.new<u64>(7u64)\n    let extra = base.share()\n    assert base.strong_count() == 2u64\n    assert extra.with(|v: u64| -> u64 { v + 1u64 }) == 8u64\n    assert base.with(|v: u64| -> u64 { v }) == 7u64\n    Shared.release<u64>(move extra)\n    assert base.strong_count() == 1u64\n    Shared.release<u64>(move base)\n}\n\ntest \"read_all reports three live references before release\" {\n    let (_, _, count) = read_all()\n    assert count == 3u64\n}\n"
+}

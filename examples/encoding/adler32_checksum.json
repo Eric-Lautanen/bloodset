@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "adler32_checksum",
+  "title": "Adler-32 checksum",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "checksum",
+    "bytes"
+  ],
+  "prompt": "Implement `adler32(data: [u8]) -> u64` with the two 16-bit sums reduced modulo 65521 and packed as `b << 16 | a`, plus `adler32_text(text: str) -> u64`. Test the standard vectors for the empty string, `a` and `Wikipedia`, a raw byte slice, and check that one changed byte changes the checksum.",
+  "body": "pub fn adler32(data: [u8]) -> u64 {\n    let a = 1u64\n    let b = 0u64\n    for byte in data {\n        a = (a + byte.to_u64()) % 65521u64\n        b = (b + a) % 65521u64\n    }\n    (b << 16u64) | a\n}\n\npub fn adler32_text(text: str) -> u64 {\n    adler32(std.bytes.of_str(text))\n}\n\npub fn main() -> u8 {\n    if adler32_text(\"Wikipedia\") == 0x11e60398u64 { 0u8 } else { 1u8 }\n}\n\ntest \"adler32 matches standard vectors\" {\n    assert adler32_text(\"\") == 1u64\n    assert adler32_text(\"a\") == 0x00620062u64\n    assert adler32_text(\"Wikipedia\") == 0x11e60398u64\n}\n\ntest \"adler32 accepts raw bytes and detects single byte changes\" {\n    let raw: Vec<u8> = [0u8, 1u8, 255u8]\n    assert adler32(raw.view_of()) == 17039617u64\n    assert adler32_text(\"hello\") != adler32_text(\"hellp\")\n}\n"
+}

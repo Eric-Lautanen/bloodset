@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "longest_common_subsequence",
+  "title": "Longest common subsequence length",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "strings"
+  ],
+  "prompt": "Write `lcs_len(a: str, b: str) -> u64` that returns the length of the longest common subsequence of two strings using a single rolling DP row over the bytes. Test a shared subsequence, no shared characters, and an empty input.",
+  "body": "pub fn lcs_len(a: str, b: str) -> u64 {\n    let prev: Vec<u64> = []\n    let k = 0\n    while k <= b.len() {\n        prev.push(0u64)\n        k += 1\n    }\n    let i = 0\n    while i < a.len() {\n        let curr: Vec<u64> = [0u64]\n        let j = 1\n        while j <= b.len() {\n            if a.byte(i) == b.byte(j - 1) {\n                curr.push(prev[j - 1] + 1)\n            } else {\n                let left = curr[j - 1]\n                let up = prev[j]\n                curr.push(if left > up { left } else { up })\n            }\n            j += 1\n        }\n        prev = curr\n        i += 1\n    }\n    prev[b.len()]\n}\n\npub fn main() -> u8 {\n    if lcs_len(\"abcde\", \"ace\") == 3 { 0 } else { 1 }\n}\n\ntest \"lcs_len finds common subsequences\" {\n    assert lcs_len(\"abcde\", \"ace\") == 3\n    assert lcs_len(\"blood\", \"bold\") == 3\n    assert lcs_len(\"same\", \"same\") == 4\n}\n\ntest \"lcs_len returns zero when nothing matches\" {\n    assert lcs_len(\"abc\", \"xyz\") == 0\n    assert lcs_len(\"\", \"abc\") == 0\n    assert lcs_len(\"abc\", \"\") == 0\n}\n"
+}

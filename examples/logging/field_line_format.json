@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "field_line_format",
+  "title": "Format log fields into a text line",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "formatting"
+  ],
+  "prompt": "Write `field_text(field)` rendering any `std.log.Field` variant as `key=value`, `format_fields(fields)` joining them with single spaces, and `event_line(ts, level, msg, fields)` producing `ts=N level=name msg=text key=value ...` with no trailing space for empty fields. Test each field kind and a full event line.",
+  "body": "pub fn field_text(f: std.log.Field) -> str {\n    match f {\n        .Str(k, v) => \"${k}=${v}\",\n        .Int(k, v) => \"${k}=${v}\",\n        .Uint(k, v) => \"${k}=${v}\",\n        .Float(k, v) => \"${k}=${v}\",\n        .Bool(k, v) => \"${k}=${v}\",\n    }\n}\n\npub fn format_fields(fields: Vec<std.log.Field>) -> str {\n    let parts: Vec<str> = []\n    for field in fields {\n        parts.push(field_text(field))\n    }\n    std.text.join(parts, \" \")\n}\n\npub fn event_line(ts: u64, level: std.log.Level, msg: str, fields: Vec<std.log.Field>) -> str {\n    let tail = format_fields(fields)\n    if tail.len() == 0u64 {\n        \"ts=${ts} level=${level.as_str()} msg=${msg}\"\n    } else {\n        \"ts=${ts} level=${level.as_str()} msg=${msg} ${tail}\"\n    }\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [.Str(\"method\", \"GET\"), .Uint(\"status\", 200u64)]\n    let line = event_line(7u64, .Info, \"started\", fields)\n    if line == \"ts=7 level=info msg=started method=GET status=200\" { 0u8 } else { 1u8 }\n}\n\ntest \"every field variant renders key equals value\" {\n    assert field_text(.Str(\"method\", \"POST\")) == \"method=POST\"\n    assert field_text(.Int(\"delta\", -3i64)) == \"delta=-3\"\n    assert field_text(.Uint(\"status\", 201u64)) == \"status=201\"\n    assert field_text(.Bool(\"cached\", true)) == \"cached=true\"\n    assert field_text(.Float(\"ratio\", 0.25f64)) == \"ratio=0.25\"\n}\n\ntest \"format_fields joins with spaces and keeps empty input empty\" {\n    let none: Vec<std.log.Field> = []\n    assert format_fields(none) == \"\"\n    let fields: Vec<std.log.Field> = [.Str(\"user\", \"ada\"), .Uint(\"tries\", 2u64)]\n    assert format_fields(fields) == \"user=ada tries=2\"\n}\n\ntest \"event_line omits the trailing space without fields\" {\n    let none: Vec<std.log.Field> = []\n    assert event_line(0u64, .Error, \"boom\", none) == \"ts=0 level=error msg=boom\"\n    let fields: Vec<std.log.Field> = [.Bool(\"ok\", false)]\n    assert event_line(12u64, .Warn, \"slow\", fields) == \"ts=12 level=warn msg=slow ok=false\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "latch_countdown_by",
+  "title": "Batch countdown with Latch.count_down_by",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "latch",
+    "coordination"
+  ],
+  "prompt": "Write `release_steps(latch, steps, per_step) -> (u64, bool)` that counts down by `per_step` for each step and returns the remaining count and whether the latch opened. Test opening on the last step and overshooting to zero.",
+  "body": "pub fn release_steps(latch: std.sync.Latch, steps: u64, per_step: u64) -> (u64, bool) {\n    let i = 0u64\n    while i < steps {\n        latch.count_down_by(per_step)\n        i += 1u64\n    }\n    (latch.count(), latch.try_wait())\n}\n\npub fn main() -> u8 {\n    let latch = std.sync.Latch.new(10u64)\n    let (left, open) = release_steps(latch, 2u64, 3u64)\n    if left == 4u64 && !open { 0u8 } else { 1u8 }\n}\n\ntest \"latch opens when the count reaches zero\" {\n    let latch = std.sync.Latch.new(6u64)\n    let (left, open) = release_steps(latch, 1u64, 4u64)\n    assert left == 2u64 && !open\n    let (left2, open2) = release_steps(latch, 1u64, 2u64)\n    assert left2 == 0u64 && open2\n}\n\ntest \"overshooting saturates at zero\" {\n    let latch = std.sync.Latch.new(3u64)\n    let (left, open) = release_steps(latch, 2u64, 10u64)\n    assert left == 0u64 && open\n    let (left2, open2) = release_steps(latch, 1u64, 1u64)\n    assert left2 == 0u64 && open2\n}\n\ntest \"zero steps leave the latch closed\" {\n    let latch = std.sync.Latch.new(2u64)\n    let (left, open) = release_steps(latch, 0u64, 5u64)\n    assert left == 2u64 && !open\n}\n"
+}

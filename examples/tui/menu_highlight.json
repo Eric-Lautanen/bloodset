@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "menu_highlight",
+  "title": "Terminal UI menu with wrapping cursor",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "menu",
+    "navigation"
+  ],
+  "prompt": "Build a terminal UI menu: `Msg { Up, Down }`, `State { cursor }`, `apply` moving the cursor with wrap-around across four items, a `marker(s, i)` helper returning `>` for the active row, and a `draw` with bold active text plus Up/Down buttons. Test wrap-around and the highlighted render.",
+  "body": "const ITEMS: [str; 4] = [\"New\", \"Open\", \"Save\", \"Quit\"]\n\n@derive(Copy)\npub enum Msg { Up, Down }\n\n@derive(Copy)\npub struct State { pub cursor: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Up => {\n            if s.cursor > 0u64 {\n                s.cursor -= 1u64\n            } else {\n                s.cursor = 3u64\n            }\n        },\n        .Down => {\n            if s.cursor + 1u64 < 4u64 {\n                s.cursor += 1u64\n            } else {\n                s.cursor = 0u64\n            }\n        },\n    }\n}\n\npriv fn marker(s: State, i: u64) -> str {\n    if s.cursor == i { \">\" } else { \" \" }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        for i in 0..4u64 {\n            v.text(\"${marker(s, i)} ${ITEMS[i]}\", .{ bold: s.cursor == i })\n        }\n        v.row(tui.Box { padding: .all(1) }) { mut v =>\n            v.button(\"up\", \"Up\", .Up)\n            v.button(\"down\", \"Down\", .Down)\n        }\n    }\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"menu cursor wraps at both ends\" {\n    let s = State { cursor: 0 }\n    apply(mut s, .Up)\n    assert s.cursor == 3\n    apply(mut s, .Down)\n    assert s.cursor == 0\n    apply(mut s, .Down)\n    assert s.cursor == 1\n    assert marker(s, 1) == \">\" && marker(s, 0) == \" \"\n}\n\ntest \"highlighted menu renders labels\" {\n    let state = State { cursor: 2 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"> Save\")\n    assert app.contains(\"Quit\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

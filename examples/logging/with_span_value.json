@@ -1,0 +1,12 @@
+{
+  "category": "logging",
+  "slug": "with_span_value",
+  "title": "Returning values from std.Log.with_span",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "span"
+  ],
+  "prompt": "Write `compute(x)` using `std.Log.with_span` to wrap a calculation and return its value. Test under `std.Log.Null`.",
+  "body": "priv fn compute(x: u64) -> u64 needs { std.Log } {\n    std.Log.with_span(\"compute\", || -> u64 {\n        x * 3u64 + 1u64\n    })\n}\n\npub fn main() -> u8 {\n    provide { std.Log.Null } {\n        if compute(4u64) == 13u64 { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"with_span returns the closure value\" {\n    provide { std.Log.Null } {\n        assert compute(0u64) == 1u64\n        assert compute(4u64) == 13u64\n        assert compute(10u64) == 31u64\n    }\n}\n\ntest \"with_span nests cleanly\" {\n    provide { std.Log.Null } {\n        let outer = std.Log.with_span(\"outer\", || -> u64 {\n            let inner = std.Log.with_span(\"inner\", || -> u64 { 5u64 })\n            inner * 2u64\n        })\n        assert outer == 10u64\n    }\n}\n"
+}
