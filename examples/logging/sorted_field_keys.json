@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "sorted_field_keys",
+  "title": "Sort log field keys alphabetically",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "sorting"
+  ],
+  "prompt": "Write `sorted_field_keys(fields: Vec<std.log.Field>) -> Vec<str>` returning the field keys sorted alphabetically without changing the input order, and `key_position(fields: Vec<std.log.Field>, key: str) -> Option<u64>` returning the index of the first field with that key. Call both from `main` and test unsorted keys, duplicates, missing keys and an empty list.",
+  "body": "pub fn sorted_field_keys(fields: Vec<std.log.Field>) -> Vec<str> {\n    let out: Vec<str> = []\n    for f in fields {\n        out.push(\"${f.key()}\")\n    }\n    out.sort()\n    out\n}\n\npub fn key_position(fields: Vec<std.log.Field>, key: str) -> Option<u64> {\n    let pos: Option<u64> = Option.None\n    let i = 0u64\n    for f in fields {\n        if pos is .None && f.key() == key {\n            pos = Option.Some(i)\n        }\n        i += 1u64\n    }\n    pos\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [.Str(\"user\", \"ada\"), .Uint(\"status\", 200u64), .Bool(\"ok\", true)]\n    let keys = sorted_field_keys(fields)\n    if keys == [\"ok\", \"status\", \"user\"] && key_position(fields, \"status\") == .Some(1u64) && key_position(fields, \"missing\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"keys are sorted without changing declaration order\" {\n    let fields: Vec<std.log.Field> = [.Str(\"zeta\", \"z\"), .Uint(\"alpha\", 1u64), .Bool(\"mid\", true)]\n    assert sorted_field_keys(fields) == [\"alpha\", \"mid\", \"zeta\"]\n    assert fields[0].key() == \"zeta\"\n}\n\ntest \"duplicate keys are all kept\" {\n    let fields: Vec<std.log.Field> = [.Str(\"b\", \"1\"), .Str(\"a\", \"2\"), .Str(\"b\", \"3\")]\n    assert sorted_field_keys(fields) == [\"a\", \"b\", \"b\"]\n}\n\ntest \"position finds the first match\" {\n    let fields: Vec<std.log.Field> = [.Str(\"a\", \"1\"), .Str(\"b\", \"2\"), .Str(\"b\", \"3\")]\n    assert key_position(fields, \"b\") == .Some(1u64)\n    assert key_position(fields, \"a\") == .Some(0u64)\n    assert key_position(fields, \"z\") is .None\n}\n\ntest \"empty field list gives no keys and no position\" {\n    let none: Vec<std.log.Field> = []\n    assert sorted_field_keys(none).len() == 0u64\n    assert key_position(none, \"a\") is .None\n}\n"
+}

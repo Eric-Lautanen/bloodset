@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_swap_pairs",
+  "title": "Swap adjacent bytes in place",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "swap"
+  ],
+  "prompt": "Write `swap_pairs(text: str) -> str` that returns a new string with each adjacent pair of bytes exchanged, leaving a trailing unpaired byte at the end, and `swap_pairs_vec(mut xs: Vec<u8>)` that performs the same swaps in place. Call both from `main` and test even lengths, odd lengths, short input and empty input.",
+  "body": "pub fn swap_pairs_vec(mut xs: Vec<u8>) {\n    let i = 0u64\n    while i + 1u64 < xs.len() {\n        let first = xs[i]\n        xs[i] = xs[i + 1u64]\n        xs[i + 1u64] = first\n        i += 2u64\n    }\n}\n\npub fn swap_pairs(text: str) -> str {\n    let bs: Vec<u8> = []\n    let i = 0u64\n    while i < text.len() {\n        bs.push(text.byte(i))\n        i += 1u64\n    }\n    swap_pairs_vec(mut bs)\n    let out = std.bytes.Bytes.new()\n    let j = 0u64\n    while j < bs.len() {\n        out.push_byte(bs[j])\n        j += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let data: Vec<u8> = [1u8, 2u8, 3u8, 4u8, 5u8]\n    swap_pairs_vec(mut data)\n    if swap_pairs(\"abcdef\") == \"badcfe\" && swap_pairs(\"abc\") == \"bac\" && data == [2u8, 1u8, 4u8, 3u8, 5u8] { 0u8 } else { 1u8 }\n}\n\ntest \"even length text swaps every pair\" {\n    assert swap_pairs(\"ab\") == \"ba\"\n    assert swap_pairs(\"abcd\") == \"badc\"\n    assert swap_pairs(\"hello!\") == \"ehll!o\"\n}\n\ntest \"odd length text keeps the last byte in place\" {\n    assert swap_pairs(\"abc\") == \"bac\"\n    assert swap_pairs(\"abcde\") == \"badce\"\n    assert swap_pairs(\"x\") == \"x\"\n}\n\ntest \"empty text stays empty\" {\n    assert swap_pairs(\"\") == \"\"\n    let empty: Vec<u8> = []\n    swap_pairs_vec(mut empty)\n    assert empty.len() == 0u64\n}\n\ntest \"in place swaps mutate the caller vector\" {\n    let data: Vec<u8> = [10u8, 20u8, 30u8, 40u8]\n    swap_pairs_vec(mut data)\n    assert data[0] == 20u8 && data[1] == 10u8\n    assert data[2] == 40u8 && data[3] == 30u8\n}\n"
+}

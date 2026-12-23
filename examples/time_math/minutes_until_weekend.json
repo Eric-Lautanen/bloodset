@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "minutes_until_weekend",
+  "title": "Minutes remaining until Saturday midnight",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "weekday",
+    "arithmetic"
+  ],
+  "prompt": "Write `minutes_until_weekend(weekday: u64, minute_of_day: u64) -> u64` where weekday 0 is Monday through 6 for Sunday and `minute_of_day` is 0..=1439. Return the minutes until Saturday 00:00, which is 0 on Saturday and Sunday, and wrap `minute_of_day` modulo 1440. Call it from `main` and test each weekday, Friday night and the weekend.",
+  "body": "pub fn minutes_until_weekend(weekday: u64, minute_of_day: u64) -> u64 {\n    let w = weekday % 7u64\n    let m = minute_of_day % 1440u64\n    if w >= 5u64 {\n        0u64\n    } else {\n        (5u64 - w) * 1440u64 - m\n    }\n}\n\npub fn main() -> u8 {\n    if minutes_until_weekend(0u64, 0u64) == 7200u64 && minutes_until_weekend(4u64, 1380u64) == 60u64 && minutes_until_weekend(5u64, 600u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"weekdays count down to Saturday midnight\" {\n    assert minutes_until_weekend(0u64, 0u64) == 7200u64\n    assert minutes_until_weekend(1u64, 0u64) == 5760u64\n    assert minutes_until_weekend(2u64, 0u64) == 4320u64\n    assert minutes_until_weekend(3u64, 0u64) == 2880u64\n    assert minutes_until_weekend(4u64, 0u64) == 1440u64\n}\n\ntest \"Friday night is minutes away from the weekend\" {\n    assert minutes_until_weekend(4u64, 1380u64) == 60u64\n    assert minutes_until_weekend(4u64, 1439u64) == 1u64\n    assert minutes_until_weekend(0u64, 720u64) == 6480u64\n}\n\ntest \"weekend days return zero\" {\n    assert minutes_until_weekend(5u64, 0u64) == 0u64\n    assert minutes_until_weekend(5u64, 600u64) == 0u64\n    assert minutes_until_weekend(6u64, 1439u64) == 0u64\n}\n\ntest \"minute of day and weekday wrap\" {\n    assert minutes_until_weekend(0u64, 1440u64) == 7200u64\n    assert minutes_until_weekend(7u64, 0u64) == 7200u64\n}\n"
+}

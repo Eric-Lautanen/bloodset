@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "hour_of_day_band",
+  "title": "Classify an hour into a day band",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "hour",
+    "classification"
+  ],
+  "prompt": "Write `band(hour: u64) -> str` that maps hours to `night` for 0..=5, `morning` for 6..=11, `afternoon` for 12..=17 and `evening` for 18..=23, returning `invalid` for hours above 23. Call it from `main` and test every boundary hour and out-of-range inputs.",
+  "body": "pub fn band(hour: u64) -> str {\n    if hour > 23u64 {\n        \"invalid\"\n    } else if hour < 6u64 {\n        \"night\"\n    } else if hour < 12u64 {\n        \"morning\"\n    } else if hour < 18u64 {\n        \"afternoon\"\n    } else {\n        \"evening\"\n    }\n}\n\npub fn main() -> u8 {\n    if band(0u64) == \"night\" && band(6u64) == \"morning\" && band(12u64) == \"afternoon\" && band(18u64) == \"evening\" && band(24u64) == \"invalid\" { 0u8 } else { 1u8 }\n}\n\ntest \"each band starts at its boundary hour\" {\n    assert band(5u64) == \"night\"\n    assert band(6u64) == \"morning\"\n    assert band(11u64) == \"morning\"\n    assert band(12u64) == \"afternoon\"\n    assert band(17u64) == \"afternoon\"\n    assert band(18u64) == \"evening\"\n    assert band(23u64) == \"evening\"\n}\n\ntest \"midnight is night\" {\n    assert band(0u64) == \"night\"\n    assert band(3u64) == \"night\"\n}\n\ntest \"hours beyond twenty three are invalid\" {\n    assert band(24u64) == \"invalid\"\n    assert band(100u64) == \"invalid\"\n}\n"
+}

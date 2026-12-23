@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "truncate_middle",
+  "title": "Truncate long text in the middle with an ellipsis",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "truncate",
+    "strings"
+  ],
+  "prompt": "Write `truncate_middle(text: str, max_len: u64) -> str` that returns `text` unchanged when it fits in `max_len`, and otherwise keeps a prefix and suffix around `...` so the result is exactly `max_len` bytes when `max_len` is at least 3. Return an empty string when `max_len` is smaller than 3. Call it from `main` and test fitting text, truncation, exact boundaries and tiny limits.",
+  "body": "pub fn truncate_middle(text: str, max_len: u64) -> str {\n    if text.len() <= max_len {\n        return \"${text}\"\n    }\n    if max_len < 3u64 {\n        return \"\"\n    }\n    let keep = max_len - 3u64\n    let head = keep / 2u64\n    let tail = keep - head\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < head {\n        out.push_byte(text.byte(i))\n        i += 1u64\n    }\n    out.push_str(\"...\")\n    let start = text.len() - tail\n    let j = start\n    while j < text.len() {\n        out.push_byte(text.byte(j))\n        j += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if truncate_middle(\"hello world\", 11u64) == \"hello world\" && truncate_middle(\"hello world\", 7u64) == \"he...ld\" && truncate_middle(\"abc\", 2u64) == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"text that fits is returned unchanged\" {\n    assert truncate_middle(\"short\", 10u64) == \"short\"\n    assert truncate_middle(\"exact\", 5u64) == \"exact\"\n    assert truncate_middle(\"\", 0u64) == \"\"\n}\n\ntest \"long text keeps both ends around the ellipsis\" {\n    assert truncate_middle(\"abcdefghij\", 7u64) == \"ab...ij\"\n    assert truncate_middle(\"abcdefghij\", 8u64) == \"ab...hij\"\n    assert truncate_middle(\"abcdefghij\", 9u64) == \"abc...hij\"\n}\n\ntest \"the result length never exceeds the limit\" {\n    let a = truncate_middle(\"the quick brown fox\", 12u64)\n    assert a.len() == 12u64\n    let b = truncate_middle(\"the quick brown fox\", 3u64)\n    assert b == \"...\"\n}\n\ntest \"limits below three return an empty string\" {\n    assert truncate_middle(\"abcdef\", 0u64) == \"\"\n    assert truncate_middle(\"abcdef\", 1u64) == \"\"\n    assert truncate_middle(\"abcdef\", 2u64) == \"\"\n}\n"
+}

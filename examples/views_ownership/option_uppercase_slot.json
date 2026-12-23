@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "option_uppercase_slot",
+  "title": "Transform a string held in an Option slot",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "option",
+    "mem",
+    "strings"
+  ],
+  "prompt": "Write `uppercase_ascii(text: str) -> str` that returns an owned copy with ASCII letters uppercased, and `uppercase_slot(mut slot: Option<str>) -> bool` that takes the string out with `std.mem.take`, uppercases it and replaces the slot value, returning false when the slot was empty. Call both from `main` and test a filled slot, an empty slot and non-letter characters.",
+  "body": "pub fn uppercase_ascii(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 97u8 && b <= 122u8 {\n            out.push_byte(b - 32u8)\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn uppercase_slot(mut slot: Option<str>) -> bool {\n    match std.mem.take(mut slot) {\n        .Some(text) => {\n            let _ = std.mem.replace(mut slot, uppercase_ascii(text))\n            true\n        },\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let slot: Option<str> = .Some(\"blood\")\n    let changed = uppercase_slot(mut slot)\n    if changed && slot == .Some(\"BLOOD\") { 0u8 } else { 1u8 }\n}\n\ntest \"a filled slot is uppercased and kept\" {\n    let slot: Option<str> = .Some(\"hello world\")\n    assert uppercase_slot(mut slot)\n    assert slot == .Some(\"HELLO WORLD\")\n}\n\ntest \"non-letter characters are preserved\" {\n    assert uppercase_ascii(\"ab-12 cd!\") == \"AB-12 CD!\"\n    assert uppercase_ascii(\"already UPPER\") == \"ALREADY UPPER\"\n    assert uppercase_ascii(\"\") == \"\"\n}\n\ntest \"an empty slot stays empty and reports no change\" {\n    let slot: Option<str> = .None\n    assert !uppercase_slot(mut slot)\n    assert slot is .None\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "input_buffer_length",
+  "title": "Character buffer length with type and backspace",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "input",
+    "counter"
+  ],
+  "prompt": "Build a terminal UI that tracks how many characters are in an input buffer: `Msg { Type, Backspace }`, `State { chars: u64 }` clamped to 0..20, an `update` incrementing or decrementing by one, a `length_label` returning `Characters: N/20`, and a `draw` with both buttons. Test clamping, labels and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Type, Backspace }\n\n@derive(Copy)\npub struct State { pub chars: u64 }\n\npriv fn length_label(s: State) -> str {\n    \"Characters: ${s.chars}/20\"\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(length_label(s), .{ bold: true })\n        v.button(\"type\", \"Type a character\", .Type)\n        v.button(\"backspace\", \"Backspace\", .Backspace)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Type => {\n            if s.chars < 20u64 {\n                s.chars += 1u64\n            }\n        },\n        .Backspace => {\n            if s.chars > 0u64 {\n                s.chars -= 1u64\n            }\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"typing and backspace move the length by one\" {\n    let state = State { chars: 0u64 }\n    update(mut state, .Type)\n    update(mut state, .Type)\n    assert state.chars == 2u64\n    assert length_label(state) == \"Characters: 2/20\"\n    update(mut state, .Backspace)\n    assert state.chars == 1u64\n}\n\ntest \"length clamps at zero and twenty\" {\n    let empty = State { chars: 0u64 }\n    update(mut empty, .Backspace)\n    assert empty.chars == 0u64\n    let full = State { chars: 20u64 }\n    update(mut full, .Type)\n    assert full.chars == 20u64\n    assert length_label(full) == \"Characters: 20/20\"\n}\n\ntest \"the view renders and the type button grows the buffer\" {\n    let state = State { chars: 4u64 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Characters: 4/20\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Characters: 5/20\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

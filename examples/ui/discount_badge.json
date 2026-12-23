@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "discount_badge",
+  "title": "Discount badge stepped in ten percent increments",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "discount",
+    "state"
+  ],
+  "prompt": "Build a discount badge UI: `Msg { More, Less }`, `State { percent }` starting at 0, `apply` changing it by 10 clamped to 0..50, and `badge_text` returning `No discount` at zero and `Save N%` otherwise. Draw the badge text with two buttons, call the helpers from `main`, and test the reducer, labels and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { More, Less }\n\n@derive(Copy)\npub struct State { pub percent: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .More => {\n            if s.percent < 50u64 {\n                s.percent += 10u64\n            }\n        },\n        .Less => {\n            if s.percent > 0u64 {\n                s.percent -= 10u64\n            }\n        },\n    }\n}\n\npub fn badge_text(s: State) -> str {\n    if s.percent == 0u64 {\n        \"No discount\"\n    } else {\n        \"Save ${s.percent}%\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"badge\", badge_text(s), ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"more\", \"More\", .More)\n            v.button(\"less\", \"Less\", .Less)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { percent: 0u64 }\n    apply(mut s, .More)\n    apply(mut s, .More)\n    let two = badge_text(s)\n    apply(mut s, .Less)\n    if two == \"Save 20%\" && badge_text(s) == \"Save 10%\" && badge_text(State { percent: 0u64 }) == \"No discount\" { 0u8 } else { 1u8 }\n}\n\ntest \"more and less step by ten within bounds\" {\n    let s = State { percent: 40u64 }\n    apply(mut s, .More)\n    apply(mut s, .More)\n    assert s.percent == 50u64\n    apply(mut s, .Less)\n    apply(mut s, .Less)\n    apply(mut s, .Less)\n    apply(mut s, .Less)\n    apply(mut s, .Less)\n    apply(mut s, .Less)\n    assert s.percent == 0u64\n}\n\ntest \"labels switch from no discount to a percentage\" {\n    assert badge_text(State { percent: 0u64 }) == \"No discount\"\n    assert badge_text(State { percent: 10u64 }) == \"Save 10%\"\n    assert badge_text(State { percent: 50u64 }) == \"Save 50%\"\n}\n\ntest \"the badge renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { percent: 30u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

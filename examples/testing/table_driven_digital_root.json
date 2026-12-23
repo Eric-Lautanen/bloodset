@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_digital_root",
+  "title": "Table-driven tests for digital root",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "digits"
+  ],
+  "prompt": "Write `digital_root(n: u64) -> u64` that repeatedly sums the decimal digits of `n` until a single digit remains, returning 0 for 0. Test it with a table of inputs and expected roots in a loop, and call it from `main`.",
+  "body": "pub fn digital_root(n: u64) -> u64 {\n    let v = n\n    while v >= 10u64 {\n        let sum = 0u64\n        let x = v\n        while x > 0u64 {\n            sum += x % 10u64\n            x = x / 10u64\n        }\n        v = sum\n    }\n    v\n}\n\npub fn main() -> u8 {\n    if digital_root(0u64) == 0u64 && digital_root(38u64) == 2u64 && digital_root(12345u64) == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"digital roots match a table of cases\" {\n    let inputs: Vec<u64> = [0u64, 5u64, 10u64, 38u64, 999u64, 12345u64, 999999999u64]\n    let want: Vec<u64> = [0u64, 5u64, 1u64, 2u64, 9u64, 6u64, 9u64]\n    assert inputs.len() == want.len()\n    let i = 0u64\n    while i < inputs.len() {\n        assert digital_root(inputs[i]) == want[i]\n        i += 1u64\n    }\n    assert i == 7u64\n}\n\ntest \"single digits are returned unchanged\" {\n    let d = 0u64\n    while d < 10u64 {\n        assert digital_root(d) == d\n        d += 1u64\n    }\n}\n\ntest \"multiples of nine reduce to nine\" {\n    assert digital_root(18u64) == 9u64\n    assert digital_root(81u64) == 9u64\n    assert digital_root(99999u64) == 9u64\n}\n\ntest \"numbers one above a multiple of nine reduce to one\" {\n    assert digital_root(19u64) == 1u64\n    assert digital_root(100u64) == 1u64\n    assert digital_root(100000u64) == 1u64\n}\n"
+}

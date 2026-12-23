@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_validate_choice",
+  "title": "Validate a flag value against allowed choices",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "validation"
+  ],
+  "prompt": "Write `parse_mode(argv: Vec<str>) -> Option<str>` that reads the value after `--mode` and returns it only when it is one of `dev`, `staging` or `prod` after trimming; a later `--mode` overrides an earlier one, and a missing flag or invalid value yields `Option.None`. Call it from `main` and test each valid choice, invalid values, repeated flags and missing values.",
+  "body": "pub fn parse_mode(argv: Vec<str>) -> Option<str> {\n    let found: Option<str> = Option.None\n    let i = 0u64\n    while i < argv.len() {\n        if argv[i] == \"--mode\" && i + 1u64 < argv.len() {\n            let v = \"${argv[i + 1u64].trim()}\"\n            if v == \"dev\" || v == \"staging\" || v == \"prod\" {\n                found = Option.Some(v)\n            } else {\n                found = Option.None\n            }\n            i += 1u64\n        }\n        i += 1u64\n    }\n    found\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"app\", \"--mode\", \"staging\"]\n    if parse_mode(argv) == .Some(\"staging\") && parse_mode([\"app\", \"--mode\", \"qa\"]) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"allowed choices are accepted\" {\n    let a: Vec<str> = [\"app\", \"--mode\", \"dev\"]\n    let b: Vec<str> = [\"app\", \"--mode\", \"staging\"]\n    let c: Vec<str> = [\"app\", \"--mode\", \"prod\"]\n    assert parse_mode(a) == .Some(\"dev\")\n    assert parse_mode(b) == .Some(\"staging\")\n    assert parse_mode(c) == .Some(\"prod\")\n}\n\ntest \"whitespace around the value is trimmed\" {\n    let argv: Vec<str> = [\"app\", \"--mode\", \"  prod  \"]\n    assert parse_mode(argv) == .Some(\"prod\")\n}\n\ntest \"unknown choices return None\" {\n    let bad: Vec<str> = [\"app\", \"--mode\", \"qa\"]\n    assert parse_mode(bad) is .None\n    let upper: Vec<str> = [\"app\", \"--mode\", \"PROD\"]\n    assert parse_mode(upper) is .None\n}\n\ntest \"the last mode flag wins\" {\n    let valid_then_bad: Vec<str> = [\"app\", \"--mode\", \"dev\", \"--mode\", \"qa\"]\n    assert parse_mode(valid_then_bad) is .None\n    let bad_then_valid: Vec<str> = [\"app\", \"--mode\", \"qa\", \"--mode\", \"prod\"]\n    assert parse_mode(bad_then_valid) == .Some(\"prod\")\n}\n\ntest \"missing flag or value returns None\" {\n    let none: Vec<str> = [\"app\"]\n    assert parse_mode(none) is .None\n    let dangling: Vec<str> = [\"app\", \"--mode\"]\n    assert parse_mode(dangling) is .None\n}\n"
+}

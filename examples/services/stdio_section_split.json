@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_section_split",
+  "title": "Count stdin lines before and after a separator",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "sections"
+  ],
+  "prompt": "Write a service that reads stdin line by line and treats the first line equal to `--` as a separator, writing `before=X after=Y` to stdout and returning the before count. Lines after the separator count as after, and later `--` lines also count as after lines. Exercise it in `main` and in tests with `std.sys.Stdio.Capture`.",
+  "body": "priv fn split_sections() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let before = 0u64\n    let after = 0u64\n    let seen_separator = false\n    while reader.next_line()? is .Some(line) {\n        let t = \"${line.trim()}\"\n        if !seen_separator && t == \"--\" {\n            seen_separator = true\n        } else if seen_separator {\n            after += 1u64\n        } else {\n            before += 1u64\n        }\n    }\n    std.sys.Stdio.write_out(\"before=${before} after=${after}\\n\")?\n    before\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"a\\nb\\n--\\nc\\n\")\n            split_sections()? == 2u64 && std.sys.Stdio.Capture.stdout_text()? == \"before=2 after=1\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"lines are counted on each side of the separator\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"one\\ntwo\\nthree\\n--\\nfour\\n\")\n        let before = split_sections()?\n        assert before == 3u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"before=3 after=1\\n\"\n    }\n}\n\ntest \"later separators count as after lines\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"a\\n--\\nb\\n--\\nc\\n\")\n        let before = split_sections()?\n        assert before == 1u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"before=1 after=3\\n\"\n    }\n}\n\ntest \"input without a separator puts everything before\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"a\\nb\\n\")\n        let before = split_sections()?\n        assert before == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"before=2 after=0\\n\"\n    }\n}\n"
+}

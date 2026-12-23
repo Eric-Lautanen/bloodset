@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "ord_by_abs_value",
+  "title": "Order signed values by magnitude with custom std.Ord",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "ord",
+    "sorting"
+  ],
+  "prompt": "Define `AbsKey { value: i64 }` with `@derive(Copy, Eq)` and implement `std.Ord` so values sort by absolute value ascending, breaking ties by the signed value itself so `-3` comes before `3`. Write `sort_by_magnitude(values: Vec<i64>) -> Vec<AbsKey>` and `ordered_values(values: Vec<i64>) -> Vec<i64>` that sort and unwrap. Call them from `main` and test magnitudes, ties and zero.",
+  "body": "@derive(Copy, Eq)\npub struct AbsKey {\n    pub value: i64,\n}\n\nimpl std.Ord for AbsKey {\n    fn cmp(a: Self, b: Self) -> std.Ordering {\n        let ma = if a.value < 0i64 { 0i64 - a.value } else { a.value }\n        let mb = if b.value < 0i64 { 0i64 - b.value } else { b.value }\n        if ma < mb {\n            std.Ordering.Less\n        } else if ma > mb {\n            std.Ordering.Greater\n        } else if a.value < b.value {\n            std.Ordering.Less\n        } else if a.value > b.value {\n            std.Ordering.Greater\n        } else {\n            std.Ordering.Equal\n        }\n    }\n\n    fn unordered(_v: Self) -> bool {\n        false\n    }\n}\n\npub fn sort_by_magnitude(values: Vec<i64>) -> Vec<AbsKey> {\n    let out: Vec<AbsKey> = []\n    for v in values {\n        out.push(AbsKey { value: v })\n    }\n    out.sort()\n    out\n}\n\npub fn ordered_values(values: Vec<i64>) -> Vec<i64> {\n    let sorted = sort_by_magnitude(values)\n    let out: Vec<i64> = []\n    for k in sorted {\n        out.push(k.value)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let values: Vec<i64> = [3i64, -5i64, 1i64, -2i64]\n    if ordered_values(values) == [1i64, -2i64, 3i64, -5i64] { 0u8 } else { 1u8 }\n}\n\ntest \"magnitudes decide the order\" {\n    let values: Vec<i64> = [-10i64, 4i64, -1i64, 7i64]\n    assert ordered_values(values) == [-1i64, 4i64, 7i64, -10i64]\n}\n\ntest \"equal magnitudes put the negative value first\" {\n    let a = AbsKey { value: -3i64 }\n    let b = AbsKey { value: 3i64 }\n    assert std.Ord.cmp(a, b) is .Less\n    assert std.Ord.cmp(b, a) is .Greater\n    assert std.Ord.cmp(a, a) is .Equal\n    assert !std.Ord.unordered(a)\n}\n\ntest \"zero sorts before other values with the same magnitude\" {\n    let values: Vec<i64> = [0i64, -1i64, 1i64, 0i64]\n    assert ordered_values(values) == [0i64, 0i64, -1i64, 1i64]\n}\n\ntest \"empty input gives an empty result\" {\n    let none: Vec<i64> = []\n    assert sort_by_magnitude(none).len() == 0u64\n    let empty: Vec<i64> = []\n    assert ordered_values(empty).len() == 0u64\n}\n"
+}

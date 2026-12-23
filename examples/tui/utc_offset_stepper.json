@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "utc_offset_stepper",
+  "title": "Step a UTC offset in whole hours",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "time",
+    "stepper"
+  ],
+  "prompt": "Build a terminal UI UTC offset stepper with `Msg { Plus, Minus }`, `State { offset_hours: i64 }` starting at 0 and clamped to -12..14, an `update` changing it by one hour, a `offset_label` returning `UTC`, `UTC+N` or `UTC-N`, and a `draw` with both buttons. Test clamping, labels and a button press with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Plus, Minus }\n\n@derive(Copy)\npub struct State { pub offset_hours: i64 }\n\npriv fn offset_label(s: State) -> str {\n    if s.offset_hours == 0i64 {\n        \"UTC\"\n    } else if s.offset_hours > 0i64 {\n        \"UTC+${s.offset_hours}\"\n    } else {\n        \"UTC-${0i64 - s.offset_hours}\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(offset_label(s), .{ bold: true })\n        v.button(\"plus\", \"Plus one hour\", .Plus)\n        v.button(\"minus\", \"Minus one hour\", .Minus)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Plus => {\n            if s.offset_hours < 14i64 {\n                s.offset_hours += 1i64\n            }\n        },\n        .Minus => {\n            if s.offset_hours > -12i64 {\n                s.offset_hours -= 1i64\n            }\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"plus and minus step by one hour\" {\n    let state = State { offset_hours: 0i64 }\n    update(mut state, .Plus)\n    assert state.offset_hours == 1i64\n    assert offset_label(state) == \"UTC+1\"\n    update(mut state, .Minus)\n    update(mut state, .Minus)\n    assert state.offset_hours == -1i64\n    assert offset_label(state) == \"UTC-1\"\n}\n\ntest \"offsets clamp at minus twelve and plus fourteen\" {\n    let low = State { offset_hours: -12i64 }\n    update(mut low, .Minus)\n    assert low.offset_hours == -12i64\n    let high = State { offset_hours: 14i64 }\n    update(mut high, .Plus)\n    assert high.offset_hours == 14i64\n    assert offset_label(high) == \"UTC+14\"\n}\n\ntest \"zero offset renders as plain UTC\" {\n    assert offset_label(State { offset_hours: 0i64 }) == \"UTC\"\n    assert offset_label(State { offset_hours: -12i64 }) == \"UTC-12\"\n}\n\ntest \"the view renders and the plus button steps the offset\" {\n    let state = State { offset_hours: 0i64 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"UTC\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"UTC+1\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

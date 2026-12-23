@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_ids_list_flag",
+  "title": "Parse a comma-separated id list flag",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "args",
+    "parsing"
+  ],
+  "prompt": "Write `parse_ids(argv: Vec<str>) -> Vec<u64>` that scans argv for `--ids` followed by one comma-separated list of unsigned integers, ignoring whitespace, empty tokens and tokens that fail `std.num.parse_u64`, and collecting values from every `--ids` occurrence in order. Call it from `main` and test valid lists, invalid tokens, missing values and absent flags.",
+  "body": "priv fn parse_token(token: str) -> Option<u64> {\n    let result: Option<u64> = Option.None\n    if token.len() > 0u64 {\n        let sentinel = 18446744073709551615u64\n        let value = try {\n            std.num.parse_u64(token)?\n        } catch {\n            std.Malformed { .. } => sentinel,\n            std.Overflow { .. } => sentinel,\n        }\n        if value != sentinel {\n            result = Option.Some(value)\n        }\n    }\n    result\n}\n\npub fn parse_ids(argv: Vec<str>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < argv.len() {\n        if argv[i] == \"--ids\" && i + 1u64 < argv.len() {\n            for part in argv[i + 1u64].split(\",\") {\n                let token = \"${part.trim()}\"\n                match parse_token(token) {\n                    .Some(v) => out.push(v),\n                    .None => {},\n                }\n            }\n            i += 1u64\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"app\", \"--ids\", \"3, 7,9\"]\n    if parse_ids(argv) == [3u64, 7u64, 9u64] { 0u8 } else { 1u8 }\n}\n\ntest \"comma separated numbers are collected in order\" {\n    let argv: Vec<str> = [\"app\", \"--ids\", \"10,20,30\", \"--verbose\"]\n    assert parse_ids(argv) == [10u64, 20u64, 30u64]\n}\n\ntest \"invalid and empty tokens are skipped\" {\n    let argv: Vec<str> = [\"app\", \"--ids\", \"5,,abc,-1, 8 \"]\n    assert parse_ids(argv) == [5u64, 8u64]\n}\n\ntest \"repeated flags append their values\" {\n    let argv: Vec<str> = [\"app\", \"--ids\", \"1,2\", \"--ids\", \"3\"]\n    assert parse_ids(argv) == [1u64, 2u64, 3u64]\n}\n\ntest \"missing flag or missing value gives an empty vector\" {\n    let none: Vec<str> = [\"app\", \"--verbose\"]\n    assert parse_ids(none).len() == 0u64\n    let dangling: Vec<str> = [\"app\", \"--ids\"]\n    assert parse_ids(dangling).len() == 0u64\n    let empty: Vec<str> = []\n    assert parse_ids(empty).len() == 0u64\n}\n"
+}

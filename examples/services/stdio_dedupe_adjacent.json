@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_dedupe_adjacent",
+  "title": "Drop consecutive duplicate stdin lines",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "dedupe"
+  ],
+  "prompt": "Write a service that reads stdin line by line, trims each line and writes it only when it differs from the previously written line, returning the number of lines written. Exercise it in `main` and in tests with `std.sys.Stdio.Capture.feed_text` and `stdout_text`.",
+  "body": "priv fn emit_unique_runs() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let last = \"\"\n    let have_last = false\n    let written = 0u64\n    while reader.next_line()? is .Some(line) {\n        let t = \"${line.trim()}\"\n        if !have_last || t != last {\n            std.sys.Stdio.write_out(\"${t}\\n\")?\n            last = t\n            have_last = true\n            written += 1u64\n        }\n    }\n    written\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"a\\na\\nb\\nb\\nb\\na\\n\")\n            emit_unique_runs()? == 3u64 && std.sys.Stdio.Capture.stdout_text()? == \"a\\nb\\na\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"only the first line of each run is written\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"x\\nx\\ny\\nx\\n\")\n        let n = emit_unique_runs()?\n        assert n == 3u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"x\\ny\\nx\\n\"\n    }\n}\n\ntest \"surrounding whitespace is ignored when comparing\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  one  \\none\\n two \\n\")\n        let n = emit_unique_runs()?\n        assert n == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"one\\ntwo\\n\"\n    }\n}\n\ntest \"empty input writes nothing\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        let n = emit_unique_runs()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n"
+}

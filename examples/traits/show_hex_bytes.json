@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_hex_bytes",
+  "title": "Format bytes as lowercase hex with custom std.Show",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "show",
+    "hex"
+  ],
+  "prompt": "Define `HexBytes { bytes: Vec<u8> }` and implement `std.Show` so values render as lowercase two-digit hex with no separators. Write `format_hex(bytes: Vec<u8>) -> str` using `std.text.show`. Call it from `main` and test zero bytes, small values needing a leading zero, high bytes and empty input.",
+  "body": "pub struct HexBytes {\n    pub bytes: Vec<u8>,\n}\n\nimpl std.Show for HexBytes {\n    fn show(x: Self, mut s: str) {\n        let i = 0u64\n        while i < x.bytes.len() {\n            let b = x.bytes[i]\n            let hi = b / 16u8\n            let lo = b % 16u8\n            if hi < 10u8 {\n                s.push_byte(48u8 + hi)\n            } else {\n                s.push_byte(87u8 + hi)\n            }\n            if lo < 10u8 {\n                s.push_byte(48u8 + lo)\n            } else {\n                s.push_byte(87u8 + lo)\n            }\n            i += 1u64\n        }\n    }\n}\n\npub fn format_hex(bytes: Vec<u8>) -> str {\n    std.text.show(HexBytes { bytes })\n}\n\npub fn main() -> u8 {\n    let data: Vec<u8> = [10u8, 27u8, 255u8]\n    if format_hex(data) == \"0a1bff\" { 0u8 } else { 1u8 }\n}\n\ntest \"each byte renders as two lowercase hex digits\" {\n    let data: Vec<u8> = [0u8, 15u8, 16u8, 171u8]\n    assert format_hex(data) == \"000f10ab\"\n}\n\ntest \"small values keep their leading zero\" {\n    let data: Vec<u8> = [1u8, 2u8, 9u8]\n    assert format_hex(data) == \"010209\"\n}\n\ntest \"high bytes use letters a through f\" {\n    let data: Vec<u8> = [160u8, 250u8, 255u8]\n    assert format_hex(data) == \"a0faff\"\n}\n\ntest \"empty input renders as an empty string\" {\n    let none: Vec<u8> = []\n    assert format_hex(none) == \"\"\n}\n"
+}

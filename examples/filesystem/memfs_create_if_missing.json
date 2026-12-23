@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "memfs_create_if_missing",
+  "title": "Create a file only when it does not exist yet",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "memfs",
+    "stat"
+  ],
+  "prompt": "Write `create_if_missing(path: str, text: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError }` that probes the path with `std.sys.Fs.stat`, writes `text` with `std.sys.write_text` only when the stat fails with an io error, and returns true when it created the file. Call it from `main` under `std.sys.MemFs` and test new files, existing files, overwritten content and nested directories.",
+  "body": "pub fn create_if_missing(path: str, text: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    let exists = try {\n        let _ = std.sys.Fs.stat(path)?\n        true\n    } catch {\n        std.sys.IoError { .. } => false,\n    }\n    if exists {\n        false\n    } else {\n        std.sys.write_text(path, text)?\n        true\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            let first = create_if_missing(\"/config.txt\", \"v1\")?\n            let second = create_if_missing(\"/config.txt\", \"v2\")?\n            first && !second && std.sys.Fs.read_text(\"/config.txt\")? == \"v1\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"a missing file is created with the given text\" {\n    provide { std.sys.MemFs } {\n        assert create_if_missing(\"/new.txt\", \"hello\")?\n        assert std.sys.Fs.read_text(\"/new.txt\")? == \"hello\"\n    }\n}\n\ntest \"an existing file is left untouched\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/keep.txt\", \"original\")?\n        assert !create_if_missing(\"/keep.txt\", \"replacement\")?\n        assert std.sys.Fs.read_text(\"/keep.txt\")? == \"original\"\n    }\n}\n\ntest \"files inside an existing directory can be created\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/nested/dir\")?\n        assert create_if_missing(\"/nested/dir/file.txt\", \"deep\")?\n        assert std.sys.Fs.read_text(\"/nested/dir/file.txt\")? == \"deep\"\n    }\n}\n\ntest \"creating the same file twice reports only the first creation\" {\n    provide { std.sys.MemFs } {\n        let a = create_if_missing(\"/once.txt\", \"1\")?\n        let b = create_if_missing(\"/once.txt\", \"2\")?\n        assert a\n        assert !b\n        assert std.sys.Fs.read_text(\"/once.txt\")? == \"1\"\n    }\n}\n"
+}

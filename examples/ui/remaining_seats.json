@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "remaining_seats",
+  "title": "Remaining seats counter with sold out state",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "seats",
+    "counter"
+  ],
+  "prompt": "Build a remaining seats UI: `Msg { Book, Release }`, `State { seats_left }` starting at 20, `apply` decrementing on Book and incrementing on Release clamped to 0..20, and `seats_label` returning `Sold out` at zero and `N seats left` otherwise. Draw the label with two buttons, call the helpers from `main`, and test the reducer, labels and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Book, Release }\n\n@derive(Copy)\npub struct State { pub seats_left: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Book => {\n            if s.seats_left > 0u64 {\n                s.seats_left -= 1u64\n            }\n        },\n        .Release => {\n            if s.seats_left < 20u64 {\n                s.seats_left += 1u64\n            }\n        },\n    }\n}\n\npub fn seats_label(s: State) -> str {\n    if s.seats_left == 0u64 {\n        \"Sold out\"\n    } else {\n        \"${s.seats_left} seats left\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"seats\", seats_label(s), ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"book\", \"Book seat\", .Book)\n            v.button(\"release\", \"Release seat\", .Release)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { seats_left: 1u64 }\n    apply(mut s, .Book)\n    let sold = seats_label(s)\n    apply(mut s, .Book)\n    apply(mut s, .Release)\n    if sold == \"Sold out\" && s.seats_left == 1u64 && seats_label(s) == \"1 seats left\" { 0u8 } else { 1u8 }\n}\n\ntest \"booking stops at zero and releasing stops at twenty\" {\n    let s = State { seats_left: 1u64 }\n    apply(mut s, .Book)\n    apply(mut s, .Book)\n    assert s.seats_left == 0u64\n    let full = State { seats_left: 20u64 }\n    apply(mut full, .Release)\n    assert full.seats_left == 20u64\n}\n\ntest \"labels show sold out only at zero\" {\n    assert seats_label(State { seats_left: 0u64 }) == \"Sold out\"\n    assert seats_label(State { seats_left: 1u64 }) == \"1 seats left\"\n    assert seats_label(State { seats_left: 20u64 }) == \"20 seats left\"\n}\n\ntest \"the counter renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { seats_left: 4u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}
