@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "business_days_between",
+  "title": "Count weekdays between epoch days",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "weekday",
+    "calendar",
+    "range"
+  ],
+  "prompt": "Write `is_weekday(days: i64) -> bool` for a day count relative to 1970-01-01 (a Thursday), and `business_days_between(start: i64, end: i64) -> u64` counting weekdays in `start..end` (end exclusive), returning 0 when `end <= start`. Test weekends, full weeks, negative day counts and reversed ranges.",
+  "body": "pub fn is_weekday(days: i64) -> bool {\n    let idx = (days + 3i64) % 7i64\n    if idx < 0i64 {\n        idx += 7i64\n    }\n    idx < 5i64\n}\n\npub fn business_days_between(start: i64, end: i64) -> u64 {\n    if end <= start {\n        return 0u64\n    }\n    let count = 0u64\n    let d = start\n    while d < end {\n        if is_weekday(d) {\n            count += 1u64\n        }\n        d += 1i64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if is_weekday(0i64) && !is_weekday(2i64) && business_days_between(0i64, 7i64) == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the epoch is a Thursday and weekends are excluded\" {\n    assert is_weekday(0i64)\n    assert is_weekday(1i64)\n    assert !is_weekday(2i64)\n    assert !is_weekday(3i64)\n    assert is_weekday(4i64)\n}\n\ntest \"a full week has five business days\" {\n    assert business_days_between(0i64, 7i64) == 5u64\n    assert business_days_between(7i64, 14i64) == 5u64\n}\n\ntest \"weekend-only and short ranges\" {\n    assert business_days_between(2i64, 4i64) == 0u64\n    assert business_days_between(0i64, 4i64) == 2u64\n    assert business_days_between(0i64, 1i64) == 1u64\n}\n\ntest \"reversed and empty ranges count zero\" {\n    assert business_days_between(5i64, 5i64) == 0u64\n    assert business_days_between(10i64, 3i64) == 0u64\n}\n\ntest \"negative day counts work before the epoch\" {\n    assert is_weekday(-1i64)\n    assert !is_weekday(-4i64)\n    assert !is_weekday(-5i64)\n    assert business_days_between(-7i64, 0i64) == 5u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_reverse_words",
+  "title": "Reverse words in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "strings",
+    "reverse"
+  ],
+  "prompt": "Write `reversed_words(words: Vec<str>) -> Vec<str> needs { std.tasks.Tasks }` using `std.tasks.par_map` to reverse each word's bytes, and `joined_reversed(words: Vec<str>) -> str` joining the results with spaces. Test ordering, palindromes, empty input and the joined string under `Tasks.Deterministic`.",
+  "body": "priv fn reverse_text(s: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = s.len()\n    while i > 0u64 {\n        i -= 1u64\n        out.push_byte(s.byte(i))\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn reversed_words(words: Vec<str>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => reverse_text(w) }\n}\n\npub fn joined_reversed(words: Vec<str>) -> str needs { std.tasks.Tasks } {\n    std.text.join(reversed_words(words), \" \")\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"blood\", \"is\", \"fast\"]\n        joined_reversed(words) == \"doolb si tsaf\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"reversed_words preserves input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"abc\", \"de\", \"f\"]\n        let out = reversed_words(words)\n        assert out.len() == 3u64\n        assert out[0] == \"cba\" && out[1] == \"ed\" && out[2] == \"f\"\n    }\n}\n\ntest \"palindromes and empty strings are unchanged\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"level\", \"\", \"x\"]\n        let out = reversed_words(words)\n        assert out[0] == \"level\"\n        assert out[1] == \"\"\n        assert out[2] == \"x\"\n    }\n}\n\ntest \"empty list joins to an empty string\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let empty: Vec<str> = []\n        assert joined_reversed(empty) == \"\"\n        assert reversed_words(empty).len() == 0u64\n    }\n}\n"
+}

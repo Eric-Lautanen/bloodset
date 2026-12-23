@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "coord_validate_format",
+  "title": "Validate and format GPS coordinates",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_modeling",
+    "struct",
+    "methods",
+    "formatting"
+  ],
+  "prompt": "Model a GPS coordinate as `struct Coord { lat_e6: i64, lon_e6: i64 }` storing millionths of a degree. Add methods `Coord.is_valid(c) -> bool` (latitude within ±90_000_000, longitude within ±180_000_000) and `Coord.label(c) -> str` formatted as `lat=DD.DDDDDD,lon=DD.DDDDDD` with six padded decimals and a leading minus for negatives. Test boundaries, padding and validation failures.",
+  "body": "pub struct Coord {\n    pub lat_e6: i64,\n    pub lon_e6: i64,\n}\n\npriv fn format_e6(v: i64) -> str {\n    let sign = if v < 0i64 {\n        \"-\"\n    } else {\n        \"\"\n    }\n    let a = if v < 0i64 {\n        -v\n    } else {\n        v\n    }\n    let whole = a / 1000000i64\n    let frac = a % 1000000i64\n    let digits = \"${frac}\"\n    let pad = 6u64 - digits.len()\n    let zeros = \"\"\n    let i = 0u64\n    while i < pad {\n        zeros = \"${zeros}0\"\n        i += 1u64\n    }\n    \"${sign}${whole}.${zeros}${digits}\"\n}\n\npub fn Coord.is_valid(c: Coord) -> bool {\n    c.lat_e6 >= -90000000i64 && c.lat_e6 <= 90000000i64 && c.lon_e6 >= -180000000i64 && c.lon_e6 <= 180000000i64\n}\n\npub fn Coord.label(c: Coord) -> str {\n    \"lat=${format_e6(c.lat_e6)},lon=${format_e6(c.lon_e6)}\"\n}\n\npub fn main() -> u8 {\n    let c = Coord { lat_e6: 51500000i64, lon_e6: -12000i64 }\n    if c.is_valid() && c.label() == \"lat=51.500000,lon=-0.012000\" { 0u8 } else { 1u8 }\n}\n\ntest \"valid coordinates are inside the degree bounds\" {\n    assert Coord { lat_e6: 0i64, lon_e6: 0i64 }.is_valid()\n    assert Coord { lat_e6: 90000000i64, lon_e6: 180000000i64 }.is_valid()\n    assert Coord { lat_e6: -90000000i64, lon_e6: -180000000i64 }.is_valid()\n}\n\ntest \"out-of-range coordinates are rejected\" {\n    assert !Coord { lat_e6: 90000001i64, lon_e6: 0i64 }.is_valid()\n    assert !Coord { lat_e6: 0i64, lon_e6: 180000001i64 }.is_valid()\n    assert !Coord { lat_e6: 0i64, lon_e6: -180000001i64 }.is_valid()\n}\n\ntest \"labels pad fractional digits to six places\" {\n    assert Coord { lat_e6: 51500000i64, lon_e6: -12000i64 }.label() == \"lat=51.500000,lon=-0.012000\"\n    assert Coord { lat_e6: 0i64, lon_e6: 0i64 }.label() == \"lat=0.000000,lon=0.000000\"\n    assert Coord { lat_e6: -33868820i64, lon_e6: 151209290i64 }.label() == \"lat=-33.868820,lon=151.209290\"\n    assert Coord { lat_e6: 1i64, lon_e6: -1i64 }.label() == \"lat=0.000001,lon=-0.000001\"\n}\n"
+}

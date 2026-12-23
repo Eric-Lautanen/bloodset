@@ -1,0 +1,14 @@
+{
+  "category": "apps",
+  "slug": "compound_growth_years",
+  "title": "Years to reach a savings target",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "finance",
+    "compound",
+    "loop"
+  ],
+  "prompt": "Write `years_to_target(principal: f64, annual_rate: f64, target: f64) -> Option<u64>` returning how many whole years of annual compounding are needed to reach `target`, `Some(0)` when already there, and `None` for non-positive inputs or when 1000 years is not enough. Test typical rates, zero years and failure cases.",
+  "body": "pub fn years_to_target(principal: f64, annual_rate: f64, target: f64) -> Option<u64> {\n    if principal <= 0.0 || annual_rate <= 0.0 || target <= 0.0 {\n        return Option.None\n    }\n    if principal >= target {\n        return Option.Some(0u64)\n    }\n    let balance = principal\n    let years = 0u64\n    while balance < target && years < 1000u64 {\n        balance = balance * (1.0 + annual_rate)\n        years += 1u64\n    }\n    if balance >= target {\n        Option.Some(years)\n    } else {\n        Option.None\n    }\n}\n\npub fn main() -> u8 {\n    if years_to_target(1000.0, 0.10, 2000.0) == .Some(8u64) && years_to_target(500.0, 0.05, 400.0) == .Some(0u64) { 0u8 } else { 1u8 }\n}\n\ntest \"ten percent doubles in eight years\" {\n    assert years_to_target(1000.0, 0.10, 2000.0) == .Some(8u64)\n    assert years_to_target(100.0, 0.10, 121.0) == .Some(2u64)\n}\n\ntest \"five percent growth reaches small targets quickly\" {\n    assert years_to_target(1000.0, 0.05, 1100.0) == .Some(2u64)\n    assert years_to_target(1000.0, 0.05, 1050.0) == .Some(1u64)\n}\n\ntest \"already at or above target needs zero years\" {\n    assert years_to_target(500.0, 0.05, 400.0) == .Some(0u64)\n    assert years_to_target(200.0, 0.02, 200.0) == .Some(0u64)\n}\n\ntest \"non-positive inputs and unreachable targets give None\" {\n    assert years_to_target(0.0, 0.05, 100.0) is .None\n    assert years_to_target(100.0, 0.0, 200.0) is .None\n    assert years_to_target(100.0, 0.05, 0.0) is .None\n    assert years_to_target(-10.0, 0.05, 100.0) is .None\n}\n"
+}

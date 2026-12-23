@@ -1,0 +1,14 @@
+{
+  "category": "text_data",
+  "slug": "roman_numerals",
+  "title": "Convert numbers to Roman numerals",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "roman",
+    "numerals",
+    "conversion"
+  ],
+  "prompt": "Write `to_roman(n: u64) -> str` converting 1 through 3999 to Roman numerals using subtractive pairs (`CM`, `CD`, `XC`, `XL`, `IX`, `IV`), returning `\"\"` for 0 or values above 3999. Test single symbols, subtractive pairs, a long mixed value and out-of-range inputs.",
+  "body": "pub fn to_roman(n: u64) -> str {\n    if n == 0u64 || n > 3999u64 {\n        return \"\"\n    }\n    let values: Vec<u64> = [1000u64, 900u64, 500u64, 400u64, 100u64, 90u64, 50u64, 40u64, 10u64, 9u64, 5u64, 4u64, 1u64]\n    let symbols: Vec<str> = [\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"]\n    let left = n\n    let out = \"\"\n    let i = 0u64\n    while i < values.len() {\n        let v = values[i]\n        let sym = symbols[i].clone()\n        while left >= v {\n            out = \"${out}${sym}\"\n            left -= v\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    if to_roman(1994u64) == \"MCMXCIV\" && to_roman(4u64) == \"IV\" && to_roman(0u64) == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"single symbols and additive values\" {\n    assert to_roman(1u64) == \"I\"\n    assert to_roman(5u64) == \"V\"\n    assert to_roman(10u64) == \"X\"\n    assert to_roman(50u64) == \"L\"\n    assert to_roman(100u64) == \"C\"\n    assert to_roman(500u64) == \"D\"\n    assert to_roman(1000u64) == \"M\"\n    assert to_roman(8u64) == \"VIII\"\n}\n\ntest \"subtractive pairs are used\" {\n    assert to_roman(4u64) == \"IV\"\n    assert to_roman(9u64) == \"IX\"\n    assert to_roman(40u64) == \"XL\"\n    assert to_roman(90u64) == \"XC\"\n    assert to_roman(400u64) == \"CD\"\n    assert to_roman(900u64) == \"CM\"\n}\n\ntest \"mixed and boundary values\" {\n    assert to_roman(14u64) == \"XIV\"\n    assert to_roman(1994u64) == \"MCMXCIV\"\n    assert to_roman(2024u64) == \"MMXXIV\"\n    assert to_roman(3999u64) == \"MMMCMXCIX\"\n    assert to_roman(0u64) == \"\"\n    assert to_roman(4000u64) == \"\"\n}\n"
+}

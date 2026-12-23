@@ -1,0 +1,14 @@
+{
+  "category": "basics",
+  "slug": "digit_product",
+  "title": "Product of decimal digits",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "digits",
+    "loop",
+    "product"
+  ],
+  "prompt": "Write `digit_product(n: u64) -> u64` multiplying the decimal digits of `n`, with `digit_product(0) == 0`, and `digit_product_sum(ns: Vec<u64>) -> u64` summing the products for a list. Test zero, single digits, numbers containing zero and larger values.",
+  "body": "pub fn digit_product(n: u64) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let x = n\n    let prod = 1u64\n    while x > 0u64 {\n        prod *= x % 10u64\n        x /= 10u64\n    }\n    prod\n}\n\npub fn digit_product_sum(ns: Vec<u64>) -> u64 {\n    let total = 0u64\n    for n in ns {\n        total += digit_product(n)\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if digit_product(123u64) == 6u64 && digit_product(0u64) == 0u64 && digit_product_sum([1u64, 23u64, 45u64]) == 27u64 { 0u8 } else { 1u8 }\n}\n\ntest \"single digits and small numbers\" {\n    assert digit_product(1u64) == 1u64\n    assert digit_product(7u64) == 7u64\n    assert digit_product(23u64) == 6u64\n    assert digit_product(99u64) == 81u64\n}\n\ntest \"zero and numbers containing zero\" {\n    assert digit_product(0u64) == 0u64\n    assert digit_product(10u64) == 0u64\n    assert digit_product(909u64) == 0u64\n}\n\ntest \"longer numbers multiply every digit\" {\n    assert digit_product(1234u64) == 24u64\n    assert digit_product(999u64) == 729u64\n    assert digit_product(1000000u64) == 0u64\n}\n\ntest \"digit_product_sum adds the products\" {\n    assert digit_product_sum([1u64, 23u64, 45u64]) == 27u64\n    let empty: Vec<u64> = []\n    assert digit_product_sum(empty) == 0u64\n}\n"
+}

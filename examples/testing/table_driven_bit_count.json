@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "table_driven_bit_count",
+  "title": "Table-driven tests for set bit counting",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table_driven",
+    "bits",
+    "popcount"
+  ],
+  "prompt": "Write `bit_count(x: u64) -> u64` using the `x & (x - 1)` trick and test it with a table of `(input, expected)` cases covering zero, single bits, byte masks, powers of two and the maximum value. Call `bit_count` from `main` as well.",
+  "body": "pub fn bit_count(x: u64) -> u64 {\n    let n = x\n    let count = 0u64\n    while n != 0u64 {\n        n = n & (n - 1u64)\n        count += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if bit_count(0u64) == 0u64 && bit_count(255u64) == 8u64 && bit_count(1024u64) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"table of bit counts matches\" {\n    let cases: Vec<(u64, u64)> = [\n        (0u64, 0u64),\n        (1u64, 1u64),\n        (2u64, 1u64),\n        (3u64, 2u64),\n        (7u64, 3u64),\n        (8u64, 1u64),\n        (255u64, 8u64),\n        (256u64, 1u64),\n        (65535u64, 16u64),\n        (18446744073709551615u64, 64u64),\n    ]\n    for c in cases {\n        assert bit_count(c.0) == c.1\n    }\n}\n\ntest \"complement pairs sum to sixty four\" {\n    let mask = 255u64\n    assert bit_count(mask) + bit_count(18446744073709551615u64 - mask) == 64u64\n}\n"
+}

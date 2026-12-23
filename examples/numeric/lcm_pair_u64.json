@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "lcm_pair_u64",
+  "title": "GCD and least common multiple for u64",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "gcd",
+    "lcm",
+    "euclid"
+  ],
+  "prompt": "Write `gcd_u64(a: u64, b: u64) -> u64` with Euclid's algorithm and `lcm_u64(a: u64, b: u64) -> u64` dividing before multiplying to stay small, with zero handled (gcd(0, b) = b, lcm with zero = 0). Test shared factors, coprime pairs and zeros.",
+  "body": "pub fn gcd_u64(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    x\n}\n\npub fn lcm_u64(a: u64, b: u64) -> u64 {\n    if a == 0u64 || b == 0u64 {\n        return 0u64\n    }\n    (a / gcd_u64(a, b)) * b\n}\n\npub fn main() -> u8 {\n    if gcd_u64(12u64, 18u64) == 6u64 && lcm_u64(4u64, 6u64) == 12u64 && lcm_u64(0u64, 5u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"gcd finds the common factor\" {\n    assert gcd_u64(12u64, 18u64) == 6u64\n    assert gcd_u64(7u64, 13u64) == 1u64\n    assert gcd_u64(48u64, 18u64) == 6u64\n}\n\ntest \"gcd with zero returns the other operand\" {\n    assert gcd_u64(0u64, 5u64) == 5u64\n    assert gcd_u64(9u64, 0u64) == 9u64\n    assert gcd_u64(0u64, 0u64) == 0u64\n}\n\ntest \"lcm of coprime and shared factors\" {\n    assert lcm_u64(4u64, 6u64) == 12u64\n    assert lcm_u64(7u64, 3u64) == 21u64\n    assert lcm_u64(6u64, 6u64) == 6u64\n    assert lcm_u64(0u64, 5u64) == 0u64\n    assert lcm_u64(5u64, 0u64) == 0u64\n}\n"
+}

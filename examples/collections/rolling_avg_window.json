@@ -1,0 +1,14 @@
+{
+  "category": "collections",
+  "slug": "rolling_avg_window",
+  "title": "Rolling window averages with rounding",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "sliding_window",
+    "average",
+    "vec"
+  ],
+  "prompt": "Write `rolling_averages(xs: Vec<u64>, window: u64) -> Vec<u64>` returning the rounded average of every full window of the given size, using a running sum. Round half up with `(sum + window / 2) / window`. Return an empty vector for a zero window or when `xs` is shorter than the window. Test windows of 1, 2 and 3 and edge cases.",
+  "body": "pub fn rolling_averages(xs: Vec<u64>, window: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if window == 0u64 || xs.len() < window {\n        return out\n    }\n    let sum = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        sum += xs[i]\n        if i >= window {\n            sum -= xs[i - window]\n        }\n        if i + 1u64 >= window {\n            out.push((sum + window / 2u64) / window)\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    let out = rolling_averages(xs, 3u64)\n    if out.len() == 3u64 && out[0] == 2u64 && out[1] == 3u64 && out[2] == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"window of three produces running averages\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    assert rolling_averages(xs, 3u64) == [2u64, 3u64, 4u64]\n}\n\ntest \"window of two rounds half up\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    assert rolling_averages(xs, 2u64) == [2u64, 3u64, 4u64, 5u64]\n    let even: Vec<u64> = [2u64, 2u64, 3u64, 3u64]\n    assert rolling_averages(even, 2u64) == [2u64, 3u64, 3u64]\n}\n\ntest \"window of one returns the input values\" {\n    let xs: Vec<u64> = [4u64, 9u64, 2u64]\n    assert rolling_averages(xs, 1u64) == [4u64, 9u64, 2u64]\n}\n\ntest \"zero window and short input give empty results\" {\n    let xs: Vec<u64> = [1u64, 2u64]\n    assert rolling_averages(xs, 0u64).len() == 0u64\n    let short: Vec<u64> = [1u64, 2u64]\n    assert rolling_averages(short, 3u64).len() == 0u64\n    let empty: Vec<u64> = []\n    assert rolling_averages(empty, 1u64).len() == 0u64\n}\n"
+}

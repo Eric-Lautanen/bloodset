@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "deque_palindrome_check",
+  "title": "Two-ended palindrome check over numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "palindrome",
+    "two_pointers"
+  ],
+  "prompt": "Write `is_palindrome_numbers(xs: Vec<u64>) -> bool` that walks the vector from both ends with two indices without allocating, and `matching_pairs(xs: Vec<u64>) -> u64` counting equal mirrored pairs. Test palindromes, near misses, empty input and single elements.",
+  "body": "pub fn is_palindrome_numbers(xs: Vec<u64>) -> bool {\n    if xs.len() <= 1u64 {\n        return true\n    }\n    let lo = 0u64\n    let hi = xs.len() - 1u64\n    while lo < hi {\n        if xs[lo] != xs[hi] {\n            return false\n        }\n        lo += 1u64\n        hi -= 1u64\n    }\n    true\n}\n\npub fn matching_pairs(xs: Vec<u64>) -> u64 {\n    if xs.len() <= 1u64 {\n        return 0u64\n    }\n    let lo = 0u64\n    let hi = xs.len() - 1u64\n    let pairs = 0u64\n    while lo < hi {\n        if xs[lo] == xs[hi] {\n            pairs += 1u64\n        }\n        lo += 1u64\n        hi -= 1u64\n    }\n    pairs\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 2u64, 1u64]\n    if is_palindrome_numbers(xs) && matching_pairs([1u64, 2u64, 3u64, 2u64, 1u64]) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"even and odd palindromes are detected\" {\n    assert is_palindrome_numbers([1u64, 2u64, 2u64, 1u64])\n    assert is_palindrome_numbers([7u64, 8u64, 7u64])\n    assert is_palindrome_numbers([9u64])\n    assert is_palindrome_numbers([3u64, 3u64])\n}\n\ntest \"near misses fail\" {\n    assert !is_palindrome_numbers([1u64, 2u64, 3u64])\n    assert !is_palindrome_numbers([1u64, 2u64, 3u64, 4u64, 1u64])\n    assert !is_palindrome_numbers([1u64, 2u64])\n}\n\ntest \"empty and single inputs are palindromes with no pairs\" {\n    let empty: Vec<u64> = []\n    assert is_palindrome_numbers(empty)\n    assert matching_pairs([1u64]) == 0u64\n    assert matching_pairs([5u64, 5u64]) == 1u64\n    assert matching_pairs([1u64, 2u64, 3u64]) == 0u64\n}\n"
+}

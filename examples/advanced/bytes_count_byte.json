@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "bytes_count_byte",
+  "title": "Count a byte inside a byte slice",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "count",
+    "slice"
+  ],
+  "prompt": "Write `count_byte(data: [u8], needle: u8) -> u64` counting occurrences of a byte in a slice, and `count_byte_text(text: str, needle: str) -> u64` that treats `needle` as a single byte and returns 0 when it is not exactly one byte long. Test commas, spaces, absent bytes, empty input and multi-byte needles.",
+  "body": "pub fn count_byte(data: [u8], needle: u8) -> u64 {\n    let n = 0u64\n    for b in data {\n        if b == needle {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn count_byte_text(text: str, needle: str) -> u64 {\n    if needle.len() != 1u64 {\n        return 0u64\n    }\n    let data: [u8] = text\n    count_byte(data, needle.byte(0u64))\n}\n\npub fn main() -> u8 {\n    let data: [u8] = \"banana\"\n    if count_byte(data, 'a') == 3u64 && count_byte_text(\"a,b,,c\", \",\") == 3u64 && count_byte_text(\"abc\", \"ab\") == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts repeated bytes\" {\n    let data: [u8] = \"banana\"\n    assert count_byte(data, 'a') == 3u64\n    assert count_byte(data, 'n') == 2u64\n    assert count_byte(data, 'z') == 0u64\n}\n\ntest \"text wrapper handles punctuation and spaces\" {\n    assert count_byte_text(\"a,b,,c\", \",\") == 3u64\n    assert count_byte_text(\"one two two\", \" \") == 2u64\n    assert count_byte_text(\"aaa\", \"a\") == 3u64\n}\n\ntest \"empty input and non-single-byte needles count zero\" {\n    let empty: [u8] = \"\"\n    assert count_byte(empty, 'a') == 0u64\n    assert count_byte_text(\"abc\", \"ab\") == 0u64\n    assert count_byte_text(\"abc\", \"\") == 0u64\n}\n"
+}

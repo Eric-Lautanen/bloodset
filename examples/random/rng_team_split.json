@@ -1,0 +1,14 @@
+{
+  "category": "random",
+  "slug": "rng_team_split",
+  "title": "Shuffle names and split into two teams",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "shuffle",
+    "teams",
+    "seed"
+  ],
+  "prompt": "Write `split_teams(seed: u64, names: Vec<str>) -> (Vec<str>, Vec<str>)` that copies the names, shuffles the copy with `rng.shuffle(mut copy)` and deals alternating names into two teams. Test that team sizes differ by at most one, that the same seed repeats, and that the combined membership equals the input.",
+  "body": "pub fn split_teams(seed: u64, names: Vec<str>) -> (Vec<str>, Vec<str>) {\n    let copy: Vec<str> = []\n    for n in names {\n        copy.push(n.clone())\n    }\n    let rng = std.rand.seeded(seed)\n    rng.shuffle(mut copy)\n    let first: Vec<str> = []\n    let second: Vec<str> = []\n    let i = 0u64\n    while i < copy.len() {\n        if i % 2u64 == 0u64 {\n            first.push(copy[i].clone())\n        } else {\n            second.push(copy[i].clone())\n        }\n        i += 1u64\n    }\n    (first, second)\n}\n\npriv fn sorted_copy(names: Vec<str>) -> Vec<str> {\n    let out: Vec<str> = []\n    for n in names {\n        out.push(n.clone())\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"ada\", \"grace\", \"linus\", \"alan\", \"edsger\"]\n    let (a, b) = split_teams(7u64, names)\n    if a.len() == 3u64 && b.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"team sizes differ by at most one\" {\n    let names: Vec<str> = [\"a\", \"b\", \"c\", \"d\", \"e\", \"f\"]\n    let (a, b) = split_teams(11u64, names)\n    assert a.len() == 3u64 && b.len() == 3u64\n    let odd: Vec<str> = [\"a\", \"b\", \"c\", \"d\", \"e\"]\n    let (x, y) = split_teams(11u64, odd)\n    assert x.len() == 3u64 && y.len() == 2u64\n}\n\ntest \"the same seed repeats the split\" {\n    let names: Vec<str> = [\"ann\", \"bob\", \"cat\", \"dan\", \"eve\", \"fay\"]\n    let (a1, b1) = split_teams(42u64, names)\n    let (a2, b2) = split_teams(42u64, [\"ann\", \"bob\", \"cat\", \"dan\", \"eve\", \"fay\"])\n    assert sorted_copy(a1) == sorted_copy(a2)\n    assert sorted_copy(b1) == sorted_copy(b2)\n}\n\ntest \"combined teams contain exactly the original names\" {\n    let names: Vec<str> = [\"ann\", \"bob\", \"cat\", \"dan\", \"eve\"]\n    let (a, b) = split_teams(3u64, names)\n    let mut_all: Vec<str> = []\n    for n in sorted_copy(a) {\n        mut_all.push(n.clone())\n    }\n    for n in sorted_copy(b) {\n        mut_all.push(n.clone())\n    }\n    mut_all.sort()\n    let expected = sorted_copy([\"ann\", \"bob\", \"cat\", \"dan\", \"eve\"])\n    assert mut_all == expected\n}\n"
+}

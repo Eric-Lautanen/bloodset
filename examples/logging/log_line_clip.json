@@ -1,0 +1,14 @@
+{
+  "category": "logging",
+  "slug": "log_line_clip",
+  "title": "Clip long log messages to a maximum width",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "formatting",
+    "truncate",
+    "levels"
+  ],
+  "prompt": "Write `clip_message(message: str, max: u64) -> str` that leaves short messages intact and clips longer ones to at most `max` bytes using `...` as the suffix when `max > 3` (otherwise a plain prefix). Add `clipped_line(level: std.log.Level, message: str, max: u64) -> str` producing `[TAG] clipped`. Test boundaries and every level.",
+  "body": "pub fn clip_message(message: str, max: u64) -> str {\n    if max == 0u64 {\n        return \"\"\n    }\n    if message.len() <= max {\n        return message.clone()\n    }\n    if max <= 3u64 {\n        return \"${message[0..max]}\"\n    }\n    let keep = max - 3u64\n    \"${message[0..keep]}...\"\n}\n\npub fn clipped_line(level: std.log.Level, message: str, max: u64) -> str {\n    let tag = match level {\n        std.log.Level.Trace => \"TRC\",\n        std.log.Level.Debug => \"DBG\",\n        std.log.Level.Info => \"INF\",\n        std.log.Level.Warn => \"WRN\",\n        std.log.Level.Error => \"ERR\",\n    }\n    \"[${tag}] ${clip_message(message, max)}\"\n}\n\npub fn main() -> u8 {\n    if clip_message(\"hello world\", 8u64) == \"hello...\" && clipped_line(.Warn, \"a very long warning\", 10u64) == \"[WRN] a very ...\" { 0u8 } else { 1u8 }\n}\n\ntest \"short messages pass through unchanged\" {\n    assert clip_message(\"hi\", 8u64) == \"hi\"\n    assert clip_message(\"exact\", 5u64) == \"exact\"\n    assert clip_message(\"\", 4u64) == \"\"\n}\n\ntest \"long messages are clipped with an ellipsis\" {\n    assert clip_message(\"hello world\", 8u64) == \"hello...\"\n    assert clip_message(\"abcdef\", 4u64) == \"a...\"\n    assert clip_message(\"abcdef\", 6u64) == \"abcdef\"\n}\n\ntest \"tiny widths use a plain prefix and zero is empty\" {\n    assert clip_message(\"abcdef\", 3u64) == \"abc\"\n    assert clip_message(\"abcdef\", 1u64) == \"a\"\n    assert clip_message(\"abcdef\", 0u64) == \"\"\n}\n\ntest \"clipped_line prefixes the level tag\" {\n    assert clipped_line(.Info, \"ok\", 10u64) == \"[INF] ok\"\n    assert clipped_line(.Error, \"something exploded\", 12u64) == \"[ERR] something...\"\n    assert clipped_line(.Trace, \"abc\", 2u64) == \"[TRC] ab\"\n}\n"
+}

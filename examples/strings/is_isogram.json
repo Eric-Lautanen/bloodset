@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "is_isogram",
+  "title": "Case-insensitive isogram check",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "letters",
+    "bitset",
+    "isogram"
+  ],
+  "prompt": "Write `is_isogram(word: str) -> bool` that ignores case and non-letter characters and returns true when no ASCII letter repeats, using a 26-bit mask. Test clean isograms, repeats, mixed case and punctuation.",
+  "body": "pub fn is_isogram(word: str) -> bool {\n    let seen = 0u64\n    let i = 0u64\n    while i < word.len() {\n        let b = word.byte(i)\n        let lower = if b >= 'A' && b <= 'Z' {\n            b + 32u8\n        } else {\n            b\n        }\n        if lower >= 'a' && lower <= 'z' {\n            let bit = 1u64 << (lower - 'a').to_u64()\n            if (seen & bit) != 0u64 {\n                return false\n            }\n            seen = seen | bit\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if is_isogram(\"lumberjacks\") && !is_isogram(\"alphabet\") && is_isogram(\"six-year-old\") { 0u8 } else { 1u8 }\n}\n\ntest \"words with unique letters are isograms\" {\n    assert is_isogram(\"lumberjacks\")\n    assert is_isogram(\"background\")\n    assert is_isogram(\"uncopyrightable\")\n    assert is_isogram(\"\")\n}\n\ntest \"repeated letters fail regardless of case\" {\n    assert !is_isogram(\"alphabet\")\n    assert !is_isogram(\"Aa\")\n    assert !is_isogram(\"eleven\")\n    assert !is_isogram(\"aA\")\n}\n\ntest \"digits, spaces and punctuation are ignored\" {\n    assert is_isogram(\"six-year-old\")\n    assert is_isogram(\"12345\")\n    assert is_isogram(\"a b c d\")\n    assert !is_isogram(\"ab-ca\")\n}\n"
+}

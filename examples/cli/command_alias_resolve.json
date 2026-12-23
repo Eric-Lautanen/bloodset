@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "command_alias_resolve",
+  "title": "Rewrite command aliases in argv",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "aliases"
+  ],
+  "prompt": "Write `resolve_alias(name: str) -> str` mapping `ls` to `list`, `rm` to `remove`, `cp` to `copy` and `mv` to `move` while leaving anything else unchanged. Add `resolve_args(args: Vec<str>) -> Vec<str>` that rewrites only the first argument. Test each alias, unknown commands and empty argv.",
+  "body": "pub fn resolve_alias(name: str) -> str {\n    if name == \"ls\" {\n        \"list\"\n    } else if name == \"rm\" {\n        \"remove\"\n    } else if name == \"cp\" {\n        \"copy\"\n    } else if name == \"mv\" {\n        \"move\"\n    } else {\n        name.clone()\n    }\n}\n\npub fn resolve_args(args: Vec<str>) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < args.len() {\n        if i == 0u64 {\n            out.push(resolve_alias(args[i]))\n        } else {\n            out.push(args[i].clone())\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"cp\", \"ls\", \"src.txt\"]\n    let fixed = resolve_args(argv)\n    if fixed.len() == 3u64 && fixed[0] == \"copy\" && fixed[1] == \"ls\" && fixed[2] == \"src.txt\" { 0u8 } else { 1u8 }\n}\n\ntest \"every alias maps to its canonical command\" {\n    assert resolve_alias(\"ls\") == \"list\"\n    assert resolve_alias(\"rm\") == \"remove\"\n    assert resolve_alias(\"cp\") == \"copy\"\n    assert resolve_alias(\"mv\") == \"move\"\n}\n\ntest \"unknown commands are kept as-is\" {\n    assert resolve_alias(\"status\") == \"status\"\n    assert resolve_alias(\"\") == \"\"\n}\n\ntest \"only the first argument is rewritten\" {\n    let out = resolve_args([\"rm\", \"rm\", \"file.txt\"])\n    assert out.len() == 3u64\n    assert out[0] == \"remove\"\n    assert out[1] == \"rm\" && out[2] == \"file.txt\"\n    let empty: Vec<str> = []\n    assert resolve_args(empty).len() == 0u64\n}\n"
+}

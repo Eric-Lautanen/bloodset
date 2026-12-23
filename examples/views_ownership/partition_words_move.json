@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "partition_words_move",
+  "title": "Partition owned words into two buckets",
+  "difficulty": "intermediate",
+  "tags": [
+    "ownership",
+    "move",
+    "vec",
+    "strings"
+  ],
+  "prompt": "Write `partition_words(move words: Vec<str>) -> (Vec<str>, Vec<str>)` that takes ownership of the vector, reads each element as a view and clones it into the short list when its length is at most 3 or the long list otherwise, preserving order. Test mixed input, all-short and empty vectors and call it from `main`.",
+  "body": "pub fn partition_words(move words: Vec<str>) -> (Vec<str>, Vec<str>) {\n    let short: Vec<str> = []\n    let long: Vec<str> = []\n    for w in words {\n        if w.len() <= 3u64 {\n            short.push(w.clone())\n        } else {\n            long.push(w.clone())\n        }\n    }\n    (short, long)\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"a\", \"four\", \"to\", \"seven\"]\n    let (short, long) = partition_words(move words)\n    if short.len() == 2u64 && long.len() == 2u64 && short[0] == \"a\" && short[1] == \"to\" && long[0] == \"four\" && long[1] == \"seven\" { 0u8 } else { 1u8 }\n}\n\ntest \"short and long words are split in order\" {\n    let (s, l) = partition_words([\"red\", \"green\", \"tan\", \"blue\", \"x\"])\n    assert s == [\"red\", \"tan\", \"x\"]\n    assert l == [\"green\", \"blue\"]\n}\n\ntest \"all short words leave the long list empty\" {\n    let (s, l) = partition_words([\"a\", \"bb\", \"ccc\"])\n    assert s.len() == 3u64\n    assert l.len() == 0u64\n}\n\ntest \"empty input yields two empty vectors\" {\n    let empty: Vec<str> = []\n    let (s, l) = partition_words(move empty)\n    assert s.len() == 0u64 && l.len() == 0u64\n}\n"
+}

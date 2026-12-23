@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "normalize_crlf_file",
+  "title": "Normalize CRLF line endings in a file",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "memfs",
+    "crlf",
+    "text"
+  ],
+  "prompt": "Write `normalize_text(text: str) -> str` removing every `\\r` that directly precedes a `\\n` while keeping lone `\\r` characters, and `normalize_file(path: str) -> u64` that rewrites the file in place under `std.sys.Fs` and returns the new byte length. Test with `MemFs`, including files without carriage returns.",
+  "body": "pub fn normalize_text(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 13u8 && i + 1u64 < text.len() && text.byte(i + 1u64) == 10u8 {\n            // skip the carriage return before a newline\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn normalize_file(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let raw = std.sys.Fs.read_text(path)?\n    let clean = normalize_text(raw)\n    let len = clean.len()\n    std.sys.write_text(path, clean)? \n    len\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/win.txt\", \"a\\r\\nb\\r\\n\")?\n            normalize_file(\"/win.txt\")? == 4u64 && std.sys.Fs.read_text(\"/win.txt\")? == \"a\\nb\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"crlf pairs collapse to newlines\" {\n    assert normalize_text(\"a\\r\\nb\\r\\n\") == \"a\\nb\\n\"\n    assert normalize_text(\"one\\r\\ntwo\") == \"one\\ntwo\"\n}\n\ntest \"plain text and lone carriage returns are preserved\" {\n    assert normalize_text(\"plain\\ntext\") == \"plain\\ntext\"\n    assert normalize_text(\"a\\rb\") == \"a\\rb\"\n    assert normalize_text(\"\") == \"\"\n}\n\ntest \"normalize_file rewrites the file and reports the new length\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/notes.txt\", \"one\\r\\ntwo\\r\\nthree\\r\\n\")?\n        let len = normalize_file(\"/notes.txt\")?\n        assert len == 14u64\n        assert std.sys.Fs.read_text(\"/notes.txt\")? == \"one\\ntwo\\nthree\\n\"\n    }\n}\n\ntest \"a file with only newlines is unchanged\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/unix.txt\", \"a\\nb\\n\")?\n        assert normalize_file(\"/unix.txt\")? == 4u64\n    }\n}\n"
+}

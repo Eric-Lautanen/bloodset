@@ -1,0 +1,14 @@
+{
+  "category": "encoding",
+  "slug": "hex_bytes_sum",
+  "title": "Sum the bytes of a hex string",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hex",
+    "decode",
+    "sum"
+  ],
+  "prompt": "Write `hex_byte_sum(hex: str) -> Option<u64>` that decodes hex with `std.enc.hex_decode_vec` and sums the byte values, returning `None` when the input is not valid hex. Test lowercase, uppercase, empty input, odd lengths and non-hex characters.",
+  "body": "pub fn hex_byte_sum(hex: str) -> Option<u64> {\n    try {\n        let bytes = std.enc.hex_decode_vec(hex)?\n        let total = 0u64\n        for b in bytes {\n            total += b.to_u64()\n        }\n        Option.Some(total)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if hex_byte_sum(\"6869\") == .Some(209u64) && hex_byte_sum(\"zz\") is .None && hex_byte_sum(\"\") == .Some(0u64) { 0u8 } else { 1u8 }\n}\n\ntest \"decoded byte values are added\" {\n    assert hex_byte_sum(\"00\") == .Some(0u64)\n    assert hex_byte_sum(\"ff\") == .Some(255u64)\n    assert hex_byte_sum(\"0102ff\") == .Some(258u64)\n}\n\ntest \"uppercase and lowercase hex are equivalent\" {\n    assert hex_byte_sum(\"dead\") == hex_byte_sum(\"DEAD\")\n    assert hex_byte_sum(\"dead\") == .Some(0xdeu64 + 0xadu64)\n}\n\ntest \"empty input sums to zero\" {\n    assert hex_byte_sum(\"\") == .Some(0u64)\n}\n\ntest \"malformed hex returns None\" {\n    assert hex_byte_sum(\"zz\") is .None\n    assert hex_byte_sum(\"6\") is .None\n    assert hex_byte_sum(\"68 69\") is .None\n}\n"
+}
