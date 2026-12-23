@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_scan",
+  "title": "Running fold that records each intermediate value",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "fold"
+  ],
+  "prompt": "Write `scan<T: std.Copy>(xs: Vec<T>, init: T, f: |T, T| -> T) -> Vec<u64>`-style prefix helper: `scan<T: std.Copy>(xs: Vec<T>, init: T, f: |T, T| -> T) -> Vec<T>` that starts from `init`, applies `f` for each element, and returns a vector with the accumulator after every element. Call it from `main` and test prefix sums, a boolean AND chain, a single element and empty input.",
+  "body": "pub fn scan<T: std.Copy>(xs: Vec<T>, init: T, f: |T, T| -> T) -> Vec<T> {\n    let out: Vec<T> = []\n    let acc = init\n    for x in xs {\n        acc = f(acc, x)\n        out.push(acc.clone())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    let sums = scan(xs, 0u64, |acc: u64, x: u64| -> u64 { acc + x })\n    if sums == [1u64, 3u64, 6u64] { 0u8 } else { 1u8 }\n}\n\ntest \"scan records prefix sums\" {\n    let xs: Vec<u64> = [5u64, 10u64, 20u64]\n    let sums = scan(xs, 0u64, |acc: u64, x: u64| -> u64 { acc + x })\n    assert sums == [5u64, 15u64, 35u64]\n    let maxes: Vec<u64> = [3u64, 9u64, 2u64]\n    let running = scan(maxes, 0u64, |acc: u64, x: u64| -> u64 { if x > acc { x } else { acc } })\n    assert running == [3u64, 9u64, 9u64]\n}\n\ntest \"scan works with booleans\" {\n    let flags: Vec<bool> = [true, false, true]\n    let chain = scan(flags, true, |acc: bool, x: bool| -> bool { acc && x })\n    assert chain == [true, false, false]\n}\n\ntest \"scan handles one element and empty input\" {\n    let one: Vec<u64> = [7u64]\n    assert scan(one, 10u64, |acc: u64, x: u64| -> u64 { acc + x }) == [17u64]\n    let none: Vec<u64> = []\n    assert scan(none, 10u64, |acc: u64, x: u64| -> u64 { acc + x }).len() == 0u64\n}\n"
+}
