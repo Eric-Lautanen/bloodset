@@ -1025,13 +1025,213 @@ fn collect_rows(existing: str, threshold: f64) -> CategoryRows {
     CategoryRows { ids, rows }
 }
 
+/// Stop words and task boilerplate removed from title/prompt tokens so the
+/// idea gate compares topics instead of phrasing. Keep this list small.
+const IDEA_STOP_WORDS: [str; 67] = [
+    "a", "an", "the", "and", "or", "but", "if", "then", "else", "of", "to", "in",
+    "on", "at", "by", "for", "from", "into", "with", "as", "is", "are", "be",
+    "was", "were", "it", "its", "this", "that", "these", "those", "each", "every",
+    "all", "any", "some", "no", "not", "do", "does", "done", "make", "makes",
+    "use", "using", "used", "write", "writes", "return", "returns", "returning",
+    "given", "take", "takes", "call", "calls", "called", "main", "function",
+    "functions", "program", "test", "tests", "value", "values", "result", "results",
+]
+
+struct IdeaRow {
+    id: str,
+    title: Vec<u64>,
+    prompt: Vec<u64>,
+}
+
+fn word_is(word: [u8], want: str) -> bool {
+    if word.len != want.len {
+        return false
+    }
+    let i = 0
+    while i < word.len {
+        if word[i] != want.byte(i) {
+            return false
+        }
+        i += 1
+    }
+    true
+}
+
+/// Add hashed lowercased words of `text` to `seen`, skipping stop words.
+fn add_idea_tokens(text: str, mut seen: Map<u64, u64>) {
+    let word = std.bytes.Bytes.new()
+    let h: u64 = 2166136261u64
+    let has = false
+    let i = 0
+    let n = text.len()
+    while i <= n {
+        let is_word = false
+        if i < n {
+            let b = text.byte(i)
+            is_word = (b >= 48u8 && b <= 57u8) || (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || b == 95u8
+            if is_word {
+                let lower = if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
+                h = ((h ^ lower.to_u64()) * 16777619u64) % 4294967296u64
+                word.push_byte(lower)
+                has = true
+            }
+        }
+        if !is_word && has {
+            let stop = false
+            for w in IDEA_STOP_WORDS {
+                if word_is(word.view_of(), w) {
+                    stop = true
+                }
+            }
+            if !stop {
+                seen.insert(h, 1u64)
+            }
+            word.clear()
+            h = 2166136261u64
+            has = false
+        }
+        i += 1
+    }
+}
+
+fn idea_title_tokens(title: str) -> Vec<u64> {
+    let seen: Map<u64, u64> = Map.new()
+    add_idea_tokens(title, mut seen)
+    let out = seen.keys()
+    out.sort()
+    out
+}
+
+fn idea_prompt_tokens(prompt: str) -> Vec<u64> {
+    let seen: Map<u64, u64> = Map.new()
+    add_idea_tokens(prompt, mut seen)
+    let out = seen.keys()
+    out.sort()
+    out
+}
+
+/// Jaccard similarity when the threshold is still reachable, else 0. The size
+/// prefilter skips token sets that can never reach `threshold`.
+fn similar_sets(a: Vec<u64>, b: Vec<u64>, threshold: f64) -> f64 {
+    let al = a.len()
+    let bl = b.len()
+    if al == 0 || bl == 0 {
+        return 0.0
+    }
+    let lo = if al < bl { al } else { bl }
+    let hi = if al > bl { al } else { bl }
+    if lo.to_f64() < (threshold - 0.001) * hi.to_f64() {
+        return 0.0
+    }
+    jaccard(a, b)
+}
+
+/// Returns a refusal message when the title or title+prompt token set is at
+/// least `threshold` similar to a known row (same category, other category, or
+/// an earlier accepted row of this batch), else "".
+fn find_idea_duplicate(title: Vec<u64>, prompt: Vec<u64>, rows: Vec<IdeaRow>, threshold: f64) -> str {
+    if threshold <= 0.0 {
+        return ""
+    }
+    let limit = std.f64.round(threshold * 1000.0) / 1000.0
+    let i = 0
+    while i < rows.len() {
+        if title.len() > 0 && rows[i].title.len() > 0 {
+            let sim = similar_sets(title, rows[i].title, threshold)
+            if sim >= threshold {
+                let shown = std.f64.round(sim * 1000.0) / 1000.0
+                return "near-duplicate idea of ${rows[i].id} (title similarity ${shown} >= ${limit})"
+            }
+        }
+        if prompt.len() > 0 && rows[i].prompt.len() > 0 {
+            let sim = similar_sets(prompt, rows[i].prompt, threshold)
+            if sim >= threshold {
+                let shown = std.f64.round(sim * 1000.0) / 1000.0
+                return "near-duplicate idea of ${rows[i].id} (prompt similarity ${shown} >= ${limit})"
+            }
+        }
+        i += 1
+    }
+    ""
+}
+
+fn read_idea_row(t: str) -> Option<IdeaRow> {
+    let cur = std.json.Cursor.new(std.bytes.of_str(t))
+    let id: Option<str> = try {
+        cur.opt_str("id")?
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+    let title: Option<str> = try {
+        cur.opt_str("title")?
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+    let prompt: Option<str> = try {
+        let turns = cur.field("turns")?
+        let first = turns.index(0u64)?
+        first.opt_str("content")?
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+    if id is .Some(idv) {
+        let tv = ""
+        if title is .Some(v) {
+            tv = v
+        }
+        let pv = ""
+        if prompt is .Some(v) {
+            pv = v
+        }
+        return .Some(IdeaRow { id: idv.clone(), title: idea_title_tokens(tv), prompt: idea_prompt_tokens(pv) })
+    }
+    .None
+}
+
+fn collect_ideas_from_text(existing: str) -> Vec<IdeaRow> {
+    let rows: Vec<IdeaRow> = []
+    for line in existing.split("\n") {
+        let t = line.trim()
+        if t.len() > 0 {
+            let row = read_idea_row(t)
+            if row is .Some(r) {
+                rows.push(r)
+            }
+        }
+    }
+    rows
+}
+
+/// Read id, title and first-turn prompt from every `*.jsonl` file in `out_dir`.
+/// The idea gate is cross-category; only these short fields are tokenized.
+fn collect_all_ideas(out_dir: str) -> Vec<IdeaRow> needs { std.sys.Fs } fails { Failure } {
+    let rows: Vec<IdeaRow> = []
+    let entries: Vec<std.sys.DirEntry> = try {
+        std.sys.Fs.list(out_dir)?
+    } catch {
+        std.sys.IoError { .. } => [],
+    }
+    for e in entries {
+        if e.kind is std.sys.FileKind.File && e.name.ends_with(".jsonl") {
+            let path = std.path.join(out_dir, e.name)
+            let text = read_text_file(path)?
+            for r in collect_ideas_from_text(text) {
+                rows.push(r.clone())
+            }
+        }
+    }
+    rows
+}
+
 /// Append valid records to `<out_dir>/<category>.jsonl` in one pass per
-/// category. Duplicate ids (already in the file or repeated within the batch)
-/// and near-duplicate code (Jaccard similarity >= `threshold`, 0 disables) are
-/// refused; outcomes are returned aligned with `records`. Each category file
-/// is read, checked and rewritten under an exclusive advisory lock, so
-/// concurrent agents appending to the same category never lose rows.
-pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec<AppendOutcome> needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } fails { Failure } {
+/// category. Duplicate ids (already in the file or repeated within the batch),
+/// near-duplicate code (Jaccard similarity >= `threshold`, 0 disables), and
+/// near-duplicate ideas (title or title+prompt similarity >= `idea_threshold`
+/// against any category, 0 disables) are refused; outcomes are returned aligned
+/// with `records`. Each category file is read, checked and rewritten under an
+/// exclusive advisory lock, so concurrent agents appending to the same category
+/// never lose rows.
+pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64, idea_threshold: f64) -> Vec<AppendOutcome> needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } fails { Failure } {
     ensure_dir(out_dir)?
     let locks_dir = std.path.join(out_dir, ".locks")
     ensure_dir(locks_dir)?
@@ -1060,9 +1260,11 @@ pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec
         }
         i += 1
     }
-    // Tokenize the incoming code before taking any lock: this is the expensive
-    // part of the similarity gate and must not lengthen the critical section.
+    // Tokenize the incoming code and idea text before taking any lock: this is
+    // the expensive part of the similarity gates and must not lengthen the
+    // critical section.
     let rec_tokens: Vec<Vec<u64>> = []
+    let rec_ideas: Vec<IdeaRow> = []
     let i = 0
     while i < records.len() {
         if threshold > 0.0 {
@@ -1070,7 +1272,25 @@ pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec
         } else {
             rec_tokens.push([])
         }
+        if idea_threshold > 0.0 {
+            let prompt = if records[i].turns.len() > 0 { records[i].turns[0u64].content.clone() } else { "" }
+            rec_ideas.push(IdeaRow {
+                id: records[i].id.clone(),
+                title: idea_title_tokens(records[i].title.clone()),
+                prompt: idea_prompt_tokens(prompt),
+            })
+        } else {
+            rec_ideas.push(IdeaRow { id: "", title: [], prompt: [] })
+        }
         i += 1
+    }
+    // The idea gate is cross-category, so load every category file once per
+    // batch. Under each category lock, rows appended since that scan are added
+    // from the locked snapshot.
+    let idea_rows: Vec<IdeaRow> = if idea_threshold > 0.0 && records.len() > 0 {
+        collect_all_ideas(out_dir)?
+    } else {
+        []
     }
     let k = 0
     while k < cats.len() {
@@ -1079,6 +1299,11 @@ pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec
         defer unlock_fd(move lock_fd)
         let existing = if path_exists(path) { read_text_file(path)? } else { "" }
         let known = collect_rows(existing, threshold)
+        if idea_threshold > 0.0 {
+            for r in collect_ideas_from_text(existing) {
+                idea_rows.push(r.clone())
+            }
+        }
         let added: Map<str, u64> = Map.new()
         let extra = ""
         let gi = 0
@@ -1090,13 +1315,23 @@ pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec
                 outcomes[ri] = AppendOutcome { id: id.clone(), category: cat, appended: false, message: "duplicate id ${id} already in ${path}" }
             } else {
                 let tokens: Vec<u64> = rec_tokens[ri].clone()
-                let dup = find_duplicate(tokens.clone(), known.rows, threshold)
+                let dup = find_duplicate(tokens, known.rows, threshold)
+                let idea_dup = if idea_threshold > 0.0 {
+                    find_idea_duplicate(rec_ideas[ri].title.clone(), rec_ideas[ri].prompt.clone(), idea_rows, idea_threshold)
+                } else {
+                    ""
+                }
                 if dup.len() > 0 {
                     outcomes[ri] = AppendOutcome { id: id.clone(), category: cat, appended: false, message: dup.clone() }
+                } else if idea_dup.len() > 0 {
+                    outcomes[ri] = AppendOutcome { id: id.clone(), category: cat, appended: false, message: idea_dup.clone() }
                 } else {
                     let line = std.json.encode(records[ri])
                     added.insert(id.clone(), 1u64)
                     known.rows.push(ExistingRow { id: id.clone(), tokens })
+                    if idea_threshold > 0.0 {
+                        idea_rows.push(IdeaRow { id: id.clone(), title: rec_ideas[ri].title.clone(), prompt: rec_ideas[ri].prompt.clone() })
+                    }
                     extra = "${extra}${line}\n"
                     outcomes[ri] = AppendOutcome { id, category: cat, appended: true, message: "" }
                 }

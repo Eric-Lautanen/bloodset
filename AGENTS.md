@@ -12,6 +12,9 @@ style, tests). Nothing is validated after it is written.
 ./out/dataset-pipeline.exe add drafts/*.json              # batch: one blood run per group
 ./out/dataset-pipeline.exe validate my_draft.json         # check only, nothing written
 ./out/dataset-pipeline.exe help
+
+# pipeline unit tests (idea/title dedupe gate)
+blood test src/dataset_tests.blood
 ```
 
 No environment setup is needed on this machine: the binary finds `blood.exe` in
@@ -513,8 +516,10 @@ Every agent that adds rows owns the cleanliness of its batch:
 4. **Duplicate check.** New `slug`s must not collide with existing ids in that category,
    and new examples should not duplicate the idea of an existing row. `add` enforces this
    mechanically: besides exact ids it refuses a draft whose code token set has Jaccard
-   similarity `>= 0.90` with a row already in that category (or earlier in the batch).
-   Tune with `--dedupe-threshold F` (0 disables the similarity gate).
+   similarity `>= 0.90` with a row already in that category (or earlier in the batch),
+   and a draft whose title or prompt token set (stop words removed) has Jaccard
+   similarity `>= 0.85` with any row in any category (or earlier in the batch). Tune
+   with `--dedupe-threshold F` / `--idea-threshold F` (0 disables that gate).
 5. **Commit hygiene.** Commit in slices of ~100 new rows. `git status` must show only
    intended changes (`examples/`, `dataset/`, docs). Message format:
    `data: add N rows (<categories>) -> total M rows`. Push after each commit.
@@ -528,6 +533,7 @@ Every agent that adds rows owns the cleanliness of its batch:
 | `--out DIR` | dataset directory (default `dataset`) |
 | `--work DIR` | scratch + cache root (default `<TEMP>/blood-dataset-pipeline`). Safe to share between concurrent agents: each run gets its own `runs/run-<pid>-<nonce>/`, and `cache/` (locked deps, warm build store, `.locks/`) is guarded by advisory locks. `cache/` can be deleted at any time to reclaim disk. |
 | `--dedupe-threshold F` | near-duplicate gate for `add`: refuse when code token-set Jaccard similarity with an existing row of the category is `>= F` (default `0.90`; `0` disables the similarity gate; `1.0` rejects identical token sets). |
+| `--idea-threshold F` | idea near-duplicate gate for `add`: refuse when title-token or prompt-token Jaccard similarity with any existing row (all categories) or earlier batch row is `>= F` (default `0.85`; `0` disables the idea gate). |
 | `--no-tests` | do not require a test block |
 | `--strict-advice` | also fail on lint advice |
 | `--keep-work` | keep this invocation's `runs/run-<pid>-<nonce>/` scratch directory |
@@ -541,6 +547,7 @@ Every agent that adds rows owns the cleanliness of its batch:
 | `not a valid draft JSON` | missing required field or malformed JSON — the rest of the batch still runs |
 | `duplicate id <cat>/<slug> already in dataset/<cat>.jsonl` | pick a new slug or remove the old row |
 | `near-duplicate of <cat>/<slug> (code similarity X >= 0.9)` | the draft repeats an existing row's code; write a genuinely different example or, for a deliberate variant, raise the limit with `--dedupe-threshold` |
+| `near-duplicate idea of <cat>/<slug> (title similarity X >= 0.85)` / `(prompt similarity X >= 0.85)` | the draft repeats an existing idea with a different implementation; pick a new task or, for a deliberate variant, raise the limit with `--idea-threshold` |
 | `no test blocks found` | add `test "..." { ... }` |
 | `test '...' Failed: assertion_failed: 4 != 5` | fix the assertion or the code |
 | `test '...' refused: ... host effects require native execution` | add `"engine": "native"` (auto-retried once already) |

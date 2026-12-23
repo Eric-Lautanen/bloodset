@@ -215,6 +215,10 @@ pub struct Options {
     /// Jaccard similarity >= this value with an existing row (or an earlier
     /// row in the same batch) of its category is refused. 0 disables it.
     pub dedupe_threshold: f64,
+    /// Idea-similarity gate for `add`: a draft whose title or title+prompt
+    /// token set (stop words removed) has Jaccard similarity >= this value with
+    /// any existing row or earlier batch row is refused. 0 disables it.
+    pub idea_threshold: f64,
 }
 
 pub fn Options.defaults() -> Options {
@@ -229,6 +233,7 @@ pub fn Options.defaults() -> Options {
         keep_work: false,
         quiet: false,
         dedupe_threshold: 0.90,
+        idea_threshold: 0.85,
     }
 }
 

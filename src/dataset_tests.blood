@@ -1,0 +1,171 @@
+namespace dataset_pipeline
+
+/// Build a minimal record for the idea-gate append tests.
+priv fn sample_record(cat: str, slug: str, title: str, prompt: str, code: str) -> Record {
+    let tags: Vec<str> = []
+    tags.push("test")
+    let turns: Vec<Turn> = []
+    turns.push(Turn { role: "user", content: prompt.clone() })
+    turns.push(Turn { role: "assistant", content: code.clone() })
+    Record {
+        id: "${cat}/${slug}",
+        category: cat.clone(),
+        difficulty: "beginner",
+        title: title.clone(),
+        tags: tags,
+        code: code.clone(),
+        turns: turns,
+        validation: ValidationRecord {
+            check: "ok",
+            lint: "ok",
+            style: "ok",
+            warnings: 0u64,
+            advice: 0u64,
+            tests_passed: 1u64,
+            tests_failed: 0u64,
+        },
+    }
+}
+
+priv fn try_append(dir: str, recs: Vec<Record>, code_t: f64, idea_t: f64) -> Vec<AppendOutcome> needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } {
+    let out: Vec<AppendOutcome> = []
+    try {
+        out = append_records(dir, recs, code_t, idea_t)?
+    } catch {
+        Failure { .. } => (),
+    }
+    out
+}
+
+test "idea tokens ignore stop words and phrase variants" {
+    assert idea_title_tokens("Maximum of every sliding window") == idea_title_tokens("Maximum of each sliding window")
+    assert idea_title_tokens("Maximum of every sliding window") != idea_title_tokens("Minimum of every sliding window")
+    // Distinct neighbour tasks keep different token sets.
+    assert idea_title_tokens("Generic take of the first n elements") != idea_title_tokens("Generic drop of the first n elements")
+    assert idea_title_tokens("Rotate a vector left by N positions") != idea_title_tokens("Rotate a vector right by N positions")
+}
+
+test "title near-duplicate is refused with the existing id and title similarity" {
+    let rows: Vec<IdeaRow> = []
+    rows.push(IdeaRow {
+        id: "collections/sliding_max".clone(),
+        title: idea_title_tokens("Maximum of every sliding window"),
+        prompt: idea_prompt_tokens("Write `sliding_max` over a vector."),
+    })
+    let msg = find_idea_duplicate(
+        idea_title_tokens("Maximum of each sliding window"),
+        idea_prompt_tokens("A different prompt about heaps."),
+        rows,
+        0.85,
+    )
+    assert msg.contains("near-duplicate idea of collections/sliding_max")
+    assert msg.contains("title similarity")
+}
+
+test "prompt near-duplicate is refused when titles differ" {
+    let shared = "Write `mask_email(address: str) -> str` that keeps the first character, replaces the local part with stars, and returns `***` when there is no at sign."
+    let rows: Vec<IdeaRow> = []
+    rows.push(IdeaRow {
+        id: "strings/mask_email".clone(),
+        title: idea_title_tokens("Mask an email address"),
+        prompt: idea_prompt_tokens(shared),
+    })
+    let msg = find_idea_duplicate(
+        idea_title_tokens("Hide the user part of an email"),
+        idea_prompt_tokens(shared),
+        rows,
+        0.85,
+    )
+    assert msg.contains("near-duplicate idea of strings/mask_email")
+    assert msg.contains("prompt similarity")
+}
+
+test "related but distinct tasks are allowed" {
+    let rows: Vec<IdeaRow> = []
+    rows.push(IdeaRow {
+        id: "collections/rotate_left".clone(),
+        title: idea_title_tokens("Rotate a vector left by N positions"),
+        prompt: idea_prompt_tokens("Write `rotate_left(xs: Vec<u64>, n: u64) -> Vec<u64>` that rotates left."),
+    })
+    rows.push(IdeaRow {
+        id: "generics/generic_take_n".clone(),
+        title: idea_title_tokens("Generic take of the first n elements"),
+        prompt: idea_prompt_tokens("Write `take_n<T>(xs: Vec<T>, n: u64) -> Vec<T>` that keeps the first n elements."),
+    })
+    let left = find_idea_duplicate(
+        idea_title_tokens("Rotate a vector right by N positions"),
+        idea_prompt_tokens("Write `rotate_right(xs: Vec<u64>, n: u64) -> Vec<u64>` that rotates right."),
+        rows.clone(),
+        0.85,
+    )
+    assert left.len() == 0
+    let drop = find_idea_duplicate(
+        idea_title_tokens("Generic drop of the first n elements"),
+        idea_prompt_tokens("Write `drop_n<T>(xs: Vec<T>, n: u64) -> Vec<T>` that drops the first n elements."),
+        rows,
+        0.85,
+    )
+    assert drop.len() == 0
+}
+
+test "threshold 0 disables the idea gate" {
+    let rows: Vec<IdeaRow> = []
+    rows.push(IdeaRow {
+        id: "a/one".clone(),
+        title: idea_title_tokens("Add two numbers"),
+        prompt: idea_prompt_tokens("Write an add function."),
+    })
+    let msg = find_idea_duplicate(
+        idea_title_tokens("Add two numbers"),
+        idea_prompt_tokens("Write an add function."),
+        rows,
+        0.0,
+    )
+    assert msg.len() == 0
+}
+
+test "append refuses a title duplicate in another category" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, std.sys.Clock.Fixed } {
+        let first: Vec<Record> = []
+        first.push(sample_record("math", "add", "Add two numbers", "Write an add function.", "fn add() -> u64 { 1u64 }"))
+        let one = try_append("/cross", first, 0.0, 0.85)
+        assert one.len() == 1
+        assert one[0].appended
+
+        let second: Vec<Record> = []
+        second.push(sample_record("strings", "combine", "Add two numbers", "Write a different combine function.", "fn combine() -> u64 { 2u64 }"))
+        let two = try_append("/cross", second, 0.0, 0.85)
+        assert two.len() == 1
+        assert !two[0].appended
+        assert two[0].message.contains("near-duplicate idea of math/add")
+        assert two[0].message.contains("title similarity")
+    }
+}
+
+test "append refuses a duplicate idea earlier in the same batch across categories" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, std.sys.Clock.Fixed } {
+        let recs: Vec<Record> = []
+        recs.push(sample_record("alpha", "one", "Add two numbers", "Write a first task.", "fn one() -> u64 { 1u64 }"))
+        recs.push(sample_record("beta", "two", "Add two numbers", "Write a second task.", "fn two() -> u64 { 2u64 }"))
+        let out = try_append("/batch", recs, 0.0, 0.85)
+        assert out.len() == 2
+        assert out[0].appended
+        assert !out[1].appended
+        assert out[1].message.contains("near-duplicate idea of alpha/one")
+    }
+}
+
+test "append accepts the same title when the idea gate is disabled" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, std.sys.Clock.Fixed } {
+        let first: Vec<Record> = []
+        first.push(sample_record("alpha", "one", "Add two numbers", "Write a first task.", "fn one() -> u64 { 1u64 }"))
+        let one = try_append("/off", first, 0.0, 0.85)
+        assert one[0].appended
+
+        let second: Vec<Record> = []
+        second.push(sample_record("beta", "two", "Add two numbers", "Write a second task.", "fn two() -> u64 { 2u64 }"))
+        let two = try_append("/off", second, 0.0, 0.0)
+        assert two.len() == 1
+        assert two[0].appended
+    }
+}

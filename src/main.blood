@@ -26,6 +26,8 @@ options:
   --out DIR          dataset directory (default: dataset)
   --dedupe-threshold F  refuse a draft whose code token set has Jaccard similarity >= F with an
                      existing row of its category (default 0.90; 0 disables the similarity gate)
+  --idea-threshold F   refuse a draft whose title or title+prompt tokens have Jaccard similarity
+                     >= F with any existing row or earlier batch row (default 0.85; 0 disables)
   --blood PATH       blood executable (default: BLOOD_BIN, %LOCALAPPDATA%\\\\Programs\\\\Blood\\\\bin\\\\blood.exe, blood)
   --cc PATH          clang used for BLOOD_CC (default: BLOOD_CC, C:\\\\Program Files\\\\LLVM\\\\bin\\\\clang.exe)
   --work DIR         scratch/cache directory (default: <TEMP>/blood-dataset-pipeline)
@@ -116,7 +118,7 @@ pub fn run() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Std
         i += 1
     }
     let outcomes: Vec<AppendOutcome> = if opts.command == "add" {
-        append_records(opts.out, records, opts.dedupe_threshold)?
+        append_records(opts.out, records, opts.dedupe_threshold, opts.idea_threshold)?
     } else {
         []
     }
@@ -227,6 +229,21 @@ pub fn parse_args(args: Vec<str>) -> (Options, Vec<str>) fails { Failure } {
                 fail Failure { message: "--dedupe-threshold must be between 0 and 1 (0 disables the similarity gate)" }
             }
             opts.dedupe_threshold = parsed
+        } else if a == "--idea-threshold" {
+            i += 1
+            if i >= args.len() {
+                fail Failure { message: "--idea-threshold needs a value" }
+            }
+            let raw = args[i].clone()
+            let parsed: f64 = try {
+                std.num.parse_f64(raw)?
+            } catch {
+                std.Malformed { .. } => fail Failure { message: "--idea-threshold '${raw}' is not a number" },
+            }
+            if parsed < 0.0 || parsed > 1.0 {
+                fail Failure { message: "--idea-threshold must be between 0 and 1 (0 disables the similarity gate)" }
+            }
+            opts.idea_threshold = parsed
         } else if a == "--no-tests" {
             opts.require_tests = false
         } else if a == "--strict-advice" {

@@ -49,6 +49,7 @@ Requires Blood 0.0.19 (`blood` on `PATH`) and clang for native tests (`BLOOD_CC`
 
 ```sh
 BLOOD_CC="C:/Program Files/LLVM/bin/clang.exe" blood build -o out/dataset-pipeline.exe
+blood test src/dataset_tests.blood        # pipeline unit tests (dedupe gates)
 ./out/dataset-pipeline.exe help            # usage, schema and gates
 ./out/dataset-pipeline.exe validate examples/basics/add_numbers.json
 ./out/dataset-pipeline.exe add examples/basics/add_numbers.json   # validate + append
@@ -70,7 +71,11 @@ set `BLOOD_CC` to the LLVM clang if another clang (for example MSYS2's) comes fi
 4. `add` also refuses duplicate ids and near-duplicate code: a draft whose code token
    set has Jaccard similarity `>= 0.90` with a row already in its category (or earlier
    in the same batch) is rejected. Tune with `--dedupe-threshold F` (0 disables the
-   similarity gate; 1.0 only rejects identical token sets).
+   similarity gate; 1.0 only rejects identical token sets). It also refuses a
+   near-duplicate idea across **all** categories: a draft whose title tokens or prompt
+   tokens (lowercased words, common stop words removed) have Jaccard similarity
+   `>= 0.85` with any existing row or earlier batch row is rejected. Tune with
+   `--idea-threshold F` (0 disables the idea gate).
 
 Nothing is ever validated after it is written. A failed draft is never appended.
 
@@ -82,8 +87,9 @@ category file is read-checked-appended under an exclusive lock (`dataset/.locks/
 git-ignored), so rows are never lost or interleaved. Each validation group runs one
 `blood lint` (which compiles first, so it also covers the `check` gate) and one
 `blood test`; lint-failed drafts skip the test run, tests refused on one engine are
-batched onto the other engine in one run, and dedupe tokenization happens before the
-append lock is taken.
+batched onto the other engine in one run, and code/idea tokenization happens before the
+append lock is taken. The idea gate reads every `dataset/*.jsonl` file once per batch
+(short title/prompt fields only).
 
 ## Coverage
 
