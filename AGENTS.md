@@ -245,7 +245,7 @@ test "writes a real file" {
 deps: [Dep { name: "toml", source: .Blood }]
 ```
 
-Available on 0.0.19: `toml`, `csv`, `regex`, `semver`, `md`, `config`, `cache`, `yaml`, `xml`,
+Available on 0.0.20: `toml`, `csv`, `regex`, `semver`, `md`, `config`, `cache`, `yaml`, `xml`,
 `cbor`, `msgpack`, `decimal`, `rational`, `uint`, `fuzzy`, `diff`, `ansi`, `graph`, `trie`,
 `sketch`, `bitmap`, `merkle`, `jwt` (see the API cheat sheet in §5).
 First lock of a new package runs `blood pkg lock` and is cached.
@@ -255,10 +255,10 @@ under `provide { std.sys.SystemEnv } { std.os.args() }` in `main`, and pass the 
 into a pure function. `std.sys.Process.run_status(cmd)` is `fails { std.sys.IoError }`
 and needs `std.sys.Process`, which requires the native engine with `manifest: "ffi: Ffi {}"`.
 
-**Not available on Blood 0.0.19 (do not draft):**
+**Not available on Blood 0.0.20 (do not draft):**
 - `pkg/http` and anything depending on `std.url.UrlView`.
 - `std.mime.sniff` / `std.mime.sniff_with` are `unbound_name` (use `from_path` / `from_extension`).
-- `std.SlotMap` is not resolvable from user packages on 0.0.19 (probed as `std.SlotMap`,
+- `std.SlotMap` is not resolvable from user packages on 0.0.20 (probed as `std.SlotMap`,
   `std.slot_map.SlotMap` and bare `SlotMap` — all `unbound_name`); use `std.Map` / `std.BTreeMap`.
 - `cli.help(...)` prints the `--version` *flag*, not the version string — assert on
   `"--version"` / the about text, or parse `--version` through `cli.run`.
@@ -267,9 +267,9 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 4b. App patterns from real Blood programs (verified on 0.0.19)
+## 4b. App patterns from real Blood programs (verified on 0.0.20)
 
-Patterns taken from working apps and libraries built with Blood 0.0.19 (`blood-samples`, `blood-transfusion`, `senn-waybar`, `bloom`, `clots`, `blood-xxh3`, `blade`, `blood-mcp`). Use them when a row needs to look like real application code, not only a small exercise.
+Patterns taken from working apps and libraries built with Blood 0.0.20 (`blood-samples`, `blood-transfusion`, `senn-waybar`, `bloom`, `clots`, `blood-xxh3`, `blade`, `blood-mcp`). Use them when a row needs to look like real application code, not only a small exercise.
 
 **Bundles and service seams.** Group repeated `needs` in a `pub bundle`, and define your own `service` with `layer` implementations when the same code must run for two environments (person vs JSON program, live vs replay). Pick the layer at the root.
 
@@ -326,7 +326,7 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 
 **Protocol libraries and conformance (`blood-mcp`).** Keep the library at `.` and integration members (for example `conformance`) in `workspace.blood` grants; `Package.test_deps` can point at Git test helpers. For a library whose public API is the product, `blood-lint.json` `{"allow":["unwired_export"]}` silences that rule. Every README code example gets a matching `test "readme: ..."` in `readme_tests.blood` that drives the real entry points (`handle`, `serve_stdio` under `std.sys.Stdio.Capture`, `serve_http` on a local listener). Generated checked-in files (`assets.blood`) come from a small embed program (`blood run mcp.embed.main -- --namespace NAME -o assets.blood dirs...`); a test calls `embed.check(...)` against the files on disk so stale output fails. External suites use `if !testcontainers.available() { return }`, `@timeout(ms: 900000)`, and run a server in a `fork` task cancelled inside `scope`. Wire structs use `@derive(std.Json)` with `@std.Json(rename: "inputSchema", raw: true, omit_empty: true)` and `@std.Json(tag: "type")` on tagged enums. Derive plugins use `@deriver(..., outputs: ["layer {T}.Tools"])`, `@budget(max_steps: 5_000_000)`, `std.meta.Schema`, `quote { ... }`, and refuse unsupported shapes with `std.meta.Refused { field, reason }` / `DerivePlan.Refuse`.
 
-**Other verified 0.0.19 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
+**Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
 ## 5. Categories (46, 2555 rows)
@@ -426,7 +426,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
 | `token_signing` | STUB (0 rows) — `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 0
  |
 
-### API cheat sheet (verified on Blood 0.0.19)
+### API cheat sheet (verified on Blood 0.0.20)
 
 - **cli:** `cli.parse<T>(argv: Vec<str>) fails { cli.Usage }`, `cli.describe<T>(name) -> cli.Spec`,
   `cli.help(spec, cli.ROOT_CMD, cli.HelpLevel.Long) -> str`. Struct fields take

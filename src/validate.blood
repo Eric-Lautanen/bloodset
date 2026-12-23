@@ -37,7 +37,7 @@ pub fn discover_toolchain(blood_arg: str, cc_arg: str) -> Toolchain needs { std.
         fail Failure { message: "blood --version exited ${cap.code}: ${cap.stdout.trim()} ${cap.stderr.trim()}" }
     }
     tc.version = cap.stdout.trim().clone()
-    // Blood 0.0.19 has no `fmt` verb ("formatting is not implemented yet"), so
+    // Blood 0.0.20 has no `fmt` verb ("formatting is not implemented yet"), so
     // style is enforced by the pipeline's own deterministic `style_check`.
     tc
 }

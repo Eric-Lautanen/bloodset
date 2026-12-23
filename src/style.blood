@@ -46,7 +46,7 @@ pub fn compose_code(package: str, body: str) -> str fails { Failure } {
     "namespace ${package}\n\n${normalized}\n"
 }
 
-/// Deterministic formatting/style gate. Blood 0.0.19 has no `fmt` verb
+/// Deterministic formatting/style gate. Blood 0.0.20 has no `fmt` verb
 /// (`blood fmt` answers "formatting is not implemented yet"), so the pipeline
 /// checks whitespace hygiene and canonical-surface forms itself.
 pub fn style_check(code: str) -> Vec<str> {

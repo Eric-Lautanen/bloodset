@@ -45,7 +45,7 @@ the same code in a ` ```blood ` fence.
 
 ## Quick start
 
-Requires Blood 0.0.19 (`blood` on `PATH`) and clang for native tests (`BLOOD_CC`).
+Requires Blood 0.0.20 (`blood` on `PATH`) and clang for native tests (`BLOOD_CC`).
 
 ```sh
 BLOOD_CC="C:/Program Files/LLVM/bin/clang.exe" blood build -o out/dataset-pipeline.exe
@@ -97,7 +97,7 @@ tokenization happens before the append lock is taken. The idea gate reads every 
 collections, strings, data modeling, generics, errors, JSON, concurrency, algorithms,
 IO/filesystem, CLI, config and data formats (TOML, CSV, regex, semver, markdown, plus
 YAML, XML, CBOR and MessagePack), logging/tracing, text/URL/UUID/MIME, crypto, numeric/bigint,
-randomness, binary encoding, headless UI and TUI, and the deeper 0.0.19 surface:
+randomness, binary encoding, headless UI and TUI, and the deeper 0.0.20 surface:
 
 - **compression** — `std.compress.gzip` / `deflate` / `zstd` round trips, bounded decode, error enums
 - **simd** — `std.simd` `u8x16` / `u16x16` / `f32x8` chunk kernels
