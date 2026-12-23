@@ -449,12 +449,10 @@ fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validatio
         i += 1
     }
 
-    // ---- lint (compiles first; a compile failure arrives as a check report) ----
-    // Blood 0.0.19's `lint` compiles the package before linting, so its output is
-    // either a lint report (compilation succeeded, so the check gate passes) or the
-    // same check report `blood check` emits (compilation failed). Running lint
-    // alone therefore covers both gates with one toolchain invocation, which cuts
-    // the per-group cost and the time the group lock is held against other agents.
+    // ---- check ----
+    // Typechecking uses `blood --json check` explicitly, so the check gate does
+    // not depend on `blood lint` compiling. A failing check blocks lint and
+    // tests; blamed snippets are removed and the rest are rechecked.
     let compiled: Vec<u64> = []
     let remaining: Vec<u64> = []
     let mi = 0
@@ -465,81 +463,74 @@ fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validatio
     let round: u64 = 0
     while remaining.len() > 0 && round < 3u64 {
         round += 1u64
-        let lint_cap = run_capture(tc, dir, ["--json", "lint"])
-        let lint_rep = parse_lint_report(lint_cap.stdout)
-        if lint_rep is .Some(report) {
-            let k = 0
-            while k < remaining.len() {
-                let m = remaining[k]
-                validations[m].check_ok = true
-                compiled.push(m)
-                k += 1
-            }
-            apply_lint_report(report, remaining, preps, mut validations, opts)
-            remaining = []
-        } else if parse_check_report(lint_cap.stdout) is .Some(report) {
-            let member_diags: Vec<Vec<str>> = []
-            let k = 0
-            while k < remaining.len() {
-                member_diags.push([])
-                k += 1
-            }
-            let unattributed: Vec<str> = []
-            for d in report.diagnostics {
-                let matched = false
-                let k2 = 0
-                while k2 < remaining.len() {
-                    let m = remaining[k2]
-                    if d.contains("${preps[m].package}.") {
-                        member_diags[k2].push(d.clone())
-                        matched = true
-                    }
-                    k2 += 1
-                }
-                if !matched {
-                    unattributed.push(d.clone())
-                }
-            }
-            let blamed: Vec<u64> = []
-            let next: Vec<u64> = []
-            let k = 0
-            while k < remaining.len() {
-                let m = remaining[k]
-                let u = 0
-                while u < unattributed.len() {
-                    member_diags[k].push(unattributed[u].clone())
-                    u += 1
-                }
-                if member_diags[k].len() == 0 && !report.ok && report.diagnostics.len() == 0 {
-                    if report.error.len() > 0 {
-                        member_diags[k].push(report.error.clone())
-                    } else {
-                        member_diags[k].push("check failed: ${last_lines(lint_cap.stderr, 2)} ${last_lines(lint_cap.stdout, 2)}")
-                    }
-                }
-                if member_diags[k].len() > 0 {
-                    validations[m].check_ok = false
-                    let d2 = 0
-                    while d2 < member_diags[k].len() {
-                        validations[m].check_diagnostics.push(member_diags[k][d2].clone())
-                        d2 += 1
-                    }
-                    blamed.push(m)
-                    let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
-                } else if report.ok {
-                    // compiled with no diagnostics: nothing to lint either
+        let check_cap = run_capture(tc, dir, ["--json", "check"])
+        let check_rep = parse_check_report(check_cap.stdout)
+        if check_rep is .Some(report) {
+            if report.ok {
+                let k = 0
+                while k < remaining.len() {
+                    let m = remaining[k]
                     validations[m].check_ok = true
-                    validations[m].lint_ok = true
                     compiled.push(m)
-                } else {
-                    next.push(m)
+                    k += 1
                 }
-                k += 1
-            }
-            if blamed.len() == 0 {
-                if !report.ok {
-                    // failed without any attributable diagnostic: blame everyone left
-                    let msg = "check failed: ${last_lines(lint_cap.stderr, 2)} ${last_lines(lint_cap.stdout, 2)}"
+                remaining = []
+            } else {
+                let member_diags: Vec<Vec<str>> = []
+                let k = 0
+                while k < remaining.len() {
+                    member_diags.push([])
+                    k += 1
+                }
+                let unattributed: Vec<str> = []
+                for d in report.diagnostics {
+                    let matched = false
+                    let k2 = 0
+                    while k2 < remaining.len() {
+                        let m = remaining[k2]
+                        if d.contains("${preps[m].package}.") {
+                            member_diags[k2].push(d.clone())
+                            matched = true
+                        }
+                        k2 += 1
+                    }
+                    if !matched {
+                        unattributed.push(d.clone())
+                    }
+                }
+                let blamed: Vec<u64> = []
+                let next: Vec<u64> = []
+                let k = 0
+                while k < remaining.len() {
+                    let m = remaining[k]
+                    let u = 0
+                    while u < unattributed.len() {
+                        member_diags[k].push(unattributed[u].clone())
+                        u += 1
+                    }
+                    if member_diags[k].len() == 0 && report.diagnostics.len() == 0 {
+                        if report.error.len() > 0 {
+                            member_diags[k].push(report.error.clone())
+                        } else {
+                            member_diags[k].push("check failed: ${last_lines(check_cap.stderr, 2)} ${last_lines(check_cap.stdout, 2)}")
+                        }
+                    }
+                    if member_diags[k].len() > 0 {
+                        validations[m].check_ok = false
+                        let d2 = 0
+                        while d2 < member_diags[k].len() {
+                            validations[m].check_diagnostics.push(member_diags[k][d2].clone())
+                            d2 += 1
+                        }
+                        blamed.push(m)
+                        let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
+                    } else {
+                        next.push(m)
+                    }
+                    k += 1
+                }
+                if blamed.len() == 0 {
+                    let msg = "check failed: ${last_lines(check_cap.stderr, 2)} ${last_lines(check_cap.stdout, 2)}"
                     let k3 = 0
                     while k3 < next.len() {
                         let m = next[k3]
@@ -547,14 +538,13 @@ fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validatio
                         validations[m].check_diagnostics.push(msg.clone())
                         k3 += 1
                     }
+                    remaining = []
+                } else {
+                    remaining = next
                 }
-                remaining = []
-            } else {
-                // re-lint only the drafts that still compiled
-                remaining = next
             }
         } else {
-            let msg = "lint did not emit JSON: ${last_lines(lint_cap.stderr, 2)} ${last_lines(lint_cap.stdout, 2)}"
+            let msg = "check did not emit JSON: ${last_lines(check_cap.stderr, 2)} ${last_lines(check_cap.stdout, 2)}"
             let k = 0
             while k < remaining.len() {
                 let m = remaining[k]
@@ -566,13 +556,32 @@ fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validatio
         }
     }
     if remaining.len() > 0 {
-        let msg = "lint did not settle after ${round} rounds"
+        let msg = "check did not settle after ${round} rounds"
         let k = 0
         while k < remaining.len() {
             let m = remaining[k]
             validations[m].check_ok = false
             validations[m].check_diagnostics.push(msg.clone())
             k += 1
+        }
+    }
+
+    // ---- lint ----
+    // Lint runs only on snippets that passed the explicit check gate.
+    if compiled.len() > 0 {
+        let lint_cap = run_capture(tc, dir, ["--json", "lint"])
+        let lint_rep = parse_lint_report(lint_cap.stdout)
+        if lint_rep is .Some(report) {
+            apply_lint_report(report, compiled, preps, mut validations, opts)
+        } else {
+            let msg = "lint did not emit JSON: ${last_lines(lint_cap.stderr, 2)} ${last_lines(lint_cap.stdout, 2)}"
+            let k = 0
+            while k < compiled.len() {
+                let m = compiled[k]
+                validations[m].lint_ok = false
+                validations[m].lint_findings.push(msg.clone())
+                k += 1
+            }
         }
     }
 

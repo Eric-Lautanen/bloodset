@@ -85,10 +85,10 @@ its own run directory, each manifest cache is guarded by an advisory file lock (
 that queues behind another prints `waiting: <lock> is held by another run`), and each
 category file is read-checked-appended under an exclusive lock (`dataset/.locks/`,
 git-ignored), so rows are never lost or interleaved. Each validation group runs one
-`blood lint` (which compiles first, so it also covers the `check` gate) and one
-`blood test`; lint-failed drafts skip the test run, tests refused on one engine are
-batched onto the other engine in one run, and code/idea tokenization happens before the
-append lock is taken. The idea gate reads every `dataset/*.jsonl` file once per batch
+`blood check`, one `blood lint` and one `blood test`; check-failed drafts skip lint
+and tests (the others are rechecked), lint-failed drafts skip the test run, tests
+refused on one engine are batched onto the other engine in one run, and code/idea
+tokenization happens before the append lock is taken. The idea gate reads every `dataset/*.jsonl` file once per batch
 (short title/prompt fields only).
 
 ## Coverage

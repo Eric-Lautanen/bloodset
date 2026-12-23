@@ -36,12 +36,12 @@ Exit code `0` = all rows valid (and appended for `add`); `1` = at least one fail
 (duplicate ids count as failed). A failed row is never appended.
 
 **Batch aggressively.** One invocation with 20–100 drafts is ~0.5–1 s/row because
-drafts are grouped by `(engine, manifest)` and each group gets a single
-`blood lint` + `blood test` run (`blood lint` compiles the package first, so it
-covers the `check` gate too and its compile diagnostics are reported as `check:`
-failures). Drafts that fail lint are not test-run (they already fail), and drafts
-whose tests are refused on one engine are tested together on the other engine in
-one run. One draft per invocation is ~4–10 s. Malformed JSON in one file does
+drafts are grouped by `(engine, manifest)` and each group gets one `blood check`, one
+`blood lint` and one `blood test` run. `blood check` is an explicit gate, so
+typechecking does not depend on `blood lint` compiling. Check-failed drafts are
+blamed from the diagnostics, removed, and the rest are rechecked; they skip lint and
+tests. Drafts that fail lint are not test-run (they already fail), and drafts whose
+tests are refused on one engine are tested together on the other engine in one run. One draft per invocation is ~4–10 s. Malformed JSON in one file does
 not block the rest of the batch.
 
 **Safe under concurrency.** Several agents can run `add`/`validate` at the same time
