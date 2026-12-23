@@ -1,0 +1,14 @@
+{
+  "category": "random",
+  "slug": "random_digits",
+  "title": "Deterministic random digit strings",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "std.rand",
+    "strings"
+  ],
+  "prompt": "Write `random_digits(seed: u64, len: u64) -> str` that draws each digit with `std.rand.seeded(seed)` and `Rng.below(10)`, joins them into a string, and returns `\"\"` for zero length. Test length, that every character is a digit, repeatability for the same seed and divergence for different seeds.",
+  "body": "pub fn random_digits(seed: u64, len: u64) -> str {\n    if len == 0u64 {\n        return \"\"\n    }\n    let rng = std.rand.seeded(seed)\n    let parts: Vec<str> = []\n    let i = 0u64\n    while i < len {\n        let digit = rng.below(10u64)\n        parts.push(\"${digit}\")\n        i += 1u64\n    }\n    std.text.join(parts, \"\")\n}\n\npriv fn all_digits(code: str) -> bool {\n    let bs: [u8] = code\n    let i = 0u64\n    while i < bs.len {\n        if bs[i] < 48u8 || bs[i] > 57u8 {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let a = random_digits(7u64, 6u64)\n    let b = random_digits(7u64, 6u64)\n    if a == b && a.len() == 6u64 && all_digits(a) { 0u8 } else { 1u8 }\n}\n\ntest \"random digits respect the requested length\" {\n    assert random_digits(1u64, 0u64) == \"\"\n    assert random_digits(1u64, 1u64).len() == 1u64\n    assert random_digits(1u64, 12u64).len() == 12u64\n}\n\ntest \"every character is a decimal digit\" {\n    let code = random_digits(5u64, 20u64)\n    assert code.len() == 20u64\n    assert all_digits(code)\n}\n\ntest \"same seed repeats and different seeds diverge\" {\n    assert random_digits(42u64, 8u64) == random_digits(42u64, 8u64)\n    assert random_digits(1u64, 8u64) != random_digits(2u64, 8u64)\n}\n",
+  "engine": "vm"
+}

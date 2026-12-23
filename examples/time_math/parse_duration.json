@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "parse_duration",
+  "title": "Parse duration text like 1h30m",
+  "difficulty": "intermediate",
+  "tags": [
+    "time",
+    "parsing",
+    "errors"
+  ],
+  "prompt": "Write `parse_duration(text: str) -> Option<u64>` that parses compact durations made of number/unit pairs where units are `h`, `m` and `s` (for example `1h30m` -> 5400) and returns `None` for missing units, unknown units or trailing digits without a unit. Test valid strings, empty input and each rejection case.",
+  "body": "priv fn unit_secs(c: u8) -> Option<u64> {\n    if c == 104u8 {\n        .Some(3600u64)\n    } else if c == 109u8 {\n        .Some(60u64)\n    } else if c == 115u8 {\n        .Some(1u64)\n    } else {\n        .None\n    }\n}\n\npub fn parse_duration(text: str) -> Option<u64> {\n    let bs: [u8] = text\n    if bs.len == 0u64 {\n        return .Some(0u64)\n    }\n    let total = 0u64\n    let value = 0u64\n    let digits = 0u64\n    let i = 0u64\n    while i < bs.len {\n        let b = bs[i]\n        if b >= 48u8 && b <= 57u8 {\n            value = value * 10u64 + (b - 48u8).to_u64()\n            digits += 1u64\n        } else {\n            if digits == 0u64 {\n                return .None\n            }\n            let unit = unit_secs(b)\n            match unit {\n                .Some(scale) => {\n                    total += value * scale\n                    value = 0u64\n                    digits = 0u64\n                },\n                .None => return .None,\n            }\n        }\n        i += 1u64\n    }\n    if digits > 0u64 {\n        return .None\n    }\n    .Some(total)\n}\n\npub fn main() -> u8 {\n    if parse_duration(\"1h30m\") is .Some(5400u64) { 0u8 } else { 1u8 }\n}\n\ntest \"valid durations add their unit parts\" {\n    assert parse_duration(\"\") is .Some(0u64)\n    assert parse_duration(\"45s\") is .Some(45u64)\n    assert parse_duration(\"2m\") is .Some(120u64)\n    assert parse_duration(\"1h30m\") is .Some(5400u64)\n    assert parse_duration(\"1h2m3s\") is .Some(3723u64)\n}\n\ntest \"malformed durations return none\" {\n    assert parse_duration(\"5x\") is .None\n    assert parse_duration(\"h\") is .None\n    assert parse_duration(\"1h30\") is .None\n    assert parse_duration(\"30s1\") is .None\n}\n",
+  "engine": "vm"
+}

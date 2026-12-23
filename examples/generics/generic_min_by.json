@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_min_by",
+  "title": "Generic min_by with a comparator function",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "option",
+    "functions"
+  ],
+  "prompt": "Write a generic `min_by<T: std.Copy>(xs: Vec<T>, less: fn(T, T) -> bool) -> Option<T>` that scans a vector and keeps the smallest element under the `less` comparator, returning `None` for an empty vector. Add comparator helpers for `u64` and reversed `i64` order, call `min_by` from `main`, and test both types and the empty case.",
+  "body": "pub fn min_by<T: std.Copy>(xs: Vec<T>, less: fn(T, T) -> bool) -> Option<T> {\n    let n = xs.len()\n    if n == 0 {\n        return .None\n    }\n    let best = xs[0]\n    let i = 1u64\n    while i < n {\n        let x = xs[i]\n        if less(x, best) {\n            best = x\n        }\n        i += 1\n    }\n    .Some(best)\n}\n\npriv fn less_u64(a: u64, b: u64) -> bool {\n    a < b\n}\n\npriv fn greater_i64(a: i64, b: i64) -> bool {\n    a > b\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [9, 4, 7]\n    let ys: Vec<i64> = [-3, 5, 1]\n    let ok = min_by(xs, less_u64) == .Some(4) && min_by(ys, greater_i64) == .Some(5)\n    if ok { 0 } else { 1 }\n}\n\ntest \"min_by finds the smallest value with a comparator\" {\n    let xs: Vec<u64> = [9, 4, 7, 4]\n    assert min_by(xs, less_u64) == .Some(4)\n    let singles: Vec<u64> = [42]\n    assert min_by(singles, less_u64) == .Some(42)\n}\n\ntest \"min_by works with any ordering comparator\" {\n    let ys: Vec<i64> = [-3, 5, 1]\n    assert min_by(ys, greater_i64) == .Some(5)\n    let more: Vec<i64> = [-3, -7, 2]\n    assert min_by(more, greater_i64) == .Some(2)\n}\n\ntest \"min_by returns None for an empty vector\" {\n    let empty: Vec<u64> = []\n    assert min_by(empty, less_u64) is .None\n}\n"
+}

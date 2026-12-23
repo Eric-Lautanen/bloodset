@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "initials",
+  "title": "Extract uppercase initials from a name",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "split"
+  ],
+  "prompt": "Write `initials(name: str) -> str` that takes the first letter of each space-separated part of a name, uppercasing ASCII lowercase letters and leaving other letters unchanged. Test two-word names, extra spaces, already-uppercase input and empty input.",
+  "body": "pub fn initials(name: str) -> str {\n    let out = std.bytes.Bytes.new()\n    for part in name.split(\" \") {\n        if part.len() > 0 {\n            let b = part[0..1].byte(0)\n            let up = if b >= 'a' && b <= 'z' { b - 32 } else { b }\n            out.push_byte(up)\n        }\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if initials(\"ada lovelace\") == \"AL\" { 0 } else { 1 }\n}\n\ntest \"initials picks the first letter of each part\" {\n    assert initials(\"ada lovelace\") == \"AL\"\n    assert initials(\"grace brewster hopper\") == \"GBH\"\n}\n\ntest \"initials skips empty parts and keeps capitals\" {\n    assert initials(\"  grace   hopper \") == \"GH\"\n    assert initials(\"Blood Lake\") == \"BL\"\n    assert initials(\"\") == \"\"\n}\n"
+}

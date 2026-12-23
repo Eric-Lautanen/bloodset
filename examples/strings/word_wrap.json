@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "word_wrap",
+  "title": "Wrap space-separated words to a width",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "split",
+    "formatting"
+  ],
+  "prompt": "Write `wrap_words(text: str, width: u64) -> Vec<str>` that packs space-separated words into lines no longer than `width` where possible, never splits a single word, and skips repeated spaces. Test multi-line wrapping, a long single word, repeated spaces and empty input.",
+  "body": "pub fn wrap_words(text: str, width: u64) -> Vec<str> {\n    let lines: Vec<str> = []\n    if text.len() == 0 {\n        return lines\n    }\n    let current = \"\"\n    let count: u64 = 0\n    for word in text.split(\" \") {\n        if word.len() > 0 {\n            if count == 0 {\n                current = word.clone()\n                count = 1\n            } else if current.len() + 1 + word.len() <= width {\n                current = \"${current} ${word}\"\n                count += 1\n            } else {\n                lines.push(current)\n                current = word.clone()\n                count = 1\n            }\n        }\n    }\n    if count > 0 {\n        lines.push(current)\n    }\n    lines\n}\n\npub fn main() -> u8 {\n    let lines = wrap_words(\"the quick brown fox\", 10)\n    if lines.len() == 2 && lines[0] == \"the quick\" { 0 } else { 1 }\n}\n\ntest \"wrap_words packs words into lines\" {\n    let lines = wrap_words(\"the quick brown fox\", 10)\n    assert lines.len() == 2\n    assert lines[0] == \"the quick\"\n    assert lines[1] == \"brown fox\"\n}\n\ntest \"wrap_words keeps a word longer than the width intact\" {\n    let lines = wrap_words(\"hello\", 3)\n    assert lines.len() == 1\n    assert lines[0] == \"hello\"\n}\n\ntest \"wrap_words skips repeated spaces and handles empty text\" {\n    let spaced = wrap_words(\"  one   two  \", 20)\n    assert spaced.len() == 1\n    assert spaced[0] == \"one two\"\n    assert wrap_words(\"\", 10).len() == 0\n}\n"
+}

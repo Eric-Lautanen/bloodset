@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "rgb_hex_parser",
+  "title": "Parse hex color strings",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "colors",
+    "hex"
+  ],
+  "prompt": "Write `parse_hex_color(text: str) -> Option<(u8, u8, u8)>` that accepts `#RRGGBB` (case-insensitive) and returns the red, green and blue bytes, or `None` for wrong length, a missing `#` or non-hex digits. Test mixed case, black and white, a short 3-digit form and invalid input.",
+  "body": "priv fn hex_digit(b: u8) -> Option<u8> {\n    if b >= '0' && b <= '9' {\n        .Some(b - '0')\n    } else if b >= 'a' && b <= 'f' {\n        .Some(b - 'a' + 10u8)\n    } else if b >= 'A' && b <= 'F' {\n        .Some(b - 'A' + 10u8)\n    } else {\n        .None\n    }\n}\n\npriv fn hex_byte(hi: u8, lo: u8) -> Option<u8> {\n    match hex_digit(hi) {\n        .Some(h) => match hex_digit(lo) {\n            .Some(l) => .Some(h * 16u8 + l),\n            .None => .None,\n        },\n        .None => .None,\n    }\n}\n\npub fn parse_hex_color(text: str) -> Option<(u8, u8, u8)> {\n    if text.len() != 7u64 || text.byte(0u64) != '#' {\n        return .None\n    }\n    match hex_byte(text.byte(1u64), text.byte(2u64)) {\n        .Some(r) => match hex_byte(text.byte(3u64), text.byte(4u64)) {\n            .Some(g) => match hex_byte(text.byte(5u64), text.byte(6u64)) {\n                .Some(b) => .Some((r, g, b)),\n                .None => .None,\n            },\n            .None => .None,\n        },\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    match parse_hex_color(\"#ff8800\") {\n        .Some(rgb) => if rgb.0 == 255u8 && rgb.1 == 136u8 && rgb.2 == 0u8 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_hex_color reads mixed-case hex pairs\" {\n    assert parse_hex_color(\"#ff8800\") is .Some((255u8, 136u8, 0u8))\n    assert parse_hex_color(\"#00FFaB\") is .Some((0u8, 255u8, 171u8))\n}\n\ntest \"parse_hex_color reads black and white\" {\n    assert parse_hex_color(\"#000000\") is .Some((0u8, 0u8, 0u8))\n    assert parse_hex_color(\"#ffffff\") is .Some((255u8, 255u8, 255u8))\n}\n\ntest \"parse_hex_color rejects short, unprefixed and non-hex text\" {\n    assert parse_hex_color(\"#fff\") is .None\n    assert parse_hex_color(\"ff8800\") is .None\n    assert parse_hex_color(\"#gg0000\") is .None\n    assert parse_hex_color(\"\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "strip_affix",
+  "title": "Remove a prefix and suffix when present",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "slices",
+    "prefix"
+  ],
+  "prompt": "Write `strip_prefix(s: str, prefix: str) -> str` and `strip_suffix(s: str, suffix: str) -> str` that remove the matching prefix or suffix once and otherwise return the input unchanged. Test matching affixes, non-matching affixes and an affix equal to the whole string.",
+  "body": "pub fn strip_prefix(s: str, prefix: str) -> str {\n    if s.starts_with(prefix) {\n        s[prefix.len()..].clone()\n    } else {\n        s.clone()\n    }\n}\n\npub fn strip_suffix(s: str, suffix: str) -> str {\n    if s.ends_with(suffix) {\n        s[0..s.len() - suffix.len()].clone()\n    } else {\n        s.clone()\n    }\n}\n\npub fn main() -> u8 {\n    if strip_prefix(\"pre_ok\", \"pre_\") == \"ok\" && strip_suffix(\"ok.rs\", \".rs\") == \"ok\" { 0 } else { 1 }\n}\n\ntest \"strip_prefix removes only a matching prefix\" {\n    assert strip_prefix(\"pre_value\", \"pre_\") == \"value\"\n    assert strip_prefix(\"value\", \"pre_\") == \"value\"\n    assert strip_prefix(\"pre_\", \"pre_\") == \"\"\n}\n\ntest \"strip_suffix removes only a matching suffix\" {\n    assert strip_suffix(\"file.rs\", \".rs\") == \"file\"\n    assert strip_suffix(\"file.txt\", \".rs\") == \"file.txt\"\n    assert strip_suffix(\".rs\", \".rs\") == \"\"\n}\n"
+}

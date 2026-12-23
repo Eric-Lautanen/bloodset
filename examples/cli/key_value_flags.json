@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "key_value_flags",
+  "title": "Parse --key=value and --key value flags",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "args",
+    "map"
+  ],
+  "prompt": "Write `parse_flags(args: Vec<str>) -> Map<str, str>` that reads `--key=value`, `--key value` (when the next token does not start with `--`) and bare `--flag` (stored as `\"true\"`), ignoring other tokens. Test both value forms, bare flags and a missing trailing value.",
+  "body": "pub fn parse_flags(args: Vec<str>) -> Map<str, str> {\n    let out: Map<str, str> = Map.new()\n    let i = 0u64\n    while i < args.len() {\n        let a = args[i]\n        if a.starts_with(\"--\") {\n            let bs: [u8] = a\n            let eq = 0u64\n            let found = false\n            let j = 2u64\n            while j < bs.len {\n                if bs[j] == 61u8 && !found {\n                    eq = j\n                    found = true\n                }\n                j += 1u64\n            }\n            if found {\n                out.insert(a[2..eq].clone(), a[eq + 1u64..a.len()].clone())\n            } else {\n                let next = i + 1u64\n                if next < args.len() && !args[next].starts_with(\"--\") {\n                    out.insert(a[2..a.len()].clone(), args[next].clone())\n                    i += 1u64\n                } else {\n                    out.insert(a[2..a.len()].clone(), \"true\")\n                }\n            }\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let flags = parse_flags([\"serve\", \"--port=8080\", \"--host\", \"localhost\", \"--verbose\"])\n    if (flags.lookup(\"port\") ?? \"\") == \"8080\" && (flags.lookup(\"verbose\") ?? \"\") == \"true\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"both value forms are stored\" {\n    let flags = parse_flags([\"--port=8080\", \"--host\", \"localhost\"])\n    assert (flags.lookup(\"port\") ?? \"\") == \"8080\"\n    assert (flags.lookup(\"host\") ?? \"\") == \"localhost\"\n    assert flags.len() == 2u64\n}\n\ntest \"bare flags become true and trailing keys do not swallow the next flag\" {\n    let flags = parse_flags([\"--verbose\", \"--name\", \"--quiet\"])\n    assert (flags.lookup(\"verbose\") ?? \"\") == \"true\"\n    assert (flags.lookup(\"name\") ?? \"\") == \"true\"\n    assert (flags.lookup(\"quiet\") ?? \"\") == \"true\"\n}\n",
+  "engine": "vm"
+}

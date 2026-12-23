@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "stdin_stats",
+  "title": "Summarize numbers from stdin",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "stdin",
+    "statistics"
+  ],
+  "prompt": "Write `read_stats() -> Stats` that reads stdin line by line with `std.io.StdinLineReader`, parses each line with `std.num.parse_u64`, skips malformed or overflowing lines, and returns `Stats { count, sum, min, max }` (zeros when no numbers are read). Test with `std.sys.Stdio.Capture.feed_text`.",
+  "body": "pub struct Stats {\n    pub count: u64,\n    pub sum: u64,\n    pub min: u64,\n    pub max: u64,\n}\n\npriv fn parse_number(line: str) -> Option<u64> {\n    try {\n        Option.Some(std.num.parse_u64(line.trim())?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn read_stats() -> Stats needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let count = 0u64\n    let sum = 0u64\n    let min = std.u64.MAX\n    let max = 0u64\n    while reader.next_line()? is .Some(line) {\n        if parse_number(line) is .Some(n) {\n            count += 1u64\n            sum += n\n            if n < min {\n                min = n\n            }\n            if n > max {\n                max = n\n            }\n        }\n    }\n    if count == 0u64 {\n        min = 0u64\n    }\n    Stats { count, sum, min, max }\n}\n\npub fn main() -> u8 {\n    let stats: Stats = provide { std.sys.Stdio.Capture } {\n        try {\n            read_stats()?\n        } catch {\n            std.sys.IoError { .. } => Stats { count: 0u64, sum: 0u64, min: 0u64, max: 0u64 },\n            std.Malformed { .. } => Stats { count: 0u64, sum: 0u64, min: 0u64, max: 0u64 },\n            std.io.TooLong { .. } => Stats { count: 0u64, sum: 0u64, min: 0u64, max: 0u64 },\n        }\n    }\n    if stats.count == 0u64 { 1u8 } else { 0u8 }\n}\n\ntest \"stdin stats sum valid lines and skip junk\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"3\\n10\\nbad\\n4\\n\")\n        let s = read_stats()?\n        assert s.count == 3u64\n        assert s.sum == 17u64\n        assert s.min == 3u64\n        assert s.max == 10u64\n    }\n}\n\ntest \"stdin stats ignore overflowing numbers and empty input\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"99999999999999999999999999\\n\")\n        let s = read_stats()?\n        assert s.count == 0u64 && s.sum == 0u64 && s.min == 0u64 && s.max == 0u64\n    }\n    provide { std.sys.Stdio.Capture } {\n        let s = read_stats()?\n        assert s.count == 0u64\n    }\n}\n",
+  "engine": "vm"
+}

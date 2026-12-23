@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "bigint_fib",
+  "title": "Large Fibonacci numbers with BigInt",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bigint",
+    "sequences"
+  ],
+  "prompt": "Write `fib_big(n: u32) -> std.bigint.BigInt` using iterative `BigInt.add` starting from `zero` and `one`. Test small values, the 100th and 200th Fibonacci numbers that overflow `u64`, and parse round-trips with `BigInt.parse`.",
+  "body": "pub fn fib_big(n: u32) -> std.bigint.BigInt {\n    let a = std.bigint.BigInt.zero()\n    let b = std.bigint.BigInt.one()\n    let i = 0u32\n    while i < n {\n        let next = a.add(b)\n        a = b\n        b = next\n        i += 1u32\n    }\n    a\n}\n\npub fn main() -> u8 {\n    if fib_big(10u32).to_str() == \"55\" { 0u8 } else { 1u8 }\n}\n\ntest \"small Fibonacci numbers match\" {\n    assert fib_big(0u32).to_str() == \"0\"\n    assert fib_big(1u32).to_str() == \"1\"\n    assert fib_big(2u32).to_str() == \"1\"\n    assert fib_big(10u32).to_str() == \"55\"\n}\n\ntest \"Fibonacci grows past u64\" {\n    assert fib_big(100u32).to_str() == \"354224848179261915075\"\n    assert fib_big(200u32).to_str() == \"280571172992510140037611932413038677189525\"\n}\n\ntest \"BigInt text round-trips\" {\n    let f = fib_big(120u32)\n    let parsed = std.bigint.BigInt.parse(f.to_str())?\n    assert parsed.to_str() == f.to_str()\n    assert f.bit_len() > 64u64\n}\n",
+  "engine": "vm"
+}

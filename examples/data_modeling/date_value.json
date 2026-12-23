@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "date_value",
+  "title": "Calendar date struct with leap years",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "dates",
+    "derive"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq, Ord)` struct `Date { year: u64, month: u64, day: u64 }` with methods `days_in_month` (handling February in leap years), `is_valid` (month 1-12 and day within the month), and a helper `later(a: Date, b: Date) -> bool` using derived ordering. Test leap and common years, invalid months, and date ordering.",
+  "body": "@derive(Copy, Eq, Ord)\npub struct Date {\n    pub year: u64,\n    pub month: u64,\n    pub day: u64,\n}\n\npriv fn is_leap_year(year: u64) -> bool {\n    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0\n}\n\npub fn Date.days_in_month(d: Date) -> u64 {\n    if d.month == 2 {\n        if is_leap_year(d.year) { 29 } else { 28 }\n    } else if d.month == 4 || d.month == 6 || d.month == 9 || d.month == 11 {\n        30\n    } else if d.month >= 1 && d.month <= 12 {\n        31\n    } else {\n        0\n    }\n}\n\npub fn Date.is_valid(d: Date) -> bool {\n    d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= d.days_in_month()\n}\n\npub fn later(a: Date, b: Date) -> bool {\n    a > b\n}\n\npub fn main() -> u8 {\n    let d = Date { year: 2024, month: 2, day: 29 }\n    let ok = d.is_valid() && later(d, Date { year: 2024, month: 3, day: 1 })\n    if ok { 0 } else { 1 }\n}\n\ntest \"days_in_month handles February in leap and common years\" {\n    let leap = Date { year: 2024, month: 2, day: 1 }\n    let common = Date { year: 2023, month: 2, day: 1 }\n    let century = Date { year: 1900, month: 2, day: 1 }\n    let quad = Date { year: 2000, month: 2, day: 1 }\n    assert leap.days_in_month() == 29\n    assert common.days_in_month() == 28\n    assert century.days_in_month() == 28\n    assert quad.days_in_month() == 29\n}\n\ntest \"is_valid accepts real dates and rejects bad ones\" {\n    assert Date { year: 2024, month: 2, day: 29 }.is_valid()\n    assert !Date { year: 2023, month: 2, day: 29 }.is_valid()\n    assert Date { year: 2024, month: 12, day: 31 }.is_valid()\n    assert !Date { year: 2024, month: 13, day: 1 }.is_valid()\n    assert !Date { year: 2024, month: 4, day: 31 }.is_valid()\n}\n\ntest \"derived ordering compares year, then month, then day\" {\n    let a = Date { year: 2024, month: 1, day: 31 }\n    let b = Date { year: 2024, month: 2, day: 1 }\n    assert later(b, a)\n    assert !later(a, b)\n    assert a < b\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "checked_div",
+  "title": "Checked division with fallback and Option",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "option",
+    "arithmetic"
+  ],
+  "prompt": "Define a `@derive(Eq, Show, Copy)` failure enum `DivError { ByZero }`, a failing function `safe_div(a: u64, b: u64) -> u64 fails { DivError }`, a recovering `div_or(a: u64, b: u64, fallback: u64) -> u64`, and an Option-returning `safe_rem(a: u64, b: u64) -> Option<u64>`. Test normal, failure, and zero-divisor paths.",
+  "body": "@derive(Eq, Show, Copy)\npub enum DivError {\n    ByZero,\n}\n\npub fn safe_div(a: u64, b: u64) -> u64 fails { DivError } {\n    if b == 0 {\n        fail DivError.ByZero\n    }\n    a / b\n}\n\npub fn div_or(a: u64, b: u64, fallback: u64) -> u64 {\n    try {\n        safe_div(a, b)?\n    } catch {\n        DivError.ByZero => fallback,\n    }\n}\n\npub fn safe_rem(a: u64, b: u64) -> Option<u64> {\n    if b == 0 {\n        .None\n    } else {\n        .Some(a % b)\n    }\n}\n\npub fn main() -> u8 {\n    let ok = div_or(10, 2, 0) == 5 && div_or(10, 0, 7) == 7\n    let rem = safe_rem(10, 3) == .Some(1) && safe_rem(10, 0) is .None\n    if ok && rem { 0 } else { 1 }\n}\n\ntest \"safe_div divides and reports a zero divisor\" {\n    assert safe_div(10, 2)? == 5\n    assert safe_div(9, 4)? == 2\n    let failed: bool = try {\n        let _ = safe_div(1, 0)?\n        false\n    } catch {\n        DivError.ByZero => true,\n    }\n    assert failed\n}\n\ntest \"div_or substitutes the fallback only on failure\" {\n    assert div_or(10, 2, 99) == 5\n    assert div_or(10, 0, 99) == 99\n    assert div_or(0, 5, 99) == 0\n}\n\ntest \"safe_rem returns None for a zero divisor\" {\n    assert safe_rem(10, 3) == .Some(1)\n    assert safe_rem(10, 5) == .Some(0)\n    assert safe_rem(10, 0) is .None\n}\n"
+}

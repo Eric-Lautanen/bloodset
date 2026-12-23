@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "common_prefix",
+  "title": "Longest common prefix of two strings",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "slices"
+  ],
+  "prompt": "Write `common_prefix(a: str, b: str) -> str` returning the longest leading substring shared by both inputs. Test a shared prefix, no shared prefix, identical strings and empty input.",
+  "body": "pub fn common_prefix(a: str, b: str) -> str {\n    let limit = if a.len() < b.len() { a.len() } else { b.len() }\n    let n: u64 = 0\n    while n < limit && a.byte(n) == b.byte(n) {\n        n += 1\n    }\n    a[0..n].clone()\n}\n\npub fn main() -> u8 {\n    if common_prefix(\"flower\", \"flow\") == \"flow\" { 0 } else { 1 }\n}\n\ntest \"common_prefix returns the shared start\" {\n    assert common_prefix(\"flower\", \"flow\") == \"flow\"\n    assert common_prefix(\"prefix_a\", \"prefix_b\") == \"prefix_\"\n}\n\ntest \"common_prefix handles empty and disjoint strings\" {\n    assert common_prefix(\"dog\", \"cat\") == \"\"\n    assert common_prefix(\"same\", \"same\") == \"same\"\n    assert common_prefix(\"\", \"anything\") == \"\"\n    assert common_prefix(\"a\", \"ab\") == \"a\"\n}\n"
+}

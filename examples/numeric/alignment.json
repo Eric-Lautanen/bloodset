@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "alignment",
+  "title": "Align addresses up and down to powers of two",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "bits",
+    "alignment"
+  ],
+  "prompt": "Write `is_aligned(value, align) -> bool`, `align_down(value, align) -> u64` and `align_up(value, align) -> u64` for power-of-two alignments; non-power-of-two or zero alignments leave the value unchanged (and `is_aligned` returns false). Test rounding, exact multiples and invalid alignments.",
+  "body": "priv fn is_power_of_two(align: u64) -> bool {\n    align != 0u64 && (align & (align - 1u64)) == 0u64\n}\n\npub fn is_aligned(value: u64, align: u64) -> bool {\n    if !is_power_of_two(align) {\n        return false\n    }\n    (value & (align - 1u64)) == 0u64\n}\n\npub fn align_down(value: u64, align: u64) -> u64 {\n    if !is_power_of_two(align) {\n        return value\n    }\n    value & (std.u64.MAX ^ (align - 1u64))\n}\n\npub fn align_up(value: u64, align: u64) -> u64 {\n    if !is_power_of_two(align) {\n        return value\n    }\n    let down = align_down(value, align)\n    if down == value { value } else { down + align }\n}\n\npub fn main() -> u8 {\n    if align_up(13u64, 8u64) == 16u64 && align_down(13u64, 8u64) == 8u64 && is_aligned(16u64, 8u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"align up and down round to the nearest multiple\" {\n    assert align_up(13u64, 8u64) == 16u64\n    assert align_up(16u64, 8u64) == 16u64\n    assert align_up(0u64, 8u64) == 0u64\n    assert align_down(13u64, 8u64) == 8u64\n    assert align_down(16u64, 8u64) == 16u64\n    assert align_down(7u64, 8u64) == 0u64\n}\n\ntest \"is_aligned checks the low bits\" {\n    assert is_aligned(64u64, 8u64)\n    assert !is_aligned(65u64, 8u64)\n    assert is_aligned(0u64, 1u64)\n    assert !is_aligned(64u64, 0u64)\n    assert !is_aligned(64u64, 6u64)\n}\n\ntest \"non-power-of-two alignments are ignored\" {\n    assert align_up(13u64, 6u64) == 13u64\n    assert align_down(13u64, 5u64) == 13u64\n}\n",
+  "engine": "vm"
+}

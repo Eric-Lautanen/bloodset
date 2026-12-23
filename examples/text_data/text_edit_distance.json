@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "text_edit_distance",
+  "title": "Damerau-Levenshtein distance under a cap",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "text",
+    "algorithms"
+  ],
+  "prompt": "Use `std.text.damerau_levenshtein(a, b, cap)` to write `typo_distance(a: str, b: str, cap: u64) -> Option<u64>` and `close_match(query: str, candidates: Vec<str>, cap: u64) -> Vec<str>` that keeps candidates within the distance cap in input order. Test a transposition costing one, substitutions, the cap returning `None`, and filtering a candidate list.",
+  "body": "pub fn typo_distance(a: str, b: str, cap: u64) -> Option<u64> {\n    std.text.damerau_levenshtein(a, b, cap)\n}\n\npub fn close_match(query: str, candidates: Vec<str>, cap: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    for candidate in candidates {\n        if std.text.damerau_levenshtein(query, candidate, cap) is .Some(_) {\n            out.push(candidate.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let candidates: Vec<str> = [\"port\", \"part\", \"sport\", \"purple\"]\n    let hits = close_match(\"port\", candidates, 1u64)\n    let dist = typo_distance(\"port\", \"part\", 1u64)\n    if hits.len() == 3u64 && hits[0] == \"port\" && dist is .Some(1) { 0u8 } else { 1u8 }\n}\n\ntest \"typo_distance counts a transposition as one edit\" {\n    assert typo_distance(\"depth\", \"depht\", 1u64) is .Some(1)\n    assert typo_distance(\"same\", \"same\", 0u64) is .Some(0)\n}\n\ntest \"typo_distance counts insertions and substitutions\" {\n    assert typo_distance(\"kitten\", \"sitting\", 5u64) is .Some(3)\n    assert typo_distance(\"\", \"abc\", 3u64) is .Some(3)\n}\n\ntest \"typo_distance returns None past the cap\" {\n    assert typo_distance(\"abc\", \"xyz\", 2u64) is .None\n    assert typo_distance(\"a\", \"abcdef\", 2u64) is .None\n}\n\ntest \"close_match keeps candidates in input order\" {\n    let candidates: Vec<str> = [\"port\", \"part\", \"sport\", \"purple\"]\n    let hits = close_match(\"port\", candidates, 1u64)\n    assert hits.len() == 3u64\n    assert hits[0] == \"port\" && hits[1] == \"part\" && hits[2] == \"sport\"\n    let none = close_match(\"zzzz\", [\"alpha\", \"beta\"], 1u64)\n    assert none.len() == 0u64\n}\n"
+}

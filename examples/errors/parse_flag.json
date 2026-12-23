@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "parse_flag",
+  "title": "Parse boolean flags with a custom failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "catch",
+    "parsing"
+  ],
+  "prompt": "Define a `@derive(Eq, Show, Copy)` failure enum `FlagError { Unknown }`, a function `parse_flag(text: str) -> bool fails { FlagError }` accepting `true`/`yes`/`1`/`on` and `false`/`no`/`0`/`off` (trimmed, case-sensitive), and `flag_or(text: str, fallback: bool) -> bool` that catches the failure and returns the fallback. Test both paths.",
+  "body": "@derive(Eq, Show, Copy)\npub enum FlagError {\n    Unknown,\n}\n\npub fn parse_flag(text: str) -> bool fails { FlagError } {\n    let t = text.trim()\n    if t == \"true\" || t == \"yes\" || t == \"1\" || t == \"on\" {\n        return true\n    }\n    if t == \"false\" || t == \"no\" || t == \"0\" || t == \"off\" {\n        return false\n    }\n    fail FlagError.Unknown\n}\n\npub fn flag_or(text: str, fallback: bool) -> bool {\n    try {\n        parse_flag(text)?\n    } catch {\n        FlagError.Unknown => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    let yes: bool = try {\n        parse_flag(\"yes\")?\n    } catch {\n        FlagError.Unknown => false,\n    }\n    let zero: bool = try {\n        parse_flag(\" 0 \")?\n    } catch {\n        FlagError.Unknown => true,\n    }\n    if yes && !zero && flag_or(\"maybe\", true) { 0 } else { 1 }\n}\n\ntest \"parse_flag accepts common true and false spellings\" {\n    assert parse_flag(\"true\")?\n    assert parse_flag(\"yes\")?\n    assert parse_flag(\"1\")?\n    assert parse_flag(\" on \")?\n    assert !parse_flag(\"false\")?\n    assert !parse_flag(\"no\")?\n    assert !parse_flag(\"0\")?\n    assert !parse_flag(\"off\")?\n}\n\ntest \"parse_flag fails with Unknown on other text\" {\n    let failed: bool = try {\n        let _ = parse_flag(\"maybe\")?\n        false\n    } catch {\n        FlagError.Unknown => true,\n    }\n    assert failed\n}\n\ntest \"flag_or falls back on failure only\" {\n    assert flag_or(\"yes\", false)\n    assert !flag_or(\"no\", true)\n    assert flag_or(\"maybe\", true)\n    assert !flag_or(\"\", false)\n}\n"
+}

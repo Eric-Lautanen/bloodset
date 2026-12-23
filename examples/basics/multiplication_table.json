@@ -1,0 +1,14 @@
+{
+  "category": "basics",
+  "slug": "multiplication_table",
+  "title": "Format a multiplication table",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "strings",
+    "formatting"
+  ],
+  "prompt": "Write `table_row(n: u64, width: u64) -> str` producing space-separated multiples `n * 1` through `n * width`, and `multiplication_table(size: u64) -> Vec<str>` returning rows for 1 through size. Test one row, the full table for size 2 and size 0.",
+  "body": "pub fn table_row(n: u64, width: u64) -> str {\n    let out = std.bytes.Bytes.new()\n    let i: u64 = 1\n    while i <= width {\n        if i > 1 {\n            out.push_str(\" \")\n        }\n        let value = n * i\n        out.push_str(\"${value}\")\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn multiplication_table(size: u64) -> Vec<str> {\n    let rows: Vec<str> = []\n    let n: u64 = 1\n    while n <= size {\n        rows.push(table_row(n, size))\n        n += 1\n    }\n    rows\n}\n\npub fn main() -> u8 {\n    let rows = multiplication_table(2)\n    if table_row(3, 4) == \"3 6 9 12\" && rows.len() == 2 { 0 } else { 1 }\n}\n\ntest \"table_row formats one row of multiples\" {\n    assert table_row(3, 4) == \"3 6 9 12\"\n    assert table_row(7, 1) == \"7\"\n    assert table_row(5, 0) == \"\"\n}\n\ntest \"multiplication_table builds one row per factor\" {\n    let rows = multiplication_table(2)\n    assert rows.len() == 2\n    assert rows[0] == \"1 2\"\n    assert rows[1] == \"2 4\"\n    assert multiplication_table(0).len() == 0\n}\n"
+}

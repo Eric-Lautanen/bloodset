@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "average_rounded",
+  "title": "Rounded average of unsigned numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "numbers",
+    "loops"
+  ],
+  "prompt": "Write `average_rounded(xs: Vec<u64>) -> u64` that returns the average rounded to the nearest integer, returning 0 for an empty vector. Test exact averages, a rounded-up case, a rounded-down case and empty input.",
+  "body": "pub fn average_rounded(xs: Vec<u64>) -> u64 {\n    let n = xs.len()\n    if n == 0 {\n        return 0\n    }\n    let total: u64 = 0\n    for x in xs {\n        total += x\n    }\n    (total + n / 2) / n\n}\n\npub fn main() -> u8 {\n    if average_rounded([2, 4]) == 3 { 0 } else { 1 }\n}\n\ntest \"average_rounded returns exact averages\" {\n    assert average_rounded([2, 4]) == 3\n    assert average_rounded([10]) == 10\n}\n\ntest \"average_rounded rounds to the nearest integer\" {\n    assert average_rounded([1, 2]) == 2\n    assert average_rounded([1, 1, 2]) == 1\n}\n\ntest \"average_rounded on an empty vector is zero\" {\n    let empty: Vec<u64> = []\n    assert average_rounded(empty) == 0\n}\n"
+}

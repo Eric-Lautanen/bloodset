@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "event_eq_show",
+  "title": "Derived Eq and Show on an event enum",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "derive",
+    "enum",
+    "equality"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq, Show)` enum `Event` with variants `Tick { n: u64 }`, `Resize { w: u64, h: u64 }`, and `Quit`. Add methods `is_quit` and `same_kind(a: Event, b: Event) -> bool` that compares only the variant name. Call them from `main` and test derived equality with payloads, Show output, and same-kind checks across variants.",
+  "body": "@derive(Copy, Eq, Show)\npub enum Event {\n    Tick { n: u64 },\n    Resize { w: u64, h: u64 },\n    Quit,\n}\n\npub fn Event.is_quit(e: Event) -> bool {\n    match e {\n        .Quit => true,\n        _ => false,\n    }\n}\n\npub fn same_kind(a: Event, b: Event) -> bool {\n    match a {\n        .Tick { .. } => match b {\n            .Tick { .. } => true,\n            _ => false,\n        },\n        .Resize { .. } => match b {\n            .Resize { .. } => true,\n            _ => false,\n        },\n        .Quit => match b {\n            .Quit => true,\n            _ => false,\n        },\n    }\n}\n\npub fn main() -> u8 {\n    let a = Event.Tick { n: 1 }\n    let b = Event.Tick { n: 2 }\n    if a != b && same_kind(a, b) && !a.is_quit() { 0 } else { 1 }\n}\n\ntest \"derived Eq compares variant and payloads\" {\n    assert Event.Tick { n: 1 } == Event.Tick { n: 1 }\n    assert Event.Tick { n: 1 } != Event.Tick { n: 2 }\n    assert Event.Resize { w: 80, h: 24 } != Event.Resize { w: 80, h: 25 }\n    assert Event.Quit == Event.Quit\n    assert Event.Quit != Event.Tick { n: 0 }\n}\n\ntest \"same_kind ignores payloads but not variants\" {\n    assert same_kind(Event.Tick { n: 1 }, Event.Tick { n: 9 })\n    assert same_kind(Event.Resize { w: 1, h: 2 }, Event.Resize { w: 3, h: 4 })\n    assert same_kind(Event.Quit, Event.Quit)\n    assert !same_kind(Event.Tick { n: 1 }, Event.Quit)\n    assert !same_kind(Event.Resize { w: 1, h: 2 }, Event.Tick { n: 1 })\n}\n\ntest \"is_quit is true only for Quit\" {\n    assert Event.Quit.is_quit()\n    assert !Event.Tick { n: 1 }.is_quit()\n    assert !Event.Resize { w: 10, h: 10 }.is_quit()\n}\n\ntest \"derived Show names variants and shows payloads\" {\n    let resize = Event.Resize { w: 80, h: 24 }\n    let text = std.text.show(resize)\n    assert text.contains(\"Resize\")\n    assert text.contains(\"80\") && text.contains(\"24\")\n    assert std.text.show(Event.Quit).contains(\"Quit\")\n}\n"
+}

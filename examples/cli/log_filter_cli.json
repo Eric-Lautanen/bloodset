@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "log_filter_cli",
+  "title": "Log filter command with an optional substring",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "derive",
+    "strings"
+  ],
+  "prompt": "Declare a `@derive(cli.Command)` `Args` for a `filter` tool: a positional `level` prefix and a `-c`/`--contains` option defaulting to `\"\"`. Write `filter_lines(lines: Vec<str>, level: str, needle: str) -> Vec<str>` that keeps lines starting with the level and containing the needle (any line when the needle is empty). Wire argv in `main` and test the filter and parsing.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"filter\", about: \"Filter log lines by text\", version: \"0.1.0\")\npub struct Args {\n    @cli.Command(positional: true, help: \"Level prefix to keep\")\n    level: str,\n    @cli.Command(short: \"c\", default: \"\", help: \"Substring the line must contain\")\n    contains: str,\n}\n\npub fn filter_lines(lines: Vec<str>, level: str, needle: str) -> Vec<str> {\n    let out: Vec<str> = []\n    for line in lines {\n        if line.starts_with(level) && (needle.len() == 0u64 || line.contains(needle)) {\n            out.push(line.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = provide { std.sys.SystemEnv } { std.os.args() }\n    let parsed: Option<Args> = try {\n        Option.Some(cli.parse<Args>(argv)?)\n    } catch {\n        cli.Usage { .. } => Option.None,\n    }\n    match parsed {\n        .Some(a) => {\n            let sample: Vec<str> = [\"INFO boot\", \"WARN disk full\", \"WARN retry\"]\n            let hits = filter_lines(sample, a.level, a.contains)\n            if hits.len() > 0u64 { 0u8 } else { 1u8 }\n        },\n        .None => 2u8,\n    }\n}\n\ntest \"filter_lines keeps matching level and needle\" {\n    let lines: Vec<str> = [\"INFO boot\", \"WARN disk full\", \"WARN retry\", \"ERROR disk read\"]\n    let warns = filter_lines(lines, \"WARN\", \"\")\n    assert warns.len() == 2u64\n    assert warns[0] == \"WARN disk full\" && warns[1] == \"WARN retry\"\n    let disk = filter_lines(lines, \"WARN\", \"disk\")\n    assert disk.len() == 1u64 && disk[0] == \"WARN disk full\"\n    assert filter_lines(lines, \"ERROR\", \"disk\").len() == 1u64\n}\n\ntest \"filter command parses the level and optional substring\" {\n    let a: Args = cli.parse<Args>([\"WARN\"])?\n    assert a.level == \"WARN\" && a.contains.len() == 0u64\n    let b: Args = cli.parse<Args>([\"WARN\", \"-c\", \"disk\"])?\n    assert b.contains == \"disk\"\n    let c: Args = cli.parse<Args>([\"WARN\", \"--contains=retry\"])?\n    assert c.contains == \"retry\"\n}\n",
+  "engine": "vm"
+}

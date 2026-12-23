@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "memfs_remove_cleanup",
+  "title": "Remove files and directory trees in MemFs",
+  "difficulty": "intermediate",
+  "tags": [
+    "io",
+    "files",
+    "memfs",
+    "cleanup"
+  ],
+  "prompt": "Write `remove_if_present(path: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError }` using `exists` and `remove`, and a private helper `clear_tree(dir: str) -> bool` using `remove_tree`. Test that a file is removed once, that a missing file returns false, and that a nested tree is gone after cleanup.",
+  "body": "pub fn remove_if_present(path: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    if std.sys.Fs.exists(path)? {\n        std.sys.Fs.remove(path)?\n        true\n    } else {\n        false\n    }\n}\n\npriv fn clear_tree(dir: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.Fs.remove_tree(dir)?\n    !std.sys.Fs.exists(dir)?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/tmp.txt\", \"x\")?\n            remove_if_present(\"/tmp.txt\")? && !remove_if_present(\"/tmp.txt\")?\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"remove_if_present removes a file once\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/a.txt\", \"data\")?\n        assert remove_if_present(\"/a.txt\")?\n        assert !std.sys.Fs.exists(\"/a.txt\")?\n        assert !remove_if_present(\"/a.txt\")?\n    }\n}\n\ntest \"clear_tree removes nested directories\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/work/sub\")?\n        std.sys.write_text(\"/work/sub/file.txt\", \"data\")?\n        assert std.sys.Fs.exists(\"/work\")?\n        assert clear_tree(\"/work\")?\n        assert !std.sys.Fs.exists(\"/work\")?\n    }\n}\n"
+}

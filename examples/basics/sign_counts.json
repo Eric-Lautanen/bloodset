@@ -1,0 +1,14 @@
+{
+  "category": "basics",
+  "slug": "sign_counts",
+  "title": "Count negative, zero and positive values",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "tuples",
+    "loops",
+    "signed"
+  ],
+  "prompt": "Write `sign_counts(xs: Vec<i64>) -> (u64, u64, u64)` returning a tuple of how many values are negative, zero and positive. Test mixed input, all-zero input and the empty vector.",
+  "body": "pub fn sign_counts(xs: Vec<i64>) -> (u64, u64, u64) {\n    let neg: u64 = 0\n    let zero: u64 = 0\n    let pos: u64 = 0\n    for x in xs {\n        if x < 0 {\n            neg += 1\n        } else if x == 0 {\n            zero += 1\n        } else {\n            pos += 1\n        }\n    }\n    (neg, zero, pos)\n}\n\npub fn main() -> u8 {\n    let counts = sign_counts([-3, 0, 5, -1, 2])\n    if counts.0 == 2 && counts.1 == 1 && counts.2 == 2 { 0 } else { 1 }\n}\n\ntest \"sign_counts tallies each sign\" {\n    let counts = sign_counts([-3, 0, 5, -1, 2])\n    assert counts.0 == 2\n    assert counts.1 == 1\n    assert counts.2 == 2\n}\n\ntest \"sign_counts handles all zeros and empty input\" {\n    let zeros = sign_counts([0, 0, 0])\n    assert zeros.0 == 0 && zeros.1 == 3 && zeros.2 == 0\n    let empty: Vec<i64> = []\n    let none = sign_counts(empty)\n    assert none.0 == 0 && none.1 == 0 && none.2 == 0\n}\n"
+}

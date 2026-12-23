@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "majority_element",
+  "title": "Find a majority element in linear time",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "voting",
+    "vec"
+  ],
+  "prompt": "Write `majority_element(xs: Vec<u64>) -> Option<u64>` using the Boyer-Moore voting algorithm followed by a verification pass. Return the element that appears more than half the time, or `None` when there is none. Test a winner, no winner, a single element and the empty vector.",
+  "body": "pub fn majority_element(xs: Vec<u64>) -> Option<u64> {\n    if xs.len() == 0 {\n        return .None\n    }\n    let candidate = xs[0]\n    let count: u64 = 0\n    let i: u64 = 0\n    while i < xs.len() {\n        if count == 0 {\n            candidate = xs[i]\n            count = 1\n        } else if xs[i] == candidate {\n            count += 1\n        } else {\n            count -= 1\n        }\n        i += 1\n    }\n    let seen: u64 = 0\n    i = 0\n    while i < xs.len() {\n        if xs[i] == candidate {\n            seen += 1\n        }\n        i += 1\n    }\n    if seen * 2 > xs.len() {\n        .Some(candidate)\n    } else {\n        .None\n    }\n}\n\npub fn main() -> u8 {\n    if majority_element([3, 3, 4, 2, 3]) is .Some(3) { 0 } else { 1 }\n}\n\ntest \"majority_element finds a value that appears more than half the time\" {\n    assert majority_element([3, 3, 4, 2, 3]) is .Some(3)\n    assert majority_element([9, 1, 9, 9, 1]) is .Some(9)\n    assert majority_element([5]) is .Some(5)\n}\n\ntest \"majority_element returns None without a strict majority\" {\n    assert majority_element([1, 2, 3]) is .None\n    assert majority_element([1, 1, 2, 2]) is .None\n    let empty: Vec<u64> = []\n    assert majority_element(empty) is .None\n}\n"
+}

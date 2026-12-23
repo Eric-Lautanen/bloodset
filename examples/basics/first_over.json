@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "first_over",
+  "title": "Find the first value over a limit",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "option"
+  ],
+  "prompt": "Write `first_over(xs: Vec<u64>, limit: u64) -> Option<u64>` that scans a vector and returns the first value strictly greater than `limit`, or `None` when no value qualifies. Test a hit in the middle, no hit, the first element and an empty vector.",
+  "body": "pub fn first_over(xs: Vec<u64>, limit: u64) -> Option<u64> {\n    let i: u64 = 0\n    while i < xs.len() {\n        if xs[i] > limit {\n            return .Some(xs[i])\n        }\n        i += 1\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    if first_over([3, 9, 5], 4) is .Some(9) { 0 } else { 1 }\n}\n\ntest \"first_over returns the earliest value above the limit\" {\n    assert first_over([3, 9, 5, 12], 4) is .Some(9)\n    assert first_over([10, 2], 4) is .Some(10)\n}\n\ntest \"first_over returns None when nothing qualifies\" {\n    assert first_over([1, 2, 3], 4) is .None\n    assert first_over([5], 5) is .None\n    let empty: Vec<u64> = []\n    assert first_over(empty, 0) is .None\n}\n"
+}

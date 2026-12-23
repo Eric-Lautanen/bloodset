@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "http_request_line",
+  "title": "Parse an HTTP request line",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "http",
+    "strings"
+  ],
+  "prompt": "Write `parse_request_line(line: str) -> Option<(str, str, str)>` that splits `GET /path?x=1 HTTP/1.1` into method, target and version. Accept exactly three space-separated tokens, require non-empty method and target, and require the version to start with `HTTP/`. Test GET and POST lines and rejected lines.",
+  "body": "pub fn parse_request_line(line: str) -> Option<(str, str, str)> {\n    let trimmed = line.trim()\n    let parts = trimmed.split(\" \")\n    if parts.len() != 3u64 {\n        return .None\n    }\n    let method = parts[0]\n    let target = parts[1]\n    let version = parts[2]\n    if method.len() == 0u64 || target.len() == 0u64 || !version.starts_with(\"HTTP/\") {\n        return .None\n    }\n    .Some((method.clone(), target.clone(), version.clone()))\n}\n\npub fn main() -> u8 {\n    match parse_request_line(\"GET /index.html HTTP/1.1\") {\n        .Some(parts) => if parts.0 == \"GET\" && parts.1 == \"/index.html\" && parts.2 == \"HTTP/1.1\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_request_line splits get and post lines\" {\n    let get = parse_request_line(\"GET /path?x=1 HTTP/1.1\")\n    assert get is .Some((\"GET\", \"/path?x=1\", \"HTTP/1.1\"))\n    let post = parse_request_line(\"  POST /submit HTTP/2  \")\n    assert post is .Some((\"POST\", \"/submit\", \"HTTP/2\"))\n}\n\ntest \"parse_request_line rejects wrong token counts\" {\n    assert parse_request_line(\"GET /\") is .None\n    assert parse_request_line(\"GET / HTTP/1.1 extra\") is .None\n    assert parse_request_line(\"\") is .None\n}\n\ntest \"parse_request_line requires an HTTP version token\" {\n    assert parse_request_line(\"GET / FTP/1.0\") is .None\n    assert parse_request_line(\"GET / http/1.1\") is .None\n}\n"
+}

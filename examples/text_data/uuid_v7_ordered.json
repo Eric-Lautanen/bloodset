@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "uuid_v7_ordered",
+  "title": "Generate ordered UUID v7 ids with after",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "uuid",
+    "ordering"
+  ],
+  "prompt": "Use `std.Uuid.v7_from`, `std.Uuid.after` and `Uuid.text` to write `next_in_ms(u: std.Uuid) -> std.Uuid` and `sequence(ms: u64, start: u64, count: u64) -> Vec<str>` that generates monotonically increasing v7 ids within one millisecond. Test version bits, strict text ordering, distinctness and parse round-trips.",
+  "body": "pub fn next_in_ms(u: std.Uuid) -> std.Uuid {\n    std.Uuid.after(u)\n}\n\npub fn sequence(ms: u64, start: u64, count: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    let id = std.Uuid.v7_from(ms, start, start + 1u64)\n    let i = 0u64\n    while i < count {\n        out.push(id.text())\n        id = next_in_ms(id)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let ids = sequence(1_700_000_000_000u64, 10u64, 3u64)\n    if ids.len() == 3u64 && ids[0] < ids[1] && ids[1] < ids[2] { 0u8 } else { 1u8 }\n}\n\ntest \"sequence keeps version 7 and strict text order\" {\n    let ids = sequence(1_700_000_000_000u64, 10u64, 4u64)\n    assert ids.len() == 4u64\n    assert ids[0] < ids[1] && ids[1] < ids[2] && ids[2] < ids[3]\n    let parsed = std.Uuid.parse(ids[0])?\n    assert parsed.version() == 7u8\n    assert parsed.text() == ids[0]\n}\n\ntest \"after returns a distinct id in the same millisecond\" {\n    let first = std.Uuid.v7_from(5000u64, 0u64, 0u64)\n    let second = std.Uuid.after(first)\n    assert second.text() != first.text()\n    assert second.text() > first.text()\n    assert second.version() == 7u8\n    assert first.version() == 7u8\n}\n\ntest \"an empty sequence produces no ids\" {\n    let ids = sequence(1u64, 0u64, 0u64)\n    assert ids.len() == 0u64\n}\n"
+}

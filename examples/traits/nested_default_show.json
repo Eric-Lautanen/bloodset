@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "nested_default_show",
+  "title": "Derived Default and Show on nested structs",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "derive",
+    "default",
+    "structs"
+  ],
+  "prompt": "Define `Point { x: i64, y: i64 }` and `Segment { start: Point, end: Point }`, both with `@derive(std.Default, Eq, Show, Copy)`. Add a `length_sq` method on `Segment` returning the squared distance. Start a segment from `std.Default.default()`, call `length_sq` from `main`, and test the zero default, the derived Show output, and the distance calculation.",
+  "body": "@derive(std.Default, Eq, Show, Copy)\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}\n\n@derive(std.Default, Eq, Show, Copy)\npub struct Segment {\n    pub start: Point,\n    pub end: Point,\n}\n\npub fn Segment.length_sq(s: Segment) -> i64 {\n    let dx = s.end.x - s.start.x\n    let dy = s.end.y - s.start.y\n    dx * dx + dy * dy\n}\n\npub fn main() -> u8 {\n    let s: Segment = std.Default.default()\n    if s.length_sq() == 0 { 0 } else { 1 }\n}\n\ntest \"Default derive zeroes nested structs\" {\n    let s: Segment = std.Default.default()\n    assert s.start == Point { x: 0, y: 0 }\n    assert s.end == Point { x: 0, y: 0 }\n    assert s.length_sq() == 0\n}\n\ntest \"length_sq computes squared distance\" {\n    let s = Segment {\n        start: Point { x: 0, y: 0 },\n        end: Point { x: 3, y: 4 },\n    }\n    assert s.length_sq() == 25\n    let back = Segment {\n        start: Point { x: 2, y: 2 },\n        end: Point { x: 2, y: 2 },\n    }\n    assert back.length_sq() == 0\n}\n\ntest \"derived Show includes field names for nested values\" {\n    let p = Point { x: 1, y: 2 }\n    let text = std.text.show(p)\n    assert text.contains(\"x\")\n    assert text.contains(\"1\") && text.contains(\"2\")\n    let s = Segment { start: p, end: Point { x: 3, y: 4 } }\n    let seg_text = std.text.show(s)\n    assert seg_text.contains(\"start\") && seg_text.contains(\"end\")\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "random",
+  "slug": "random_walk",
+  "title": "One-dimensional random walk",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "std.rand",
+    "loops"
+  ],
+  "prompt": "Write `random_walk(seed: u64, steps: u64) -> Vec<i64>` that starts at 0, takes `steps` moves of +1 or -1 chosen with `Rng.below(2)` and returns every visited position including the start. Test length, the first position, step size and that the same seed replays the same walk.",
+  "body": "pub fn random_walk(seed: u64, steps: u64) -> Vec<i64> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<i64> = [0i64]\n    let pos = 0i64\n    let i = 0u64\n    while i < steps {\n        if rng.below(2u64) == 0u64 {\n            pos += 1i64\n        } else {\n            pos -= 1i64\n        }\n        out.push(pos)\n        i += 1u64\n    }\n    out\n}\n\npriv fn valid_walk(walk: Vec<i64>) -> bool {\n    let i = 1u64\n    while i < walk.len() {\n        let delta = walk[i] - walk[i - 1u64]\n        if delta != 1i64 && delta != -1i64 {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let walk = random_walk(3u64, 10u64)\n    if walk.len() == 11u64 && walk[0] == 0i64 && valid_walk(walk) { 0u8 } else { 1u8 }\n}\n\ntest \"walk includes the start and one point per step\" {\n    let walk = random_walk(1u64, 8u64)\n    assert walk.len() == 9u64\n    assert walk[0] == 0i64\n    let empty = random_walk(1u64, 0u64)\n    assert empty.len() == 1u64 && empty[0] == 0i64\n}\n\ntest \"each step moves exactly one unit\" {\n    let walk = random_walk(99u64, 200u64)\n    assert walk.len() == 201u64\n    assert valid_walk(walk)\n}\n\ntest \"the same seed replays the same walk\" {\n    assert random_walk(7u64, 25u64) == random_walk(7u64, 25u64)\n    assert random_walk(7u64, 25u64) != random_walk(8u64, 25u64)\n}\n",
+  "engine": "vm"
+}

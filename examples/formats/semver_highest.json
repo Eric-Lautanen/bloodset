@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "semver_highest",
+  "title": "Pick the highest semantic version",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "semver",
+    "versions"
+  ],
+  "prompt": "Use the `semver` package's `Version.parse` and `cmp_precedence` to write `highest(versions: Vec<str>) -> Option<str>` that returns the highest version by precedence, keeping the first on ties and returning `None` for an empty list or any unparsable version. Test numeric ordering, prerelease ordering, build metadata ties and invalid input.",
+  "body": "priv fn later(a: str, b: str) -> Option<str> {\n    try {\n        let va = semver.Version.parse(a)?\n        let vb = semver.Version.parse(b)?\n        if vb.cmp_precedence(va) is .Greater {\n            Option.Some(b.clone())\n        } else {\n            Option.Some(a.clone())\n        }\n    } catch {\n        semver.Error { .. } => Option.None,\n    }\n}\n\npub fn highest(versions: Vec<str>) -> Option<str> {\n    if versions.len() == 0u64 {\n        return Option.None\n    }\n    let best = versions[0].clone()\n    let i = 1u64\n    while i < versions.len() {\n        match later(best, versions[i]) {\n            .Some(next) => best = next,\n            .None => return Option.None,\n        }\n        i += 1u64\n    }\n    Option.Some(best)\n}\n\npub fn main() -> u8 {\n    let versions: Vec<str> = [\"1.2.3\", \"1.10.0\", \"1.9.9\"]\n    match highest(versions) {\n        .Some(v) => if v == \"1.10.0\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"highest compares numeric components, not text\" {\n    let versions: Vec<str> = [\"1.2.3\", \"1.10.0\", \"1.9.9\"]\n    assert highest(versions) is .Some(\"1.10.0\")\n    let one: Vec<str> = [\"2.0.0\"]\n    assert highest(one) is .Some(\"2.0.0\")\n}\n\ntest \"highest orders prereleases before their release\" {\n    let versions: Vec<str> = [\"1.0.0\", \"1.0.0-alpha\", \"1.0.0-beta\"]\n    assert highest(versions) is .Some(\"1.0.0\")\n    let pre: Vec<str> = [\"1.0.0-alpha\", \"1.0.0-alpha.2\", \"1.0.0-alpha.1\"]\n    assert highest(pre) is .Some(\"1.0.0-alpha.2\")\n}\n\ntest \"highest keeps the first version on a build-metadata tie\" {\n    let versions: Vec<str> = [\"1.3.0+sha.aaa\", \"1.3.0+sha.bbb\"]\n    assert highest(versions) is .Some(\"1.3.0+sha.aaa\")\n}\n\ntest \"highest returns None for empty or invalid lists\" {\n    let empty: Vec<str> = []\n    assert highest(empty) is .None\n    let broken: Vec<str> = [\"1.0.0\", \"not-a-version\"]\n    assert highest(broken) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}

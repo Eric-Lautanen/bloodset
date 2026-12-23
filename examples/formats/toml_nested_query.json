@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_nested_query",
+  "title": "Read nested TOML tables and arrays",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "config"
+  ],
+  "prompt": "Use `toml.parse` and `Value.get_table`/`get_array` to read a nested `[database]` table with `host`, `port` and a `ports` array. Write `load_db(text: str) -> (str, u64, u64) fails { toml.Error }` returning host, port and array length with defaults for missing keys. Test nested reads, defaults and invalid TOML.",
+  "body": "pub fn load_db(text: str) -> (str, u64, u64) fails { toml.Error } {\n    let doc = toml.parse(text)?\n    let db = doc.get_table(\"database\") ?? doc\n    let host: str = db.get_str(\"host\") ?? \"localhost\"\n    let port: u64 = (db.get_int(\"port\") ?? 8080i64).to_u64()\n    let ports: Vec<toml.Value> = db.get_array(\"ports\") ?? []\n    (host, port, ports.len())\n}\n\npub fn main() -> u8 {\n    let text = \"[database]\\nhost = \\\"db.local\\\"\\nport = 5432\\nports = [1, 2]\\n\"\n    let got: Option<(str, u64, u64)> = try {\n        Option.Some(load_db(text)?)\n    } catch {\n        toml.Error { .. } => Option.None,\n    }\n    match got {\n        .Some((host, port, count)) => if host == \"db.local\" && port == 5432u64 && count == 2u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"nested table values and array length are read\" {\n    let (host, port, count) = load_db(\"[database]\\nhost = \\\"db.local\\\"\\nport = 5432\\nports = [1, 2, 3]\\n\")?\n    assert host == \"db.local\"\n    assert port == 5432u64\n    assert count == 3u64\n}\n\ntest \"missing table and keys fall back to defaults\" {\n    let (host, port, count) = load_db(\"\")?\n    assert host == \"localhost\"\n    assert port == 8080u64\n    assert count == 0u64\n    let (host2, port2, count2) = load_db(\"[database]\\nport = 7000\\n\")?\n    assert host2 == \"localhost\" && port2 == 7000u64 && count2 == 0u64\n}\n\ntest \"invalid TOML fails with a toml error\" {\n    let bad: bool = try {\n        let _ = load_db(\"port = \")?\n        false\n    } catch {\n        toml.Error { .. } => true,\n    }\n    assert bad\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

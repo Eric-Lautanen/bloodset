@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "duration_format",
+  "title": "Format seconds as h/m/s text",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "formatting",
+    "strings"
+  ],
+  "prompt": "Write `format_duration(total: u64) -> str` that renders a number of seconds as compact space-separated parts like `1h 1m 1s`, drops zero parts and returns `0s` for zero. Test zero, seconds only, minutes, hours and mixed values.",
+  "body": "pub fn format_duration(total: u64) -> str {\n    if total == 0u64 {\n        return \"0s\"\n    }\n    let hours = total / 3600u64\n    let minutes = (total % 3600u64) / 60u64\n    let seconds = total % 60u64\n    let parts: Vec<str> = []\n    if hours > 0u64 {\n        parts.push(\"${hours}h\")\n    }\n    if minutes > 0u64 {\n        parts.push(\"${minutes}m\")\n    }\n    if seconds > 0u64 {\n        parts.push(\"${seconds}s\")\n    }\n    std.text.join(parts, \" \")\n}\n\npub fn main() -> u8 {\n    if format_duration(3661u64) == \"1h 1m 1s\" { 0u8 } else { 1u8 }\n}\n\ntest \"short durations use only non-zero units\" {\n    assert format_duration(0u64) == \"0s\"\n    assert format_duration(59u64) == \"59s\"\n    assert format_duration(60u64) == \"1m\"\n    assert format_duration(61u64) == \"1m 1s\"\n}\n\ntest \"long durations include hours\" {\n    assert format_duration(3600u64) == \"1h\"\n    assert format_duration(3661u64) == \"1h 1m 1s\"\n    assert format_duration(7205u64) == \"2h 5s\"\n    assert format_duration(86400u64) == \"24h\"\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "order_status",
+  "title": "Order status enum with payloads",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "match",
+    "copy"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` enum `OrderStatus` with variants `Pending`, `Paid { amount: u64 }`, `Shipped { tracking: u64 }`, and `Cancelled`. Add methods `is_final` (true for shipped and cancelled), `label` (formats the variant and payload as text), and `from_code(code: u64) -> Option<OrderStatus>`. Test each variant and an unknown code.",
+  "body": "@derive(Copy, Eq)\npub enum OrderStatus {\n    Pending,\n    Paid { amount: u64 },\n    Shipped { tracking: u64 },\n    Cancelled,\n}\n\npub fn OrderStatus.is_final(s: OrderStatus) -> bool {\n    match s {\n        .Pending => false,\n        .Paid { .. } => false,\n        .Shipped { .. } => true,\n        .Cancelled => true,\n    }\n}\n\npub fn OrderStatus.label(s: OrderStatus) -> str {\n    match s {\n        .Pending => \"pending\",\n        .Paid { amount } => \"paid ${amount}\",\n        .Shipped { tracking } => \"shipped ${tracking}\",\n        .Cancelled => \"cancelled\",\n    }\n}\n\npub fn OrderStatus.from_code(code: u64) -> Option<OrderStatus> {\n    match code {\n        0 => .Some(.Pending),\n        1 => .Some(.Paid { amount: 0 }),\n        2 => .Some(.Shipped { tracking: 0 }),\n        3 => .Some(.Cancelled),\n        _ => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let s = OrderStatus.from_code(1) ?? .Pending\n    let _ = s.label()\n    if s.is_final() { 1 } else { 0 }\n}\n\ntest \"is_final marks shipped and cancelled as final\" {\n    assert !OrderStatus.Pending.is_final()\n    assert !OrderStatus.Paid { amount: 500 }.is_final()\n    assert OrderStatus.Shipped { tracking: 99 }.is_final()\n    assert OrderStatus.Cancelled.is_final()\n}\n\ntest \"label includes the payload\" {\n    assert OrderStatus.Pending.label() == \"pending\"\n    assert OrderStatus.Paid { amount: 500 }.label() == \"paid 500\"\n    assert OrderStatus.Shipped { tracking: 42 }.label() == \"shipped 42\"\n    assert OrderStatus.Cancelled.label() == \"cancelled\"\n}\n\ntest \"from_code maps known codes and rejects unknown ones\" {\n    assert OrderStatus.from_code(0) == .Some(.Pending)\n    assert OrderStatus.from_code(3) == .Some(.Cancelled)\n    assert OrderStatus.from_code(4) is .None\n    assert OrderStatus.from_code(99) is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "to_base",
+  "title": "Convert a number to another base",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "numbers",
+    "strings"
+  ],
+  "prompt": "Write `to_base(n: u64, base: u64) -> str` that formats `n` in the given base from 2 to 36 using lowercase digits `0-9a-z`. Collect remainders in a vector, then emit them in reverse order. Test binary, hexadecimal, decimal and zero.",
+  "body": "const DIGITS: str = \"0123456789abcdefghijklmnopqrstuvwxyz\"\n\npub fn to_base(n: u64, base: u64) -> str {\n    if n == 0 {\n        return \"0\"\n    }\n    let digits: Vec<u64> = []\n    let rest = n\n    while rest > 0 {\n        digits.push(rest % base)\n        rest /= base\n    }\n    let buf = std.bytes.Bytes.new()\n    let i = digits.len()\n    while i > 0 {\n        i -= 1\n        buf.push_byte(DIGITS.byte(digits[i]))\n    }\n    buf.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if to_base(255, 16) == \"ff\" { 0 } else { 1 }\n}\n\ntest \"to_base formats binary and hexadecimal\" {\n    assert to_base(5, 2) == \"101\"\n    assert to_base(255, 16) == \"ff\"\n    assert to_base(4095, 16) == \"fff\"\n}\n\ntest \"to_base handles decimal and zero\" {\n    assert to_base(1000, 10) == \"1000\"\n    assert to_base(0, 10) == \"0\"\n    assert to_base(35, 36) == \"z\"\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "inventory_item",
+  "title": "Copy struct with inventory methods",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "copy"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Item { sku: u64, qty: u64, price_cents: u64 }` with methods `value_cents` (quantity times unit price), `with_more` (returns a copy with added quantity using struct update), and `is_empty`. Call each from `main` and test them.",
+  "body": "@derive(Copy, Eq)\npub struct Item {\n    pub sku: u64,\n    pub qty: u64,\n    pub price_cents: u64,\n}\n\npub fn Item.value_cents(it: Item) -> u64 {\n    it.qty * it.price_cents\n}\n\npub fn Item.with_more(it: Item, added: u64) -> Item {\n    Item { qty: it.qty + added, ..it }\n}\n\npub fn Item.is_empty(it: Item) -> bool {\n    it.qty == 0\n}\n\npub fn main() -> u8 {\n    let it = Item { sku: 7, qty: 3, price_cents: 250 }\n    let _ = it.value_cents()\n    let more = it.with_more(2)\n    if more.is_empty() { 1 } else { 0 }\n}\n\ntest \"value_cents multiplies quantity by unit price\" {\n    let it = Item { sku: 1, qty: 4, price_cents: 25 }\n    assert it.value_cents() == 100\n    let empty = Item { sku: 2, qty: 0, price_cents: 999 }\n    assert empty.value_cents() == 0\n}\n\ntest \"with_more adds stock and leaves the original usable\" {\n    let it = Item { sku: 3, qty: 2, price_cents: 50 }\n    let more = it.with_more(5)\n    assert more.qty == 7\n    assert more.sku == 3 && more.price_cents == 50\n    assert it.qty == 2\n}\n\ntest \"is_empty is true only at zero quantity\" {\n    assert Item { sku: 1, qty: 0, price_cents: 10 }.is_empty()\n    assert !Item { sku: 1, qty: 1, price_cents: 10 }.is_empty()\n}\n"
+}

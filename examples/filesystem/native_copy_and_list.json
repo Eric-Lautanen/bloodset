@@ -1,0 +1,16 @@
+{
+  "category": "filesystem",
+  "slug": "native_copy_and_list",
+  "title": "Copy a file into a real directory and list it",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "native",
+    "tempdir",
+    "copy"
+  ],
+  "prompt": "Write tests that use a real `std.r#test.TempDir` under `provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc }`: create a source file, make a nested directory with `make_dir_all`, copy the file with `std.sys.Fs.copy_file`, then check the copied byte count, the content, the `stat(...).len`, and that listing the nested directory returns `dst.txt`. Use the native engine with an empty FFI manifest.",
+  "body": "pub fn main() -> u8 {\n    0\n}\n\ntest \"copy_file copies a file into a new directory\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_copy\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let src = std.path.join(root, \"src.txt\")\n        let sub = std.path.join(root, \"nested\")\n        std.sys.write_text(src, \"copied text\")?\n        std.sys.Fs.make_dir_all(sub)?\n        let dst = std.path.join(sub, \"dst.txt\")\n        let n = std.sys.Fs.copy_file(src, dst)?\n        assert n == 11u64\n        assert std.sys.Fs.read_text(dst)? == \"copied text\"\n        assert std.sys.Fs.stat(dst)?.len == 11u64\n    }\n}\n\ntest \"the nested directory lists the copied file\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_copy\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let src = std.path.join(root, \"src.txt\")\n        let sub = std.path.join(root, \"nested\")\n        std.sys.write_text(src, \"abc\")?\n        std.sys.Fs.make_dir_all(sub)?\n        let dst = std.path.join(sub, \"dst.txt\")\n        let _ = std.sys.Fs.copy_file(src, dst)?\n        let names: Vec<str> = []\n        for e in std.sys.Fs.list(sub)? {\n            names.push(e.name.clone())\n        }\n        assert names.len() == 1u64 && names[0] == \"dst.txt\"\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "bitfields",
+  "title": "Extract and insert bit fields",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bits",
+    "bitfields"
+  ],
+  "prompt": "Write `extract_field(word, offset, width) -> u64` and `insert_field(word, offset, width, value) -> u64` that read and replace a bit field using `std.u64.mask_below` and shifts. Reject width 0 or fields past bit 64 by returning 0 (extract) or the original word (insert). Test extraction, replacement, round-trips and out-of-range fields.",
+  "body": "pub fn extract_field(word: u64, offset: u64, width: u64) -> u64 {\n    if width == 0u64 || offset + width > 64u64 {\n        return 0u64\n    }\n    (word >> offset) & std.u64.mask_below(width)\n}\n\npub fn insert_field(word: u64, offset: u64, width: u64, value: u64) -> u64 {\n    if width == 0u64 || offset + width > 64u64 {\n        return word\n    }\n    let field_mask = std.u64.mask_below(width) << offset\n    (word & (std.u64.MAX ^ field_mask)) | ((value & std.u64.mask_below(width)) << offset)\n}\n\npub fn main() -> u8 {\n    let word = 0xdead_beefu64\n    let low = extract_field(word, 8u64, 8u64)\n    let patched = insert_field(word, 8u64, 8u64, 0x99u64)\n    if low == 0xbeu64 && patched == 0xdead_99efu64 { 0u8 } else { 1u8 }\n}\n\ntest \"extract_field reads the selected bits\" {\n    let word = 0xdead_beefu64\n    assert extract_field(word, 0u64, 8u64) == 0xefu64\n    assert extract_field(word, 8u64, 8u64) == 0xbeu64\n    assert extract_field(word, 16u64, 16u64) == 0xdeadu64\n}\n\ntest \"insert_field replaces only the target bits\" {\n    assert insert_field(0u64, 4u64, 4u64, 0xau64) == 0xa0u64\n    assert insert_field(0xffu64, 4u64, 4u64, 0x3u64) == 0x3fu64\n    let w = insert_field(0u64, 12u64, 6u64, 0b101101u64)\n    assert extract_field(w, 12u64, 6u64) == 0b101101u64\n}\n\ntest \"out-of-range fields leave the word unchanged\" {\n    assert insert_field(0xffu64, 60u64, 8u64, 1u64) == 0xffu64\n    assert extract_field(0xffu64, 60u64, 8u64) == 0u64\n    assert insert_field(0xffu64, 0u64, 0u64, 1u64) == 0xffu64\n}\n",
+  "engine": "vm"
+}

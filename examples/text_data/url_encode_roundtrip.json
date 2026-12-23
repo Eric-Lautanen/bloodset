@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_encode_roundtrip",
+  "title": "Encode and decode URL components",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "encoding"
+  ],
+  "prompt": "Use `std.url.encode_component`, `std.url.encode_form` and `std.url.decode_component` to write `encode_query_value(v: str) -> str`, `form_value(v: str) -> str` and `round_trip(v: str) -> Option<bool>` that encodes then decodes a component. Test spaces, reserved characters, Unicode text and malformed percent input.",
+  "body": "pub fn encode_query_value(v: str) -> str {\n    let out = \"\"\n    std.url.encode_component(mut out, v)\n    out\n}\n\npub fn form_value(v: str) -> str {\n    let out = \"\"\n    std.url.encode_form(mut out, v)\n    out\n}\n\npub fn round_trip(v: str) -> Option<bool> {\n    let encoded = encode_query_value(v)\n    try {\n        let decoded = \"\"\n        std.url.decode_component(encoded, mut decoded)?\n        .Some(decoded == v)\n    } catch {\n        std.Malformed { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = encode_query_value(\"a b\") == \"a%20b\" && form_value(\"a b\") == \"a+b\"\n    if ok && round_trip(\"x=1&y=2\") is .Some(true) { 0u8 } else { 1u8 }\n}\n\ntest \"encode_component escapes spaces and reserved characters\" {\n    assert encode_query_value(\"a b\") == \"a%20b\"\n    assert encode_query_value(\"x=1&y=2\") == \"x%3D1%26y%3D2\"\n    assert encode_query_value(\"ok-._~\") == \"ok-._~\"\n}\n\ntest \"encode_form uses plus for spaces\" {\n    assert form_value(\"new year\") == \"new+year\"\n    assert form_value(\"a b+c\") == \"a+b%2Bc\"\n}\n\ntest \"round_trip restores ASCII and Unicode text\" {\n    assert round_trip(\"hello world & more\") is .Some(true)\n    assert round_trip(\"caf\\u{e9} \\u{1f680}\") is .Some(true)\n    assert round_trip(\"\") is .Some(true)\n}\n\ntest \"decode rejects a malformed escape\" {\n    let bad: bool = try {\n        let out = \"\"\n        let _ = std.url.decode_component(\"%zz\", mut out)?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

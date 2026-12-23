@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "ranked_ord_compare",
+  "title": "Derived Ord on a ranking struct",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "derive",
+    "ordering",
+    "structs"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq, Ord, Show)` struct `Ranked { points: u64, tiebreak: u64 }` and `better(a: Ranked, b: Ranked) -> Ranked` that returns the greater value. Call `better` from `main` and test that points dominate, tiebreak breaks equal points, equal structs compare equal, and Show prints the fields.",
+  "body": "@derive(Copy, Eq, Ord, Show)\npub struct Ranked {\n    pub points: u64,\n    pub tiebreak: u64,\n}\n\npub fn better(a: Ranked, b: Ranked) -> Ranked {\n    if a > b { a } else { b }\n}\n\npub fn main() -> u8 {\n    let a = Ranked { points: 10, tiebreak: 1 }\n    let b = Ranked { points: 10, tiebreak: 2 }\n    if better(a, b) == b { 0 } else { 1 }\n}\n\ntest \"points dominate the ordering\" {\n    let a = Ranked { points: 11, tiebreak: 0 }\n    let b = Ranked { points: 10, tiebreak: 99 }\n    assert better(a, b) == a\n    assert better(b, a) == a\n}\n\ntest \"tiebreak orders equal points\" {\n    let a = Ranked { points: 10, tiebreak: 1 }\n    let b = Ranked { points: 10, tiebreak: 2 }\n    assert a < b\n    assert better(a, b) == b\n}\n\ntest \"equal fields compare equal and Show includes them\" {\n    let a = Ranked { points: 7, tiebreak: 3 }\n    let b = Ranked { points: 7, tiebreak: 3 }\n    assert a == b\n    assert !(a < b) && !(a > b)\n    let text = std.text.show(a)\n    assert text.contains(\"points\") && text.contains(\"tiebreak\")\n}\n"
+}

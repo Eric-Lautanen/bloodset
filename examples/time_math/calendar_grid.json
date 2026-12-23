@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "calendar_grid",
+  "title": "Lay out a month as calendar slots",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "calendar",
+    "vectors"
+  ],
+  "prompt": "Write `month_slots(days: u64, first_col: u64) -> Vec<u64>` that pads a month with leading zeros until the first day lands on `first_col % 7`, then adds days `1..=days`, then pads with zeros to full weeks. Also write `week_rows(slots: Vec<u64>) -> u64`. Test padding, row counts and month lengths.",
+  "body": "pub fn month_slots(days: u64, first_col: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let pad = first_col % 7u64\n    let i = 0u64\n    while i < pad {\n        out.push(0u64)\n        i += 1u64\n    }\n    let day = 1u64\n    while day <= days {\n        out.push(day)\n        day += 1u64\n    }\n    while out.len() % 7u64 != 0u64 {\n        out.push(0u64)\n    }\n    out\n}\n\npub fn week_rows(slots: Vec<u64>) -> u64 {\n    slots.len() / 7u64\n}\n\npub fn main() -> u8 {\n    let slots = month_slots(30u64, 3u64)\n    if week_rows(slots) == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"leading padding shifts the first day\" {\n    let slots = month_slots(30u64, 3u64)\n    assert slots.len() == 35u64\n    assert slots[0] == 0u64 && slots[1] == 0u64 && slots[2] == 0u64\n    assert slots[3] == 1u64\n    assert slots[32] == 30u64\n    assert slots[33] == 0u64 && slots[34] == 0u64\n}\n\ntest \"months that start on Sunday need no leading padding\" {\n    let slots = month_slots(28u64, 0u64)\n    assert slots.len() == 28u64\n    assert slots[0] == 1u64 && slots[27] == 28u64\n    assert week_rows(slots) == 4u64\n}\n\ntest \"late start columns spill into six rows\" {\n    let slots = month_slots(31u64, 6u64)\n    assert slots.len() == 42u64\n    assert week_rows(slots) == 6u64\n    assert slots[6] == 1u64 && slots[36] == 31u64\n    assert slots[5] == 0u64 && slots[41] == 0u64\n}\n",
+  "engine": "vm"
+}

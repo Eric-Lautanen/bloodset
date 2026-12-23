@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_wire_rename",
+  "title": "Map struct fields to wire names",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "derive",
+    "rename"
+  ],
+  "prompt": "Define `BuildInfo { git_sha, build_number, release_build }` deriving `std.Json` where JSON uses camelCase keys and `release_build` is written as `is_release`. Write `to_json` and `from_json(text) -> Option<BuildInfo>`, and test the encoded keys, decoding the wire names back and rejecting malformed payloads.",
+  "body": "@derive(std.Json)\npub struct BuildInfo {\n    @std.Json(rename_all: \"camelCase\") git_sha: str,\n    build_number: u64,\n    @std.Json(rename: \"is_release\") release_build: bool,\n}\n\npub fn to_json(info: BuildInfo) -> str {\n    std.json.encode(info)\n}\n\npub fn from_json(text: str) -> Option<BuildInfo> {\n    try {\n        .Some(std.json.decode<BuildInfo>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let original = BuildInfo { git_sha: \"abc123\", build_number: 7, release_build: true }\n    let text = to_json(original)\n    let parsed = from_json(text)\n    let round_ok = parsed is .Some(BuildInfo { git_sha: \"abc123\", build_number: 7, release_build: true })\n    if text.contains(\"\\\"gitSha\\\"\") && round_ok { 0u8 } else { 1u8 }\n}\n\ntest \"encode uses camelCase and renamed keys\" {\n    let text = to_json(BuildInfo { git_sha: \"abc123\", build_number: 7, release_build: false })\n    assert text.contains(\"\\\"gitSha\\\":\\\"abc123\\\"\")\n    assert text.contains(\"\\\"buildNumber\\\":7\")\n    assert text.contains(\"\\\"is_release\\\":false\")\n}\n\ntest \"decode reads the wire names back\" {\n    let decoded = from_json(\"{\\\"gitSha\\\":\\\"abc123\\\",\\\"buildNumber\\\":7,\\\"is_release\\\":true}\")\n    assert decoded is .Some(BuildInfo { git_sha: \"abc123\", build_number: 7, release_build: true })\n}\n\ntest \"decode returns None for a malformed payload\" {\n    assert from_json(\"{\\\"gitSha\\\":5}\") is .None\n    assert from_json(\"[]\") is .None\n}\n"
+}

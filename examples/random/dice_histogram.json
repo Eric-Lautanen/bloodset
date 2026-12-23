@@ -1,0 +1,14 @@
+{
+  "category": "random",
+  "slug": "dice_histogram",
+  "title": "Count dice roll outcomes in a Map",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "std.rand",
+    "map"
+  ],
+  "prompt": "Write `dice_histogram(seed: u64, rolls: u64) -> Map<u64, u64>` that rolls a six-sided die with `std.rand.seeded(seed)` and `Rng.below(6) + 1`, counting each face in a `Map`. Test that the counts sum to the number of rolls, keys stay in `1..=6`, and the same seed produces the same histogram.",
+  "body": "pub fn dice_histogram(seed: u64, rolls: u64) -> Map<u64, u64> {\n    let rng = std.rand.seeded(seed)\n    let counts: Map<u64, u64> = Map.new()\n    let i = 0u64\n    while i < rolls {\n        let face = rng.below(6u64) + 1u64\n        let next = (counts.lookup(face) ?? 0u64) + 1u64\n        counts.insert(face, next)\n        i += 1u64\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let counts = dice_histogram(5u64, 60u64)\n    let total = 0u64\n    let face = 1u64\n    while face <= 6u64 {\n        total += counts.lookup(face) ?? 0u64\n        face += 1u64\n    }\n    if total == 60u64 { 0u8 } else { 1u8 }\n}\n\ntest \"histogram counts sum to the roll count\" {\n    let counts = dice_histogram(11u64, 600u64)\n    let total = 0u64\n    let face = 1u64\n    while face <= 6u64 {\n        total += counts.lookup(face) ?? 0u64\n        face += 1u64\n    }\n    assert total == 600u64\n    assert counts.len() <= 6u64\n}\n\ntest \"the same seed gives the same histogram\" {\n    let a = dice_histogram(3u64, 40u64)\n    let b = dice_histogram(3u64, 40u64)\n    let face = 1u64\n    while face <= 6u64 {\n        assert (a.lookup(face) ?? 0u64) == (b.lookup(face) ?? 0u64)\n        face += 1u64\n    }\n}\n\ntest \"zero rolls leave an empty histogram\" {\n    let counts = dice_histogram(1u64, 0u64)\n    assert counts.len() == 0u64\n}\n",
+  "engine": "vm"
+}

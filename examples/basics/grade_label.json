@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "grade_label",
+  "title": "Grade bands and passing scores",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "loops"
+  ],
+  "prompt": "Write `grade_label(score: u64) -> str` mapping 90+ to A, 80+ to B, 70+ to C, 60+ to D and anything lower to F, plus `passing_scores(scores: Vec<u64>) -> Vec<u64>` that keeps scores of 60 and above in order. Test each band and the filter.",
+  "body": "pub fn grade_label(score: u64) -> str {\n    if score >= 90 {\n        \"A\"\n    } else if score >= 80 {\n        \"B\"\n    } else if score >= 70 {\n        \"C\"\n    } else if score >= 60 {\n        \"D\"\n    } else {\n        \"F\"\n    }\n}\n\npub fn passing_scores(scores: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for score in scores {\n        if score >= 60 {\n            out.push(score)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    if grade_label(95) == \"A\" && passing_scores([59, 60, 75]).len() == 2 { 0 } else { 1 }\n}\n\ntest \"grade_label maps score bands\" {\n    assert grade_label(100) == \"A\"\n    assert grade_label(90) == \"A\"\n    assert grade_label(85) == \"B\"\n    assert grade_label(70) == \"C\"\n    assert grade_label(60) == \"D\"\n    assert grade_label(59) == \"F\"\n    assert grade_label(0) == \"F\"\n}\n\ntest \"passing_scores keeps scores of sixty and above\" {\n    let scores: Vec<u64> = [59, 60, 42, 75, 100]\n    let passed = passing_scores(scores)\n    assert passed.len() == 3\n    assert passed[0] == 60 && passed[1] == 75 && passed[2] == 100\n    let empty: Vec<u64> = []\n    assert passing_scores(empty).len() == 0\n}\n"
+}

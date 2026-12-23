@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_error_details",
+  "title": "Report JSON decode errors with position",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "errors",
+    "diagnostics"
+  ],
+  "prompt": "Write `error_offset(text: str) -> Option<u64>` that decodes a JSON `Vec<u64>` and returns the byte offset from `std.json.Bad` on failure, and `describe_error(text: str) -> str` that reports `ok` or `byte N: expected X, found Y`. Test a good array, a bad element and an incomplete document.",
+  "body": "pub fn error_offset(text: str) -> Option<u64> {\n    try {\n        let _: Vec<u64> = std.json.decode<Vec<u64>>(text)?\n        Option.None\n    } catch {\n        std.json.Bad { at, .. } => .Some(at),\n    }\n}\n\npub fn describe_error(text: str) -> str {\n    try {\n        let _: Vec<u64> = std.json.decode<Vec<u64>>(text)?\n        \"ok\"\n    } catch {\n        std.json.Bad { at, expected, found, .. } => \"byte ${at}: expected ${expected}, found ${found}\",\n    }\n}\n\npub fn main() -> u8 {\n    let offset = error_offset(\"[1,x]\")\n    let msg = describe_error(\"[1,x]\")\n    if offset is .Some(3) && msg.starts_with(\"byte 3:\") { 0u8 } else { 1u8 }\n}\n\ntest \"error_offset finds the first bad byte\" {\n    assert error_offset(\"[1,2]\") is .None\n    assert error_offset(\"[1,x]\") is .Some(3)\n    assert error_offset(\"[1,\") is .Some(3)\n}\n\ntest \"describe_error reports expected and found tokens\" {\n    assert describe_error(\"[1,2]\") == \"ok\"\n    let msg = describe_error(\"[1,x]\")\n    assert msg.starts_with(\"byte 3:\") && msg.contains(\"expected\") && msg.contains(\"found\")\n}\n"
+}

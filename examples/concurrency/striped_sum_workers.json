@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "striped_sum_workers",
+  "title": "Striped sums with run_workers",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "run-workers"
+  ],
+  "prompt": "Write `striped_sums(workers: u64, limit: u64) -> Vec<u64> needs { std.tasks.Tasks }` using `std.tasks.run_workers`, where worker `w` sums the indices `w, w + workers, ...` below `limit`. Add `main` and tests for the per-worker totals of a 4-worker split over 16 numbers, one worker over 10 numbers, and zero workers.",
+  "body": "priv fn stripe(worker: u64, workers: u64, limit: u64) -> u64 {\n    let total: u64 = 0\n    let i: u64 = worker\n    while i < limit {\n        total += i\n        i += workers\n    }\n    total\n}\n\npub fn striped_sums(workers: u64, limit: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.run_workers<u64>(workers, |w: u64| -> u64 { stripe(w, workers, limit) })\n}\n\npriv fn sum_of(xs: Vec<u64>) -> u64 {\n    let total: u64 = 0\n    for x in xs {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let parts = striped_sums(4u64, 16u64)\n        parts.len() == 4u64 && sum_of(parts) == 120u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"striped_sums splits work into one total per worker\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let parts = striped_sums(4u64, 16u64)\n        assert parts.len() == 4u64\n        assert parts[0] == 24u64 && parts[1] == 28u64\n        assert parts[2] == 32u64 && parts[3] == 36u64\n    }\n}\n\ntest \"one worker sums the whole range\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let parts = striped_sums(1u64, 10u64)\n        assert parts.len() == 1u64 && parts[0] == 45u64\n        assert striped_sums(0u64, 10u64).len() == 0u64\n    }\n}\n"
+}

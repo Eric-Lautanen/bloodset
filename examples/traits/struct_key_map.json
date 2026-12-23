@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "struct_key_map",
+  "title": "Use a derived-Hash struct as a Map key",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "derive",
+    "hash",
+    "map"
+  ],
+  "prompt": "Define a `@derive(Eq, Hash, Copy)` struct `Cell { row: u64, col: u64 }` and `count_cells(cells: Vec<Cell>) -> Map<Cell, u64>` that tallies how many times each coordinate appears. Call it from `main` and test that equal coordinates share a count while missing cells look up as absent.",
+  "body": "@derive(Eq, Hash, Copy)\npub struct Cell {\n    pub row: u64,\n    pub col: u64,\n}\n\npub fn count_cells(cells: Vec<Cell>) -> Map<Cell, u64> {\n    let counts: Map<Cell, u64> = Map.new()\n    for cell in cells {\n        let next = (counts.lookup(cell) ?? 0) + 1\n        counts.insert(cell, next)\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let cells: Vec<Cell> = [\n        Cell { row: 0, col: 1 },\n        Cell { row: 0, col: 1 },\n    ]\n    let counts = count_cells(cells)\n    if (counts.lookup(Cell { row: 0, col: 1 }) ?? 0) == 2 { 0 } else { 1 }\n}\n\ntest \"count_cells groups equal coordinates\" {\n    let cells: Vec<Cell> = [\n        Cell { row: 0, col: 1 },\n        Cell { row: 1, col: 0 },\n        Cell { row: 0, col: 1 },\n        Cell { row: 0, col: 1 },\n    ]\n    let counts = count_cells(cells)\n    assert counts.len() == 2\n    assert (counts.lookup(Cell { row: 0, col: 1 }) ?? 0) == 3\n    assert (counts.lookup(Cell { row: 1, col: 0 }) ?? 0) == 1\n}\n\ntest \"missing coordinates are absent from the map\" {\n    let cells: Vec<Cell> = [Cell { row: 2, col: 2 }]\n    let counts = count_cells(cells)\n    assert counts.lookup(Cell { row: 9, col: 9 }) is .None\n    assert (counts.lookup(Cell { row: 9, col: 9 }) ?? 0) == 0\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "shared_refcount",
+  "title": "Share one value with reference-counted Shared handles",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "shared",
+    "reference-counting",
+    "linear-types"
+  ],
+  "prompt": "Use `std.sync.Shared<u64>`: write `shared_summary()` that creates a handle, shares it twice, reads the value with `with`, releases all three handles, and returns `strong_count + value`. Test sharing, `with`, `try_unwrap` on the last reference, and `try_unwrap` failing while another reference lives.",
+  "body": "pub fn shared_summary() -> u64 {\n    let s1 = Shared.new<u64>(41u64)\n    let s2 = s1.share()\n    let s3 = s2.share()\n    let count = s3.strong_count()\n    let value = s3.with(|v: u64| -> u64 { v + 1u64 })\n    Shared.release<u64>(move s3)\n    Shared.release<u64>(move s2)\n    Shared.release<u64>(move s1)\n    count + value\n}\n\npub fn main() -> u8 {\n    if shared_summary() == 45u64 { 0u8 } else { 1u8 }\n}\n\ntest \"share adds a reference and with reads the value\" {\n    let s1 = Shared.new<u64>(10u64)\n    let s2 = s1.share()\n    assert s1.strong_count() == 2u64\n    assert s2.with(|v: u64| -> u64 { v * 3u64 }) == 30u64\n    Shared.release<u64>(move s2)\n    Shared.release<u64>(move s1)\n}\n\ntest \"try_unwrap returns the value at the last reference\" {\n    let solo = Shared.new<u64>(7u64)\n    match Shared.try_unwrap<u64>(move solo) {\n        std.Result.Ok { value } => assert value == 7u64,\n        std.Result.Err { error } => {\n            Shared.release<u64>(move error)\n            assert false\n        }\n    }\n}\n\ntest \"try_unwrap keeps the handle while another reference lives\" {\n    let root = Shared.new<u64>(5u64)\n    let extra = root.share()\n    match Shared.try_unwrap<u64>(move extra) {\n        std.Result.Ok { value } => {\n            let _ = value\n            assert false\n        }\n        std.Result.Err { error } => {\n            assert error.strong_count() == 2u64\n            Shared.release<u64>(move root)\n            assert error.strong_count() == 1u64\n            Shared.release<u64>(move error)\n        }\n    }\n}\n"
+}

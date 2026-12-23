@@ -1,0 +1,14 @@
+{
+  "category": "random",
+  "slug": "unique_draws",
+  "title": "Sample distinct numbers by rejection",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "std.rand",
+    "sampling"
+  ],
+  "prompt": "Write `unique_draws(seed: u64, count: u64, universe: u64) -> Vec<u64>` that draws distinct numbers in `0..universe` with `Rng.below` and rejection, clamping `count` to `universe` so it always terminates. Test length, uniqueness, range, the clamped case and repeatability.",
+  "body": "priv fn already_seen(seen: Vec<u64>, x: u64) -> bool {\n    for v in seen {\n        if v == x {\n            return true\n        }\n    }\n    false\n}\n\npub fn unique_draws(seed: u64, count: u64, universe: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if universe == 0u64 {\n        return out\n    }\n    let want = std.num.min(count, universe)\n    let rng = std.rand.seeded(seed)\n    while out.len() < want {\n        let x = rng.below(universe)\n        if !already_seen(out, x) {\n            out.push(x)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let picks = unique_draws(4u64, 5u64, 10u64)\n    if picks.len() == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"draws are distinct and inside the universe\" {\n    let picks = unique_draws(17u64, 8u64, 20u64)\n    assert picks.len() == 8u64\n    let i = 0u64\n    while i < picks.len() {\n        assert picks[i] < 20u64\n        let j = i + 1u64\n        while j < picks.len() {\n            assert picks[i] != picks[j]\n            j += 1u64\n        }\n        i += 1u64\n    }\n}\n\ntest \"count is clamped to the universe\" {\n    let picks = unique_draws(2u64, 10u64, 4u64)\n    assert picks.len() == 4u64\n    let none = unique_draws(2u64, 3u64, 0u64)\n    assert none.len() == 0u64\n}\n\ntest \"the same seed repeats the same draws\" {\n    assert unique_draws(9u64, 6u64, 30u64) == unique_draws(9u64, 6u64, 30u64)\n}\n",
+  "engine": "vm"
+}

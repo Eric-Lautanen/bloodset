@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "gray_code",
+  "title": "Binary and Gray code conversion",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "bits",
+    "conversion"
+  ],
+  "prompt": "Write `to_gray(n: u64) -> u64` with `n ^ (n >> 1)` and `from_gray(g: u64) -> u64` that folds the bits back by XOR-shifting until zero. Test known values, round-trips over a range and that consecutive Gray codes differ by exactly one bit.",
+  "body": "pub fn to_gray(n: u64) -> u64 {\n    n ^ (n >> 1u64)\n}\n\npub fn from_gray(g: u64) -> u64 {\n    let n = 0u64\n    let x = g\n    while x != 0u64 {\n        n ^= x\n        x >>= 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let n = 42u64\n    if from_gray(to_gray(n)) == n && to_gray(4u64) == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"known binary to gray mappings\" {\n    assert to_gray(0u64) == 0u64\n    assert to_gray(1u64) == 1u64\n    assert to_gray(2u64) == 3u64\n    assert to_gray(3u64) == 2u64\n    assert to_gray(4u64) == 6u64\n    assert to_gray(7u64) == 4u64\n}\n\ntest \"gray converts back to binary\" {\n    let n = 0u64\n    while n < 1024u64 {\n        assert from_gray(to_gray(n)) == n\n        assert to_gray(from_gray(n)) == n\n        n += 1u64\n    }\n}\n\ntest \"consecutive gray codes differ in one bit\" {\n    let n = 1u64\n    while n < 64u64 {\n        let diff = to_gray(n) ^ to_gray(n - 1u64)\n        assert std.u64.popcount(diff) == 1u64\n        n += 1u64\n    }\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "fork_join_pair",
+  "title": "Fork and join two scoped tasks",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "fork",
+    "join"
+  ],
+  "prompt": "Write `combine_after_fork(x: u64, y: u64) -> u64 needs { std.tasks.Tasks }` that opens a `scope`, forks two tasks with `fork { ... }` returning `x * 10` and `y + 1`, joins both with `Task.join_ok(move task)`, and returns their sum. Test several inputs under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn combine_after_fork(x: u64, y: u64) -> u64 needs { std.tasks.Tasks } {\n    scope {\n        let t1: std.tasks.Task<u64, std.tasks.NoError> = fork { x * 10u64 }\n        let t2: std.tasks.Task<u64, std.tasks.NoError> = fork { y + 1u64 }\n        let a = std.tasks.Task.join_ok(move t1)\n        let b = std.tasks.Task.join_ok(move t2)\n        a + b\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { combine_after_fork(3u64, 4u64) == 35u64 }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"both forked values arrive\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert combine_after_fork(3u64, 4u64) == 35u64\n        assert combine_after_fork(0u64, 0u64) == 1u64\n        assert combine_after_fork(7u64, 9u64) == 80u64\n    }\n}\n"
+}

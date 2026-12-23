@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_bit_flags",
+  "title": "Set, clear and inspect bit flags with Atomic",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomics",
+    "bit-flags"
+  ],
+  "prompt": "Build three helpers over `std.sync.Atomic<u64>`: `raise` uses `fetch_or`, `clear` uses `fetch_and` with `std.u64.MAX ^ mask`, and `has` tests a mask against `load`. Test raising and reading flags, clearing one flag without touching others, and `swap`/`fetch_sub` on the whole word.",
+  "body": "pub fn raise(bits: Atomic<u64>, mask: u64) -> u64 {\n    bits.fetch_or(mask, .SeqCst)\n}\n\npub fn clear(bits: Atomic<u64>, mask: u64) -> u64 {\n    bits.fetch_and(std.u64.MAX ^ mask, .SeqCst)\n}\n\npub fn has(bits: Atomic<u64>, mask: u64) -> bool {\n    (bits.load(.SeqCst) & mask) != 0u64\n}\n\npub fn main() -> u8 {\n    let bits = std.sync.Atomic.new(0u64)\n    let _ = raise(bits, 3u64)\n    let _ = has(bits, 1u64)\n    let _ = clear(bits, 1u64)\n    let ok = bits.load(.SeqCst) == 2u64\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"flags can be raised and read\" {\n    let bits = std.sync.Atomic.new(0u64)\n    assert raise(bits, 1u64) == 0u64\n    assert raise(bits, 4u64) == 1u64\n    assert has(bits, 4u64)\n    assert !has(bits, 2u64)\n    assert bits.load(.SeqCst) == 5u64\n}\n\ntest \"clearing a flag keeps the others\" {\n    let bits = std.sync.Atomic.new(7u64)\n    assert clear(bits, 2u64) == 7u64\n    assert bits.load(.SeqCst) == 5u64\n    assert !has(bits, 2u64) && has(bits, 1u64)\n}\n\ntest \"swap replaces the whole word\" {\n    let bits = std.sync.Atomic.new(10u64)\n    assert bits.swap(99u64, .SeqCst) == 10u64\n    assert bits.load(.SeqCst) == 99u64\n    assert bits.fetch_sub(9u64, .SeqCst) == 99u64\n    assert bits.load(.SeqCst) == 90u64\n}\n"
+}

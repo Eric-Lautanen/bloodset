@@ -1,0 +1,14 @@
+{
+  "category": "random",
+  "slug": "weighted_choice",
+  "title": "Weighted index selection",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "std.rand",
+    "algorithms"
+  ],
+  "prompt": "Write `weighted_choice(seed: u64, weights: Vec<u64>) -> Option<u64>` that picks an index with probability proportional to its weight by drawing `Rng.below(total)` from `std.rand.seeded(seed)` and scanning cumulative sums. Return `None` for an empty list or all-zero weights. Test bounds, zero-weight exclusion, determinism and empty inputs.",
+  "body": "priv fn total_weight(weights: Vec<u64>) -> u64 {\n    let total = 0u64\n    for w in weights {\n        total += w\n    }\n    total\n}\n\npub fn weighted_choice(seed: u64, weights: Vec<u64>) -> Option<u64> {\n    let total = total_weight(weights)\n    if total == 0u64 {\n        return .None\n    }\n    let rng = std.rand.seeded(seed)\n    let target = rng.below(total)\n    let acc = 0u64\n    let i = 0u64\n    while i < weights.len() {\n        acc += weights[i]\n        if target < acc {\n            return .Some(i)\n        }\n        i += 1u64\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let weights: Vec<u64> = [1, 2, 3]\n    if weighted_choice(9u64, weights) is .Some(i) { if i < 3u64 { 0u8 } else { 1u8 } } else { 1u8 }\n}\n\ntest \"zero weights and empty lists have no choice\" {\n    let none: Vec<u64> = []\n    assert weighted_choice(1u64, none) is .None\n    let zeros: Vec<u64> = [0, 0, 0]\n    assert weighted_choice(1u64, zeros) is .None\n}\n\ntest \"zero-weight entries are never selected\" {\n    let weights: Vec<u64> = [0, 1, 0]\n    let seed = 0u64\n    while seed < 50u64 {\n        assert weighted_choice(seed, weights) is .Some(1u64)\n        seed += 1u64\n    }\n}\n\ntest \"the same seed repeats the same index\" {\n    let weights: Vec<u64> = [5, 3, 2, 1]\n    let a = weighted_choice(77u64, weights)\n    let b = weighted_choice(77u64, weights)\n    match a {\n        .Some(i) => {\n            if b is .Some(j) {\n                assert i == j\n                assert i < 4u64\n            } else {\n                assert false\n            }\n        },\n        .None => assert false,\n    }\n}\n",
+  "engine": "vm"
+}

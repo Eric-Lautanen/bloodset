@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_resolve_links",
+  "title": "Resolve relative URLs against a base",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "parsing"
+  ],
+  "prompt": "Use `std.url.resolve` to resolve relative references against a base URL. Write `resolve(base: str, reference: str) -> Option<(str, str, str)>` returning scheme, host and path, or `None` on `std.Malformed`. Test a relative path, `../` navigation, an absolute reference replacing the base and malformed input.",
+  "body": "pub fn resolve(base: str, reference: str) -> Option<(str, str, str)> {\n    try {\n        let u = std.url.resolve(base, reference)?\n        .Some((u.scheme.clone(), u.host.clone(), u.path.clone()))\n    } catch {\n        std.Malformed { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    match resolve(\"https://example.com/a/b\", \"../c?x=1\") {\n        .Some(parts) => if parts.2 == \"/c\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"resolve walks up with parent references\" {\n    let got = resolve(\"https://example.com/a/b\", \"../c?x=1\")\n    match got {\n        .Some((scheme, host, path)) => {\n            assert scheme == \"https\"\n            assert host == \"example.com\"\n            assert path == \"/c\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"resolve appends a relative path under the base directory\" {\n    let got = resolve(\"https://example.com/docs/page.html\", \"guide.html\")\n    match got {\n        .Some((_, _, path)) => assert path == \"/docs/guide.html\",\n        .None => assert false,\n    }\n}\n\ntest \"resolve lets an absolute reference replace the base\" {\n    let got = resolve(\"https://example.com/a/b\", \"http://other.org/x/y\")\n    match got {\n        .Some((scheme, host, path)) => {\n            assert scheme == \"http\"\n            assert host == \"other.org\"\n            assert path == \"/x/y\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"resolve returns None for malformed input\" {\n    assert resolve(\"https://example.com/\", \"http://exa mple.com\") is .None\n    assert resolve(\"not a url\", \"x\") is .None\n}\n"
+}

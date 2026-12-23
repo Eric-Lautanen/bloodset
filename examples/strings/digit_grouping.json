@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "digit_grouping",
+  "title": "Group digits with thousands separators",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "bytes",
+    "formatting"
+  ],
+  "prompt": "Write `group_digits(digits: str) -> str` that inserts a comma before each group of three digits counted from the right, e.g. `1234567` becomes `1,234,567`. Test lengths around the group boundary and empty input.",
+  "body": "pub fn group_digits(digits: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let n = digits.len()\n    if n == 0 {\n        return \"\"\n    }\n    let i: u64 = 0\n    while i < n {\n        let remaining = n - i\n        if i > 0 && remaining % 3 == 0 {\n            out.push_byte(',')\n        }\n        out.push_byte(digits.byte(i))\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if group_digits(\"1234567\") == \"1,234,567\" { 0 } else { 1 }\n}\n\ntest \"group_digits inserts commas every three digits\" {\n    assert group_digits(\"1234567\") == \"1,234,567\"\n    assert group_digits(\"1000000000\") == \"1,000,000,000\"\n}\n\ntest \"group_digits leaves short strings unchanged\" {\n    assert group_digits(\"123\") == \"123\"\n    assert group_digits(\"12\") == \"12\"\n    assert group_digits(\"7\") == \"7\"\n    assert group_digits(\"\") == \"\"\n}\n"
+}

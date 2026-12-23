@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "wait_flag_signal",
+  "title": "Signal a WaitFlag without blocking",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "wait-flag",
+    "notification"
+  ],
+  "prompt": "Write `wake_sequence(flag: std.sync.WaitFlag) -> bool` that checks `wait_timeout(0)` before signalling (false), calls `notify_all()`, then checks `wait_timeout(0)` (true) and `is_set()`. Test the unset-then-set transition and that repeated `notify_all()` calls keep the flag open.",
+  "body": "pub fn wake_sequence(flag: std.sync.WaitFlag) -> bool {\n    let before = flag.wait_timeout(0u64)\n    flag.notify_all()\n    let after = flag.wait_timeout(0u64)\n    !before && after && flag.is_set()\n}\n\npub fn main() -> u8 {\n    let flag = std.sync.WaitFlag.new()\n    let ok = wake_sequence(flag)\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"notify_all opens the wait\" {\n    let flag = std.sync.WaitFlag.new()\n    assert !flag.is_set()\n    assert !flag.wait_timeout(0u64)\n    flag.notify_all()\n    assert flag.is_set()\n    assert flag.wait_timeout(0u64)\n}\n\ntest \"wait after notify stays open\" {\n    let flag = std.sync.WaitFlag.new()\n    flag.notify_all()\n    flag.notify_all()\n    assert flag.is_set()\n    assert flag.wait_timeout(0u64)\n}\n"
+}

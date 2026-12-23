@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "next_power_two",
+  "title": "Next power of two with leading zeros",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "bits",
+    "std.u64"
+  ],
+  "prompt": "Write `is_power_of_two(x) -> bool` and `next_power_of_two(x) -> u64` using `std.u64.leading_zeros` and a shift, so 0 and 1 map to 1 and exact powers stay unchanged. Test boundary values up to `1 << 63`.",
+  "body": "pub fn is_power_of_two(x: u64) -> bool {\n    x != 0u64 && (x & (x - 1u64)) == 0u64\n}\n\npub fn next_power_of_two(x: u64) -> u64 {\n    if x <= 1u64 {\n        return 1u64\n    }\n    let shifts = 64u64 - std.u64.leading_zeros(x - 1u64)\n    1u64 << shifts\n}\n\npub fn main() -> u8 {\n    if next_power_of_two(5u64) == 8u64 && is_power_of_two(8u64) && !is_power_of_two(5u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"next_power_of_two rounds up to a power of two\" {\n    assert next_power_of_two(0u64) == 1u64\n    assert next_power_of_two(1u64) == 1u64\n    assert next_power_of_two(2u64) == 2u64\n    assert next_power_of_two(3u64) == 4u64\n    assert next_power_of_two(4u64) == 4u64\n    assert next_power_of_two(5u64) == 8u64\n    assert next_power_of_two(1023u64) == 1024u64\n    assert next_power_of_two(1024u64) == 1024u64\n}\n\ntest \"large values stay exact\" {\n    let big = 1u64 << 63u64\n    assert next_power_of_two(big) == big\n    assert next_power_of_two(big - 1u64) == big\n    assert is_power_of_two(big)\n}\n\ntest \"is_power_of_two rejects zero and mixed bits\" {\n    assert !is_power_of_two(0u64)\n    assert is_power_of_two(1u64)\n    assert is_power_of_two(64u64)\n    assert !is_power_of_two(65u64)\n    assert !is_power_of_two(255u64)\n}\n",
+  "engine": "vm"
+}

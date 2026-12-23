@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_sum_array",
+  "title": "Sum a JSON number array",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "decode",
+    "arrays"
+  ],
+  "prompt": "Write `sum_ints(text: str) -> Option<u64>` that decodes a JSON array of unsigned integers with `std.json.decode<Vec<u64>>` and returns its sum, or `None` on `std.json.Bad`. Test several arrays, an empty array and invalid input.",
+  "body": "pub fn sum_ints(text: str) -> Option<u64> {\n    try {\n        let nums: Vec<u64> = std.json.decode<Vec<u64>>(text)?\n        let total = 0u64\n        for n in nums {\n            total += n\n        }\n        .Some(total)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    match sum_ints(\"[4,5,6]\") {\n        .Some(total) => if total == 15u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"sum_ints totals a JSON number array\" {\n    assert sum_ints(\"[1,2,3,4]\") is .Some(10)\n    assert sum_ints(\"[]\") is .Some(0)\n    assert sum_ints(\"[0,0,7]\") is .Some(7)\n}\n\ntest \"sum_ints rejects wrong element types and malformed input\" {\n    assert sum_ints(\"[1,\\\"x\\\"]\") is .None\n    assert sum_ints(\"not json\") is .None\n    assert sum_ints(\"\") is .None\n}\n"
+}

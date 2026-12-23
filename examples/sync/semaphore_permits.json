@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "semaphore_permits",
+  "title": "Limit work with a counting semaphore",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "semaphore",
+    "permits"
+  ],
+  "prompt": "Wrap `std.sync.Semaphore` in `reserve(sem, n) -> bool` (using `try_acquire`) and `release_permits(sem, n)`. Test that acquiring consumes permits and refuses requests above capacity, that `available_permits` tracks release, and that a weighted acquire larger than capacity is refused without changing the count.",
+  "body": "pub fn reserve(sem: std.sync.Semaphore, n: u64) -> bool {\n    sem.try_acquire(n)\n}\n\npub fn release_permits(sem: std.sync.Semaphore, n: u64) {\n    sem.release(n)\n}\n\npub fn main() -> u8 {\n    let sem = std.sync.Semaphore.new(2u64)\n    let _ = reserve(sem, 1u64)\n    release_permits(sem, 1u64)\n    if sem.available_permits() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"try_acquire respects the permit count\" {\n    let sem = std.sync.Semaphore.new(2u64)\n    assert sem.available_permits() == 2u64\n    assert reserve(sem, 2u64)\n    assert sem.available_permits() == 0u64\n    assert !reserve(sem, 1u64)\n    release_permits(sem, 1u64)\n    assert sem.available_permits() == 1u64\n    assert reserve(sem, 1u64)\n}\n\ntest \"weighted acquire beyond capacity is refused\" {\n    let sem = std.sync.Semaphore.new(3u64)\n    assert !reserve(sem, 4u64)\n    assert sem.available_permits() == 3u64\n    release_permits(sem, 0u64)\n    assert sem.available_permits() == 3u64\n}\n\ntest \"zero permits are always granted\" {\n    let sem = std.sync.Semaphore.new(1u64)\n    assert reserve(sem, 0u64)\n    assert sem.available_permits() == 1u64\n    assert sem.try_acquire_one()\n    assert sem.available_permits() == 0u64\n}\n",
+  "engine": "native"
+}

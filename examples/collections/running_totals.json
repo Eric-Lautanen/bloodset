@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "running_totals",
+  "title": "Prefix sums of a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "accumulate"
+  ],
+  "prompt": "Write `running_totals(xs: Vec<u64>) -> Vec<u64>` that returns a vector of the same length where each element is the sum of the input up to and including that position. Test positive values, zeros and empty input.",
+  "body": "pub fn running_totals(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let total: u64 = 0\n    for x in xs {\n        total += x\n        out.push(total)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let totals = running_totals([3, 1, 4])\n    if totals.len() == 3 && totals[2] == 8 { 0 } else { 1 }\n}\n\ntest \"running_totals accumulates each prefix\" {\n    let totals = running_totals([3, 1, 4, 1, 5])\n    assert totals.len() == 5\n    assert totals[0] == 3\n    assert totals[1] == 4\n    assert totals[2] == 8\n    assert totals[3] == 9\n    assert totals[4] == 14\n}\n\ntest \"running_totals keeps zeros and handles empty input\" {\n    let zeros = running_totals([0, 0, 2])\n    assert zeros[0] == 0 && zeros[1] == 0 && zeros[2] == 2\n    let empty: Vec<u64> = []\n    assert running_totals(empty).len() == 0\n}\n"
+}

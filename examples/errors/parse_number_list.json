@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "parse_number_list",
+  "title": "Parse a number list and report the bad index",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "fails",
+    "parsing",
+    "vec"
+  ],
+  "prompt": "Define a `@derive(Eq, Show, Copy)` failure enum `ListError { Empty, BadItem { index: u64 } }` and `parse_list(text: str) -> Vec<u64> fails { ListError }` that splits trimmed comma-separated text, parses each item as `u64` with `std.num.parse_u64` (catching `std.Malformed` and `std.Overflow`), pushes each number, and fails with the zero-based `index` of the first bad item. Test success, empty input, and bad items at different positions.",
+  "body": "@derive(Eq, Show, Copy)\npub enum ListError {\n    Empty,\n    BadItem { index: u64 },\n}\n\npriv fn number(s: str) -> Option<u64> {\n    try {\n        .Some(std.num.parse_u64(s.trim())?)\n    } catch {\n        std.Malformed { .. } => .None,\n        std.Overflow { .. } => .None,\n    }\n}\n\npub fn parse_list(text: str) -> Vec<u64> fails { ListError } {\n    let trimmed = text.trim()\n    if trimmed.len() == 0 {\n        fail ListError.Empty\n    }\n    let out: Vec<u64> = []\n    let index = 0u64\n    for part in trimmed.split(\",\") {\n        if number(part) is .Some(n) {\n            out.push(n)\n        } else {\n            fail ListError.BadItem { index }\n        }\n        index += 1\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let xs = parse_list(\"1, 2, 3\")?\n        xs.len() == 3 && xs[2] == 3\n    } catch {\n        ListError.Empty => false,\n        ListError.BadItem { .. } => false,\n    }\n    if ok { 0 } else { 1 }\n}\n\ntest \"parse_list splits and parses numbers\" {\n    let xs = parse_list(\"7, 42, 0\")?\n    assert xs.len() == 3\n    assert xs[0] == 7 && xs[1] == 42 && xs[2] == 0\n}\n\ntest \"parse_list reports empty input\" {\n    let empty: bool = try {\n        let _ = parse_list(\"   \")?\n        false\n    } catch {\n        ListError.Empty => true,\n        ListError.BadItem { .. } => false,\n    }\n    assert empty\n}\n\ntest \"parse_list reports the index of the first bad item\" {\n    let at: u64 = try {\n        let _ = parse_list(\"4,x,6\")?\n        99u64\n    } catch {\n        ListError.Empty => 0u64,\n        ListError.BadItem { index } => index,\n    }\n    assert at == 1\n    let first: u64 = try {\n        let _ = parse_list(\"abc,2\")?\n        99u64\n    } catch {\n        ListError.Empty => 0u64,\n        ListError.BadItem { index } => index,\n    }\n    assert first == 0\n}\n"
+}

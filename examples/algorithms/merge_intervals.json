@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "merge_intervals",
+  "title": "Merge overlapping intervals",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "sorting",
+    "intervals"
+  ],
+  "prompt": "Write `merge_intervals(mut intervals: Vec<(u64, u64)>) -> Vec<(u64, u64)>` that insertion-sorts half-open intervals by start and merges overlapping or touching intervals into one span. Test overlapping ranges, touching ranges, disjoint ranges and empty input.",
+  "body": "pub fn merge_intervals(mut intervals: Vec<(u64, u64)>) -> Vec<(u64, u64)> {\n    let out: Vec<(u64, u64)> = []\n    if intervals.len() == 0 {\n        return out\n    }\n    let i: u64 = 1\n    while i < intervals.len() {\n        let cur = intervals[i]\n        let j = i\n        while j > 0 && intervals[j - 1].0 > cur.0 {\n            intervals[j] = intervals[j - 1]\n            j -= 1\n        }\n        intervals[j] = cur\n        i += 1\n    }\n    let start = intervals[0].0\n    let end = intervals[0].1\n    i = 1\n    while i < intervals.len() {\n        let next_start = intervals[i].0\n        let next_end = intervals[i].1\n        if next_start <= end {\n            if next_end > end {\n                end = next_end\n            }\n        } else {\n            out.push((start, end))\n            start = next_start\n            end = next_end\n        }\n        i += 1\n    }\n    out.push((start, end))\n    out\n}\n\npub fn main() -> u8 {\n    let merged = merge_intervals(mut [(1, 3), (2, 6), (8, 10)])\n    if merged.len() == 2 && merged[0].1 == 6 { 0 } else { 1 }\n}\n\ntest \"merge_intervals combines overlapping intervals\" {\n    let merged = merge_intervals(mut [(1, 3), (2, 6), (8, 10), (15, 18)])\n    assert merged.len() == 3\n    assert merged[0].0 == 1 && merged[0].1 == 6\n    assert merged[1].0 == 8 && merged[1].1 == 10\n    assert merged[2].0 == 15 && merged[2].1 == 18\n}\n\ntest \"merge_intervals merges touching and unsorted input\" {\n    let merged = merge_intervals(mut [(5, 7), (1, 4), (3, 6)])\n    assert merged.len() == 1\n    assert merged[0].0 == 1 && merged[0].1 == 7\n}\n\ntest \"merge_intervals keeps disjoint intervals and handles empty input\" {\n    let merged = merge_intervals(mut [(1, 2), (4, 5)])\n    assert merged.len() == 2\n    let empty: Vec<(u64, u64)> = []\n    assert merge_intervals(mut empty).len() == 0\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "slot_schedule",
+  "title": "Time slot overlap checks",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "intervals"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Slot { start_min: u64, end_min: u64 }` measured in minutes from midnight, with methods `duration` (returns 0 for reversed slots), `overlaps` (true when the half-open intervals share a minute), and `contains(minute)`. Test normal, touching, oversize, and reversed slots.",
+  "body": "@derive(Copy, Eq)\npub struct Slot {\n    pub start_min: u64,\n    pub end_min: u64,\n}\n\npub fn Slot.duration(s: Slot) -> u64 {\n    if s.end_min > s.start_min {\n        s.end_min - s.start_min\n    } else {\n        0\n    }\n}\n\npub fn Slot.overlaps(a: Slot, b: Slot) -> bool {\n    a.start_min < b.end_min && b.start_min < a.end_min\n}\n\npub fn Slot.contains(s: Slot, minute: u64) -> bool {\n    minute >= s.start_min && minute < s.end_min\n}\n\npub fn main() -> u8 {\n    let a = Slot { start_min: 540, end_min: 600 }\n    let b = Slot { start_min: 590, end_min: 630 }\n    if a.duration() == 60 && b.overlaps(a) && a.contains(570) { 0 } else { 1 }\n}\n\ntest \"duration subtracts start from end\" {\n    assert Slot { start_min: 540, end_min: 600 }.duration() == 60\n    assert Slot { start_min: 0, end_min: 1440 }.duration() == 1440\n    assert Slot { start_min: 600, end_min: 540 }.duration() == 0\n}\n\ntest \"overlaps is true only for shared minutes\" {\n    let a = Slot { start_min: 540, end_min: 600 }\n    let b = Slot { start_min: 590, end_min: 630 }\n    let touching = Slot { start_min: 600, end_min: 660 }\n    let later = Slot { start_min: 700, end_min: 760 }\n    assert a.overlaps(b) && b.overlaps(a)\n    assert !a.overlaps(touching)\n    assert !a.overlaps(later)\n    assert a.overlaps(a)\n}\n\ntest \"contains includes the start and excludes the end\" {\n    let s = Slot { start_min: 540, end_min: 600 }\n    assert s.contains(540)\n    assert s.contains(599)\n    assert !s.contains(600)\n    assert !s.contains(539)\n}\n"
+}

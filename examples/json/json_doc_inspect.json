@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_doc_inspect",
+  "title": "Inspect JSON with the Doc DOM",
+  "difficulty": "advanced",
+  "tags": [
+    "json",
+    "dom",
+    "accessors"
+  ],
+  "prompt": "Use `std.json.Doc.parse` and the DOM accessors (`root`, `get`, `at`, `len`, `as_str`) to write `second_tag(text: str) -> Option<str>` that returns the second string in a JSON object's `tags` array, and `field_count(text: str) -> Option<u64>` that counts the keys on the root object. Test hits, missing keys, short arrays and malformed JSON.",
+  "body": "pub fn second_tag(text: str) -> Option<str> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        let tags = root.get(\"tags\")?\n        let item = tags.at(1u64)?\n        item.as_str()\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn field_count(text: str) -> Option<u64> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        .Some(doc.root().len())\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let tag = second_tag(\"{\\\"tags\\\":[\\\"a\\\",\\\"b\\\",\\\"c\\\"]}\")\n    let count = field_count(\"{\\\"a\\\":1,\\\"b\\\":2}\")\n    if tag is .Some(\"b\") && count is .Some(2) { 0u8 } else { 1u8 }\n}\n\ntest \"second_tag reads the second array element\" {\n    assert second_tag(\"{\\\"tags\\\":[\\\"alpha\\\",\\\"beta\\\",\\\"gamma\\\"]}\") is .Some(\"beta\")\n    assert second_tag(\"{\\\"tags\\\":[\\\"only\\\"]}\") is .None\n    assert second_tag(\"{\\\"other\\\":[\\\"a\\\",\\\"b\\\"]}\") is .None\n}\n\ntest \"field_count counts root object keys\" {\n    assert field_count(\"{\\\"a\\\":1,\\\"b\\\":2}\") is .Some(2)\n    assert field_count(\"{}\") is .Some(0)\n    assert field_count(\"[]\") is .Some(0)\n    assert field_count(\"not json\") is .None\n}\n"
+}

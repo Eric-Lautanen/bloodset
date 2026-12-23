@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "memfs_stat_entries",
+  "title": "Describe files and list entries with kinds",
+  "difficulty": "intermediate",
+  "tags": [
+    "io",
+    "files",
+    "memfs",
+    "stat"
+  ],
+  "prompt": "Write `describe(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError }` that matches `std.sys.Fs.stat(path)?.kind` and reports `\"file:<len>\"`, `\"dir\"`, `\"symlink\"` or `\"other\"`. Write `entries_with_kind(dir: str) -> Vec<str>` that formats each listing entry as `\"<name>:<f|d|l|o>\"` and returns them sorted. Test a file and directories under `provide { std.sys.MemFs }`.",
+  "body": "pub fn describe(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {\n    let st = std.sys.Fs.stat(path)?\n    match st.kind {\n        std.sys.FileKind.File => \"file:${st.len}\",\n        std.sys.FileKind.Dir => \"dir\",\n        std.sys.FileKind.Symlink => \"symlink\",\n        std.sys.FileKind.Other => \"other\",\n    }\n}\n\npub fn entries_with_kind(dir: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {\n    let entries = std.sys.Fs.list(dir)?\n    let out: Vec<str> = []\n    for e in entries {\n        let kind = match e.kind {\n            std.sys.FileKind.File => \"f\",\n            std.sys.FileKind.Dir => \"d\",\n            std.sys.FileKind.Symlink => \"l\",\n            std.sys.FileKind.Other => \"o\",\n        }\n        out.push(\"${e.name}:${kind}\")\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.Fs.make_dir_all(\"/docs/sub\")?\n            std.sys.write_text(\"/docs/a.txt\", \"hello\")?\n            describe(\"/docs/a.txt\")? == \"file:5\" && entries_with_kind(\"/docs\")?.len() == 2u64\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"describe reports kind and length\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/data/sub\")?\n        std.sys.write_text(\"/data/a.txt\", \"hello\")?\n        assert describe(\"/data/a.txt\")? == \"file:5\"\n        assert describe(\"/data\")? == \"dir\"\n        assert describe(\"/data/sub\")? == \"dir\"\n    }\n}\n\ntest \"entries_with_kind lists files and directories in order\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/data/sub\")?\n        std.sys.write_text(\"/data/a.txt\", \"hello\")?\n        let items = entries_with_kind(\"/data\")?\n        assert items.len() == 2u64\n        assert items[0] == \"a.txt:f\"\n        assert items[1] == \"sub:d\"\n    }\n}\n"
+}

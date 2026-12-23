@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_order_items",
+  "title": "Decode a nested order JSON",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "derive",
+    "nested"
+  ],
+  "prompt": "Define `LineItem { sku: str, qty: u64, cents: u64 }` and `Order { customer: str, items: Vec<LineItem> }` deriving `std.Json`. Write `order_total(text: str) -> Option<u64>` that decodes an order and sums `qty * cents`, returning `None` on bad JSON. Test multiple items, an empty list and malformed input.",
+  "body": "@derive(std.Json)\npub struct LineItem {\n    pub sku: str,\n    pub qty: u64,\n    pub cents: u64,\n}\n\n@derive(std.Json)\npub struct Order {\n    pub customer: str,\n    pub items: Vec<LineItem>,\n}\n\npub fn order_total(text: str) -> Option<u64> {\n    try {\n        let order: Order = std.json.decode<Order>(text)?\n        let total = 0u64\n        for item in order.items {\n            total += item.qty * item.cents\n        }\n        .Some(total)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let json = \"{\\\"customer\\\":\\\"ada\\\",\\\"items\\\":[{\\\"sku\\\":\\\"bolt\\\",\\\"qty\\\":2,\\\"cents\\\":150}]}\"\n    match order_total(json) {\n        .Some(total) => if total == 300u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"order_total adds quantity times unit price\" {\n    let json = \"{\\\"customer\\\":\\\"ada\\\",\\\"items\\\":[{\\\"sku\\\":\\\"a\\\",\\\"qty\\\":2,\\\"cents\\\":150},{\\\"sku\\\":\\\"b\\\",\\\"qty\\\":1,\\\"cents\\\":99}]}\"\n    assert order_total(json) is .Some(399)\n}\n\ntest \"order_total handles an empty item list\" {\n    assert order_total(\"{\\\"customer\\\":\\\"ada\\\",\\\"items\\\":[]}\") is .Some(0)\n}\n\ntest \"order_total rejects missing fields and bad JSON\" {\n    assert order_total(\"{\\\"customer\\\":\\\"ada\\\"}\") is .None\n    assert order_total(\"{\") is .None\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_slugify",
+  "title": "Slugify text with a regex",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "strings"
+  ],
+  "prompt": "Compile `[^a-z0-9]+` with the `regex` package and write `slugify(text: str) -> Option<str>` that lowercases ASCII letters, replaces each match with `-`, and trims leading and trailing dashes. Test spaces, punctuation, repeated separators, uppercase input and non-ASCII bytes.",
+  "body": "priv fn lower_ascii(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 'A' && b <= 'Z' {\n            out.push_byte(b + 32u8)\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn slugify(text: str) -> Option<str> {\n    try {\n        let m = regex.Matcher.compile(\"[^a-z0-9]+\", regex.CompileOptions {})?\n        let lower = lower_ascii(text)\n        let out = \"\"\n        let at = 0u64\n        let spans = regex.find_all(m, lower)\n        let i = 0u64\n        while i < spans.len() {\n            let span = spans.get(i)\n            std.text.push(mut out, lower[at..span.lo])\n            std.text.push(mut out, \"-\")\n            at = span.hi\n            i += 1u64\n        }\n        std.text.push(mut out, lower[at..lower.len()])\n        let slug = out.trim()\n        let start = if slug.len() > 0u64 && slug.byte(0u64) == '-' { 1u64 } else { 0u64 }\n        let end = if slug.len() > start && slug.byte(slug.len() - 1u64) == '-' { slug.len() - 1u64 } else { slug.len() }\n        Option.Some(slug[start..end].clone())\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match slugify(\"Hello, World!\") {\n        .Some(slug) => if slug == \"hello-world\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"slugify folds case and joins words with dashes\" {\n    assert slugify(\"Hello, World!\") is .Some(\"hello-world\")\n    assert slugify(\"  a--b  \") is .Some(\"a-b\")\n    assert slugify(\"version 2.0\") is .Some(\"version-2-0\")\n}\n\ntest \"slugify trims edge separators and drops non-ASCII\" {\n    assert slugify(\"***\") is .Some(\"\")\n    assert slugify(\"Cafe\") is .Some(\"cafe\")\n    assert slugify(\"Caf\\u{e9}\") is .Some(\"caf\")\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "shape_enum",
+  "title": "Shapes enum with area and perimeter",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "match",
+    "geometry"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` enum `Shape` with variants `Circle { radius: u64 }`, `Rect { width: u64, height: u64 }`, and `Square { side: u64 }`. Add methods `area` and `perimeter` that match every variant (use 3 for pi to stay in integers). Test each variant.",
+  "body": "@derive(Copy, Eq)\npub enum Shape {\n    Circle { radius: u64 },\n    Rect { width: u64, height: u64 },\n    Square { side: u64 },\n}\n\npub fn Shape.area(s: Shape) -> u64 {\n    match s {\n        .Circle { radius } => 3 * radius * radius,\n        .Rect { width, height } => width * height,\n        .Square { side } => side * side,\n    }\n}\n\npub fn Shape.perimeter(s: Shape) -> u64 {\n    match s {\n        .Circle { radius } => 6 * radius,\n        .Rect { width, height } => 2 * (width + height),\n        .Square { side } => 4 * side,\n    }\n}\n\npub fn main() -> u8 {\n    let circle = Shape.Circle { radius: 2 }\n    let rect = Shape.Rect { width: 2, height: 3 }\n    if circle.area() == 12 && rect.perimeter() == 10 { 0 } else { 1 }\n}\n\ntest \"area computes each shape\" {\n    assert Shape.Circle { radius: 3 }.area() == 27\n    assert Shape.Rect { width: 4, height: 5 }.area() == 20\n    assert Shape.Square { side: 6 }.area() == 36\n}\n\ntest \"perimeter computes each shape\" {\n    assert Shape.Circle { radius: 3 }.perimeter() == 18\n    assert Shape.Rect { width: 4, height: 5 }.perimeter() == 18\n    assert Shape.Square { side: 6 }.perimeter() == 24\n}\n\ntest \"equal variants with equal payloads compare equal\" {\n    assert Shape.Square { side: 3 } == Shape.Square { side: 3 }\n    assert Shape.Square { side: 3 } != Shape.Square { side: 4 }\n    assert Shape.Rect { width: 3, height: 3 } != Shape.Square { side: 3 }\n}\n"
+}

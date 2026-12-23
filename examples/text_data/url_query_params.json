@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_query_params",
+  "title": "Read query parameters with defaults",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "url",
+    "query"
+  ],
+  "prompt": "Use `std.url.query_param(query, key)` to write `param_or(query: str, key: str, fallback: str) -> str` that returns the decoded value for `key` or `fallback` when the key is missing or the query has a malformed escape. Test a present key, a percent-encoded value, the missing-key default and malformed input.",
+  "body": "pub fn param_or(query: str, key: str, fallback: str) -> str {\n    try {\n        std.url.query_param(query, key)?\n    } catch {\n        NotFound {} => fallback.clone(),\n        std.Malformed { .. } => fallback.clone(),\n    }\n}\n\npub fn main() -> u8 {\n    let value = param_or(\"a=1&b=two\", \"b\", \"none\")\n    if value == \"two\" && param_or(\"a=1\", \"missing\", \"none\") == \"none\" { 0u8 } else { 1u8 }\n}\n\ntest \"param_or reads the first matching key\" {\n    assert param_or(\"a=1&b=two&c=3\", \"b\", \"none\") == \"two\"\n    assert param_or(\"a=1&a=2\", \"a\", \"none\") == \"1\"\n}\n\ntest \"param_or decodes plus signs and percent escapes\" {\n    assert param_or(\"q=hello+world\", \"q\", \"none\") == \"hello world\"\n    assert param_or(\"q=hello%20world\", \"q\", \"none\") == \"hello world\"\n}\n\ntest \"param_or falls back for missing keys and malformed escapes\" {\n    assert param_or(\"a=1\", \"missing\", \"none\") == \"none\"\n    assert param_or(\"\", \"a\", \"empty\") == \"empty\"\n    assert param_or(\"q=%zz\", \"q\", \"bad\") == \"bad\"\n}\n"
+}

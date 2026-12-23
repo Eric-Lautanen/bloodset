@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "relative_time",
+  "title": "Human relative time text",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "formatting",
+    "strings"
+  ],
+  "prompt": "Write `relative_time(diff_secs: u64) -> str` that renders an elapsed duration as `just now` under a minute, then `N minute(s) ago`, `N hour(s) ago` or `N day(s) ago` with singular wording for 1. Use a private plural helper and test each boundary.",
+  "body": "priv fn unit_phrase(n: u64, unit: str) -> str {\n    if n == 1u64 {\n        \"1 ${unit} ago\"\n    } else {\n        \"${n} ${unit}s ago\"\n    }\n}\n\npub fn relative_time(diff_secs: u64) -> str {\n    if diff_secs < 60u64 {\n        \"just now\"\n    } else if diff_secs < 3600u64 {\n        unit_phrase(diff_secs / 60u64, \"minute\")\n    } else if diff_secs < 86400u64 {\n        unit_phrase(diff_secs / 3600u64, \"hour\")\n    } else {\n        unit_phrase(diff_secs / 86400u64, \"day\")\n    }\n}\n\npub fn main() -> u8 {\n    if relative_time(120u64) == \"2 minutes ago\" { 0u8 } else { 1u8 }\n}\n\ntest \"short waits are just now\" {\n    assert relative_time(0u64) == \"just now\"\n    assert relative_time(59u64) == \"just now\"\n}\n\ntest \"minutes and hours use singular and plural forms\" {\n    assert relative_time(60u64) == \"1 minute ago\"\n    assert relative_time(90u64) == \"1 minute ago\"\n    assert relative_time(120u64) == \"2 minutes ago\"\n    assert relative_time(3600u64) == \"1 hour ago\"\n    assert relative_time(7200u64) == \"2 hours ago\"\n    assert relative_time(86399u64) == \"23 hours ago\"\n}\n\ntest \"long waits switch to days\" {\n    assert relative_time(86400u64) == \"1 day ago\"\n    assert relative_time(172800u64) == \"2 days ago\"\n}\n",
+  "engine": "vm"
+}

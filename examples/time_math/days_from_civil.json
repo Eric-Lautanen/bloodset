@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "days_from_civil",
+  "title": "Days since the Unix epoch from a civil date",
+  "difficulty": "advanced",
+  "tags": [
+    "time",
+    "dates",
+    "arithmetic"
+  ],
+  "prompt": "Implement `day_number(year, month, day) -> i64` that converts a civil date to days since 1970-01-01 using a March-based year formula, and `days_between(y1, m1, d1, y2, m2, d2) -> i64`. Test epoch boundaries, negative days before 1970, leap-year spans and known dates.",
+  "body": "priv fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {\n    let yy = if m <= 2i64 { y - 1i64 } else { y }\n    let mp = (m + 9i64) % 12i64\n    let doy = (153i64 * mp + 2i64) / 5i64 + d - 1i64\n    yy * 365i64 + yy / 4i64 - yy / 100i64 + yy / 400i64 + doy - 719468i64\n}\n\npub fn day_number(year: i64, month: i64, day: i64) -> i64 {\n    days_from_civil(year, month, day)\n}\n\npub fn days_between(y1: i64, m1: i64, d1: i64, y2: i64, m2: i64, d2: i64) -> i64 {\n    days_from_civil(y2, m2, d2) - days_from_civil(y1, m1, d1)\n}\n\npub fn main() -> u8 {\n    let span = days_between(2024i64, 1i64, 1i64, 2024i64, 3i64, 1i64)\n    if day_number(1970i64, 1i64, 1i64) == 0i64 && day_number(1970i64, 1i64, 2i64) == 1i64 && span == 60i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"epoch and adjacent days\" {\n    assert day_number(1970i64, 1i64, 1i64) == 0i64\n    assert day_number(1970i64, 1i64, 2i64) == 1i64\n    assert day_number(1969i64, 12i64, 31i64) == -1i64\n}\n\ntest \"known calendar dates\" {\n    assert day_number(2000i64, 1i64, 1i64) == 10957i64\n    assert day_number(2024i64, 1i64, 1i64) == 19723i64\n    assert day_number(2024i64, 2i64, 29i64) == 19782i64\n}\n\ntest \"days_between counts leap years\" {\n    assert days_between(2024i64, 1i64, 1i64, 2024i64, 3i64, 1i64) == 60i64\n    assert days_between(2023i64, 1i64, 1i64, 2024i64, 1i64, 1i64) == 365i64\n    assert days_between(2024i64, 1i64, 1i64, 2024i64, 1i64, 1i64) == 0i64\n}\n",
+  "engine": "vm"
+}

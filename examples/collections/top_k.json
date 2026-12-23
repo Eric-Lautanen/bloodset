@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "top_k",
+  "title": "Return the k largest values in descending order",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vec",
+    "sorting"
+  ],
+  "prompt": "Write `top_k(mut xs: Vec<u64>, k: u64) -> Vec<u64>` that sorts the vector ascending and returns up to `k` values from the end in descending order. Test k smaller than the length, k larger than the length, duplicates and empty input.",
+  "body": "pub fn top_k(mut xs: Vec<u64>, k: u64) -> Vec<u64> {\n    xs.sort()\n    let out: Vec<u64> = []\n    let n = xs.len()\n    let take = if k < n { k } else { n }\n    let i: u64 = 0\n    while i < take {\n        out.push(xs[n - 1 - i])\n        i += 1\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let scores: Vec<u64> = [3, 9, 1, 7]\n    let best = top_k(mut scores, 2)\n    if best.len() == 2 && best[0] == 9 && best[1] == 7 { 0 } else { 1 }\n}\n\ntest \"top_k returns the largest values in descending order\" {\n    let xs: Vec<u64> = [3, 9, 1, 7, 5]\n    let best = top_k(mut xs, 3)\n    assert best.len() == 3\n    assert best[0] == 9 && best[1] == 7 && best[2] == 5\n}\n\ntest \"top_k caps at the vector length and handles zero\" {\n    let xs: Vec<u64> = [2, 4, 4]\n    let all = top_k(mut xs, 10)\n    assert all.len() == 3\n    assert all[0] == 4 && all[1] == 4 && all[2] == 2\n    let few: Vec<u64> = [1, 2]\n    assert top_k(mut few, 0).len() == 0\n    let empty: Vec<u64> = []\n    assert top_k(mut empty, 3).len() == 0\n}\n"
+}

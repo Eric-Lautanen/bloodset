@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "priority_enum_show",
+  "title": "Derived Ord and Show on a priority enum",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "derive",
+    "enum",
+    "ordering"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq, Ord, Show)` enum `Priority { Low, Medium, High }` with a `rank` method returning 1, 2, or 3, and a `priority_from(text: str) -> Priority` parser that defaults unknown text to `Low`. Call both from `main` and test ranks, derived ordering, the Show output, and the default.",
+  "body": "@derive(Copy, Eq, Ord, Show)\npub enum Priority {\n    Low,\n    Medium,\n    High,\n}\n\npub fn Priority.rank(p: Priority) -> u64 {\n    match p {\n        .Low => 1,\n        .Medium => 2,\n        .High => 3,\n    }\n}\n\npub fn priority_from(text: str) -> Priority {\n    if text.trim() == \"high\" {\n        .High\n    } else if text.trim() == \"medium\" {\n        .Medium\n    } else {\n        .Low\n    }\n}\n\npub fn main() -> u8 {\n    let p = priority_from(\"high\")\n    if p.rank() == 3 && p > Priority.Low { 0 } else { 1 }\n}\n\ntest \"rank maps each variant to a number\" {\n    assert Priority.Low.rank() == 1\n    assert Priority.Medium.rank() == 2\n    assert Priority.High.rank() == 3\n}\n\ntest \"derived Ord follows declaration order\" {\n    assert Priority.Low < Priority.Medium\n    assert Priority.Medium < Priority.High\n    assert Priority.High > Priority.Low\n    assert Priority.Medium == Priority.Medium\n}\n\ntest \"priority_from parses names and defaults to Low\" {\n    assert priority_from(\"high\") == Priority.High\n    assert priority_from(\" medium \") == Priority.Medium\n    assert priority_from(\"low\") == Priority.Low\n    assert priority_from(\"urgent\") == Priority.Low\n}\n\ntest \"derived Show names the variant\" {\n    assert std.text.show(Priority.High).contains(\"High\")\n    assert std.text.show(Priority.Low).contains(\"Low\")\n}\n"
+}

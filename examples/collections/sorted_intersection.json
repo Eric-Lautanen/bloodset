@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "sorted_intersection",
+  "title": "Intersect two sorted vectors",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vec",
+    "two-pointer"
+  ],
+  "prompt": "Write `sorted_intersection(a: Vec<u64>, b: Vec<u64>) -> Vec<u64>` that returns the values present in both ascending vectors using a two-pointer scan, with no duplicates in the output. Test a partial overlap, disjoint vectors, identical vectors and empty input.",
+  "body": "pub fn sorted_intersection(a: Vec<u64>, b: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i: u64 = 0\n    let j: u64 = 0\n    while i < a.len() && j < b.len() {\n        if a[i] == b[j] {\n            out.push(a[i])\n            i += 1\n            j += 1\n        } else if a[i] < b[j] {\n            i += 1\n        } else {\n            j += 1\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let hits = sorted_intersection([1, 2, 4, 6], [2, 3, 4, 7])\n    if hits.len() == 2 && hits[0] == 2 && hits[1] == 4 { 0 } else { 1 }\n}\n\ntest \"sorted_intersection returns shared values in order\" {\n    let hits = sorted_intersection([1, 2, 4, 5, 6], [2, 3, 4, 6, 9])\n    assert hits.len() == 3\n    assert hits[0] == 2 && hits[1] == 4 && hits[2] == 6\n}\n\ntest \"sorted_intersection handles disjoint, equal and empty inputs\" {\n    assert sorted_intersection([1, 3], [2, 4]).len() == 0\n    let same = sorted_intersection([5, 7], [5, 7])\n    assert same.len() == 2 && same[0] == 5 && same[1] == 7\n    let empty: Vec<u64> = []\n    assert sorted_intersection(empty, [1, 2]).len() == 0\n}\n"
+}

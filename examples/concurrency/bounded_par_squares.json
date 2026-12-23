@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_par_squares",
+  "title": "Bounded parallel map with for_n_bounded",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "for-n-bounded"
+  ],
+  "prompt": "Write `bounded_squares(n: u64) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.for_n_bounded` with a concurrency limit of 4 to square every index `0..n`, keeping input order. Test order, first and last values, and the zero and one item edge cases under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn bounded_squares(n: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<u64>(n, 4u64, |i: u64| -> u64 { i * i })\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs = bounded_squares(4u64)\n        xs.len() == 4u64 && xs[3] == 9u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"bounded_squares keeps input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = bounded_squares(6u64)\n        assert xs.len() == 6u64\n        assert xs[0] == 0u64 && xs[1] == 1u64 && xs[5] == 25u64\n    }\n}\n\ntest \"bounded_squares handles zero and one items\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert bounded_squares(0u64).len() == 0u64\n        let one = bounded_squares(1u64)\n        assert one.len() == 1u64 && one[0] == 0u64\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_clamp_median",
+  "title": "Generic clamp and median using std.Ord",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "traits",
+    "ordering"
+  ],
+  "prompt": "Write `clamp_value<T: std.Ord + std.Copy>(move x: T, move lo: T, move hi: T) -> T` and `median3<T: std.Ord + std.Copy>(move a: T, move b: T, move c: T) -> T` using a generic `is_less` helper built on `std.Ord.cmp`. Test clamping below, inside, and above the range, and the median of three values, for both `u64` and `i64`.",
+  "body": "priv fn is_less<T: std.Ord + std.Copy>(move a: T, move b: T) -> bool {\n    match std.Ord.cmp(a, b) {\n        .Less => true,\n        _ => false,\n    }\n}\n\npub fn clamp_value<T: std.Ord + std.Copy>(move x: T, move lo: T, move hi: T) -> T {\n    if is_less(x, lo) {\n        return lo\n    }\n    if is_less(hi, x) {\n        return hi\n    }\n    x\n}\n\npub fn median3<T: std.Ord + std.Copy>(move a: T, move b: T, move c: T) -> T {\n    if is_less(a, b) {\n        if is_less(b, c) {\n            b\n        } else if is_less(a, c) {\n            c\n        } else {\n            a\n        }\n    } else if is_less(a, c) {\n        a\n    } else if is_less(b, c) {\n        c\n    } else {\n        b\n    }\n}\n\npub fn main() -> u8 {\n    let clamped = clamp_value<u64>(12, 0, 10) == 10 && clamp_value<i64>(-5, -2, 3) == -2\n    let med = median3<u64>(7, 2, 5) == 5 && median3<i64>(-1, -9, -4) == -4\n    if clamped && med { 0 } else { 1 }\n}\n\ntest \"clamp_value limits values to the range\" {\n    assert clamp_value<u64>(5, 1, 10) == 5\n    assert clamp_value<u64>(0, 1, 10) == 1\n    assert clamp_value<u64>(99, 1, 10) == 10\n    assert clamp_value<i64>(-3, -2, 4) == -2\n}\n\ntest \"median3 returns the middle value in any order\" {\n    assert median3<u64>(3, 1, 2) == 2\n    assert median3<u64>(1, 3, 2) == 2\n    assert median3<u64>(2, 2, 9) == 2\n    assert median3<i64>(-5, -1, -3) == -3\n    assert median3<i64>(4, 4, 4) == 4\n}\n"
+}

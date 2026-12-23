@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "option_scan",
+  "title": "Scan lists with Option results",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "vec",
+    "loops"
+  ],
+  "prompt": "Write `first_greater(xs: Vec<u64>, threshold: u64) -> Option<u64>` returning the first element above the threshold, and `sum_options(xs: Vec<Option<u64>>) -> Option<u64>` that sums all present values but returns `None` if any element is `None`. Test hits, misses, empty lists, and lists with a missing value.",
+  "body": "pub fn first_greater(xs: Vec<u64>, threshold: u64) -> Option<u64> {\n    for x in xs {\n        if x > threshold {\n            return .Some(x)\n        }\n    }\n    .None\n}\n\npub fn sum_options(xs: Vec<Option<u64>>) -> Option<u64> {\n    let total = 0u64\n    for item in xs {\n        if item is .Some(v) {\n            total += v\n        } else {\n            return .None\n        }\n    }\n    .Some(total)\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1, 8, 3]\n    let vals: Vec<Option<u64>> = [.Some(2), .Some(5)]\n    if first_greater(nums, 5) == .Some(8) && sum_options(vals) == .Some(7) { 0 } else { 1 }\n}\n\ntest \"first_greater returns the earliest match\" {\n    let xs: Vec<u64> = [1, 8, 9, 2]\n    assert first_greater(xs, 5) == .Some(8)\n    let none: Vec<u64> = [1, 2, 3]\n    assert first_greater(none, 5) is .None\n    let empty: Vec<u64> = []\n    assert first_greater(empty, 0) is .None\n}\n\ntest \"sum_options adds present values\" {\n    let vals: Vec<Option<u64>> = [.Some(2), .Some(5), .Some(0)]\n    assert sum_options(vals) == .Some(7)\n    let empty: Vec<Option<u64>> = []\n    assert sum_options(empty) == .Some(0)\n}\n\ntest \"sum_options returns None when any element is missing\" {\n    let vals: Vec<Option<u64>> = [.Some(2), .None, .Some(5)]\n    assert sum_options(vals) is .None\n}\n"
+}

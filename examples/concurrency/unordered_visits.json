@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "unordered_visits",
+  "title": "Count completed unordered tasks with an Atomic",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "atomics",
+    "for-n-unordered"
+  ],
+  "prompt": "Write `count_visits(n: u64) -> u64 needs { std.tasks.Tasks }` that runs `std.tasks.for_n_unordered` over `0..n` with a concurrency limit of 4 and increments a `std.sync.Atomic<u64>` once per task, then returns the total. Test small, zero, and larger batches under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn count_visits(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let seen = std.sync.Atomic.new<u64>(0u64)\n    std.tasks.for_n_unordered(n, 4u64, |_i: u64| -> () {\n        let _ = seen.fetch_add(1u64, .SeqCst)\n    })\n    seen.load(.SeqCst)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { count_visits(5u64) == 5u64 }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"every index runs exactly once\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert count_visits(12u64) == 12u64\n        assert count_visits(0u64) == 0u64\n    }\n}\n\ntest \"large batches still finish every item\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert count_visits(300u64) == 300u64\n    }\n}\n"
+}
