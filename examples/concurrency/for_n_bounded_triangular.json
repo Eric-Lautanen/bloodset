@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "for_n_bounded_triangular",
+  "title": "Bounded parallel triangular numbers",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "for_n_bounded"
+  ],
+  "prompt": "Write `triangular(n: u64) -> Vec<u64>` using `std.tasks.for_n_bounded<u64>(n, 3u64, |i| -> u64 { i * (i + 1) / 2 })` and `triangular_sum(n)` that adds the results. Call both from `main` inside `provide { std.tasks.Tasks.Deterministic }` and test index order and empty input.",
+  "body": "pub fn triangular(n: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<u64>(n, 3u64, |i: u64| -> u64 { i * (i + 1u64) / 2u64 })\n}\n\npub fn triangular_sum(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in triangular(n) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { triangular_sum(4u64) == 10u64 }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"triangular numbers arrive in index order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = triangular(5u64)\n        assert xs.len() == 5u64\n        assert xs[0] == 0u64 && xs[1] == 1u64 && xs[2] == 3u64 && xs[4] == 10u64\n    }\n}\n\ntest \"zero and one element inputs work\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert triangular(0u64).len() == 0u64\n        assert triangular_sum(1u64) == 0u64\n        assert triangular_sum(0u64) == 0u64\n    }\n}\n"
+}

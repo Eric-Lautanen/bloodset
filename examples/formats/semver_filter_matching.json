@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "semver_filter_matching",
+  "title": "Filter versions that satisfy a SemVer requirement",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "semver",
+    "filtering"
+  ],
+  "prompt": "Use the `semver` package to keep the version strings in a list that match a requirement. Write `matching(versions: Vec<str>, req_text: str) -> Option<Vec<str>>` that returns the matching strings in input order, preserving each original spelling, and returns `None` for an invalid requirement or any unparsable version. Test caret and range requirements, prerelease exclusion and invalid input.",
+  "body": "pub fn matching(versions: Vec<str>, req_text: str) -> Option<Vec<str>> {\n    try {\n        let req = semver.VersionReq.parse(req_text)?\n        let out: Vec<str> = []\n        for version in versions {\n            let parsed = semver.Version.parse(version)?\n            if req.matches(parsed) {\n                out.push(version.clone())\n            }\n        }\n        Option.Some(out)\n    } catch {\n        semver.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let versions: Vec<str> = [\"1.2.2\", \"1.2.3\", \"1.9.9\", \"2.0.0\"]\n    match matching(versions, \"^1.2.3\") {\n        .Some(hits) => if hits.len() == 2u64 && hits[0] == \"1.2.3\" && hits[1] == \"1.9.9\" {\n            0u8\n        } else {\n            1u8\n        },\n        .None => 2u8,\n    }\n}\n\ntest \"matching keeps versions inside a caret range\" {\n    let versions: Vec<str> = [\"1.2.2\", \"1.2.3\", \"1.9.9\", \"2.0.0\"]\n    match matching(versions, \"^1.2.3\") {\n        .Some(hits) => {\n            assert hits.len() == 2u64\n            assert hits[0] == \"1.2.3\" && hits[1] == \"1.9.9\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"matching preserves input order and spelling\" {\n    let versions: Vec<str> = [\"2.1.0+sha.aaa\", \"1.4.0\", \"1.5.0-beta.1\", \"1.6.0\"]\n    match matching(versions, \">=1.4.0, <2.0.0\") {\n        .Some(hits) => {\n            assert hits.len() == 2u64\n            assert hits[0] == \"1.4.0\" && hits[1] == \"1.6.0\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"matching accepts an empty list and rejects bad input\" {\n    let empty: Vec<str> = []\n    match matching(empty, \"^1.0.0\") {\n        .Some(hits) => assert hits.len() == 0u64,\n        .None => assert false,\n    }\n    let versions: Vec<str> = [\"1.0.0\"]\n    assert matching(versions, \"not a range\") is .None\n    let broken: Vec<str> = [\"1.0.0\", \"1.2\"]\n    assert matching(broken, \"^1.0.0\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}

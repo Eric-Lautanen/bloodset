@@ -1,0 +1,9 @@
+{
+  "category": "testing",
+  "slug": "fixture_users",
+  "title": "Shared test fixture and aggregate checks",
+  "difficulty": "beginner",
+  "tags": ["testing", "fixtures", "structs"],
+  "prompt": "Define `User { name: str, admin: bool }`, a `fixture() -> Vec<User>` returning three users (two admins), and `count_admins(users) -> u64`. Test fixture contents, the aggregate count and empty/single-user edge cases.",
+  "body": "pub struct User {\n    pub name: str,\n    pub admin: bool,\n}\n\npub fn fixture() -> Vec<User> {\n    let users: Vec<User> = [\n        User { name: \"ada\", admin: true },\n        User { name: \"grace\", admin: false },\n        User { name: \"linus\", admin: true },\n    ]\n    users\n}\n\npub fn count_admins(users: Vec<User>) -> u64 {\n    let n = 0u64\n    for u in users {\n        if u.admin {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let users = fixture()\n    if count_admins(users) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the fixture has three users and two admins\" {\n    let users = fixture()\n    assert users.len() == 3u64\n    assert users[0].name == \"ada\"\n    assert users[1].name == \"grace\"\n    assert count_admins(users) == 2u64\n}\n\ntest \"count_admins handles empty and single user lists\" {\n    let empty: Vec<User> = []\n    assert count_admins(empty) == 0u64\n    let one: Vec<User> = [User { name: \"solo\", admin: false }]\n    assert count_admins(one) == 0u64\n}\n"
+}

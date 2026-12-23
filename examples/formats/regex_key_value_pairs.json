@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_key_value_pairs",
+  "title": "Counting key=value pairs with regex",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "captures"
+  ],
+  "prompt": "Using `pkg/regex`, write `compile(pattern: str) -> Option<regex.Matcher>`, `pair_count(m, hay) -> u64` counting matches of `([a-z_]+)=([0-9]+)` with `regex.find_all`, and `first_key(m, hay) -> Option<str>` returning capture group 1 from `m.captures`. Call all from `main` and test counts, captures and refused patterns.",
+  "body": "pub fn compile(pattern: str) -> Option<regex.Matcher> {\n    try {\n        Option.Some(regex.Matcher.compile(pattern, regex.CompileOptions {})?)\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn pair_count(m: regex.Matcher, hay: str) -> u64 {\n    regex.find_all(m, hay).len()\n}\n\npub fn first_key(m: regex.Matcher, hay: str) -> Option<str> {\n    match m.captures(hay) {\n        .Some(caps) => caps.text(hay, 1u64),\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let m = match compile(\"([a-z_]+)=([0-9]+)\") {\n        .Some(m) => m,\n        .None => {\n            return 2u8\n        },\n    }\n    let hay = \"host=db port=5432 retries=3\"\n    if pair_count(m, hay) == 3u64 && first_key(m, hay) == .Some(\"host\") { 0u8 } else { 1u8 }\n}\n\ntest \"pairs are counted and the first key is captured\" {\n    let m = match compile(\"([a-z_]+)=([0-9]+)\") {\n        .Some(m) => m,\n        .None => {\n            assert false\n            return\n        },\n    }\n    assert pair_count(m, \"a=1 b=2 c=3\") == 3u64\n    assert first_key(m, \"a=1\") == .Some(\"a\")\n    assert first_key(m, \"no pairs here\") is .None\n}\n\ntest \"values must be numeric\" {\n    let m = match compile(\"([a-z_]+)=([0-9]+)\") {\n        .Some(m) => m,\n        .None => {\n            assert false\n            return\n        },\n    }\n    assert pair_count(m, \"host=db port=5432\") == 1u64\n    assert first_key(m, \"host=db port=5432\") == .Some(\"port\")\n}\n\ntest \"invalid patterns are refused\" {\n    assert compile(\"(\") is .None\n    assert compile(\"(unclosed\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

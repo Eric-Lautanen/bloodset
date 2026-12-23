@@ -1,0 +1,11 @@
+{
+  "category": "tui",
+  "slug": "step_wizard",
+  "title": "TUI wizard steps with clamping",
+  "difficulty": "beginner",
+  "tags": ["tui", "state", "wizard"],
+  "prompt": "Build a four-step terminal UI wizard: `Msg { Next, Prev }`, `State { step }`, a `step_name(step)` helper mapping 0/1/2/3 to Account/Profile/Review/Done, `update` clamping `step` to `0..=3`, and `draw` showing `Step N of 4` with Next and Back buttons. Test clamping and button presses through `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Next, Prev }\n\n@derive(Copy)\npub struct State { pub step: u64 }\n\npriv fn step_name(step: u64) -> str {\n    if step == 0u64 {\n        \"Account\"\n    } else if step == 1u64 {\n        \"Profile\"\n    } else if step == 2u64 {\n        \"Review\"\n    } else {\n        \"Done\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Step ${s.step + 1} of 4: ${step_name(s.step)}\", .{ bold: true })\n        v.button(\"next\", \"Next\", .Next)\n        v.button(\"prev\", \"Back\", .Prev)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Next => if s.step < 3u64 { s.step += 1 },\n        .Prev => if s.step > 0u64 { s.step -= 1 },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"next and prev clamp to the four steps\" {\n    let state = State { step: 0 }\n    update(mut state, .Prev)\n    assert state.step == 0\n    update(mut state, .Next)\n    update(mut state, .Next)\n    update(mut state, .Next)\n    assert state.step == 3 && step_name(state.step) == \"Done\"\n    update(mut state, .Next)\n    assert state.step == 3\n}\n\ntest \"the wizard frame shows the current step\" {\n    let state = State { step: 1 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Step 2 of 4: Profile\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.step == 2\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

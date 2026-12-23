@@ -1,0 +1,9 @@
+{
+  "category": "services",
+  "slug": "api_key_required",
+  "title": "Required environment variable with a custom failure",
+  "difficulty": "intermediate",
+  "tags": ["services", "env", "failures"],
+  "prompt": "Define `MissingEnv { key: str }` and `api_key() -> str` needing `std.sys.Env` that returns `API_KEY` or fails with `MissingEnv` when it is unset or empty. Test the success path and both failure paths under `provide { std.sys.Env.Test }`, checking the failure payload names the variable.",
+  "body": "pub struct MissingEnv {\n    pub key: str,\n}\n\npub fn api_key() -> str needs { std.sys.Env } fails { MissingEnv } {\n    match std.sys.Env.var(\"API_KEY\") {\n        .Some(value) => {\n            if value.len() == 0u64 {\n                fail MissingEnv { key: \"API_KEY\" }\n            }\n            value\n        },\n        .None => fail MissingEnv { key: \"API_KEY\" },\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"API_KEY\", \"secret\")\n        try {\n            api_key()? == \"secret\"\n        } catch {\n            MissingEnv { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"api_key returns the configured value\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"API_KEY\", \"token-123\")\n        assert api_key()? == \"token-123\"\n    }\n}\n\ntest \"missing and empty keys report the variable name\" {\n    provide { std.sys.Env.Test } {\n        let missing = try {\n            api_key()?\n            \"\"\n        } catch {\n            MissingEnv { key } => key,\n        }\n        assert missing == \"API_KEY\"\n        std.sys.Env.Test.set(\"API_KEY\", \"\")\n        let empty = try {\n            api_key()?\n            \"\"\n        } catch {\n            MissingEnv { key } => key,\n        }\n        assert empty == \"API_KEY\"\n    }\n}\n"
+}

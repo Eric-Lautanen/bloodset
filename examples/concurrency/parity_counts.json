@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "parity_counts",
+  "title": "Count even and odd values with all",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "all"
+  ],
+  "prompt": "Write `parity_counts(xs: Vec<u64>) -> (u64, u64) needs { std.tasks.Tasks }` that uses `all { ... }` to count even and odd values in parallel with a `count_parity` helper, returning `(evens, odds)`. Test mixed input and empty input under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn count_parity(xs: Vec<u64>, parity: u64) -> u64 {\n    let n = 0u64\n    for x in xs {\n        if x % 2u64 == parity {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn parity_counts(xs: Vec<u64>) -> (u64, u64) needs { std.tasks.Tasks } {\n    let left = xs.clone()\n    let right = xs\n    all {\n        count_parity(left, 0u64),\n        count_parity(right, 1u64),\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let (evens, odds) = parity_counts(xs)\n        evens == 2u64 && odds == 2u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"all joins the two parity counts\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [2, 4, 6, 7, 9]\n        let (evens, odds) = parity_counts(xs)\n        assert evens == 3u64 && odds == 2u64\n    }\n}\n\ntest \"empty input counts zero of each parity\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        let (evens, odds) = parity_counts(none)\n        assert evens == 0u64 && odds == 0u64\n    }\n}\n"
+}

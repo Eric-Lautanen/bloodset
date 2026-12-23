@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "hmac_streaming_parts",
+  "title": "Stream split parts through HmacSha256",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "hmac",
+    "streaming"
+  ],
+  "prompt": "Write `hmac_parts(key: str, parts: Vec<str>) -> str` that creates `std.crypto.HmacSha256.new(key)`, calls `update` for each part's bytes, calls `finish`, and returns lowercase hex. Test that splitting the message keeps the tag equal to one-shot `std.crypto.hmac_sha256`, that empty parts are ignored, and that the `key` / `The quick brown fox jumps over the lazy dog` vector matches.",
+  "body": "pub fn hmac_parts(key: str, parts: Vec<str>) -> str {\n    let k: [u8] = key\n    let mac: std.crypto.HmacSha256 = std.crypto.HmacSha256.new(k)\n    for part in parts {\n        mac.update(std.bytes.of_str(part))\n    }\n    std.enc.hex_str(mac.finish())\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"The quick \", \"brown fox jumps over the lazy dog\"]\n    let tag = hmac_parts(\"key\", parts)\n    if tag == \"f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8\" { 0u8 } else { 1u8 }\n}\n\ntest \"streaming hmac matches the one-shot tag\" {\n    let split: Vec<str> = [\"The quick \", \"brown fox jumps over the lazy dog\"]\n    let whole: Vec<str> = [\"The quick brown fox jumps over the lazy dog\"]\n    let key: [u8] = \"key\"\n    let msg: [u8] = \"The quick brown fox jumps over the lazy dog\"\n    let expected = std.enc.hex_str(std.crypto.hmac_sha256(key, msg))\n    assert hmac_parts(\"key\", split) == expected\n    assert hmac_parts(\"key\", whole) == expected\n}\n\ntest \"empty parts do not change the tag\" {\n    let padded: Vec<str> = [\"\", \"payload\", \"\"]\n    let plain: Vec<str> = [\"payload\"]\n    assert hmac_parts(\"secret\", padded) == hmac_parts(\"secret\", plain)\n    assert hmac_parts(\"secret\", padded) != hmac_parts(\"other\", padded)\n}\n\ntest \"no parts hashes the empty message\" {\n    let none: Vec<str> = []\n    let key: [u8] = \"secret\"\n    let empty: [u8] = \"\"\n    assert hmac_parts(\"secret\", none) == std.enc.hex_str(std.crypto.hmac_sha256(key, empty))\n}\n"
+}

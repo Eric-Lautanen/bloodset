@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_partition_even",
+  "title": "Generic partition into matching and non-matching lists",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "vec"
+  ],
+  "prompt": "Write `partition<T>(xs: Vec<T>, pred: |T| -> bool) -> (Vec<T>, Vec<T>)` that returns the matching elements and the rest, preserving order. Call it from `main` with a u64 parity predicate and test numbers, strings, all-matching and empty inputs.",
+  "body": "pub fn partition<T: std.Clone>(xs: Vec<T>, pred: |T| -> bool) -> (Vec<T>, Vec<T>) {\n    let yes: Vec<T> = []\n    let no: Vec<T> = []\n    for x in xs {\n        if pred(x) {\n            yes.push(x.clone())\n        } else {\n            no.push(x.clone())\n        }\n    }\n    (yes, no)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5]\n    let (even, odd) = partition(xs, |x: u64| -> bool { x % 2u64 == 0u64 })\n    if even.len() == 2u64 && odd.len() == 3u64 && even[1] == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"numbers split by parity and keep their order\" {\n    let xs: Vec<u64> = [5, 2, 9, 4, 7, 8]\n    let (even, odd) = partition(xs, |x: u64| -> bool { x % 2u64 == 0u64 })\n    assert even.len() == 3u64 && even[0] == 2u64 && even[1] == 4u64 && even[2] == 8u64\n    assert odd.len() == 3u64 && odd[0] == 5u64 && odd[2] == 7u64\n}\n\ntest \"strings split by prefix\" {\n    let words: Vec<str> = [\"pro\", \"anti\", \"proxy\", \"con\"]\n    let (with_pro, rest) = partition(words, |w: str| -> bool { w.starts_with(\"pro\") })\n    assert with_pro.len() == 2u64 && with_pro[1] == \"proxy\"\n    assert rest.len() == 2u64 && rest[0] == \"anti\"\n}\n\ntest \"all matching and empty inputs\" {\n    let xs: Vec<u64> = [2, 4]\n    let (yes, no) = partition(xs, |x: u64| -> bool { x % 2u64 == 0u64 })\n    assert yes.len() == 2u64 && no.len() == 0u64\n    let none: Vec<u64> = []\n    let (yes2, no2) = partition(none, |x: u64| -> bool { x > 0u64 })\n    assert yes2.len() == 0u64 && no2.len() == 0u64\n}\n"
+}

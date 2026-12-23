@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "delta_encode",
+  "title": "Delta-encode sorted integers",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "integers",
+    "compression"
+  ],
+  "prompt": "Write `encode_deltas(xs: Vec<u64>) -> Vec<u64>` that stores the first value and then each gap `xs[i] - xs[i - 1]` for a sorted list, and `decode_deltas(deltas: Vec<u64>) -> Vec<u64>` that rebuilds the running totals. Test exact gaps, round-trips with duplicates and empty input.",
+  "body": "pub fn encode_deltas(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < xs.len() {\n        if i == 0u64 {\n            out.push(xs[0])\n        } else {\n            out.push(xs[i] - xs[i - 1u64])\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn decode_deltas(deltas: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let total = 0u64\n    for d in deltas {\n        total += d\n        out.push(total)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [10, 13, 20]\n    let dec = decode_deltas(encode_deltas(xs))\n    if dec.len() == 3u64 && dec[2] == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"deltas encode gaps between sorted values\" {\n    let xs: Vec<u64> = [10, 13, 20]\n    let enc = encode_deltas(xs)\n    assert enc.len() == 3u64\n    assert enc[0] == 10u64 && enc[1] == 3u64 && enc[2] == 7u64\n}\n\ntest \"decoding restores the original values\" {\n    let xs: Vec<u64> = [0, 0, 5, 5, 100]\n    let dec = decode_deltas(encode_deltas(xs.clone()))\n    assert dec.len() == xs.len()\n    let i = 0u64\n    while i < xs.len() {\n        assert dec[i] == xs[i]\n        i += 1u64\n    }\n    assert i == 5u64\n}\n\ntest \"empty input encodes and decodes to empty\" {\n    let none: Vec<u64> = []\n    assert encode_deltas(none).len() == 0u64\n    let none2: Vec<u64> = []\n    assert decode_deltas(none2).len() == 0u64\n}\n"
+}

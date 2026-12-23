@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "next_workday",
+  "title": "Find the next weekday by skipping weekends",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "dates",
+    "weekday",
+    "std.time"
+  ],
+  "prompt": "Write `next_workday(date: str) -> str fails { std.Malformed }` using `std.time.parse_date`, `add_days`, `weekday` and `format_date`. Return the ISO date of the next Monday-to-Friday day after `date`; if tomorrow is Saturday or Sunday, skip to Monday. Test mid-week, Friday, Saturday, Sunday, month rollover and malformed dates.",
+  "body": "pub fn next_workday(date: str) -> str fails { std.Malformed } {\n    let d = std.time.parse_date(date)?\n    let next = std.time.add_days(d, 1i64)\n    let w = std.time.weekday(next)\n    if w is .Sat {\n        std.time.format_date(std.time.add_days(next, 2i64))\n    } else if w is .Sun {\n        std.time.format_date(std.time.add_days(next, 1i64))\n    } else {\n        std.time.format_date(next)\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        next_workday(\"2024-01-05\")? == \"2024-01-08\"\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"next_workday moves one day on weekdays\" {\n    assert next_workday(\"2024-01-02\")? == \"2024-01-03\"\n    assert next_workday(\"2024-01-04\")? == \"2024-01-05\"\n}\n\ntest \"next_workday skips the weekend\" {\n    assert next_workday(\"2024-01-05\")? == \"2024-01-08\"\n    assert next_workday(\"2024-01-06\")? == \"2024-01-08\"\n    assert next_workday(\"2024-01-07\")? == \"2024-01-08\"\n}\n\ntest \"next_workday crosses month and year boundaries\" {\n    assert next_workday(\"2024-02-29\")? == \"2024-03-01\"\n    assert next_workday(\"2023-12-29\")? == \"2024-01-01\"\n}\n\ntest \"next_workday rejects malformed dates\" {\n    let bad: bool = try {\n        let _ = next_workday(\"2024-02-30\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n",
+  "engine": "vm"
+}

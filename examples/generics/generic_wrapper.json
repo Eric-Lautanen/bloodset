@@ -1,13 +1,13 @@
 {
   "category": "generics",
   "slug": "generic_wrapper",
-  "title": "Generic wrapper struct and transform",
+  "title": "A generic wrapper struct with into_value",
   "difficulty": "beginner",
   "tags": [
     "generics",
     "structs",
-    "functions"
+    "wrapper"
   ],
-  "prompt": "Define a generic struct `Wrapped<T> { pub value: T }`, a constructor `wrap<T>(move value: T) -> Wrapped<T>`, and `map_wrapped<T: std.Copy, U: std.Copy>(w: Wrapped<T>, f: fn(T) -> U) -> Wrapped<U>` that applies a function to the inner value. Add helpers for `u64` (square) and `i64` (absolute value), call them from `main`, and test both types.",
-  "body": "pub struct Wrapped<T> {\n    pub value: T,\n}\n\npub fn wrap<T>(move value: T) -> Wrapped<T> {\n    Wrapped { value: value }\n}\n\npub fn map_wrapped<T: std.Copy, U: std.Copy>(w: Wrapped<T>, f: fn(T) -> U) -> Wrapped<U> {\n    Wrapped { value: f(w.value) }\n}\n\npriv fn square(x: u64) -> u64 {\n    x * x\n}\n\npriv fn abs_i64(x: i64) -> u64 {\n    if x < 0i64 { (0i64 - x).to_u64() } else { x.to_u64() }\n}\n\npub fn main() -> u8 {\n    let a: Wrapped<u64> = wrap(4)\n    let b: Wrapped<u64> = map_wrapped(a, square)\n    let c: Wrapped<i64> = wrap(-7)\n    let d: Wrapped<u64> = map_wrapped(c, abs_i64)\n    if b.value == 16 && d.value == 7 { 0 } else { 1 }\n}\n\ntest \"wrap stores the value and map_wrapped transforms it\" {\n    let w: Wrapped<u64> = wrap(5)\n    assert w.value == 5\n    let squared: Wrapped<u64> = map_wrapped(w, square)\n    assert squared.value == 25\n}\n\ntest \"map_wrapped can change the inner type\" {\n    let w: Wrapped<i64> = wrap(-9)\n    let size: Wrapped<u64> = map_wrapped(w, abs_i64)\n    assert size.value == 9\n    let zero: Wrapped<i64> = wrap(0)\n    assert map_wrapped(zero, abs_i64).value == 0\n}\n"
+  "prompt": "Define `Wrap<T> { value: T }` with `Wrap.new<T>(move value: T) -> Wrap<T>` and `Wrap.into_value<T>(move w: Wrap<T>) -> T`. Test wrapping numbers and strings and mapping the value with a closure.",
+  "body": "pub struct Wrap<T> {\n    pub value: T,\n}\n\npub fn Wrap.new<T>(move value: T) -> Wrap<T> {\n    Wrap { value: value }\n}\n\npub fn Wrap.into_value<T>(move w: Wrap<T>) -> T {\n    w.value\n}\n\npub fn Wrap.map<T, U>(move w: Wrap<T>, f: |T| -> U) -> Wrap<U> {\n    Wrap { value: f(w.value) }\n}\n\npub fn main() -> u8 {\n    let n = Wrap.new(21u64).map(|x: u64| -> u64 { x * 2u64 })\n    if Wrap.into_value(move n) == 42u64 { 0u8 } else { 1u8 }\n}\n\ntest \"wrapping and unwrapping a number\" {\n    let w = Wrap.new(7u64)\n    assert w.value == 7u64\n    assert Wrap.into_value(move w) == 7u64\n}\n\ntest \"wrapping a string keeps ownership\" {\n    let w = Wrap.new(\"hello\")\n    assert w.value == \"hello\"\n    assert Wrap.into_value(move w) == \"hello\"\n}\n\ntest \"map transforms the wrapped value\" {\n    let w = Wrap.new(\"blood\").map(|s: str| -> u64 { s.len() })\n    assert w.value == 5u64\n}\n"
 }

@@ -1,0 +1,9 @@
+{
+  "category": "testing",
+  "slug": "failure_shortfall",
+  "title": "Asserting failure payloads in tests",
+  "difficulty": "intermediate",
+  "tags": ["testing", "failures", "payload"],
+  "prompt": "Define `TooSmall { short_by: u64 }`, `require_min(x, min)` that fails with the shortfall when `x < min`, and `shortfall_or_none(x, min) -> Option<u64>` that recovers the payload in a `catch`. Test both the success path and the failure payload values.",
+  "body": "pub struct TooSmall {\n    pub short_by: u64,\n}\n\npub fn require_min(x: u64, min: u64) -> u64 fails { TooSmall } {\n    if x < min {\n        fail TooSmall { short_by: min - x }\n    }\n    x\n}\n\npub fn shortfall_or_none(x: u64, min: u64) -> Option<u64> {\n    let missing = try {\n        let _ = require_min(x, min)?\n        0u64\n    } catch {\n        TooSmall { short_by } => short_by,\n    }\n    if missing == 0u64 {\n        .None\n    } else {\n        .Some(missing)\n    }\n}\n\npub fn main() -> u8 {\n    match shortfall_or_none(3u64, 5u64) {\n        .Some(n) => if n == 2u64 { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"require_min returns values at or above the minimum\" {\n    assert require_min(5u64, 5u64)? == 5u64\n    assert require_min(9u64, 5u64)? == 9u64\n    assert shortfall_or_none(9u64, 5u64) is .None\n}\n\ntest \"shortfall_or_none reports the missing amount\" {\n    match shortfall_or_none(3u64, 5u64) {\n        .Some(missing) => assert missing == 2u64,\n        .None => assert false,\n    }\n    match shortfall_or_none(0u64, 10u64) {\n        .Some(missing) => assert missing == 10u64,\n        .None => assert false,\n    }\n}\n"
+}

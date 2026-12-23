@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "timeout_fallback",
+  "title": "Return a fallback string when a timeout expires",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "timeout"
+  ],
+  "prompt": "Write `fetch_with_budget(delay_ms: i64, budget_ms: i64) -> str needs { std.tasks.Tasks }` that uses `with_timeout(std.time.millis(budget_ms))` around `std.tasks.sleep(...)` and returns `\"ready\"` when the sleep finishes, or `\"fallback\"` on `Timeout` or `Cancelled`. Test both paths under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn fetch_with_budget(delay_ms: i64, budget_ms: i64) -> str needs { std.tasks.Tasks } {\n    try {\n        let value: str = with_timeout(std.time.millis(budget_ms)) {\n            std.tasks.sleep(std.time.millis(delay_ms))?\n            \"ready\"\n        }\n        value\n    } catch {\n        std.tasks.Timeout {} => \"fallback\",\n        std.tasks.Cancelled {} => \"fallback\",\n    }\n}\n\npub fn main() -> u8 {\n    let value: str = provide { std.tasks.Tasks.Deterministic } {\n        fetch_with_budget(0i64, 100i64)\n    }\n    if value == \"ready\" { 0u8 } else { 1u8 }\n}\n\ntest \"fast work returns its value before the budget\" {\n    let value: str = provide { std.tasks.Tasks.Deterministic } {\n        fetch_with_budget(0i64, 500i64)\n    }\n    assert value == \"ready\"\n}\n\ntest \"slow work falls back when the budget expires\" {\n    let value: str = provide { std.tasks.Tasks.Deterministic } {\n        fetch_with_budget(200i64, 20i64)\n    }\n    assert value == \"fallback\"\n}\n"
+}

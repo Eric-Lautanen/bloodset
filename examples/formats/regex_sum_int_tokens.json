@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_sum_int_tokens",
+  "title": "Sum integers found by a regex",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "numbers"
+  ],
+  "prompt": "Use the `regex` package to compile `[0-9]+`, find every match in a text with `find_all` and add the matched unsigned integers with `std.text.parse_u64`. Write `sum_integers(text: str) -> Option<u64>` returning `Some(0)` when there are no numbers and `None` when a token or parse step fails. Test mixed text, punctuation-separated runs, empty input and a number too large for `u64`.",
+  "body": "pub fn sum_integers(text: str) -> Option<u64> {\n    try {\n        let m = regex.Matcher.compile(\"[0-9]+\", regex.CompileOptions {})?\n        let spans = regex.find_all(m, text)\n        let total = 0u64\n        let i = 0u64\n        while i < spans.len() {\n            let span = spans.get(i)\n            let part = text[span.lo..span.hi]\n            let value = std.text.parse_u64(part)?\n            let next = total.checked_add(value)?\n            total = next\n            i += 1u64\n        }\n        Option.Some(total)\n    } catch {\n        regex.Refused { .. } => Option.None,\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match sum_integers(\"order 12 items 30 coins\") {\n        .Some(total) => if total == 42u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"sum_integers adds every number in the text\" {\n    assert sum_integers(\"a1b23c100\") is .Some(124)\n    assert sum_integers(\"2024-12-23\") is .Some(2059)\n    assert sum_integers(\"no digits here\") is .Some(0)\n}\n\ntest \"sum_integers returns None when a number overflows u64\" {\n    assert sum_integers(\"18446744073709551616\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

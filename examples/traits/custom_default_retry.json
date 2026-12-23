@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "custom_default_retry",
+  "title": "Implement std.Default for a retry policy",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "custom-impl"
+  ],
+  "prompt": "Define `Retry { attempts: u64, backoff_ms: u64 }` and implement `std.Default` so the default policy is three attempts and 250 ms backoff. Add `Retry.with_attempts` and `Retry.with_backoff` struct-update builders. Test the default values, chained updates and that the base value is unchanged.",
+  "body": "@derive(Copy, Eq)\npub struct Retry {\n    pub attempts: u64,\n    pub backoff_ms: u64,\n}\n\nimpl std.Default for Retry {\n    fn default() -> Self {\n        Retry { attempts: 3u64, backoff_ms: 250u64 }\n    }\n}\n\npub fn Retry.with_attempts(r: Retry, attempts: u64) -> Retry {\n    Retry { attempts, ..r }\n}\n\npub fn Retry.with_backoff(r: Retry, backoff_ms: u64) -> Retry {\n    Retry { backoff_ms, ..r }\n}\n\npub fn main() -> u8 {\n    let base: Retry = std.Default.default()\n    let tuned = base.with_attempts(5u64).with_backoff(500u64)\n    if base.attempts == 3u64 && base.backoff_ms == 250u64 && tuned.attempts == 5u64 && tuned.backoff_ms == 500u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"custom Default returns the chosen policy\" {\n    let r: Retry = std.Default.default()\n    assert r.attempts == 3u64\n    assert r.backoff_ms == 250u64\n}\n\ntest \"builders update one field and keep the rest\" {\n    let base: Retry = std.Default.default()\n    let more = base.with_attempts(7u64)\n    assert more.attempts == 7u64 && more.backoff_ms == 250u64\n    let slower = base.with_backoff(1000u64)\n    assert slower.attempts == 3u64 && slower.backoff_ms == 1000u64\n    assert base.attempts == 3u64\n}\n",
+  "engine": "vm"
+}

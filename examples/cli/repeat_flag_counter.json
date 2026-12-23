@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "repeat_flag_counter",
+  "title": "Counting repeated short flags",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "argv",
+    "flags"
+  ],
+  "prompt": "Write a manual argv parser `parse(argv: Vec<str>) -> Opts` where `Opts { verbose: u64, quiet: bool, target: str }`: each `-v`/`--verbose` increments `verbose`, `-q`/`--quiet` sets `quiet`, `-t`/`--target NAME` stores the target (default `\"all\"`). Add `level(o: Opts) -> str` mapping to `silent`, `debug`, `info` or `warn`. Call both from `main` and test repeated flags, defaults and quiet precedence.",
+  "body": "pub struct Opts {\n    pub verbose: u64,\n    pub quiet: bool,\n    pub target: str,\n}\n\npub fn parse(argv: Vec<str>) -> Opts {\n    let o = Opts { verbose: 0u64, quiet: false, target: \"all\" }\n    let i = 0u64\n    while i < argv.len() {\n        let a = argv[i]\n        if a == \"-v\" || a == \"--verbose\" {\n            o.verbose += 1u64\n        } else if a == \"-q\" || a == \"--quiet\" {\n            o.quiet = true\n        } else if (a == \"-t\" || a == \"--target\") && i + 1u64 < argv.len() {\n            i += 1u64\n            o.target = argv[i].clone()\n        }\n        i += 1u64\n    }\n    o\n}\n\npub fn level(o: Opts) -> str {\n    if o.quiet {\n        \"silent\"\n    } else if o.verbose >= 2u64 {\n        \"debug\"\n    } else if o.verbose == 1u64 {\n        \"info\"\n    } else {\n        \"warn\"\n    }\n}\n\npub fn main() -> u8 {\n    let o = parse([\"-v\", \"-v\", \"-t\", \"db\"])\n    if level(o) == \"debug\" && o.target == \"db\" && o.verbose == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"repeated verbose flags raise the level\" {\n    let none: Vec<str> = []\n    assert level(parse(none)) == \"warn\"\n    assert level(parse([\"-v\"])) == \"info\"\n    assert level(parse([\"-v\", \"--verbose\", \"-v\"])) == \"debug\"\n}\n\ntest \"quiet wins over verbose\" {\n    let o = parse([\"-q\", \"-v\", \"-v\"])\n    assert o.quiet && o.verbose == 2u64\n    assert level(o) == \"silent\"\n    assert level(parse([\"--quiet\"])) == \"silent\"\n}\n\ntest \"target reads the next argument and ignores a trailing flag\" {\n    assert parse([\"-t\", \"api\"]).target == \"api\"\n    assert parse([\"--target\", \"web\", \"-v\"]).target == \"web\"\n    let trailing = parse([\"src\", \"--target\"])\n    assert trailing.target == \"all\" && trailing.verbose == 0u64\n    assert parse([\"-v\"]).target == \"all\"\n}\n"
+}

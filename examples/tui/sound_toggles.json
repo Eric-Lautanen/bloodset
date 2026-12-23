@@ -1,0 +1,11 @@
+{
+  "category": "tui",
+  "slug": "sound_toggles",
+  "title": "TUI audio switches",
+  "difficulty": "beginner",
+  "tags": ["tui", "state", "buttons"],
+  "prompt": "Build a terminal UI audio panel: `Msg { Sound, Music }`, `State { sound, music }`, a `flag(on)` helper returning `on`/`off`, `draw` showing one summary line and two toggle buttons, and `update` flipping the matching flag. Test each message and button presses through `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Sound, Music }\n\n@derive(Copy)\npub struct State {\n    pub sound: bool,\n    pub music: bool,\n}\n\npriv fn flag(on: bool) -> str {\n    if on { \"on\" } else { \"off\" }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Audio: ${flag(s.sound)}  Music: ${flag(s.music)}\", .{ bold: true })\n        v.button(\"sound\", \"Toggle sound\", .Sound)\n        v.button(\"music\", \"Toggle music\", .Music)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Sound => s.sound = !s.sound,\n        .Music => s.music = !s.music,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"each message flips one switch\" {\n    let state = State { sound: true, music: false }\n    update(mut state, .Sound)\n    assert !state.sound && !state.music\n    update(mut state, .Music)\n    assert state.music && !state.sound\n}\n\ntest \"the frame shows the switches and the first button toggles sound\" {\n    let state = State { sound: true, music: false }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Audio: on\")\n    assert app.contains(\"Music: off\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert !state.sound\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

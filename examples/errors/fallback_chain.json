@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "fallback_chain",
+  "title": "Parse decimal, hex and binary with Option fallbacks",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "option",
+    "parsing"
+  ],
+  "prompt": "Write `parse_flexible(text: str) -> Option<u64>` that trims whitespace and parses decimal digits, a `0x`/`0X` hexadecimal prefix, or a `0b`/`0B` binary prefix using digit validation. Return `.None` for empty or invalid input. Test all three bases, mixed case prefixes and rejected characters.",
+  "body": "priv fn parse_radix(digits: str, radix: u64) -> Option<u64> {\n    if digits.len() == 0u64 {\n        return .None\n    }\n    let value = 0u64\n    let i = 0u64\n    while i < digits.len() {\n        let b = digits.byte(i)\n        let d = if b >= '0' && b <= '9' {\n            b.to_u64() - 48u64\n        } else if b >= 'a' && b <= 'f' {\n            b.to_u64() - 87u64\n        } else if b >= 'A' && b <= 'F' {\n            b.to_u64() - 55u64\n        } else {\n            return .None\n        }\n        if d >= radix {\n            return .None\n        }\n        value = value * radix + d\n        i += 1u64\n    }\n    .Some(value)\n}\n\npub fn parse_flexible(text: str) -> Option<u64> {\n    let s = text.trim()\n    if s.starts_with(\"0x\") || s.starts_with(\"0X\") {\n        return parse_radix(s[2u64..s.len()], 16u64)\n    }\n    if s.starts_with(\"0b\") || s.starts_with(\"0B\") {\n        return parse_radix(s[2u64..s.len()], 2u64)\n    }\n    parse_radix(s, 10u64)\n}\n\npub fn main() -> u8 {\n    let a = parse_flexible(\"255\") == .Some(255u64)\n    let b = parse_flexible(\"0xff\") == .Some(255u64)\n    let c = parse_flexible(\"0b1010\") == .Some(10u64)\n    if a && b && c { 0u8 } else { 1u8 }\n}\n\ntest \"parse_flexible handles decimal, hex and binary\" {\n    assert parse_flexible(\"  42  \") == .Some(42u64)\n    assert parse_flexible(\"0x1F\") == .Some(31u64)\n    assert parse_flexible(\"0Xdead\") == .Some(57005u64)\n    assert parse_flexible(\"0B1011\") == .Some(11u64)\n}\n\ntest \"parse_flexible rejects bad digits and empty input\" {\n    assert parse_flexible(\"\") is .None\n    assert parse_flexible(\"0x\") is .None\n    assert parse_flexible(\"0b102\") is .None\n    assert parse_flexible(\"12g\") is .None\n    assert parse_flexible(\"0x1G\") is .None\n}\n"
+}

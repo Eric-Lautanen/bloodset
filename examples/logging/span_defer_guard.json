@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "span_defer_guard",
+  "title": "Close a logging span with defer",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "span",
+    "defer"
+  ],
+  "prompt": "Write `process(x: u64) -> u64 needs { std.Log }` that opens a span with `std.Log.span(\"process\", [.Uint(\"x\", x)])`, closes it with `defer span.end()`, returns `0` for zero and `x * 2` otherwise. Test both return paths under `provide { std.Log.Null }` and that the span is inactive and has no context under `Null`.",
+  "body": "pub fn process(x: u64) -> u64 needs { std.Log } {\n    let span = std.Log.span(\"process\", [.Uint(\"x\", x)])\n    defer span.end()\n    if x == 0u64 {\n        return 0u64\n    }\n    x * 2u64\n}\n\npub fn main() -> u8 {\n    let value: u64 = provide { std.Log.Null } {\n        process(21u64)\n    }\n    if value == 42u64 { 0u8 } else { 1u8 }\n}\n\ntest \"defer ends the span on every return path\" {\n    provide { std.Log.Null } {\n        assert process(0u64) == 0u64\n        assert process(5u64) == 10u64\n    }\n}\n\ntest \"spans remain inactive under Log.Null\" {\n    provide { std.Log.Null } {\n        let span = std.Log.span(\"check\", [])\n        assert !span.is_active()\n        assert span.context() is .None\n        defer span.end()\n    }\n}\n"
+}

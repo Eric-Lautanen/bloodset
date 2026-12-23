@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "switch_parser",
+  "title": "Parse boolean switches and a tagged value by hand",
+  "difficulty": "intermediate",
+  "tags": ["cli", "argv", "manual-parsing"],
+  "prompt": "Write `parse_args(argv: Vec<str>) -> Options { verbose, quiet, tag, inputs }` that recognizes `-v`, `-q`, `-t VALUE` and collects everything else as an input path. Test mixed flags, a trailing `-t` with no value, and multiple inputs.",
+  "body": "pub struct Options {\n    pub verbose: bool,\n    pub quiet: bool,\n    pub tag: str,\n    pub inputs: Vec<str>,\n}\n\npub fn parse_args(argv: Vec<str>) -> Options {\n    let verbose = false\n    let quiet = false\n    let tag = \"\"\n    let inputs: Vec<str> = []\n    let i = 0u64\n    while i < argv.len() {\n        let arg = argv[i]\n        if arg == \"-v\" {\n            verbose = true\n        } else if arg == \"-q\" {\n            quiet = true\n        } else if arg == \"-t\" {\n            if i + 1u64 < argv.len() {\n                i += 1u64\n                tag = argv[i].clone()\n            }\n        } else {\n            inputs.push(arg.clone())\n        }\n        i += 1u64\n    }\n    Options { verbose, quiet, tag, inputs }\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"-v\", \"-t\", \"release\", \"a.txt\", \"-q\", \"b.txt\"]\n    let opts = parse_args(argv)\n    if opts.verbose && opts.quiet && opts.tag == \"release\" && opts.inputs.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parse_args collects switches, tag value and inputs\" {\n    let opts = parse_args([\"-v\", \"-t\", \"beta\", \"one\"])\n    assert opts.verbose && !opts.quiet\n    assert opts.tag == \"beta\"\n    assert opts.inputs.len() == 1u64 && opts.inputs[0] == \"one\"\n}\n\ntest \"parse_args keeps an empty tag for a trailing flag\" {\n    let opts = parse_args([\"file.txt\", \"-q\", \"-t\"])\n    assert opts.quiet && !opts.verbose\n    assert opts.tag == \"\"\n    assert opts.inputs.len() == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

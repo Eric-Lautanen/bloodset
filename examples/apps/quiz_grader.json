@@ -1,0 +1,11 @@
+{
+  "category": "apps",
+  "slug": "quiz_grader",
+  "title": "Grade multiple-choice answers",
+  "difficulty": "beginner",
+  "tags": ["apps", "vec", "grading"],
+  "prompt": "Write `grade(key: Vec<u64>, answers: Vec<u64>) -> Grade { correct, total, missed }` that compares answers position by position and records the index of every wrong answer. Add `passed(g: Grade) -> bool` for a 60 percent threshold. Test perfect, partial and below-threshold results.",
+  "body": "pub struct Grade {\n    pub correct: u64,\n    pub total: u64,\n    pub missed: Vec<u64>,\n}\n\npub fn grade(key: Vec<u64>, answers: Vec<u64>) -> Grade {\n    let correct = 0u64\n    let missed: Vec<u64> = []\n    let n = if key.len() < answers.len() { key.len() } else { answers.len() }\n    let i = 0u64\n    while i < n {\n        if key[i] == answers[i] {\n            correct += 1u64\n        } else {\n            missed.push(i)\n        }\n        i += 1u64\n    }\n    Grade { correct, total: key.len(), missed }\n}\n\npub fn passed(g: Grade) -> bool {\n    g.total > 0u64 && g.correct * 100u64 >= g.total * 60u64\n}\n\npub fn main() -> u8 {\n    let key: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let answers: Vec<u64> = [1u64, 9u64, 3u64, 4u64]\n    let g = grade(key, answers)\n    if passed(g) && g.missed.len() == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"grade counts correct answers and records missed indexes\" {\n    let key: Vec<u64> = [2u64, 4u64, 1u64, 3u64]\n    let answers: Vec<u64> = [2u64, 9u64, 1u64, 8u64]\n    let g = grade(key, answers)\n    assert g.correct == 2u64\n    assert g.total == 4u64\n    assert g.missed.len() == 2u64\n    assert g.missed[0] == 1u64 && g.missed[1] == 3u64\n}\n\ntest \"passed needs sixty percent of the total\" {\n    let key: Vec<u64> = [1u64, 1u64, 1u64, 1u64, 1u64]\n    let three: Vec<u64> = [1u64, 1u64, 1u64, 0u64, 0u64]\n    let two: Vec<u64> = [1u64, 1u64, 0u64, 0u64, 0u64]\n    assert passed(grade(key, three))\n    let key2: Vec<u64> = [1u64, 1u64, 1u64, 1u64, 1u64]\n    assert !passed(grade(key2, two))\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

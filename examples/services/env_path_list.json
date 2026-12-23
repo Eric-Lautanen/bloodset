@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_path_list",
+  "title": "Splitting a colon-separated env variable",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "parsing"
+  ],
+  "prompt": "Write `path_list(raw: str) -> Vec<str>` that splits on `:`, trims each part and drops empties, and `env_paths(name: str) -> Vec<str>` that reads the variable via `std.sys.Env.var` and falls back to an empty list. Call both from `main` under `provide { std.sys.Env.Test }` and test missing variables, empty entries and a populated path.",
+  "body": "pub fn path_list(raw: str) -> Vec<str> {\n    let out: Vec<str> = []\n    for part in raw.split(\":\") {\n        let p = part.trim()\n        if p.len() > 0u64 {\n            out.push(p.clone())\n        }\n    }\n    out\n}\n\npub fn env_paths(name: str) -> Vec<str> needs { std.sys.Env } {\n    match std.sys.Env.var(name) {\n        .Some(raw) => path_list(raw),\n        .None => [],\n    }\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"PATHX\", \"/usr/bin:/bin::/opt\")\n        let dirs = env_paths(\"PATHX\")\n        if dirs.len() == 3u64 && dirs[1] == \"/bin\" { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"path_list drops empty and whitespace entries\" {\n    let dirs = path_list(\"/a::/b: :/c\")\n    assert dirs.len() == 3u64\n    assert dirs[0] == \"/a\" && dirs[1] == \"/b\" && dirs[2] == \"/c\"\n    let empty = path_list(\"\")\n    assert empty.len() == 0u64\n}\n\ntest \"env_paths reads a populated variable\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"LIB_PATH\", \"/opt/lib:/usr/lib\")\n        let dirs = env_paths(\"LIB_PATH\")\n        assert dirs.len() == 2u64\n        assert dirs[0] == \"/opt/lib\" && dirs[1] == \"/usr/lib\"\n    }\n}\n\ntest \"env_paths returns nothing for a missing variable\" {\n    provide { std.sys.Env.Test } {\n        assert env_paths(\"NOT_SET_ANYWHERE\").len() == 0u64\n        std.sys.Env.Test.set(\"SINGLE\", \"/only\")\n        let one = env_paths(\"SINGLE\")\n        assert one.len() == 1u64 && one[0] == \"/only\"\n    }\n}\n"
+}

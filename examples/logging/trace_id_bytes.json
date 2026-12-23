@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "trace_id_bytes",
+  "title": "TraceId and SpanId byte conversions",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "tracing",
+    "ids"
+  ],
+  "prompt": "Write `trace_from_bytes(raw: [u8; 16]) -> (u64, u64, bool)` returning the high word, low word and validity from `std.log.TraceId.from_bytes`, and `trace_bytes_roundtrip(hi: u64, lo: u64) -> bool` that checks `from_u64s`, `to_bytes` and `from_bytes` agree. Test big-endian halves, an all-zero invalid id and `SpanId` scalar round-trips.",
+  "body": "pub fn trace_from_bytes(raw: [u8; 16]) -> (u64, u64, bool) {\n    let id = std.log.TraceId.from_bytes(raw)\n    (id.hi(), id.lo(), id.is_valid())\n}\n\npub fn trace_bytes_roundtrip(hi: u64, lo: u64) -> bool {\n    let id = std.log.TraceId.from_u64s(hi, lo)\n    let raw = id.to_bytes()\n    let back = std.log.TraceId.from_bytes(raw)\n    back == id\n}\n\npub fn main() -> u8 {\n    let raw: [u8; 16] = [0u8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2]\n    let (hi, lo, ok) = trace_from_bytes(raw)\n    if ok && hi == 1u64 && lo == 2u64 && trace_bytes_roundtrip(7u64, 9u64) { 0u8 } else { 1u8 }\n}\n\ntest \"TraceId bytes are big-endian halves\" {\n    let raw: [u8; 16] = [0u8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2]\n    let (hi, lo, valid) = trace_from_bytes(raw)\n    assert valid && hi == 1u64 && lo == 2u64\n}\n\ntest \"zero trace id is invalid and round-trips\" {\n    let zero_raw: [u8; 16] = [0u8; 16]\n    let (_, _, valid) = trace_from_bytes(zero_raw)\n    assert !valid\n    assert trace_bytes_roundtrip(0u64, 0u64)\n}\n\ntest \"SpanId scalar round-trips and zero is invalid\" {\n    assert !std.log.SpanId.zero().is_valid()\n    let sid = std.log.SpanId.from_u64(0x1234u64)\n    assert sid.is_valid()\n    assert sid.as_u64() == 0x1234u64\n    assert std.log.SpanId.zero().as_u64() == 0u64\n}\n"
+}

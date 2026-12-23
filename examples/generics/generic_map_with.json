@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_map_with",
+  "title": "Generic map_with closure over a vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "vec"
+  ],
+  "prompt": "Write `map_with<T, U>(xs: Vec<T>, f: |T| -> U) -> Vec<U>` that applies a closure to every element and collects the results in order. Call it from `main` with a closure that changes the element type. Test doubling numbers, rendering numbers as text and trimming strings.",
+  "body": "pub fn map_with<T, U>(xs: Vec<T>, f: |T| -> U) -> Vec<U> {\n    let out: Vec<U> = []\n    for x in xs {\n        out.push(f(x))\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1, 2, 3]\n    let doubled = map_with(nums, |x: u64| -> u64 { x * 2u64 })\n    let labels = map_with(doubled, |x: u64| -> str { \"n${x}\" })\n    if labels.len() == 3u64 && labels[2] == \"n6\" { 0u8 } else { 1u8 }\n}\n\ntest \"map_with transforms values and changes type\" {\n    let nums: Vec<u64> = [2, 5, 9]\n    let texts = map_with(nums, |x: u64| -> str { \"#${x}\" })\n    assert texts.len() == 3u64\n    assert texts[0] == \"#2\" && texts[1] == \"#5\" && texts[2] == \"#9\"\n}\n\ntest \"map_with works on owned strings\" {\n    let words: Vec<str> = [\"  a \", \" b  \"]\n    let trimmed = map_with(words, |w: str| -> str { w.trim().clone() })\n    assert trimmed.len() == 2u64\n    assert trimmed[0] == \"a\" && trimmed[1] == \"b\"\n}\n\ntest \"map_with returns an empty vector for empty input\" {\n    let empty: Vec<u64> = []\n    let out = map_with(empty, |x: u64| -> u64 { x + 1u64 })\n    assert out.len() == 0u64\n}\n",
+  "engine": "vm"
+}

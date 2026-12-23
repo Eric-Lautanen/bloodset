@@ -1,0 +1,15 @@
+{
+  "category": "generics",
+  "slug": "generic_filter_with",
+  "title": "Generic filter_with predicate over a vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "vec",
+    "filtering"
+  ],
+  "prompt": "Write `filter_with<T: std.Copy>(xs: Vec<T>, keep: |T| -> bool) -> Vec<T>` that keeps elements whose predicate returns true, preserving order. Call it from `main` with a predicate and test positive numbers, even values, a predicate that rejects everything and an empty input.",
+  "body": "pub fn filter_with<T: std.Copy>(xs: Vec<T>, keep: |T| -> bool) -> Vec<T> {\n    let out: Vec<T> = []\n    for x in xs {\n        if keep(x) {\n            out.push(x.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4, 7, 2, 9, 1]\n    let evens = filter_with(xs, |x: u64| -> bool { x % 2u64 == 0u64 })\n    if evens.len() == 2u64 && evens[0] == 4u64 && evens[1] == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"filter_with keeps matching values in order\" {\n    let xs: Vec<u64> = [4, 7, 2, 9, 1]\n    let big = filter_with(xs, |x: u64| -> bool { x >= 4u64 })\n    assert big.len() == 3u64\n    assert big[0] == 4u64 && big[1] == 7u64 && big[2] == 9u64\n}\n\ntest \"filter_with works on signed values\" {\n    let xs: Vec<i64> = [-3, 0, 5, -1, 8]\n    let positive = filter_with(xs, |x: i64| -> bool { x > 0i64 })\n    assert positive.len() == 2u64\n    assert positive[0] == 5i64 && positive[1] == 8i64\n}\n\ntest \"filter_with can reject everything and accepts empty input\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let none = filter_with(xs, |_x: u64| -> bool { false })\n    assert none.len() == 0u64\n    let empty: Vec<u64> = []\n    let still = filter_with(empty, |_x: u64| -> bool { true })\n    assert still.len() == 0u64\n}\n",
+  "engine": "vm"
+}

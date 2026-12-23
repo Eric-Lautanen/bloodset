@@ -1,0 +1,9 @@
+{
+  "category": "services",
+  "slug": "stdio_timestamp_report",
+  "title": "Timestamped log lines using Clock and Stdio",
+  "difficulty": "intermediate",
+  "tags": ["services", "stdio", "clock"],
+  "prompt": "Write `stamped(message: str) -> str` needing `std.sys.Stdio` and `std.sys.Clock` that formats `[<ms>ms] <message>`, writes it plus a newline to stdout, and returns the line. Test timestamps under `provide { std.sys.Stdio.Capture, std.sys.Clock.Test }` with an advanced clock and check the captured stdout.",
+  "body": "pub fn stamped(message: str) -> str needs { std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError } {\n    let ms = std.sys.Clock.now() / 1_000_000u64\n    let line = \"[${ms}ms] ${message}\"\n    std.sys.Stdio.write_out(line)?\n    std.sys.Stdio.write_out(\"\\n\")?\n    line\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture, std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(20))\n        try {\n            let _ = stamped(\"ready\")?\n            std.sys.Stdio.Capture.stdout_text()? == \"[20ms] ready\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"stamped prefixes elapsed milliseconds\" {\n    provide { std.sys.Stdio.Capture, std.sys.Clock.Test } {\n        assert stamped(\"boot\")? == \"[0ms] boot\"\n        std.sys.Clock.Test.advance(std.time.millis(1500))\n        assert stamped(\"ready\")? == \"[1500ms] ready\"\n        assert std.sys.Stdio.Capture.stdout_text()? == \"[0ms] boot\\n[1500ms] ready\\n\"\n    }\n}\n"
+}

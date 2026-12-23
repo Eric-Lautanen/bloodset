@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "exit_code_map",
+  "title": "Turn process exit codes into messages",
+  "difficulty": "beginner",
+  "tags": ["cli", "exit-codes", "match"],
+  "prompt": "Write `status_label(code: u64) -> str` mapping 0, 1, 2, 126, 127, codes above 128 and other values to short descriptions, and `describe_run(code) -> str` returning `exit N: label`. Test common codes, signal codes and unknown failures.",
+  "body": "pub fn status_label(code: u64) -> str {\n    if code == 0u64 {\n        \"ok\"\n    } else if code == 1u64 {\n        \"general error\"\n    } else if code == 2u64 {\n        \"usage error\"\n    } else if code == 126u64 {\n        \"not executable\"\n    } else if code == 127u64 {\n        \"command not found\"\n    } else if code > 128u64 {\n        \"terminated by signal\"\n    } else {\n        \"failed\"\n    }\n}\n\npub fn describe_run(code: u64) -> str {\n    \"exit ${code}: ${status_label(code)}\"\n}\n\npub fn main() -> u8 {\n    let text = describe_run(127u64)\n    if text.contains(\"command not found\") { 0u8 } else { 1u8 }\n}\n\ntest \"status_label names common exit codes\" {\n    assert status_label(0u64) == \"ok\"\n    assert status_label(2u64) == \"usage error\"\n    assert status_label(126u64) == \"not executable\"\n    assert status_label(127u64) == \"command not found\"\n}\n\ntest \"status_label separates failures and signal codes\" {\n    assert status_label(3u64) == \"failed\"\n    assert status_label(137u64) == \"terminated by signal\"\n    assert describe_run(0u64) == \"exit 0: ok\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

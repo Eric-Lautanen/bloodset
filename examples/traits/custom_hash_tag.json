@@ -1,0 +1,16 @@
+{
+  "category": "traits",
+  "slug": "custom_hash_tag",
+  "title": "Case-insensitive Map keys with custom Eq and Hash",
+  "difficulty": "advanced",
+  "tags": [
+    "traits",
+    "hash",
+    "eq",
+    "map",
+    "custom-impl"
+  ],
+  "prompt": "Define `Tag { text: str }` with custom `std.Eq` using `std.text.eq_fold` and custom `std.Hash` over lowercased ASCII bytes (FNV-1a with wrapping multiply). Write `tag_counts(tags: Vec<str>) -> Map<Tag, u64>` and `count_tag(counts, text) -> u64`. Test that mixed-case spellings merge into one key, missing tags return zero and hashing stays consistent with equality.",
+  "body": "pub struct Tag {\n    pub text: str,\n}\n\nimpl std.Eq for Tag {\n    fn eq(a: Self, b: Self) -> bool {\n        std.text.eq_fold(a.text, b.text)\n    }\n}\n\nimpl std.Hash for Tag {\n    fn hash(v: Self) -> u64 {\n        let h = 14695981039346656037u64\n        let i = 0u64\n        while i < v.text.len() {\n            let b = v.text.byte(i)\n            let lower = if b >= 'A' && b <= 'Z' { b + 32u8 } else { b }\n            h = (h ^ lower.to_u64()).wrapping_mul(1099511628211u64)\n            i += 1u64\n        }\n        h\n    }\n}\n\npub fn tag_counts(tags: Vec<str>) -> Map<Tag, u64> {\n    let counts: Map<Tag, u64> = Map.new()\n    for raw in tags {\n        let next = (counts.lookup(Tag { text: raw.clone() }) ?? 0) + 1u64\n        counts.insert(Tag { text: raw.clone() }, next)\n    }\n    counts\n}\n\npub fn count_tag(counts: Map<Tag, u64>, text: str) -> u64 {\n    counts.lookup(Tag { text: text.clone() }) ?? 0\n}\n\npub fn main() -> u8 {\n    let tags: Vec<str> = [\"Rust\", \"rust\", \"Go\"]\n    let counts = tag_counts(tags)\n    if count_tag(counts, \"RUST\") == 2u64 && count_tag(counts, \"go\") == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"tag_counts merges case variants into one key\" {\n    let tags: Vec<str> = [\"Rust\", \"rust\", \"RUST\", \"Go\", \"gO\"]\n    let counts = tag_counts(tags)\n    assert counts.len() == 2u64\n    assert count_tag(counts, \"rust\") == 3u64\n    assert count_tag(counts, \"GO\") == 2u64\n    assert count_tag(counts, \"python\") == 0u64\n}\n\ntest \"custom Hash agrees with custom Eq\" {\n    assert Tag { text: \"Hello\" } == Tag { text: \"HELLO\" }\n    assert std.Hash.hash(Tag { text: \"Hello\" }) == std.Hash.hash(Tag { text: \"hELLo\" })\n    assert std.Hash.hash(Tag { text: \"abc\" }) != std.Hash.hash(Tag { text: \"abd\" })\n}\n",
+  "engine": "vm"
+}

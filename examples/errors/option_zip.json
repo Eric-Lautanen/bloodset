@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "option_zip",
+  "title": "Combine Option values with zip and add",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "combinators"
+  ],
+  "prompt": "Write `zip_pair(a: Option<u64>, b: Option<u64>) -> Option<(u64, u64)>` returning a pair only when both values are present, and `add_options(a: Option<u64>, b: Option<u64>) -> Option<u64>` returning the sum only when both are present. Test present pairs, one missing side and two missing sides.",
+  "body": "pub fn zip_pair(a: Option<u64>, b: Option<u64>) -> Option<(u64, u64)> {\n    match a {\n        .Some(x) => match b {\n            .Some(y) => .Some((x, y)),\n            .None => .None,\n        },\n        .None => .None,\n    }\n}\n\npub fn add_options(a: Option<u64>, b: Option<u64>) -> Option<u64> {\n    match zip_pair(a, b) {\n        .Some(pair) => {\n            let (x, y) = pair\n            .Some(x + y)\n        },\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = zip_pair(.Some(2u64), .Some(3u64))\n    if add_options(.Some(4u64), .Some(5u64)) == .Some(9u64) { 0 } else { 1 }\n}\n\ntest \"zip_pair keeps both values only when present\" {\n    assert zip_pair(.Some(2u64), .Some(3u64)) == .Some((2u64, 3u64))\n    assert zip_pair(.Some(2u64), .None) is .None\n    assert zip_pair(.None, .Some(3u64)) is .None\n    assert zip_pair(.None, .None) is .None\n}\n\ntest \"add_options sums only complete pairs\" {\n    assert add_options(.Some(10u64), .Some(32u64)) == .Some(42u64)\n    assert add_options(.Some(10u64), .None) is .None\n    assert add_options(.None, .Some(32u64)) is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_baton_swap",
+  "title": "Pass a baton with atomic swap and store",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "atomic",
+    "swap"
+  ],
+  "prompt": "Write `take(a: std.sync.Atomic<u64>) -> u64` that clears the slot with `swap(0, .AcqRel)` and returns the old value, and `put(a, value)` that publishes with `store(value, .Release)`. Test swap returning the previous value, store between takes, `load`, `fence` and `Atomic.into_inner`.",
+  "body": "pub fn take(a: std.sync.Atomic<u64>) -> u64 {\n    a.swap(0u64, .AcqRel)\n}\n\npub fn put(a: std.sync.Atomic<u64>, value: u64) {\n    a.store(value, .Release)\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(0u64)\n    put(a, 9u64)\n    let got = take(a)\n    if got == 9u64 && a.load(.Acquire) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"swap returns the previous value and clears the slot\" {\n    let a = std.sync.Atomic.new(5u64)\n    assert take(a) == 5u64\n    assert a.load(.SeqCst) == 0u64\n    assert take(a) == 0u64\n}\n\ntest \"store publishes a new value between takes\" {\n    let a = std.sync.Atomic.new(1u64)\n    put(a, 2u64)\n    assert a.load(.SeqCst) == 2u64\n    put(a, 7u64)\n    assert take(a) == 7u64\n    std.sync.fence(.SeqCst)\n    assert std.sync.Atomic.into_inner(move a) == 0u64\n}\n"
+}

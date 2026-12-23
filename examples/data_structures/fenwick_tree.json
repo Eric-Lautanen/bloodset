@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "fenwick_tree",
+  "title": "Fenwick tree for prefix sums",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "fenwick",
+    "prefix-sums"
+  ],
+  "prompt": "Implement a Fenwick (binary indexed) tree `Fenwick { tree: Vec<u64> }` with `new_fenwick(n)`, `fenwick_add(f, index, delta)` (1-based internally), `fenwick_prefix(f, count)` returning the sum of the first `count` items, and `fenwick_range(f, lo, hi)` returning the sum of items in `[lo, hi)`. Test prefix sums, range sums, updates and an empty range.",
+  "body": "pub struct Fenwick {\n    pub tree: Vec<u64>,\n}\n\npriv fn lowbit(x: u64) -> u64 {\n    let bit = 1u64\n    while bit * 2u64 <= x && x % (bit * 2u64) == 0u64 {\n        bit *= 2u64\n    }\n    bit\n}\n\npub fn new_fenwick(n: u64) -> Fenwick {\n    let tree: Vec<u64> = []\n    let i = 0u64\n    while i <= n {\n        tree.push(0u64)\n        i += 1u64\n    }\n    Fenwick { tree }\n}\n\npub fn fenwick_add(mut f: Fenwick, index: u64, delta: u64) {\n    let i = index + 1u64\n    while i < f.tree.len() {\n        f.tree[i] += delta\n        i += lowbit(i)\n    }\n}\n\npub fn fenwick_prefix(f: Fenwick, count: u64) -> u64 {\n    let sum = 0u64\n    let i = count\n    while i > 0u64 {\n        sum += f.tree[i]\n        i -= lowbit(i)\n    }\n    sum\n}\n\npub fn fenwick_range(f: Fenwick, lo: u64, hi: u64) -> u64 {\n    fenwick_prefix(f, hi) - fenwick_prefix(f, lo)\n}\n\npub fn main() -> u8 {\n    let f = new_fenwick(5u64)\n    fenwick_add(mut f, 0u64, 3u64)\n    fenwick_add(mut f, 2u64, 7u64)\n    fenwick_add(mut f, 4u64, 5u64)\n    if fenwick_range(f, 0u64, 5u64) == 15u64 && fenwick_range(f, 1u64, 3u64) == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fenwick tracks prefix and range sums\" {\n    let f = new_fenwick(6u64)\n    let values: Vec<u64> = [4u64, 2u64, 7u64, 1u64, 9u64, 3u64]\n    let i = 0u64\n    while i < values.len() {\n        fenwick_add(mut f, i, values[i])\n        i += 1u64\n    }\n    assert fenwick_prefix(f, 3u64) == 13u64\n    assert fenwick_prefix(f, 6u64) == 26u64\n    assert fenwick_range(f, 1u64, 4u64) == 10u64\n}\n\ntest \"fenwick handles updates and empty ranges\" {\n    let f = new_fenwick(3u64)\n    fenwick_add(mut f, 1u64, 10u64)\n    assert fenwick_range(f, 0u64, 1u64) == 0u64\n    assert fenwick_range(f, 1u64, 2u64) == 10u64\n    fenwick_add(mut f, 1u64, 5u64)\n    assert fenwick_range(f, 1u64, 2u64) == 15u64\n}\n"
+}

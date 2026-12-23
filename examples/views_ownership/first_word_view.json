@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "first_word_view",
+  "title": "Scanning a string with slices instead of copies",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "str",
+    "slices"
+  ],
+  "prompt": "Write `first_word(text: str) -> str` that skips leading spaces, finds the end of the word with `text[i..i + 1u64]` slices and clones only the final slice, plus `word_count(text: str) -> u64` that counts non-empty space-separated parts. Call both from `main` and test leading spaces, single words and empty input.",
+  "body": "pub fn first_word(text: str) -> str {\n    let start = 0u64\n    while start < text.len() && text[start..start + 1u64] == \" \" {\n        start += 1u64\n    }\n    let end = start\n    while end < text.len() && text[end..end + 1u64] != \" \" {\n        end += 1u64\n    }\n    text[start..end].clone()\n}\n\npub fn word_count(text: str) -> u64 {\n    let n = 0u64\n    for part in text.split(\" \") {\n        if part.len() > 0u64 {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    if first_word(\"  blood set\") == \"blood\" && word_count(\"blood set\") == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"first_word skips leading spaces and stops at the next one\" {\n    assert first_word(\"blood set\") == \"blood\"\n    assert first_word(\"   leading\") == \"leading\"\n    assert first_word(\"solo\") == \"solo\"\n}\n\ntest \"first_word on blank text returns an empty string\" {\n    assert first_word(\"\") == \"\"\n    assert first_word(\"   \") == \"\"\n}\n\ntest \"word_count counts non-empty space separated parts\" {\n    assert word_count(\"\") == 0u64\n    assert word_count(\"   \") == 0u64\n    assert word_count(\"one\") == 1u64\n    assert word_count(\"one two three\") == 3u64\n    assert word_count(\"a  b\") == 2u64\n}\n"
+}

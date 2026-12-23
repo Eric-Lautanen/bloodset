@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "field_render",
+  "title": "Render log fields as key=value text",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "formatting"
+  ],
+  "prompt": "Write `render(field: std.log.Field) -> str` returning `key=value` for every field kind (Str, Int, Uint, Float, Bool) by matching the variants, and `render_all(fields: Vec<std.log.Field>) -> str` joining rendered fields with spaces. Test each kind, a mixed list and an empty list.",
+  "body": "pub fn render(field: std.log.Field) -> str {\n    match field {\n        .Str(k, v) => \"${k}=${v}\",\n        .Int(k, v) => \"${k}=${v}\",\n        .Uint(k, v) => \"${k}=${v}\",\n        .Float(k, v) => \"${k}=${v}\",\n        .Bool(k, v) => \"${k}=${v}\",\n    }\n}\n\npub fn render_all(fields: Vec<std.log.Field>) -> str {\n    let parts: Vec<str> = []\n    for field in fields {\n        parts.push(render(field))\n    }\n    std.text.join(parts, \" \")\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [.Str(\"user\", \"ada\"), .Uint(\"count\", 3u64)]\n    if render_all(fields) == \"user=ada count=3\" { 0u8 } else { 1u8 }\n}\n\ntest \"render formats every field kind\" {\n    assert render(.Str(\"user\", \"ada\")) == \"user=ada\"\n    assert render(.Int(\"delta\", -2i64)) == \"delta=-2\"\n    assert render(.Uint(\"count\", 3u64)) == \"count=3\"\n    assert render(.Float(\"ratio\", 0.5f64)) == \"ratio=0.5\"\n    assert render(.Bool(\"ok\", true)) == \"ok=true\"\n}\n\ntest \"render_all joins fields with spaces\" {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"user\", \"ada\"),\n        .Uint(\"count\", 3u64),\n        .Bool(\"ok\", true),\n    ]\n    assert render_all(fields) == \"user=ada count=3 ok=true\"\n}\n\ntest \"render_all on an empty list is empty\" {\n    let none: Vec<std.log.Field> = []\n    assert render_all(none) == \"\"\n}\n"
+}

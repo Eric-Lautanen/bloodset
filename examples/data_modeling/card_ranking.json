@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "card_ranking",
+  "title": "Compare playing cards by rank then suit",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "structs"
+  ],
+  "prompt": "Define `Suit { Clubs, Diamonds, Hearts, Spades }` and `Card { rank: u64, suit: Suit }`. Write `card_beats(a, b) -> bool` that compares rank first and breaks ties with suit order Clubs < Diamonds < Hearts < Spades, plus `card_label(c) -> str` returning text like `\"7H\"`. Test higher rank, suit tie-breaks and equal cards.",
+  "body": "@derive(Copy, Eq)\npub enum Suit {\n    Clubs,\n    Diamonds,\n    Hearts,\n    Spades,\n}\n\n@derive(Copy, Eq)\npub struct Card {\n    pub rank: u64,\n    pub suit: Suit,\n}\n\npriv fn suit_power(s: Suit) -> u64 {\n    match s {\n        .Clubs => 0u64,\n        .Diamonds => 1u64,\n        .Hearts => 2u64,\n        .Spades => 3u64,\n    }\n}\n\npriv fn suit_letter(s: Suit) -> str {\n    match s {\n        .Clubs => \"C\",\n        .Diamonds => \"D\",\n        .Hearts => \"H\",\n        .Spades => \"S\",\n    }\n}\n\npub fn card_beats(a: Card, b: Card) -> bool {\n    if a.rank != b.rank {\n        return a.rank > b.rank\n    }\n    suit_power(a.suit) > suit_power(b.suit)\n}\n\npub fn card_label(c: Card) -> str {\n    \"${c.rank}${suit_letter(c.suit)}\"\n}\n\npub fn main() -> u8 {\n    let high = Card { rank: 12u64, suit: Suit.Hearts }\n    let low = Card { rank: 5u64, suit: Suit.Spades }\n    if card_beats(high, low) && card_label(high) == \"12H\" { 0u8 } else { 1u8 }\n}\n\ntest \"card_beats compares rank first\" {\n    let king = Card { rank: 13u64, suit: Suit.Clubs }\n    let queen = Card { rank: 12u64, suit: Suit.Spades }\n    assert card_beats(king, queen)\n    assert !card_beats(queen, king)\n}\n\ntest \"card_beats breaks ties by suit and rejects equal cards\" {\n    let spade = Card { rank: 7u64, suit: Suit.Spades }\n    let heart = Card { rank: 7u64, suit: Suit.Hearts }\n    let same = Card { rank: 7u64, suit: Suit.Spades }\n    assert card_beats(spade, heart)\n    assert !card_beats(heart, spade)\n    assert !card_beats(spade, same)\n    assert card_label(heart) == \"7H\"\n    assert card_label(same) == \"7S\"\n}\n"
+}

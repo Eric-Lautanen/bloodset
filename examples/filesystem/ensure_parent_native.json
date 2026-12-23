@@ -1,0 +1,11 @@
+{
+  "category": "filesystem",
+  "slug": "ensure_parent_native",
+  "title": "Create parent directories before writing",
+  "difficulty": "intermediate",
+  "tags": ["filesystem", "native", "tempdir", "directories"],
+  "prompt": "Write a native test using `std.fs_ops.ensure_parent(path)` inside a real `std.r#test.TempDir` under `provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc }`: make a deep path `a/b/c.txt`, call `ensure_parent`, write the file, then check the parent directory exists and the content reads back. Use the native engine with an empty FFI manifest.",
+  "body": "pub fn main() -> u8 {\n    0\n}\n\ntest \"ensure_parent creates the missing directory chain\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_parent\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let path = std.path.join(root, \"a/b/c.txt\")\n        std.fs_ops.ensure_parent(path)?\n        std.sys.write_text(path, \"nested\")?\n        assert std.sys.Fs.read_text(path)? == \"nested\"\n        assert std.sys.Fs.exists(std.path.join(root, \"a/b\"))?\n    }\n}\n\ntest \"ensure_parent works when the parent already exists\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_parent\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let path = std.path.join(root, \"plain.txt\")\n        std.fs_ops.ensure_parent(path)?\n        std.sys.write_text(path, \"flat\")?\n        assert std.sys.Fs.read_text(path)? == \"flat\"\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

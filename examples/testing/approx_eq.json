@@ -1,0 +1,9 @@
+{
+  "category": "testing",
+  "slug": "approx_eq",
+  "title": "Floating-point tolerance assertions",
+  "difficulty": "beginner",
+  "tags": ["testing", "floats", "helpers"],
+  "prompt": "Write `approx_eq(a: f64, b: f64, eps: f64) -> bool` that returns true when the absolute difference of `a` and `b` is at most `eps`, and wire it from `main`. Test equal values, sums that round differently, negative values and differences outside the tolerance.",
+  "body": "pub fn approx_eq(a: f64, b: f64, eps: f64) -> bool {\n    let diff = if a > b { a - b } else { b - a }\n    diff <= eps\n}\n\npub fn main() -> u8 {\n    if approx_eq(1.0, 1.0, 0.001) { 0u8 } else { 1u8 }\n}\n\ntest \"equal and near values pass the tolerance\" {\n    assert approx_eq(1.0, 1.0, 0.0)\n    assert approx_eq(0.1 + 0.2, 0.3, 0.000001)\n    assert approx_eq(-2.5, -2.5, 0.0001)\n    assert approx_eq(-3.0, -2.999, 0.01)\n}\n\ntest \"values outside the tolerance fail\" {\n    assert !approx_eq(1.0, 1.01, 0.001)\n    assert !approx_eq(0.1 + 0.2, 0.3, 0.0)\n    assert !approx_eq(-1.0, 1.0, 0.5)\n}\n"
+}

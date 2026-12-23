@@ -1,0 +1,14 @@
+{
+  "category": "logging",
+  "slug": "span_parent_context",
+  "title": "Parent span context and child spans",
+  "difficulty": "advanced",
+  "tags": [
+    "logging",
+    "span",
+    "tracing",
+    "w3c"
+  ],
+  "prompt": "Write `parent_context() -> std.log.SpanContext` with trace id words `(1, 2)`, span id `3` and sampled flag `1`, and `child_span() -> bool needs { std.Log }` that opens `std.Log.span_at(.Debug, \"worker\", .Some(parent), \"child\", ..)` and ends it with `.Ok`. Test the parent ids, `is_valid`, `is_sampled`, the formatted traceparent for sampled and unsampled flags, and that `child_span` reports an inactive span under `std.Log.Null`.",
+  "body": "pub fn parent_context() -> std.log.SpanContext {\n    let trace = std.log.TraceId.from_u64s(1u64, 2u64)\n    let span = std.log.SpanId.from_u64(3u64)\n    std.log.SpanContext { trace_id: trace, span_id: span, flags: 1u8 }\n}\n\npub fn child_span() -> bool needs { std.Log } {\n    let parent = parent_context()\n    let span = std.Log.span_at(.Debug, \"worker\", .Some(parent), \"child\", [.Str(\"kind\", \"unit\")])\n    let inactive = !span.is_active()\n    let no_ctx = span.context() is .None\n    span.end_with(.Ok, [.Uint(\"done\", 1u64)])\n    inactive && no_ctx && parent.is_valid()\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.Log.Null } {\n        child_span()\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"parent context reports valid sampled ids\" {\n    let ctx = parent_context()\n    assert ctx.is_valid()\n    assert ctx.is_sampled()\n    assert ctx.flags == 1u8\n    assert ctx.trace_id.to_hex() == \"00000000000000010000000000000002\"\n    assert ctx.span_id.to_hex() == \"0000000000000003\"\n    assert ctx.to_traceparent() == .Some(\"00-00000000000000010000000000000002-0000000000000003-01\")\n}\n\ntest \"unsampled flags are preserved in the traceparent\" {\n    let ctx = std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(1u64, 2u64),\n        span_id: std.log.SpanId.from_u64(3u64),\n        flags: 0u8,\n    }\n    assert !ctx.is_sampled()\n    assert ctx.to_traceparent() == .Some(\"00-00000000000000010000000000000002-0000000000000003-00\")\n}\n\ntest \"a zero id makes the context invalid\" {\n    let ctx = std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(0u64, 0u64),\n        span_id: std.log.SpanId.from_u64(3u64),\n        flags: 1u8,\n    }\n    assert !ctx.is_valid()\n    assert ctx.to_traceparent() is .None\n}\n"
+}

@@ -1,0 +1,11 @@
+{
+  "category": "apps",
+  "slug": "booking_conflicts",
+  "title": "Reject double-booked time slots",
+  "difficulty": "beginner",
+  "tags": ["apps", "structs", "validation"],
+  "prompt": "Model a slot as `Slot { day: u64, hour: u64 }` and write `reserve(mut booked: Vec<Slot>, slot: Slot) -> bool` that adds the slot only when no existing slot has the same day and hour. Add `schedule(requests: Vec<Slot>) -> Vec<Slot>` that keeps the first request of each conflict. Test accepted, rejected and multi-day slots.",
+  "body": "@derive(Copy, Eq)\npub struct Slot {\n    pub day: u64,\n    pub hour: u64,\n}\n\npriv fn taken(booked: Vec<Slot>, slot: Slot) -> bool {\n    let i = 0u64\n    while i < booked.len() {\n        if booked[i].day == slot.day && booked[i].hour == slot.hour {\n            return true\n        }\n        i += 1u64\n    }\n    false\n}\n\npub fn reserve(mut booked: Vec<Slot>, slot: Slot) -> bool {\n    if taken(booked, slot) {\n        return false\n    }\n    booked.push(slot)\n    true\n}\n\npub fn schedule(requests: Vec<Slot>) -> Vec<Slot> {\n    let booked: Vec<Slot> = []\n    let i = 0u64\n    while i < requests.len() {\n        let _ = reserve(mut booked, requests[i])\n        i += 1u64\n    }\n    booked\n}\n\npub fn main() -> u8 {\n    let requests: Vec<Slot> = [\n        Slot { day: 1u64, hour: 9u64 },\n        Slot { day: 1u64, hour: 9u64 },\n        Slot { day: 1u64, hour: 10u64 },\n    ]\n    if schedule(requests).len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"reserve rejects a slot that is already booked\" {\n    let booked: Vec<Slot> = []\n    assert reserve(mut booked, Slot { day: 2u64, hour: 14u64 })\n    assert !reserve(mut booked, Slot { day: 2u64, hour: 14u64 })\n    assert reserve(mut booked, Slot { day: 2u64, hour: 15u64 })\n    assert booked.len() == 2u64\n}\n\ntest \"schedule keeps only the first of each conflicting slot\" {\n    let requests: Vec<Slot> = [\n        Slot { day: 3u64, hour: 8u64 },\n        Slot { day: 3u64, hour: 8u64 },\n        Slot { day: 4u64, hour: 8u64 },\n    ]\n    let booked = schedule(requests)\n    assert booked.len() == 2u64\n    assert booked[0].day == 3u64\n    assert booked[1].day == 4u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

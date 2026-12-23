@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_edit_port",
+  "title": "Editing a TOML integer in place",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "edit"
+  ],
+  "prompt": "Using `pkg/toml`, write `read_port(text: str) -> u64 fails { toml.Error }` that parses the document and defaults `port` to `80`, and `bump_port(text: str, port: u64) -> str fails { toml.EditError, toml.Error }` that sets `port` with `toml.set_value` and formats the document. Call both from `main` and test defaults, edits that keep other keys, and invalid input.",
+  "body": "pub fn read_port(text: str) -> u64 fails { toml.Error } {\n    let doc = toml.parse(text)?\n    (doc.get_int(\"port\") ?? 80i64).to_u64()\n}\n\npub fn bump_port(text: str, port: u64) -> str fails { toml.EditError, toml.Error } {\n    let edited = toml.set_value(text, \"port\", \"${port}\")?\n    toml.format(edited)?\n}\n\npub fn main() -> u8 {\n    let got: Option<u64> = try {\n        let out = bump_port(\"host = \\\"db\\\"\\nport = 8080\\n\", 9001u64)?\n        Option.Some(read_port(out)?)\n    } catch {\n        toml.Error { .. } => Option.None,\n        toml.EditError.Parse { .. } => Option.None,\n        toml.EditError.NotFound { .. } => Option.None,\n        toml.EditError.Conflict { .. } => Option.None,\n    }\n    match got {\n        .Some(p) => if p == 9001u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"read_port reads integers and defaults to 80\" {\n    assert read_port(\"port = 3000\\n\")? == 3000u64\n    assert read_port(\"\")? == 80u64\n    assert read_port(\"host = \\\"x\\\"\\n\")? == 80u64\n}\n\ntest \"bump_port rewrites the port and keeps other keys\" {\n    let out = bump_port(\"host = \\\"db\\\"\\nport = 8080\\n\", 9001u64)?\n    assert out.contains(\"port = 9001\") && out.contains(\"host\")\n    assert read_port(out)? == 9001u64\n}\n\ntest \"bump_port fails on invalid TOML\" {\n    let bad: bool = try {\n        let _ = bump_port(\"port = \", 1u64)?\n        false\n    } catch {\n        toml.Error { .. } => true,\n        toml.EditError.Parse { .. } => true,\n        toml.EditError.NotFound { .. } => true,\n        toml.EditError.Conflict { .. } => true,\n    }\n    assert bad\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

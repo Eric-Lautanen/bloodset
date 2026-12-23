@@ -1,0 +1,9 @@
+{
+  "category": "testing",
+  "slug": "case_insensitive_budget",
+  "title": "Allocation-free case-insensitive compare",
+  "difficulty": "intermediate",
+  "tags": ["testing", "budget", "strings"],
+  "prompt": "Write `lower_byte(b: u8) -> u8` folding ASCII uppercase to lowercase, and `eq_ignore_case(a, b)` comparing strings byte by byte. Mark both `@budget(max_heap_allocs: 0)` and test equal, mixed-case, length-mismatch and spelling-mismatch inputs.",
+  "body": "@budget(max_heap_allocs: 0)\npub fn lower_byte(b: u8) -> u8 {\n    if b >= 65u8 && b <= 90u8 {\n        b + 32u8\n    } else {\n        b\n    }\n}\n\n@budget(max_heap_allocs: 0)\npub fn eq_ignore_case(a: str, b: str) -> bool {\n    if a.len() != b.len() {\n        return false\n    }\n    let i = 0u64\n    while i < a.len() {\n        if lower_byte(a.byte(i)) != lower_byte(b.byte(i)) {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if eq_ignore_case(\"Blood\", \"blood\") { 0u8 } else { 1u8 }\n}\n\ntest \"case differences are ignored without allocation\" {\n    assert eq_ignore_case(\"HELLO\", \"hello\")\n    assert eq_ignore_case(\"BlOoD\", \"blood\")\n    assert eq_ignore_case(\"\", \"\")\n    assert eq_ignore_case(\"123-abc\", \"123-ABC\")\n}\n\ntest \"length and spelling differences still fail\" {\n    assert !eq_ignore_case(\"blood\", \"bloods\")\n    assert !eq_ignore_case(\"blood\", \"bload\")\n    assert !eq_ignore_case(\"\", \"a\")\n}\n"
+}

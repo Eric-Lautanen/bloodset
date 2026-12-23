@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "sparse_matrix",
+  "title": "Sparse matrix stored as entry list",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "matrix",
+    "sparse"
+  ],
+  "prompt": "Implement a sparse matrix `SparseMatrix { rows: u64, cols: u64, entries: Vec<Entry> }` where `Entry { row, col, value }` is copyable. Provide `new_sparse_matrix(rows, cols)`, `sparse_add(m, row, col, value)` that accumulates into an existing cell or inserts a new one, `sparse_get(m, row, col)` defaulting to 0, and `sparse_sum(m)` adding all stored values. Test accumulation, default cells and the total.",
+  "body": "@derive(Copy, Eq)\npub struct Entry {\n    pub row: u64,\n    pub col: u64,\n    pub value: u64,\n}\n\npub struct SparseMatrix {\n    pub rows: u64,\n    pub cols: u64,\n    pub entries: Vec<Entry>,\n}\n\npub fn new_sparse_matrix(rows: u64, cols: u64) -> SparseMatrix {\n    let entries: Vec<Entry> = []\n    SparseMatrix { rows, cols, entries }\n}\n\npub fn sparse_add(mut m: SparseMatrix, row: u64, col: u64, value: u64) {\n    let i = 0u64\n    while i < m.entries.len() {\n        if m.entries[i].row == row && m.entries[i].col == col {\n            m.entries[i].value += value\n            return\n        }\n        i += 1u64\n    }\n    if value != 0u64 {\n        m.entries.push(Entry { row, col, value })\n    }\n}\n\npub fn sparse_get(m: SparseMatrix, row: u64, col: u64) -> u64 {\n    let i = 0u64\n    while i < m.entries.len() {\n        if m.entries[i].row == row && m.entries[i].col == col {\n            return m.entries[i].value\n        }\n        i += 1u64\n    }\n    0u64\n}\n\npub fn sparse_sum(m: SparseMatrix) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < m.entries.len() {\n        total += m.entries[i].value\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let m = new_sparse_matrix(3u64, 3u64)\n    sparse_add(mut m, 1u64, 2u64, 5u64)\n    sparse_add(mut m, 1u64, 2u64, 4u64)\n    if sparse_get(m, 1u64, 2u64) == 9u64 && sparse_sum(m) == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sparse matrix accumulates repeated cells\" {\n    let m = new_sparse_matrix(4u64, 4u64)\n    sparse_add(mut m, 0u64, 0u64, 3u64)\n    sparse_add(mut m, 2u64, 1u64, 7u64)\n    sparse_add(mut m, 0u64, 0u64, 2u64)\n    assert m.entries.len() == 2u64\n    assert sparse_get(m, 0u64, 0u64) == 5u64\n    assert sparse_get(m, 2u64, 1u64) == 7u64\n    assert sparse_sum(m) == 12u64\n}\n\ntest \"sparse matrix returns zero for missing cells and skips zero inserts\" {\n    let m = new_sparse_matrix(2u64, 2u64)\n    sparse_add(mut m, 1u64, 1u64, 0u64)\n    assert m.entries.len() == 0u64\n    assert sparse_get(m, 1u64, 1u64) == 0u64\n    assert m.rows == 2u64 && m.cols == 2u64\n}\n"
+}

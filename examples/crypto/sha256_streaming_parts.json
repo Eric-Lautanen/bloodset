@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha256_streaming_parts",
+  "title": "Hash split parts with streaming Sha256",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "sha256",
+    "streaming"
+  ],
+  "prompt": "Write `hash_parts(parts: Vec<str>) -> str` that creates `std.crypto.Sha256.new()`, calls `update` with each part's bytes, and returns `finish` as lowercase hex. Test that `[\"a\", \"b\", \"c\"]` equals the one-shot SHA-256 of `abc`, that empty parts do not change the digest, and that no parts equals the empty digest.",
+  "body": "pub fn hash_parts(parts: Vec<str>) -> str {\n    let h: std.crypto.Sha256 = std.crypto.Sha256.new()\n    for part in parts {\n        h.update(std.bytes.of_str(part))\n    }\n    std.enc.hex_str(h.finish())\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"a\", \"bc\"]\n    if hash_parts(parts) == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\" { 0u8 } else { 1u8 }\n}\n\ntest \"streaming parts match the one-shot abc digest\" {\n    let split: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert hash_parts(split) == std.enc.hex_str(std.crypto.sha256(std.bytes.of_str(\"abc\")))\n    let whole: Vec<str> = [\"abc\"]\n    assert hash_parts(whole) == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n}\n\ntest \"empty parts do not change the digest\" {\n    let padded: Vec<str> = [\"\", \"ab\", \"\"]\n    let plain: Vec<str> = [\"ab\"]\n    assert hash_parts(padded) == hash_parts(plain)\n    let none: Vec<str> = []\n    assert hash_parts(none) == std.enc.hex_str(std.crypto.sha256(std.bytes.of_str(\"\")))\n    assert hash_parts(none) == \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n}\n"
+}

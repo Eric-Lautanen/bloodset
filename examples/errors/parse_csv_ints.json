@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "parse_csv_ints",
+  "title": "Parse comma-separated integers with field errors",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "parsing",
+    "fails"
+  ],
+  "prompt": "Write `parse_csv_ints(text: str) -> Vec<u64> fails { FieldErr }` where `FieldErr { index: u64 }` carries the zero-based position of the first field that is empty or contains a non-digit character. Trim each field before checking it. Test valid input, empty input, a leading slash field and a bad character.",
+  "body": "@derive(Copy, Eq)\npub struct FieldErr {\n    pub index: u64,\n}\n\npub fn parse_csv_ints(text: str) -> Vec<u64> fails { FieldErr } {\n    let out: Vec<u64> = []\n    if text.len() == 0u64 {\n        return out\n    }\n    let index = 0u64\n    for part in text.split(\",\") {\n        let digits = part.trim()\n        if digits.len() == 0u64 {\n            fail FieldErr { index }\n        }\n        let value = 0u64\n        let i = 0u64\n        while i < digits.len() {\n            let b = digits.byte(i)\n            if b < '0' || b > '9' {\n                fail FieldErr { index }\n            }\n            value = value * 10u64 + b.to_u64() - 48u64\n            i += 1u64\n        }\n        out.push(value)\n        index += 1u64\n    }\n    out\n}\n\npriv fn bad_index(text: str) -> u64 {\n    try {\n        let _ = parse_csv_ints(text)?\n        999u64\n    } catch {\n        FieldErr { index } => index,\n    }\n}\n\npub fn main() -> u8 {\n    let nums = parse_csv_ints(\"1, 2, 3\") ?? []\n    let bad = bad_index(\"10,x,30\")\n    if nums.len() == 3u64 && bad == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parse_csv_ints parses trimmed fields\" {\n    let nums = parse_csv_ints(\"7, 42 , 100\")?\n    assert nums.len() == 3u64\n    assert nums[0] == 7u64\n    assert nums[1] == 42u64\n    assert nums[2] == 100u64\n    assert parse_csv_ints(\"\")?.len() == 0u64\n}\n\ntest \"parse_csv_ints reports the failing field index\" {\n    assert bad_index(\"1,2,3\") == 999u64\n    assert bad_index(\"10,x,30\") == 1u64\n    assert bad_index(\",5\") == 0u64\n    assert bad_index(\"4, 5,\") == 2u64\n}\n"
+}

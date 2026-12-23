@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_rollup",
+  "title": "Bounded parallel table and rollup",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "bounded"
+  ],
+  "prompt": "Write `linear_table(n: u64) -> Vec<u64> needs { std.tasks.Tasks }` using `std.tasks.for_n_bounded<u64>(n, 3u64, ..)` returning `i * 3 + 1` for each `i < n`, and `linear_sum(n)` that sums the table. Test table order, small inputs and zero under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn linear_table(n: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<u64>(n, 3u64, |i: u64| -> u64 { i * 3u64 + 1u64 })\n}\n\npub fn linear_sum(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in linear_table(n) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        linear_sum(4u64) == 22u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"bounded table keeps index order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = linear_table(5u64)\n        assert xs.len() == 5u64\n        assert xs[0] == 1u64 && xs[1] == 4u64 && xs[4] == 13u64\n    }\n}\n\ntest \"zero length has an empty sum\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert linear_table(0u64).len() == 0u64\n        assert linear_sum(0u64) == 0u64\n        assert linear_sum(1u64) == 1u64\n    }\n}\n"
+}

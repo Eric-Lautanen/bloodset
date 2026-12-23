@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "format_hms_padded",
+  "title": "Format seconds as zero-padded HH:MM:SS",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "formatting",
+    "arithmetic"
+  ],
+  "prompt": "Write `format_hms(total: u64) -> str` that converts a count of seconds into `HH:MM:SS` with at least two digits per field and no wrap at 24 hours. Test zero, single-digit fields, hour boundaries, multi-day totals and the zero-padding helper on values below and above ten.",
+  "body": "priv fn pad2(n: u64) -> str {\n    if n < 10u64 {\n        \"0${n}\"\n    } else {\n        \"${n}\"\n    }\n}\n\npub fn format_hms(total: u64) -> str {\n    let hours = total / 3600u64\n    let minutes = (total % 3600u64) / 60u64\n    let seconds = total % 60u64\n    \"${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}\"\n}\n\npub fn main() -> u8 {\n    if format_hms(3661u64) == \"01:01:01\" && format_hms(90061u64) == \"25:01:01\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"format_hms pads every field to two digits\" {\n    assert format_hms(0u64) == \"00:00:00\"\n    assert format_hms(5u64) == \"00:00:05\"\n    assert format_hms(65u64) == \"00:01:05\"\n    assert format_hms(3661u64) == \"01:01:01\"\n}\n\ntest \"format_hms does not wrap at 24 hours\" {\n    assert format_hms(86399u64) == \"23:59:59\"\n    assert format_hms(86400u64) == \"24:00:00\"\n    assert format_hms(90061u64) == \"25:01:01\"\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_counters",
+  "title": "Count hits and misses behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "structs"
+  ],
+  "prompt": "Define a `@derive(Copy)` struct `Counters { pub hits: u64, pub misses: u64 }`. Write `record(m: Mutex<Counters>, hit: bool)` that updates the struct inside `m.with { mut c => ... }`, and `snapshot(m) -> (u64, u64)` that returns the pair under the lock. Test counting both kinds, the initial state and `Mutex.into_inner`.",
+  "body": "@derive(Copy)\npub struct Counters {\n    pub hits: u64,\n    pub misses: u64,\n}\n\npub fn record(m: Mutex<Counters>, hit: bool) {\n    m.with { mut c => {\n        if hit {\n            c.hits += 1u64\n        } else {\n            c.misses += 1u64\n        }\n    } }\n}\n\npub fn snapshot(m: Mutex<Counters>) -> (u64, u64) {\n    m.with { c => (c.hits, c.misses) }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Counters> = Mutex.new(Counters { hits: 0, misses: 0 })\n    record(m, true)\n    record(m, false)\n    let (hits, misses) = snapshot(m)\n    let _ = Mutex.into_inner(move m)\n    if hits == 1u64 && misses == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"record counts hits and misses under the lock\" {\n    let m: Mutex<Counters> = Mutex.new(Counters { hits: 0, misses: 0 })\n    record(m, true)\n    record(m, true)\n    record(m, false)\n    let total = m.with { c => c.hits + c.misses }\n    let (hits, misses) = snapshot(m)\n    assert total == 3u64 && hits == 2u64 && misses == 1u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"an untouched mutex starts at zero\" {\n    let m: Mutex<Counters> = Mutex.new(Counters { hits: 0, misses: 0 })\n    let (hits, misses) = snapshot(m)\n    assert hits == 0u64 && misses == 0u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

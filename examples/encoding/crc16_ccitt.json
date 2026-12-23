@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "crc16_ccitt",
+  "title": "CRC-16/CCITT-FALSE checksum",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "checksum",
+    "bytes"
+  ],
+  "prompt": "Implement `crc16_ccitt(data: [u8]) -> u16` with polynomial `0x1021`, initial value `0xFFFF`, no reflection and no final XOR, plus `crc16_text(text: str) -> u16`. Test the standard check vector for `123456789` (`0x29B1`), empty input, raw bytes and change sensitivity.",
+  "body": "pub fn crc16_ccitt(data: [u8]) -> u16 {\n    let crc = 0xFFFFu32\n    for b in data {\n        crc ^= b.to_u32() << 8u32\n        let bit = 0u32\n        while bit < 8u32 {\n            if (crc & 0x8000u32) != 0u32 {\n                crc = ((crc << 1u32) & 0xFFFFu32) ^ 0x1021u32\n            } else {\n                crc = (crc << 1u32) & 0xFFFFu32\n            }\n            bit += 1u32\n        }\n    }\n    crc.to_u16()\n}\n\npub fn crc16_text(text: str) -> u16 {\n    crc16_ccitt(std.bytes.of_str(text))\n}\n\npub fn main() -> u8 {\n    if crc16_text(\"123456789\") == 0x29B1u16 { 0u8 } else { 1u8 }\n}\n\ntest \"crc16 matches the CCITT-FALSE check vector\" {\n    assert crc16_text(\"123456789\") == 0x29B1u16\n    assert crc16_text(\"\") == 0xFFFFu16\n}\n\ntest \"crc16 accepts raw bytes and detects changes\" {\n    let a: Vec<u8> = [1, 2, 3]\n    let b: Vec<u8> = [1, 2, 4]\n    assert crc16_ccitt(a.view_of()) == crc16_ccitt(a.view_of())\n    assert crc16_ccitt(a.view_of()) != crc16_ccitt(b.view_of())\n    let empty: Vec<u8> = []\n    assert crc16_ccitt(empty.view_of()) == 0xFFFFu16\n}\n"
+}

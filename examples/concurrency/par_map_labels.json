@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_labels",
+  "title": "Format labels in parallel with par_map",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "strings"
+  ],
+  "prompt": "Write `labels(xs: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to format each number as `\"item-<n>\"`, and `joined(xs)` that joins the labels with `std.text.join(.., \", \")`. Test order, values and empty input under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn labels(xs: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs, |n: u64| -> str { \"item-${n}\" })\n}\n\npub fn joined(xs: Vec<u64>) -> str needs { std.tasks.Tasks } {\n    std.text.join(labels(xs), \", \")\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        joined(xs) == \"item-1, item-2\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"par_map keeps input order for labels\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [3, 1, 4]\n        let out = labels(xs)\n        assert out.len() == 3\n        assert out[0] == \"item-3\" && out[1] == \"item-1\" && out[2] == \"item-4\"\n    }\n}\n\ntest \"joined concatenates labels with commas\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert joined(none) == \"\"\n        let one: Vec<u64> = [7]\n        assert joined(one) == \"item-7\"\n    }\n}\n"
+}

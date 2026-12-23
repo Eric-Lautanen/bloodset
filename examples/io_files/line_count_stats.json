@@ -1,0 +1,11 @@
+{
+  "category": "io_files",
+  "slug": "line_count_stats",
+  "title": "Report line stats for a text file",
+  "difficulty": "beginner",
+  "tags": ["io", "memfs", "stats"],
+  "prompt": "Write `analyze(text: str) -> FileStats { lines, non_empty, longest }` that trims each line and tracks the non-empty count and the longest trimmed length. Add `analyze_file(path) -> FileStats` over MemFs. Test mixed content and an empty file.",
+  "body": "pub struct FileStats {\n    pub lines: u64,\n    pub non_empty: u64,\n    pub longest: u64,\n}\n\npub fn analyze(text: str) -> FileStats {\n    let lines = text.split(\"\\n\")\n    let non_empty = 0u64\n    let longest = 0u64\n    let i = 0u64\n    while i < lines.len() {\n        let line = lines[i].trim()\n        if line.len() > 0u64 {\n            non_empty += 1u64\n        }\n        if line.len() > longest {\n            longest = line.len()\n        }\n        i += 1u64\n    }\n    FileStats { lines: lines.len(), non_empty, longest }\n}\n\npub fn analyze_file(path: str) -> FileStats needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    analyze(text)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/notes.txt\", \"alpha\\n\\n  beta gamma  \\n\")?\n            let s = analyze_file(\"/notes.txt\")?\n            s.non_empty == 2u64 && s.longest == 10u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"analyze counts lines and tracks the longest trimmed line\" {\n    let s = analyze(\"one\\n\\ntwo two\\nthree\")\n    assert s.lines == 4u64\n    assert s.non_empty == 3u64\n    assert s.longest == 7u64\n}\n\ntest \"analyze_file handles an empty file\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        let s = analyze_file(\"/empty.txt\")?\n        assert s.lines == 1u64\n        assert s.non_empty == 0u64\n        assert s.longest == 0u64\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

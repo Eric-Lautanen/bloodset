@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "rect_geometry",
+  "title": "Rectangle area, containment and intersection",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "geometry",
+    "option"
+  ],
+  "prompt": "Define a copyable `Rect { x: u64, y: u64, w: u64, h: u64 }` with origin at the top-left. Write `rect_area(r) -> u64`, `rect_contains(r, px, py) -> bool` for half-open bounds, and `rect_intersect(a, b) -> Option<Rect>` that returns the overlapping rectangle or `.None` when the overlap has zero width or height. Test areas, edge points and overlapping, touching and disjoint rectangles.",
+  "body": "@derive(Copy, Eq)\npub struct Rect {\n    pub x: u64,\n    pub y: u64,\n    pub w: u64,\n    pub h: u64,\n}\n\npub fn rect_area(r: Rect) -> u64 {\n    r.w * r.h\n}\n\npub fn rect_contains(r: Rect, px: u64, py: u64) -> bool {\n    px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h\n}\n\npub fn rect_intersect(a: Rect, b: Rect) -> Option<Rect> {\n    let x0 = if a.x > b.x { a.x } else { b.x }\n    let y0 = if a.y > b.y { a.y } else { b.y }\n    let ax1 = a.x + a.w\n    let bx1 = b.x + b.w\n    let ay1 = a.y + a.h\n    let by1 = b.y + b.h\n    let x1 = if ax1 < bx1 { ax1 } else { bx1 }\n    let y1 = if ay1 < by1 { ay1 } else { by1 }\n    if x1 <= x0 || y1 <= y0 {\n        return .None\n    }\n    .Some(Rect { x: x0, y: y0, w: x1 - x0, h: y1 - y0 })\n}\n\npub fn main() -> u8 {\n    let a = Rect { x: 0u64, y: 0u64, w: 4u64, h: 4u64 }\n    let b = Rect { x: 2u64, y: 1u64, w: 4u64, h: 2u64 }\n    let overlap = rect_intersect(a, b) ?? Rect { x: 0u64, y: 0u64, w: 0u64, h: 0u64 }\n    if rect_area(overlap) == 4u64 && rect_contains(a, 3u64, 3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"rect area and containment use half-open bounds\" {\n    let r = Rect { x: 2u64, y: 3u64, w: 5u64, h: 4u64 }\n    assert rect_area(r) == 20u64\n    assert rect_contains(r, 2u64, 3u64)\n    assert rect_contains(r, 6u64, 6u64)\n    assert !rect_contains(r, 7u64, 6u64)\n    assert !rect_contains(r, 2u64, 7u64)\n}\n\ntest \"rect intersect finds overlap and rejects touching edges\" {\n    let a = Rect { x: 0u64, y: 0u64, w: 4u64, h: 4u64 }\n    let b = Rect { x: 2u64, y: 1u64, w: 4u64, h: 2u64 }\n    let overlap = rect_intersect(a, b) ?? Rect { x: 0u64, y: 0u64, w: 0u64, h: 0u64 }\n    assert overlap.x == 2u64 && overlap.y == 1u64\n    assert overlap.w == 2u64 && overlap.h == 2u64\n    let touching = Rect { x: 4u64, y: 0u64, w: 2u64, h: 2u64 }\n    assert rect_intersect(a, touching) is .None\n    let far = Rect { x: 10u64, y: 10u64, w: 1u64, h: 1u64 }\n    assert rect_intersect(a, far) is .None\n}\n"
+}

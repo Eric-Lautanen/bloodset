@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "bloom_filter",
+  "title": "Bloom filter with two FNV hashes",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "bloom-filter",
+    "hashing"
+  ],
+  "prompt": "Implement a simple Bloom filter `Bloom { blocks: Vec<u64>, bits: u64 }` using two seeded FNV-1a hashes over bytes: `new_bloom(bits)`, `bloom_add(b, item)` and `bloom_might_contain(b, item)`. Test that added items are always reported present, that the bit blocks fill up, and that an unrelated item is reported absent.",
+  "body": "pub struct Bloom {\n    pub blocks: Vec<u64>,\n    pub bits: u64,\n}\n\n@overflow(wrap)\npriv fn hash_bytes(data: [u8], seed: u64) -> u64 {\n    let h = seed ^ 1469598103934665603u64\n    for byte in data {\n        h = (h ^ byte.to_u64()) * 1099511628211u64\n    }\n    h\n}\n\npub fn new_bloom(bits: u64) -> Bloom {\n    let blocks: Vec<u64> = []\n    let count = (bits + 63u64) / 64u64\n    let i = 0u64\n    while i < count {\n        blocks.push(0u64)\n        i += 1u64\n    }\n    Bloom { blocks, bits }\n}\n\npriv fn set_bit(mut b: Bloom, index: u64) {\n    let block = index / 64u64\n    let offset = index % 64u64\n    b.blocks[block] = b.blocks[block] | (1u64 << offset)\n}\n\npriv fn bit_at(b: Bloom, index: u64) -> bool {\n    let block = index / 64u64\n    let offset = index % 64u64\n    (b.blocks[block] >> offset) % 2u64 == 1u64\n}\n\npub fn bloom_add(mut b: Bloom, item: str) {\n    let data = std.bytes.of_str(item)\n    let h1 = hash_bytes(data, 1u64) % b.bits\n    let h2 = hash_bytes(data, 2u64) % b.bits\n    set_bit(mut b, h1)\n    set_bit(mut b, h2)\n}\n\npub fn bloom_might_contain(b: Bloom, item: str) -> bool {\n    let data = std.bytes.of_str(item)\n    let h1 = hash_bytes(data, 1u64) % b.bits\n    let h2 = hash_bytes(data, 2u64) % b.bits\n    bit_at(b, h1) && bit_at(b, h2)\n}\n\npub fn main() -> u8 {\n    let b = new_bloom(128u64)\n    bloom_add(mut b, \"alpha\")\n    if bloom_might_contain(b, \"alpha\") { 0 } else { 1 }\n}\n\ntest \"bloom filter remembers added items\" {\n    let b = new_bloom(256u64)\n    bloom_add(mut b, \"apple\")\n    bloom_add(mut b, \"banana\")\n    bloom_add(mut b, \"cherry\")\n    assert bloom_might_contain(b, \"apple\")\n    assert bloom_might_contain(b, \"banana\")\n    assert bloom_might_contain(b, \"cherry\")\n    assert b.blocks.len() == 4u64\n}\n\ntest \"bloom filter rejects unrelated items\" {\n    let b = new_bloom(256u64)\n    bloom_add(mut b, \"apple\")\n    assert !bloom_might_contain(b, \"zebra-crossing-42\")\n    let empty = new_bloom(64u64)\n    assert !bloom_might_contain(empty, \"anything\")\n}\n"
+}

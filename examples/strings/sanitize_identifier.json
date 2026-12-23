@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "sanitize_identifier",
+  "title": "Turn arbitrary text into a snake_case identifier",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "bytes",
+    "identifiers"
+  ],
+  "prompt": "Write `sanitize_identifier(raw: str) -> str` that keeps ASCII letters and digits, turns each run of other bytes into a single underscore, trims leading and trailing underscores, prefixes `field_` when the result starts with a digit, and returns `field` when nothing remains. Test spaces, punctuation, leading digits, repeated separators and all-symbol input.",
+  "body": "priv fn is_alnum_byte(b: u8) -> bool {\n    (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')\n}\n\npub fn sanitize_identifier(raw: str) -> str {\n    let out = \"\"\n    let i = 0u64\n    while i < raw.len() {\n        let b = raw.byte(i)\n        if is_alnum_byte(b) {\n            out = \"${out}${raw[i..i + 1u64]}\"\n        } else if out.len() > 0u64 && !out.ends_with(\"_\") {\n            out = \"${out}_\"\n        }\n        i += 1u64\n    }\n    while out.ends_with(\"_\") {\n        out = out[0u64..out.len() - 1u64].clone()\n    }\n    if out.len() == 0u64 {\n        return \"field\"\n    }\n    let first = out.byte(0u64)\n    if first >= '0' && first <= '9' {\n        return \"field_${out}\"\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let a = sanitize_identifier(\"  User Name!! \")\n    let b = sanitize_identifier(\"123abc\")\n    if a == \"User_Name\" && b == \"field_123abc\" { 0u8 } else { 1u8 }\n}\n\ntest \"sanitize_identifier collapses separators\" {\n    assert sanitize_identifier(\"  User Name!! \") == \"User_Name\"\n    assert sanitize_identifier(\"a---b___c\") == \"a_b_c\"\n    assert sanitize_identifier(\"hello\") == \"hello\"\n}\n\ntest \"sanitize_identifier handles digits and symbols\" {\n    assert sanitize_identifier(\"123abc\") == \"field_123abc\"\n    assert sanitize_identifier(\"9\") == \"field_9\"\n    assert sanitize_identifier(\"!!!\") == \"field\"\n    assert sanitize_identifier(\"\") == \"field\"\n}\n"
+}

@@ -1,0 +1,9 @@
+{
+  "category": "services",
+  "slug": "stdio_first_line",
+  "title": "Read one trimmed line at a time from stdin",
+  "difficulty": "intermediate",
+  "tags": ["services", "stdio", "lines"],
+  "prompt": "Write `first_line() -> str` needing `std.sys.Stdio` that reads one line with `StdinLineReader.next_line()?`, trims it, and returns `empty` when input is exhausted. Test a padded fed line and the exhausted case under `provide { std.sys.Stdio.Capture }`.",
+  "body": "pub fn first_line() -> str needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    match reader.next_line()? {\n        .Some(line) => line.trim().clone(),\n        .None => \"empty\",\n    }\n}\n\npub fn main() -> u8 {\n    let answer: str = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  Ada  \\nsecond\\n\")\n        try {\n            first_line()?\n        } catch {\n            std.sys.IoError { .. } => \"error\",\n            std.Malformed { .. } => \"error\",\n            std.io.TooLong { .. } => \"error\",\n        }\n    }\n    if answer == \"Ada\" { 0u8 } else { 1u8 }\n}\n\ntest \"first_line returns the trimmed first line\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  Ada  \\nsecond\\n\")\n        assert first_line()? == \"Ada\"\n    }\n}\n\ntest \"empty input returns the empty marker\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        assert first_line()? == \"empty\"\n    }\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_zip_map",
+  "title": "Generic zip_map combining two vectors with a closure",
+  "difficulty": "advanced",
+  "tags": [
+    "generics",
+    "closures",
+    "vec"
+  ],
+  "prompt": "Write `zip_map<T: std.Copy, U: std.Copy, V>(xs: Vec<T>, ys: Vec<U>, f: |T, U| -> V) -> Vec<V>` that pairs elements by index and stops at the shorter vector. Test equal lengths with numeric types, mismatched lengths keeping the shorter prefix, mixing signed and unsigned inputs into text, and empty input.",
+  "body": "pub fn zip_map<T: std.Copy, U: std.Copy, V>(xs: Vec<T>, ys: Vec<U>, f: |T, U| -> V) -> Vec<V> {\n    let n = if xs.len() < ys.len() { xs.len() } else { ys.len() }\n    let out: Vec<V> = []\n    let i = 0u64\n    while i < n {\n        out.push(f(xs[i], ys[i]))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    let ys: Vec<u64> = [10, 20, 30]\n    let sums = zip_map(xs, ys, |a: u64, b: u64| -> u64 { a + b })\n    if sums.len() == 3u64 && sums[2] == 33u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zip_map combines equal-length vectors\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let ys: Vec<u64> = [10, 20, 30]\n    let sums = zip_map(xs, ys, |a: u64, b: u64| -> u64 { a + b })\n    assert sums.len() == 3u64\n    assert sums[0] == 11u64 && sums[1] == 22u64 && sums[2] == 33u64\n}\n\ntest \"zip_map stops at the shorter vector\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let ys: Vec<i64> = [-5, -6]\n    let deltas = zip_map(xs, ys, |a: u64, b: i64| -> i64 { a.to_i64() + b })\n    assert deltas.len() == 2u64\n    assert deltas[0] == -4i64 && deltas[1] == -4i64\n}\n\ntest \"zip_map changes type and accepts empty input\" {\n    let flags: Vec<u8> = [1, 0]\n    let nums: Vec<u64> = [7, 8]\n    let labels = zip_map(flags, nums, |f: u8, n: u64| -> str { if f == 1u8 { \"on ${n}\" } else { \"off ${n}\" } })\n    assert labels.len() == 2u64\n    assert labels[0] == \"on 7\" && labels[1] == \"off 8\"\n    let empty: Vec<u8> = []\n    let more: Vec<u64> = [1]\n    let none = zip_map(empty, more, |f: u8, n: u64| -> str { \"${f}${n}\" })\n    assert none.len() == 0u64\n}\n",
+  "engine": "vm"
+}

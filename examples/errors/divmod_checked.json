@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "divmod_checked",
+  "title": "Checked division with an Option wrapper",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "arithmetic"
+  ],
+  "prompt": "Define a failure `DivError { divisor: u64 }` and write `divmod(a: u64, b: u64) -> (u64, u64) fails { DivError }` returning the quotient and remainder, failing when `b` is zero. Add `safe_divmod(a, b) -> Option<(u64, u64)>` that catches the failure and returns `.None`. Test normal division, zero divisors and the failure payload.",
+  "body": "@derive(Copy, Eq)\npub struct DivError {\n    pub divisor: u64,\n}\n\npub fn divmod(a: u64, b: u64) -> (u64, u64) fails { DivError } {\n    if b == 0u64 {\n        fail DivError { divisor: 0u64 }\n    }\n    (a / b, a % b)\n}\n\npub fn safe_divmod(a: u64, b: u64) -> Option<(u64, u64)> {\n    try {\n        .Some(divmod(a, b)?)\n    } catch {\n        DivError { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let (q, r) = divmod(17u64, 5u64) ?? (0u64, 0u64)\n    if q == 3u64 && r == 2u64 && safe_divmod(9u64, 0u64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"divmod returns quotient and remainder\" {\n    let (q, r) = divmod(17u64, 5u64)?\n    assert q == 3u64 && r == 2u64\n    let (q2, r2) = divmod(20u64, 4u64)?\n    assert q2 == 5u64 && r2 == 0u64\n}\n\ntest \"divmod fails on zero and safe_divmod returns None\" {\n    assert safe_divmod(12u64, 3u64) == .Some((4u64, 0u64))\n    assert safe_divmod(1u64, 0u64) is .None\n    let seen = try {\n        let _ = divmod(1u64, 0u64)?\n        9u64\n    } catch {\n        DivError { divisor } => divisor,\n    }\n    assert seen == 0u64\n}\n"
+}

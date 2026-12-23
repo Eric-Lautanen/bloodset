@@ -1,0 +1,15 @@
+{
+  "category": "generics",
+  "slug": "generic_minmax",
+  "title": "Generic minmax returning both extremes",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "functions",
+    "option",
+    "comparators"
+  ],
+  "prompt": "Write `minmax<T: std.Copy>(xs: Vec<T>, less: fn(T, T) -> bool) -> Option<(T, T)>` that scans once and returns the minimum and maximum under the `less` comparator, or `None` for an empty vector. Add comparators for `u64` ascending and `i64` descending. Test multi-element lists, single elements, reversed ordering and empty input.",
+  "body": "pub fn minmax<T: std.Copy>(xs: Vec<T>, less: fn(T, T) -> bool) -> Option<(T, T)> {\n    if xs.len() == 0u64 {\n        return .None\n    }\n    let lo = xs[0]\n    let hi = xs[0]\n    let i = 1u64\n    while i < xs.len() {\n        let x = xs[i]\n        if less(x, lo) {\n            lo = x\n        }\n        if less(hi, x) {\n            hi = x\n        }\n        i += 1u64\n    }\n    .Some((lo, hi))\n}\n\npriv fn less_u64(a: u64, b: u64) -> bool {\n    a < b\n}\n\npriv fn greater_i64(a: i64, b: i64) -> bool {\n    a > b\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [9, 4, 7]\n    let bounds = minmax(xs, less_u64)\n    if bounds == .Some((4, 9)) { 0u8 } else { 1u8 }\n}\n\ntest \"minmax finds both extremes with ascending order\" {\n    let xs: Vec<u64> = [9, 4, 7, 4, 12]\n    assert minmax(xs, less_u64) == .Some((4, 12))\n}\n\ntest \"minmax respects a reversed comparator\" {\n    let ys: Vec<i64> = [-3, 5, 1]\n    assert minmax(ys, greater_i64) == .Some((5, -3))\n}\n\ntest \"minmax handles single elements and empty input\" {\n    let one: Vec<u64> = [42]\n    assert minmax(one, less_u64) == .Some((42, 42))\n    let empty: Vec<u64> = []\n    assert minmax(empty, less_u64) is .None\n}\n",
+  "engine": "vm"
+}

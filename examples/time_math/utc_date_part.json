@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "utc_date_part",
+  "title": "Extract the UTC calendar date from an RFC 3339 timestamp",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "rfc3339",
+    "utc"
+  ],
+  "prompt": "Write `utc_date(ts: str) -> Option<str>` using `std.time.parse_rfc3339`, `std.time.utc` and `std.time.format_datetime_utc` that returns the `YYYY-MM-DD` date of the timestamp in UTC. Return `None` for malformed input. Test timestamps already in UTC, offsets that roll to the previous or next day, and invalid timestamps.",
+  "body": "pub fn utc_date(ts: str) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        let text = std.time.format_datetime_utc(std.time.utc(t))\n        Option.Some(text[0..10].clone())\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if utc_date(\"2024-03-01T01:00:00+02:00\") == Option.Some(\"2024-02-29\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"utc_date keeps the day for UTC timestamps\" {\n    assert utc_date(\"2024-01-15T12:30:00Z\") == .Some(\"2024-01-15\")\n    assert utc_date(\"2024-01-15T23:59:59Z\") == .Some(\"2024-01-15\")\n}\n\ntest \"utc_date rolls the day for positive and negative offsets\" {\n    assert utc_date(\"2024-03-01T01:00:00+02:00\") == .Some(\"2024-02-29\")\n    assert utc_date(\"2023-12-31T23:30:00-01:00\") == .Some(\"2024-01-01\")\n}\n\ntest \"utc_date returns None for malformed timestamps\" {\n    assert utc_date(\"2024-01-15\") is .None\n    assert utc_date(\"bad\") is .None\n}\n",
+  "engine": "vm"
+}

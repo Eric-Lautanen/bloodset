@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "uuid_nil_roundtrip",
+  "title": "Nil UUID checks and text round-trips",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "uuid",
+    "parsing"
+  ],
+  "prompt": "Write `is_nil(raw: str) -> bool` that parses a UUID and compares its text with `std.Uuid.nil().text()`, and `roundtrip(raw: str) -> Option<str>` that parses and returns `text()`. Call both from `main` and test the nil id, a v7 id built with `std.Uuid.v7_from`, and malformed input.",
+  "body": "pub fn is_nil(raw: str) -> bool {\n    try {\n        let u = std.Uuid.parse(raw)?\n        u.text() == std.Uuid.nil().text()\n    } catch {\n        std.Malformed { .. } => false,\n    }\n}\n\npub fn roundtrip(raw: str) -> Option<str> {\n    try {\n        Option.Some(std.Uuid.parse(raw)?.text())\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let nil_text = std.Uuid.nil().text()\n    if is_nil(nil_text) && roundtrip(nil_text) == .Some(nil_text) { 0u8 } else { 1u8 }\n}\n\ntest \"the nil uuid is recognized\" {\n    let text = std.Uuid.nil().text()\n    assert text == \"00000000-0000-0000-0000-000000000000\"\n    assert is_nil(text)\n}\n\ntest \"generated v7 ids are not nil and round-trip\" {\n    let id = std.Uuid.v7_from(1_700_000_000_000u64, 1u64, 2u64)\n    let text = id.text()\n    assert !is_nil(text)\n    assert text.len() == 36\n    let again = roundtrip(text.clone())\n    assert again == .Some(text)\n}\n\ntest \"malformed text is rejected\" {\n    assert !is_nil(\"not-a-uuid\")\n    assert !is_nil(\"\")\n    assert roundtrip(\"not-a-uuid\") is .None\n    assert roundtrip(\"\") is .None\n}\n"
+}

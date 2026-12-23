@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "dedupe_lines",
+  "title": "Remove duplicate lines while keeping order",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "lines",
+    "map"
+  ],
+  "prompt": "Write `dedupe_lines(text: str) -> str` that splits `text` on newlines, keeps the first occurrence of each line, drops later duplicates and joins the kept lines with newlines. Use a `Map<str, bool>` to track seen lines. Test duplicates, repeated empty lines and empty input.",
+  "body": "pub fn dedupe_lines(text: str) -> str {\n    if text.len() == 0u64 {\n        return \"\"\n    }\n    let seen: Map<str, bool> = Map.new()\n    let out = \"\"\n    let first = true\n    for line in text.split(\"\\n\") {\n        let already = seen.lookup(line) ?? false\n        if !already {\n            seen.insert(line.clone(), true)\n            if first {\n                out = line.clone()\n                first = false\n            } else {\n                out = \"${out}\\n${line}\"\n            }\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let a = dedupe_lines(\"a\\nb\\na\\nc\\nb\")\n    let b = dedupe_lines(\"\")\n    if a == \"a\\nb\\nc\" && b == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"dedupe_lines keeps the first occurrence of each line\" {\n    assert dedupe_lines(\"a\\nb\\na\\nc\\nb\") == \"a\\nb\\nc\"\n    assert dedupe_lines(\"one\\none\\none\") == \"one\"\n    assert dedupe_lines(\"x\\ny\") == \"x\\ny\"\n}\n\ntest \"dedupe_lines collapses repeated empty lines and keeps empty input\" {\n    assert dedupe_lines(\"a\\n\\na\\n\") == \"a\\n\"\n    assert dedupe_lines(\"\") == \"\"\n    assert dedupe_lines(\"\\n\\n\") == \"\"\n}\n"
+}

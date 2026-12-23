@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "subcommand_convert",
+  "title": "Typed subcommands with positional u64 values",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "derive",
+    "subcommands"
+  ],
+  "prompt": "Define a `@derive(cli.Command)` enum named `conv` with a `Double { value: u64 }` subcommand (positional `value`) and a `Shift { value: u64, by: u64 }` subcommand where `-b` defaults to `1`. Add `run(cmd: Command) -> u64`, call it from `main` via `cli.parse<Command>`, and test parsing, usage errors and help output.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"conv\", about: \"Convert numbers\", version: \"0.3.0\")\npub enum Command {\n    @cli.Command(help: \"Double a value\")\n    Double {\n        @cli.Command(positional: true, help: \"Value to double\")\n        value: u64,\n    },\n    @cli.Command(help: \"Add an offset\")\n    Shift {\n        @cli.Command(positional: true, help: \"Value to shift\")\n        value: u64,\n        @cli.Command(short: \"b\", default: \"1\", help: \"Offset to add\")\n        by: u64,\n    },\n}\n\npub fn run(cmd: Command) -> u64 {\n    match cmd {\n        .Double { value } => value * 2u64,\n        .Shift { value, by } => value + by,\n    }\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = provide { std.sys.SystemEnv } { std.os.args() }\n    let parsed: Option<Command> = try {\n        Option.Some(cli.parse<Command>(argv)?)\n    } catch {\n        cli.Usage { .. } => Option.None,\n    }\n    match parsed {\n        .Some(c) => {\n            let _ = run(c)\n            0u8\n        },\n        .None => 2u8,\n    }\n}\n\ntest \"double and shift subcommands compute results\" {\n    let d: Command = cli.parse<Command>([\"double\", \"21\"])?\n    assert run(d) == 42u64\n    let s: Command = cli.parse<Command>([\"shift\", \"10\", \"-b\", \"5\"])?\n    assert run(s) == 15u64\n    let defaulted: Command = cli.parse<Command>([\"shift\", \"10\"])?\n    assert run(defaulted) == 11u64\n}\n\ntest \"unknown subcommands and bad numbers are usage errors\" {\n    let unknown: bool = try {\n        let _ = cli.parse<Command>([\"triple\", \"1\"])?\n        false\n    } catch {\n        cli.Usage { .. } => true,\n    }\n    assert unknown\n    let bad: bool = try {\n        let _ = cli.parse<Command>([\"double\", \"abc\"])?\n        false\n    } catch {\n        cli.Usage { .. } => true,\n    }\n    assert bad\n}\n\ntest \"help lists every subcommand\" {\n    let spec: cli.Spec = cli.describe<Command>(\"\")\n    let page: str = cli.help(spec, cli.ROOT_CMD, cli.HelpLevel.Long)\n    assert page.contains(\"double\") && page.contains(\"shift\") && page.contains(\"conv\")\n}\n"
+}

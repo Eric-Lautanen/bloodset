@@ -1,0 +1,9 @@
+{
+  "category": "services",
+  "slug": "missing_env_list",
+  "title": "Report all unset environment variables",
+  "difficulty": "beginner",
+  "tags": ["services", "env", "reporting"],
+  "prompt": "Write `missing_vars(names: Vec<str>) -> Vec<str>` needing `std.sys.Env` that collects every name for which `Env.var` returns `None`, preserving order. Test all-present and partial configurations under `provide { std.sys.Env.Test }`.",
+  "body": "pub fn missing_vars(names: Vec<str>) -> Vec<str> needs { std.sys.Env } {\n    let missing: Vec<str> = []\n    for name in names {\n        if std.sys.Env.var(name) is .None {\n            missing.push(name.clone())\n        }\n    }\n    missing\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"A\", \"B\"]\n    let missing: Vec<str> = provide { std.sys.Env.Test } {\n        missing_vars(names)\n    }\n    if missing.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"all variables present leaves the list empty\" {\n    provide { std.sys.Env.Test } {\n        let names: Vec<str> = [\"HOST\", \"PORT\"]\n        std.sys.Env.Test.set(\"HOST\", \"localhost\")\n        std.sys.Env.Test.set(\"PORT\", \"8080\")\n        let missing = missing_vars(names)\n        assert missing.len() == 0u64\n    }\n}\n\ntest \"missing_vars keeps only unset names in order\" {\n    provide { std.sys.Env.Test } {\n        let names: Vec<str> = [\"HOST\", \"PORT\", \"MODE\"]\n        std.sys.Env.Test.set(\"PORT\", \"8080\")\n        let missing = missing_vars(names)\n        assert missing.len() == 2u64\n        assert missing[0] == \"HOST\" && missing[1] == \"MODE\"\n    }\n}\n"
+}

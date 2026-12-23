@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "pager_next_prev",
+  "title": "A bounded pager view in a TUI",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "testapp",
+    "navigation"
+  ],
+  "prompt": "Create a `pkg/tui` pager with `State { page: u64, pages: u64 }`, `Msg { Next, Prev }`, a `draw` showing `Page N of M` and two buttons, and `update` that moves forward and backward without leaving `1..pages`. Call the helpers from `main` and test clamping and button presses.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Next,\n    Prev,\n}\n\n@derive(Copy)\npub struct State {\n    pub page: u64,\n    pub pages: u64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Page ${s.page} of ${s.pages}\", .{ bold: true })\n        v.button(\"next\", \"Next\", .Next)\n        v.button(\"prev\", \"Prev\", .Prev)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Next => if s.page < s.pages { s.page += 1u64 },\n        .Prev => if s.page > 1u64 { s.page -= 1u64 },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"next and prev stay inside the page range\" {\n    let state = State { page: 1u64, pages: 3u64 }\n    update(mut state, .Prev)\n    assert state.page == 1u64\n    update(mut state, .Next)\n    update(mut state, .Next)\n    assert state.page == 3u64\n    update(mut state, .Next)\n    assert state.page == 3u64\n    update(mut state, .Prev)\n    assert state.page == 2u64\n}\n\ntest \"a single page pager never moves\" {\n    let state = State { page: 1u64, pages: 1u64 }\n    update(mut state, .Next)\n    update(mut state, .Prev)\n    assert state.page == 1u64\n}\n\ntest \"the frame shows the page and the next button advances it\" {\n    let state = State { page: 1u64, pages: 3u64 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Page 1 of 3\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.page == 2u64\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Page 2 of 3\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

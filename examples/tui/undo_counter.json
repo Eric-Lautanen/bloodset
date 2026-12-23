@@ -1,0 +1,11 @@
+{
+  "category": "tui",
+  "slug": "undo_counter",
+  "title": "TUI counter with single-step undo",
+  "difficulty": "intermediate",
+  "tags": ["tui", "state", "undo"],
+  "prompt": "Build a terminal UI counter that remembers its previous value: `Msg { Add, Undo }`, `State { value, previous }`, `update` incrementing while saving the old value on `.Add` and swapping values on `.Undo`, and `draw` showing the value, previous value and both buttons. Test swaps and button presses through `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Add, Undo }\n\n@derive(Copy)\npub struct State {\n    pub value: u64,\n    pub previous: u64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Value: ${s.value} (prev ${s.previous})\", .{ bold: true })\n        v.button(\"add\", \"Add one\", .Add)\n        v.button(\"undo\", \"Undo\", .Undo)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Add => {\n            s.previous = s.value\n            s.value += 1\n        },\n        .Undo => {\n            let current = s.value\n            s.value = s.previous\n            s.previous = current\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"undo swaps back to the previous value\" {\n    let state = State { value: 0, previous: 0 }\n    update(mut state, .Add)\n    update(mut state, .Add)\n    assert state.value == 2 && state.previous == 1\n    update(mut state, .Undo)\n    assert state.value == 1 && state.previous == 2\n    update(mut state, .Undo)\n    assert state.value == 2\n}\n\ntest \"the frame renders the value and buttons\" {\n    let state = State { value: 3, previous: 2 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Value: 3 (prev 2)\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.value == 4 && state.previous == 3\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

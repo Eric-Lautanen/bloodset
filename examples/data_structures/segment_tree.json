@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "segment_tree",
+  "title": "Iterative segment tree for range sums",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "segment-tree",
+    "range-query"
+  ],
+  "prompt": "Implement an iterative segment tree `SegTree { size: u64, sum: Vec<u64> }` with `new_seg_tree(xs)` padding to the next power of two, `seg_update(t, index, value)` that replaces one element, and `seg_query(t, lo, hi)` returning the sum over `[lo, hi)`. Test range queries across node boundaries and updates.",
+  "body": "pub struct SegTree {\n    pub size: u64,\n    pub sum: Vec<u64>,\n}\n\npub fn new_seg_tree(xs: Vec<u64>) -> SegTree {\n    let size = 1u64\n    while size < xs.len() {\n        size *= 2u64\n    }\n    let sum: Vec<u64> = []\n    let i = 0u64\n    while i < size * 2u64 {\n        sum.push(0u64)\n        i += 1u64\n    }\n    let j = 0u64\n    while j < xs.len() {\n        sum[size + j] = xs[j]\n        j += 1u64\n    }\n    let k = size\n    while k > 1u64 {\n        k -= 1u64\n        sum[k] = sum[k * 2u64] + sum[k * 2u64 + 1u64]\n    }\n    SegTree { size, sum }\n}\n\npub fn seg_update(mut t: SegTree, index: u64, value: u64) {\n    let pos = t.size + index\n    t.sum[pos] = value\n    while pos > 1u64 {\n        pos = pos / 2u64\n        t.sum[pos] = t.sum[pos * 2u64] + t.sum[pos * 2u64 + 1u64]\n    }\n}\n\npub fn seg_query(t: SegTree, lo: u64, hi: u64) -> u64 {\n    let l = t.size + lo\n    let r = t.size + hi\n    let total = 0u64\n    while l < r {\n        if l % 2u64 == 1u64 {\n            total += t.sum[l]\n            l += 1u64\n        }\n        if r % 2u64 == 1u64 {\n            r -= 1u64\n            total += t.sum[r]\n        }\n        l /= 2u64\n        r /= 2u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let t = new_seg_tree([1u64, 2u64, 3u64, 4u64, 5u64])\n    seg_update(mut t, 2u64, 30u64)\n    if seg_query(t, 1u64, 4u64) == 36u64 { 0u8 } else { 1u8 }\n}\n\ntest \"segment tree answers range sums\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    let t = new_seg_tree(xs)\n    assert seg_query(t, 0u64, 5u64) == 15u64\n    assert seg_query(t, 1u64, 4u64) == 9u64\n    assert seg_query(t, 2u64, 3u64) == 3u64\n    assert seg_query(t, 3u64, 3u64) == 0u64\n}\n\ntest \"segment tree updates replace one leaf\" {\n    let xs: Vec<u64> = [3u64, 1u64, 4u64, 1u64, 5u64, 9u64, 2u64]\n    let t = new_seg_tree(xs)\n    seg_update(mut t, 1u64, 10u64)\n    assert seg_query(t, 0u64, 3u64) == 17u64\n    assert seg_query(t, 0u64, 7u64) == 34u64\n    seg_update(mut t, 0u64, 0u64)\n    assert seg_query(t, 0u64, 2u64) == 10u64\n}\n"
+}

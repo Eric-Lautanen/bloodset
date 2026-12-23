@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "indent_lines",
+  "title": "Indent every line of a block of text",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "split",
+    "formatting"
+  ],
+  "prompt": "Write `indent_lines(text: str, prefix: str) -> str` that splits `text` on newlines and puts `prefix` at the start of every line, including empty lines, then joins them with newlines. Return an empty string for empty input. Test a single line, multiple lines, an indented block and trailing newlines.",
+  "body": "pub fn indent_lines(text: str, prefix: str) -> str {\n    if text.len() == 0u64 {\n        return \"\"\n    }\n    let out = \"\"\n    let first = true\n    for line in text.split(\"\\n\") {\n        if first {\n            out = \"${prefix}${line}\"\n            first = false\n        } else {\n            out = \"${out}\\n${prefix}${line}\"\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let a = indent_lines(\"one\\ntwo\", \"> \")\n    let b = indent_lines(\"\", \"> \")\n    if a == \"> one\\n> two\" && b == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"indent_lines prefixes each line\" {\n    assert indent_lines(\"one\", \"## \") == \"## one\"\n    assert indent_lines(\"one\\ntwo\", \"> \") == \"> one\\n> two\"\n    assert indent_lines(\"a\\nb\\nc\", \"  \") == \"  a\\n  b\\n  c\"\n}\n\ntest \"indent_lines keeps empty lines and handles empty input\" {\n    assert indent_lines(\"a\\n\\nb\", \"- \") == \"- a\\n- \\n- b\"\n    assert indent_lines(\"a\\n\", \"| \") == \"| a\\n| \"\n    assert indent_lines(\"\", \"- \") == \"\"\n}\n"
+}

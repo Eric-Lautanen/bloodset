@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "order_items",
+  "title": "Order totals from line items",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "money"
+  ],
+  "prompt": "Model `LineItem { name: str, price_cents: u64, qty: u64 }` and `Order { items: Vec<LineItem>, tax_bps: u64 }`. Write `line_total(item) -> u64`, `order_subtotal(order) -> u64`, `order_tax(order) -> u64` (subtotal times `tax_bps` divided by 10000, truncated), `order_total(order) -> u64`, and `order_summary(order) -> str`. Test an order with several quantities and a tax rate.",
+  "body": "pub struct LineItem {\n    pub name: str,\n    pub price_cents: u64,\n    pub qty: u64,\n}\n\npub struct Order {\n    pub items: Vec<LineItem>,\n    pub tax_bps: u64,\n}\n\npub fn line_total(item: LineItem) -> u64 {\n    item.price_cents * item.qty\n}\n\npub fn order_subtotal(order: Order) -> u64 {\n    let total = 0u64\n    for item in order.items {\n        total += line_total(item)\n    }\n    total\n}\n\npub fn order_tax(order: Order) -> u64 {\n    order_subtotal(order) * order.tax_bps / 10000u64\n}\n\npub fn order_total(order: Order) -> u64 {\n    order_subtotal(order) + order_tax(order)\n}\n\npub fn order_summary(order: Order) -> str {\n    \"${order.items.len()} items, total ${order_total(order)} cents\"\n}\n\npub fn main() -> u8 {\n    let items: Vec<LineItem> = [\n        LineItem { name: \"bolt\", price_cents: 250u64, qty: 4u64 },\n        LineItem { name: \"nut\", price_cents: 100u64, qty: 10u64 },\n    ]\n    let order = Order { items, tax_bps: 800u64 }\n    if order_total(order) == 2160u64 && order_summary(order).len() > 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"order totals include quantity and tax\" {\n    let items: Vec<LineItem> = [\n        LineItem { name: \"pen\", price_cents: 150u64, qty: 2u64 },\n        LineItem { name: \"pad\", price_cents: 400u64, qty: 1u64 },\n    ]\n    let order = Order { items, tax_bps: 1000u64 }\n    assert order_subtotal(order) == 700u64\n    assert order_tax(order) == 70u64\n    assert order_total(order) == 770u64\n    assert order_summary(order) == \"2 items, total 770 cents\"\n}\n\ntest \"empty order totals zero\" {\n    let items: Vec<LineItem> = []\n    let order = Order { items, tax_bps: 500u64 }\n    assert order_subtotal(order) == 0u64\n    assert order_total(order) == 0u64\n}\n"
+}

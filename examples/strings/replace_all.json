@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "replace_all",
+  "title": "Replace every occurrence of a substring",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "search",
+    "replace"
+  ],
+  "prompt": "Write `replace_all(text: str, needle: str, replacement: str) -> str` that scans `text` left to right and replaces every non-overlapping occurrence of `needle` with `replacement`. An empty needle returns a copy of `text`. Test multiple matches, adjacent matches, a needle that is not found and an empty needle.",
+  "body": "pub fn replace_all(text: str, needle: str, replacement: str) -> str {\n    if needle.len() == 0u64 || text.len() == 0u64 {\n        return text.clone()\n    }\n    let out = \"\"\n    let start = 0u64\n    let i = 0u64\n    while i + needle.len() <= text.len() {\n        if text[i..i + needle.len()] == needle {\n            out = \"${out}${text[start..i]}${replacement}\"\n            i += needle.len()\n            start = i\n        } else {\n            i += 1u64\n        }\n    }\n    \"${out}${text[start..text.len()]}\"\n}\n\npub fn main() -> u8 {\n    let a = replace_all(\"one two one\", \"one\", \"1\")\n    let b = replace_all(\"aaa\", \"aa\", \"X\")\n    if a == \"1 two 1\" && b == \"Xa\" { 0u8 } else { 1u8 }\n}\n\ntest \"replace_all replaces non-overlapping matches\" {\n    assert replace_all(\"one two one\", \"one\", \"1\") == \"1 two 1\"\n    assert replace_all(\"aaa\", \"aa\", \"X\") == \"Xa\"\n    assert replace_all(\"a-b-c\", \"-\", \"::\") == \"a::b::c\"\n}\n\ntest \"replace_all keeps text when nothing matches or needle is empty\" {\n    assert replace_all(\"hello\", \"z\", \"!\") == \"hello\"\n    assert replace_all(\"hello\", \"\", \"!\") == \"hello\"\n    assert replace_all(\"\", \"a\", \"b\") == \"\"\n    assert replace_all(\"aaaa\", \"a\", \"\") == \"\"\n}\n"
+}

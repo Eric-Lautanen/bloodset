@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "binary_bits",
+  "title": "Format and parse 8-bit binary strings",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "binary",
+    "strings"
+  ],
+  "prompt": "Write `to_binary8(n: u8) -> str` that renders exactly eight `0`/`1` characters from the most significant bit down, and `from_binary8(s: str) -> Option<u8>` that parses an eight-character binary string and rejects wrong lengths or other characters. Test known values and round-trips.",
+  "body": "pub fn to_binary8(n: u8) -> str {\n    let out = std.bytes.Bytes.new()\n    let bit = 8u64\n    while bit > 0u64 {\n        bit -= 1u64\n        if ((n.to_u64() >> bit) & 1u64) == 1u64 {\n            out.push_byte(49u8)\n        } else {\n            out.push_byte(48u8)\n        }\n    }\n    out.to_str() ?? \"00000000\"\n}\n\npub fn from_binary8(s: str) -> Option<u8> {\n    if s.len() != 8u64 {\n        return .None\n    }\n    let value = 0u64\n    let i = 0u64\n    while i < 8u64 {\n        let c = s.byte(i)\n        if c == 48u8 {\n            value <<= 1u64\n        } else if c == 49u8 {\n            value = (value << 1u64) | 1u64\n        } else {\n            return .None\n        }\n        i += 1u64\n    }\n    .Some(value.to_u8())\n}\n\npub fn main() -> u8 {\n    if to_binary8(10u8) == \"00001010\" && from_binary8(\"00001010\") == .Some(10u8) { 0u8 } else { 1u8 }\n}\n\ntest \"to_binary8 renders all eight bits\" {\n    assert to_binary8(0u8) == \"00000000\"\n    assert to_binary8(5u8) == \"00000101\"\n    assert to_binary8(170u8) == \"10101010\"\n    assert to_binary8(255u8) == \"11111111\"\n}\n\ntest \"from_binary8 parses every byte value back\" {\n    let values: Vec<u8> = [0u8, 1u8, 127u8, 128u8, 255u8]\n    for v in values {\n        assert from_binary8(to_binary8(v)) == .Some(v)\n    }\n}\n\ntest \"from_binary8 rejects bad strings\" {\n    assert from_binary8(\"\") is .None\n    assert from_binary8(\"0101\") is .None\n    assert from_binary8(\"000000001\") is .None\n    assert from_binary8(\"00000002\") is .None\n    assert from_binary8(\"1010 101\") is .None\n}\n"
+}

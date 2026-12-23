@@ -1,0 +1,11 @@
+{
+  "category": "io_files",
+  "slug": "tail_lines",
+  "title": "Read the last N lines of a file",
+  "difficulty": "beginner",
+  "tags": ["io", "memfs", "lines"],
+  "prompt": "Write `tail_lines(text: str, n: u64) -> Vec<str>` returning the last `n` lines of a string split on newlines, and `tail_file(path, n) -> Vec<str>` that reads a MemFs file first. Test full, partial and zero-length requests.",
+  "body": "pub fn tail_lines(text: str, n: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    if n == 0u64 {\n        return out\n    }\n    let lines = text.split(\"\\n\")\n    let start = if lines.len() > n { lines.len() - n } else { 0u64 }\n    let i = start\n    while i < lines.len() {\n        out.push(lines[i].clone())\n        i += 1u64\n    }\n    out\n}\n\npub fn tail_file(path: str, n: u64) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    tail_lines(text, n)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/log.txt\", \"one\\ntwo\\nthree\")?\n            let last = tail_file(\"/log.txt\", 2u64)?\n            last.len() == 2u64 && last[0] == \"two\" && last[1] == \"three\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"tail_lines returns the last lines\" {\n    let xs = tail_lines(\"a\\nb\\nc\\nd\", 2u64)\n    assert xs.len() == 2u64\n    assert xs[0] == \"c\" && xs[1] == \"d\"\n}\n\ntest \"tail_lines handles short text and zero count\" {\n    let all = tail_lines(\"x\\ny\", 5u64)\n    assert all.len() == 2u64 && all[0] == \"x\"\n    assert tail_lines(\"x\\ny\", 0u64).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

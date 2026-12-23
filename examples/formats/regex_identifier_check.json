@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_identifier_check",
+  "title": "Check identifier syntax with a whole-string regex",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "regex",
+    "validation"
+  ],
+  "prompt": "Compile `[A-Za-z_][A-Za-z0-9_]*` with the `regex` package and write `is_identifier(text: str) -> Option<bool>` that uses `Matcher.matches` to accept only whole-string identifiers. Test single letters, underscores, embedded digits, empty input, leading digits, spaces and dashes.",
+  "body": "pub fn is_identifier(text: str) -> Option<bool> {\n    try {\n        let matcher = regex.Matcher.compile(\"[A-Za-z_][A-Za-z0-9_]*\", regex.CompileOptions {})?\n        Option.Some(matcher.matches(text))\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if is_identifier(\"snake_case_1\") == Option.Some(true) && is_identifier(\"1bad\") == Option.Some(false) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"is_identifier accepts valid names\" {\n    assert is_identifier(\"x\") == .Some(true)\n    assert is_identifier(\"_private\") == .Some(true)\n    assert is_identifier(\"value_42\") == .Some(true)\n}\n\ntest \"is_identifier rejects empty and malformed names\" {\n    assert is_identifier(\"\") == .Some(false)\n    assert is_identifier(\"9lives\") == .Some(false)\n    assert is_identifier(\"has space\") == .Some(false)\n    assert is_identifier(\"dash-name\") == .Some(false)\n    assert is_identifier(\"trailing\\n\") == .Some(false)\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

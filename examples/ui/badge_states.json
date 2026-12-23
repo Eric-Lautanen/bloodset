@@ -1,0 +1,11 @@
+{
+  "category": "ui",
+  "slug": "badge_states",
+  "title": "Status badge that switches tone",
+  "difficulty": "intermediate",
+  "tags": ["ui", "kit", "badge", "state"],
+  "prompt": "Build a status panel using `ui.kit.badge`: `Msg { Toggle }`, `State { healthy: bool }`, `apply` flipping the flag, a `tone(s)` helper returning `ui.kit.BadgeTone` (`.Ok` or `.Danger`), and a `draw` showing a headline, the badge and a Toggle button. Test the reducer, tone transitions and a headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub healthy: bool }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.healthy = !s.healthy,\n    }\n}\n\npriv fn tone(s: State) -> ui.kit.BadgeTone {\n    if s.healthy { .Ok } else { .Danger }\n}\n\npriv fn label(s: State) -> str {\n    if s.healthy { \"Healthy\" } else { \"Down\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"headline\", \"Service status\", ui.StyleId.none())\n        ui.kit.badge(mut v, \"status\", label(s), tone(s), .Dark)\n        v.button(\"toggle\", \"Toggle\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { healthy: true }\n    apply(mut s, .Toggle)\n    if label(s) == \"Down\" { 0u8 } else { 1u8 }\n}\n\ntest \"apply flips the badge tone and label\" {\n    let s = State { healthy: true }\n    assert tone(s) is .Ok\n    apply(mut s, .Toggle)\n    assert tone(s) is .Danger\n    assert label(s) == \"Down\"\n    apply(mut s, .Toggle)\n    assert tone(s) is .Ok && label(s) == \"Healthy\"\n}\n\ntest \"the badge renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 280.0, 140.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { healthy: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_try_with",
+  "title": "Non-blocking mutex update with try_with",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "option"
+  ],
+  "prompt": "Write `bump_if_free(m: Mutex<u64>, delta: u64) -> Option<u64>` that uses `m.try_with { mut v => ... }` to add `delta` and return the new value. Test repeated updates returning `Some`, and that `is_locked()` is false before and after the call, plus `Mutex.into_inner`.",
+  "body": "pub fn bump_if_free(m: Mutex<u64>, delta: u64) -> Option<u64> {\n    m.try_with { mut v => {\n        v += delta\n        v\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<u64> = Mutex.new(10u64)\n    let first = bump_if_free(m, 5u64)\n    let locked = m.is_locked()\n    let _ = Mutex.into_inner(move m)\n    if first == .Some(15u64) && !locked { 0u8 } else { 1u8 }\n}\n\ntest \"try_with updates the value and returns Some\" {\n    let m: Mutex<u64> = Mutex.new(1u64)\n    assert bump_if_free(m, 4u64) == .Some(5u64)\n    assert bump_if_free(m, 4u64) == .Some(9u64)\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"the lock is free again after try_with returns\" {\n    let m: Mutex<u64> = Mutex.new(0u64)\n    assert !m.is_locked()\n    let _ = bump_if_free(m, 1u64)\n    assert !m.is_locked()\n    let inner = Mutex.into_inner(move m)\n    assert inner == 1u64\n}\n"
+}

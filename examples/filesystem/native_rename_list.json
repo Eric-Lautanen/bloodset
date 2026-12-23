@@ -1,0 +1,11 @@
+{
+  "category": "filesystem",
+  "slug": "native_rename_list",
+  "title": "Rename a real file and list the directory",
+  "difficulty": "intermediate",
+  "tags": ["filesystem", "native", "tempdir", "rename"],
+  "prompt": "Write tests with a real `std.r#test.TempDir` under `provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc }`: write `before.txt`, rename it to `after.txt` with `std.sys.Fs.rename`, then check the old path is gone, the text moved, and `std.sys.Fs.list` returns only `after.txt`. Use the native engine with an empty FFI manifest.",
+  "body": "pub fn main() -> u8 {\n    0\n}\n\ntest \"rename moves a file and the directory listing reflects it\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_rename\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let before = std.path.join(root, \"before.txt\")\n        let after = std.path.join(root, \"after.txt\")\n        std.sys.write_text(before, \"payload\")?\n        std.sys.Fs.rename(before, after)?\n        assert !std.sys.Fs.exists(before)?\n        assert std.sys.Fs.read_text(after)? == \"payload\"\n        let names: Vec<str> = []\n        for e in std.sys.Fs.list(root)? {\n            names.push(e.name.clone())\n        }\n        assert names.len() == 1u64 && names[0] == \"after.txt\"\n    }\n}\n\ntest \"renaming a missing file fails with IoError\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_rename\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let failed = try {\n            std.sys.Fs.rename(std.path.join(root, \"none.txt\"), std.path.join(root, \"x.txt\"))?\n            false\n        } catch {\n            std.sys.IoError { .. } => true,\n        }\n        assert failed\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

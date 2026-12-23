@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_effective_port",
+  "title": "Default ports from URL schemes",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "url",
+    "ports"
+  ],
+  "prompt": "Write `default_port(scheme: str) -> str` returning `\"443\"` for https, `\"80\"` for http and `\"\"` otherwise, and `effective_port(raw: str) -> Option<str>` that parses the URL with `std.url.parse` and returns the explicit port or the scheme default. Call both from `main` and test explicit ports, defaults, unknown schemes and malformed URLs.",
+  "body": "pub fn default_port(scheme: str) -> str {\n    if scheme == \"https\" {\n        \"443\"\n    } else if scheme == \"http\" {\n        \"80\"\n    } else {\n        \"\"\n    }\n}\n\npub fn effective_port(raw: str) -> Option<str> {\n    try {\n        let u = std.url.parse(raw)?\n        match u.port {\n            .Some(p) => Option.Some(\"${p}\"),\n            .None => Option.Some(default_port(u.scheme)),\n        }\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if effective_port(\"https://example.test/x\") == .Some(\"443\") && effective_port(\"https://example.test:8443/\") == .Some(\"8443\") { 0u8 } else { 1u8 }\n}\n\ntest \"explicit ports win over scheme defaults\" {\n    assert effective_port(\"https://a.test:8443/path\") == .Some(\"8443\")\n    assert effective_port(\"http://a.test:3000\") == .Some(\"3000\")\n}\n\ntest \"scheme defaults fill missing ports\" {\n    assert effective_port(\"https://a.test\") == .Some(\"443\")\n    assert effective_port(\"http://a.test/path\") == .Some(\"80\")\n    assert effective_port(\"ftp://a.test/file\") == .Some(\"\")\n}\n\ntest \"malformed URLs yield None\" {\n    assert effective_port(\"not a url\") is .None\n    assert effective_port(\"http://bad host/\") is .None\n}\n"
+}

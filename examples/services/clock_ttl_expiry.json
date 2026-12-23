@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "clock_ttl_expiry",
+  "title": "TTL expiry checks with a test clock",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "clock",
+    "ttl"
+  ],
+  "prompt": "Write `is_expired(started_ms: u64, ttl_ms: u64) -> bool needs { std.sys.Clock }` that computes elapsed milliseconds from `std.sys.Clock.now() / 1_000_000` and compares against the TTL. Call it from `main` under `provide { std.sys.Clock.Test }` and test fresh, exact boundary and past-boundary cases using `std.sys.Clock.Test.advance`.",
+  "body": "pub fn is_expired(started_ms: u64, ttl_ms: u64) -> bool needs { std.sys.Clock } {\n    let now_ms = std.sys.Clock.now() / 1_000_000u64\n    let elapsed = if now_ms <= started_ms { 0u64 } else { now_ms - started_ms }\n    elapsed >= ttl_ms\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(5))\n        if is_expired(0u64, 5_000u64) && !is_expired(0u64, 5_001u64) { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"a fresh clock has not expired\" {\n    provide { std.sys.Clock.Test } {\n        assert !is_expired(0u64, 1_000u64)\n        assert !is_expired(0u64, 1u64)\n    }\n}\n\ntest \"the exact TTL boundary counts as expired\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(1_000))\n        assert is_expired(0u64, 1_000u64)\n        assert !is_expired(0u64, 1_001u64)\n    }\n}\n\ntest \"advancing past the TTL expires the entry\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(10))\n        assert is_expired(0u64, 5_000u64)\n        assert is_expired(5_000u64, 5_000u64)\n        assert !is_expired(6_000u64, 5_000u64)\n    }\n}\n"
+}

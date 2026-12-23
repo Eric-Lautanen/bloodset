@@ -1,0 +1,11 @@
+{
+  "category": "tui",
+  "slug": "spinner_frame",
+  "title": "TUI ASCII spinner and status bar",
+  "difficulty": "intermediate",
+  "tags": ["tui", "kit", "spinner", "state"],
+  "prompt": "Build a loading screen with `tui.kit.spinner_glyph` and `tui.kit.status_bar`: `Msg { Tick }`, `State { frame }`, a `glyph(frame)` helper asking for `.Ascii` frames, `update` advancing the frame, and `draw` showing the loading line, status bar and a Tick button. Test the four-frame cycle and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Tick }\n\n@derive(Copy)\npub struct State { pub frame: u64 }\n\npriv fn glyph(frame: u64) -> str {\n    tui.kit.spinner_glyph(frame, .Ascii)\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Loading ${glyph(s.frame)}\", .{ bold: true })\n        tui.kit.status_bar(mut v, \"bar\", \"Working\", \"frame ${s.frame}\")\n        v.button(\"tick\", \"Tick\", .Tick)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Tick => s.frame += 1,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"the ascii spinner cycles through four glyphs\" {\n    assert glyph(0u64) == \"|\"\n    assert glyph(1u64) == \"/\"\n    assert glyph(2u64) == \"-\"\n    assert glyph(3u64) == \"\\\\\"\n    assert glyph(4u64) == \"|\"\n}\n\ntest \"tick advances the frame and the view renders\" {\n    let state = State { frame: 0 }\n    let app = tui.TestApp.new<Msg>(48, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Loading |\")\n    assert app.contains(\"frame 0\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.frame == 1 && glyph(state.frame) == \"/\"\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

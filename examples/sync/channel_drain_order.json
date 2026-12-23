@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "channel_drain_order",
+  "title": "Fill a channel and drain it in order",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "channels",
+    "drain"
+  ],
+  "prompt": "Write `doubled_drain(xs: Vec<u64>) -> (u64, Vec<u64>)` that sends `x * 2` for each item into a `std.sync.Channel.new<u64>(16)`, records `Channel.len`, drains the channel with `std.sync.Channel.drain(ch, mut out)`, releases the channel, and returns `(drained, out)`. Test FIFO order, the drained count and empty input.",
+  "body": "pub fn doubled_drain(xs: Vec<u64>) -> (u64, Vec<u64>) {\n    let ch = std.sync.Channel.new<u64>(16u64)\n    for x in xs {\n        let _ = ch.try_send(x * 2u64)\n    }\n    let _ = std.sync.Channel.len(ch)\n    let out: Vec<u64> = []\n    let drained = std.sync.Channel.drain(ch, mut out)\n    std.sync.Channel.release(move ch)\n    (drained, out)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    let (drained, out) = doubled_drain(xs)\n    if drained == 3u64 && out.len() == 3u64 && out[0] == 2u64 && out[2] == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"drain keeps send order and reports the count\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let (drained, out) = doubled_drain(xs)\n    assert drained == 4u64 && out.len() == 4u64\n    assert out[0] == 2u64 && out[1] == 4u64 && out[2] == 6u64 && out[3] == 8u64\n}\n\ntest \"empty input drains nothing\" {\n    let none: Vec<u64> = []\n    let (drained, out) = doubled_drain(none)\n    assert drained == 0u64 && out.len() == 0u64\n}\n"
+}

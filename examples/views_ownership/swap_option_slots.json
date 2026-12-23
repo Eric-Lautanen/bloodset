@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "swap_option_slots",
+  "title": "Swapping two Option slots with mem.take and mem.replace",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "options",
+    "mem"
+  ],
+  "prompt": "Write `swap_slots(mut a: Option<u64>, mut b: Option<u64>)` that empties both slots with `std.mem.take` and refills them with `std.mem.replace` in opposite order, and `swap_kept(mut a: Option<u64>, mut b: Option<u64>) -> u64` that swaps and returns the sum of the remaining values. Call both from `main` and test Some/Some, Some/None and None/None pairs.",
+  "body": "pub fn swap_slots(mut a: Option<u64>, mut b: Option<u64>) {\n    let old_a = std.mem.take(mut a)\n    let old_b = std.mem.take(mut b)\n    let _ = std.mem.replace(mut a, old_b)\n    let _ = std.mem.replace(mut b, old_a)\n}\n\npub fn swap_kept(mut a: Option<u64>, mut b: Option<u64>) -> u64 {\n    swap_slots(mut a, mut b)\n    (a ?? 0u64) + (b ?? 0u64)\n}\n\npub fn main() -> u8 {\n    let a: Option<u64> = .Some(1u64)\n    let b: Option<u64> = .Some(2u64)\n    swap_slots(mut a, mut b)\n    let c: Option<u64> = .Some(3u64)\n    let d: Option<u64> = .None\n    let kept = swap_kept(mut c, mut d)\n    if a == .Some(2u64) && b == .Some(1u64) && kept == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"swap_slots exchanges two present values\" {\n    let a: Option<u64> = .Some(10u64)\n    let b: Option<u64> = .Some(20u64)\n    swap_slots(mut a, mut b)\n    assert a == .Some(20u64)\n    assert b == .Some(10u64)\n}\n\ntest \"swap_slots moves a value into an empty slot\" {\n    let a: Option<u64> = .Some(7u64)\n    let b: Option<u64> = .None\n    swap_slots(mut a, mut b)\n    assert a is .None\n    assert b == .Some(7u64)\n}\n\ntest \"swap_kept sums the swapped values\" {\n    let a: Option<u64> = .Some(3u64)\n    let b: Option<u64> = .Some(4u64)\n    assert swap_kept(mut a, mut b) == 7u64\n    let c: Option<u64> = .None\n    let d: Option<u64> = .None\n    assert swap_kept(mut c, mut d) == 0u64\n    let e: Option<u64> = .Some(9u64)\n    let f: Option<u64> = .None\n    assert swap_kept(mut e, mut f) == 9u64\n}\n"
+}

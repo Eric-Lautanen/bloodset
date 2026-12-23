@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "custom_show_enum",
+  "title": "Custom Show and match on a direction enum",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "enums",
+    "custom-impl"
+  ],
+  "prompt": "Define `Direction { North, East, South, West }` deriving `Copy, Eq` and implement `std.Show` so each variant renders as its one-letter compass code. Add `turn_right(d: Direction) -> Direction` and `compass(d: Direction) -> str` using `std.text.show`. Test every variant, turning right through a full cycle and Show output.",
+  "body": "@derive(Copy, Eq)\npub enum Direction {\n    North,\n    East,\n    South,\n    West,\n}\n\nimpl std.Show for Direction {\n    fn show(x: Self, mut s: str) {\n        match x {\n            .North => s.push(\"N\"),\n            .East => s.push(\"E\"),\n            .South => s.push(\"S\"),\n            .West => s.push(\"W\"),\n        }\n    }\n}\n\npub fn turn_right(d: Direction) -> Direction {\n    match d {\n        .North => .East,\n        .East => .South,\n        .South => .West,\n        .West => .North,\n    }\n}\n\npub fn compass(d: Direction) -> str {\n    std.text.show(d)\n}\n\npub fn main() -> u8 {\n    if compass(.North) == \"N\" && turn_right(Direction.West) == Direction.North { 0u8 } else { 1u8 }\n}\n\ntest \"custom Show prints compass letters\" {\n    assert compass(Direction.North) == \"N\"\n    assert compass(Direction.East) == \"E\"\n    assert compass(Direction.South) == \"S\"\n    assert compass(Direction.West) == \"W\"\n}\n\ntest \"turn_right cycles through all four directions\" {\n    let d: Direction = .North\n    assert turn_right(d) == Direction.East\n    assert turn_right(Direction.East) == Direction.South\n    assert turn_right(Direction.South) == Direction.West\n    assert turn_right(Direction.West) == Direction.North\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "custom_ord_job",
+  "title": "Order jobs by priority with a custom std.Ord impl",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "ord",
+    "sorting",
+    "custom-impl"
+  ],
+  "prompt": "Define `Job { serial: u64, priority: u8 }` and implement `std.Ord` so higher priority sorts first and lower serial breaks ties. Include `unordered` as false and a `sort_jobs` function that returns a sorted copy. Test comparison direction, tie breaking, equality, sorting and the empty list.",
+  "body": "@derive(Copy, Eq)\npub struct Job {\n    pub serial: u64,\n    pub priority: u8,\n}\n\nimpl std.Ord for Job {\n    fn cmp(a: Self, b: Self) -> std.Ordering {\n        if a.priority > b.priority {\n            std.Ordering.Less\n        } else if a.priority < b.priority {\n            std.Ordering.Greater\n        } else if a.serial < b.serial {\n            std.Ordering.Less\n        } else if a.serial > b.serial {\n            std.Ordering.Greater\n        } else {\n            std.Ordering.Equal\n        }\n    }\n\n    fn unordered(_v: Self) -> bool {\n        false\n    }\n}\n\npub fn sort_jobs(jobs: Vec<Job>) -> Vec<Job> {\n    let out: Vec<Job> = []\n    for job in jobs {\n        out.push(job)\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let jobs: Vec<Job> = [\n        Job { serial: 1u64, priority: 1u8 },\n        Job { serial: 2u64, priority: 9u8 },\n    ]\n    let sorted = sort_jobs(jobs)\n    if sorted[0].priority == 9u8 && sorted[1].priority == 1u8 { 0u8 } else { 1u8 }\n}\n\ntest \"custom Ord compares priority first\" {\n    let low = Job { serial: 1u64, priority: 2u8 }\n    let high = Job { serial: 9u64, priority: 8u8 }\n    assert std.Ord.cmp(high, low) is .Less\n    assert std.Ord.cmp(low, high) is .Greater\n    assert !std.Ord.unordered(high)\n}\n\ntest \"custom Ord breaks ties with the serial number\" {\n    let first = Job { serial: 1u64, priority: 5u8 }\n    let second = Job { serial: 2u64, priority: 5u8 }\n    let copy = Job { serial: 1u64, priority: 5u8 }\n    assert std.Ord.cmp(first, second) is .Less\n    assert std.Ord.cmp(second, first) is .Greater\n    assert std.Ord.cmp(first, copy) is .Equal\n}\n\ntest \"sort_jobs orders by priority then serial\" {\n    let jobs: Vec<Job> = [\n        Job { serial: 3u64, priority: 1u8 },\n        Job { serial: 2u64, priority: 5u8 },\n        Job { serial: 1u64, priority: 5u8 },\n        Job { serial: 4u64, priority: 9u8 },\n    ]\n    let sorted = sort_jobs(jobs)\n    assert sorted.len() == 4u64\n    assert sorted[0].serial == 4u64 && sorted[0].priority == 9u8\n    assert sorted[1].serial == 1u64 && sorted[2].serial == 2u64\n    assert sorted[3].serial == 3u64\n}\n",
+  "engine": "vm"
+}

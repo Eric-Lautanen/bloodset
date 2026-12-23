@@ -1,0 +1,15 @@
+{
+  "category": "generics",
+  "slug": "generic_queue",
+  "title": "A generic FIFO queue from two stacks",
+  "difficulty": "advanced",
+  "tags": [
+    "generics",
+    "structs",
+    "vec",
+    "ownership"
+  ],
+  "prompt": "Implement a generic `Queue<T>` holding two `Vec<T>` stacks (`front`, `back`) with `new`, `push`, `pop` and `len` methods. `push` appends to `back`; `pop` refills `front` from `back` when empty and returns `Option<T>`, catching `std.NotFound` from `Vec.pop`. Test FIFO order across refills, interleaved push and pop, empty pops and an owned `str` queue.",
+  "body": "pub struct Queue<T> {\n    front: Vec<T>,\n    back: Vec<T>,\n}\n\npub fn Queue.new<T>() -> Queue<T> {\n    Queue { front: [], back: [] }\n}\n\npub fn Queue.push<T>(mut q: Queue<T>, move x: T) {\n    q.back.push(move x)\n}\n\npriv fn refill<T>(mut q: Queue<T>) {\n    if q.front.len() > 0u64 {\n        return\n    }\n    while q.back.len() > 0u64 {\n        let item = try {\n            q.back.pop()?\n        } catch {\n            std.NotFound { .. } => return,\n        }\n        q.front.push(move item)\n    }\n}\n\npub fn Queue.pop<T>(mut q: Queue<T>) -> Option<T> {\n    refill(mut q)\n    try {\n        .Some(q.front.pop()?)\n    } catch {\n        std.NotFound { .. } => .None,\n    }\n}\n\npub fn Queue.len<T>(q: Queue<T>) -> u64 {\n    q.front.len() + q.back.len()\n}\n\npub fn main() -> u8 {\n    let q = Queue.new<u64>()\n    q.push(1)\n    q.push(2)\n    if q.pop() is .Some(1) && q.len() == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"queue pops in FIFO order across refills\" {\n    let q = Queue.new<u64>()\n    q.push(1)\n    q.push(2)\n    q.push(3)\n    assert q.len() == 3u64\n    assert q.pop() is .Some(1)\n    q.push(4)\n    assert q.pop() is .Some(2)\n    assert q.pop() is .Some(3)\n    assert q.pop() is .Some(4)\n    assert q.len() == 0u64\n}\n\ntest \"popping an empty queue returns None\" {\n    let q = Queue.new<str>()\n    assert q.pop() is .None\n    q.push(\"alpha\")\n    q.push(\"beta\")\n    assert q.pop() is .Some(\"alpha\")\n    assert q.pop() is .Some(\"beta\")\n    assert q.pop() is .None\n}\n",
+  "engine": "vm"
+}

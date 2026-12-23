@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "style_squircle_card",
+  "title": "A styled squircle card in a UI scene",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "style",
+    "card"
+  ],
+  "prompt": "Create a headless `pkg/ui` card with `State { active: bool }`, `Msg { Flip }`, an `apply` that toggles `active`, and a `draw` that styles a `v.col` card with `ui.Style` using `bg`, `pad`, `radius`, `corners: .Squircle` and a border, then shows `Active` or `Idle` plus a Toggle button. Call the helpers from `main` and test the toggle and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Flip,\n}\n\n@derive(Copy)\npub struct State {\n    pub active: bool,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Flip => s.active = !s.active,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let t = ui.Theme.dark()\n    let card = v.style(ui.Style {\n        bg: .Some(t.surface),\n        pad: ui.Insets.all(12.0),\n        radius: 6.0,\n        corners: .Squircle,\n        border_w: 1.0,\n        border: .Some(t.border),\n    })\n    let label = if s.active { \"Active\" } else { \"Idle\" }\n    v.col(\"root\", ui.Box { h: .Fill, gap: 10.0 }) { mut v =>\n        v.col(\"card\", ui.Box { style: card }) { mut v =>\n            v.text(\"title\", \"Service\", ui.StyleId.none())\n            v.text(\"state\", label, ui.StyleId.none())\n            v.button(\"flip\", \"Toggle\", .Flip)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { active: false }\n    apply(mut s, .Flip)\n    if s.active { 0u8 } else { 1u8 }\n}\n\ntest \"flip toggles the active flag\" {\n    let s = State { active: false }\n    apply(mut s, .Flip)\n    assert s.active\n    apply(mut s, .Flip)\n    assert !s.active\n}\n\ntest \"the styled card renders headless\" {\n    let w = ui.Scene.open<Msg>(40, 320.0, 180.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { active: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

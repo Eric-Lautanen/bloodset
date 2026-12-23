@@ -1,0 +1,11 @@
+{
+  "category": "filesystem",
+  "slug": "leaf_names",
+  "title": "Leaf names, hidden files and absolute paths",
+  "difficulty": "beginner",
+  "tags": ["filesystem", "paths", "predicates"],
+  "prompt": "Write `leaf_name(path) -> str` using `std.path.file_name` with an empty fallback, `is_hidden(path) -> bool` that recognizes dot files but not `.` or `..`, and `is_absolute_path(path) -> bool` using `std.path.is_abs`. Test plain paths, nested paths and dot names.",
+  "body": "pub fn leaf_name(path: str) -> str {\n    std.path.file_name(path) ?? \"\"\n}\n\npub fn is_hidden(path: str) -> bool {\n    let name = leaf_name(path)\n    name.starts_with(\".\") && name != \".\" && name != \"..\"\n}\n\npub fn is_absolute_path(path: str) -> bool {\n    std.path.is_abs(path)\n}\n\npub fn main() -> u8 {\n    if leaf_name(\"/etc/hosts\") == \"hosts\" && is_hidden(\"/home/.env\") && !is_hidden(\"/home/notes.txt\") && is_absolute_path(\"/tmp/x\") { 0u8 } else { 1u8 }\n}\n\ntest \"leaf_name returns the last path segment\" {\n    assert leaf_name(\"/a/b/c.txt\") == \"c.txt\"\n    assert leaf_name(\"plain.txt\") == \"plain.txt\"\n}\n\ntest \"is_hidden finds dot files but not dot segments\" {\n    assert is_hidden(\"/a/.gitignore\")\n    assert !is_hidden(\"/a/..\")\n    assert !is_hidden(\"/a/b.txt\")\n    assert !is_absolute_path(\"a/b\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "csv_escape_field",
+  "title": "Escape one CSV field",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "csv",
+    "escaping"
+  ],
+  "prompt": "Write `csv_escape_field(field: str) -> str` that returns the field unchanged when it has no comma, quote, CR or LF byte, and otherwise wraps it in double quotes and doubles every embedded double quote. Test plain fields, a field with a comma, embedded quotes and an embedded newline.",
+  "body": "pub fn csv_escape_field(field: str) -> str {\n    let needs = false\n    let i = 0u64\n    while i < field.len() {\n        let b = field.byte(i)\n        if b == 44u8 || b == 34u8 || b == 10u8 || b == 13u8 {\n            needs = true\n        }\n        i += 1u64\n    }\n    if !needs {\n        return field.clone()\n    }\n    let quote = \"\\\"\"\n    let out = quote\n    let j = 0u64\n    while j < field.len() {\n        let b = field.byte(j)\n        if b == 34u8 {\n            out = \"${out}${quote}${quote}\"\n        } else {\n            out = \"${out}${field[j..j + 1u64]}\"\n        }\n        j += 1u64\n    }\n    \"${out}${quote}\"\n}\n\npub fn main() -> u8 {\n    let plain = csv_escape_field(\"hello\")\n    let quoted = csv_escape_field(\"a,b\")\n    if plain == \"hello\" && quoted == \"\\\"a,b\\\"\" { 0u8 } else { 1u8 }\n}\n\ntest \"csv_escape_field leaves plain fields alone\" {\n    assert csv_escape_field(\"hello\") == \"hello\"\n    assert csv_escape_field(\"\") == \"\"\n    assert csv_escape_field(\"two words\") == \"two words\"\n}\n\ntest \"csv_escape_field quotes and doubles special bytes\" {\n    assert csv_escape_field(\"a,b\") == \"\\\"a,b\\\"\"\n    assert csv_escape_field(\"say \\\"hi\\\"\") == \"\\\"say \\\"\\\"hi\\\"\\\"\\\"\"\n    assert csv_escape_field(\"line1\\nline2\") == \"\\\"line1\\nline2\\\"\"\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "word_frequency_file",
+  "engine": "native",
+  "title": "Counting words in a MemFs file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "maps"
+  ],
+  "prompt": "Write `word_counts(text: str) -> Map<str, u64>` that splits lines on newlines and words on spaces, trimming blanks, and `count_in_file(path: str, word: str) -> u64` that reads a MemFs file and looks up one word. Call both from `main` and test counting, blank lines and empty input.",
+  "body": "pub fn word_counts(text: str) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    for raw in text.split(\"\\n\") {\n        for part in raw.split(\" \") {\n            let word = part.trim()\n            if word.len() > 0u64 {\n                let next = (counts.lookup(word) ?? 0u64) + 1u64\n                counts.insert(word.clone(), next)\n            }\n        }\n    }\n    counts\n}\n\npub fn count_in_file(path: str, word: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    word_counts(text).lookup(word) ?? 0u64\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/words.txt\", \"red blue red\\ngreen red\\n\")?\n            let n = count_in_file(\"/words.txt\", \"red\") ?? 0u64\n            n == 3u64\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"word_counts tallies repeated words across lines\" {\n    let counts = word_counts(\"a b a\\nb a\\n\")\n    assert counts.len() == 2u64\n    assert (counts.lookup(\"a\") ?? 0u64) == 3u64\n    assert (counts.lookup(\"b\") ?? 0u64) == 2u64\n}\n\ntest \"blank space and empty text add no words\" {\n    let counts = word_counts(\"   \\n\\n  \\n\")\n    assert counts.len() == 0u64\n    let empty = word_counts(\"\")\n    assert empty.len() == 0u64\n}\n\ntest \"count_in_file reads the stored text\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/note.txt\", \"one two two three\")?\n        let two = count_in_file(\"/note.txt\", \"two\") ?? 0u64\n        let four = count_in_file(\"/note.txt\", \"four\") ?? 0u64\n        assert two == 2u64\n        assert four == 0u64\n    }\n}\n"
+}

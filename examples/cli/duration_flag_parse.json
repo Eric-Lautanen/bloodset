@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "duration_flag_parse",
+  "title": "Parsing duration flags with unit suffixes",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "argv",
+    "parsing"
+  ],
+  "prompt": "Implement `parse_seconds(raw: str) -> Option<u64>` supporting bare seconds plus `s`, `m` and `h` suffixes, and `timeout_flag(argv: Vec<str>) -> Option<u64>` that scans for `-t`/`--timeout` and parses the following value. Call both from `main` and test units, defaults and malformed input.",
+  "body": "pub fn parse_seconds(raw: str) -> Option<u64> {\n    if raw.len() == 0u64 {\n        return Option.None\n    }\n    let unit = raw[raw.len() - 1u64..raw.len()]\n    let mult: u64 = if unit == \"s\" {\n        1u64\n    } else if unit == \"m\" {\n        60u64\n    } else if unit == \"h\" {\n        3600u64\n    } else {\n        0u64\n    }\n    let digits: str = if mult > 0u64 { raw[0..raw.len() - 1u64].clone() } else { raw.clone() }\n    let scale: u64 = if mult > 0u64 { mult } else { 1u64 }\n    let parsed: Option<u64> = try {\n        Option.Some(std.num.parse_u64(digits)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n    match parsed {\n        .Some(v) => Option.Some(v * scale),\n        .None => Option.None,\n    }\n}\n\npub fn timeout_flag(argv: Vec<str>) -> Option<u64> {\n    let i = 0u64\n    while i + 1u64 < argv.len() {\n        let a = argv[i]\n        if a == \"-t\" || a == \"--timeout\" {\n            return parse_seconds(argv[i + 1u64])\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    if parse_seconds(\"5m\") == .Some(300u64) && timeout_flag([\"--timeout\", \"30s\"]) == .Some(30u64) { 0u8 } else { 1u8 }\n}\n\ntest \"bare numbers and unit suffixes parse\" {\n    assert parse_seconds(\"30\") == .Some(30u64)\n    assert parse_seconds(\"30s\") == .Some(30u64)\n    assert parse_seconds(\"2m\") == .Some(120u64)\n    assert parse_seconds(\"1h\") == .Some(3600u64)\n    assert parse_seconds(\"0\") == .Some(0u64)\n}\n\ntest \"malformed durations return None\" {\n    assert parse_seconds(\"\") is .None\n    assert parse_seconds(\"s\") is .None\n    assert parse_seconds(\"10x\") is .None\n    assert parse_seconds(\"abc\") is .None\n    assert parse_seconds(\"99999999999999999999999999\") is .None\n}\n\ntest \"timeout_flag finds the first timeout option\" {\n    assert timeout_flag([\"--timeout\", \"1h\", \"-t\", \"5s\"]) == .Some(3600u64)\n    assert timeout_flag([\"-t\", \"5s\", \"--timeout\", \"1h\"]) == .Some(5u64)\n    let none: Vec<str> = []\n    assert timeout_flag(none) is .None\n    assert timeout_flag([\"--timeout\"]) is .None\n    assert timeout_flag([\"--timeout\", \"bad\"]) is .None\n}\n"
+}

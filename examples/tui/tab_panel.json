@@ -1,0 +1,11 @@
+{
+  "category": "tui",
+  "slug": "tab_panel",
+  "title": "TUI tab strip with switch buttons",
+  "difficulty": "intermediate",
+  "tags": ["tui", "kit", "tabs", "state"],
+  "prompt": "Build a terminal UI with a `tui.kit.tabs` strip over Home/Build/Logs: `Msg { Tab(u64) }`, `State { tab }`, `update` accepting only indexes below three, and `draw` showing the tab strip, a body label and three buttons. Test tab switching, rejecting bad indexes and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Tab(u64) }\n\n@derive(Copy)\npub struct State { pub tab: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let items: Vec<tui.kit.TabItem> = [\n        tui.kit.TabItem { label: \"Home\" },\n        tui.kit.TabItem { label: \"Build\" },\n        tui.kit.TabItem { label: \"Logs\" },\n    ]\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        tui.kit.tabs(mut v, \"tabs\", items, s.tab)\n        v.text(\"Body for tab ${s.tab}\", .{ bold: false })\n        v.button(\"home\", \"Home\", .Tab(0))\n        v.button(\"build\", \"Build\", .Tab(1))\n        v.button(\"logs\", \"Logs\", .Tab(2))\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Tab(i) => if i < 3u64 { s.tab = i },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"tab messages switch the active tab and ignore bad indexes\" {\n    let state = State { tab: 0 }\n    update(mut state, .Tab(2))\n    assert state.tab == 2\n    update(mut state, .Tab(9))\n    assert state.tab == 2\n    update(mut state, .Tab(1))\n    assert state.tab == 1\n}\n\ntest \"the tab strip renders and the first button switches tabs\" {\n    let state = State { tab: 2 }\n    let app = tui.TestApp.new<Msg>(48, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Home\")\n    assert app.contains(\"Body for tab 2\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.tab == 0\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

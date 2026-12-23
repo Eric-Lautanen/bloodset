@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "stdin_csv_sum",
+  "title": "Sum scores from CSV lines on stdin",
+  "difficulty": "intermediate",
+  "tags": ["cli", "stdin", "csv", "parsing"],
+  "prompt": "Write `summarize() -> Summary { rows, total }` that reads stdin line by line with `std.io.StdinLineReader`, parses lines shaped `name,score`, skips lines with the wrong field count or a non-numeric score, and returns the row count and score sum. Test with `std.sys.Stdio.Capture.feed_text`.",
+  "body": "pub struct Summary {\n    pub rows: u64,\n    pub total: u64,\n}\n\npriv fn parse_score(line: str) -> Option<u64> {\n    let parts = line.split(\",\")\n    if parts.len() != 2u64 {\n        return Option.None\n    }\n    try {\n        Option.Some(std.num.parse_u64(parts[1].trim())?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn summarize() -> Summary needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let rows = 0u64\n    let total = 0u64\n    while reader.next_line()? is .Some(line) {\n        if parse_score(line) is .Some(score) {\n            rows += 1u64\n            total += score\n        }\n    }\n    Summary { rows, total }\n}\n\npub fn main() -> u8 {\n    let s: Summary = provide { std.sys.Stdio.Capture } {\n        try {\n            summarize()?\n        } catch {\n            std.sys.IoError { .. } => Summary { rows: 0u64, total: 0u64 },\n            std.Malformed { .. } => Summary { rows: 0u64, total: 0u64 },\n            std.io.TooLong { .. } => Summary { rows: 0u64, total: 0u64 },\n        }\n    }\n    if s.rows == 0u64 { 1u8 } else { 0u8 }\n}\n\ntest \"summarize totals the second column of csv lines\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"ada,10\\ngrace,15\\n\")\n        let s = summarize()?\n        assert s.rows == 2u64\n        assert s.total == 25u64\n    }\n}\n\ntest \"summarize skips malformed lines\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"ada\\nbob,7\\neve,xx\\n,4\\n\")\n        let s = summarize()?\n        assert s.rows == 2u64\n        assert s.total == 11u64\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

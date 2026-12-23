@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_ordered_steps_html",
+  "title": "Render ordered Markdown steps to HTML",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "html"
+  ],
+  "prompt": "Use the `md` package's `to_html_with` and `Options.gfm()` to write `steps_html(steps: str) -> str` that renders Markdown instructions. Test ordered lists with several items, a blockquote placed between steps and inline bold emphasis.",
+  "body": "pub fn steps_html(steps: str) -> str {\n    md.to_html_with(steps, md.Options.gfm())\n}\n\npub fn main() -> u8 {\n    let html = steps_html(\"1. Write a test\\n2. Run the tests\\n\")\n    if html.contains(\"<ol>\") && html.contains(\"<li>Write a test</li>\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"steps_html renders ordered lists\" {\n    let html = steps_html(\"1. Build\\n2. Test\\n3. Ship\\n\")\n    assert html.contains(\"<ol>\")\n    assert html.contains(\"<li>Build</li>\")\n    assert html.contains(\"<li>Ship</li>\")\n}\n\ntest \"steps_html renders blockquotes between steps\" {\n    let html = steps_html(\"1. Read\\n\\n> keep it small\\n\")\n    assert html.contains(\"<blockquote>\")\n    assert html.contains(\"keep it small\")\n}\n\ntest \"steps_html renders inline emphasis\" {\n    let html = steps_html(\"1. Run **one** command\\n\")\n    assert html.contains(\"<strong>one</strong>\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

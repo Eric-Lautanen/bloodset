@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "round_div_nearest",
+  "title": "Divide integers with round-half-up",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "arithmetic",
+    "rounding"
+  ],
+  "prompt": "Write `round_div(a: u64, b: u64) -> Option<u64>` that returns `a / b` rounded to the nearest integer, with exact halves rounding up, and `None` when `b` is zero. Avoid overflow in the midpoint test. Test exact division, below and above the midpoint, ties, large values and a zero divisor.",
+  "body": "pub fn round_div(a: u64, b: u64) -> Option<u64> {\n    if b == 0u64 {\n        return Option.None\n    }\n    let q = a / b\n    let r = a % b\n    if r >= b - r {\n        Option.Some(q + 1u64)\n    } else {\n        Option.Some(q)\n    }\n}\n\npub fn main() -> u8 {\n    if round_div(5u64, 2u64) == Option.Some(3u64) && round_div(1u64, 0u64) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"round_div rounds exact and nearby values\" {\n    assert round_div(10u64, 2u64) == .Some(5)\n    assert round_div(11u64, 4u64) == .Some(3)\n    assert round_div(13u64, 4u64) == .Some(3)\n}\n\ntest \"round_div rounds ties up\" {\n    assert round_div(1u64, 2u64) == .Some(1)\n    assert round_div(3u64, 2u64) == .Some(2)\n    assert round_div(5u64, 2u64) == .Some(3)\n}\n\ntest \"round_div handles large values without overflow\" {\n    assert round_div(std.u64.MAX, 2u64) == .Some(std.u64.MAX / 2u64 + 1u64)\n    assert round_div(std.u64.MAX, std.u64.MAX) == .Some(1)\n    assert round_div(7u64, 0u64) is .None\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "volume_steps",
+  "title": "Clamped volume buttons in a TUI",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "testapp",
+    "buttons"
+  ],
+  "prompt": "Build a `pkg/tui` screen with `State { level: u64 }`, `Msg { Up, Down, Mute }`, a `draw` function showing `Volume: N` and three buttons, and an `update` that raises the level up to 10, lowers it to 0 and mutes to 0. Call the helpers from `main` and test clamping and button routing with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Up,\n    Down,\n    Mute,\n}\n\n@derive(Copy)\npub struct State {\n    pub level: u64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Volume: ${s.level}\", .{ bold: true })\n        v.button(\"up\", \"Louder\", .Up)\n        v.button(\"down\", \"Quieter\", .Down)\n        v.button(\"mute\", \"Mute\", .Mute)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Up => if s.level < 10u64 { s.level += 1u64 },\n        .Down => if s.level > 0u64 { s.level -= 1u64 },\n        .Mute => s.level = 0u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"up and down clamp the level\" {\n    let state = State { level: 9 }\n    update(mut state, .Up)\n    assert state.level == 10u64\n    update(mut state, .Up)\n    assert state.level == 10u64\n    update(mut state, .Down)\n    assert state.level == 9u64\n}\n\ntest \"mute drops the level to zero\" {\n    let state = State { level: 7 }\n    update(mut state, .Mute)\n    assert state.level == 0u64\n    update(mut state, .Down)\n    assert state.level == 0u64\n}\n\ntest \"the frame shows the level and routes button presses\" {\n    let state = State { level: 3 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Volume: 3\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.level == 4u64\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Volume: 4\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}
