@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "semaphore_zero_deadline",
+  "title": "Try semaphore acquisition with a zero deadline",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "semaphore",
+    "timeout"
+  ],
+  "prompt": "Use `std.sync.Semaphore.acquire_timeout`: write `claim_now(sem, n)` that requests permits with a zero-millisecond timeout. Test immediate refusal when permits are held, success after release, zero-permit requests, and an oversized request.",
+  "body": "pub fn claim_now(sem: std.sync.Semaphore, n: u64) -> bool {\n    sem.acquire_timeout(n, std.time.millis(0))\n}\n\npub fn main() -> u8 {\n    let sem = std.sync.Semaphore.new(1u64)\n    let first = claim_now(sem, 1u64)\n    let second = claim_now(sem, 1u64)\n    sem.release(1u64)\n    let third = claim_now(sem, 1u64)\n    sem.release(1u64)\n    if first && !second && third && sem.available_permits() == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero deadline refuses while permits are held\" {\n    let sem = std.sync.Semaphore.new(1u64)\n    assert sem.try_acquire_one()\n    assert !claim_now(sem, 1u64)\n    assert sem.available_permits() == 0u64\n    sem.release(1u64)\n    assert claim_now(sem, 1u64)\n    sem.release(1u64)\n}\n\ntest \"zero permits succeed and oversized requests do not consume\" {\n    let sem = std.sync.Semaphore.new(2u64)\n    assert claim_now(sem, 0u64)\n    assert !claim_now(sem, 3u64)\n    assert sem.available_permits() == 2u64\n    assert claim_now(sem, 2u64)\n    assert sem.available_permits() == 0u64\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

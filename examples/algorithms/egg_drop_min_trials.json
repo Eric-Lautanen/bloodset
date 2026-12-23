@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "egg_drop_min_trials",
+  "title": "Egg drop minimum trials",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "dp",
+    "optimization"
+  ],
+  "prompt": "Write `egg_drop(eggs: u64, floors: u64) -> u64` that returns the smallest number of trials needed to find the critical floor with `eggs` eggs. Use DP over eggs and floors with a linear scan over the first drop floor. Test two eggs and ten floors, one egg, and three eggs and fourteen floors.",
+  "body": "pub fn egg_drop(eggs: u64, floors: u64) -> u64 {\n    if floors == 0u64 {\n        return 0u64\n    }\n    if eggs == 0u64 {\n        return floors + 1u64\n    }\n    let dp: Vec<Vec<u64>> = []\n    let e = 0u64\n    while e <= eggs {\n        let row: Vec<u64> = []\n        let h = 0u64\n        while h <= floors {\n            row.push(0u64)\n            h += 1u64\n        }\n        dp.push(row)\n        e += 1u64\n    }\n    let h0 = 1u64\n    while h0 <= floors {\n        dp[0][h0] = floors + 1u64\n        h0 += 1u64\n    }\n    e = 1u64\n    while e <= eggs {\n        let h = 1u64\n        while h <= floors {\n            let best = h\n            let k = 1u64\n            while k <= h {\n                let broken = dp[e - 1u64][k - 1u64]\n                let intact = dp[e][h - k]\n                let worst = if broken > intact { broken } else { intact }\n                let trials = worst + 1u64\n                if trials < best {\n                    best = trials\n                }\n                k += 1u64\n            }\n            dp[e][h] = best\n            h += 1u64\n        }\n        e += 1u64\n    }\n    dp[eggs][floors]\n}\n\npub fn main() -> u8 {\n    if egg_drop(2u64, 10u64) == 4u64 && egg_drop(3u64, 14u64) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"multiple eggs reduce trials\" {\n    assert egg_drop(2u64, 10u64) == 4u64\n    assert egg_drop(3u64, 14u64) == 4u64\n}\n\ntest \"one egg and simple floor counts\" {\n    assert egg_drop(1u64, 10u64) == 10u64\n    assert egg_drop(2u64, 1u64) == 1u64\n    assert egg_drop(5u64, 0u64) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

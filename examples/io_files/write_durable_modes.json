@@ -1,0 +1,16 @@
+{
+  "category": "io_files",
+  "slug": "write_durable_modes",
+  "title": "Write durable files with explicit sync modes",
+  "difficulty": "advanced",
+  "tags": [
+    "io_files",
+    "fs",
+    "durable",
+    "native"
+  ],
+  "prompt": "Use real `std.r#test.TempDir` native tests under `provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc }`: call `std.sys.Fs.write_durable` with `SyncMode.Ordered` and `SyncMode.Stable`, check content and replacement, verify the directory holds only the target file, and round-trip empty and binary buffers. Use the native engine with an empty FFI manifest.",
+  "body": "pub fn main() -> u8 {\n    0\n}\n\ntest \"durable write replaces content and leaves no temp files\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"iofiles_durable\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let path = std.path.join(root, \"state.txt\")\n        let first: Vec<u8> = std.bytes.of_str(\"old\")\n        std.sys.Fs.write_durable(path, first.view_of(), std.os.SyncMode.Ordered)?\n        assert std.sys.Fs.read_text(path)? == \"old\"\n        let second: Vec<u8> = std.bytes.of_str(\"new state\")\n        std.sys.Fs.write_durable(path, second.view_of(), std.os.SyncMode.Stable)?\n        assert std.sys.Fs.read_text(path)? == \"new state\"\n        let entries = std.sys.Fs.list(root)?\n        assert entries.len() == 1u64 && entries[0u64].name == \"state.txt\"\n    }\n}\n\ntest \"durable write handles empty and binary buffers\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"iofiles_durable\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let path = std.path.join(root, \"blob.bin\")\n        let empty: Vec<u8> = []\n        std.sys.Fs.write_durable(path, empty.view_of(), std.os.SyncMode.Ordered)?\n        assert std.sys.Fs.read(path)?.len() == 0u64\n        let data: Vec<u8> = [0u8, 255u8, 10u8]\n        std.sys.Fs.write_durable(path, data.view_of(), std.os.SyncMode.Stable)?\n        let back = std.sys.Fs.read(path)?\n        assert back.len() == 3u64 && back[0u64] == 0u8 && back[1u64] == 255u8 && back[2u64] == 10u8\n        assert std.sys.Fs.list(root)?.len() == 1u64\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

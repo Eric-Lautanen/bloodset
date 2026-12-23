@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "kmp_first_match",
+  "title": "KMP prefix table and first match",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "strings",
+    "kmp",
+    "search"
+  ],
+  "prompt": "Write `prefix_table(pattern: str) -> Vec<u64>` that builds the KMP failure table, and `kmp_find(haystack: str, needle: str) -> Option<u64>` that returns the first match index or `None`. Test the prefix table for `ababaca`, overlapping text matches, and an empty needle.",
+  "body": "pub fn prefix_table(pattern: str) -> Vec<u64> {\n    let n = pattern.len()\n    let pi: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        pi.push(0u64)\n        i += 1u64\n    }\n    let k = 0u64\n    i = 1u64\n    while i < n {\n        while k > 0u64 && pattern.byte(i) != pattern.byte(k) {\n            k = pi[k - 1u64]\n        }\n        if pattern.byte(i) == pattern.byte(k) {\n            k += 1u64\n        }\n        pi[i] = k\n        i += 1u64\n    }\n    pi\n}\n\npub fn kmp_find(haystack: str, needle: str) -> Option<u64> {\n    let m = needle.len()\n    if m == 0u64 {\n        return Option.Some(0u64)\n    }\n    let pi = prefix_table(needle)\n    let j = 0u64\n    let i = 0u64\n    while i < haystack.len() {\n        while j > 0u64 && haystack.byte(i) != needle.byte(j) {\n            j = pi[j - 1u64]\n        }\n        if haystack.byte(i) == needle.byte(j) {\n            j += 1u64\n        }\n        if j == m {\n            return Option.Some(i + 1u64 - m)\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let pi = prefix_table(\"ababaca\")\n    if pi.len() == 7u64 && pi[6] == 1u64 && kmp_find(\"xxababcabab\", \"abab\") == Option.Some(2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"prefix table tracks borders\" {\n    let pi = prefix_table(\"ababaca\")\n    assert pi.len() == 7u64\n    assert pi[0] == 0u64 && pi[2] == 1u64 && pi[4] == 3u64 && pi[6] == 1u64\n    let runs = prefix_table(\"aaaa\")\n    assert runs[1] == 1u64 && runs[2] == 2u64 && runs[3] == 3u64\n}\n\ntest \"kmp finds first match and handles misses\" {\n    assert kmp_find(\"xxababcabab\", \"abab\") == Option.Some(2u64)\n    assert kmp_find(\"hello world\", \"world\") == Option.Some(6u64)\n    assert kmp_find(\"abc\", \"d\") is .None\n    assert kmp_find(\"abc\", \"\") == Option.Some(0u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

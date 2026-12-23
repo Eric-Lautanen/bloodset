@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "channel_close_errors",
+  "title": "Closed channel send and receive errors",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "channel",
+    "close"
+  ],
+  "prompt": "Write `close_probe()` that sends one value to an unbounded channel, closes it, checks that `try_send` reports `SendError.Closed`, reads the buffered value, and checks that `recv` fails with `ChannelClosed`. Test both the buffered message and the closed error.",
+  "body": "pub fn close_probe() -> (bool, u64, bool) {\n    let ch = std.sync.Channel.unbounded<u64>()\n    if ch.send(7u64).is_err() {\n        std.sync.Channel.release<u64>(move ch)\n        return (false, 0u64, false)\n    }\n    ch.close()\n    let rejected = match ch.try_send(9u64) {\n        std.Result.Err(std.sync.SendError.Closed { item }) => item == 9u64,\n        _ => false,\n    }\n    let buffered = try {\n        ch.recv()?\n    } catch {\n        std.sync.ChannelClosed {} => 0u64,\n    }\n    let closed = try {\n        let _ = ch.recv()?\n        false\n    } catch {\n        std.sync.ChannelClosed {} => true,\n    }\n    std.sync.Channel.release<u64>(move ch)\n    (rejected, buffered, closed)\n}\n\npub fn main() -> u8 {\n    let got = close_probe()\n    if got.0 && got.1 == 7u64 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"closed send rejects new values\" {\n    let ch = std.sync.Channel.unbounded<u64>()\n    ch.close()\n    assert ch.is_closed()\n    let rejected = match ch.try_send(11u64) {\n        std.Result.Err(std.sync.SendError.Closed { item }) => item == 11u64,\n        _ => false,\n    }\n    assert rejected\n    assert ch.recv_timeout(0u64) == std.Result.Err(std.sync.RecvTimeoutError.Closed)\n    assert std.sync.Channel.into_vec<u64>(move ch).len() == 0u64\n}\n\ntest \"buffered values drain before close error\" {\n    let ch = std.sync.Channel.unbounded<u64>()\n    assert ch.try_send(5u64).is_ok()\n    ch.close()\n    assert ch.try_recv() == std.Result.Ok(5u64)\n    assert ch.try_recv() == std.Result.Err(std.sync.TryRecvError.Closed)\n    assert ch.recv_timeout(0u64) == std.Result.Err(std.sync.RecvTimeoutError.Closed)\n    std.sync.Channel.release<u64>(move ch)\n}\n\ntest \"close probe reports both errors\" {\n    let (rejected, buffered, closed) = close_probe()\n    assert rejected\n    assert buffered == 7u64\n    assert closed\n}\n",
+  "manifest": ""
+}

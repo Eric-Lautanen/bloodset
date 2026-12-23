@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "unique_id_sequence",
+  "title": "Allocate process-unique sequential identifiers",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "atomic",
+    "id"
+  ],
+  "prompt": "Use `std.sync.next_unique_id`: write `take_ids()` that returns three consecutive identifiers, and test that consecutive calls increase and that two independent calls return nonzero distinct ids.",
+  "body": "pub fn take_ids() -> (u64, u64, u64) {\n    let first = std.sync.next_unique_id()\n    let second = std.sync.next_unique_id()\n    let third = std.sync.next_unique_id()\n    (first, second, third)\n}\n\npub fn main() -> u8 {\n    let (first, second, third) = take_ids()\n    if first < second && second < third { 0u8 } else { 1u8 }\n}\n\ntest \"consecutive unique ids increase\" {\n    let (first, second, third) = take_ids()\n    assert first < second\n    assert second < third\n    let fourth = std.sync.next_unique_id()\n    assert fourth > third\n}\n\ntest \"unique id is positive and distinct from a later one\" {\n    let first = std.sync.next_unique_id()\n    let second = std.sync.next_unique_id()\n    assert first >= 1u64\n    assert first != second\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

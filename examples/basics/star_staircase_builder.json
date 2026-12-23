@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "star_staircase_builder",
+  "title": "Build a left-aligned star staircase",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "strings",
+    "nested-loops"
+  ],
+  "prompt": "Write `staircase(lines: u64) -> str` that returns `lines` rows where row `i` has `i` asterisks, separated by newline bytes. Test zero rows, one row, and three rows.",
+  "body": "pub fn staircase(lines: u64) -> str {\n    let out = std.bytes.Bytes.new()\n    let row = 1u64\n    while row <= lines {\n        let col = 0u64\n        while col < row {\n            out.push_byte(42u8)\n            col += 1u64\n        }\n        if row < lines {\n            out.push_byte(10u8)\n        }\n        row += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if staircase(3u64) == \"*\\n**\\n***\" && staircase(0u64) == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"one row has one star\" {\n    assert staircase(1u64) == \"*\"\n}\n\ntest \"three rows grow by one star each line\" {\n    assert staircase(3u64) == \"*\\n**\\n***\"\n}\n\ntest \"zero rows produce empty text\" {\n    assert staircase(0u64) == \"\"\n}\n",
+  "manifest": ""
+}

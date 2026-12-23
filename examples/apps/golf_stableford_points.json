@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "golf_stableford_points",
+  "title": "Stableford points for a golf round",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "sports",
+    "scoring"
+  ],
+  "prompt": "Write `stableford_points(strokes: u64, par: u64) -> u64`: 4 points for two or more under par, 3 for one under, 2 for par, 1 for one over, and 0 for double bogey or worse. Write `stableford_total(strokes: [u64], pars: [u64]) -> u64` that sums hole scores and returns 0 when the slices differ in length. Call both from `main` and test each scoring band plus a nine-hole round.",
+  "body": "pub fn stableford_points(strokes: u64, par: u64) -> u64 {\n    if par >= 2u64 && strokes <= par - 2u64 {\n        4u64\n    } else if par >= 1u64 && strokes == par - 1u64 {\n        3u64\n    } else if strokes == par {\n        2u64\n    } else if par < std.u64.MAX && strokes == par + 1u64 {\n        1u64\n    } else {\n        0u64\n    }\n}\n\npub fn stableford_total(strokes: [u64], pars: [u64]) -> u64 {\n    if strokes.len() != pars.len() {\n        return 0u64\n    }\n    let total = 0u64\n    let i = 0u64\n    while i < strokes.len() {\n        total += stableford_points(strokes[i], pars[i])\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let strokes: Vec<u64> = [4u64, 3u64, 5u64, 2u64, 4u64, 6u64, 4u64, 4u64, 5u64]\n    let pars: Vec<u64> = [4u64, 4u64, 4u64, 3u64, 5u64, 4u64, 4u64, 3u64, 5u64]\n    if stableford_points(2u64, 4u64) == 4u64\n        && stableford_points(4u64, 4u64) == 2u64\n        && stableford_total(strokes, pars) == 17u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"stableford scoring bands cover eagle through double bogey\" {\n    assert stableford_points(1u64, 4u64) == 4u64\n    assert stableford_points(2u64, 4u64) == 4u64\n    assert stableford_points(3u64, 4u64) == 3u64\n    assert stableford_points(4u64, 4u64) == 2u64\n    assert stableford_points(5u64, 4u64) == 1u64\n    assert stableford_points(6u64, 4u64) == 0u64\n    assert stableford_points(8u64, 4u64) == 0u64\n}\n\ntest \"nine hole total adds each hole and rejects mismatched lengths\" {\n    let strokes: Vec<u64> = [4u64, 3u64, 5u64, 2u64, 4u64, 6u64, 4u64, 4u64, 5u64]\n    let pars: Vec<u64> = [4u64, 4u64, 4u64, 3u64, 5u64, 4u64, 4u64, 3u64, 5u64]\n    assert stableford_total(strokes, pars) == 17u64\n    let short: Vec<u64> = [4u64, 4u64]\n    assert stableford_total(strokes, short) == 0u64\n}\n\ntest \"low par boundaries do not underflow\" {\n    assert stableford_points(0u64, 0u64) == 2u64\n    assert stableford_points(0u64, 1u64) == 3u64\n    assert stableford_points(1u64, 1u64) == 2u64\n    assert stableford_points(2u64, 1u64) == 1u64\n}\n"
+}

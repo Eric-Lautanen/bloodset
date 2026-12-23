@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "padded_atomic_counter",
+  "title": "Keep hot atomic counters on separate cache lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "cache_padded",
+    "atomic"
+  ],
+  "prompt": "Using `std.sync.CachePadded` around `std.sync.Atomic`, write `counter_summary()` that creates a padded counter at 10, adds 5, reads it, unwraps the atomic, and returns the old value, seen plus final value, and padded size. Test update/unwrap, layout alignment, and two independent padded counters.",
+  "body": "pub fn counter_summary() -> (u64, u64, u64) {\n    let pad = std.sync.CachePadded.new<std.sync.Atomic<u64>>(std.sync.Atomic.new<u64>(10u64))\n    let counter = std.sync.CachePadded.into_inner(move pad)\n    let old = counter.fetch_add(5u64, std.sync.Ordering.Relaxed)\n    let seen = counter.load(std.sync.Ordering.Relaxed)\n    let final_value = std.sync.Atomic.into_inner(move counter)\n    (old, seen + final_value, std.mem.size_of<std.sync.CachePadded<std.sync.Atomic<u64>>>())\n}\n\npub fn main() -> u8 {\n    let got = counter_summary()\n    if got == (10u64, 30u64, 128u64) { 0u8 } else { 1u8 }\n}\n\ntest \"padded atomic updates and unwraps\" {\n    assert counter_summary() == (10u64, 30u64, 128u64)\n}\n\ntest \"padded atomic stays aligned to one cache line\" {\n    assert std.mem.align_of<std.sync.CachePadded<std.sync.Atomic<u64>>>() == 128u64\n    assert std.mem.size_of<std.sync.CachePadded<std.sync.Atomic<u64>>>() == 128u64\n}\n\ntest \"two padded counters keep independent values\" {\n    let a = std.sync.CachePadded.new<std.sync.Atomic<u64>>(std.sync.Atomic.new<u64>(3u64))\n    let b = std.sync.CachePadded.new<std.sync.Atomic<u64>>(std.sync.Atomic.new<u64>(8u64))\n    let aa = std.sync.CachePadded.into_inner(move a)\n    let bb = std.sync.CachePadded.into_inner(move b)\n    assert aa.fetch_add(4u64, std.sync.Ordering.Relaxed) == 3u64\n    assert bb.fetch_add(1u64, std.sync.Ordering.Relaxed) == 8u64\n    assert std.sync.Atomic.into_inner(move aa) == 7u64\n    assert std.sync.Atomic.into_inner(move bb) == 9u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

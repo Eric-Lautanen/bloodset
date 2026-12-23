@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "semaphore_weighted_permits",
+  "title": "Acquire and release weighted semaphore permits",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "semaphore",
+    "permits"
+  ],
+  "prompt": "Write `permit_probe()` that starts with `Semaphore.new(3)`, acquires two permits, acquires one more, checks a third acquisition fails, then releases two permits. Return the available permit count and the two acquisition booleans.",
+  "body": "pub fn permit_probe() -> (u64, bool, bool) {\n    let sem = std.sync.Semaphore.new(3u64)\n    let weighted = sem.try_acquire(2u64)\n    let one = sem.try_acquire_one()\n    let too_many = sem.try_acquire(1u64)\n    sem.release(2u64)\n    (sem.available_permits(), weighted && one, too_many)\n}\n\npub fn main() -> u8 {\n    let got = permit_probe()\n    if got.0 == 2u64 && got.1 && !got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"weighted acquisition respects available permits\" {\n    let sem = std.sync.Semaphore.new(4u64)\n    assert sem.available_permits() == 4u64\n    assert sem.try_acquire(3u64)\n    assert sem.available_permits() == 1u64\n    assert !sem.try_acquire(2u64)\n    assert sem.try_acquire_one()\n    assert sem.available_permits() == 0u64\n    sem.release(3u64)\n    assert sem.available_permits() == 3u64\n}\n\ntest \"zero permits always succeed\" {\n    let sem = std.sync.Semaphore.new(0u64)\n    assert sem.try_acquire(0u64)\n    sem.release(0u64)\n    assert sem.available_permits() == 0u64\n}\n\ntest \"permit probe releases the weighted permits\" {\n    let (available, acquired, too_many) = permit_probe()\n    assert available == 2u64\n    assert acquired && !too_many\n}\n",
+  "manifest": ""
+}

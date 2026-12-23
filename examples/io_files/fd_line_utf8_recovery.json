@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "fd_line_utf8_recovery",
+  "title": "Recover after a malformed UTF-8 line",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "std.io",
+    "utf8",
+    "lines"
+  ],
+  "prompt": "Write `line_after_invalid(path)` that opens a MemFs file through `std.io.FdLineReader` with `Options.bounded(32)`, tries to read the first `next_line`, confirms `std.Malformed` reports offset 0, and returns whether it was rejected plus the next valid line. Test invalid-first-line recovery, a valid CRLF stream, and an empty file.",
+  "body": "pub fn line_after_invalid(path: str) -> (bool, str) needs { std.sys.Fs } fails { std.sys.IoError, std.io.TooLong, std.Malformed } {\n    let fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?\n    let reader = std.io.FdLineReader.new(move fd, path, std.io.Options.bounded(32u64))\n    defer std.io.FdLineReader.close_quiet(move reader)\n    let rejected = try {\n        let _ = reader.next_line()?\n        false\n    } catch {\n        std.Malformed { at: 0u64 } => true,\n        std.Malformed { .. } => false,\n        std.sys.IoError { .. } => false,\n        std.io.TooLong { .. } => false,\n    }\n    match reader.next_line()? {\n        .Some(line) => (rejected, line),\n        .None => (false, \"\"),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            let data: Vec<u8> = [0xFFu8, 10u8, 111u8, 107u8, 10u8]\n            std.sys.Fs.write(\"/bad.txt\", data)?\n            line_after_invalid(\"/bad.txt\")? == (true, \"ok\")\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.io.TooLong { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"malformed first line is rejected and the next line reads\" {\n    provide { std.sys.MemFs } {\n        let data: Vec<u8> = [0xFFu8, 10u8, 111u8, 107u8, 10u8]\n        std.sys.Fs.write(\"/bad.txt\", data)?\n        let got = line_after_invalid(\"/bad.txt\")?\n        assert got == (true, \"ok\")\n    }\n}\n\ntest \"valid CRLF stream skips the first line cleanly\" {\n    provide { std.sys.MemFs } {\n        let data: Vec<u8> = std.bytes.of_str(\"alpha\\r\\nbeta\\r\\n\")\n        std.sys.Fs.write(\"/good.txt\", data)?\n        let got = line_after_invalid(\"/good.txt\")?\n        assert got == (false, \"beta\")\n    }\n}\n\ntest \"empty file has no following line\" {\n    provide { std.sys.MemFs } {\n        let empty: Vec<u8> = []\n        std.sys.Fs.write(\"/empty.txt\", empty)?\n        let got = line_after_invalid(\"/empty.txt\")?\n        assert got == (false, \"\")\n    }\n}\n"
+}

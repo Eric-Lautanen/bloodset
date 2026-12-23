@@ -1,0 +1,16 @@
+{
+  "category": "io_files",
+  "slug": "stat_fd_matches_path",
+  "title": "Compare open-descriptor metadata with path stats",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "fs",
+    "stat",
+    "native"
+  ],
+  "prompt": "Use real `std.r#test.TempDir` native tests under `provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc }`: open a file, compare `std.sys.Fs.stat_fd(fd)` with `std.sys.Fs.stat(path)` for kind, length, and `file_id`, then write through the descriptor and check both metadata answers grow to the new size. Use the native engine with an empty FFI manifest.",
+  "body": "pub fn main() -> u8 {\n    0\n}\n\ntest \"open descriptor metadata matches path metadata\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"iofiles_stat\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"data.txt\")\n        std.sys.write_text(path, \"hello\")?\n        let fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?\n        defer std.sys.Fs.close_quiet(move fd)\n        let by_path = std.sys.Fs.stat(path)?\n        let by_fd = std.sys.Fs.stat_fd(fd)?\n        assert by_path.kind is std.sys.FileKind.File\n        assert by_fd.kind is std.sys.FileKind.File\n        assert by_fd.len == 5u64 && by_path.len == 5u64\n        let same_id = match (std.sys.Stat.file_id(by_fd), std.sys.Stat.file_id(by_path)) {\n            (.Some(a), .Some(b)) => a == b,\n            _ => false,\n        }\n        assert same_id\n    }\n}\n\ntest \"descriptor size follows writes after open\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"iofiles_stat\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"grow.txt\")\n        std.sys.write_text(path, \"abc\")?\n        let fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWrite)?\n        defer std.sys.Fs.close_quiet(move fd)\n        assert std.sys.Fs.stat_fd(fd)?.len == 3u64\n        let extra = std.bytes.of_str(\"defgh\")\n        std.sys.Fs.write_all(fd, extra.view_of())?\n        assert std.sys.Fs.stat_fd(fd)?.len == 5u64\n        assert std.sys.Fs.stat(path)?.len == 5u64\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

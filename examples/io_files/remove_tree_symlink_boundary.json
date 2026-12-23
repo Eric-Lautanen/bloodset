@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "remove_tree_symlink_boundary",
+  "title": "Delete a tree without following symbolic links",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "fs",
+    "symlink",
+    "memfs"
+  ],
+  "prompt": "Write `clear_tree()` that creates `/keep/note.txt`, `/tree/junk.txt`, and a symlink `/tree/link` pointing at `/keep`, removes `/tree` with `std.sys.Fs.remove_tree`, and returns whether `/keep/note.txt` still reads as `safe` while `/tree` is gone. Test this and a nested tree removal that leaves a sibling untouched under MemFs.",
+  "body": "pub fn clear_tree() -> bool needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    std.sys.Fs.make_dir_all(\"/keep\")?\n    std.sys.Fs.make_dir_all(\"/tree\")?\n    std.sys.write_text(\"/keep/note.txt\", \"safe\")?\n    std.sys.Fs.symlink(\"/keep\", \"/tree/link\")?\n    std.sys.write_text(\"/tree/junk.txt\", \"junk\")?\n    std.sys.Fs.remove_tree(\"/tree\")?\n    let kept = std.sys.Fs.read_text(\"/keep/note.txt\")? == \"safe\"\n    let gone = !(std.sys.Fs.exists(\"/tree\")?)\n    kept && gone\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            clear_tree()?\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"tree removal keeps a symlink target\" {\n    provide { std.sys.MemFs } {\n        assert clear_tree()? \n        assert std.sys.Fs.exists(\"/keep\")?\n        assert std.sys.Fs.read_text(\"/keep/note.txt\")? == \"safe\"\n        assert !(std.sys.Fs.exists(\"/tree\")?)\n    }\n}\n\ntest \"nested tree removal leaves siblings alone\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/work/sub\")?\n        std.sys.Fs.make_dir_all(\"/other\")?\n        std.sys.write_text(\"/work/sub/a.txt\", \"a\")?\n        std.sys.write_text(\"/work/b.txt\", \"b\")?\n        std.sys.write_text(\"/other/c.txt\", \"c\")?\n        std.sys.Fs.remove_tree(\"/work\")?\n        assert !(std.sys.Fs.exists(\"/work\")?)\n        assert std.sys.Fs.read_text(\"/other/c.txt\")? == \"c\"\n    }\n}\n"
+}

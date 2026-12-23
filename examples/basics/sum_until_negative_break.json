@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "sum_until_negative_break",
+  "title": "Sum values until the first negative number",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "break",
+    "signed"
+  ],
+  "prompt": "Write `sum_until_negative(values: [i64]) -> i64` that adds values from the start and stops at the first negative value, using `break`. Test all positives, an early negative that hides later values, a leading negative, and an empty slice.",
+  "body": "pub fn sum_until_negative(values: [i64]) -> i64 {\n    let total = 0i64\n    for value in values {\n        if value < 0i64 {\n            break\n        }\n        total += value\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let values: Vec<i64> = [4i64, 5i64, -2i64, 10i64]\n    if sum_until_negative(values) == 9i64 { 0u8 } else { 1u8 }\n}\n\ntest \"all positive values are summed\" {\n    let values: Vec<i64> = [1i64, 2i64, 3i64]\n    assert sum_until_negative(values) == 6i64\n}\n\ntest \"sum stops before later positive values\" {\n    let values: Vec<i64> = [4i64, 5i64, -2i64, 10i64]\n    assert sum_until_negative(values) == 9i64\n}\n\ntest \"leading negative gives zero\" {\n    let values: Vec<i64> = [-1i64, 8i64]\n    assert sum_until_negative(values) == 0i64\n}\n\ntest \"empty slice gives zero\" {\n    let values: Vec<i64> = []\n    assert sum_until_negative(values) == 0i64\n}\n",
+  "manifest": ""
+}

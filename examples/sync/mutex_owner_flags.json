@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "mutex_owner_flags",
+  "title": "Inspect mutex ownership and poison flags",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "state"
+  ],
+  "prompt": "Use `std.sync.Mutex`: write `lock_state(m)` that records `is_locked` before locking, checks `is_locked` and `is_held_by_current_task` inside `with`, and returns locked, held, and poisoned flags after `with`. Test fresh and locked states and that `into_inner` preserves the updated value.",
+  "body": "pub fn lock_state(m: Mutex<u64>) -> (bool, bool, bool, bool, bool) {\n    let before = m.is_locked()\n    let held = m.with(|mut value: u64| -> bool {\n        value += 1u64\n        m.is_locked() && m.is_held_by_current_task()\n    })\n    (before, held, m.is_locked(), m.is_held_by_current_task(), m.is_poisoned())\n}\n\npub fn main() -> u8 {\n    let m = Mutex.new(4u64)\n    let (before, held, locked, owner, poisoned) = lock_state(m)\n    let inner = Mutex.into_inner(move m)\n    if !before && held && !locked && !owner && !poisoned && inner == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fresh mutex reports unlocked unheld and healthy\" {\n    let m = Mutex.new(9u64)\n    assert !m.is_locked()\n    assert !m.is_held_by_current_task()\n    assert !m.is_poisoned()\n    let inner = Mutex.into_inner(move m)\n    assert inner == 9u64\n}\n\ntest \"ownership flags flip inside with and clear afterwards\" {\n    let m = Mutex.new(1u64)\n    let held = m.with(|mut value: u64| -> bool {\n        value += 2u64\n        m.is_locked() && m.is_held_by_current_task() && !m.is_poisoned()\n    })\n    assert held\n    assert !m.is_locked() && !m.is_held_by_current_task()\n    let inner = Mutex.into_inner(move m)\n    assert inner == 3u64\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "channel_owned_strings",
+  "title": "Move owned string messages through a channel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "channel",
+    "strings"
+  ],
+  "prompt": "Write `collect_words(words)` that sends cloned `str` values through an unbounded `Channel<str>` and returns `Channel.into_vec` in FIFO order. Test word order, an empty list, and repeated values.",
+  "body": "pub fn collect_words(words: [str]) -> Vec<str> {\n    let ch = std.sync.Channel.unbounded<str>()\n    for word in words {\n        let _ = ch.try_send(word.clone())\n    }\n    std.sync.Channel.into_vec<str>(move ch)\n}\n\npub fn main() -> u8 {\n    let got = collect_words([\"alpha\", \"beta\", \"gamma\"])\n    if got.len() == 3u64 && got[0u64] == \"alpha\" && got[2u64] == \"gamma\" { 0u8 } else { 1u8 }\n}\n\ntest \"string channel preserves order and ownership\" {\n    let got = collect_words([\"red\", \"green\", \"blue\"])\n    assert got.len() == 3u64\n    assert got[0u64] == \"red\"\n    assert got[1u64] == \"green\"\n    assert got[2u64] == \"blue\"\n}\n\ntest \"empty string input returns an empty vector\" {\n    let got = collect_words([])\n    assert got.len() == 0u64\n}\n\ntest \"duplicate strings stay separate messages\" {\n    let got = collect_words([\"x\", \"x\", \"y\"])\n    assert got.len() == 3u64\n    assert got[0u64] == \"x\" && got[1u64] == \"x\" && got[2u64] == \"y\"\n}\n",
+  "manifest": ""
+}

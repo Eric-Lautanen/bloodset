@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "distinct_substrings",
+  "title": "Count distinct substrings",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "strings",
+    "sorting"
+  ],
+  "prompt": "Write `distinct_substrings(text: str) -> u64` that slices every substring, clones each slice into a vector, sorts the vector, and counts runs of unequal neighbors. Test repeated letters like `aaa`, mixed text like `abab`, and an empty string.",
+  "body": "pub fn distinct_substrings(text: str) -> u64 {\n    let n = text.len()\n    let subs: Vec<str> = []\n    let i = 0u64\n    while i < n {\n        let j = i + 1u64\n        while j <= n {\n            subs.push(text[i..j].clone())\n            j += 1u64\n        }\n        i += 1u64\n    }\n    subs.sort()\n    let count = 0u64\n    let k = 0u64\n    while k < subs.len() {\n        count += 1u64\n        let m = k + 1u64\n        while m < subs.len() && subs[m] == subs[k] {\n            m += 1u64\n        }\n        k = m\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if distinct_substrings(\"aaa\") == 3u64 && distinct_substrings(\"abab\") == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"repeated and mixed text counts unique slices\" {\n    assert distinct_substrings(\"aaa\") == 3u64\n    assert distinct_substrings(\"abc\") == 6u64\n    assert distinct_substrings(\"abab\") == 7u64\n}\n\ntest \"short and empty strings\" {\n    assert distinct_substrings(\"a\") == 1u64\n    assert distinct_substrings(\"\") == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

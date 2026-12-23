@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "blood_donation_eligibility",
+  "title": "Check blood donation eligibility and wait days",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "health",
+    "validation"
+  ],
+  "prompt": "Write `donation_eligible(age: u64, weight_kg: u64, days_since_last: u64) -> bool` requiring age 18 through 65 inclusive, weight at least 50 kg, and at least 56 days since the last donation. Write `days_until_eligible(days_since_last: u64) -> u64` returning the remaining wait, clamped at zero. Call both from `main` and test every boundary.",
+  "body": "pub fn donation_eligible(age: u64, weight_kg: u64, days_since_last: u64) -> bool {\n    age >= 18u64 && age <= 65u64 && weight_kg >= 50u64 && days_since_last >= 56u64\n}\n\npub fn days_until_eligible(days_since_last: u64) -> u64 {\n    if days_since_last >= 56u64 {\n        0u64\n    } else {\n        56u64 - days_since_last\n    }\n}\n\npub fn main() -> u8 {\n    if donation_eligible(30u64, 70u64, 56u64)\n        && !donation_eligible(17u64, 70u64, 60u64)\n        && !donation_eligible(30u64, 49u64, 60u64)\n        && !donation_eligible(30u64, 70u64, 55u64)\n        && days_until_eligible(30u64) == 26u64\n        && days_until_eligible(56u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"age and weight boundaries are enforced\" {\n    assert donation_eligible(18u64, 50u64, 56u64)\n    assert donation_eligible(65u64, 50u64, 56u64)\n    assert !donation_eligible(17u64, 50u64, 56u64)\n    assert !donation_eligible(66u64, 50u64, 56u64)\n    assert !donation_eligible(30u64, 49u64, 56u64)\n}\n\ntest \"donation interval boundary and wait days\" {\n    assert !donation_eligible(30u64, 70u64, 55u64)\n    assert donation_eligible(30u64, 70u64, 56u64)\n    assert days_until_eligible(0u64) == 56u64\n    assert days_until_eligible(55u64) == 1u64\n    assert days_until_eligible(56u64) == 0u64\n    assert days_until_eligible(120u64) == 0u64\n}\n"
+}

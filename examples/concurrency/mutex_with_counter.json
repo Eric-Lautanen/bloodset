@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "mutex_with_counter",
+  "title": "Update a value inside a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "mutex",
+    "lock"
+  ],
+  "prompt": "Write `lock_probe(start, delta)` that updates a `Mutex<u64>` inside `with`, records whether the lock is held inside the closure, and returns the updated value, the inside flag, and the poison flag. Test normal updates, zero delta, and lock release after the closure.",
+  "body": "pub fn lock_probe(start: u64, delta: u64) -> (u64, bool, bool) {\n    let m = std.sync.Mutex.new<u64>(start)\n    let held = false\n    let value = m.with(|mut v: u64| -> u64 {\n        held = m.is_locked() && m.is_held_by_current_task()\n        v += delta\n        v\n    })\n    let after_unlocked = !m.is_locked()\n    let poisoned = m.is_poisoned()\n    let final_value = std.sync.Mutex.into_inner<u64>(move m)\n    if after_unlocked && final_value == value {\n        (value, held, poisoned)\n    } else {\n        (final_value, false, poisoned)\n    }\n}\n\npub fn main() -> u8 {\n    let got = lock_probe(10u64, 5u64)\n    if got.0 == 15u64 && got.1 && !got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"mutex closure sees the lock and updates the value\" {\n    let (value, held, poisoned) = lock_probe(10u64, 5u64)\n    assert value == 15u64\n    assert held\n    assert !poisoned\n}\n\ntest \"zero delta keeps the original value\" {\n    let (value, held, poisoned) = lock_probe(99u64, 0u64)\n    assert value == 99u64\n    assert held\n    assert !poisoned\n}\n\ntest \"into_inner returns the updated value\" {\n    let m = std.sync.Mutex.new<u64>(4u64)\n    m.with(|mut v: u64| { v = v * 3u64 })\n    assert std.sync.Mutex.into_inner<u64>(move m) == 12u64\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "latch_timeout_probe",
+  "title": "Probe latch timeout and arrival helpers",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "latch",
+    "timeout"
+  ],
+  "prompt": "Use `std.sync.Latch`: write `probe_latch(latch)` that calls `wait_timeout` with zero milliseconds before counting down, then with negative one millisecond after counting down, then `arrive_and_wait`, returning the three results. Test a pending latch and a zero latch.",
+  "body": "pub fn probe_latch(latch: std.sync.Latch) -> (bool, bool, bool) {\n    let closed = latch.wait_timeout(std.time.millis(0))\n    latch.count_down()\n    let open = latch.wait_timeout(std.time.millis(-1))\n    latch.arrive_and_wait()\n    (closed, open, latch.try_wait())\n}\n\npub fn main() -> u8 {\n    let latch = std.sync.Latch.new(1u64)\n    let (closed, open, ready) = probe_latch(latch)\n    if !closed && open && ready && latch.count() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"pending latch times out without changing its count\" {\n    let latch = std.sync.Latch.new(2u64)\n    assert !latch.wait_timeout(std.time.millis(0))\n    assert latch.count() == 2u64\n    latch.count_down_by(2u64)\n    assert latch.wait_timeout(std.time.millis(-1))\n    assert latch.try_wait()\n}\n\ntest \"zero latch arrives without blocking\" {\n    let latch = std.sync.Latch.new(0u64)\n    assert latch.try_wait()\n    latch.arrive_and_wait()\n    assert latch.count() == 0u64\n    assert latch.wait_timeout(std.time.millis(0))\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

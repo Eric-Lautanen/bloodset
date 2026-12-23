@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "union_find_components",
+  "title": "Disjoint set union component counter",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "graph",
+    "union_find",
+    "sets"
+  ],
+  "prompt": "Write `component_count(n: u64, edges: Vec<(u64, u64)>) -> u64` that starts with `n` separate nodes, unions each valid edge using a parent array with path halving and union by size, and returns the number of remaining groups. Test a graph that joins two groups, repeated edges, and out-of-range endpoints.",
+  "body": "pub fn component_count(n: u64, edges: Vec<(u64, u64)>) -> u64 {\n    let parent: Vec<u64> = []\n    let size: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        parent.push(i)\n        size.push(1u64)\n        i += 1u64\n    }\n    let count = n\n    for edge in edges {\n        let a = edge.0\n        let b = edge.1\n        if a >= n || b >= n {\n            continue\n        }\n        let ra = a\n        while parent[ra] != ra {\n            parent[ra] = parent[parent[ra]]\n            ra = parent[ra]\n        }\n        let rb = b\n        while parent[rb] != rb {\n            parent[rb] = parent[parent[rb]]\n            rb = parent[rb]\n        }\n        if ra != rb {\n            if size[ra] < size[rb] {\n                parent[ra] = rb\n                size[rb] += size[ra]\n            } else {\n                parent[rb] = ra\n                size[ra] += size[rb]\n            }\n            count -= 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let edges: Vec<(u64, u64)> = [(0, 1), (2, 3), (1, 3)]\n    if component_count(5u64, edges) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"component_count joins connected groups\" {\n    let edges: Vec<(u64, u64)> = [(0, 1), (2, 3), (1, 3)]\n    assert component_count(5u64, edges) == 2u64\n    let tree: Vec<(u64, u64)> = [(0, 1), (1, 2), (2, 3)]\n    assert component_count(4u64, tree) == 1u64\n}\n\ntest \"component_count ignores duplicate and invalid edges\" {\n    let dup: Vec<(u64, u64)> = [(0, 1), (1, 0), (0, 1)]\n    assert component_count(4u64, dup) == 3u64\n    let bad: Vec<(u64, u64)> = [(0, 9), (7, 2)]\n    assert component_count(3u64, bad) == 3u64\n    let none: Vec<(u64, u64)> = []\n    assert component_count(0u64, none) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "concurrency",
+  "slug": "shared_mutex_vec_update",
+  "title": "Share a mutex-guarded vector across owners",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "shared",
+    "mutex",
+    "vec"
+  ],
+  "prompt": "Write `shared_append(first, second)` using `Shared.new_mutex<Vec<u64>>` and `Shared.with_mutex` from two shared owners. Return the lengths after each append and the sum of all stored values. Test order, shared updates, and unwrapping the vector.",
+  "body": "pub fn shared_append(first: [u64], second: [u64]) -> (u64, u64, u64) {\n    let items: Vec<u64> = Vec.new<u64>()\n    let shared = std.sync.Shared.new_mutex<Vec<u64>>(move items)\n    let other = shared.share()\n    let len1 = std.sync.Shared.with_mutex<Vec<u64>, u64>(shared, |mut vec: Vec<u64>| -> u64 {\n        for value in first {\n            vec.push(value)\n        }\n        vec.len()\n    })\n    let len2 = std.sync.Shared.with_mutex<Vec<u64>, u64>(other, |mut vec: Vec<u64>| -> u64 {\n        for value in second {\n            vec.push(value)\n        }\n        vec.len()\n    })\n    let sum = shared.with(|m: std.sync.Mutex<Vec<u64>>| -> u64 {\n        m.with(|mut vec: Vec<u64>| -> u64 {\n            let total = 0u64\n            for value in vec {\n                total += value\n            }\n            total\n        })\n    })\n    std.sync.Shared.release_mutex<Vec<u64>>(move other)\n    let unwrapped = match std.sync.Shared.try_unwrap_mutex<Vec<u64>>(move shared) {\n        std.Result.Ok(value) => value,\n        std.Result.Err(error) => {\n            std.sync.Shared.release_mutex<Vec<u64>>(move error)\n            Vec.new<u64>()\n        },\n    }\n    let _ = unwrapped\n    (len1, len2, sum)\n}\n\npub fn main() -> u8 {\n    let got = shared_append([1, 2], [3, 4, 5])\n    if got.0 == 2u64 && got.1 == 5u64 && got.2 == 15u64 { 0u8 } else { 1u8 }\n}\n\ntest \"shared owners append in sequence\" {\n    let got = shared_append([2, 4], [6])\n    assert got.0 == 2u64\n    assert got.1 == 3u64\n    assert got.2 == 12u64\n}\n\ntest \"shared mutex keeps values from both owners\" {\n    let items: Vec<u64> = Vec.new<u64>()\n    let shared = std.sync.Shared.new_mutex<Vec<u64>>(move items)\n    let other = shared.share()\n    let _ = std.sync.Shared.with_mutex<Vec<u64>, u64>(shared, |mut vec: Vec<u64>| -> u64 {\n        vec.push(10u64)\n        vec.len()\n    })\n    let len = std.sync.Shared.with_mutex<Vec<u64>, u64>(other, |mut vec: Vec<u64>| -> u64 {\n        vec.push(20u64)\n        vec.len()\n    })\n    assert len == 2u64\n    let total = shared.with(|m: std.sync.Mutex<Vec<u64>>| -> u64 {\n        m.with(|mut vec: Vec<u64>| -> u64 { vec[0u64] + vec[1u64] })\n    })\n    assert total == 30u64\n    std.sync.Shared.release_mutex<Vec<u64>>(move other)\n    std.sync.Shared.release_mutex<Vec<u64>>(move shared)\n}\n\ntest \"empty second list keeps the first list\" {\n    let got = shared_append([7, 8], [])\n    assert got.0 == 2u64 && got.1 == 2u64 && got.2 == 15u64\n}\n",
+  "manifest": ""
+}

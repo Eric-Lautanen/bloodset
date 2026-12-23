@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "laundry_cycle_enum",
+  "title": "Pick laundry cycle minutes from an enum",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "enums",
+    "match",
+    "functions"
+  ],
+  "prompt": "Define a `Cycle` enum with `Delicate`, `Normal`, and `Heavy` variants. Write `cycle_minutes(c: Cycle) -> u64` returning 25, 40, and 55 minutes. Call it from `main` and test each variant.",
+  "body": "@derive(Copy, Eq)\npub enum Cycle {\n    Delicate,\n    Normal,\n    Heavy,\n}\n\npub fn cycle_minutes(c: Cycle) -> u64 {\n    match c {\n        .Delicate => 25u64,\n        .Normal => 40u64,\n        .Heavy => 55u64,\n    }\n}\n\npub fn main() -> u8 {\n    if cycle_minutes(Cycle.Delicate) == 25u64 && cycle_minutes(Cycle.Normal) == 40u64 && cycle_minutes(Cycle.Heavy) == 55u64 { 0u8 } else { 1u8 }\n}\n\ntest \"delicate cycle is shortest\" {\n    assert cycle_minutes(Cycle.Delicate) == 25u64\n}\n\ntest \"normal and heavy cycles take longer\" {\n    assert cycle_minutes(Cycle.Normal) == 40u64\n    assert cycle_minutes(Cycle.Heavy) == 55u64\n    assert cycle_minutes(Cycle.Heavy) > cycle_minutes(Cycle.Normal)\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "longest_common_prefix",
+  "title": "Longest shared prefix of words",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "strings",
+    "prefix"
+  ],
+  "prompt": "Write `longest_common_prefix(words: Vec<str>) -> str` that scans byte indexes across all words, shrinks the matched length on mismatches, and returns an owned slice of the first word. Test shared prefixes, no shared prefix, a single word, and an empty list.",
+  "body": "pub fn longest_common_prefix(words: Vec<str>) -> str {\n    if words.len() == 0u64 {\n        return \"\"\n    }\n    let first = words[0]\n    let matched = first.len()\n    let i = 1u64\n    while i < words.len() && matched > 0u64 {\n        let word = words[i]\n        let limit = if word.len() < matched { word.len() } else { matched }\n        let j = 0u64\n        while j < limit && word.byte(j) == first.byte(j) {\n            j += 1u64\n        }\n        matched = j\n        i += 1u64\n    }\n    first[0u64..matched].clone()\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"flower\", \"flow\", \"flight\"]\n    if longest_common_prefix(words) == \"fl\" { 0u8 } else { 1u8 }\n}\n\ntest \"common prefix shrinks to the shortest word\" {\n    let words: Vec<str> = [\"flower\", \"flow\", \"flight\"]\n    assert longest_common_prefix(words) == \"fl\"\n    let pair: Vec<str> = [\"prefix\", \"pre\"]\n    assert longest_common_prefix(pair) == \"pre\"\n}\n\ntest \"no prefix and boundary inputs\" {\n    let words: Vec<str> = [\"dog\", \"racecar\", \"car\"]\n    assert longest_common_prefix(words) == \"\"\n    let single: Vec<str> = [\"solo\"]\n    assert longest_common_prefix(single) == \"solo\"\n    let empty: Vec<str> = []\n    assert longest_common_prefix(empty) == \"\"\n    let blank: Vec<str> = [\"a\", \"\"]\n    assert longest_common_prefix(blank) == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

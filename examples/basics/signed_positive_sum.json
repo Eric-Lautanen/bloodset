@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "signed_positive_sum",
+  "title": "Sum positive values from a signed slice",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "signed",
+    "loops",
+    "vectors"
+  ],
+  "prompt": "Write `positive_sum(values: [i64]) -> i64` that adds only values greater than zero and skips negative values and zeros. Test a mixed slice, all-negative input, zeros, and an empty slice.",
+  "body": "pub fn positive_sum(values: [i64]) -> i64 {\n    let total = 0i64\n    let i = 0u64\n    while i < values.len() {\n        let value = values[i]\n        if value > 0i64 {\n            total += value\n        }\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let values: Vec<i64> = [-3i64, 4i64, 0i64, 7i64]\n    if positive_sum(values) == 11i64 { 0u8 } else { 1u8 }\n}\n\ntest \"mixed slice keeps only positives\" {\n    let values: Vec<i64> = [-3i64, 4i64, 0i64, 7i64]\n    assert positive_sum(values) == 11i64\n}\n\ntest \"negative and zero slices sum to zero\" {\n    let negatives: Vec<i64> = [-1i64, -8i64]\n    let zeros: Vec<i64> = [0i64, 0i64]\n    let empty: Vec<i64> = []\n    assert positive_sum(negatives) == 0i64\n    assert positive_sum(zeros) == 0i64\n    assert positive_sum(empty) == 0i64\n}\n",
+  "manifest": ""
+}

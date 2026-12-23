@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "atomic_write_failure_cleanup",
+  "title": "Leave no temporary siblings after atomic writes",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "fs",
+    "atomic",
+    "memfs"
+  ],
+  "prompt": "Write `atomic_replace(path, text)` that calls `std.sys.Fs.write_atomic` and returns whether reading the file matches the text. Test under MemFs that an existing file is replaced, the directory holds only that file afterward, and a write under a missing parent fails with `IoKind.NotFound` without creating the parent.",
+  "body": "pub fn atomic_replace(path: str, text: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    let data = std.bytes.of_str(text)\n    std.sys.Fs.write_atomic(path, data.view_of())?\n    (std.sys.Fs.read_text(path) ?? \"\") == text\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/config.txt\", \"v1\")?\n            let replaced = atomic_replace(\"/config.txt\", \"v2\")?\n            replaced && std.sys.Fs.read_text(\"/config.txt\")? == \"v2\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"atomic replace overwrites and leaves one file\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/config.txt\", \"v1\")?\n        assert atomic_replace(\"/config.txt\", \"v2\")?\n        assert std.sys.Fs.read_text(\"/config.txt\")? == \"v2\"\n        let entries = std.sys.Fs.list(\"/\")?\n        assert entries.len() == 1u64 && entries[0u64].name == \"config.txt\"\n    }\n}\n\ntest \"atomic replace creates missing file\" {\n    provide { std.sys.MemFs } {\n        assert atomic_replace(\"/fresh.txt\", \"hello\")?\n        assert std.sys.Fs.read_text(\"/fresh.txt\")? == \"hello\"\n    }\n}\n\ntest \"atomic replace under missing parent fails cleanly\" {\n    provide { std.sys.MemFs } {\n        let failed = try {\n            let _ = atomic_replace(\"/missing/config.txt\", \"v2\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert failed\n        assert !(std.sys.Fs.exists(\"/missing\")?)\n    }\n}\n"
+}

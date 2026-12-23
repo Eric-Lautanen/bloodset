@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "shared_atomic_counter",
+  "title": "Increment a shared atomic counter across handles",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "shared",
+    "atomic"
+  ],
+  "prompt": "Use `Shared.new_atomic`, `Shared.share`, `Shared.with`, `Shared.release_atomic`, and `Shared.try_unwrap_atomic`: write `bump_shared_atomic(initial, delta)` that adds through one handle, releases it, unwraps the value, and returns value plus strong count. Test sharing and single-handle unwrap.",
+  "body": "pub fn bump_shared_atomic(initial: u64, delta: u64) -> u64 {\n    let shared = Shared.new_atomic<u64>(initial)\n    let peer = shared.share()\n    let _ = peer.with(|counter: Atomic<u64>| -> u64 { counter.fetch_add(delta, .AcqRel) })\n    let count = shared.strong_count()\n    Shared.release_atomic<u64>(move peer)\n    let value = match Shared.try_unwrap_atomic<u64>(move shared) {\n        Result.Ok(inner) => inner,\n        Result.Err(handle) => {\n            Shared.release_atomic<u64>(move handle)\n            0u64\n        },\n    }\n    value + count\n}\n\npub fn main() -> u8 {\n    if bump_shared_atomic(5u64, 3u64) == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"shared atomic counter updates through two handles\" {\n    let shared = Shared.new_atomic<u64>(10u64)\n    let peer = shared.share()\n    assert shared.strong_count() == 2u64\n    let previous = peer.with(|counter: Atomic<u64>| -> u64 { counter.fetch_add(5u64, .AcqRel) })\n    assert previous == 10u64\n    assert shared.with(|counter: Atomic<u64>| -> u64 { counter.load(.Acquire) }) == 15u64\n    Shared.release_atomic<u64>(move peer)\n    let value = match Shared.try_unwrap_atomic<u64>(move shared) {\n        Result.Ok(inner) => inner,\n        Result.Err(handle) => {\n            Shared.release_atomic<u64>(move handle)\n            0u64\n        },\n    }\n    assert value == 15u64\n}\n\ntest \"single shared atomic handle unwraps to its stored value\" {\n    let single = Shared.new_atomic<u64>(9u64)\n    let value = match Shared.try_unwrap_atomic<u64>(move single) {\n        Result.Ok(inner) => inner,\n        Result.Err(handle) => {\n            Shared.release_atomic<u64>(move handle)\n            0u64\n        },\n    }\n    assert value == 9u64\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

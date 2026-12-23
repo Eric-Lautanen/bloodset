@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "shared_release_with_callback",
+  "title": "Run cleanup on the final shared release",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "shared",
+    "cleanup"
+  ],
+  "prompt": "Use `Shared.new`, `Shared.share`, and `Shared.release_with`: write `release_summary()` that shares a `u64` value, releases the first handle with a callback that counts calls, records the call count before the final release, then releases the last handle with the same callback and returns the first count, received value, and call bonus. Test that the callback runs only on the final release.",
+  "body": "pub fn release_summary() -> (u64, u64) {\n    let first = Shared.new<u64>(7u64)\n    let second = first.share()\n    let calls = 0u64\n    let received = 0u64\n    Shared.release_with<u64>(move first, |move value: u64| {\n        calls += 1u64\n        received += value\n    })\n    let after_first = calls\n    Shared.release_with<u64>(move second, |move value: u64| {\n        calls += 1u64\n        received += value\n    })\n    (after_first, received + calls * 10u64)\n}\n\npub fn main() -> u8 {\n    let (after_first, score) = release_summary()\n    if after_first == 0u64 && score == 17u64 { 0u8 } else { 1u8 }\n}\n\ntest \"release_with skips the callback while another handle lives\" {\n    let root = Shared.new<u64>(11u64)\n    let peer = root.share()\n    let calls = 0u64\n    Shared.release_with<u64>(move root, |move value: u64| {\n        let _ = value\n        calls += 1u64\n    })\n    assert calls == 0u64\n    let seen = peer.with(|value: u64| -> u64 { value })\n    assert seen == 11u64\n    Shared.release_with<u64>(move peer, |move value: u64| {\n        let _ = value\n        calls += 1u64\n    })\n    assert calls == 1u64\n}\n\ntest \"final release passes the stored value to the callback\" {\n    let shared = Shared.new<u64>(23u64)\n    let seen = 0u64\n    let calls = 0u64\n    Shared.release_with<u64>(move shared, |move value: u64| {\n        seen += value\n        calls += 1u64\n    })\n    assert calls == 1u64\n    assert seen == 23u64\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

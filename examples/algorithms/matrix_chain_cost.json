@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "matrix_chain_cost",
+  "title": "Matrix chain multiplication cost",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "dp",
+    "matrices",
+    "optimization"
+  ],
+  "prompt": "Write `min_multiply_cost(dims: Vec<u64>) -> u64` for a chain of matrices whose dimensions are adjacent entries in `dims`. Use interval DP to minimize scalar multiplications and return 0 for fewer than two dimensions. Test `[10,20,30,40]`, three matrices, and two matrices.",
+  "body": "pub fn min_multiply_cost(dims: Vec<u64>) -> u64 {\n    if dims.len() < 2u64 {\n        return 0u64\n    }\n    let n = dims.len() - 1u64\n    let dp: Vec<Vec<u64>> = []\n    let i = 0u64\n    while i < n {\n        let row: Vec<u64> = []\n        let j = 0u64\n        while j < n {\n            row.push(0u64)\n            j += 1u64\n        }\n        dp.push(row)\n        i += 1u64\n    }\n    let span = 2u64\n    while span <= n {\n        let start = 0u64\n        while start + span <= n {\n            let end = start + span - 1u64\n            let best = std.u64.MAX\n            let k = start\n            while k < end {\n                let cost = dp[start][k] + dp[k + 1u64][end]\n                    + dims[start] * dims[k + 1u64] * dims[end + 1u64]\n                if cost < best {\n                    best = cost\n                }\n                k += 1u64\n            }\n            dp[start][end] = best\n            start += 1u64\n        }\n        span += 1u64\n    }\n    dp[0][n - 1u64]\n}\n\npub fn main() -> u8 {\n    let dims: Vec<u64> = [10, 20, 30, 40]\n    if min_multiply_cost(dims) == 18_000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parenthesization chooses the cheaper order\" {\n    let dims: Vec<u64> = [10, 20, 30, 40]\n    assert min_multiply_cost(dims) == 18_000u64\n    let three: Vec<u64> = [10, 20, 30]\n    assert min_multiply_cost(three) == 6_000u64\n}\n\ntest \"short chains need no multiplication\" {\n    let two: Vec<u64> = [10, 20]\n    assert min_multiply_cost(two) == 0u64\n    let one: Vec<u64> = [10]\n    assert min_multiply_cost(one) == 0u64\n    let empty: Vec<u64> = []\n    assert min_multiply_cost(empty) == 0u64\n    let single: Vec<u64> = [5, 10, 5]\n    assert min_multiply_cost(single) == 250u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

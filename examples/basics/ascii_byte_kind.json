@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "ascii_byte_kind",
+  "title": "Classify ASCII bytes into digits, letters, and symbols",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "bytes",
+    "conditionals",
+    "ascii"
+  ],
+  "prompt": "Write `byte_kind(b: u8) -> str` returning `\"digit\"` for 48..57, `\"upper\"` for 65..90, `\"lower\"` for 97..122, and `\"symbol\"` otherwise. Test the range boundaries and a space or punctuation byte.",
+  "body": "pub fn byte_kind(b: u8) -> str {\n    if b >= 48u8 && b <= 57u8 {\n        \"digit\"\n    } else if b >= 65u8 && b <= 90u8 {\n        \"upper\"\n    } else if b >= 97u8 && b <= 122u8 {\n        \"lower\"\n    } else {\n        \"symbol\"\n    }\n}\n\npub fn main() -> u8 {\n    if byte_kind(55u8) == \"digit\" && byte_kind(65u8) == \"upper\" && byte_kind(97u8) == \"lower\" && byte_kind(32u8) == \"symbol\" { 0u8 } else { 1u8 }\n}\n\ntest \"digit byte boundaries classify as digit\" {\n    assert byte_kind(48u8) == \"digit\"\n    assert byte_kind(57u8) == \"digit\"\n    assert byte_kind(47u8) == \"symbol\"\n    assert byte_kind(58u8) == \"symbol\"\n}\n\ntest \"letter ranges include their edges\" {\n    assert byte_kind(65u8) == \"upper\"\n    assert byte_kind(90u8) == \"upper\"\n    assert byte_kind(91u8) == \"symbol\"\n    assert byte_kind(97u8) == \"lower\"\n    assert byte_kind(122u8) == \"lower\"\n    assert byte_kind(123u8) == \"symbol\"\n}\n\ntest \"space and punctuation are symbols\" {\n    assert byte_kind(32u8) == \"symbol\"\n    assert byte_kind(33u8) == \"symbol\"\n}\n",
+  "manifest": ""
+}

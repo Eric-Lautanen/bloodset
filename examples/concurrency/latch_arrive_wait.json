@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "latch_arrive_wait",
+  "title": "Wait for a manually released latch",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "latch",
+    "arrive"
+  ],
+  "prompt": "Write `wait_release()` that uses `Latch.new(1)`, verifies it starts pending, calls `arrive_and_wait`, and returns whether it is pending before and ready after. Test `arrive_and_wait` on a ready latch, `count_down_by(0)`, and `wait_timeout` at zero.",
+  "body": "pub fn wait_release() -> (bool, bool) {\n    let latch = std.sync.Latch.new(1u64)\n    let before = latch.try_wait()\n    latch.arrive_and_wait()\n    (before, latch.try_wait())\n}\n\npub fn main() -> u8 {\n    let got = wait_release()\n    if !got.0 && got.1 { 0u8 } else { 1u8 }\n}\n\ntest \"arrive_and_wait releases a one-count latch\" {\n    let latch = std.sync.Latch.new(1u64)\n    assert latch.count() == 1u64\n    latch.arrive_and_wait()\n    assert latch.count() == 0u64 && latch.try_wait()\n}\n\ntest \"arrive_and_wait on a zero latch returns immediately\" {\n    let latch = std.sync.Latch.new(0u64)\n    latch.count_down_by(0u64)\n    latch.arrive_and_wait()\n    assert latch.count() == 0u64 && latch.try_wait()\n}\n\ntest \"wait probe reports state before and after arrive\" {\n    let (before, after) = wait_release()\n    assert !before\n    assert after\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "path_resolve_symlinks",
+  "title": "Resolve symlinks and dot segments to a canonical path",
+  "difficulty": "advanced",
+  "tags": [
+    "io_files",
+    "fs",
+    "path",
+    "symlink"
+  ],
+  "prompt": "Write `resolve_path(path)` that returns `std.sys.Fs.resolve(path)`. Under `provide { std.sys.MemFs }`, create a directory, a file, and a symlink, then test resolving ``dir/../file``, resolving through the symlink, keeping a missing trailing leaf, and rejecting an empty path with `NotFound`.",
+  "body": "pub fn resolve_path(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.Fs.resolve(path)?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.Fs.make_dir_all(\"/root/dir\")?\n            std.sys.write_text(\"/root/file.txt\", \"data\")?\n            std.sys.Fs.symlink(\"/root/dir\", \"/root/link\")?\n            let direct = resolve_path(\"/root/dir/../file.txt\")?\n            let linked = resolve_path(\"/root/link\")?\n            direct == \"/root/file.txt\" && linked == \"/root/dir\"\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"resolve folds dot segments and follows symlinks\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/root/dir\")?\n        std.sys.write_text(\"/root/file.txt\", \"data\")?\n        std.sys.Fs.symlink(\"/root/dir\", \"/root/link\")?\n        assert resolve_path(\"/root/dir/../file.txt\")? == \"/root/file.txt\"\n        assert resolve_path(\"/root/link\")? == \"/root/dir\"\n        assert resolve_path(\"/root/link/../file.txt\")? == \"/root/file.txt\"\n    }\n}\n\ntest \"resolve keeps a missing trailing leaf\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/root/dir\")?\n        assert resolve_path(\"/root/dir/newleaf\")? == \"/root/dir/newleaf\"\n    }\n}\n\ntest \"resolve rejects an empty path\" {\n    provide { std.sys.MemFs } {\n        let empty = try {\n            let _ = resolve_path(\"\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert empty\n    }\n}\n"
+}

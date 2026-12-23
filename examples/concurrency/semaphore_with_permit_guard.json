@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "semaphore_with_permit_guard",
+  "title": "Guard work with semaphore permits",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "semaphore",
+    "with_permit"
+  ],
+  "prompt": "Write `guarded_work()` using `Semaphore.new(2)` to run `with_permit` and `try_with_permit`. Test that permits are held inside the closure and restored after it, that an oversized try fails with `None`, and that `try_with_permit` returns a value with permits intact.",
+  "body": "pub fn guarded_work() -> (u64, u64, bool) {\n    let sem = std.sync.Semaphore.new(2u64)\n    let inside = sem.with_permit(2u64, || -> u64 { sem.available_permits() })\n    let after = sem.available_permits()\n    let value = sem.try_with_permit(2u64, || -> u64 { 40u64 + 2u64 })\n    let got = match value {\n        std.Option.Some(v) => v,\n        std.Option.None => 0u64,\n    }\n    let oversized = sem.try_with_permit(3u64, || -> u64 { 1u64 })\n    let none = oversized is .None\n    (inside, got, after == 2u64 && none)\n}\n\npub fn main() -> u8 {\n    let got = guarded_work()\n    if got.0 == 0u64 && got.1 == 42u64 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"with_permit sees permits checked out and restores them\" {\n    let sem = std.sync.Semaphore.new(3u64)\n    let seen = sem.with_permit(2u64, || -> u64 { sem.available_permits() })\n    assert seen == 1u64\n    assert sem.available_permits() == 3u64\n}\n\ntest \"early return still releases the permit\" {\n    let sem = std.sync.Semaphore.new(1u64)\n    let value = sem.with_permit(1u64, || -> u64 {\n        if sem.available_permits() == 0u64 {\n            return 99u64\n        }\n        0u64\n    })\n    assert value == 99u64\n    assert sem.available_permits() == 1u64\n}\n\ntest \"try_with_permit guards a result value\" {\n    let sem = std.sync.Semaphore.new(1u64)\n    let got = sem.try_with_permit(1u64, || -> u64 { sem.available_permits() })\n    assert got == std.Option.Some(0u64)\n    assert sem.available_permits() == 1u64\n    assert sem.acquire_timeout(0u64, std.time.millis(0))\n}\n\ntest \"guarded work reports zero permits inside the closure\" {\n    let (inside, value, restored) = guarded_work()\n    assert inside == 0u64\n    assert value == 42u64\n    assert restored\n}\n",
+  "manifest": ""
+}

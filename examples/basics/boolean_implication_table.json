@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "boolean_implication_table",
+  "title": "Boolean implication and xor helpers",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "booleans",
+    "logic",
+    "functions"
+  ],
+  "prompt": "Write private helpers `implies(a: bool, b: bool) -> bool` and `xor_flag(a: bool, b: bool) -> bool`. Test both helpers on all four input combinations. Wire them from `main`.",
+  "body": "priv fn implies(a: bool, b: bool) -> bool {\n    !a || b\n}\n\npriv fn xor_flag(a: bool, b: bool) -> bool {\n    (a || b) && !(a && b)\n}\n\npub fn main() -> u8 {\n    if implies(false, false) && !implies(true, false) && xor_flag(true, false) && !xor_flag(true, true) { 0u8 } else { 1u8 }\n}\n\ntest \"implication is false only for true implies false\" {\n    assert implies(true, true)\n    assert implies(false, true)\n    assert implies(false, false)\n    assert !implies(true, false)\n}\n\ntest \"xor flag matches unequal inputs\" {\n    assert xor_flag(false, false) == false\n    assert xor_flag(false, true)\n    assert xor_flag(true, false)\n    assert xor_flag(true, true) == false\n}\n",
+  "manifest": ""
+}

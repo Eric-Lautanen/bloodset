@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "max_decimal_digit",
+  "title": "Find the largest decimal digit in a number",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "digits",
+    "loops",
+    "numbers"
+  ],
+  "prompt": "Write `max_digit(n: u64) -> u64` that returns the largest decimal digit, with zero for input zero. Test zero, repeated digits, a value containing nine, and a mixed digit sequence.",
+  "body": "pub fn max_digit(n: u64) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let rest = n\n    let best = 0u64\n    while rest > 0u64 {\n        let digit = rest % 10u64\n        if digit > best {\n            best = digit\n        }\n        rest /= 10u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    if max_digit(5073u64) == 7u64 && max_digit(0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"finds the largest digit\" {\n    assert max_digit(5073u64) == 7u64\n    assert max_digit(1234567890u64) == 9u64\n    assert max_digit(909u64) == 9u64\n}\n\ntest \"repeated small digits and zero input\" {\n    assert max_digit(111u64) == 1u64\n    assert max_digit(0u64) == 0u64\n}\n",
+  "manifest": ""
+}

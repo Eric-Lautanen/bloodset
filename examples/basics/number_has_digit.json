@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "number_has_digit",
+  "title": "Check whether a number contains a chosen digit",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "digits",
+    "loops",
+    "booleans"
+  ],
+  "prompt": "Write `has_digit(n: u64, digit: u64) -> bool` that checks decimal digits, treats zero as containing digit zero, and rejects digits above nine. Test found digits, missing digits, zero input, and an out-of-range digit.",
+  "body": "pub fn has_digit(n: u64, digit: u64) -> bool {\n    if digit > 9u64 {\n        return false\n    }\n    if n == 0u64 {\n        return digit == 0u64\n    }\n    let rest = n\n    while rest > 0u64 {\n        if rest % 10u64 == digit {\n            return true\n        }\n        rest /= 10u64\n    }\n    false\n}\n\npub fn main() -> u8 {\n    if has_digit(507u64, 0u64) && !has_digit(507u64, 3u64) && has_digit(0u64, 0u64) { 0u8 } else { 1u8 }\n}\n\ntest \"finds digits anywhere in the number\" {\n    assert has_digit(507u64, 5u64)\n    assert has_digit(507u64, 0u64)\n    assert has_digit(507u64, 7u64)\n    assert has_digit(111u64, 1u64)\n}\n\ntest \"rejects digits that are absent\" {\n    assert !has_digit(507u64, 3u64)\n    assert !has_digit(0u64, 5u64)\n    assert !has_digit(42u64, 9u64)\n}\n\ntest \"out of range digit is rejected\" {\n    assert !has_digit(10u64, 10u64)\n    assert !has_digit(0u64, 20u64)\n}\n",
+  "manifest": ""
+}

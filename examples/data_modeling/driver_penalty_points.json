@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "driver_penalty_points",
+  "title": "Track driver penalty points and suspension",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "state"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct License { pub points: u64, pub suspended: bool }`. Add methods `License.add_offense(mut lic: License, points: u64)` that adds points and suspends at 12 or more, ignores further points while suspended, `License.remaining_points(lic: License) -> u64`, `License.can_drive(lic: License) -> bool`, and `License.reset(mut lic: License)` to clear points and suspension. Call all from `main` and test limits, suspensions and resets.",
+  "body": "@derive(Copy, Eq)\npub struct License {\n    pub points: u64,\n    pub suspended: bool,\n}\n\npub fn License.add_offense(mut lic: License, points: u64) {\n    if lic.suspended {\n        return\n    }\n    lic.points += points\n    if lic.points >= 12u64 {\n        lic.suspended = true\n    }\n}\n\npub fn License.remaining_points(lic: License) -> u64 {\n    if lic.points >= 12u64 {\n        0u64\n    } else {\n        12u64 - lic.points\n    }\n}\n\npub fn License.can_drive(lic: License) -> bool {\n    !lic.suspended && lic.points < 12u64\n}\n\npub fn License.reset(mut lic: License) {\n    lic.points = 0u64\n    lic.suspended = false\n}\n\npub fn main() -> u8 {\n    let lic = License { points: 0u64, suspended: false }\n    lic.add_offense(6u64)\n    lic.add_offense(5u64)\n    let before = lic.can_drive() && lic.remaining_points() == 1u64\n    lic.add_offense(1u64)\n    let suspended = lic.suspended && lic.remaining_points() == 0u64 && !lic.can_drive()\n    lic.add_offense(4u64)\n    let frozen = lic.points == 12u64\n    lic.reset()\n    if before && suspended && frozen && lic.points == 0u64 && lic.can_drive() && lic.remaining_points() == 12u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"points accumulate and suspend at twelve\" {\n    let lic = License { points: 0u64, suspended: false }\n    lic.add_offense(11u64)\n    assert lic.points == 11u64\n    assert lic.remaining_points() == 1u64\n    assert lic.can_drive()\n    assert !lic.suspended\n    lic.add_offense(1u64)\n    assert lic.points == 12u64\n    assert lic.remaining_points() == 0u64\n    assert lic.suspended\n    assert !lic.can_drive()\n}\n\ntest \"suspended licenses ignore new offenses\" {\n    let lic = License { points: 12u64, suspended: true }\n    lic.add_offense(5u64)\n    assert lic.points == 12u64\n    assert lic.suspended\n    let over = License { points: 15u64, suspended: true }\n    assert over.remaining_points() == 0u64\n    assert !over.can_drive()\n}\n\ntest \"reset clears points and restores driving\" {\n    let lic = License { points: 14u64, suspended: true }\n    lic.reset()\n    assert lic.points == 0u64\n    assert !lic.suspended\n    assert lic.can_drive()\n    assert lic.remaining_points() == 12u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "morse_pulse_units",
+  "title": "Morse pulse lengths for dots and repeated marks",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "methods"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum MorseMark { Dot, Dash }` with methods `units(m) -> u64` (one for dot, three for dash) and `symbol(m) -> str` (`.` or `-`). Define `@derive(Copy, Eq) struct Pulse { pub mark: MorseMark, pub repeats: u64 }` with method `Pulse.units(p) -> u64` returning `repeats * mark.units()`. Call all from `main` and test symbols, pulse totals and zero repeats.",
+  "body": "@derive(Copy, Eq)\npub enum MorseMark {\n    Dot,\n    Dash,\n}\n\n@derive(Copy, Eq)\npub struct Pulse {\n    pub mark: MorseMark,\n    pub repeats: u64,\n}\n\npub fn MorseMark.units(m: MorseMark) -> u64 {\n    match m {\n        .Dot => 1u64,\n        .Dash => 3u64,\n    }\n}\n\npub fn MorseMark.symbol(m: MorseMark) -> str {\n    match m {\n        .Dot => \".\",\n        .Dash => \"-\",\n    }\n}\n\npub fn Pulse.units(p: Pulse) -> u64 {\n    p.mark.units() * p.repeats\n}\n\npub fn main() -> u8 {\n    let dots = Pulse { mark: MorseMark.Dot, repeats: 3u64 }\n    let dashes = Pulse { mark: MorseMark.Dash, repeats: 2u64 }\n    if MorseMark.Dot.units() == 1u64\n        && MorseMark.Dash.units() == 3u64\n        && MorseMark.Dot.symbol() == \".\"\n        && MorseMark.Dash.symbol() == \"-\"\n        && dots.units() == 3u64\n        && dashes.units() == 6u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"dot and dash lengths and symbols match Morse timing\" {\n    assert MorseMark.Dot.units() == 1u64\n    assert MorseMark.Dash.units() == 3u64\n    assert MorseMark.Dot.symbol() == \".\"\n    assert MorseMark.Dash.symbol() == \"-\"\n}\n\ntest \"pulse units multiply the mark length by repeats\" {\n    assert Pulse { mark: MorseMark.Dot, repeats: 1u64 }.units() == 1u64\n    assert Pulse { mark: MorseMark.Dot, repeats: 4u64 }.units() == 4u64\n    assert Pulse { mark: MorseMark.Dash, repeats: 2u64 }.units() == 6u64\n    assert Pulse { mark: MorseMark.Dash, repeats: 0u64 }.units() == 0u64\n}\n"
+}

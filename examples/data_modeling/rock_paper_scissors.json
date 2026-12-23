@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "rock_paper_scissors",
+  "title": "Rock-paper-scissors outcome enum methods",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "methods"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum Move { Rock, Paper, Scissors }` and `@derive(Copy, Eq) enum Round { Win, Loss, Draw }`. Add method `Move.beats(a: Move, b: Move) -> Round` returning the result for the first move against the second. Call it from `main` and test every winning, losing and drawing pair.",
+  "body": "@derive(Copy, Eq)\npub enum Move {\n    Rock,\n    Paper,\n    Scissors,\n}\n\n@derive(Copy, Eq)\npub enum Round {\n    Win,\n    Loss,\n    Draw,\n}\n\npub fn Move.beats(a: Move, b: Move) -> Round {\n    match a {\n        .Rock => match b {\n            .Rock => Round.Draw,\n            .Paper => Round.Loss,\n            .Scissors => Round.Win,\n        },\n        .Paper => match b {\n            .Rock => Round.Win,\n            .Paper => Round.Draw,\n            .Scissors => Round.Loss,\n        },\n        .Scissors => match b {\n            .Rock => Round.Loss,\n            .Paper => Round.Win,\n            .Scissors => Round.Draw,\n        },\n    }\n}\n\npub fn main() -> u8 {\n    if Move.Rock.beats(Move.Scissors) == Round.Win\n        && Move.Paper.beats(Move.Rock) == Round.Win\n        && Move.Scissors.beats(Move.Paper) == Round.Win\n        && Move.Rock.beats(Move.Rock) == Round.Draw {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"each move beats exactly one other move\" {\n    assert Move.Rock.beats(Move.Scissors) == Round.Win\n    assert Move.Paper.beats(Move.Rock) == Round.Win\n    assert Move.Scissors.beats(Move.Paper) == Round.Win\n    assert Move.Rock.beats(Move.Paper) == Round.Loss\n    assert Move.Paper.beats(Move.Scissors) == Round.Loss\n    assert Move.Scissors.beats(Move.Rock) == Round.Loss\n}\n\ntest \"a move against itself always draws\" {\n    assert Move.Rock.beats(Move.Rock) == Round.Draw\n    assert Move.Paper.beats(Move.Paper) == Round.Draw\n    assert Move.Scissors.beats(Move.Scissors) == Round.Draw\n}\n"
+}

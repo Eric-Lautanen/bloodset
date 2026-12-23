@@ -1,0 +1,16 @@
+{
+  "category": "io_files",
+  "slug": "tempfile_owned_scratch",
+  "title": "Own a scratch file until close or removal",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "fs_ops",
+    "tempfile",
+    "native"
+  ],
+  "prompt": "Use `std.fs_ops.TempFile.create` inside real `std.r#test.TempDir` native tests under `provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc }`. Test writing bytes through the owned descriptor, closing it and reading the kept file, removing it cleanly, and unlinking directly while open. Use the native engine with an empty FFI manifest.",
+  "body": "pub fn main() -> u8 {\n    0\n}\n\ntest \"scratch file keeps bytes after close\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let tf = std.fs_ops.TempFile.create(\"iofiles_temp\")?\n        let path = tf.path()\n        let data = std.bytes.of_str(\"scratch payload\")\n        let write_res: Result<(), std.sys.IoError> = try {\n            tf.write_all(data.view_of())?\n            .Ok(())\n        } catch {\n            e => .Err(e)\n        }\n        match write_res {\n            .Err(e) => {\n                std.fs_ops.TempFile.remove(move tf)\n                fail e\n            },\n            .Ok(()) => {},\n        }\n        std.fs_ops.TempFile.close(move tf)?\n        defer {\n            let _ = try {\n                std.sys.Fs.remove(path)?\n                true\n            } catch {\n                std.sys.IoError { .. } => false,\n            }\n        }\n        assert std.sys.Fs.exists(path)?\n        assert std.sys.Fs.read_text(path)? == \"scratch payload\"\n        std.sys.Fs.remove(path)?\n        assert !std.sys.Fs.exists(path)?\n    }\n}\n\ntest \"scratch file removal cleans disk\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let tf = std.fs_ops.TempFile.create(\"iofiles_temp\")?\n        let path = tf.path()\n        let data = std.bytes.of_str(\"gone\")\n        let write_res: Result<(), std.sys.IoError> = try {\n            tf.write_all(data.view_of())?\n            .Ok(())\n        } catch {\n            e => .Err(e)\n        }\n        match write_res {\n            .Err(e) => {\n                std.fs_ops.TempFile.remove(move tf)\n                fail e\n            },\n            .Ok(()) => {},\n        }\n        std.fs_ops.TempFile.remove(move tf)\n        assert !std.sys.Fs.exists(path)?\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

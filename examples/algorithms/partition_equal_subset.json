@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "partition_equal_subset",
+  "title": "Partition values into equal-sum halves",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dp",
+    "subset_sum"
+  ],
+  "prompt": "Write `can_partition(xs: Vec<u64>) -> bool` that returns true when the values can be split into two groups with the same sum. Reject odd totals, use one descending subset-sum DP row, and test a true split, odd totals, duplicate pairs, and an empty list.",
+  "body": "pub fn can_partition(xs: Vec<u64>) -> bool {\n    let total = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        total += xs[i]\n        i += 1u64\n    }\n    if total % 2u64 != 0u64 {\n        return false\n    }\n    let target = total / 2u64\n    if target == 0u64 {\n        return true\n    }\n    let dp: Vec<bool> = []\n    let s = 0u64\n    while s <= target {\n        dp.push(false)\n        s += 1u64\n    }\n    dp[0] = true\n    for x in xs {\n        if x > 0u64 && x <= target {\n            let s = target\n            while s >= x {\n                if dp[s - x] {\n                    dp[s] = true\n                }\n                s -= 1u64\n            }\n        }\n    }\n    dp[target]\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 5, 11, 5]\n    if can_partition(xs) { 0u8 } else { 1u8 }\n}\n\ntest \"equal partitions exist\" {\n    let xs: Vec<u64> = [1, 5, 11, 5]\n    assert can_partition(xs)\n    let pair: Vec<u64> = [2, 2]\n    assert can_partition(pair)\n    let mixed: Vec<u64> = [3, 1, 2, 4]\n    assert can_partition(mixed)\n}\n\ntest \"odd totals and impossible sums fail\" {\n    let odd: Vec<u64> = [1, 2, 3, 5]\n    assert !can_partition(odd)\n    let one: Vec<u64> = [1]\n    assert !can_partition(one)\n    let empty: Vec<u64> = []\n    assert can_partition(empty)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

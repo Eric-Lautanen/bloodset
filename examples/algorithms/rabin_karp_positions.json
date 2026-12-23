@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "rabin_karp_positions",
+  "title": "Rabin-Karp substring match positions",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "strings",
+    "hashing",
+    "search"
+  ],
+  "prompt": "Write `rabin_positions(text: str, pattern: str) -> Vec<u64>` that uses rolling hashes with base `257` modulo `1_000_000_007` to find every start index where `pattern` occurs in `text`, confirming each hash hit byte by byte. Test overlapping matches, repeated letters, and no match.",
+  "body": "pub fn rabin_positions(text: str, pattern: str) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let n = text.len()\n    let m = pattern.len()\n    if m == 0u64 || m > n {\n        return out\n    }\n    let base = 257u64\n    let modulus = 1_000_000_007u64\n    let high = 1u64\n    let k = 1u64\n    while k < m {\n        high = (high * base) % modulus\n        k += 1u64\n    }\n    let phash = 0u64\n    let a = 0u64\n    while a < m {\n        phash = (phash * base + pattern.byte(a).to_u64()) % modulus\n        a += 1u64\n    }\n    let thash = 0u64\n    a = 0u64\n    while a < m {\n        thash = (thash * base + text.byte(a).to_u64()) % modulus\n        a += 1u64\n    }\n    let start = 0u64\n    while start + m <= n {\n        if thash == phash {\n            let equal = true\n            let j = 0u64\n            while j < m {\n                if text.byte(start + j) != pattern.byte(j) {\n                    equal = false\n                    break\n                }\n                j += 1u64\n            }\n            if equal {\n                out.push(start)\n            }\n        }\n        if start + m < n {\n            let old = (text.byte(start).to_u64() * high) % modulus\n            let removed = (thash + modulus - old) % modulus\n            thash = (removed * base + text.byte(start + m).to_u64()) % modulus\n        }\n        start += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let hits = rabin_positions(\"abababa\", \"aba\")\n    if hits.len() == 3u64 && hits[0] == 0u64 && hits[2] == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"overlapping matches are all reported\" {\n    let hits = rabin_positions(\"abababa\", \"aba\")\n    assert hits.len() == 3u64\n    assert hits[0] == 0u64 && hits[1] == 2u64 && hits[2] == 4u64\n    let runs = rabin_positions(\"aaaa\", \"aa\")\n    assert runs.len() == 3u64 && runs[2] == 2u64\n}\n\ntest \"missing and oversized patterns\" {\n    assert rabin_positions(\"abc\", \"d\").len() == 0u64\n    assert rabin_positions(\"ab\", \"abc\").len() == 0u64\n    assert rabin_positions(\"abc\", \"\").len() == 0u64\n    assert rabin_positions(\"\", \"a\").len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "bfs_grid_route",
+  "title": "Shortest grid route around obstacles",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "grid",
+    "bfs",
+    "shortest_path"
+  ],
+  "prompt": "Write `shortest_route(grid: Vec<Vec<u64>>) -> Option<u64>` for a grid where `0` is open and `1` is a wall. Move up, down, left, or right from `(0, 0)` to the bottom-right cell and return the number of steps, or `None` when blocked. Test an open grid, a detour around a wall, and a fully blocked corner.",
+  "body": "pub fn shortest_route(grid: Vec<Vec<u64>>) -> Option<u64> {\n    let rows = grid.len()\n    if rows == 0u64 {\n        return Option.None\n    }\n    let cols = grid[0].len()\n    if cols == 0u64 || grid[0][0] == 1u64 || grid[rows - 1u64][cols - 1u64] == 1u64 {\n        return Option.None\n    }\n    let seen: Vec<Vec<bool>> = []\n    let r = 0u64\n    while r < rows {\n        let row: Vec<bool> = []\n        let c = 0u64\n        while c < cols {\n            row.push(false)\n            c += 1u64\n        }\n        seen.push(row)\n        r += 1u64\n    }\n    seen[0][0] = true\n    let queue: Vec<(u64, u64, u64)> = [(0u64, 0u64, 0u64)]\n    let head = 0u64\n    while head < queue.len() {\n        let cell = queue[head]\n        head += 1u64\n        let cr = cell.0\n        let cc = cell.1\n        let steps = cell.2\n        if cr == rows - 1u64 && cc == cols - 1u64 {\n            return Option.Some(steps)\n        }\n        if cr > 0u64 && grid[cr - 1u64][cc] == 0u64 && !seen[cr - 1u64][cc] {\n            seen[cr - 1u64][cc] = true\n            queue.push((cr - 1u64, cc, steps + 1u64))\n        }\n        if cr + 1u64 < rows && grid[cr + 1u64][cc] == 0u64 && !seen[cr + 1u64][cc] {\n            seen[cr + 1u64][cc] = true\n            queue.push((cr + 1u64, cc, steps + 1u64))\n        }\n        if cc > 0u64 && grid[cr][cc - 1u64] == 0u64 && !seen[cr][cc - 1u64] {\n            seen[cr][cc - 1u64] = true\n            queue.push((cr, cc - 1u64, steps + 1u64))\n        }\n        if cc + 1u64 < cols && grid[cr][cc + 1u64] == 0u64 && !seen[cr][cc + 1u64] {\n            seen[cr][cc + 1u64] = true\n            queue.push((cr, cc + 1u64, steps + 1u64))\n        }\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let open: Vec<Vec<u64>> = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]\n    if shortest_route(open) == Option.Some(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"detour around a wall adds steps\" {\n    let grid: Vec<Vec<u64>> = [[0, 1, 0], [0, 0, 0]]\n    assert shortest_route(grid) == Option.Some(3u64)\n}\n\ntest \"blocked and tiny grids\" {\n    let blocked: Vec<Vec<u64>> = [[0, 1], [1, 0]]\n    assert shortest_route(blocked) is .None\n    let one: Vec<Vec<u64>> = [[0]]\n    assert shortest_route(one) == Option.Some(0u64)\n    let empty: Vec<Vec<u64>> = []\n    assert shortest_route(empty) is .None\n    let walled: Vec<Vec<u64>> = [[1, 0], [0, 0]]\n    assert shortest_route(walled) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

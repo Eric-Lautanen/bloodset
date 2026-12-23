@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "channel_with_receiver_close",
+  "title": "Read shared receivers and close on last release",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "channel",
+    "receiver"
+  ],
+  "prompt": "Use `Channel.with_receiver`, `Receiver.share`, `Receiver.try_recv`, `Receiver.is_closed`, `Receiver.release`, and `Channel.into_vec`: write `receiver_summary()` that queues 10 and 20, shares a receiver, receives both values through each handle, checks both handles are open inside `with_receiver`, and returns the values plus whether the channel closed after `with_receiver` returned. Test a receiver minted on a closed channel.",
+  "body": "pub fn receiver_summary() -> (u64, u64, bool) {\n    let ch = std.sync.Channel.new<u64>(4u64)\n    let _ = ch.try_send(10u64)\n    let _ = ch.try_send(20u64)\n    let (first, second, open_inside) = ch.with_receiver(|r: std.sync.Receiver<u64>| -> (u64, u64, bool) {\n        let peer = r.share()\n        let a = match r.try_recv() {\n            .Ok(value) => value,\n            .Err(_) => 0u64,\n        }\n        let b = match peer.try_recv() {\n            .Ok(value) => value,\n            .Err(_) => 0u64,\n        }\n        let open = !r.is_closed() && !peer.is_closed()\n        std.sync.Receiver.release<u64>(move peer)\n        (a, b, open)\n    })\n    let closed = ch.is_closed()\n    let _ = std.sync.Channel.into_vec<u64>(move ch)\n    (first, second, open_inside && closed)\n}\n\npub fn main() -> u8 {\n    let (first, second, done) = receiver_summary()\n    if first == 10u64 && second == 20u64 && done { 0u8 } else { 1u8 }\n}\n\ntest \"with_receiver drains through a shared handle and closes on release\" {\n    let (first, second, done) = receiver_summary()\n    assert first == 10u64\n    assert second == 20u64\n    assert done\n}\n\ntest \"receiver minted on a closed channel sees closed\" {\n    let ch = std.sync.Channel.new<u64>(1u64)\n    ch.close()\n    let seen = ch.with_receiver(|r: std.sync.Receiver<u64>| -> bool {\n        let rejected = r.try_recv().is_err()\n        r.is_closed() && rejected && r.len() == 0u64\n    })\n    let _ = std.sync.Channel.into_vec<u64>(move ch)\n    assert seen\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

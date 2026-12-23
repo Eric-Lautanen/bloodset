@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "wrap_text_line_count",
+  "title": "Count lines for greedy word wrapping",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "text",
+    "layout"
+  ],
+  "prompt": "Write `wrapped_line_count(text: str, width: u64) -> u64` that greedily packs space-separated words into lines no wider than `width`. A single word longer than the width keeps its own line and is not split. Return 0 for empty text or zero width. Call it from `main` and test exact fits, forced breaks, long words and extra spaces.",
+  "body": "pub fn wrapped_line_count(text: str, width: u64) -> u64 {\n    if width == 0u64 {\n        return 0u64\n    }\n    let trimmed = text.trim()\n    if trimmed.len() == 0u64 {\n        return 0u64\n    }\n    let lines = 1u64\n    let used = 0u64\n    for word in trimmed.split(\" \") {\n        if word.len() > 0u64 {\n            if used == 0u64 {\n                used = word.len()\n            } else if used + 1u64 + word.len() <= width {\n                used += 1u64 + word.len()\n            } else {\n                lines += 1u64\n                used = word.len()\n            }\n        }\n    }\n    lines\n}\n\npub fn main() -> u8 {\n    if wrapped_line_count(\"the quick brown fox\", 10u64) == 2u64\n        && wrapped_line_count(\"the quick brown fox\", 8u64) == 4u64\n        && wrapped_line_count(\"\", 10u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"greedy packing counts exact fits and breaks\" {\n    assert wrapped_line_count(\"the quick brown fox\", 9u64) == 2u64\n    assert wrapped_line_count(\"the quick brown fox\", 10u64) == 2u64\n    assert wrapped_line_count(\"alpha beta gamma\", 10u64) == 2u64\n    assert wrapped_line_count(\"alpha beta gamma\", 11u64) == 2u64\n}\n\ntest \"long words take one line and are not split\" {\n    assert wrapped_line_count(\"supercalifragilistic\", 5u64) == 1u64\n    assert wrapped_line_count(\"a supercalifragilistic b\", 5u64) == 3u64\n    assert wrapped_line_count(\"one two\", 3u64) == 2u64\n}\n\ntest \"empty input, zero width and extra spaces are handled\" {\n    assert wrapped_line_count(\"\", 20u64) == 0u64\n    assert wrapped_line_count(\"   \", 20u64) == 0u64\n    assert wrapped_line_count(\"alpha beta\", 0u64) == 0u64\n    assert wrapped_line_count(\"  alpha   beta  \", 11u64) == 1u64\n}\n"
+}

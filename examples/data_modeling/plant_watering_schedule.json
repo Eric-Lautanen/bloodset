@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "plant_watering_schedule",
+  "title": "Track plant watering dates with struct methods",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "schedule"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct Plant { pub interval_days: u64, pub last_watered_day: u64 }`. Add methods `next_water_day`, `days_until_water`, `needs_water`, and `water(mut p: Plant, today: u64)`. A zero interval means the plant always needs water; overdue days clamp to zero. Call all from `main` and test upcoming, due, overdue, watering and zero-interval cases.",
+  "body": "@derive(Copy, Eq)\npub struct Plant {\n    pub interval_days: u64,\n    pub last_watered_day: u64,\n}\n\npub fn Plant.next_water_day(p: Plant) -> u64 {\n    p.last_watered_day + p.interval_days\n}\n\npub fn Plant.days_until_water(p: Plant, today: u64) -> u64 {\n    if p.interval_days == 0u64 {\n        return 0u64\n    }\n    let next = p.next_water_day()\n    if today >= next {\n        0u64\n    } else {\n        next - today\n    }\n}\n\npub fn Plant.needs_water(p: Plant, today: u64) -> bool {\n    p.days_until_water(today) == 0u64\n}\n\npub fn Plant.water(mut p: Plant, today: u64) {\n    p.last_watered_day = today\n}\n\npub fn main() -> u8 {\n    let fern = Plant { interval_days: 7u64, last_watered_day: 10u64 }\n    let before = fern.days_until_water(12u64)\n    fern.water(17u64)\n    let after = fern.days_until_water(17u64)\n    if fern.next_water_day() == 24u64\n        && before == 5u64\n        && !fern.needs_water(18u64)\n        && after == 7u64\n        && fern.needs_water(24u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"upcoming, due and overdue days are computed\" {\n    let plant = Plant { interval_days: 5u64, last_watered_day: 100u64 }\n    assert plant.next_water_day() == 105u64\n    assert plant.days_until_water(101u64) == 4u64\n    assert plant.days_until_water(105u64) == 0u64\n    assert plant.days_until_water(120u64) == 0u64\n    assert !plant.needs_water(104u64)\n    assert plant.needs_water(105u64)\n}\n\ntest \"watering moves the next due date\" {\n    let plant = Plant { interval_days: 10u64, last_watered_day: 5u64 }\n    plant.water(8u64)\n    assert plant.last_watered_day == 8u64\n    assert plant.next_water_day() == 18u64\n    assert plant.days_until_water(9u64) == 9u64\n    plant.water(0u64)\n    assert plant.next_water_day() == 10u64\n}\n\ntest \"zero interval is always due\" {\n    let cactus = Plant { interval_days: 0u64, last_watered_day: 50u64 }\n    assert cactus.days_until_water(50u64) == 0u64\n    assert cactus.needs_water(50u64)\n    assert cactus.next_water_day() == 50u64\n}\n"
+}

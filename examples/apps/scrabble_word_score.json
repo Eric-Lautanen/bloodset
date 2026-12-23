@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "scrabble_word_score",
+  "title": "Score words with Scrabble letter values",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "games",
+    "strings"
+  ],
+  "prompt": "Write `scrabble_letter_value(letter: u8) -> u64` using standard English Scrabble values for upper and lower case letters, returning 0 for non-letters. Write `scrabble_score(word: str) -> u64` that sums letter values. Call both from `main` and test common values, case folding, empty input, punctuation and high-value letters.",
+  "body": "pub fn scrabble_letter_value(letter: u8) -> u64 {\n    let b = if letter >= 65u8 && letter <= 90u8 { letter + 32u8 } else { letter }\n    if b == 'a' || b == 'e' || b == 'i' || b == 'o' || b == 'u' || b == 'l' || b == 'n' || b == 'r' || b == 's' || b == 't' {\n        1u64\n    } else if b == 'd' || b == 'g' {\n        2u64\n    } else if b == 'b' || b == 'c' || b == 'm' || b == 'p' {\n        3u64\n    } else if b == 'f' || b == 'h' || b == 'v' || b == 'w' || b == 'y' {\n        4u64\n    } else if b == 'k' {\n        5u64\n    } else if b == 'j' || b == 'x' {\n        8u64\n    } else if b == 'q' || b == 'z' {\n        10u64\n    } else {\n        0u64\n    }\n}\n\npub fn scrabble_score(word: str) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < word.len() {\n        total += scrabble_letter_value(word.byte(i))\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if scrabble_score(\"blood\") == 8u64\n        && scrabble_score(\"Quartz\") == 24u64\n        && scrabble_score(\"ZEBRA\") == 16u64\n        && scrabble_score(\"\") == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"letter values cover the standard groups\" {\n    assert scrabble_letter_value('a') == 1u64\n    assert scrabble_letter_value('d') == 2u64\n    assert scrabble_letter_value('b') == 3u64\n    assert scrabble_letter_value('f') == 4u64\n    assert scrabble_letter_value('k') == 5u64\n    assert scrabble_letter_value('j') == 8u64\n    assert scrabble_letter_value('q') == 10u64\n}\n\ntest \"case is folded and non-letters score zero\" {\n    assert scrabble_score(\"Zebra\") == 16u64\n    assert scrabble_score(\"a-b c!\") == 7u64\n    assert scrabble_score(\"???\") == 0u64\n    assert scrabble_letter_value('1') == 0u64\n}\n\ntest \"empty and single letter words score cleanly\" {\n    assert scrabble_score(\"\") == 0u64\n    assert scrabble_score(\"A\") == 1u64\n    assert scrabble_score(\"z\") == 10u64\n}\n"
+}

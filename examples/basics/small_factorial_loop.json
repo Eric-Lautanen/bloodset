@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "small_factorial_loop",
+  "title": "Compute a small factorial with a loop",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "factorial",
+    "arithmetic"
+  ],
+  "prompt": "Write `small_factorial(n: u64) -> u64` that multiplies integers from 2 through `n`, returning 1 for 0 and 1. Test the base cases, five factorial, and ten factorial.",
+  "body": "pub fn small_factorial(n: u64) -> u64 {\n    let result = 1u64\n    let factor = 2u64\n    while factor <= n {\n        result *= factor\n        factor += 1u64\n    }\n    result\n}\n\npub fn main() -> u8 {\n    if small_factorial(5u64) == 120u64 && small_factorial(0u64) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"base cases return one\" {\n    assert small_factorial(0u64) == 1u64\n    assert small_factorial(1u64) == 1u64\n    assert small_factorial(2u64) == 2u64\n}\n\ntest \"larger inputs multiply every factor\" {\n    assert small_factorial(5u64) == 120u64\n    assert small_factorial(10u64) == 3628800u64\n}\n",
+  "manifest": ""
+}

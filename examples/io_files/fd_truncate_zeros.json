@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "fd_truncate_zeros",
+  "title": "Shrink and extend an open file with truncate",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "fs",
+    "truncate",
+    "memfs"
+  ],
+  "prompt": "Write `resize_file(path, initial, target)` that opens `path` as ReadWriteCreate, writes the initial text, truncates the descriptor to `target` bytes with `std.sys.Fs.truncate`, and returns the reported size. Test shrinking drops the tail, extending fills the new bytes with zeros, and truncating to the same length keeps content.",
+  "body": "pub fn resize_file(path: str, initial: str, target: u64) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {\n    let fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadWriteCreate)?\n    defer std.sys.Fs.close_quiet(move fd)\n    let data = std.bytes.of_str(initial)\n    std.sys.Fs.write_all(fd, data.view_of())?\n    std.sys.Fs.truncate(fd, target)?\n    std.sys.Fs.size(fd)?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            let grown = resize_file(\"/grow.bin\", \"ab\", 4u64)?\n            let grow_bytes = std.sys.Fs.read(\"/grow.bin\")?\n            let padded = grow_bytes.len() == 4u64 && grow_bytes[2u64] == 0u8 && grow_bytes[3u64] == 0u8\n            let shrunk = resize_file(\"/shrink.bin\", \"abcdef\", 2u64)?\n            let cut = std.sys.Fs.read_text(\"/shrink.bin\")? == \"ab\"\n            grown == 4u64 && shrunk == 2u64 && padded && cut\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"extending fills new bytes with zeros\" {\n    provide { std.sys.MemFs } {\n        assert resize_file(\"/grow.bin\", \"ab\", 5u64)? == 5u64\n        let bytes = std.sys.Fs.read(\"/grow.bin\")?\n        assert bytes.len() == 5u64\n        assert bytes[0u64] == 97u8 && bytes[1u64] == 98u8\n        assert bytes[2u64] == 0u8 && bytes[3u64] == 0u8 && bytes[4u64] == 0u8\n    }\n}\n\ntest \"shrinking drops the tail\" {\n    provide { std.sys.MemFs } {\n        assert resize_file(\"/shrink.bin\", \"abcdef\", 2u64)? == 2u64\n        assert std.sys.Fs.read_text(\"/shrink.bin\")? == \"ab\"\n    }\n}\n\ntest \"same size keeps the content\" {\n    provide { std.sys.MemFs } {\n        assert resize_file(\"/same.bin\", \"abcd\", 4u64)? == 4u64\n        assert std.sys.Fs.read_text(\"/same.bin\")? == \"abcd\"\n    }\n}\n"
+}

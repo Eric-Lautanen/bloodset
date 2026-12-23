@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "waitflag_notify_probe",
+  "title": "Signal a wait flag without blocking",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "waitflag",
+    "notify"
+  ],
+  "prompt": "Write `flag_probe()` using `WaitFlag.new()` to check `is_set` is false, `wait_timeout(0)` returns false, then `notify_all()` sets the flag and makes `wait_timeout(0)` true. Test idempotent notify and closing the flag.",
+  "body": "pub fn flag_probe() -> (bool, bool, bool) {\n    let flag = std.sync.WaitFlag.new()\n    let initial = flag.is_set()\n    let pending = flag.wait_timeout(0u64)\n    flag.notify_all()\n    let set = flag.is_set()\n    let ready = flag.wait_timeout(0u64)\n    flag.notify_all()\n    let closed = ready && flag.wait_timeout(1_000_000u64)\n    std.sync.WaitFlag.close(move flag)\n    (initial, pending, set && closed)\n}\n\npub fn main() -> u8 {\n    let got = flag_probe()\n    if !got.0 && !got.1 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"notify_all wakes an immediate wait\" {\n    let flag = std.sync.WaitFlag.new()\n    assert !flag.is_set()\n    assert !flag.wait_timeout(0u64)\n    flag.notify_all()\n    assert flag.is_set()\n    assert flag.wait_timeout(0u64)\n    flag.notify_all()\n    assert flag.wait_timeout(0u64)\n    std.sync.WaitFlag.close(move flag)\n}\n\ntest \"flag probe reports pending and signaled states\" {\n    let (initial, pending, signaled) = flag_probe()\n    assert !initial\n    assert !pending\n    assert signaled\n}\n\ntest \"repeated notify keeps the flag ready\" {\n    let flag = std.sync.WaitFlag.new()\n    flag.notify_all()\n    flag.notify_all()\n    assert flag.is_set()\n    assert flag.wait_timeout(0u64)\n    std.sync.WaitFlag.close(move flag)\n}\n",
+  "manifest": ""
+}

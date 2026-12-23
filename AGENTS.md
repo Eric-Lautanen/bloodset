@@ -329,17 +329,17 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 2893 rows)
+## 5. Categories (46, 2995 rows)
 
 | category | focus | rows |
 |---|---|---|
-| `basics` | variables, functions, if/else, loops, match, tuples | 88
+| `basics` | variables, functions, if/else, loops, match, tuples | 105
  |
 | `collections` | `Vec`, `Map`, `Set`, transforms | 97
  |
 | `strings` | chars/bytes, parsing, split/join, string ops | 98
  |
-| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 98
+| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 107
  |
 | `generics` | generic structs/fns, higher-order functions, closures | 93
  |
@@ -347,15 +347,15 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 92
  |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 89
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 106
  |
 | `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 84
  |
-| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 92
+| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 109
  |
-| `io_files` | MemFs round-trips, dir listing, path join | 86
+| `io_files` | MemFs round-trips, dir listing, path join | 103
  |
-| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 94
+| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 102
  |
 | `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 92
  |
@@ -363,7 +363,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 79
  |
-| `sync` | `Mutex`, `Atomic`, `Channel` | 89
+| `sync` | `Mutex`, `Atomic`, `Channel` | 106
  |
 | `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 93
  |

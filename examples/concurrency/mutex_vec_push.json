@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "mutex_vec_push",
+  "title": "Append values through a mutex-guarded vector",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "mutex",
+    "vec"
+  ],
+  "prompt": "Write `append_all(start, extra)` that stores a `Vec<u64>` in a `Mutex`, pushes every extra value inside `with`, and returns the vector via `Mutex.into_inner`. Test order, empty extra input, and initial values being kept.",
+  "body": "pub fn append_all(start: [u64], extra: [u64]) -> Vec<u64> {\n    let initial: Vec<u64> = Vec.new<u64>()\n    for value in start {\n        initial.push(value)\n    }\n    let m = std.sync.Mutex.new<Vec<u64>>(move initial)\n    m.with(|mut items: Vec<u64>| {\n        for value in extra {\n            items.push(value)\n        }\n    })\n    std.sync.Mutex.into_inner<Vec<u64>>(move m)\n}\n\npub fn main() -> u8 {\n    let got = append_all([1, 2], [3, 4])\n    if got.len() == 4u64 && got[0u64] == 1u64 && got[3u64] == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"extra values append after existing values\" {\n    let got = append_all([4, 5], [6, 7])\n    assert got == [4, 5, 6, 7]\n}\n\ntest \"empty extra keeps the original vector\" {\n    let got = append_all([8, 9], [])\n    assert got == [8, 9]\n}\n\ntest \"empty start accepts extra values\" {\n    let got = append_all([], [1, 2, 3])\n    assert got == [1, 2, 3]\n}\n",
+  "manifest": ""
+}

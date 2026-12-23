@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "channel_sink_share",
+  "title": "Share one channel sink between senders",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "channel",
+    "sink"
+  ],
+  "prompt": "Write `interleave_sources()` that creates an unbounded channel, makes two sinks with `sink.share()`, sends values through both, releases the sinks, and returns `Channel.into_vec`. Test the interleaved order, release behavior, and an empty channel.",
+  "body": "pub fn interleave_sources() -> Vec<u64> {\n    let ch = std.sync.Channel.unbounded<u64>()\n    let first = ch.sink()\n    let second = first.share()\n    let _ = first.try_send(1u64)\n    let _ = second.try_send(2u64)\n    let _ = first.try_send(3u64)\n    std.sync.Sink.release<u64>(move second)\n    std.sync.Sink.release<u64>(move first)\n    std.sync.Channel.into_vec<u64>(move ch)\n}\n\npub fn main() -> u8 {\n    let got = interleave_sources()\n    if got == [1, 2, 3] { 0u8 } else { 1u8 }\n}\n\ntest \"shared sinks send in call order\" {\n    assert interleave_sources() == [1, 2, 3]\n}\n\ntest \"shared sink keeps sending after the original releases\" {\n    let ch = std.sync.Channel.unbounded<u64>()\n    let sink = ch.sink()\n    let clone = sink.share()\n    std.sync.Sink.release<u64>(move sink)\n    assert clone.try_send(8u64).is_ok()\n    std.sync.Sink.release<u64>(move clone)\n    assert std.sync.Channel.into_vec<u64>(move ch) == [8u64]\n}\n\ntest \"empty shared channel drains to an empty vector\" {\n    let ch = std.sync.Channel.unbounded<u64>()\n    let sink = ch.sink()\n    std.sync.Sink.release<u64>(move sink)\n    assert std.sync.Channel.into_vec<u64>(move ch).len() == 0u64\n}\n",
+  "manifest": ""
+}

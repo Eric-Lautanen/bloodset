@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "longest_palindromic_subseq",
+  "title": "Longest palindromic subsequence length",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dp",
+    "strings",
+    "palindrome"
+  ],
+  "prompt": "Write `lps_len(text: str) -> u64` that fills a length-by-length DP table over byte indexes and returns how many characters form the longest palindromic subsequence. Do not scan only substrings. Test `bbbab`, `cbbd`, single-character and empty strings.",
+  "body": "pub fn lps_len(text: str) -> u64 {\n    let n = text.len()\n    if n == 0u64 {\n        return 0u64\n    }\n    let dp: Vec<Vec<u64>> = []\n    let i = 0u64\n    while i < n {\n        let row: Vec<u64> = []\n        let j = 0u64\n        while j < n {\n            row.push(0u64)\n            j += 1u64\n        }\n        dp.push(row)\n        i += 1u64\n    }\n    i = 0u64\n    while i < n {\n        dp[i][i] = 1u64\n        i += 1u64\n    }\n    let span = 2u64\n    while span <= n {\n        let start = 0u64\n        while start + span <= n {\n            let end = start + span - 1u64\n            if text.byte(start) == text.byte(end) {\n                if span == 2u64 {\n                    dp[start][end] = 2u64\n                } else {\n                    dp[start][end] = dp[start + 1u64][end - 1u64] + 2u64\n                }\n            } else {\n                let left = dp[start][end - 1u64]\n                let down = dp[start + 1u64][end]\n                dp[start][end] = if left > down { left } else { down }\n            }\n            start += 1u64\n        }\n        span += 1u64\n    }\n    dp[0][n - 1u64]\n}\n\npub fn main() -> u8 {\n    if lps_len(\"bbbab\") == 4u64 && lps_len(\"cbbd\") == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"subsequence can skip interior characters\" {\n    assert lps_len(\"bbbab\") == 4u64\n    assert lps_len(\"racecar\") == 7u64\n    assert lps_len(\"abc\") == 1u64\n}\n\ntest \"empty and single-byte strings\" {\n    assert lps_len(\"\") == 0u64\n    assert lps_len(\"a\") == 1u64\n    assert lps_len(\"cbbd\") == 2u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

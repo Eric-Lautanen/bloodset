@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "safe_division_option",
+  "title": "Divide safely and return an optional quotient",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "option",
+    "division",
+    "functions"
+  ],
+  "prompt": "Write `safe_divide(a: u64, b: u64) -> Option<u64>` returning `None` when `b` is zero and the quotient otherwise. Test normal division, truncation, zero numerator, and division by zero.",
+  "body": "pub fn safe_divide(a: u64, b: u64) -> Option<u64> {\n    if b == 0u64 {\n        return Option.None\n    }\n    Option.Some(a / b)\n}\n\npub fn main() -> u8 {\n    if safe_divide(17u64, 5u64) == Option.Some(3u64) && safe_divide(1u64, 0u64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"exact division returns a quotient\" {\n    assert safe_divide(20u64, 4u64) == Option.Some(5u64)\n    assert safe_divide(0u64, 9u64) == Option.Some(0u64)\n}\n\ntest \"integer division truncates the remainder\" {\n    assert safe_divide(17u64, 5u64) == Option.Some(3u64)\n    assert safe_divide(7u64, 3u64) == Option.Some(2u64)\n}\n\ntest \"division by zero returns none\" {\n    assert safe_divide(1u64, 0u64) is .None\n    assert safe_divide(0u64, 0u64) is .None\n}\n",
+  "manifest": ""
+}

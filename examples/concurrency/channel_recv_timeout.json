@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "channel_recv_timeout",
+  "title": "Receive timeouts on empty and closed channels",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "channel",
+    "timeout"
+  ],
+  "prompt": "Write `timeout_probe()` that calls `recv_timeout(0)` on an empty channel and gets `RecvTimeoutError.Timeout`, sends a value and receives it, then closes the channel and gets `RecvTimeoutError.Closed`. Test immediate delivery and both timeout error variants.",
+  "body": "pub fn timeout_probe() -> (bool, u64, bool) {\n    let ch = std.sync.Channel.unbounded<u64>()\n    let empty = match ch.recv_timeout(0u64) {\n        std.Result.Err(error) => error == std.sync.RecvTimeoutError.Timeout,\n        std.Result.Ok(_) => false,\n    }\n    let _ = ch.try_send(42u64)\n    let got = match ch.recv_timeout(0u64) {\n        std.Result.Ok(value) => value,\n        std.Result.Err(_) => 0u64,\n    }\n    ch.close()\n    let ended = match ch.recv_timeout(0u64) {\n        std.Result.Err(error) => error == std.sync.RecvTimeoutError.Closed,\n        std.Result.Ok(_) => false,\n    }\n    std.sync.Channel.release<u64>(move ch)\n    (empty, got, ended)\n}\n\npub fn main() -> u8 {\n    let got = timeout_probe()\n    if got.0 && got.1 == 42u64 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"empty channel times out without blocking\" {\n    let ch = std.sync.Channel.new<u64>(1u64)\n    assert ch.recv_timeout(0u64) == std.Result.Err(std.sync.RecvTimeoutError.Timeout)\n    assert ch.try_recv() == std.Result.Err(std.sync.TryRecvError.Empty)\n    std.sync.Channel.release<u64>(move ch)\n}\n\ntest \"queued messages bypass timeout\" {\n    let ch = std.sync.Channel.unbounded<u64>()\n    assert ch.try_send(8u64).is_ok()\n    assert ch.try_send(9u64).is_ok()\n    assert ch.recv_timeout(0u64) == std.Result.Ok(8u64)\n    assert ch.recv_timeout(0u64) == std.Result.Ok(9u64)\n    std.sync.Channel.release<u64>(move ch)\n}\n\ntest \"closed channel reports closed from recv_timeout\" {\n    let (empty, got, ended) = timeout_probe()\n    assert empty && got == 42u64 && ended\n}\n",
+  "manifest": ""
+}

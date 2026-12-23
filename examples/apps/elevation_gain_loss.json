@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "elevation_gain_loss",
+  "title": "Sum climb and descent from elevation samples",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "outdoors",
+    "arrays"
+  ],
+  "prompt": "Write `elevation_gain_loss(points: [i64]) -> (u64, u64)` that sums every upward and downward step between consecutive elevation samples and returns `(gain, loss)` as positive totals. Call it from `main` and test a rolling profile, an all-flat profile, a single point, an empty slice and a pure climb.",
+  "body": "pub fn elevation_gain_loss(points: [i64]) -> (u64, u64) {\n    let gain = 0u64\n    let loss = 0u64\n    let i = 1u64\n    while i < points.len() {\n        let delta = points[i] - points[i - 1u64]\n        if delta > 0i64 {\n            gain += delta.to_u64()\n        } else if delta < 0i64 {\n            loss += (0i64 - delta).to_u64()\n        }\n        i += 1u64\n    }\n    (gain, loss)\n}\n\npub fn main() -> u8 {\n    let route: Vec<i64> = [100i64, 120i64, 110i64, 150i64, 140i64, 140i64]\n    let got = elevation_gain_loss(route)\n    if got == (60u64, 20u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"rolling profile sums climbs and descents separately\" {\n    let route: Vec<i64> = [100i64, 120i64, 110i64, 150i64]\n    assert elevation_gain_loss(route) == (60u64, 10u64)\n    let hills: Vec<i64> = [0i64, -10i64, 5i64]\n    assert elevation_gain_loss(hills) == (15u64, 10u64)\n}\n\ntest \"flat, single and empty profiles have no gain or loss\" {\n    let flat: Vec<i64> = [42i64, 42i64, 42i64]\n    assert elevation_gain_loss(flat) == (0u64, 0u64)\n    let single: Vec<i64> = [900i64]\n    assert elevation_gain_loss(single) == (0u64, 0u64)\n    let empty: Vec<i64> = []\n    assert elevation_gain_loss(empty) == (0u64, 0u64)\n}\n\ntest \"monotone climb has gain only\" {\n    let climb: Vec<i64> = [10i64, 25i64, 25i64, 60i64]\n    assert elevation_gain_loss(climb) == (50u64, 0u64)\n}\n"
+}

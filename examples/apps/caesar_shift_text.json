@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "caesar_shift_text",
+  "title": "Rotate letters with a Caesar shift",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "text",
+    "cipher"
+  ],
+  "prompt": "Write `caesar_shift(text: str, shift: u8) -> str` that rotates ASCII letters forward by `shift` modulo 26, preserves case, and leaves non-letters unchanged. Call it from `main` and test wrap-around at the end of the alphabet, uppercase letters, punctuation, a shift of 26 and empty input.",
+  "body": "pub fn caesar_shift(text: str, shift: u8) -> str {\n    let step = shift % 26u8\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let shifted = if b >= 'a' && b <= 'z' {\n            97u8 + ((b - 97u8 + step) % 26u8)\n        } else if b >= 'A' && b <= 'Z' {\n            65u8 + ((b - 65u8 + step) % 26u8)\n        } else {\n            b\n        }\n        out.push_byte(shifted)\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if caesar_shift(\"abc xyz\", 3u8) == \"def abc\"\n        && caesar_shift(\"Zebra\", 3u8) == \"Cheud\"\n        && caesar_shift(\"a-b c!\", 1u8) == \"b-c d!\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"shifts wrap around both ends of the alphabet\" {\n    assert caesar_shift(\"abc\", 3u8) == \"def\"\n    assert caesar_shift(\"xyz\", 3u8) == \"abc\"\n    assert caesar_shift(\"ABC\", 25u8) == \"ZAB\"\n    assert caesar_shift(\"Zebra\", 3u8) == \"Cheud\"\n}\n\ntest \"non-letters stay unchanged\" {\n    assert caesar_shift(\"hello, world!\", 5u8) == \"mjqqt, btwqi!\"\n    assert caesar_shift(\"123 - 456\", 7u8) == \"123 - 456\"\n    assert caesar_shift(\"\", 7u8) == \"\"\n}\n\ntest \"a full rotation returns the original text\" {\n    assert caesar_shift(\"Blood 2026\", 26u8) == \"Blood 2026\"\n    assert caesar_shift(\"Quartz\", 0u8) == \"Quartz\"\n}\n"
+}

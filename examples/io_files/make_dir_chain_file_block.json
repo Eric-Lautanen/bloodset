@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "make_dir_chain_file_block",
+  "title": "Reject a directory chain blocked by a file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "fs",
+    "directories",
+    "memfs"
+  ],
+  "prompt": "Write `ensure_dirs(path)` that calls `std.sys.Fs.make_dir_all(path)` and returns the path length. Test under MemFs that nested directories are created, repeating the call is safe, and a file on the path causes `IoKind.Exists` while the file keeps its bytes.",
+  "body": "pub fn ensure_dirs(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.Fs.make_dir_all(path)?\n    path.len\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            let n = ensure_dirs(\"/a/b/c\")?\n            n == 6u64 && (std.sys.Fs.stat(\"/a/b/c\")?.kind is std.sys.FileKind.Dir)\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"nested directories are created and repeat safely\" {\n    provide { std.sys.MemFs } {\n        assert ensure_dirs(\"/a/b/c\")? == 6u64\n        assert ensure_dirs(\"/a/b/c\")? == 6u64\n        assert std.sys.Fs.stat(\"/a/b/c\")?.kind is std.sys.FileKind.Dir\n    }\n}\n\ntest \"existing directory is accepted\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/already\")?\n        assert ensure_dirs(\"/already\")? == 8u64\n    }\n}\n\ntest \"a file blocks a directory chain\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/block\", \"keep\")?\n        let refused = try {\n            let _ = ensure_dirs(\"/block/sub\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.Exists, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert refused\n        assert std.sys.Fs.read_text(\"/block\")? == \"keep\"\n    }\n}\n"
+}

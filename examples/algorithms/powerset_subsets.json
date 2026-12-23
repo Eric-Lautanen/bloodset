@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "powerset_subsets",
+  "title": "Enumerate all subsets with bitmasks",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "bitwise",
+    "enumeration"
+  ],
+  "prompt": "Write `all_subsets(xs: Vec<u64>) -> Vec<Vec<u64>>` that returns every subset using mask values from `0` to `(1 << len) - 1` and checks each element bit. Test an empty input, two items, and that a three-item set produces eight subsets.",
+  "body": "pub fn all_subsets(xs: Vec<u64>) -> Vec<Vec<u64>> {\n    let n = xs.len()\n    let out: Vec<Vec<u64>> = []\n    let count = 1u64 << n\n    let mask = 0u64\n    while mask < count {\n        let sub: Vec<u64> = []\n        let i = 0u64\n        while i < n {\n            if (mask & (1u64 << i)) != 0u64 {\n                sub.push(xs[i])\n            }\n            i += 1u64\n        }\n        out.push(sub)\n        mask += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2]\n    let sets = all_subsets(xs)\n    if sets.len() == 4u64 && sets[1].len() == 1u64 && sets[1][0] == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small powerset is ordered by mask\" {\n    let xs: Vec<u64> = [1, 2]\n    let sets = all_subsets(xs)\n    assert sets.len() == 4u64\n    assert sets[0].len() == 0u64\n    assert sets[1].len() == 1u64 && sets[1][0] == 1u64\n    assert sets[2].len() == 1u64 && sets[2][0] == 2u64\n    assert sets[3].len() == 2u64 && sets[3][0] == 1u64 && sets[3][1] == 2u64\n}\n\ntest \"empty and three-item sets\" {\n    let empty: Vec<u64> = []\n    let one = all_subsets(empty)\n    assert one.len() == 1u64 && one[0].len() == 0u64\n    let xs: Vec<u64> = [4, 5, 6]\n    let sets = all_subsets(xs)\n    assert sets.len() == 8u64\n    assert sets[7].len() == 3u64 && sets[7][2] == 6u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

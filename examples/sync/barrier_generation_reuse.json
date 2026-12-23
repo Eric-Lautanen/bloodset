@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "barrier_generation_reuse",
+  "title": "Use a single-party barrier across repeated generations",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "barrier",
+    "generation"
+  ],
+  "prompt": "Use `std.sync.Barrier`: write `pass_gate(barrier)` that calls `wait` twice and returns both results, then check `parties()` from `main` and tests. Test single-party reuse and that a multi-party barrier keeps its configured party count.",
+  "body": "pub fn pass_gate(barrier: std.sync.Barrier) -> (bool, bool) {\n    let first = barrier.wait()\n    let second = barrier.wait()\n    (first, second)\n}\n\npub fn main() -> u8 {\n    let barrier = std.sync.Barrier.new(1u64)\n    let (first, second) = pass_gate(barrier)\n    if barrier.parties() == 1u64 && first && second { 0u8 } else { 1u8 }\n}\n\ntest \"single-party barrier opens on every generation\" {\n    let barrier = std.sync.Barrier.new(1u64)\n    assert barrier.parties() == 1u64\n    let (first, second) = pass_gate(barrier)\n    assert first && second\n    assert barrier.wait()\n}\n\ntest \"party count is preserved for a multi-party barrier\" {\n    let barrier = std.sync.Barrier.new(3u64)\n    assert barrier.parties() == 3u64\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

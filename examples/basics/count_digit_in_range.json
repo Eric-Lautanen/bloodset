@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "count_digit_in_range",
+  "title": "Count occurrences of a digit from zero to a limit",
+  "difficulty": "intermediate",
+  "tags": [
+    "basics",
+    "digits",
+    "loops",
+    "ranges"
+  ],
+  "prompt": "Write `count_digit_upto(limit: u64, digit: u64) -> u64` that counts how many times `digit` appears in all decimal numbers from 0 through `limit`, inclusive. Test zero, a small range, digit one with repeated digits, and an out-of-range digit.",
+  "body": "pub fn count_digit_upto(limit: u64, digit: u64) -> u64 {\n    if digit > 9u64 {\n        return 0u64\n    }\n    let count = 0u64\n    let current = 0u64\n    while current <= limit {\n        if current == 0u64 {\n            if digit == 0u64 {\n                count += 1u64\n            }\n        } else {\n            let rest = current\n            while rest > 0u64 {\n                if rest % 10u64 == digit {\n                    count += 1u64\n                }\n                rest /= 10u64\n            }\n        }\n        if current == limit {\n            break\n        }\n        current += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if count_digit_upto(12u64, 1u64) == 5u64 && count_digit_upto(0u64, 0u64) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero range counts digit zero once\" {\n    assert count_digit_upto(0u64, 0u64) == 1u64\n    assert count_digit_upto(0u64, 1u64) == 0u64\n}\n\ntest \"small range counts each occurrence\" {\n    assert count_digit_upto(12u64, 1u64) == 5u64\n    assert count_digit_upto(12u64, 2u64) == 2u64\n    assert count_digit_upto(9u64, 9u64) == 1u64\n}\n\ntest \"invalid digit returns zero\" {\n    assert count_digit_upto(100u64, 10u64) == 0u64\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "basics",
+  "slug": "signed_absolute_sum",
+  "title": "Add absolute values of signed integers",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "signed",
+    "loops",
+    "math"
+  ],
+  "prompt": "Write `abs_sum(values: [i64]) -> i64` that returns the sum of magnitudes without calling an absolute-value helper. Test a mixed slice, all negative values, zeros, and one positive value.",
+  "body": "pub fn abs_sum(values: [i64]) -> i64 {\n    let total = 0i64\n    for value in values {\n        if value < 0i64 {\n            total -= value\n        } else {\n            total += value\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let values: Vec<i64> = [-5i64, 2i64, -3i64]\n    if abs_sum(values) == 10i64 { 0u8 } else { 1u8 }\n}\n\ntest \"negative values become positive contributions\" {\n    let values: Vec<i64> = [-5i64, 2i64, -3i64]\n    assert abs_sum(values) == 10i64\n    let all_negative: Vec<i64> = [-1i64, -2i64, -3i64]\n    assert abs_sum(all_negative) == 6i64\n}\n\ntest \"zeros and single values\" {\n    let zeros: Vec<i64> = [0i64, 0i64]\n    let one: Vec<i64> = [42i64]\n    assert abs_sum(zeros) == 0i64\n    assert abs_sum(one) == 42i64\n}\n",
+  "manifest": ""
+}

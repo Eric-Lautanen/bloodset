@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "cache_padded_layout",
+  "title": "Pad hot values onto cache-line boundaries",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "cache_padded",
+    "layout"
+  ],
+  "prompt": "Using `std.sync.CachePadded`, write `padded_metrics()` that returns the size and alignment of `CachePadded<u8>` plus the sum of two copied u64 payloads after `into_inner`. Test cache-line alignment, a multi-line payload, and copy semantics.",
+  "body": "pub fn padded_metrics() -> (u64, u64, u64) {\n    let pad = std.sync.CachePadded.new<u64>(41u64)\n    let copy = pad\n    let first = std.sync.CachePadded.into_inner(move pad)\n    let second = std.sync.CachePadded.into_inner(move copy)\n    (std.mem.size_of<std.sync.CachePadded<u8>>(), std.mem.align_of<std.sync.CachePadded<u8>>(), first + second)\n}\n\npub fn main() -> u8 {\n    let got = padded_metrics()\n    if got == (128u64, 128u64, 82u64) { 0u8 } else { 1u8 }\n}\n\ntest \"small payload fills exactly one cache line\" {\n    assert std.sync.CACHE_LINE_BYTES == 128u64\n    assert std.sync.CachePadded.new<u8>(7u8).into_inner() == 7u8\n    assert padded_metrics() == (128u64, 128u64, 82u64)\n}\n\ntest \"large payload rounds up to whole cache lines\" {\n    let size = std.mem.size_of<std.sync.CachePadded<[u64; 17]>>()\n    assert size == 256u64\n    assert std.mem.align_of<std.sync.CachePadded<[u64; 17]>>() == 128u64\n}\n\ntest \"Copy payload keeps both cache-padded values\" {\n    let pad = std.sync.CachePadded.new<u64>(9u64)\n    let copy = pad\n    assert std.sync.CachePadded.into_inner(move pad) == 9u64\n    assert std.sync.CachePadded.into_inner(move copy) == 9u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

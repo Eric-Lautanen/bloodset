@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "wildcard_pattern_match",
+  "title": "Wildcard pattern matching with star and question",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "dp",
+    "strings",
+    "wildcards"
+  ],
+  "prompt": "Write `wildcard_match(text: str, pattern: str) -> bool` where `*` matches any sequence and `?` matches one byte. Use a DP row rebuilt for each pattern byte and test matches, failures, empty inputs, and patterns that mix stars and question marks.",
+  "body": "pub fn wildcard_match(text: str, pattern: str) -> bool {\n    let tn = text.len()\n    let dp: Vec<bool> = []\n    let j = 0u64\n    while j <= tn {\n        dp.push(j == 0u64)\n        j += 1u64\n    }\n    let p = 0u64\n    while p < pattern.len() {\n        let ch = pattern.byte(p)\n        let next: Vec<bool> = []\n        if ch == '*' {\n            next.push(dp[0])\n            let j = 1u64\n            while j <= tn {\n                if dp[j] || next[j - 1u64] {\n                    next.push(true)\n                } else {\n                    next.push(false)\n                }\n                j += 1u64\n            }\n        } else {\n            next.push(false)\n            let j = 1u64\n            while j <= tn {\n                if dp[j - 1u64] && (ch == '?' || text.byte(j - 1u64) == ch) {\n                    next.push(true)\n                } else {\n                    next.push(false)\n                }\n                j += 1u64\n            }\n        }\n        dp = next\n        p += 1u64\n    }\n    dp[tn]\n}\n\npub fn main() -> u8 {\n    if wildcard_match(\"adceb\", \"*a*b\") && !wildcard_match(\"acdcb\", \"a*c?b\") { 0u8 } else { 1u8 }\n}\n\ntest \"stars and question marks match text\" {\n    assert wildcard_match(\"aa\", \"*\")\n    assert wildcard_match(\"abc\", \"a?c\")\n    assert wildcard_match(\"adceb\", \"*a*b\")\n    assert wildcard_match(\"xabc\", \"*b?\")\n}\n\ntest \"mismatches and empty inputs\" {\n    assert !wildcard_match(\"aa\", \"a\")\n    assert !wildcard_match(\"cb\", \"?a\")\n    assert !wildcard_match(\"acdcb\", \"a*c?b\")\n    assert wildcard_match(\"\", \"\")\n    assert wildcard_match(\"\", \"*\")\n    assert !wildcard_match(\"abc\", \"\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

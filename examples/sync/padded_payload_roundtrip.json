@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "padded_payload_roundtrip",
+  "title": "Wrap a packet in cache-line padding and unwrap it",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "cache_padded",
+    "layout"
+  ],
+  "prompt": "Use `std.sync.CachePadded`: define a `Packet` with public `id: u64` and `priority: u32` fields, and write `wrap_packet(packet)` that stores the packet in `CachePadded.new` then returns `CachePadded.into_inner`. Test a struct round trip and a scalar round trip.",
+  "body": "@derive(Copy)\npub struct Packet {\n    pub id: u64,\n    pub priority: u32,\n}\n\npub fn wrap_packet(move packet: Packet) -> Packet {\n    let padded = std.sync.CachePadded.new<Packet>(move packet)\n    std.sync.CachePadded.into_inner<Packet>(move padded)\n}\n\npub fn main() -> u8 {\n    let packet = Packet { id: 7u64, priority: 3u32 }\n    let inner = wrap_packet(move packet)\n    if inner.id == 7u64 && inner.priority == 3u32 { 0u8 } else { 1u8 }\n}\n\ntest \"cache-padded wrapper returns the original payload\" {\n    let packet = Packet { id: 42u64, priority: 9u32 }\n    let inner = wrap_packet(move packet)\n    assert inner.id == 42u64\n    assert inner.priority == 9u32\n}\n\ntest \"cache-padded scalar round trip changes nothing\" {\n    let padded = std.sync.CachePadded.new<u64>(99u64)\n    assert std.sync.CachePadded.into_inner<u64>(move padded) == 99u64\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

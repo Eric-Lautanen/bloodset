@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "latch_countdown_saturation",
+  "title": "Count down a latch to zero safely",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "latch",
+    "countdown"
+  ],
+  "prompt": "Write `latch_probe()` using `Latch.new(3)` to check it is not ready, decrement by one, decrement past zero with `count_down_by`, and verify extra decrements stay at zero. Return the final count, readiness before, and readiness after.",
+  "body": "pub fn latch_probe() -> (u64, bool, bool) {\n    let latch = std.sync.Latch.new(3u64)\n    let before = latch.try_wait()\n    latch.count_down()\n    latch.count_down_by(99u64)\n    latch.count_down_by(7u64)\n    let after = latch.try_wait()\n    assert latch.wait_timeout(std.time.millis(0))\n    (latch.count(), before, after)\n}\n\npub fn main() -> u8 {\n    let got = latch_probe()\n    if got.0 == 0u64 && !got.1 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"latch flips from pending to ready\" {\n    let latch = std.sync.Latch.new(2u64)\n    assert !latch.try_wait()\n    latch.count_down()\n    assert latch.count() == 1u64 && !latch.try_wait()\n    latch.count_down_by(5u64)\n    assert latch.count() == 0u64 && latch.try_wait()\n    assert latch.wait_timeout(std.time.millis(0))\n}\n\ntest \"zero latch is immediately ready\" {\n    let latch = std.sync.Latch.new(0u64)\n    assert latch.try_wait()\n    assert latch.wait_timeout(std.time.millis(-1))\n    latch.count_down_by(std.u64.MAX)\n    assert latch.count() == 0u64\n}\n\ntest \"latch probe saturates at zero\" {\n    let latch = std.sync.Latch.new(3u64)\n    let before = latch.try_wait()\n    latch.count_down()\n    latch.count_down_by(99u64)\n    latch.count_down_by(7u64)\n    let after = latch.try_wait()\n    assert latch.wait_timeout(std.time.millis(0))\n    assert latch.count() == 0u64\n    assert !before && after\n}\n",
+  "manifest": ""
+}

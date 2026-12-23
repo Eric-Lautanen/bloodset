@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "barrier_single_party",
+  "title": "Single-party barrier reuse and shared barrier",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "barrier",
+    "shared"
+  ],
+  "prompt": "Write `barrier_probe()` using `Barrier.new(1)` to call `wait` three times, and wrap another single-party barrier in `Shared`. Test that every single-party wait elects its leader, that `parties()` reports the configured count, and that a shared barrier can wait.",
+  "body": "pub fn barrier_probe() -> (u64, bool, bool) {\n    let barrier = std.sync.Barrier.new(1u64)\n    let all_leaders = true\n    for _ in 0u64..3u64 {\n        if !barrier.wait() {\n            all_leaders = false\n        }\n    }\n    let shared = std.sync.Shared.new<std.sync.Barrier>(std.sync.Barrier.new(1u64))\n    let shared_party = shared.with(|inner: std.sync.Barrier| -> bool {\n        inner.parties() == 1u64 && inner.wait()\n    })\n    std.sync.Shared.release<std.sync.Barrier>(move shared)\n    (barrier.parties(), all_leaders, shared_party)\n}\n\npub fn main() -> u8 {\n    let got = barrier_probe()\n    if got.0 == 1u64 && got.1 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"single-party barrier returns leader on every round\" {\n    let barrier = std.sync.Barrier.new(1u64)\n    assert barrier.parties() == 1u64\n    let leaders = 0u64\n    for _ in 0u64..5u64 {\n        if barrier.wait() {\n            leaders += 1u64\n        }\n    }\n    assert leaders == 5u64\n}\n\ntest \"barrier parties store a multi-party count\" {\n    let barrier = std.sync.Barrier.new(4u64)\n    assert barrier.parties() == 4u64\n    let single = std.sync.Barrier.new(1u64)\n    assert single.wait()\n    let shared = std.sync.Shared.new<std.sync.Barrier>(std.sync.Barrier.new(1u64))\n    assert shared.with(|inner: std.sync.Barrier| -> bool { inner.parties() == 1u64 && inner.wait() })\n    std.sync.Shared.release<std.sync.Barrier>(move shared)\n}\n\ntest \"barrier probe reuses the barrier\" {\n    let (parties, all_leaders, shared_party) = barrier_probe()\n    assert parties == 1u64\n    assert all_leaders && shared_party\n}\n",
+  "manifest": ""
+}

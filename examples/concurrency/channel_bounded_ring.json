@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "channel_bounded_ring",
+  "title": "Send into a bounded channel and drain it",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "channel",
+    "bounded"
+  ],
+  "prompt": "Write `bounded_sum(cap, values)` that sends values into `std.sync.Channel.new` until the bounded channel is full, then drains the channel with `try_recv` and returns the sent count and sum. Test a full bounded channel, FIFO order, and an empty input.",
+  "body": "pub fn bounded_sum(cap: u64, values: [u64]) -> (u64, u64) {\n    let ch = std.sync.Channel.new<u64>(cap)\n    let sent = 0u64\n    for value in values {\n        if ch.try_send(value).is_ok() {\n            sent += 1u64\n        } else {\n            break\n        }\n    }\n    let sum = 0u64\n    loop {\n        match ch.try_recv() {\n            std.Result.Ok(value) => { sum += value },\n            std.Result.Err(_) => break,\n        }\n    }\n    std.sync.Channel.release<u64>(move ch)\n    (sent, sum)\n}\n\npub fn main() -> u8 {\n    let got = bounded_sum(3u64, [10, 20, 30, 40])\n    if got.0 == 3u64 && got.1 == 60u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bounded channel keeps the first values\" {\n    let (sent, sum) = bounded_sum(2u64, [4, 5, 6])\n    assert sent == 2u64\n    assert sum == 9u64\n}\n\ntest \"empty input sends and sums nothing\" {\n    let (sent, sum) = bounded_sum(2u64, [])\n    assert sent == 0u64 && sum == 0u64\n}\n\ntest \"full channel returns the rejected item\" {\n    let ch = std.sync.Channel.new<u64>(2u64)\n    assert ch.try_send(1u64).is_ok()\n    assert ch.try_send(2u64).is_ok()\n    let full = match ch.try_send(3u64) {\n        std.Result.Err(std.sync.SendError.Full { item }) => item == 3u64,\n        _ => false,\n    }\n    assert full\n    assert std.sync.Channel.into_vec<u64>(move ch) == [1, 2]\n}\n",
+  "manifest": ""
+}

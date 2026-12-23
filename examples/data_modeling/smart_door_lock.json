@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "smart_door_lock",
+  "title": "Door lock state with attempt limit methods",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "state"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct Door { pub code: u32, pub locked: bool, pub failed_attempts: u64 }`. Add methods `Door.try_open(mut d: Door, attempt: u32) -> bool` that unlocks on the correct code, counts failures and locks out after three failures, `Door.lock(mut d: Door)` to relock and reset attempts, and `Door.is_locked_out(d: Door) -> bool`. Call all from `main` and test success, lockout, relock and an unlocked door.",
+  "body": "@derive(Copy, Eq)\npub struct Door {\n    pub code: u32,\n    pub locked: bool,\n    pub failed_attempts: u64,\n}\n\npub fn Door.try_open(mut d: Door, attempt: u32) -> bool {\n    if !d.locked {\n        return true\n    }\n    if d.failed_attempts >= 3u64 {\n        return false\n    }\n    if attempt == d.code {\n        d.locked = false\n        d.failed_attempts = 0u64\n        true\n    } else {\n        d.failed_attempts += 1u64\n        false\n    }\n}\n\npub fn Door.lock(mut d: Door) {\n    d.locked = true\n    d.failed_attempts = 0u64\n}\n\npub fn Door.is_locked_out(d: Door) -> bool {\n    d.failed_attempts >= 3u64\n}\n\npub fn main() -> u8 {\n    let d = Door { code: 4821u32, locked: true, failed_attempts: 0u64 }\n    let wrong = d.try_open(1111u32)\n    let right = d.try_open(4821u32)\n    d.lock()\n    let reopened = d.try_open(4821u32)\n    let lockout = Door { code: 4821u32, locked: true, failed_attempts: 3u64 }\n    let denied = lockout.try_open(4821u32)\n    if !wrong && right && reopened && lockout.is_locked_out() && !denied {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"correct code unlocks and resets failures\" {\n    let d = Door { code: 9001u32, locked: true, failed_attempts: 1u64 }\n    assert d.try_open(1234u32) == false\n    assert d.failed_attempts == 2u64\n    assert d.try_open(9001u32)\n    assert !d.locked\n    assert d.failed_attempts == 0u64\n}\n\ntest \"three failures lock out even the correct code\" {\n    let d = Door { code: 777u32, locked: true, failed_attempts: 0u64 }\n    assert !d.try_open(1u32)\n    assert !d.try_open(2u32)\n    assert !d.try_open(3u32)\n    assert d.is_locked_out()\n    assert !d.try_open(777u32)\n    assert d.failed_attempts == 3u64\n}\n\ntest \"relocking restores attempts and unlocked doors open freely\" {\n    let d = Door { code: 555u32, locked: true, failed_attempts: 3u64 }\n    d.lock()\n    assert !d.is_locked_out()\n    assert d.try_open(555u32)\n    assert d.try_open(0u32)\n    d.lock()\n    assert d.locked\n    assert d.try_open(555u32)\n    assert !d.locked\n}\n"
+}

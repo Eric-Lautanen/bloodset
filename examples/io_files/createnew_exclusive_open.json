@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "createnew_exclusive_open",
+  "title": "Create a file exclusively with CreateNew",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "fs",
+    "open",
+    "memfs"
+  ],
+  "prompt": "Write `write_new_file(path, text)` that opens `path` with `std.sys.OpenHow.CreateNew`, writes bytes, and returns the byte count. Test under MemFs that a fresh file is created with the text, a second call fails with `IoKind.Exists` without changing the bytes, and a parent directory must already exist.",
+  "body": "pub fn write_new_file(path: str, text: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {\n    let fd = std.sys.Fs.open(path, std.sys.OpenHow.CreateNew)?\n    defer std.sys.Fs.close_quiet(move fd)\n    let data = std.bytes.of_str(text)\n    std.sys.Fs.write_all(fd, data.view_of())?\n    data.len()\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            let written = write_new_file(\"/once.txt\", \"hello\")?\n            written == 5u64 && std.sys.Fs.read_text(\"/once.txt\")? == \"hello\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"CreateNew writes a fresh file once\" {\n    provide { std.sys.MemFs } {\n        assert write_new_file(\"/a.txt\", \"abc\")? == 3u64\n        assert std.sys.Fs.read_text(\"/a.txt\")? == \"abc\"\n    }\n}\n\ntest \"CreateNew refuses an existing file and keeps it\" {\n    provide { std.sys.MemFs } {\n        let _ = write_new_file(\"/a.txt\", \"first\")?\n        let refused = try {\n            let _ = write_new_file(\"/a.txt\", \"second\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.Exists, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert refused\n        assert std.sys.Fs.read_text(\"/a.txt\")? == \"first\"\n    }\n}\n\ntest \"CreateNew fails when the parent directory is missing\" {\n    provide { std.sys.MemFs } {\n        let missing = try {\n            let _ = write_new_file(\"/missing/a.txt\", \"abc\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert missing\n    }\n}\n"
+}

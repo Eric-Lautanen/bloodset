@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "spool_remaining_length",
+  "title": "Manage remaining thread on a spool",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct Spool { pub length_m: u64, pub used_m: u64 }`. Add methods `remaining(p: Spool) -> u64` clamped at zero, `can_cut(p: Spool, need: u64) -> bool`, and `cut(mut p: Spool, need: u64) -> bool` that succeeds for zero or available lengths and leaves the spool unchanged on failure. Call all from `main` and test remaining length, exact cuts, refused cuts and zero-length cuts.",
+  "body": "@derive(Copy, Eq)\npub struct Spool {\n    pub length_m: u64,\n    pub used_m: u64,\n}\n\npub fn Spool.remaining(p: Spool) -> u64 {\n    if p.used_m >= p.length_m {\n        0u64\n    } else {\n        p.length_m - p.used_m\n    }\n}\n\npub fn Spool.can_cut(p: Spool, need: u64) -> bool {\n    p.remaining() >= need\n}\n\npub fn Spool.cut(mut p: Spool, need: u64) -> bool {\n    if need == 0u64 {\n        return true\n    }\n    if !p.can_cut(need) {\n        return false\n    }\n    p.used_m += need\n    true\n}\n\npub fn main() -> u8 {\n    let spool = Spool { length_m: 100u64, used_m: 20u64 }\n    let first = spool.cut(30u64)\n    let too_much = spool.cut(60u64)\n    if spool.remaining() == 50u64\n        && first\n        && !too_much\n        && spool.used_m == 50u64\n        && spool.cut(0u64)\n        && spool.cut(50u64)\n        && spool.remaining() == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"remaining length shrinks after cuts\" {\n    let spool = Spool { length_m: 40u64, used_m: 10u64 }\n    assert spool.remaining() == 30u64\n    assert spool.can_cut(30u64)\n    assert spool.cut(15u64)\n    assert spool.remaining() == 15u64\n    assert spool.used_m == 25u64\n}\n\ntest \"oversized cut fails without changing the spool\" {\n    let spool = Spool { length_m: 10u64, used_m: 4u64 }\n    assert !spool.can_cut(7u64)\n    assert !spool.cut(7u64)\n    assert spool.used_m == 4u64\n    assert spool.remaining() == 6u64\n}\n\ntest \"zero cuts and overused spools are handled\" {\n    let spool = Spool { length_m: 10u64, used_m: 10u64 }\n    assert spool.remaining() == 0u64\n    assert spool.cut(0u64)\n    assert !spool.cut(1u64)\n    let over = Spool { length_m: 5u64, used_m: 9u64 }\n    assert over.remaining() == 0u64\n    assert !over.can_cut(1u64)\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "chess_piece_value",
+  "title": "Material points for chess pieces",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "methods",
+    "chess"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum Piece { Pawn, Knight, Bishop, Rook, Queen, King }` with methods `piece_points(p) -> u64` (pawn 1, knight and bishop 3, rook 5, queen 9, king 0) and `piece_name(p) -> str`. Define `@derive(Copy, Eq) struct Tally { pub pieces: u64, pub points: u64 }` with `Tally.add(mut t: Tally, p: Piece)`. Call all from `main` and test every piece value, names and a running tally.",
+  "body": "@derive(Copy, Eq)\npub enum Piece {\n    Pawn,\n    Knight,\n    Bishop,\n    Rook,\n    Queen,\n    King,\n}\n\n@derive(Copy, Eq)\npub struct Tally {\n    pub pieces: u64,\n    pub points: u64,\n}\n\npub fn Piece.points(p: Piece) -> u64 {\n    match p {\n        .Pawn => 1u64,\n        .Knight => 3u64,\n        .Bishop => 3u64,\n        .Rook => 5u64,\n        .Queen => 9u64,\n        .King => 0u64,\n    }\n}\n\npub fn Piece.name(p: Piece) -> str {\n    match p {\n        .Pawn => \"pawn\",\n        .Knight => \"knight\",\n        .Bishop => \"bishop\",\n        .Rook => \"rook\",\n        .Queen => \"queen\",\n        .King => \"king\",\n    }\n}\n\npub fn Tally.add(mut t: Tally, p: Piece) {\n    t.pieces += 1u64\n    t.points += p.points()\n}\n\npub fn main() -> u8 {\n    let t = Tally { pieces: 0u64, points: 0u64 }\n    t.add(Piece.Rook)\n    t.add(Piece.Queen)\n    t.add(Piece.Pawn)\n    if Piece.Knight.points() == 3u64\n        && Piece.Bishop.points() == 3u64\n        && Piece.King.points() == 0u64\n        && Piece.Queen.name() == \"queen\"\n        && t.pieces == 3u64\n        && t.points == 15u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"standard piece values are returned\" {\n    assert Piece.Pawn.points() == 1u64\n    assert Piece.Knight.points() == 3u64\n    assert Piece.Bishop.points() == 3u64\n    assert Piece.Rook.points() == 5u64\n    assert Piece.Queen.points() == 9u64\n    assert Piece.King.points() == 0u64\n}\n\ntest \"piece names cover all variants\" {\n    assert Piece.Pawn.name() == \"pawn\"\n    assert Piece.Knight.name() == \"knight\"\n    assert Piece.Bishop.name() == \"bishop\"\n    assert Piece.Rook.name() == \"rook\"\n    assert Piece.Queen.name() == \"queen\"\n    assert Piece.King.name() == \"king\"\n}\n\ntest \"tally counts pieces and sums points\" {\n    let empty = Tally { pieces: 0u64, points: 0u64 }\n    empty.add(Piece.King)\n    assert empty.pieces == 1u64\n    assert empty.points == 0u64\n    empty.add(Piece.Bishop)\n    empty.add(Piece.Queen)\n    assert empty.pieces == 3u64\n    assert empty.points == 12u64\n}\n"
+}

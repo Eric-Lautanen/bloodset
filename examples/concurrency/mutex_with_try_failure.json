@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "mutex_with_try_failure",
+  "title": "Mutex releases lock when guarded work fails",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "mutex",
+    "errors"
+  ],
+  "prompt": "Write `checked_adjust(m, delta)` with a custom failure enum `AdjustError` that uses `Mutex.with` and a `Result` closure to subtract from a balance and fails when the result is negative. Test success, failure keeping the old value, and the lock being free after failure.",
+  "body": "@derive(Copy)\npriv enum AdjustError {\n    Negative,\n}\n\npub fn checked_adjust(m: view std.sync.Mutex<i64>, delta: i64) -> i64 fails { AdjustError } {\n    let outcome = m.with(|mut v: i64| -> Result<i64, AdjustError> {\n        if v + delta < 0i64 {\n            Result.Err(AdjustError.Negative)\n        } else {\n            v += delta\n            Result.Ok(v)\n        }\n    })\n    match outcome {\n        Result.Ok(value) => value,\n        Result.Err(AdjustError.Negative) => fail AdjustError.Negative,\n    }\n}\n\npub fn main() -> u8 {\n    let m = std.sync.Mutex.new<i64>(10i64)\n    let ok = checked_adjust(m, -4i64) ?? -1i64\n    let refused = try {\n        let _ = checked_adjust(m, -20i64)?\n        false\n    } catch {\n        AdjustError.Negative => true,\n    }\n    let after = m.with(|mut v: i64| -> i64 { v })\n    let unlocked = !m.is_locked()\n    let _ = std.sync.Mutex.into_inner<i64>(move m)\n    if ok == 6i64 && refused && after == 6i64 && unlocked { 0u8 } else { 1u8 }\n}\n\ntest \"successful adjustment updates the guarded balance\" {\n    let m = std.sync.Mutex.new<i64>(30i64)\n    assert (checked_adjust(m, -12i64) ?? -1i64) == 18i64\n    assert m.with(|mut v: i64| -> i64 { v }) == 18i64\n    let _ = std.sync.Mutex.into_inner<i64>(move m)\n}\n\ntest \"negative result fails and keeps the balance\" {\n    let m = std.sync.Mutex.new<i64>(5i64)\n    let failed = try {\n        let _ = checked_adjust(m, -8i64)?\n        false\n    } catch {\n        AdjustError.Negative => true,\n    }\n    assert failed\n    assert !m.is_locked() && !m.is_poisoned()\n    assert m.with(|mut v: i64| -> i64 { v }) == 5i64\n    let _ = std.sync.Mutex.into_inner<i64>(move m)\n}\n\ntest \"lock works again after a failed closure\" {\n    let m = std.sync.Mutex.new<i64>(2i64)\n    let failed = try {\n        let _ = checked_adjust(m, -9i64)?\n        false\n    } catch {\n        AdjustError.Negative => true,\n    }\n    assert failed\n    assert (checked_adjust(m, 3i64) ?? -1i64) == 5i64\n    let _ = std.sync.Mutex.into_inner<i64>(move m)\n}\n",
+  "manifest": ""
+}

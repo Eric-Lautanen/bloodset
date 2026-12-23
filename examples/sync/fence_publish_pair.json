@@ -1,0 +1,16 @@
+{
+  "category": "sync",
+  "slug": "fence_publish_pair",
+  "title": "Publish two atomics with a memory fence",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomic",
+    "fence",
+    "ordering"
+  ],
+  "prompt": "Use `std.sync.Atomic` and `std.sync.fence`: write `publish_pair(first, second)` that stores 11 with `.Relaxed`, stores 22 with `.Release`, calls `fence(.AcqRel)`, and returns both values loaded with `.Acquire` and `.SeqCst`. Test all ordering modes and verify the values after the fence.",
+  "body": "pub fn publish_pair(first: Atomic<u64>, second: Atomic<u64>) -> (u64, u64) {\n    first.store(11u64, .Relaxed)\n    second.store(22u64, .Release)\n    std.sync.fence(.AcqRel)\n    (first.load(.Acquire), second.load(.SeqCst))\n}\n\npub fn main() -> u8 {\n    let first = std.sync.Atomic.new(0u64)\n    let second = std.sync.Atomic.new(0u64)\n    let pair = publish_pair(first, second)\n    if pair.0 == 11u64 && pair.1 == 22u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fence separates relaxed store from acquire load\" {\n    let first = std.sync.Atomic.new(0u64)\n    let second = std.sync.Atomic.new(0u64)\n    let pair = publish_pair(first, second)\n    assert pair == (11u64, 22u64)\n    assert first.load(.Relaxed) == 11u64\n    assert second.load(.Acquire) == 22u64\n}\n\ntest \"all ordering modes store and load a value\" {\n    let cell = std.sync.Atomic.new(0u64)\n    cell.store(5u64, .Relaxed)\n    cell.store(6u64, .Release)\n    cell.store(7u64, .AcqRel)\n    cell.store(8u64, .SeqCst)\n    std.sync.fence(.Acquire)\n    assert cell.load(.Acquire) == 8u64\n    assert cell.swap(9u64, .SeqCst) == 8u64\n    assert cell.load(.Relaxed) == 9u64\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

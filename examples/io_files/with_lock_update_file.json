@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "with_lock_update_file",
+  "title": "Run a guarded update under with_lock",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "fs",
+    "lock",
+    "memfs"
+  ],
+  "prompt": "Write `locked_append(path, text)` using `std.sys.Fs.with_lock` with an exclusive lock to read the current text, write the concatenation, and verify the result before returning whether the guarded update succeeded. Test repeated updates under `provide { std.sys.MemFs }`, creating a file when absent, and that the callback sees its own write.",
+  "body": "pub fn locked_append(path: str, text: str) -> bool needs { std.sys.Fs } {\n    std.sys.Fs.with_lock(path, std.os.FlockMode.Exclusive, || -> bool {\n        let current = std.sys.Fs.read_text(path) ?? \"\"\n        let next = std.text.concat(current, text)\n        let data = std.bytes.of_str(next)\n        let wrote = try {\n            std.sys.Fs.write(path, data)?\n            true\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n        wrote && ((std.sys.Fs.read_text(path) ?? \"\") == next)\n    }) ?? false\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/notes.txt\", \"start\")?\n            let first = locked_append(\"/notes.txt\", \"-more\")\n            let second = locked_append(\"/notes.txt\", \"-again\")\n            first && second && std.sys.Fs.read_text(\"/notes.txt\")? == \"start-more-again\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"guarded append updates twice\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/notes.txt\", \"start\")?\n        assert locked_append(\"/notes.txt\", \"-one\")\n        assert locked_append(\"/notes.txt\", \"-two\")\n        assert std.sys.Fs.read_text(\"/notes.txt\")? == \"start-one-two\"\n    }\n}\n\ntest \"guarded append creates a missing file\" {\n    provide { std.sys.MemFs } {\n        assert locked_append(\"/fresh.txt\", \"new\")\n        assert std.sys.Fs.exists(\"/fresh.txt\")?\n        assert std.sys.Fs.read_text(\"/fresh.txt\")? == \"new\"\n    }\n}\n\ntest \"guarded replacement can overwrite content\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/notes.txt\", \"old\")?\n        let replaced = std.sys.Fs.with_lock(\"/notes.txt\", std.os.FlockMode.Exclusive, || -> bool {\n            try {\n                std.sys.write_text(\"/notes.txt\", \"replaced\")?\n                std.sys.Fs.read_text(\"/notes.txt\")? == \"replaced\"\n            } catch {\n                std.sys.IoError { .. } => false,\n                std.Malformed { .. } => false,\n            }\n        }) ?? false\n        assert replaced\n        assert std.sys.Fs.read_text(\"/notes.txt\")? == \"replaced\"\n    }\n}\n"
+}

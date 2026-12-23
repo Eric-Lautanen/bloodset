@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "huffman_weighted_cost",
+  "title": "Huffman weighted path cost",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "greedy",
+    "huffman",
+    "compression"
+  ],
+  "prompt": "Write `huffman_cost(mut weights: Vec<u64>) -> u64` that repeatedly combines the two smallest weights and returns the total weighted path cost (the sum of every merged weight). Test a five-symbol weight list, all-equal weights, and a single symbol.",
+  "body": "pub fn huffman_cost(mut weights: Vec<u64>) -> u64 {\n    if weights.len() == 0u64 {\n        return 0u64\n    }\n    let total = 0u64\n    while weights.len() > 1u64 {\n        weights.sort()\n        let merged = weights[0] + weights[1]\n        total += merged\n        let next: Vec<u64> = []\n        let i = 2u64\n        while i < weights.len() {\n            next.push(weights[i])\n            i += 1u64\n        }\n        next.push(merged)\n        weights = next\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let weights: Vec<u64> = [1, 1, 2, 3, 5]\n    if huffman_cost(mut weights) == 25u64 { 0u8 } else { 1u8 }\n}\n\ntest \"huffman merges smallest weights first\" {\n    let weights: Vec<u64> = [1, 1, 2, 3, 5]\n    assert huffman_cost(mut weights) == 25u64\n    let equal: Vec<u64> = [1, 1, 1, 1]\n    assert huffman_cost(mut equal) == 8u64\n}\n\ntest \"huffman handles short inputs\" {\n    let single: Vec<u64> = [7]\n    assert huffman_cost(mut single) == 0u64\n    let empty: Vec<u64> = []\n    assert huffman_cost(mut empty) == 0u64\n    let pair: Vec<u64> = [4, 9]\n    assert huffman_cost(mut pair) == 13u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "algorithms",
+  "slug": "undirected_cycle_dfs",
+  "title": "Undirected graph cycle check via DFS",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "graph",
+    "dfs",
+    "cycle"
+  ],
+  "prompt": "Write `has_cycle(n: u64, edges: Vec<(u64, u64)>) -> bool` that builds an adjacency list and runs an iterative depth-first search with a parent sentinel. Return true for self-loops, triangles, and cycles in any component; ignore edges with endpoints at or above `n`. Test forests, multiple components, and loops.",
+  "body": "pub fn has_cycle(n: u64, edges: Vec<(u64, u64)>) -> bool {\n    let adj: Vec<Vec<u64>> = []\n    let i = 0u64\n    while i < n {\n        adj.push(Vec.new<u64>())\n        i += 1u64\n    }\n    for edge in edges {\n        let a = edge.0\n        let b = edge.1\n        if a < n && b < n {\n            adj[a].push(b)\n            adj[b].push(a)\n        }\n    }\n    let visited: Vec<bool> = []\n    let j = 0u64\n    while j < n {\n        visited.push(false)\n        j += 1u64\n    }\n    let start = 0u64\n    while start < n {\n        if !visited[start] {\n            visited[start] = true\n            let stack: Vec<(u64, u64)> = [(start, n)]\n            while stack.len() > 0u64 {\n                let item = stack.pop() ?? (0u64, n)\n                let u = item.0\n                let parent = item.1\n                for v in adj[u] {\n                    if v == parent {\n                        continue\n                    }\n                    if visited[v] {\n                        return true\n                    }\n                    visited[v] = true\n                    stack.push((v, u))\n                }\n            }\n        }\n        start += 1u64\n    }\n    false\n}\n\npub fn main() -> u8 {\n    let tree: Vec<(u64, u64)> = [(0, 1), (1, 2), (1, 6)]\n    let looped: Vec<(u64, u64)> = [(0, 1), (1, 2), (2, 0)]\n    if !has_cycle(7u64, tree) && has_cycle(3u64, looped) { 0u8 } else { 1u8 }\n}\n\ntest \"forest with several components has no cycle\" {\n    let edges: Vec<(u64, u64)> = [(0, 1), (1, 2), (3, 4), (4, 5), (5, 6)]\n    assert !has_cycle(7u64, edges)\n    let single: Vec<(u64, u64)> = []\n    assert !has_cycle(4u64, single)\n}\n\ntest \"cycles and self loops are detected\" {\n    let square: Vec<(u64, u64)> = [(0, 1), (1, 2), (2, 3), (3, 0)]\n    assert has_cycle(4u64, square)\n    let disconnected: Vec<(u64, u64)> = [(0, 1), (2, 3), (3, 4), (4, 2)]\n    assert has_cycle(5u64, disconnected)\n    let self_loop: Vec<(u64, u64)> = [(2, 2)]\n    assert has_cycle(3u64, self_loop)\n    let invalid: Vec<(u64, u64)> = [(0, 9), (9, 9)]\n    assert !has_cycle(3u64, invalid)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

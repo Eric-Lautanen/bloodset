@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "gray_code_sequence",
+  "title": "Generate n-bit Gray code sequence",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "bitwise",
+    "sequences"
+  ],
+  "prompt": "Write `gray_code(bits: u64) -> Vec<u64>` that returns all `2^bits` Gray code values in order using `i ^ (i >> 1)`, returning an empty vector for `bits >= 63`. Test 0-bit, 2-bit, and 3-bit sequences plus adjacency.",
+  "body": "pub fn gray_code(bits: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if bits >= 63u64 {\n        return out\n    }\n    let count = 1u64 << bits\n    let i = 0u64\n    while i < count {\n        out.push(i ^ (i >> 1u64))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let two = gray_code(2u64)\n    if two.len() == 4u64 && two[2] == 3u64 && two[3] == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"two-bit and three-bit sequences\" {\n    let two = gray_code(2u64)\n    assert two.len() == 4u64\n    assert two[0] == 0u64 && two[1] == 1u64 && two[2] == 3u64 && two[3] == 2u64\n    let three = gray_code(3u64)\n    assert three.len() == 8u64\n    assert three[0] == 0u64 && three[4] == 6u64 && three[7] == 4u64\n}\n\ntest \"zero bits and consecutive differences\" {\n    let zero = gray_code(0u64)\n    assert zero.len() == 1u64 && zero[0] == 0u64\n    let three = gray_code(3u64)\n    let i = 1u64\n    while i < three.len() {\n        let diff = three[i] ^ three[i - 1u64]\n        assert (diff & (diff - 1u64)) == 0u64\n        i += 1u64\n    }\n    assert gray_code(63u64).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

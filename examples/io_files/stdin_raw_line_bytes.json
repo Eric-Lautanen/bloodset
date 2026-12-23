@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "stdin_raw_line_bytes",
+  "title": "Consume stdin as raw byte lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "std.io",
+    "stdin",
+    "bytes"
+  ],
+  "prompt": "Write `stdin_byte_lines(limit)` that reads `std.io.StdinLineReader.next_line_bytes` with `Options.bounded(limit)` into `Vec<Vec<u8>>`. Test under `std.sys.Stdio.Capture.feed_text` that CRLF endings and blank lines are preserved as byte lines, a final line without a newline arrives, and a line past the limit fails closed with `TooLong { max }`.",
+  "body": "pub fn stdin_byte_lines(limit: u64) -> Vec<Vec<u8>> needs { std.sys.Stdio } fails { std.sys.IoError, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.bounded(limit))\n    let out: Vec<Vec<u8>> = []\n    loop {\n        match reader.next_line_bytes()? {\n            .Some(line) => out.push(line),\n            .None => break,\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"one\\r\\n\\ntwo\")\n        try {\n            let got = stdin_byte_lines(4u64)?\n            got.len() == 3u64 && got[0u64].len() == 3u64 && got[1u64].len() == 0u64 && got[2u64].len() == 3u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"CRLF and blank lines become byte lines\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"a\\r\\n\\nb\")\n        let got = stdin_byte_lines(4u64)?\n        assert got.len() == 3u64\n        assert got[0u64].len() == 1u64 && got[0u64][0u64] == 97u8\n        assert got[1u64].len() == 0u64\n        assert got[2u64].len() == 1u64 && got[2u64][0u64] == 98u8\n    }\n}\n\ntest \"line at exact limit reads and one more byte fails\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"abcd\\nabcde\\n\")\n        let reader = std.io.StdinLineReader.new(std.io.Options.bounded(4u64))\n        match reader.next_line_bytes()? {\n            .Some(line) => assert line.len() == 4u64,\n            .None => assert false,\n        }\n        let over = try {\n            let _ = reader.next_line_bytes()?\n            false\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.io.TooLong { max: 4u64 } => true,\n            std.io.TooLong { .. } => false,\n        }\n        assert over\n    }\n}\n\ntest \"empty stdin yields no lines\" {\n    provide { std.sys.Stdio.Capture } {\n        let got = stdin_byte_lines(8u64)?\n        assert got.len() == 0u64\n    }\n}\n"
+}

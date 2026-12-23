@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "channel_recv_timeout_zero",
+  "title": "Receive from a channel with zero timeout",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "channel",
+    "timeout"
+  ],
+  "prompt": "Use `Channel.recv_timeout(ch, 0)`: write `recv_now(ch)` returning whether an item arrived, its value, and whether the error was `.Closed`. Test an empty open channel, a queued item, a closed channel with queued work, and a closed empty channel.",
+  "body": "pub fn recv_now(ch: std.sync.Channel<u64>) -> (bool, u64, bool) {\n    match ch.recv_timeout(0u64) {\n        .Ok(value) => (true, value, false),\n        .Err(error) => (false, 0u64, error == std.sync.RecvTimeoutError.Closed),\n    }\n}\n\npub fn main() -> u8 {\n    let ch = std.sync.Channel.new<u64>(2u64)\n    let (empty_ok, empty_value, empty_closed) = recv_now(ch)\n    let _ = ch.try_send(7u64)\n    let (ready_ok, ready_value, _) = recv_now(ch)\n    ch.close()\n    let (_, _, closed) = recv_now(ch)\n    std.sync.Channel.release(move ch)\n    if !empty_ok && empty_value == 0u64 && !empty_closed && ready_ok && ready_value == 7u64 && closed {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"empty open channel reports timeout\" {\n    let ch = std.sync.Channel.new<u64>(1u64)\n    let (ok, value, closed) = recv_now(ch)\n    assert !ok && value == 0u64 && !closed\n    std.sync.Channel.release(move ch)\n}\n\ntest \"closed channel delivers queued item then reports closed\" {\n    let ch = std.sync.Channel.new<u64>(1u64)\n    let _ = ch.try_send(4u64)\n    ch.close()\n    let (ok, value, closed) = recv_now(ch)\n    assert ok && value == 4u64 && !closed\n    let (ok2, value2, closed2) = recv_now(ch)\n    assert !ok2 && value2 == 0u64 && closed2\n    std.sync.Channel.release(move ch)\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

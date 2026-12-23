@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "wait_flag_cancel_zero",
+  "title": "Check cancellable wait flag with zero timeout",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "wait_flag",
+    "cancel"
+  ],
+  "prompt": "Use `std.sync.WaitFlag.wait_cancel`: write `cancel_sequence(flag)` that checks `.wait_cancel(.Some(0))` before notifying, calls `notify_all`, then checks `.Some(0)` and `.None` again. Test unset and notified flags, then close the flag.",
+  "body": "pub fn cancel_sequence(flag: std.sync.WaitFlag) -> (bool, bool, bool) {\n    let unset_zero = flag.wait_cancel(.Some(0u64))\n    flag.notify_all()\n    let after_zero = flag.wait_cancel(.Some(0u64))\n    let after_none = flag.wait_cancel(.None)\n    (unset_zero, after_zero, after_none)\n}\n\npub fn main() -> u8 {\n    let flag = std.sync.WaitFlag.new()\n    let (before, after_zero, after_none) = cancel_sequence(flag)\n    let set = flag.is_set()\n    std.sync.WaitFlag.close(move flag)\n    if !before && after_zero && after_none && set { 0u8 } else { 1u8 }\n}\n\ntest \"unset flag reports false at zero timeout\" {\n    let flag = std.sync.WaitFlag.new()\n    assert !flag.wait_cancel(.Some(0u64))\n    assert !flag.is_set()\n    std.sync.WaitFlag.close(move flag)\n}\n\ntest \"notified flag opens zero and unbounded waits\" {\n    let flag = std.sync.WaitFlag.new()\n    flag.notify_all()\n    assert flag.wait_cancel(.Some(0u64))\n    assert flag.wait_cancel(.None)\n    assert flag.is_set()\n    std.sync.WaitFlag.close(move flag)\n}\n",
+  "manifest": "",
+  "engine": "vm"
+}

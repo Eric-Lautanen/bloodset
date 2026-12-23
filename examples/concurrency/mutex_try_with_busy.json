@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "mutex_try_with_busy",
+  "title": "Try-locking a free or held mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "mutex",
+    "try_with"
+  ],
+  "prompt": "Write `try_lock_probe()` that calls `Mutex.try_with` on a free mutex, checks lock state inside and after the closure, and confirms a second try succeeds. Test `try_with` returning `Some`, lock visibility, and poison status stays clear.",
+  "body": "pub fn try_lock_probe() -> (bool, bool, u64) {\n    let m = std.sync.Mutex.new<u64>(5u64)\n    let inside = m.try_with(|mut v: u64| -> bool {\n        let seen = m.is_locked() && m.is_held_by_current_task()\n        v += 2u64\n        seen\n    })\n    let outside = !m.is_locked()\n    let twice = m.try_with(|mut v: u64| -> u64 {\n        v *= 2u64\n        v\n    })\n    let value = match twice {\n        std.Option.Some(v) => v,\n        std.Option.None => 0u64,\n    }\n    std.sync.Mutex.into_inner<u64>(move m)\n    (inside == std.Option.Some(true), outside, value)\n}\n\npub fn main() -> u8 {\n    let got = try_lock_probe()\n    if got.0 && got.1 && got.2 == 14u64 { 0u8 } else { 1u8 }\n}\n\ntest \"try_with acquires a free mutex and reports lock state\" {\n    let m = std.sync.Mutex.new<u64>(1u64)\n    let seen = m.try_with(|mut v: u64| -> (u64, bool) {\n        v += 6u64\n        (v, m.is_locked() && m.is_held_by_current_task())\n    })\n    assert seen == std.Option.Some((7u64, true))\n    assert !m.is_locked()\n    assert !m.is_poisoned()\n    assert std.sync.Mutex.into_inner<u64>(move m) == 7u64\n}\n\ntest \"repeated try_with updates accumulate\" {\n    let (locked_seen, unlocked_after, value) = try_lock_probe()\n    assert locked_seen && unlocked_after\n    assert value == 14u64\n}\n\ntest \"try_with returns none while another owner holds the lock\" {\n    let m = std.sync.Mutex.new<u64>(20u64)\n    let busy = m.with(|mut _v: u64| -> bool {\n        m.try_with(|mut _w: u64| -> u64 { 0u64 }) is .None\n    })\n    assert busy\n    assert !m.is_locked()\n    assert std.sync.Mutex.into_inner<u64>(move m) == 20u64\n}\n",
+  "manifest": ""
+}
