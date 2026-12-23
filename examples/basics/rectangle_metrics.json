@@ -1,0 +1,14 @@
+{
+  "category": "basics",
+  "slug": "rectangle_metrics",
+  "title": "Area and perimeter of a rectangle",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "geometry",
+    "tuple",
+    "arithmetic"
+  ],
+  "prompt": "Write `rectangle_metrics(w: u64, h: u64) -> (u64, u64)` returning `(area, perimeter)` and `is_square(w: u64, h: u64) -> bool`. Test squares, zero-width rectangles and larger values, and call both from `main`.",
+  "body": "pub fn rectangle_metrics(w: u64, h: u64) -> (u64, u64) {\n    (w * h, 2u64 * (w + h))\n}\n\npub fn is_square(w: u64, h: u64) -> bool {\n    w == h\n}\n\npub fn main() -> u8 {\n    let (area, perim) = rectangle_metrics(3u64, 4u64)\n    if area == 12u64 && perim == 14u64 && !is_square(3u64, 4u64) && is_square(5u64, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"area and perimeter of a three by four rectangle\" {\n    let (area, perim) = rectangle_metrics(3u64, 4u64)\n    assert area == 12u64\n    assert perim == 14u64\n}\n\ntest \"squares are detected\" {\n    assert is_square(5u64, 5u64)\n    assert is_square(0u64, 0u64)\n    assert !is_square(5u64, 4u64)\n}\n\ntest \"zero and large rectangles\" {\n    let (a, p) = rectangle_metrics(0u64, 7u64)\n    assert a == 0u64 && p == 14u64\n    let (big_a, big_p) = rectangle_metrics(100u64, 50u64)\n    assert big_a == 5000u64 && big_p == 300u64\n}\n"
+}

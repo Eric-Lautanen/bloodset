@@ -1,0 +1,14 @@
+{
+  "category": "services",
+  "slug": "env_comma_ints_sum",
+  "title": "Sum comma-separated integers from the environment",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "parse",
+    "sum"
+  ],
+  "prompt": "Write `env_comma_sum(name: str) -> u64 needs { std.sys.Env }` that reads the variable with `std.sys.Env.var`, splits it on commas, trims each token, parses it with `std.num.parse_u64` and sums the valid numbers (invalid or empty tokens count as zero). Unset variables return 0. Test under `Env.Test` with spaces, empty tokens, invalid tokens and a missing variable.",
+  "body": "priv fn comma_sum(raw: str) -> u64 {\n    let total = 0u64\n    for part in raw.split(\",\") {\n        let token = part.trim().clone()\n        if token.len() > 0u64 {\n            let n = try {\n                std.num.parse_u64(token)?\n            } catch {\n                std.Malformed { .. } => 0u64,\n                std.Overflow { .. } => 0u64,\n            }\n            total += n\n        }\n    }\n    total\n}\n\npub fn env_comma_sum(name: str) -> u64 needs { std.sys.Env } {\n    match std.sys.Env.var(name) {\n        .Some(raw) => comma_sum(raw),\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"NUMS\", \"1,2,3\")\n        if env_comma_sum(\"NUMS\") == 6u64 { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"comma-separated numbers are summed\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"NUMS\", \"10,20,30\")\n        assert env_comma_sum(\"NUMS\") == 60u64\n    }\n}\n\ntest \"spaces and empty tokens are tolerated\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"NUMS\", \" 4 , , 5 \")\n        assert env_comma_sum(\"NUMS\") == 9u64\n    }\n}\n\ntest \"invalid tokens count as zero\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"NUMS\", \"3,x,4\")\n        assert env_comma_sum(\"NUMS\") == 7u64\n        std.sys.Env.Test.set(\"NUMS\", \"\")\n        assert env_comma_sum(\"NUMS\") == 0u64\n    }\n}\n\ntest \"missing variables return zero\" {\n    provide { std.sys.Env.Test } {\n        assert env_comma_sum(\"NOT_SET\") == 0u64\n    }\n}\n"
+}

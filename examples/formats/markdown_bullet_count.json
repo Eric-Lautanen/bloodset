@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "markdown_bullet_count",
+  "title": "Count and extract markdown bullet items",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "bullets",
+    "lines"
+  ],
+  "prompt": "Write `bullet_count(markdown: str) -> u64` counting trimmed lines that start with `- ` or `* `, and `bullet_items(markdown: str) -> Vec<str>` returning the text after the marker in order. Test mixed markers, nested indentation, lines that are not bullets and empty input.",
+  "body": "pub fn bullet_count(markdown: str) -> u64 {\n    let count = 0u64\n    for line in markdown.split(\"\\n\") {\n        let t = line.trim()\n        if t.starts_with(\"- \") || t.starts_with(\"* \") {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn bullet_items(markdown: str) -> Vec<str> {\n    let out: Vec<str> = []\n    for line in markdown.split(\"\\n\") {\n        let t = line.trim()\n        if t.starts_with(\"- \") || t.starts_with(\"* \") {\n            out.push(\"${t[2u64..]}\")\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let md = \"# Title\\n- one\\n* two\\nnot a bullet\\n  - nested\\n\"\n    let items = bullet_items(md)\n    if bullet_count(md) == 3u64 && items.len() == 3u64 && items[0] == \"one\" && items[1] == \"two\" && items[2] == \"nested\" { 0u8 } else { 1u8 }\n}\n\ntest \"both markers are counted\" {\n    assert bullet_count(\"- a\\n* b\\n- c\") == 3u64\n}\n\ntest \"nested and indented bullets are counted\" {\n    assert bullet_count(\"  - indented\\n\\t* tabbed\") == 2u64\n}\n\ntest \"non-bullet lines are ignored\" {\n    assert bullet_count(\"# heading\\n-close\\n*italic*\\nplain text\") == 0u64\n    assert bullet_count(\"\") == 0u64\n}\n\ntest \"items keep their text without the marker\" {\n    let items = bullet_items(\"- alpha\\n* beta\\n- gamma\")\n    assert items == [\"alpha\", \"beta\", \"gamma\"]\n}\n"
+}

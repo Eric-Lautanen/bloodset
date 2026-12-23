@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "collatz_peak",
+  "title": "Highest value reached in a Collatz trajectory",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "collatz",
+    "loop",
+    "peak"
+  ],
+  "prompt": "Write `collatz_peak(start: u64) -> u64` returning the largest value visited while applying the Collatz rule (`n / 2` when even, `3n + 1` when odd) until reaching 1, including the starting value. Return 0 for a zero start. Test 1, 6, 7 and 27, and call it from `main`.",
+  "body": "pub fn collatz_peak(start: u64) -> u64 {\n    if start == 0u64 {\n        return 0u64\n    }\n    let n = start\n    let peak = start\n    while n != 1u64 {\n        if n % 2u64 == 0u64 {\n            n = n / 2u64\n        } else {\n            n = n * 3u64 + 1u64\n        }\n        if n > peak {\n            peak = n\n        }\n    }\n    peak\n}\n\npub fn main() -> u8 {\n    if collatz_peak(1u64) == 1u64 && collatz_peak(6u64) == 16u64 && collatz_peak(7u64) == 52u64 && collatz_peak(0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small starting values reach their known peaks\" {\n    assert collatz_peak(1u64) == 1u64\n    assert collatz_peak(2u64) == 2u64\n    assert collatz_peak(3u64) == 16u64\n    assert collatz_peak(6u64) == 16u64\n    assert collatz_peak(7u64) == 52u64\n}\n\ntest \"twenty seven has a famously large peak\" {\n    assert collatz_peak(27u64) == 9232u64\n}\n\ntest \"zero returns zero and powers of two peak at the start\" {\n    assert collatz_peak(0u64) == 0u64\n    assert collatz_peak(8u64) == 8u64\n    assert collatz_peak(16u64) == 16u64\n}\n"
+}

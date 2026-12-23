@@ -1,0 +1,14 @@
+{
+  "category": "algorithms",
+  "slug": "count_local_peaks",
+  "title": "Find strict local maxima in a slice",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "peaks",
+    "slice",
+    "scan"
+  ],
+  "prompt": "Write `count_peaks(xs: Vec<u64>) -> u64` counting interior indices where the value is strictly greater than both neighbors, and `peak_indices(xs: Vec<u64>) -> Vec<u64>` returning those indices in order. Endpoints never count and plateaus are not peaks. Test single peak, multiple peaks, plateaus and short inputs.",
+  "body": "pub fn count_peaks(xs: Vec<u64>) -> u64 {\n    if xs.len() < 3u64 {\n        return 0u64\n    }\n    let count = 0u64\n    let i = 1u64\n    while i + 1u64 < xs.len() {\n        if xs[i] > xs[i - 1u64] && xs[i] > xs[i + 1u64] {\n            count += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn peak_indices(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if xs.len() < 3u64 {\n        return out\n    }\n    let i = 1u64\n    while i + 1u64 < xs.len() {\n        if xs[i] > xs[i - 1u64] && xs[i] > xs[i + 1u64] {\n            out.push(i)\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 3u64, 2u64, 5u64, 4u64]\n    if count_peaks(xs) == 2u64 && peak_indices([1u64, 3u64, 2u64, 5u64, 4u64]) == [1u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"a single peak in the middle\" {\n    assert count_peaks([1u64, 3u64, 2u64]) == 1u64\n    assert peak_indices([1u64, 3u64, 2u64]) == [1u64]\n}\n\ntest \"multiple peaks are found in order\" {\n    assert peak_indices([1u64, 3u64, 2u64, 5u64, 4u64]) == [1u64, 3u64]\n    assert count_peaks([1u64, 3u64, 2u64, 5u64, 4u64]) == 2u64\n}\n\ntest \"plateaus and endpoints are not peaks\" {\n    assert count_peaks([1u64, 3u64, 3u64, 2u64]) == 0u64\n    assert count_peaks([5u64, 4u64, 3u64]) == 0u64\n    assert count_peaks([1u64, 2u64, 3u64]) == 0u64\n    assert count_peaks([3u64, 1u64, 2u64]) == 0u64\n}\n\ntest \"short inputs have no peaks\" {\n    let empty: Vec<u64> = []\n    assert count_peaks(empty) == 0u64\n    assert count_peaks([2u64]) == 0u64\n    assert count_peaks([1u64, 2u64]) == 0u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "collapse_repeats",
+  "title": "Collapse consecutive repeated characters",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "dedupe",
+    "characters",
+    "scan"
+  ],
+  "prompt": "Write `collapse_repeats(text: str) -> str` that keeps only the first byte of each run of identical consecutive bytes, preserving order and case. Test runs at the start, middle and end, single characters, empty input and case-sensitive neighbors.",
+  "body": "pub fn collapse_repeats(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if i == 0u64 || b != text.byte(i - 1u64) {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if collapse_repeats(\"aaabbbccca\") == \"abca\" && collapse_repeats(\"\") == \"\" && collapse_repeats(\"abc\") == \"abc\" { 0u8 } else { 1u8 }\n}\n\ntest \"runs collapse to a single character\" {\n    assert collapse_repeats(\"aabbcc\") == \"abc\"\n    assert collapse_repeats(\"aaabbbaaa\") == \"aba\"\n    assert collapse_repeats(\"xxxyyyzzz\") == \"xyz\"\n}\n\ntest \"single characters and empty input\" {\n    assert collapse_repeats(\"\") == \"\"\n    assert collapse_repeats(\"a\") == \"a\"\n    assert collapse_repeats(\"abc\") == \"abc\"\n}\n\ntest \"runs at the boundaries and case sensitivity\" {\n    assert collapse_repeats(\"aaa\") == \"a\"\n    assert collapse_repeats(\"abccc\") == \"abc\"\n    assert collapse_repeats(\"aAbB\") == \"aAbB\"\n}\n"
+}

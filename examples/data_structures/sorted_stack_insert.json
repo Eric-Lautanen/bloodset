@@ -1,0 +1,14 @@
+{
+  "category": "data_structures",
+  "slug": "sorted_stack_insert",
+  "title": "Insert and pop on a sorted stack",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "stack",
+    "sorted",
+    "vec"
+  ],
+  "prompt": "Write `push_sorted(stack: Vec<u64>, value: u64) -> Vec<u64>` returning a new ascending stack with `value` inserted at its sorted position, and `pop_sorted(stack: Vec<u64>) -> (Vec<u64>, Option<u64>)` removing and returning the largest element. Test empty stacks, duplicates, middle insertions and popping down to empty.",
+  "body": "pub fn push_sorted(stack: Vec<u64>, value: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let placed = false\n    for x in stack {\n        if !placed && value < x {\n            out.push(value)\n            placed = true\n        }\n        out.push(x)\n    }\n    if !placed {\n        out.push(value)\n    }\n    out\n}\n\npub fn pop_sorted(stack: Vec<u64>) -> (Vec<u64>, Option<u64>) {\n    let out: Vec<u64> = []\n    let top: Option<u64> = Option.None\n    let i = 0u64\n    while i < stack.len() {\n        if i + 1u64 == stack.len() {\n            top = Option.Some(stack[i])\n        } else {\n            out.push(stack[i])\n        }\n        i += 1u64\n    }\n    (out, top)\n}\n\npub fn main() -> u8 {\n    let s = push_sorted([1u64, 4u64], 2u64)\n    if s == [1u64, 2u64, 4u64] && pop_sorted(s).1 == .Some(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"inserting into a sorted stack keeps order\" {\n    assert push_sorted([1u64, 4u64], 2u64) == [1u64, 2u64, 4u64]\n    assert push_sorted([2u64, 5u64], 9u64) == [2u64, 5u64, 9u64]\n    assert push_sorted([3u64, 7u64], 1u64) == [1u64, 3u64, 7u64]\n}\n\ntest \"empty stack and duplicate values\" {\n    let empty: Vec<u64> = []\n    assert push_sorted(empty, 5u64) == [5u64]\n    assert push_sorted([2u64, 2u64], 2u64) == [2u64, 2u64, 2u64]\n}\n\ntest \"pop_sorted removes the largest value\" {\n    let (rest, top) = pop_sorted([1u64, 3u64, 9u64])\n    assert top == .Some(9u64)\n    assert rest == [1u64, 3u64]\n}\n\ntest \"popping an empty stack returns None\" {\n    let empty: Vec<u64> = []\n    let (rest, top) = pop_sorted(empty)\n    assert top is .None\n    assert rest.len() == 0u64\n}\n"
+}

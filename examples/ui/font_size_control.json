@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "font_size_control",
+  "title": "Font size stepper with clamped bounds",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "stepper",
+    "clamp",
+    "state"
+  ],
+  "prompt": "Build a font size control: `Msg { Bigger, Smaller }`, `State { size }` starting at 16, `apply` adding or subtracting 4 clamped to 8..32, and `size_label(s) -> str` returning `Npx`. Draw a label and two buttons in a row, call the helpers from `main`, and test clamping, the reducer and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Bigger, Smaller }\n\n@derive(Copy)\npub struct State { pub size: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Bigger => {\n            if s.size < 32u64 {\n                s.size += 4u64\n            }\n        },\n        .Smaller => {\n            if s.size > 8u64 {\n                s.size -= 4u64\n            }\n        },\n    }\n}\n\npub fn size_label(s: State) -> str {\n    \"${s.size}px\"\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"size\", \"Font size: ${size_label(s)}\", ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"smaller\", \"Smaller\", .Smaller)\n            v.button(\"bigger\", \"Bigger\", .Bigger)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { size: 16u64 }\n    apply(mut s, .Bigger)\n    apply(mut s, .Bigger)\n    if s.size == 24u64 && size_label(s) == \"24px\" { 0u8 } else { 1u8 }\n}\n\ntest \"apply changes size by four\" {\n    let s = State { size: 16u64 }\n    apply(mut s, .Bigger)\n    assert s.size == 20u64\n    apply(mut s, .Smaller)\n    apply(mut s, .Smaller)\n    assert s.size == 12u64\n}\n\ntest \"size is clamped between eight and thirty two\" {\n    let s = State { size: 8u64 }\n    apply(mut s, .Smaller)\n    assert s.size == 8u64\n    let big = State { size: 32u64 }\n    apply(mut big, .Bigger)\n    assert big.size == 32u64\n}\n\ntest \"label formats pixels\" {\n    assert size_label(State { size: 12u64 }) == \"12px\"\n    assert size_label(State { size: 32u64 }) == \"32px\"\n}\n\ntest \"the control renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { size: 20u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

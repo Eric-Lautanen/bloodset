@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "bump_vec_in_place",
+  "title": "Mutate a vector through a mutable parameter",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "mut",
+    "vec",
+    "in_place"
+  ],
+  "prompt": "Write `bump_all(mut xs: Vec<u64>, by: u64)` adding `by` to every element in place through a mutable parameter, and `sum_after_bump(mut xs: Vec<u64>, by: u64) -> u64` that bumps then sums. Test that the caller's vector changes, empty vectors, and that the sum matches the bumped elements.",
+  "body": "pub fn bump_all(mut xs: Vec<u64>, by: u64) {\n    let i = 0u64\n    while i < xs.len() {\n        xs[i] += by\n        i += 1u64\n    }\n}\n\npub fn sum_after_bump(mut xs: Vec<u64>, by: u64) -> u64 {\n    bump_all(mut xs, by)\n    let total = 0u64\n    for x in xs {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    bump_all(mut xs, 10u64)\n    let pair: Vec<u64> = [1u64, 2u64]\n    if xs == [11u64, 12u64, 13u64] && sum_after_bump(mut pair, 5u64) == 13u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bump_all changes the caller's vector\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    bump_all(mut xs, 10u64)\n    assert xs == [11u64, 12u64, 13u64]\n    bump_all(mut xs, 0u64)\n    assert xs == [11u64, 12u64, 13u64]\n}\n\ntest \"empty vector stays empty\" {\n    let empty: Vec<u64> = []\n    bump_all(mut empty, 4u64)\n    assert empty.len() == 0u64\n    let empty2: Vec<u64> = []\n    assert sum_after_bump(mut empty2, 3u64) == 0u64\n}\n\ntest \"sum_after_bump returns the bumped total\" {\n    let pair: Vec<u64> = [1u64, 2u64]\n    assert sum_after_bump(mut pair, 5u64) == 13u64\n    let xs: Vec<u64> = [0u64, 10u64]\n    assert sum_after_bump(mut xs, 1u64) == 12u64\n}\n"
+}

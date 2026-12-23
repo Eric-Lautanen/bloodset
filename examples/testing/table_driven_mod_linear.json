@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "table_driven_mod_linear",
+  "title": "Table-driven tests for a modular linear function",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table_driven",
+    "modulo",
+    "arithmetic"
+  ],
+  "prompt": "Write `mod_linear(a: u64, x: u64, b: u64, m: u64) -> u64` computing `(a * x + b) % m` and returning 0 when `m` is 0. Test it with a table of `(x, expected)` pairs for `3x + 5 mod 7`, plus separate tests for other moduli and the zero modulus. Call it from `main`.",
+  "body": "pub fn mod_linear(a: u64, x: u64, b: u64, m: u64) -> u64 {\n    if m == 0u64 {\n        return 0u64\n    }\n    (a * x + b) % m\n}\n\npub fn main() -> u8 {\n    if mod_linear(3u64, 2u64, 5u64, 7u64) == 4u64 && mod_linear(3u64, 2u64, 5u64, 0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"table of 3x + 5 mod 7 matches\" {\n    let cases: Vec<(u64, u64)> = [\n        (0u64, 5u64),\n        (1u64, 1u64),\n        (2u64, 4u64),\n        (3u64, 0u64),\n        (4u64, 3u64),\n        (10u64, 0u64),\n        (11u64, 3u64),\n    ]\n    for c in cases {\n        assert mod_linear(3u64, c.0, 5u64, 7u64) == c.1\n    }\n}\n\ntest \"other moduli and offsets\" {\n    assert mod_linear(1u64, 9u64, 0u64, 10u64) == 9u64\n    assert mod_linear(2u64, 6u64, 1u64, 5u64) == 3u64\n    assert mod_linear(0u64, 99u64, 4u64, 6u64) == 4u64\n}\n\ntest \"modulus zero returns zero\" {\n    assert mod_linear(5u64, 5u64, 5u64, 0u64) == 0u64\n}\n"
+}

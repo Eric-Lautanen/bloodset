@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_sorted_letters",
+  "title": "Sort letters of each word in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "sorting",
+    "strings"
+  ],
+  "prompt": "Write `sorted_words(words: Vec<str>) -> Vec<str> needs { std.tasks.Tasks }` using `std.tasks.par_map` to sort the bytes of each word ascending, and `joined_sorted(words: Vec<str>) -> str` joining the results with spaces. Test ordering, already-sorted words, empty input and the joined string under `Tasks.Deterministic`.",
+  "body": "priv fn sort_letters(word: str) -> str {\n    let bytes: Vec<u8> = []\n    let i = 0u64\n    while i < word.len() {\n        bytes.push(word.byte(i))\n        i += 1u64\n    }\n    bytes.sort()\n    let out = std.bytes.Bytes.new()\n    for b in bytes {\n        out.push_byte(b)\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn sorted_words(words: Vec<str>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => sort_letters(w) }\n}\n\npub fn joined_sorted(words: Vec<str>) -> str needs { std.tasks.Tasks } {\n    std.text.join(sorted_words(words), \" \")\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"cba\", \"dcba\", \"a\"]\n        joined_sorted(words) == \"abc abcd a\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"letters of each word are sorted in order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"cba\", \"dcba\", \"a\"]\n        let out = sorted_words(words)\n        assert out.len() == 3u64\n        assert out[0] == \"abc\" && out[1] == \"abcd\" && out[2] == \"a\"\n    }\n}\n\ntest \"already sorted and empty words\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"abc\", \"\", \"xyz\"]\n        let out = sorted_words(words)\n        assert out[0] == \"abc\" && out[1] == \"\" && out[2] == \"xyz\"\n    }\n}\n\ntest \"empty input joins to an empty string\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let empty: Vec<str> = []\n        assert joined_sorted(empty) == \"\"\n        assert sorted_words(empty).len() == 0u64\n    }\n}\n"
+}

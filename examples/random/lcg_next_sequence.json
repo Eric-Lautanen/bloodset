@@ -1,0 +1,14 @@
+{
+  "category": "random",
+  "slug": "lcg_next_sequence",
+  "title": "Hand-rolled linear congruential generator",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "lcg",
+    "deterministic",
+    "prng"
+  ],
+  "prompt": "Implement a small linear congruential generator: `struct Lcg { state: u64 }`, `Lcg.next(mut g: Lcg) -> u64` updating `state = (state * 1103515245 + 12345) % 2147483648` and returning it, plus `lcg_sequence(seed: u64, count: u64) -> Vec<u64>`. Test the known first values for seed 0, determinism, value range and that different seeds diverge.",
+  "body": "pub struct Lcg {\n    pub state: u64,\n}\n\npub fn Lcg.next(mut g: Lcg) -> u64 {\n    g.state = (g.state * 1103515245u64 + 12345u64) % 2147483648u64\n    g.state\n}\n\npub fn lcg_sequence(seed: u64, count: u64) -> Vec<u64> {\n    let g = Lcg { state: seed % 2147483648u64 }\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < count {\n        out.push(g.next())\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let seq = lcg_sequence(0u64, 3u64)\n    if seq.len() == 3u64 && seq[0] == 12345u64 && lcg_sequence(0u64, 3u64) == seq { 0u8 } else { 1u8 }\n}\n\ntest \"seed zero starts with the known constant\" {\n    let seq = lcg_sequence(0u64, 2u64)\n    assert seq[0] == 12345u64\n    assert seq[1] == 1406932606u64\n}\n\ntest \"the same seed always produces the same sequence\" {\n    assert lcg_sequence(7u64, 5u64) == lcg_sequence(7u64, 5u64)\n    assert lcg_sequence(7u64, 5u64) != lcg_sequence(8u64, 5u64)\n}\n\ntest \"values stay below the modulus\" {\n    let seq = lcg_sequence(99u64, 20u64)\n    assert seq.len() == 20u64\n    for v in seq {\n        assert v < 2147483648u64\n    }\n}\n\ntest \"zero count and large seeds\" {\n    assert lcg_sequence(1u64, 0u64).len() == 0u64\n    let seq = lcg_sequence(2147483648u64, 1u64)\n    assert seq[0] == 12345u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "seconds_until_midnight",
+  "title": "Seconds remaining until midnight",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "clock",
+    "midnight",
+    "validation"
+  ],
+  "prompt": "Write `seconds_until_midnight(hour: u64, minute: u64, second: u64) -> Option<u64>` returning the number of seconds from that time of day until 00:00:00 of the next day, or `None` when any component is out of range. Test midnight, the last second of the day, noon and invalid inputs.",
+  "body": "pub fn seconds_until_midnight(hour: u64, minute: u64, second: u64) -> Option<u64> {\n    if hour > 23u64 || minute > 59u64 || second > 59u64 {\n        return Option.None\n    }\n    let elapsed = hour * 3600u64 + minute * 60u64 + second\n    Option.Some(86400u64 - elapsed)\n}\n\npub fn main() -> u8 {\n    if seconds_until_midnight(0u64, 0u64, 0u64) == .Some(86400u64) && seconds_until_midnight(23u64, 59u64, 59u64) == .Some(1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"midnight and the last second of the day\" {\n    assert seconds_until_midnight(0u64, 0u64, 0u64) == .Some(86400u64)\n    assert seconds_until_midnight(23u64, 59u64, 59u64) == .Some(1u64)\n    assert seconds_until_midnight(23u64, 59u64, 0u64) == .Some(60u64)\n}\n\ntest \"noon and afternoon times\" {\n    assert seconds_until_midnight(12u64, 0u64, 0u64) == .Some(43200u64)\n    assert seconds_until_midnight(18u64, 30u64, 15u64) == .Some(19785u64)\n}\n\ntest \"out-of-range components return None\" {\n    assert seconds_until_midnight(24u64, 0u64, 0u64) is .None\n    assert seconds_until_midnight(0u64, 60u64, 0u64) is .None\n    assert seconds_until_midnight(0u64, 0u64, 60u64) is .None\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "args_collect_option_values",
+  "title": "Collect values for a repeated CLI option",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "options",
+    "parser"
+  ],
+  "prompt": "Write `collect_values(args: Vec<str>, flag: str) -> Vec<str>` that walks argv and collects the argument immediately after every occurrence of `flag`, skipping both tokens when matched. A trailing flag without a value is ignored. Test repeated flags, a missing flag, a trailing flag and flags mixed with positionals.",
+  "body": "pub fn collect_values(args: Vec<str>, flag: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < args.len() {\n        if args[i] == flag && i + 1u64 < args.len() {\n            out.push(args[i + 1u64].clone())\n            i += 2u64\n        } else {\n            i += 1u64\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"-o\", \"a.txt\", \"input\", \"-o\", \"b.txt\"]\n    let values = collect_values(argv, \"-o\")\n    if values.len() == 2u64 && values[0] == \"a.txt\" && values[1] == \"b.txt\" { 0u8 } else { 1u8 }\n}\n\ntest \"repeated flags collect every value in order\" {\n    let argv: Vec<str> = [\"-o\", \"one\", \"-o\", \"two\", \"-o\", \"three\"]\n    let values = collect_values(argv, \"-o\")\n    assert values.len() == 3u64\n    assert values[0] == \"one\" && values[1] == \"two\" && values[2] == \"three\"\n}\n\ntest \"positionals between flags are ignored\" {\n    let argv: Vec<str> = [\"src.txt\", \"-o\", \"out.txt\", \"extra\", \"-o\", \"log.txt\"]\n    let values = collect_values(argv, \"-o\")\n    assert values == [\"out.txt\", \"log.txt\"]\n}\n\ntest \"missing flags and trailing flags yield no value\" {\n    let none: Vec<str> = [\"a\", \"b\"]\n    assert collect_values(none, \"-o\").len() == 0u64\n    let trailing: Vec<str> = [\"-o\", \"a\", \"-o\"]\n    let values = collect_values(trailing, \"-o\")\n    assert values.len() == 1u64 && values[0] == \"a\"\n}\n\ntest \"empty argv returns an empty list\" {\n    let empty: Vec<str> = []\n    assert collect_values(empty, \"-o\").len() == 0u64\n}\n"
+}

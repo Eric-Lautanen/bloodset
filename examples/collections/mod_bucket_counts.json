@@ -1,0 +1,14 @@
+{
+  "category": "collections",
+  "slug": "mod_bucket_counts",
+  "title": "Count values per remainder bucket",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "modulo",
+    "buckets",
+    "count"
+  ],
+  "prompt": "Write `mod_bucket_counts(xs: Vec<u64>, m: u64) -> Vec<u64>` returning a vector of length `m` where index `r` holds how many values in `xs` leave remainder `r` modulo `m`. Return an empty vector when `m` is 0. Test several moduli, empty input, zeros and values smaller than `m`.",
+  "body": "pub fn mod_bucket_counts(xs: Vec<u64>, m: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if m == 0u64 {\n        return out\n    }\n    let r = 0u64\n    while r < m {\n        let n = 0u64\n        for x in xs {\n            if x % m == r {\n                n += 1u64\n            }\n        }\n        out.push(n)\n        r += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let counts = mod_bucket_counts([1u64, 2u64, 3u64, 4u64, 5u64, 6u64], 3u64)\n    if counts == [2u64, 2u64, 2u64] { 0u8 } else { 1u8 }\n}\n\ntest \"values split evenly across three buckets\" {\n    assert mod_bucket_counts([1u64, 2u64, 3u64, 4u64, 5u64, 6u64], 3u64) == [2u64, 2u64, 2u64]\n}\n\ntest \"empty input gives zero counts for each bucket\" {\n    let empty: Vec<u64> = []\n    assert mod_bucket_counts(empty, 3u64) == [0u64, 0u64, 0u64]\n    assert mod_bucket_counts([1u64, 2u64], 0u64).len() == 0u64\n}\n\ntest \"zeros and values smaller than the modulus\" {\n    assert mod_bucket_counts([0u64, 0u64, 1u64, 2u64], 4u64) == [2u64, 1u64, 1u64, 0u64]\n    assert mod_bucket_counts([5u64, 10u64], 1u64) == [2u64]\n}\n"
+}
