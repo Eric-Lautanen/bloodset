@@ -248,7 +248,7 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31, 1671 rows)
+## 5. Categories (31, 1696 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -260,29 +260,29 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
 | `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 62 |
 | `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 53 |
 | `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 58 |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 49 |
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 50 |
 | `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 64 |
 | `io_files` | MemFs round-trips, dir listing, path join | 58 |
 | `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 67 |
-| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 52 |
+| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 53 |
 | `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 54 |
-| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 49 |
-| `sync` | `Mutex`, `Atomic`, `Channel` | 52 |
+| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 50 |
+| `sync` | `Mutex`, `Atomic`, `Channel` | 53 |
 | `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 53 |
-| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 52 |
-| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 50 |
-| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 52 |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 47 |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 42 |
-| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 44 |
-| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 42 |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 51 |
+| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 53 |
+| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 51 |
+| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 53 |
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 49 |
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 45 |
+| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 46 |
+| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 45 |
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 52 |
 | `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 54 |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 42 |
-| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 52 |
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 45 |
+| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 53 |
 | `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 54 |
-| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 52 |
-| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 45 |
+| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 53 |
+| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 47 |
 
 ### API cheat sheet (verified on Blood 0.0.19)
 

@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_collatz_steps",
+  "title": "Table-driven tests for Collatz step counts",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "collatz"
+  ],
+  "prompt": "Write `collatz_steps(n: u64) -> u64` that counts the steps to reach 1 under the Collatz rule (even halves, odd becomes `3n + 1`), returning 0 for 0 and 1. Test it with a table of inputs and expected step counts in a loop, and call it from `main`.",
+  "body": "pub fn collatz_steps(n: u64) -> u64 {\n    if n < 2u64 {\n        return 0u64\n    }\n    let x = n\n    let steps = 0u64\n    while x > 1u64 {\n        if x % 2u64 == 0u64 {\n            x = x / 2u64\n        } else {\n            x = 3u64 * x + 1u64\n        }\n        steps += 1u64\n    }\n    steps\n}\n\npub fn main() -> u8 {\n    if collatz_steps(1u64) == 0u64 && collatz_steps(3u64) == 7u64 && collatz_steps(27u64) == 111u64 { 0u8 } else { 1u8 }\n}\n\ntest \"step counts match a table of cases\" {\n    let inputs: Vec<u64> = [0u64, 1u64, 2u64, 3u64, 6u64, 7u64, 27u64, 97u64]\n    let want: Vec<u64> = [0u64, 0u64, 1u64, 7u64, 8u64, 16u64, 111u64, 118u64]\n    assert inputs.len() == want.len()\n    let i = 0u64\n    while i < inputs.len() {\n        assert collatz_steps(inputs[i]) == want[i]\n        i += 1u64\n    }\n    assert i == 8u64\n}\n\ntest \"powers of two need one step per halving\" {\n    assert collatz_steps(4u64) == 2u64\n    assert collatz_steps(8u64) == 3u64\n    assert collatz_steps(16u64) == 4u64\n    assert collatz_steps(1024u64) == 10u64\n}\n\ntest \"zero and one need no steps\" {\n    assert collatz_steps(0u64) == 0u64\n    assert collatz_steps(1u64) == 0u64\n}\n"
+}

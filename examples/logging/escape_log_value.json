@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "escape_log_value",
+  "title": "Escape quotes, backslashes and control characters in a log value",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "escaping",
+    "strings"
+  ],
+  "prompt": "Write `escape_log_value(text: str) -> str` that escapes backslashes as `\\\\`, double quotes as `\\\"`, newlines as `\\n`, carriage returns as `\\r` and tabs as `\\t`, copying every other byte unchanged. Call it from `main` and test plain text, each escaped character, combinations and empty input.",
+  "body": "pub fn escape_log_value(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 92u8 {\n            out.push_byte(92u8)\n            out.push_byte(92u8)\n        } else if b == 34u8 {\n            out.push_byte(92u8)\n            out.push_byte(34u8)\n        } else if b == 10u8 {\n            out.push_byte(92u8)\n            out.push_byte(110u8)\n        } else if b == 13u8 {\n            out.push_byte(92u8)\n            out.push_byte(114u8)\n        } else if b == 9u8 {\n            out.push_byte(92u8)\n            out.push_byte(116u8)\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if escape_log_value(\"a\\\"b\") == \"a\\\\\\\"b\" && escape_log_value(\"x\\\\y\") == \"x\\\\\\\\y\" && escape_log_value(\"line\\nbreak\") == \"line\\\\nbreak\" { 0u8 } else { 1u8 }\n}\n\ntest \"plain text is copied unchanged\" {\n    assert escape_log_value(\"hello world\") == \"hello world\"\n    assert escape_log_value(\"\") == \"\"\n}\n\ntest \"quotes and backslashes are escaped\" {\n    assert escape_log_value(\"\\\"\") == \"\\\\\\\"\"\n    assert escape_log_value(\"\\\\\") == \"\\\\\\\\\"\n    assert escape_log_value(\"a\\\\b\") == \"a\\\\\\\\b\"\n}\n\ntest \"control characters become escape sequences\" {\n    assert escape_log_value(\"\\n\") == \"\\\\n\"\n    assert escape_log_value(\"\\r\") == \"\\\\r\"\n    assert escape_log_value(\"\\t\") == \"\\\\t\"\n}\n\ntest \"mixed text escapes every special byte\" {\n    assert escape_log_value(\"say \\\"hi\\\"\\n\\tok\") == \"say \\\\\\\"hi\\\\\\\"\\\\n\\\\tok\"\n    assert escape_log_value(\"c:\\\\temp\\\\file\") == \"c:\\\\\\\\temp\\\\\\\\file\"\n}\n"
+}

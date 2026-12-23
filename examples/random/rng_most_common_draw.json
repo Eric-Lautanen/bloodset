@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_most_common_draw",
+  "title": "Most frequent value among seeded draws",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "frequency"
+  ],
+  "prompt": "Write `most_common_draw(seed: u64, draws: u64, sides: u64) -> u64` that performs `draws` calls to `rng.below(sides)` from `std.rand.seeded(seed)` and returns the value with the highest count, breaking ties in favor of the smaller value; return 0 when `draws` is zero or `sides` is zero. Call it from `main` and test a single side, bounds, repeatability and seed sensitivity.",
+  "body": "pub fn most_common_draw(seed: u64, draws: u64, sides: u64) -> u64 {\n    if draws == 0u64 || sides == 0u64 {\n        return 0u64\n    }\n    let rng = std.rand.seeded(seed)\n    let counts: Vec<u64> = []\n    let s = 0u64\n    while s < sides {\n        counts.push(0u64)\n        s += 1u64\n    }\n    let i = 0u64\n    while i < draws {\n        let d = rng.below(sides)\n        counts[d] += 1u64\n        i += 1u64\n    }\n    let best_value = 0u64\n    let best_count = counts[0]\n    let j = 1u64\n    while j < sides {\n        if counts[j] > best_count {\n            best_count = counts[j]\n            best_value = j\n        }\n        j += 1u64\n    }\n    best_value\n}\n\npub fn main() -> u8 {\n    if most_common_draw(3u64, 0u64, 6u64) == 0u64 && most_common_draw(3u64, 10u64, 1u64) == 0u64 && most_common_draw(3u64, 50u64, 6u64) == most_common_draw(3u64, 50u64, 6u64) { 0u8 } else { 1u8 }\n}\n\ntest \"a single side always returns zero\" {\n    assert most_common_draw(1u64, 100u64, 1u64) == 0u64\n    assert most_common_draw(99u64, 5u64, 1u64) == 0u64\n}\n\ntest \"the result stays within the side range\" {\n    let d = most_common_draw(5u64, 200u64, 6u64)\n    assert d < 6u64\n    let big = most_common_draw(5u64, 300u64, 100u64)\n    assert big < 100u64\n}\n\ntest \"zero draws or zero sides return zero\" {\n    assert most_common_draw(7u64, 0u64, 6u64) == 0u64\n    assert most_common_draw(7u64, 20u64, 0u64) == 0u64\n}\n\ntest \"the same seed repeats the result\" {\n    let a = most_common_draw(42u64, 80u64, 6u64)\n    let b = most_common_draw(42u64, 80u64, 6u64)\n    assert a == b\n}\n"
+}

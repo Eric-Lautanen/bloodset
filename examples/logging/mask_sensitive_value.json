@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "mask_sensitive_value",
+  "title": "Mask log values for sensitive keys",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "redaction",
+    "security"
+  ],
+  "prompt": "Write `mask_sensitive_value(key: str, value: str) -> str` that returns `***` when the lowercased key is one of `password`, `token`, `secret` or `api_key`, and returns the value unchanged otherwise. Call it from `main` and test sensitive keys in any case, ordinary keys, empty values and surrounding text.",
+  "body": "pub fn mask_sensitive_value(key: str, value: str) -> str {\n    let k = std.text.lower(key)\n    if k == \"password\" || k == \"token\" || k == \"secret\" || k == \"api_key\" {\n        \"***\"\n    } else {\n        \"${value}\"\n    }\n}\n\npub fn main() -> u8 {\n    if mask_sensitive_value(\"password\", \"hunter2\") == \"***\" && mask_sensitive_value(\"user\", \"ada\") == \"ada\" && mask_sensitive_value(\"API_KEY\", \"abc\") == \"***\" { 0u8 } else { 1u8 }\n}\n\ntest \"sensitive keys are masked regardless of case\" {\n    assert mask_sensitive_value(\"password\", \"hunter2\") == \"***\"\n    assert mask_sensitive_value(\"Token\", \"abc123\") == \"***\"\n    assert mask_sensitive_value(\"SECRET\", \"s3cr3t\") == \"***\"\n    assert mask_sensitive_value(\"api_key\", \"k-1\") == \"***\"\n}\n\ntest \"ordinary keys keep their value\" {\n    assert mask_sensitive_value(\"user\", \"ada\") == \"ada\"\n    assert mask_sensitive_value(\"path\", \"/tmp/x\") == \"/tmp/x\"\n    assert mask_sensitive_value(\"\", \"value\") == \"value\"\n}\n\ntest \"empty sensitive values are still masked\" {\n    assert mask_sensitive_value(\"password\", \"\") == \"***\"\n    assert mask_sensitive_value(\"token\", \"   \") == \"***\"\n}\n\ntest \"partial matches are not treated as sensitive\" {\n    assert mask_sensitive_value(\"password_hint\", \"pet\") == \"pet\"\n    assert mask_sensitive_value(\"token_count\", \"3\") == \"3\"\n}\n"
+}

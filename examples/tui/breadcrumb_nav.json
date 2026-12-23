@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "breadcrumb_nav",
+  "title": "Breadcrumb path that grows and shrinks",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "navigation",
+    "path"
+  ],
+  "prompt": "Build a terminal UI breadcrumb trail with `Msg { Deeper, Up }`, `State { depth }` starting at 1 and clamped to 0..4, segment names `src`, `ui`, `views`, `widgets` and `buttons` indexed by depth, a `path_label` joining segments `0..=depth` with slashes, and a `draw` with the label and both buttons. Test clamping, labels and a button press with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Deeper, Up }\n\n@derive(Copy)\npub struct State { pub depth: u64 }\n\npriv fn segment(idx: u64) -> str {\n    if idx == 0u64 {\n        \"src\"\n    } else if idx == 1u64 {\n        \"ui\"\n    } else if idx == 2u64 {\n        \"views\"\n    } else if idx == 3u64 {\n        \"widgets\"\n    } else {\n        \"buttons\"\n    }\n}\n\npriv fn path_label(s: State) -> str {\n    let out = \"\"\n    let i = 0u64\n    while i <= s.depth {\n        if i > 0u64 {\n            out.push(\"/\")\n        }\n        out.push(segment(i))\n        i += 1u64\n    }\n    out\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(path_label(s), .{ bold: true })\n        v.button(\"deeper\", \"Go deeper\", .Deeper)\n        v.button(\"up\", \"Go up\", .Up)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Deeper => {\n            if s.depth < 4u64 {\n                s.depth += 1u64\n            }\n        },\n        .Up => {\n            if s.depth > 0u64 {\n                s.depth -= 1u64\n            }\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"going deeper extends the path and up shortens it\" {\n    let state = State { depth: 1u64 }\n    assert path_label(state) == \"src/ui\"\n    update(mut state, .Deeper)\n    assert path_label(state) == \"src/ui/views\"\n    update(mut state, .Up)\n    update(mut state, .Up)\n    assert path_label(state) == \"src\"\n}\n\ntest \"depth clamps at zero and four\" {\n    let root = State { depth: 0u64 }\n    update(mut root, .Up)\n    assert root.depth == 0u64\n    assert path_label(root) == \"src\"\n    let deep = State { depth: 4u64 }\n    update(mut deep, .Deeper)\n    assert deep.depth == 4u64\n    assert path_label(deep) == \"src/ui/views/widgets/buttons\"\n}\n\ntest \"the trail renders and the deeper button extends it\" {\n    let state = State { depth: 1u64 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"src/ui\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"src/ui/views\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

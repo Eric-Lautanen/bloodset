@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "chunk_sums",
+  "title": "Sums of fixed-size chunks of a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "chunks",
+    "sums"
+  ],
+  "prompt": "Write `chunk_sums(xs: Vec<u64>, size: u64) -> Vec<u64>` that sums consecutive chunks of `size` elements and includes the final shorter chunk, returning an empty vector when `size` is zero or the input is empty. Call it from `main` and test exact chunks, partial final chunks, size one, size larger than the input and zero size.",
+  "body": "pub fn chunk_sums(xs: Vec<u64>, size: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if size == 0u64 {\n        return out\n    }\n    let sum = 0u64\n    let in_chunk = 0u64\n    for x in xs {\n        sum += x\n        in_chunk += 1u64\n        if in_chunk == size {\n            out.push(sum)\n            sum = 0u64\n            in_chunk = 0u64\n        }\n    }\n    if in_chunk > 0u64 {\n        out.push(sum)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    if chunk_sums(xs, 2u64) == [3u64, 7u64, 5u64] { 0u8 } else { 1u8 }\n}\n\ntest \"exact chunks sum to one value each\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert chunk_sums(xs, 2u64) == [3u64, 7u64]\n}\n\ntest \"a partial final chunk is included\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64, 40u64, 50u64]\n    assert chunk_sums(xs, 3u64) == [60u64, 90u64]\n    let six: Vec<u64> = [1u64, 1u64, 1u64, 1u64, 1u64, 1u64, 5u64]\n    assert chunk_sums(six, 3u64) == [3u64, 3u64, 5u64]\n}\n\ntest \"size one returns the values and large sizes sum everything\" {\n    let xs: Vec<u64> = [2u64, 4u64, 6u64]\n    assert chunk_sums(xs, 1u64) == [2u64, 4u64, 6u64]\n    let more: Vec<u64> = [2u64, 4u64, 6u64]\n    assert chunk_sums(more, 10u64) == [12u64]\n}\n\ntest \"zero size and empty input give empty results\" {\n    let xs: Vec<u64> = [1u64, 2u64]\n    assert chunk_sums(xs, 0u64).len() == 0u64\n    let none: Vec<u64> = []\n    assert chunk_sums(none, 3u64).len() == 0u64\n}\n"
+}

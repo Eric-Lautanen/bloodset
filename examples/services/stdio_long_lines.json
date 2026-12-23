@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_long_lines",
+  "title": "Count stdin lines longer than a limit",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "counting"
+  ],
+  "prompt": "Write `report_long(limit: u64) -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong }` that reads stdin line by line, trims each line, counts lines whose trimmed length is strictly greater than `limit`, writes `long=N` to stdout and returns the count. Exercise it in `main` and in tests with `std.sys.Stdio.Capture`.",
+  "body": "priv fn report_long(limit: u64) -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let long = 0u64\n    while reader.next_line()? is .Some(line) {\n        let t = \"${line.trim()}\"\n        if t.len() > limit {\n            long += 1u64\n        }\n    }\n    std.sys.Stdio.write_out(\"long=${long}\\n\")?\n    long\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"short\\na much longer line\\nmid\\n\")\n            report_long(5u64)? == 1u64 && std.sys.Stdio.Capture.stdout_text()? == \"long=1\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"lines equal to the limit are not counted\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"12345\\n1234\\n123456\\n\")\n        let n = report_long(5u64)?\n        assert n == 1u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"long=1\\n\"\n    }\n}\n\ntest \"padding is trimmed before measuring\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"   abc   \\nabcdef\\n\")\n        let n = report_long(3u64)?\n        assert n == 1u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"long=1\\n\"\n    }\n}\n\ntest \"a zero limit counts every non-empty line\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"a\\n\\nbb\\n\")\n        let n = report_long(0u64)?\n        assert n == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"long=2\\n\"\n    }\n}\n"
+}

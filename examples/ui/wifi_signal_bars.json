@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "wifi_signal_bars",
+  "title": "WiFi signal bars with no-signal state",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "signal",
+    "stepper"
+  ],
+  "prompt": "Build a WiFi signal UI: `Msg { Better, Worse }`, `State { bars }` clamped to 0..4, `apply` stepping one bar up or down, and `signal_label` returning `No signal` at zero and `N/4 bars` otherwise. Draw the label with two buttons, call the helpers from `main`, and test clamping, labels and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Better, Worse }\n\n@derive(Copy)\npub struct State { pub bars: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Better => {\n            if s.bars < 4u64 {\n                s.bars += 1u64\n            }\n        },\n        .Worse => {\n            if s.bars > 0u64 {\n                s.bars -= 1u64\n            }\n        },\n    }\n}\n\npub fn signal_label(s: State) -> str {\n    if s.bars == 0u64 {\n        \"No signal\"\n    } else {\n        \"${s.bars}/4 bars\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"signal\", signal_label(s), ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"better\", \"Better\", .Better)\n            v.button(\"worse\", \"Worse\", .Worse)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { bars: 0u64 }\n    apply(mut s, .Worse)\n    let none = signal_label(s)\n    apply(mut s, .Better)\n    apply(mut s, .Better)\n    if none == \"No signal\" && s.bars == 2u64 && signal_label(s) == \"2/4 bars\" { 0u8 } else { 1u8 }\n}\n\ntest \"bars clamp between zero and four\" {\n    let s = State { bars: 0u64 }\n    apply(mut s, .Worse)\n    assert s.bars == 0u64\n    let top = State { bars: 4u64 }\n    apply(mut top, .Better)\n    assert top.bars == 4u64\n    apply(mut top, .Worse)\n    assert top.bars == 3u64\n}\n\ntest \"labels show no signal only at zero\" {\n    assert signal_label(State { bars: 0u64 }) == \"No signal\"\n    assert signal_label(State { bars: 1u64 }) == \"1/4 bars\"\n    assert signal_label(State { bars: 4u64 }) == \"4/4 bars\"\n}\n\ntest \"the signal view renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { bars: 3u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

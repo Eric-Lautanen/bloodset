@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "rename_config_owned",
+  "title": "Replace an owned string field on a struct parameter",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "struct",
+    "ownership"
+  ],
+  "prompt": "Define `Config { name: str, retries: u64 }`, write `rename(mut cfg: Config, move next: str)` that replaces the owned `name` field with `next`, and `describe(cfg: Config) -> str` returning `name:retries`. Call both from `main` and test renaming, repeated renames, untouched retries and empty names.",
+  "body": "pub struct Config {\n    pub name: str,\n    pub retries: u64,\n}\n\npub fn rename(mut cfg: Config, move next: str) {\n    cfg.name = next\n}\n\npub fn describe(cfg: Config) -> str {\n    \"${cfg.name}:${cfg.retries}\"\n}\n\npub fn main() -> u8 {\n    let cfg = Config { name: \"old\", retries: 3u64 }\n    rename(mut cfg, \"worker\")\n    if describe(cfg) == \"worker:3\" { 0u8 } else { 1u8 }\n}\n\ntest \"renaming replaces the owned name\" {\n    let cfg = Config { name: \"alpha\", retries: 1u64 }\n    rename(mut cfg, \"beta\")\n    assert cfg.name == \"beta\"\n    assert describe(cfg) == \"beta:1\"\n}\n\ntest \"repeated renames keep the latest name\" {\n    let cfg = Config { name: \"one\", retries: 5u64 }\n    rename(mut cfg, \"two\")\n    rename(mut cfg, \"three\")\n    assert cfg.name == \"three\"\n    assert cfg.retries == 5u64\n}\n\ntest \"other fields are untouched\" {\n    let cfg = Config { name: \"svc\", retries: 9u64 }\n    rename(mut cfg, \"api\")\n    assert cfg.retries == 9u64\n    assert describe(cfg) == \"api:9\"\n}\n\ntest \"an empty name can be assigned\" {\n    let cfg = Config { name: \"temp\", retries: 0u64 }\n    rename(mut cfg, \"\")\n    assert cfg.name == \"\"\n    assert describe(cfg) == \":0\"\n}\n"
+}

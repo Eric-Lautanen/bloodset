@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "quiz_score_stepper",
+  "title": "Quiz score counter from zero to ten",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "score",
+    "counter"
+  ],
+  "prompt": "Build a quiz score UI: `Msg { Correct, Wrong }`, `State { score }` clamped to 0..10, `apply` adding or subtracting one, and `score_label` returning `Score: N/10`. Draw the label with two buttons, call the helpers from `main`, and test clamping, labels and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Correct, Wrong }\n\n@derive(Copy)\npub struct State { pub score: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Correct => {\n            if s.score < 10u64 {\n                s.score += 1u64\n            }\n        },\n        .Wrong => {\n            if s.score > 0u64 {\n                s.score -= 1u64\n            }\n        },\n    }\n}\n\npub fn score_label(s: State) -> str {\n    \"Score: ${s.score}/10\"\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"score\", score_label(s), ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"correct\", \"Correct\", .Correct)\n            v.button(\"wrong\", \"Wrong\", .Wrong)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { score: 0u64 }\n    apply(mut s, .Wrong)\n    apply(mut s, .Correct)\n    apply(mut s, .Correct)\n    if s.score == 2u64 && score_label(s) == \"Score: 2/10\" { 0u8 } else { 1u8 }\n}\n\ntest \"correct and wrong adjust the score within bounds\" {\n    let s = State { score: 9u64 }\n    apply(mut s, .Correct)\n    apply(mut s, .Correct)\n    assert s.score == 10u64\n    let zero = State { score: 0u64 }\n    apply(mut zero, .Wrong)\n    assert zero.score == 0u64\n}\n\ntest \"labels include the maximum score\" {\n    assert score_label(State { score: 0u64 }) == \"Score: 0/10\"\n    assert score_label(State { score: 7u64 }) == \"Score: 7/10\"\n    assert score_label(State { score: 10u64 }) == \"Score: 10/10\"\n}\n\ntest \"the score view renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { score: 5u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

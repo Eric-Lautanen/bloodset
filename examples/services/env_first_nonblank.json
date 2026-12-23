@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_first_nonblank",
+  "title": "First non-blank environment variable in a chain",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "fallback"
+  ],
+  "prompt": "Write `first_nonblank(names: Vec<str>, fallback: str) -> str needs { std.sys.Env }` that checks the listed environment variables in order and returns the trimmed value of the first one that is set and not blank, or `fallback` when none qualifies. Call it from `main` and test under `std.sys.Env.Test` with unset, blank, padded and multiple set variables.",
+  "body": "pub fn first_nonblank(names: Vec<str>, fallback: str) -> str needs { std.sys.Env } {\n    let out = \"${fallback}\"\n    let found = false\n    for name in names {\n        if !found {\n            match std.sys.Env.var(\"${name}\") {\n                .Some(raw) => {\n                    let t = \"${raw.trim()}\"\n                    if t.len() > 0u64 {\n                        out = t\n                        found = true\n                    }\n                },\n                .None => {},\n            }\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"HOST\", \"  api.internal  \")\n        let names: Vec<str> = [\"HOST\", \"FALLBACK_HOST\"]\n        if first_nonblank(names, \"localhost\") == \"api.internal\" { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"unset variables fall through to the fallback\" {\n    provide { std.sys.Env.Test } {\n        let names: Vec<str> = [\"A\", \"B\", \"C\"]\n        assert first_nonblank(names, \"none\") == \"none\"\n    }\n}\n\ntest \"blank values are skipped and values are trimmed\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"A\", \"   \")\n        std.sys.Env.Test.set(\"B\", \"  chosen  \")\n        std.sys.Env.Test.set(\"C\", \"later\")\n        let names: Vec<str> = [\"A\", \"B\", \"C\"]\n        assert first_nonblank(names, \"none\") == \"chosen\"\n    }\n}\n\ntest \"the first qualifying variable wins\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"FIRST\", \"one\")\n        std.sys.Env.Test.set(\"SECOND\", \"two\")\n        let names: Vec<str> = [\"FIRST\", \"SECOND\"]\n        assert first_nonblank(names, \"none\") == \"one\"\n    }\n}\n\ntest \"an empty name list returns the fallback\" {\n    provide { std.sys.Env.Test } {\n        let names: Vec<str> = []\n        assert first_nonblank(names, \"default\") == \"default\"\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "normalize_event_name",
+  "title": "Normalize event names to lowercase snake case",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "events",
+    "strings"
+  ],
+  "prompt": "Write `normalize_event_name(raw: str) -> str` that trims and lowercases the input, keeps ASCII letters and digits, collapses every run of other characters into a single underscore, and never leaves a leading or trailing underscore. Call it from `main` and test mixed case, punctuation, repeated separators and empty input.",
+  "body": "pub fn normalize_event_name(raw: str) -> str {\n    let lowered = std.text.lower(raw.trim())\n    let out = std.bytes.Bytes.new()\n    let count = 0u64\n    let pending = false\n    let i = 0u64\n    while i < lowered.len() {\n        let b = lowered.byte(i)\n        let is_digit = b >= 48u8 && b <= 57u8\n        let is_alpha = b >= 97u8 && b <= 122u8\n        if is_digit || is_alpha {\n            if pending && count > 0u64 {\n                out.push_byte(95u8)\n                count += 1u64\n            }\n            pending = false\n            out.push_byte(b)\n            count += 1u64\n        } else {\n            if count > 0u64 {\n                pending = true\n            }\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if normalize_event_name(\"Order Created!\") == \"order_created\" && normalize_event_name(\"  API::Retry 2  \") == \"api_retry_2\" && normalize_event_name(\"___\") == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"spaces and punctuation become single underscores\" {\n    assert normalize_event_name(\"order created\") == \"order_created\"\n    assert normalize_event_name(\"order--created\") == \"order_created\"\n    assert normalize_event_name(\"order..created!!\") == \"order_created\"\n}\n\ntest \"letters are lowercased and digits are kept\" {\n    assert normalize_event_name(\"HTTP 500 Error\") == \"http_500_error\"\n    assert normalize_event_name(\"Retry2\") == \"retry2\"\n}\n\ntest \"leading and trailing separators are dropped\" {\n    assert normalize_event_name(\"  hello  \") == \"hello\"\n    assert normalize_event_name(\"__a__b__\") == \"a_b\"\n}\n\ntest \"empty and separator-only input give an empty string\" {\n    assert normalize_event_name(\"\") == \"\"\n    assert normalize_event_name(\"   \") == \"\"\n    assert normalize_event_name(\"!@#$\") == \"\"\n}\n"
+}

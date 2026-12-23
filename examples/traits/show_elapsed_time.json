@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_elapsed_time",
+  "title": "Format elapsed milliseconds with a custom std.Show impl",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "show",
+    "duration"
+  ],
+  "prompt": "Define `Elapsed { ms: u64 }` with `@derive(Copy, Eq)` and implement `std.Show` so values render as `Nms` under one second, `Ns` under one minute, `Nm` plus optional ` Ss` under one hour, and `Nh` plus optional ` Mm` above that, truncating leftover units. Write `format_elapsed(ms: u64) -> str` using `std.text.show`. Call it from `main` and test each unit boundary.",
+  "body": "@derive(Copy, Eq)\npub struct Elapsed {\n    pub ms: u64,\n}\n\nimpl std.Show for Elapsed {\n    fn show(x: Self, mut s: str) {\n        if x.ms < 1000u64 {\n            s.push_u64(x.ms)\n            s.push(\"ms\")\n        } else {\n            let secs = x.ms / 1000u64\n            if secs < 60u64 {\n                s.push_u64(secs)\n                s.push(\"s\")\n            } else if secs < 3600u64 {\n                s.push_u64(secs / 60u64)\n                s.push(\"m\")\n                let rem = secs % 60u64\n                if rem > 0u64 {\n                    s.push(\" \")\n                    s.push_u64(rem)\n                    s.push(\"s\")\n                }\n            } else {\n                s.push_u64(secs / 3600u64)\n                s.push(\"h\")\n                let rem = (secs % 3600u64) / 60u64\n                if rem > 0u64 {\n                    s.push(\" \")\n                    s.push_u64(rem)\n                    s.push(\"m\")\n                }\n            }\n        }\n    }\n}\n\npub fn format_elapsed(ms: u64) -> str {\n    std.text.show(Elapsed { ms })\n}\n\npub fn main() -> u8 {\n    if format_elapsed(250u64) == \"250ms\" && format_elapsed(90000u64) == \"1m 30s\" && format_elapsed(3660000u64) == \"1h 1m\" { 0u8 } else { 1u8 }\n}\n\ntest \"milliseconds are used below one second\" {\n    assert format_elapsed(0u64) == \"0ms\"\n    assert format_elapsed(999u64) == \"999ms\"\n}\n\ntest \"seconds are used below one minute\" {\n    assert format_elapsed(1000u64) == \"1s\"\n    assert format_elapsed(1500u64) == \"1s\"\n    assert format_elapsed(59999u64) == \"59s\"\n}\n\ntest \"minutes include remaining seconds when present\" {\n    assert format_elapsed(60000u64) == \"1m\"\n    assert format_elapsed(90000u64) == \"1m 30s\"\n    assert format_elapsed(3599999u64) == \"59m 59s\"\n}\n\ntest \"hours include remaining minutes when present\" {\n    assert format_elapsed(3600000u64) == \"1h\"\n    assert format_elapsed(3660000u64) == \"1h 1m\"\n    assert format_elapsed(7325000u64) == \"2h 2m\"\n}\n"
+}

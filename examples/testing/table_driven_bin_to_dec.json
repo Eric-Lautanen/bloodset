@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_bin_to_dec",
+  "title": "Table-driven tests for binary string parsing",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "parsing"
+  ],
+  "prompt": "Write `bin_to_dec(text: str) -> Option<u64>` that parses a non-empty string of `0` and `1` characters up to 64 digits into its unsigned value and returns `Option.None` for empty, overlong or invalid input. Test it with a table of cases in a loop, and call it from `main`.",
+  "body": "pub fn bin_to_dec(text: str) -> Option<u64> {\n    if text.len() == 0u64 || text.len() > 64u64 {\n        return Option.None\n    }\n    let value = 0u64\n    let ok = true\n    let i = 0u64\n    while i < text.len() && ok {\n        let b = text.byte(i)\n        if b == 48u8 {\n            value = value * 2u64\n        } else if b == 49u8 {\n            value = value * 2u64 + 1u64\n        } else {\n            ok = false\n        }\n        i += 1u64\n    }\n    if ok {\n        Option.Some(value)\n    } else {\n        Option.None\n    }\n}\n\npub fn main() -> u8 {\n    if bin_to_dec(\"1011\") == .Some(11u64) && bin_to_dec(\"0\") == .Some(0u64) && bin_to_dec(\"102\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"binary strings match a table of cases\" {\n    let inputs: Vec<str> = [\"\", \"0\", \"1\", \"1011\", \"11111111\", \"100000000\", \"102\", \" 10\", \"1111111111111111111111111111111111111111111111111111111111111111\", \"11111111111111111111111111111111111111111111111111111111111111111\"]\n    let want: Vec<Option<u64>> = [.None, .Some(0u64), .Some(1u64), .Some(11u64), .Some(255u64), .Some(256u64), .None, .None, .Some(18446744073709551615u64), .None]\n    assert inputs.len() == want.len()\n    let i = 0u64\n    while i < inputs.len() {\n        assert bin_to_dec(inputs[i]) == want[i]\n        i += 1u64\n    }\n    assert i == 10u64\n}\n\ntest \"invalid characters return None\" {\n    assert bin_to_dec(\"2\") is .None\n    assert bin_to_dec(\"10a\") is .None\n    assert bin_to_dec(\"-1\") is .None\n    assert bin_to_dec(\"1 0\") is .None\n}\n\ntest \"powers of two map to a single set bit\" {\n    assert bin_to_dec(\"10\") == .Some(2u64)\n    assert bin_to_dec(\"100\") == .Some(4u64)\n    assert bin_to_dec(\"1000\") == .Some(8u64)\n    assert bin_to_dec(\"10000\") == .Some(16u64)\n}\n"
+}

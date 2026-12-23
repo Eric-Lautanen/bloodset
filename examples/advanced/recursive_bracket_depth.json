@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_bracket_depth",
+  "title": "Maximum parenthesis nesting depth by recursion",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursion",
+    "strings"
+  ],
+  "prompt": "Write a recursive helper `depth_from(text: str, i: u64, current: u64, best: u64) -> u64` that scans bytes from index `i`, incrementing depth on `(`, decrementing on `)` without going below zero, tracking the maximum, and write `max_depth(text: str) -> u64` that starts the scan. Call it from `main` and test flat, nested, unbalanced and empty input.",
+  "body": "priv fn depth_from(text: str, i: u64, current: u64, best: u64) -> u64 {\n    if i >= text.len() {\n        return best\n    }\n    let b = text.byte(i)\n    if b == 40u8 {\n        let next = current + 1u64\n        let nb = if next > best {\n            next\n        } else {\n            best\n        }\n        depth_from(text, i + 1u64, next, nb)\n    } else if b == 41u8 {\n        let next = if current > 0u64 {\n            current - 1u64\n        } else {\n            0u64\n        }\n        depth_from(text, i + 1u64, next, best)\n    } else {\n        depth_from(text, i + 1u64, current, best)\n    }\n}\n\npub fn max_depth(text: str) -> u64 {\n    depth_from(text, 0u64, 0u64, 0u64)\n}\n\npub fn main() -> u8 {\n    if max_depth(\"(())\") == 2u64 && max_depth(\"(()())\") == 2u64 && max_depth(\"\") == 0u64 && max_depth(\"(((\") == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sequential groups do not add depth\" {\n    assert max_depth(\"()()()\") == 1u64\n    assert max_depth(\"(a)(b)\") == 1u64\n}\n\ntest \"nested groups track the deepest level\" {\n    assert max_depth(\"((()))\") == 3u64\n    assert max_depth(\"(()(()))\") == 3u64\n    assert max_depth(\"a(b(c)d)e\") == 2u64\n}\n\ntest \"extra closing parentheses are ignored\" {\n    assert max_depth(\")))\") == 0u64\n    assert max_depth(\")()\") == 1u64\n    assert max_depth(\"())(\") == 1u64\n}\n\ntest \"text without parentheses has zero depth\" {\n    assert max_depth(\"\") == 0u64\n    assert max_depth(\"plain text\") == 0u64\n}\n"
+}

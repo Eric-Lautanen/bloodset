@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "detail_level_switch",
+  "title": "Toggle between compact and full detail rows",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "toggle",
+    "display"
+  ],
+  "prompt": "Build a terminal UI detail toggle with `Msg { Toggle }`, `State { verbose: bool }`, an `update` that flips the flag, a `detail_label` returning `Details: full` or `Details: compact`, a `summary` returning `Showing every field` or `Showing name only`, and a `draw` with both texts and a button. Test the reducer and a button press with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub verbose: bool }\n\npriv fn detail_label(s: State) -> str {\n    if s.verbose {\n        \"Details: full\"\n    } else {\n        \"Details: compact\"\n    }\n}\n\npriv fn summary(s: State) -> str {\n    if s.verbose {\n        \"Showing every field\"\n    } else {\n        \"Showing name only\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(detail_label(s), .{ bold: true })\n        v.text(summary(s), .{})\n        v.button(\"toggle\", \"Switch detail\", .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.verbose = !s.verbose,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"toggling switches labels and summary together\" {\n    let state = State { verbose: false }\n    assert detail_label(state) == \"Details: compact\"\n    assert summary(state) == \"Showing name only\"\n    update(mut state, .Toggle)\n    assert detail_label(state) == \"Details: full\"\n    assert summary(state) == \"Showing every field\"\n    update(mut state, .Toggle)\n    assert detail_label(state) == \"Details: compact\"\n}\n\ntest \"the view renders and the button switches detail\" {\n    let state = State { verbose: false }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Details: compact\")\n    assert app.contains(\"Showing name only\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Details: full\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}
