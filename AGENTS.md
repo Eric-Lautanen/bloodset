@@ -68,7 +68,7 @@ appended a moment earlier is reported as a normal failure, never as a lost updat
 
 | field | required | notes |
 |---|---|---|
-| `category` | yes | folder/file name under `dataset/` — use one of the existing 31 (table in §5) |
+| `category` | yes | folder/file name under `dataset/` — use one of the existing 41 active categories (table in §5); 5 more are stubbed with 0 rows |
 | `slug` | yes | `lower_snake_case`, unique inside the category; `id = "<category>/<slug>"` |
 | `title` | yes | short human title |
 | `difficulty` | yes | `beginner` \| `intermediate` \| `advanced` \| `expert` |
@@ -101,6 +101,15 @@ passes (unless the pipeline is run with `--no-tests`).
 - A `catch` arm that returns `()` or `""` is an `empty_catch_swallow` **warning** (fails the row). Return a meaningful value (`"invalid"`, `false`, `0u64`) or propagate with `?`.
 - Small structs that hold only copyable fields need `@derive(Copy)` (`unmarked_copy` advice) and `@derive(Eq)` before `==`/`!=`, `@derive(Ord)` before `<`/`>`, `@derive(Show)` for `std.text.show`.
 - Custom failure types: any struct/enum that satisfies `Discard` (`struct Marker { pub at: u64 }`); declare `fails { Marker }` and `fail Marker { at: 1 }`; catch with `Marker { .. } => ...`.
+- **`try` / `catch` on enum failures:** a `catch` arm `_ =>` drops the failure and trips lint `silent_catch` (warnings must stay 0) — name the enum variants, e.g. `yaml.Error { .. } => return "invalid"`, `std.Malformed { .. } => ...`. A unit variant is matched without braces (`merkle.Error.RootMismatch => false`), a field variant with `{ .. }`.
+- **`try { expr? }` with no `catch`** evaluates to a `Result<T, E>` value: `let outcome = try { tree.proof(i)? }` then `match outcome { .Ok(_) => ..., .Err(e) => ... }`. This is the shortest way to turn a failure into a value without enumerating arms. Inside `try { ... }`, every fallible call must carry `?` or check rejects it (`unhandled_failure`).
+- **`??` binds looser than `==` / `&&`:** `f() ?? 0u64 == 36u64` parses as `f() ?? (0u64 == 36u64)` -> `type_mismatch expected u64 found bool`. Bind first: `let age = f() ?? 0u64` then compare. Same for `str ?? "" == "x"`.
+- **`view` results need `.to_owned()`:** `RadixMap.get_str` / `longest_prefix_str`, `IpTable.longest_prefix_view`, and `std.Gen.one_of` return `Option<view T>` / `Option<(u64, view T)>`; call `.to_owned()` (or `.clone()` for `view str`) before returning or storing as an owned `T`. `view T` compares directly with `T` (`is .Some((14u64, 20u64))` works).
+- **`uint` checked ops fail, they do not return `Option`:** `U128.checked_add(y)` raises `std.Overflow` — use `try { x.checked_add(y)? } catch { std.Overflow { .. } => ... }`. `U256.to_u64_checked()` fails whenever a high limb is non-zero, so extract limbs with `wide.to_limbs()` -> `[u64; 4]` (`limbs[0]` low, `limbs[1]` next) instead of shifting and converting.
+- **`rational.Rational.to_str()`** prints integer values canonically as `"1"` (not `"1/1"`); `-3/4` prints `"-3/4"`.
+- **`xml.Scanner` is a tokenizer, not a validator:** `<root><item>` tokenizes fine (two start tags) even though the document is unbalanced. `Error.Truncated` fires only for an unfinished token at `finish()`, e.g. `"<root><item"` (no closing `>`).
+- **Package failures are often enums:** `sketch.Error`, `bitmap.Error`, `graph.Error`, `trie.Error`, `merkle.Error`, `jwt.Error`, `diff.PatchError` — all catchable with named arms; several `parse`/`verify` entry points are `fails { ... }` and are easiest wrapped with `?? fallback` in `main` and `?` in tests.
+- **If `blood pkg lock` fails with `ungranted allow_ffi for <pkg>`** for a brand-new package manifest, retry once; if it persists, use a private `--work` dir for that draft (the shared manifest cache can collide when several new manifests lock at once).
 
 **Lint rules that fail the row (`warnings` must be 0; `--strict-advice` also fails advice):**
 
@@ -233,7 +242,9 @@ test "writes a real file" {
 deps: [Dep { name: "toml", source: .Blood }]
 ```
 
-Available on 0.0.19: `toml`, `csv`, `regex`, `semver`, `md` (see the API cheat sheet in §5).
+Available on 0.0.19: `toml`, `csv`, `regex`, `semver`, `md`, `config`, `cache`, `yaml`, `xml`,
+`cbor`, `msgpack`, `decimal`, `rational`, `uint`, `fuzzy`, `diff`, `ansi`, `graph`, `trie`,
+`sketch`, `bitmap`, `merkle`, `jwt` (see the API cheat sheet in §5).
 First lock of a new package runs `blood pkg lock` and is cached.
 
 **`std.sys.Process` / `std.os.args()`:** `std.os.args()` needs `std.sys.Env` — run it
@@ -253,41 +264,56 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31, 2308 rows)
+## 5. Categories (46, 2555 rows)
 
 | category | focus | rows |
 |---|---|---|
-| `basics` | variables, functions, if/else, loops, match, tuples | 78 |
-| `collections` | `Vec`, `Map`, `Set`, transforms | 79 |
-| `strings` | chars/bytes, parsing, split/join, string ops | 80 |
-| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 88 |
-| `generics` | generic structs/fns, higher-order functions, closures | 74 |
-| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 76 |
-| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 73 |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 79 |
+| `basics` | variables, functions, if/else, loops, match, tuples | 88 |
+| `collections` | `Vec`, `Map`, `Set`, transforms | 88 |
+| `strings` | chars/bytes, parsing, split/join, string ops | 90 |
+| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 98 |
+| `generics` | generic structs/fns, higher-order functions, closures | 84 |
+| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 86 |
+| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 83 |
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 89 |
 | `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 76 |
-| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 83 |
-| `io_files` | MemFs round-trips, dir listing, path join | 76 |
-| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 84 |
-| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 73 |
-| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 71 |
+| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 92 |
+| `io_files` | MemFs round-trips, dir listing, path join | 86 |
+| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 94 |
+| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 83 |
+| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 81 |
 | `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 71 |
-| `sync` | `Mutex`, `Atomic`, `Channel` | 79 |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 75 |
+| `sync` | `Mutex`, `Atomic`, `Channel` | 89 |
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 85 |
 | `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 70 |
 | `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 71 |
-| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 74 |
+| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 84 |
 | `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 75 |
 | `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 71 |
 | `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 66 |
 | `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 66 |
 | `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 69 |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 73 |
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 83 |
 | `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 69 |
-| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 75 |
-| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 72 |
-| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 75 |
+| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 84 |
+| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 82 |
+| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 85 |
 | `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 67 |
+| `compression` | `std.compress.{gzip,deflate,zstd}` round trips, bounded decode, error enums | 4 |
+| `simd` | `std.simd` `u8x16`/`u16x16`/`f32x8` chunks, masks, dot product, reduce | 4 |
+| `generative_testing` | `std.Tape` replay, `std.gen.open` service, `sometimes` events, `check_exact` | 4 |
+| `performance` | `std.perf` heap counters, `Span` deltas, `Bencher` fixed batches, `ratio_ci_95` | 4 |
+| `float_math` | `std.f64` hypot/atan2, lerp/smoothstep/clamp, exp/log/pow, rounding/bits | 4 |
+| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 4 |
+| `ffi` | `std.ffi` CStr, `StringPool`, `CSize`, null ptrs, `@export` C ABI fns | 4 |
+| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 5 |
+| `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 8 |
+| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 9 |
+| `text_search` | STUB (0 rows) — `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 0 |
+| `graph_algorithms` | STUB (0 rows) — `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 0 |
+| `routing` | STUB (0 rows) — `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 0 |
+| `sketches` | STUB (0 rows) — `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 0 |
+| `token_signing` | STUB (0 rows) — `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 0 |
 
 ### API cheat sheet (verified on Blood 0.0.19)
 
@@ -404,3 +430,91 @@ Every agent that adds rows owns the cleanliness of its batch:
 | `style: line N: trailing ';'` / `tab character` | remove the `;` / use 4 spaces |
 | `blood pkg lock failed` | manifest typo or network needed for a new dep; check the manifest text |
 | `test run produced no test choices` | the batch test binary failed to build — usually a compile error already reported by `check` |
+- **compression:** `std.compress.gzip.{compress,compress_level,compress_into,decompress(bytes, max_out)?}`;
+  `std.compress.deflate.{deflate,deflate_zlib,inflate(data, Options.default())?,inflate_zlib?,inflate_raw(data, max_out)?,adler32}`;
+  `std.compress.zstd.{compress,decompress(bytes, max_out)?}`; failure enums `gzip.Error.{BadMagic,Corrupt,Truncated,ChecksumMismatch,OutputTooLarge}`,
+  `deflate.Error.{Malformed,Truncated,OutputTooLarge,ChecksumMismatch,BlockLimit,UnsupportedDictionary}`,
+  `zstd.Error.{BadMagic,Corrupt,OutputTooLarge,UnsupportedDict,DictMismatch,WindowTooLarge,ChecksumMismatch,Truncated}`.
+  zstd `compress` can be larger than the input on short strings — only assert shrinkage on long repetitive text.
+- **simd:** `std.simd.u8x16.{from_array,to_array,load,store,to_ascii_lower,in_range,select,sat_add,sat_sub,popcount,reduce_add,swizzle,alignr,udot,min,max}`,
+  `std.simd.u16x16`, `std.simd.f32x8` (`mul`, `reduce_add`, `reduce_max`, `sqrt`, `fma`, `clamp`), `simd<bool, N>.bitmask() -> u32/u64`,
+  `boolx16.{any,all,select_u8}`; combine masks with `|`/`&` then `.bitmask()`.
+- **generative_testing:** `std.tape.fresh(seed)`, `std.Tape.replaying(draws)`, `std.Tape.replaying_strict(draws)`,
+  `t.uint_span(lo, hi)`, `t.int_span`, `t.pick(n)`, `t.enter()`, `t.draws`, `t.rejected`; `std.tape.check_exact(t) -> Option<str>`;
+  `std.gen.open(std.gen.State { tape: move t, events: [] })` + `provide { std.Gen.Memory(h) } { std.Gen.bool()/below(n)/range(lo,hi)/range_i64/bytes/any<T>/one_of(xs)/cursor()/reject()/is_rejected()/sometimes(label, cond) }`
+  then `std.gen.close(move h)` -> `State { tape, events: Vec<SometimesEvent { label, hit }> }`; `std.Gen.from(|mut t: std.Tape| ...)`.
+- **performance:** `std.perf.{heap_allocs,heap_bytes,steps,now_ns,buffer_copies,rss_bytes}()`,
+  `std.perf.Span.begin()/end() -> SpanDelta { elapsed_ns, allocs, heap_bytes, rss_delta, hw, buffer_copies }`,
+  `std.perf.Bencher.with_config(name, BenchConfig { warmup_batches, samples, fixed_batch_iters: .Some(n) })`, `b.step() -> bool`, `b.finish() -> BenchReport`,
+  `std.perf.ratio_ci_95(cur, cur_ips, prev, prev_ips, scale) -> Option<RatioCi { ci_lo, median, ci_hi }>`.
+- **float_math:** `std.f64.{sqrt,cbrt,pow,exp,exp2,ln,log2,log10,hypot,atan2,sin_cos,floor,ceil,trunc,fract,round,round_ties_even,abs,min,max,clamp,copysign,lerp,smoothstep,signum,rem_euclid,fma,is_nan,is_infinite,is_finite,to_bits,from_bits,to_f32}`.
+- **unicode_text:** `std.text.{grapheme_count,next_grapheme,prev_grapheme,cluster_at,str_width,str_width_range,grapheme_width,eq_fold,scalar_at,from_scalar,is_char_boundary,from_utf8_slice,damerau_levenshtein,Builder}`;
+  `std.utf16.{utf8_to_utf16,utf16_to_utf8_strict,utf16_to_utf8_lossy,is_high_surrogate,is_low_surrogate,surrogate_scalar}`;
+  `std.bytes.{of_str,to_str(bytes)?,to_str_ascii,load_u64_le}`.
+- **ffi:** `std.ffi.cstr_static(s) -> CStr` (`.len()`, `.to_str()?`, `.as_ptr()`), `CStr.from_str(s) needs { std.mem.Arena } fails { std.Malformed }`,
+  `std.ffi.StringPool.new()/with_capacity/push(str) -> TextSpan { off, len }/get(span)/len()/clear()/view_of()`,
+  `CSize.from_u64/to_u64`, `Ptr.null<T>()`/`MutPtr.null<T>()` (`.is_null()`, `.raw()`); `@export("name") pub fn f(...)` needs `ffi: Ffi {}` in the manifest.
+- **low_level:** `std.buf.{new<T>,filled<T>(n, x),len,get,set(mut,i,x),swap(mut,i,j),push,pop,slice_mut,slice,view_of,truncate,clear}`;
+  `std.cell.Cell.new<T: Copy+Storable>(v)` (`.get/.set/.replace/.into_inner`); `std.Worklist.{new,push,pop,mark_seen,has_seen,len,seen_len,is_empty,clear}`; `std.IdSet.{new,insert,remove,contains,len,is_empty}`.
+- **yaml (`pkg/yaml`):** `yaml.parse(text) fails { yaml.Error }`, `doc.root_id()`, `doc.get(map, key)`, `doc.kind(id) is yaml.NodeKind.{Doc,Map,Seq,Scalar,Alias}`,
+  `doc.child_count(id)`, `doc.pair_count(id)`, `doc.at(seq, i)`, `doc.as_str/as_u64/as_i64/as_bool/as_f64`, `doc.to_events()`, `yaml.emit(doc)`, `yaml.parse_all`;
+  `yaml.Error { kind, line, col, offset, msg }`. `doc.at` returns `Option<NodeId>`; `as_str` returns `Option<str>`.
+- **xml (`pkg/xml`):** `xml.Scanner.new()`, `s.push(bytes_view)`, `s.finish()`, `s.next()? -> xml.Step.{Token{token},NeedMore,Eof}`,
+  `token.kind is xml.TokenKind.{Text,StartTag,EndTag,EmptyTag,Comment,Cdata,Pi,Declaration}`, `token.named(buf, name)`, `token.attr(buf, name) -> Option<Attribute>` (`.value(buf)`),
+  `s.buffer()`, `xml.decode(bytes)`, `xml.escape_text(mut std.bytes.Bytes, str)`, `xml.escape_attr`.
+- **cbor (`pkg/cbor`):** `cbor.Encoder.new()` (`.map(len)/.array(len)/.text(str)/.u64/.i64/.bytes/.bool/.null/.tag/.finish()`),
+  `cbor.Decoder.new(bytes, cbor.Options.standard())` (`.array(bytes)?`, `.u64(bytes)?`, `.expect_end()?`),
+  `cbor.Doc.parse(bytes) fails { cbor.Error }` (`cbor.Error { at, fault }`), `doc.root()`, `doc.get_text(root, bytes, key) -> Option<NodeId>`, `doc.as_u64(node)`, `doc.as_str(node, bytes)`.
+- **msgpack (`pkg/msgpack`):** `msgpack.Writer.with_capacity(n)/new()`, `.write_map_len(len: u32)`, `.write_str(s)?`, `.write_uint64(v)`, `.finish() -> Vec<u8>`;
+  `msgpack.Reader.new(bytes)?` (`.read_map_len()?`, `.read_str()?`, `.read_uint64()?`, `.read_raw_value()?`, `.expect_end()?`);
+  `msgpack.Doc.decode(bytes)?` (`doc.root()`, `doc.get(root, key)`, `doc.as_uint64(node)`, `doc.as_str(node)`); `msgpack.Error { at, fault }`.
+  A 2-entry map `{id: 42, label: "pong"}` encodes to 16 bytes (header `0x82`).
+- **decimal (`pkg/decimal`):** `decimal.Decimal.parse(s) fails { std.Malformed, std.Overflow }`, `from_u64`, `checked_add/checked_sub/checked_mul/checked_div`,
+  `round_dp_with(dp: u8, decimal.Rounding.HalfEven)`, `rescale_exact(dp)`, `mul_rounded(b, dp, rounding)`, `allocate(amount, weights: [u64], scale: u8)? -> Vec<Decimal>`,
+  `to_str()`, `sum`; `Rounding.{HalfEven,HalfAwayFromZero,HalfTowardZero,TowardZero,AwayFromZero,Ceiling,Floor}`.
+- **rational (`pkg/rational`):** `rational.Rational.from_ratio(n: i64, d: i64) fails { std.DivByZero }`, `zero()/one()`,
+  `.add/.sub/.mul/.div/.recip()?/.pow(i32)?/.floor()/.ceil()/.neg()/.cmp -> Ordering/.to_ratio_i64() -> (i64, u64) fails { std.Overflow }/.to_str()/.is_one()`.
+- **uint (`pkg/uint`):** `uint.U128.from_u64`, `.MAX/.ZERO/.BITS`, `parse_bytes_radix(bytes, 16u32)?`, `parse_hex(s)?`, `parse_dec(s)?`,
+  `checked_add(y)?` (fails `std.Overflow`), `wrapping_add`, `mul_wide(U128, U128) -> U256`, `isqrt`, `bit_len`, `bit(i)`, `shr/shl`,
+  `format_dec_into(mut [u8; 40])? -> u64`; `U256.{from_u64,zero,from_limbs,to_limbs() -> [u64; 4],low_u64,limb(i),shr,mul_wide -> U512,to_u64_checked()?}`,
+  `U512.div_rem_u256(divisor)? -> (U256, U256)`.
+- **fuzzy (`pkg/fuzzy`):** `fuzzy.Matcher.new(fuzzy.CaseMode.Smart)` (also `.Sensitive`, `.Insensitive`),
+  `m.score_only(needle_bytes, hay_bytes) -> Option<i64>`, `m.match_indices(...) -> Option<Match { score, positions: Vec<u64> }>`,
+  `m.rank_lines(query: str, lines: [str], limit: u64, fuzzy.QueryMode.Fuzzy)` (or `.Exact`) -> `Vec<Ranked { index, score }>`.
+- **diff (`pkg/diff`):** `diff.diff_lines(a: [u8], b: [u8]) -> Vec<diff.Edit { op: diff.EditOp.{Equal,Delete,Insert}, a_start, a_len, b_start, b_len }>`,
+  `diff.stats(edits) -> diff.Stats { added, deleted, equal }`, `diff.group_hunks(edits, context) -> Vec<Hunk>`,
+  `diff.format_unified(a, b, label_a, label_b, context) -> std.bytes.Bytes` (zero bytes when identical),
+  `diff.apply_unified(base, patch) -> std.bytes.Bytes fails { diff.PatchError.{NotAPatch,BadHunk{at},Mismatch{at},MultiFile{at}} }`.
+- **ansi (`pkg/ansi`):** `ansi.is_control(b, at)`, `ansi.find_control(b, from, to) -> u64` (returns `to` when none),
+  `ansi.sequence_end(b, at) -> u64`, `ansi.strip_into(b, mut pending: Pending, mode: Strip, mut dst: std.bytes.Bytes)`;
+  `Pending.{None,Osc,UntilSt}`, `Strip.{All,KeepPairs}`. Build ESC bytes with `Vec<u8>.push(0x1Bu8)`.
+- **graph (`pkg/graph`):** `graph.DiGraph.with_capacity<N, E>(nodes, edges)`, `.add_node(weight)? -> NodeId`, `.add_edge(from, to, weight)? -> EdgeId`,
+  `.bfs(start)?`, `.bfs_tree`, `.dfs_preorder`, `.has_path(a, b)?`, `.connected_components`, `.tarjan_scc() -> Components` (`len()`, `component(i) -> [NodeId]`, `same_component(a, b)?`, `to_vecs()`),
+  `.toposort()? -> Vec<NodeId>` (fails `graph.Error.Cycle { node }`), `.is_acyclic()`, `.dijkstra_u64_to(start, goal)? -> Option<PathU64 { cost, nodes }>`,
+  `.dijkstra_distances_u64`, `graph.CsrDiGraph.from_edges(n, [(NodeId, NodeId)])?`, `graph.NodeId.index(id) -> u64`;
+  `graph.Error.{InvalidNode,InvalidEdge,CapacityExceeded,Cycle,NegativeWeight,NonFiniteWeight,NegativeCycle,DistanceOverflow}` (field variants carry `node`/`edge`/`node_count`/`edge_count`).
+- **trie (`pkg/trie`):** `trie.RadixMap.new<V>()`, `.insert_str(key, val)` (returns `()`), `.get_str(key) -> Option<view V>`, `.longest_prefix_str(key) -> Option<(u64, view V)>`,
+  `.remove_str(key) -> Option<V>`, `.contains_str(key)`, `.len()`, `.is_empty()`; `trie.IpTable.new<V>()`, `.insert(trie.IpNet.parse("10.0.0.0/8")?, val)`,
+  `.longest_prefix_view(std.sys.IpAddr.parse("10.1.2.3")?) -> Option<view V>`, `.len()/.len_v4/.len_v6`;
+  `trie.IpNet.{parse,parse_strict,prefix_len() -> u8,contains(ip),contains_net}`; `trie.Error.{InvalidPrefixLen{len,max},NonZeroHostBits,MalformedCidr{at}}`.
+- **sketch (`pkg/sketch`):** `sketch.Bloom.with_fpr(expected, fpr, seed)?` (`.insert_bytes/.contains_bytes/.insert_u64/.contains_u64/.to_bytes()/.from_bytes(b)?/.estimate_count()/.is_empty()`);
+  `sketch.Cuckoo.with_fpr(cap, fpr, seed)?` (`.insert_u64(k)?/.contains_u64/.remove_u64 -> bool/.len()`);
+  `sketch.HyperLogLog.new(precision: u8, seed)?` or `.with_error(rel, seed)?` (`.add_u64/.add_bytes/.estimate() -> f64/.is_empty()`);
+  `sketch.CountMin.with_error(eps, delta, seed)?` (`.add_u64(k, count)/.estimate_u64(k)/.total_count()`);
+  `sketch.Kll.new(k: u16, seed)?` / `.with_error(rank_err, seed)?` (`.add(f64)?/.quantile(q)?/.rank/.count`);
+  `sketch.Error.{InvalidParameter,IncompatibleSketch,FilterFull,EmptySketch,InvalidQuantile,InvalidSplitPoints,MalformedEncoding{at},CountOverflow}`.
+- **bitmap (`pkg/bitmap`):** `bitmap.Dense.new()`, `from_range(start, end)?` (`[start, end)`), `from_words([u64])`, `.insert(bit) -> bool`, `.remove`, `.contains`, `.len()`, `.rank(x)` (count `<= x`),
+  `.select(k) -> Option<u64>`, `.min()/.max() -> Option<u64>`, `.next_set`, `.to_vec()`, `.union/.intersection/.difference/.symmetric_difference`, `.union_with`, `.intersection_count`, `.is_disjoint/.is_subset`,
+  `.insert_range/.remove_range/.flip_range`, `.encode()/.decode(bytes)?`; `bitmap.Roaring.new()`, `from_range(start, end)?`, `from_sorted([u32])`,
+  `.insert(u32)`, `.insert_range(start: u64, end: u64)`, `.contains(u32)`, `.len()`, `.rank(u32)`, `.select(k) -> Option<u32>`, `.to_vec() -> Vec<u32>`,
+  `.union/.intersection/.difference`, `.run_optimize() -> bool`, `.encode_portable()/.decode_portable(bytes)?`; `bitmap.Error.{UnexpectedEof,InvalidCookie,UnsupportedVersion,TooManyContainers,UnsortedKeys,InvalidOffset,InvalidContainerData,CardinalityMismatch,TrailingBytes,IndexOutOfRange,InvalidRange}`.
+- **merkle (`pkg/merkle`):** `merkle.HashAlg.{Sha256,Blake3}`, `merkle.Tree.from_strs(alg, [str])`, `.root() -> Digest`, `.head() -> TreeHead { alg, tree_size, root }`,
+  `.proof(index)? -> Proof`, `.len()`, `.leaf_hash(index)?`; `proof.verify(head, leaf_bytes)?`, `proof.verify_at(head, index, leaf_bytes)?`, `Proof.encode(p)?`, `Proof.decode(bytes)?`;
+  `merkle.RootHasher.new(alg)` (`.push_leaf(bytes)/.push_leaf_hash(digest)/.root()/.head()/.len()/.reset()`), `merkle.root_from_strs(alg, leaves)`,
+  `Digest.{from_hex(s)?,from_bytes(bytes)?,to_hex(d)}`, `merkle.Error.{EmptyTree,IndexOutOfRange,InvalidProofLength,AlgorithmMismatch,TreeSizeMismatch,LeafIndexMismatch,RootMismatch,InvalidDigestLength,InvalidHex,MalformedEncoding}`.
+- **jwt (`pkg/jwt`):** `jwt.SigningKey.hs256(secret)?` (32-byte min; also `hs384`/`hs512`/`ed25519_from_array`), `jwt.VerifyingKey.hs256(secret)?`,
+  `jwt.sign(jwt.Header.new(.HS256), claims, key)? -> str`, `jwt.sign_typed(header, payload, key)?`, `jwt.verify(token, vk, validation)? -> Token { header, claims, payload_json }`,
+  `jwt.verify_claims(token, vk, validation)? -> VerifiedClaims`, `jwt.verify_typed<T>(token, vk, validation)?`,
+  `jwt.Claims { iss, sub, aud, exp, nbf, iat, jti }` (all `Option`, default `.None`; `Audience.{Single(str),Many(Vec<str>)}`), `jwt.Claims.empty()`,
+  `jwt.Header.new(alg)` / `.with_typ(alg, "JWT")` / `.with_kid(alg, kid)`, `jwt.Validation.new(alg, now: i64)` / `jwt.Validation { allowed_algorithms, now, leeway, require_exp, ... }`,
+  `jwt.AlgorithmSet.only(alg)`, `jwt.Error.{MalformedToken,InvalidSignature,Expired{exp,now},NotYetValid{nbf,now},AlgorithmNotAllowed{actual},KeyAlgorithmMismatch{key,token},MissingClaim{claim},InvalidKeyLength{..},...}`.

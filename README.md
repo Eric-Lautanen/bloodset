@@ -87,10 +87,27 @@ append lock is taken.
 
 ## Coverage
 
-31 categories, 2308 rows and growing — language core, collections, strings, data
-modeling, generics, errors, JSON, concurrency, algorithms, IO/filesystem, CLI, config and
-data formats (TOML, CSV, regex, semver, markdown), logging/tracing, text/URL/UUID/MIME,
-crypto, numeric/bigint, randomness, binary encoding, headless UI and TUI.
+46 category files (41 active, 5 stubbed) and 2500+ rows and growing — language core,
+collections, strings, data modeling, generics, errors, JSON, concurrency, algorithms,
+IO/filesystem, CLI, config and data formats (TOML, CSV, regex, semver, markdown, plus
+YAML, XML, CBOR and MessagePack), logging/tracing, text/URL/UUID/MIME, crypto, numeric/bigint,
+randomness, binary encoding, headless UI and TUI, and the deeper 0.0.19 surface:
+
+- **compression** — `std.compress.gzip` / `deflate` / `zstd` round trips, bounded decode, error enums
+- **simd** — `std.simd` `u8x16` / `u16x16` / `f32x8` chunk kernels
+- **generative_testing** — `std.Tape` replay, `std.gen` service, `sometimes` events
+- **performance** — `std.perf` heap counters, `Span` deltas, `Bencher`, `ratio_ci_95`
+- **float_math** — `std.f64` functions (hypot, atan2, lerp, smoothstep, exp/log, rounding)
+- **unicode_text** — `std.text` grapheme clusters / display width / case fold, `std.utf16`
+- **ffi** — `std.ffi` CStr, StringPool, CSize, null pointers, `@export` C ABI functions
+- **low_level** — `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet`
+- **data_formats** — `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack`
+- **exact_math** — `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256
+
+**Stubbed (0 rows, ready to fill):** `text_search` (`pkg/fuzzy`, `pkg/diff`, `pkg/ansi`),
+`graph_algorithms` (`pkg/graph`), `routing` (`pkg/trie`), `sketches` (`pkg/sketch`,
+`pkg/bitmap`), `token_signing` (`pkg/merkle`, `pkg/jwt`). Verified API notes for each of
+these packages are already in `AGENTS.md` §5, so drafts can go straight to `validate`.
 
 Counts by category:
 
