@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_antithetic_square_mean",
+  "title": "Average antithetic pairs for square estimates",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "variance",
+    "estimation"
+  ],
+  "prompt": "Use `Rng.unit` to draw `u` and pair it with `1 - u` in an antithetic estimator. Write `antithetic_square_mean(seed, pairs)` returning `Option<f64>` for the mean of paired squares, call it from `main`, and test the zero-pair case, bounds, determinism, and closeness to one third.",
+  "body": "pub fn antithetic_square_mean(seed: u64, pairs: u64) -> Option<f64> {\n    if pairs == 0u64 {\n        return Option.None\n    }\n    let rng = std.rand.seeded(seed)\n    let total = 0.0f64\n    let i = 0u64\n    while i < pairs {\n        let u = rng.unit()\n        let v = 1.0f64 - u\n        total += (u * u + v * v) / 2.0f64\n        i += 1u64\n    }\n    Option.Some(total / pairs.to_f64())\n}\n\npub fn main() -> u8 {\n    let estimate = antithetic_square_mean(4u64, 500u64) ?? 0.0f64\n    if estimate > 0.30f64 && estimate < 0.37f64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero pairs returns none\" {\n    let none = antithetic_square_mean(9u64, 0u64)\n    assert none is .None\n}\n\ntest \"paired square mean repeats and approaches one third\" {\n    let a = antithetic_square_mean(4u64, 500u64) ?? 0.0f64\n    let b = antithetic_square_mean(4u64, 500u64) ?? 0.0f64\n    assert a == b\n    assert a > 0.31f64 && a < 0.36f64\n    assert antithetic_square_mean(99u64, 1u64) is .Some\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

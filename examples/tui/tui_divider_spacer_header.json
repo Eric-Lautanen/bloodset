@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_divider_spacer_header",
+  "title": "Lay out a sidebar with dividers and spacers",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "layout",
+    "divider",
+    "spacer"
+  ],
+  "prompt": "Use `v.divider` for horizontal and vertical separators and `v.spacer` to push a button to the bottom of a main panel. Add a sidebar toggle message, then test the state change and that the sidebar appears or disappears in `tui.TestApp`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    ToggleSidebar,\n}\n\n@derive(Copy)\npub struct State {\n    pub sidebar: bool = true,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .ToggleSidebar => s.sidebar = !s.sidebar,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, padding: .all(1), gap: 1) { mut v =>\n        v.text(\"Workspace\", .{ bold: true })\n        v.divider(tui.DividerOptions { foreground: tui.Color.rgb(90u8, 100u8, 120u8) })\n        v.row_keyed(\"body\", width: .Fill, height: .Fill, gap: 1) { mut v =>\n            if s.sidebar {\n                v.col_keyed(\"side\", width: .fixed(12), height: .Fill, gap: 1) { mut v =>\n                    v.text(\"Sidebar\", .{ bold: true })\n                    v.text(\"Queue\", .{})\n                }\n                v.divider(tui.DividerOptions { axis: .Vertical })\n            }\n            v.col_keyed(\"main\", width: .Fill, height: .Fill, gap: 1) { mut v =>\n                v.text(\"Main panel\", .{ bold: true })\n                v.spacer(.Fill, .Fill)\n                v.button(\"toggle\", \"Toggle sidebar\", .ToggleSidebar)\n            }\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .ToggleSidebar)\n    if !s.sidebar { 0u8 } else { 1u8 }\n}\n\ntest \"toggle hides and restores the sidebar\" {\n    let s = State {}\n    apply(mut s, .ToggleSidebar)\n    assert !s.sidebar\n    let app = tui.TestApp.new<Msg>(48u16, 12u16)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Main panel\")\n    assert !app.contains(\"Sidebar\")\n    apply(mut s, .ToggleSidebar)\n    assert s.sidebar\n    let app2 = tui.TestApp.new<Msg>(48u16, 12u16)\n    app2.draw { mut v => draw(s, mut v) }\n    assert app2.contains(\"Sidebar\")\n    assert app2.contains(\"Queue\")\n}\n\ntest \"main panel keeps its toggle when the sidebar is hidden\" {\n    let app = tui.TestApp.new<Msg>(48u16, 12u16)\n    app.draw { mut v => draw(State { sidebar: false }, mut v) }\n    assert app.contains(\"Workspace\")\n    assert app.contains(\"Main panel\")\n    assert app.contains(\"Toggle sidebar\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

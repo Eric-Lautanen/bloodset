@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_raw_key_chord",
+  "title": "Match a raw terminal key with a TUI chord",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "keyboard",
+    "chord",
+    "testing"
+  ],
+  "prompt": "Use `tui.TestApp.feed_bytes` and `tui.matches_chord` to decode a raw `k` byte and dispatch a Save message. Toggle the saved status with Save and Clear actions, test that raw `k` matches and `x` does not, and verify the redrawn status text.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Save,\n    Clear,\n}\n\n@derive(Copy)\npub struct State {\n    pub saved: bool = false,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Save => s.saved = true,\n        .Clear => s.saved = false,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let status = if s.saved { \"Saved: yes\" } else { \"Saved: no\" }\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(status, .{ bold: true })\n        v.button(\"save\", \"Save\", .Save)\n        v.button(\"clear\", \"Clear\", .Clear)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Save)\n    apply(mut s, .Clear)\n    if !s.saved { 0u8 } else { 1u8 }\n}\n\ntest \"raw k byte feeds the chord handler and saves\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(36u16, 8u16)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Saved: no\")\n    let events = app.feed_bytes(b\"k\")\n    let matched = false\n    for ev in events {\n        if tui.matches_chord(tui.chord('k', 0u8), ev) {\n            apply(mut s, .Save)\n            matched = true\n        }\n    }\n    assert matched && s.saved\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Saved: yes\")\n}\n\ntest \"another raw byte does not match the k chord\" {\n    let app = tui.TestApp.new<Msg>(36u16, 8u16)\n    let events = app.feed_bytes(b\"x\")\n    let matched = false\n    for ev in events {\n        if tui.matches_chord(tui.chord('k', 0u8), ev) {\n            matched = true\n        }\n    }\n    assert !matched\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

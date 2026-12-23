@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "radix_route_walk_callbacks",
+  "title": "Walk all radix routes and filter by prefix",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "radix", "callbacks"],
+  "prompt": "Using `pkg/trie`, write `walk_routes(prefix)` over a `RadixMap<u64>` route table that uses `for_each` to count and sum all routes and `for_each_prefix` to count and sum routes under one prefix. Test the full walk, a nested API subtree, and a missing prefix.",
+  "body": "priv fn routes() -> trie.RadixMap<u64> {\n    let m: trie.RadixMap<u64> = trie.RadixMap.with_capacity<u64>(8u64)\n    m.insert_str(\"/api/v1/users\", 11u64)\n    m.insert_str(\"/api/v1/orders\", 12u64)\n    m.insert_str(\"/api/v2/users\", 21u64)\n    m.insert_str(\"/health\", 1u64)\n    m\n}\n\npub fn walk_routes(prefix: str) -> (u64, u64, u64, u64) {\n    let m = routes()\n    let total = 0u64\n    let value_sum = 0u64\n    m.for_each(|_key: [u8], value: u64| {\n        total += 1u64\n        value_sum += value\n    })\n    let matched = 0u64\n    let matched_sum = 0u64\n    m.for_each_prefix(prefix, |_key: [u8], value: u64| {\n        matched += 1u64\n        matched_sum += value\n    })\n    (total, value_sum, matched, matched_sum)\n}\n\npub fn main() -> u8 {\n    let got = walk_routes(\"/api/v1\")\n    if got == (4u64, 45u64, 2u64, 23u64) { 0u8 } else { 1u8 }\n}\n\ntest \"for_each visits every registered route\" {\n    let got = walk_routes(\"/api/v1\")\n    assert got.0 == 4u64\n    assert got.1 == 45u64\n}\n\ntest \"for_each_prefix limits the walk to one subtree\" {\n    let got = walk_routes(\"/api/v2\")\n    assert got.2 == 1u64\n    assert got.3 == 21u64\n    let missing = walk_routes(\"/static\")\n    assert missing.2 == 0u64\n    assert missing.3 == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

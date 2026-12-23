@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_mouse_click_rect",
+  "title": "Click a TUI button through its layout rectangle",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "mouse",
+    "testing",
+    "layout"
+  ],
+  "prompt": "Use `Runtime.find_node`, `Runtime.node_rect_at`, and `tui.TestApp.click` to press a button at the center of its rectangle. Count successful clicks, test that the click updates the count and the redrawn screen, and test that clicking an empty corner returns `None`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Hit,\n}\n\n@derive(Copy)\npub struct State {\n    pub clicks: u64 = 0u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Hit => s.clicks += 1u64,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, padding: .all(1), gap: 1) { mut v =>\n        v.text(\"Clicks: ${s.clicks}\", .{ bold: true })\n        v.button(\"hit\", \"Hit target\", .Hit)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Hit)\n    if s.clicks == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"clicking a button rectangle dispatches its message\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(40u16, 10u16)\n    app.draw { mut v => draw(s, mut v) }\n    let id = tui.Id.root().child(\"root\").child(\"hit\")\n    match app.rt.find_node(id) {\n        .Some(node) => {\n            match app.rt.node_rect_at(node) {\n                .Some(rect) => {\n                    assert rect.w > 0u16 && rect.h > 0u16\n                    let col = rect.x + rect.w / 2u16\n                    let row = rect.y + rect.h / 2u16\n                    match app.click(col, row) {\n                        .Some(ix) => apply(mut s, app.rt.view.msgs[ix.to_u64()]),\n                        .None => assert false,\n                    }\n                },\n                .None => assert false,\n            }\n        },\n        .None => assert false,\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert s.clicks == 1u64\n    assert app.contains(\"Clicks: 1\")\n}\n\ntest \"clicking an empty corner sends no message\" {\n    let app = tui.TestApp.new<Msg>(40u16, 10u16)\n    app.draw { mut v => draw(State {}, mut v) }\n    let outside = app.click(39u16, 9u16)\n    assert outside is .None\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

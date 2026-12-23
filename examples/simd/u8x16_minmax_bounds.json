@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u8x16_minmax_bounds",
+  "title": "Combine byte blocks with per-lane min and max",
+  "difficulty": "beginner",
+  "tags": [
+    "simd",
+    "u8x16",
+    "min",
+    "max"
+  ],
+  "prompt": "Write `min_lanes(a: [u8; 16], b: [u8; 16]) -> [u8; 16]` and `max_lanes(a, b)` using `std.simd.u8x16.from_array` with `.min(...)` and `.max(...)`, returning arrays with `.to_array()`. Test mixed low and high bytes, equal blocks, and the 0 and 255 boundaries.",
+  "body": "pub fn min_lanes(a: [u8; 16], b: [u8; 16]) -> [u8; 16] {\n    let va: simd<u8, 16> = std.simd.u8x16.from_array(a)\n    let vb: simd<u8, 16> = std.simd.u8x16.from_array(b)\n    va.min(vb).to_array()\n}\n\npub fn max_lanes(a: [u8; 16], b: [u8; 16]) -> [u8; 16] {\n    let va: simd<u8, 16> = std.simd.u8x16.from_array(a)\n    let vb: simd<u8, 16> = std.simd.u8x16.from_array(b)\n    va.max(vb).to_array()\n}\n\npub fn main() -> u8 {\n    let a: [u8; 16] = [0u8, 255u8, 10u8, 200u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8]\n    let b: [u8; 16] = [255u8, 0u8, 20u8, 100u8, 13u8, 14u8, 15u8, 16u8, 17u8, 18u8, 19u8, 20u8, 21u8, 22u8, 23u8, 24u8]\n    let lo = min_lanes(a, b)\n    let hi = max_lanes(a, b)\n    if lo[0u64] == 0u8 && lo[1u64] == 0u8 && lo[3u64] == 100u8 && hi[0u64] == 255u8 && hi[1u64] == 255u8 && hi[15u64] == 24u8 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"min and max choose each lane independently\" {\n    let a: [u8; 16] = [0u8, 255u8, 10u8, 200u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8]\n    let b: [u8; 16] = [255u8, 0u8, 20u8, 100u8, 13u8, 14u8, 15u8, 16u8, 17u8, 18u8, 19u8, 20u8, 21u8, 22u8, 23u8, 24u8]\n    assert min_lanes(a, b) == [0u8, 0u8, 10u8, 100u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8]\n    assert max_lanes(a, b) == [255u8, 255u8, 20u8, 200u8, 13u8, 14u8, 15u8, 16u8, 17u8, 18u8, 19u8, 20u8, 21u8, 22u8, 23u8, 24u8]\n}\n\ntest \"equal blocks keep every lane\" {\n    let block: [u8; 16] = [7u8, 0u8, 255u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8]\n    assert min_lanes(block, block) == block\n    assert max_lanes(block, block) == block\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

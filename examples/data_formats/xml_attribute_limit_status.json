@@ -1,0 +1,16 @@
+{
+  "category": "data_formats",
+  "slug": "xml_attribute_limit_status",
+  "title": "Enforce XML attribute limits and duplicate rules",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "xml",
+    "limits",
+    "attributes"
+  ],
+  "prompt": "Using `pkg/xml`, write `check_tag(xml_text, max_attributes, reject_duplicates)` that scans with `Scanner.with_options(Options { max_attributes, reject_duplicate_attrs })` and returns a `ScanStatus` (`Ok`, `TooMany`, `BadAttribute`, `Truncated`, or `Bad`). Test an allowed tag, the attribute cap, duplicate qualified names with rejection on and off, and truncated or malformed tags.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum ScanStatus {\n    Ok,\n    TooMany,\n    BadAttribute,\n    Truncated,\n    Bad,\n}\n\npub fn check_tag(xml_text: str, max_attributes: u64, reject_duplicates: bool) -> ScanStatus {\n    let s = xml.Scanner.with_options(xml.Options {\n        max_attributes,\n        reject_duplicate_attrs: reject_duplicates,\n    })\n    let raw = std.bytes.of_str(xml_text)\n    s.push(raw.view_of())\n    s.finish()\n    let outcome: Result<ScanStatus, xml.Error> = try {\n        let saw_tag = false\n        loop {\n            match s.next()? {\n                .Token { token } => if token.kind == xml.TokenKind.StartTag || token.kind == xml.TokenKind.EmptyTag { saw_tag = true },\n                .NeedMore => {},\n                .Eof => break,\n            }\n        }\n        Result.Ok(if saw_tag { ScanStatus.Ok } else { ScanStatus.Bad })\n    } catch {\n        e => Result.Err(e)\n    }\n    match outcome {\n        .Ok(status) => status,\n        .Err(xml.Error.TooManyAttributes { .. }) => ScanStatus.TooMany,\n        .Err(xml.Error.Malformed { fault, .. }) => if fault is xml.Fault.BadAttribute { ScanStatus.BadAttribute } else { ScanStatus.Bad },\n        .Err(xml.Error.Truncated { .. }) => ScanStatus.Truncated,\n        .Err(xml.Error.TooLarge { .. }) => ScanStatus.Bad,\n        .Err(xml.Error.WrongState { .. }) => ScanStatus.Bad,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = check_tag(\"<item id=\\\"7\\\" kind=\\\"a\\\"/>\", 2u64, true) == ScanStatus.Ok\n    let capped = check_tag(\"<item a=\\\"1\\\" b=\\\"2\\\" c=\\\"3\\\"/>\", 2u64, true) == ScanStatus.TooMany\n    if ok && capped { 0u8 } else { 1u8 }\n}\n\ntest \"attributes within the cap scan cleanly\" {\n    assert check_tag(\"<item id=\\\"7\\\" kind=\\\"a\\\"/>\", 2u64, true) == ScanStatus.Ok\n}\n\ntest \"too many attributes hit the configured cap\" {\n    assert check_tag(\"<item a=\\\"1\\\" b=\\\"2\\\" c=\\\"3\\\"/>\", 2u64, true) == ScanStatus.TooMany\n}\n\ntest \"duplicate qualified names are rejected unless disabled\" {\n    assert check_tag(\"<item x=\\\"1\\\" x=\\\"2\\\"/>\", 4u64, true) == ScanStatus.BadAttribute\n    assert check_tag(\"<item x=\\\"1\\\" x=\\\"2\\\"/>\", 4u64, false) == ScanStatus.Ok\n}\n\ntest \"truncated and malformed tags report typed statuses\" {\n    assert check_tag(\"<item x=\\\"1\\\"\", 4u64, true) == ScanStatus.Truncated\n    assert check_tag(\"<item x=1/>\", 4u64, true) == ScanStatus.Bad\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"xml\", source: .Blood }]"
+}

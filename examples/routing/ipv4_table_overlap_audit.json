@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "ipv4_table_overlap_audit",
+  "title": "Collect matching IPv4 routes and prune one prefix",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "ipv4", "routing_table"],
+  "prompt": "Using `pkg/trie`, write `ipv4_route_audit(ip_text)` over an `Ipv4Table<u64>` that collects routes matching an address with `for_each_matching`, checks `overlaps` for a sibling and an outside block, removes one exact route, and checks `contains`. Test nested matches, a less specific address, and disjoint blocks.",
+  "body": "pub fn ipv4_route_audit(ip_text: str) -> (Vec<u64>, bool, bool, bool, u64) fails { trie.Error, std.Malformed } {\n    let t: trie.Ipv4Table<u64> = trie.Ipv4Table.new()\n    let lan = trie.Ipv4Net.parse(\"10.0.0.0/8\")?\n    let edge = trie.Ipv4Net.parse(\"10.1.0.0/16\")?\n    let branch = trie.Ipv4Net.parse(\"10.2.0.0/16\")?\n    let outside = trie.Ipv4Net.parse(\"192.168.0.0/16\")?\n    t.insert(lan, 8u64)\n    t.insert(edge, 16u64)\n    let matched: Vec<u64> = []\n    t.for_each_matching(std.sys.Ipv4Addr.parse(ip_text)?, |_net: trie.Ipv4Net, value: u64| {\n        matched.push(value)\n    })\n    let overlap = t.overlaps(branch)\n    let disjoint = t.overlaps(outside)\n    let removed = t.remove(edge) == Option.Some(16u64)\n    let exact_after = t.contains(edge)\n    (matched, overlap, disjoint, removed && !exact_after, t.len())\n}\n\npub fn main() -> u8 {\n    let got = ipv4_route_audit(\"10.1.2.3\") ?? (Vec.new<u64>(), false, true, false, 0u64)\n    if got.0 == [8u64, 16u64] && got.1 && !got.2 && got.3 && got.4 == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"nested IPv4 routes match a host address\" {\n    let got = ipv4_route_audit(\"10.1.2.3\")?\n    assert got.0 == [8u64, 16u64]\n    assert got.1\n}\n\ntest \"address in a sibling block matches only the supernet\" {\n    let got = ipv4_route_audit(\"10.2.0.5\")?\n    assert got.0 == [8u64]\n}\n\ntest \"outside blocks do not overlap and removed routes disappear\" {\n    let got = ipv4_route_audit(\"172.16.0.9\")?\n    assert got.0.len() == 0u64\n    assert !got.2\n    assert got.3\n    assert got.4 == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

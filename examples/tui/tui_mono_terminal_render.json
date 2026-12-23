@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_mono_terminal_render",
+  "title": "Render a spinner on a monochrome test terminal",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "testing",
+    "monochrome",
+    "spinner"
+  ],
+  "prompt": "Use `tui.TestApp.new_mono` to render a sync spinner in a monochrome terminal. Cycle eight spinner frames with a button, then test the frame wrap and that the monochrome ANSI frame contains no color SGR codes.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Next,\n}\n\n@derive(Copy)\npub struct State {\n    pub frame: u64 = 0u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => s.frame = (s.frame + 1u64) % 8u64,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        let glyph = tui.kit.spinner_glyph(s.frame)\n        v.text(\"Sync ${glyph}\", .{ bold: true })\n        v.button(\"next\", \"Next frame\", .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { frame: 7u64 }\n    apply(mut s, .Next)\n    if s.frame == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"next wraps spinner frames after eight steps\" {\n    let s = State { frame: 7u64 }\n    apply(mut s, .Next)\n    assert s.frame == 0u64\n    apply(mut s, .Next)\n    assert s.frame == 1u64\n}\n\ntest \"mono terminal renders text without color SGR\" {\n    let app = tui.TestApp.new_mono<Msg>(32u16, 6u16)\n    app.draw { mut v => draw(State {}, mut v) }\n    assert app.contains(\"Sync\")\n    assert app.ansi_len() > 0u64\n    let ansi = app.ansi_str()\n    assert !ansi.contains(\"38;\")\n    assert !ansi.contains(\"48;\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

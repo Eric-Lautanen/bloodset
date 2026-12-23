@@ -1,0 +1,11 @@
+{
+  "category": "sketches",
+  "slug": "sketch_prehashed_entry_points",
+  "title": "Use precomputed hashes across sketches",
+  "difficulty": "intermediate",
+  "tags": ["sketches", "sketch", "pkg/sketch", "hashing", "entry_points"],
+  "prompt": "Using `pkg/sketch`, write `hash_entry_summary()` that hashes one key with `hash64_bytes` and `hash128_bytes`, then feeds the hashes into `Bloom.insert_hash`, `Cuckoo.insert_hash` and `remove_hash`, and `CountMin.add_hash`. Test Bloom membership, Cuckoo removal, Count-Min counts, and missing hash behavior.",
+  "body": "pub fn hash_entry_summary() -> (bool, bool, bool, u64) fails { sketch.Error } {\n    let bloom = sketch.Bloom.with_fpr(64u64, 0.01, 11u64)?\n    let cuckoo = sketch.Cuckoo.with_fingerprint(64u64, .Bits12, 11u64)?\n    let cm = sketch.CountMin.with_dimensions(32u64, 3u64, 11u64)?\n    let h = sketch.hash64_bytes(\"session:42\", 11u64)\n    let pair = sketch.hash128_bytes(\"session:42\", 11u64)\n    bloom.insert_hash(h)\n    cuckoo.insert_hash(h)?\n    cm.add_hash(pair.0, pair.1, 3u64)\n    let bloom_ok = bloom.contains_hash(h)\n    let cuckoo_ok = cuckoo.contains_hash(h)\n    let removed = cuckoo.remove_hash(h)\n    let gone = !cuckoo.contains_hash(h)\n    let count = cm.estimate_hash(pair.0, pair.1)\n    (bloom_ok, cuckoo_ok && removed && gone, count >= 3u64, count)\n}\n\npub fn main() -> u8 {\n    let got = hash_entry_summary() ?? (false, false, false, 0u64)\n    if got.0 && got.1 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"prehashed keys enter Bloom and Cuckoo filters\" {\n    let got = hash_entry_summary()?\n    assert got.0\n    assert got.1\n}\n\ntest \"Count-Min hash entry estimates the inserted count\" {\n    let got = hash_entry_summary()?\n    assert got.2\n    assert got.3 == 3u64\n}\n\ntest \"missing prehashed keys stay absent\" {\n    let bloom = sketch.Bloom.with_fpr(64u64, 0.01, 11u64)?\n    let h = sketch.hash64_bytes(\"session:42\", 11u64)\n    let missing = sketch.hash64_bytes(\"session:99\", 11u64)\n    assert !bloom.contains_hash(h)\n    bloom.insert_hash(h)\n    assert bloom.contains_hash(h)\n    assert !bloom.contains_hash(missing)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

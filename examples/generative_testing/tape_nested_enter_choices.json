@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_nested_enter_choices",
+  "title": "Drive nested draws with Tape.enter and step_in",
+  "difficulty": "beginner",
+  "tags": ["generative_testing", "tape", "nesting", "draw"],
+  "prompt": "Write `enter_sequence(draws)` that replays `draws`, loops three times with `step_in()`, records `enter()`, and calls `leave()`. Return the entered flags and the used draw count. Test replayed choices, that `step_in` and `leave` consume no draws, and that `bool()` still reads the next recorded choice.",
+  "body": "pub fn enter_sequence(draws: Vec<u64>) -> (Vec<bool>, u64) {\n    let t: std.Tape = std.Tape.replaying(draws)\n    let out: Vec<bool> = []\n    let i = 0u64\n    while i < 3u64 {\n        t.step_in()\n        out.push(t.enter())\n        t.leave()\n        i += 1u64\n    }\n    (out, std.Tape.used_draws(t).len())\n}\n\npub fn main() -> u8 {\n    let (flags, used) = enter_sequence([0u64, 1u64, 1u64])\n    if flags == [false, true, true] && used == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"enter reads one choice per nested value\" {\n    assert enter_sequence([0u64, 1u64, 1u64]) == ([false, true, true], 3u64)\n}\n\ntest \"step_in and leave do not consume draws\" {\n    let t: std.Tape = std.Tape.replaying([1u64])\n    t.step_in()\n    t.step_in()\n    t.leave()\n    t.leave()\n    t.leave()\n    assert std.Tape.used_draws(t).len() == 0u64\n    assert t.bool()\n    assert std.tape.check_exact(t) is Option.None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

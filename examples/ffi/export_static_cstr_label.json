@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_static_cstr_label",
+  "title": "Export a static CStr label function to C",
+  "difficulty": "beginner",
+  "tags": [
+    "ffi",
+    "export",
+    "cstr",
+    "c_abi"
+  ],
+  "prompt": "With `ffi: Ffi {}` in the manifest, export `blood_version_label()` returning a `std.ffi.CStr` built from `cstr_static(\"blood-ffi-0.0.20\")`. Test text, byte length, non-zero pointer, and that repeated calls return the same static address.",
+  "body": "@export(\"blood_version_label\")\npub fn blood_version_label() -> std.ffi.CStr {\n    std.ffi.cstr_static(\"blood-ffi-0.0.20\")\n}\n\npub fn main() -> u8 {\n    let label = blood_version_label()\n    let text = label.to_str() ?? \"bad\"\n    if text == \"blood-ffi-0.0.20\"\n        && label.len() == 16u64\n        && label.as_ptr() != 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"exported label returns the static text and length\" {\n    let label = blood_version_label()\n    assert label.to_str()? == \"blood-ffi-0.0.20\"\n    assert label.len() == 16u64\n    assert label.as_ptr() != 0u64\n}\n\ntest \"repeated calls share the static CStr address\" {\n    let first = blood_version_label()\n    let second = blood_version_label()\n    assert first.as_ptr() == second.as_ptr()\n    assert first.to_str()? == second.to_str()?\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi { symbols: [\"blood_version_label\"] }"
+}

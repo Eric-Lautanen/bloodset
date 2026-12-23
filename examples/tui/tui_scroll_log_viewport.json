@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_scroll_log_viewport",
+  "title": "Scroll a deploy log inside a TUI viewport",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "scroll",
+    "viewport",
+    "log"
+  ],
+  "prompt": "Use `v.scroll` with `offset_y` to show a long deploy log in a fixed-height viewport. Add Up and Down buttons with clamped offset state, then test the clamps and that offset 4 shows the later lines without the first line.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Down,\n    Up,\n}\n\n@derive(Copy)\npub struct State {\n    pub offset: u32 = 0u32,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Down => if s.offset < 4u32 { s.offset += 1u32 },\n        .Up => if s.offset > 0u32 { s.offset -= 1u32 },\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, padding: .all(1), gap: 1) { mut v =>\n        v.text(\"Deploy log\", .{ bold: true })\n        v.scroll(\"log\", width: .Fill, height: .fixed(6), border: .Single, padding: .x(1), offset_y: s.offset, scrollbar: true) { mut v =>\n            v.text(\"line 1\", .{})\n            v.text(\"line 2\", .{})\n            v.text(\"line 3\", .{})\n            v.text(\"line 4\", .{})\n            v.text(\"line 5\", .{})\n            v.text(\"line 6\", .{})\n            v.text(\"line 7\", .{})\n            v.text(\"line 8\", .{})\n        }\n        v.row(tui.Box { gap: 1 }) { mut v =>\n            v.button(\"up\", \"Up\", .Up)\n            v.button(\"down\", \"Down\", .Down)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Down)\n    if s.offset == 1u32 { 0u8 } else { 1u8 }\n}\n\ntest \"scroll offset clamps at top and bottom\" {\n    let s = State {}\n    apply(mut s, .Up)\n    assert s.offset == 0u32\n    let i = 0u64\n    while i < 6u64 {\n        apply(mut s, .Down)\n        i += 1u64\n    }\n    assert s.offset == 4u32\n    apply(mut s, .Up)\n    assert s.offset == 3u32\n}\n\ntest \"scrolled log shows later lines and clips the first\" {\n    let s = State { offset: 4u32 }\n    let app = tui.TestApp.new<Msg>(44u16, 12u16)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Deploy log\")\n    assert app.contains(\"line 5\")\n    assert app.contains(\"line 8\")\n    assert !app.contains(\"line 1\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

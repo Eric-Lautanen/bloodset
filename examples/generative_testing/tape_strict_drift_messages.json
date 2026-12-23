@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_strict_drift_messages",
+  "title": "Name strict witness drift from width and tail checks",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "replay", "witness"],
+  "prompt": "Write `strict_width_problem()`, `strict_tail_problem()`, and `strict_exact_problem()` using `std.Tape.replaying_strict` and `std.tape.check_exact`. `strict_width_problem` draws `pick(5)` from a witness holding `[7]`; `strict_tail_problem` draws `pick(4)` once from `[1, 2]`; `strict_exact_problem` draws `pick(4)` from `[3]`. Return the exactness report text or `\"exact\"`. Test a width mismatch, unread trailing draws, and a fully consumed witness.",
+  "body": "pub fn strict_width_problem() -> str {\n    let t: std.Tape = std.Tape.replaying_strict([7u64])\n    let _ = t.pick(5u64)\n    std.tape.check_exact(t) ?? \"exact\"\n}\n\npub fn strict_tail_problem() -> str {\n    let t: std.Tape = std.Tape.replaying_strict([1u64, 2u64])\n    let _ = t.pick(4u64)\n    std.tape.check_exact(t) ?? \"exact\"\n}\n\npub fn strict_exact_problem() -> str {\n    let t: std.Tape = std.Tape.replaying_strict([3u64])\n    let _ = t.pick(4u64)\n    std.tape.check_exact(t) ?? \"exact\"\n}\n\npub fn main() -> u8 {\n    if strict_width_problem() == \"witness draw 0 does not fit width 5\"\n        && strict_tail_problem() == \"witness holds 2 draws, the run read 1\"\n        && strict_exact_problem() == \"exact\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a draw wider than the recorded slot reports the slot and width\" {\n    assert strict_width_problem() == \"witness draw 0 does not fit width 5\"\n}\n\ntest \"unread trailing draws are reported by held and read counts\" {\n    assert strict_tail_problem() == \"witness holds 2 draws, the run read 1\"\n}\n\ntest \"a fully consumed strict witness reports exact\" {\n    assert strict_exact_problem() == \"exact\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

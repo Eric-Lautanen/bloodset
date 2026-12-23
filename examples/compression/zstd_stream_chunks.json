@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zstd_stream_chunks",
+  "title": "Decode zstd frames fed in small chunks",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "zstd",
+    "streaming",
+    "decoder"
+  ],
+  "prompt": "Using `std.compress.zstd.Decoder`, write `unpack_zstd_chunks(packed, chunk_size, max_out)` that creates a decoder with `Decoder.with_options(DecodeOptions { max_out })`, feeds the stream in chunk-sized slices with `Decoder.push`, calls `Decoder.finish`, and returns decoded bytes, frame count, and total decoded bytes. Test 3-byte and 1-byte chunks, and check that a tight output cap fails with `OutputTooLarge`.",
+  "body": "pub fn unpack_zstd_chunks(packed: [u8], chunk_size: u64, max_out: u64) -> (Vec<u8>, u64, u64) fails { std.compress.zstd.Error } {\n    let options = std.compress.zstd.DecodeOptions { max_out }\n    let decoder = std.compress.zstd.Decoder.with_options(options)\n    let out: Vec<u8> = []\n    let at = 0u64\n    while at < packed.len {\n        let end = if at + chunk_size < packed.len { at + chunk_size } else { packed.len }\n        decoder.push(packed[at..end], mut out)?\n        at = end\n    }\n    let frames = decoder.frames()\n    let total = decoder.finish(mut out)?\n    (out, frames, total)\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"zstd streaming decoder payload with repeated repeated words\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let got = unpack_zstd_chunks(packed.view_of(), 3u64, 4096u64) ?? (Vec.new<u8>(), 0u64, 0u64)\n    if got.1 == 1u64 && got.2 == raw.len() && std.bytes.eq(got.0.view_of(), raw.view_of()) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"three-byte chunks decode one zstd frame\" {\n    let raw = std.bytes.of_str(\"chunked zstd decoder stream payload\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let got = unpack_zstd_chunks(packed.view_of(), 3u64, 4096u64)?\n    assert got.1 == 1u64\n    assert got.2 == raw.len()\n    assert std.bytes.eq(got.0.view_of(), raw.view_of())\n}\n\ntest \"one-byte chunks decode the same payload\" {\n    let raw = std.bytes.of_str(\"byte by byte zstd stream\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let got = unpack_zstd_chunks(packed.view_of(), 1u64, 4096u64)?\n    assert got.1 == 1u64\n    assert std.bytes.eq(got.0.view_of(), raw.view_of())\n}\n\ntest \"a cap one byte short fails OutputTooLarge\" {\n    let raw = std.bytes.of_str(\"zstd bounded streaming output cap check\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let refused: bool = try {\n        let _ = unpack_zstd_chunks(packed.view_of(), 4u64, raw.len() - 1u64)?\n        false\n    } catch {\n        std.compress.zstd.Error.BadMagic => false,\n        std.compress.zstd.Error.Corrupt => false,\n        std.compress.zstd.Error.OutputTooLarge => true,\n        std.compress.zstd.Error.UnsupportedDict => false,\n        std.compress.zstd.Error.DictMismatch => false,\n        std.compress.zstd.Error.WindowTooLarge => false,\n        std.compress.zstd.Error.ChecksumMismatch => false,\n        std.compress.zstd.Error.Truncated => false,\n    }\n    assert refused\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

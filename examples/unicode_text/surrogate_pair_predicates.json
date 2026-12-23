@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "surrogate_pair_predicates",
+  "title": "Classify UTF-16 surrogates and combine valid pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "utf16",
+    "surrogates",
+    "std.utf16"
+  ],
+  "prompt": "Define `SurrogateKind { Other, High, Low }` and write `classify_unit(u)` using `std.utf16.is_high_surrogate` and `is_low_surrogate`. Also write `pair_scalar(hi, lo) -> Option<u32>` using `surrogate_scalar` only for valid ordered pairs. Test boundary units around both ranges, a reference pair, min/max pairs, and rejected pairs.",
+  "body": "@derive(Copy, Eq)\npub enum SurrogateKind {\n    Other,\n    High,\n    Low,\n}\n\npub fn classify_unit(u: u16) -> SurrogateKind {\n    if std.utf16.is_high_surrogate(u) {\n        SurrogateKind.High\n    } else if std.utf16.is_low_surrogate(u) {\n        SurrogateKind.Low\n    } else {\n        SurrogateKind.Other\n    }\n}\n\npub fn pair_scalar(hi: u16, lo: u16) -> Option<u32> {\n    if std.utf16.is_high_surrogate(hi) && std.utf16.is_low_surrogate(lo) {\n        Option.Some(std.utf16.surrogate_scalar(hi, lo))\n    } else {\n        Option.None\n    }\n}\n\npub fn main() -> u8 {\n    let pair = pair_scalar(0xD83Du16, 0xDCA5u16)\n    if classify_unit(0xDC00u16) == SurrogateKind.Low\n        && pair == Option.Some(0x1F4A5u32) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"surrogate ranges include only D800..DBFF and DC00..DFFF\" {\n    assert classify_unit(0xD7FFu16) == SurrogateKind.Other\n    assert classify_unit(0xD800u16) == SurrogateKind.High\n    assert classify_unit(0xDBFFu16) == SurrogateKind.High\n    assert classify_unit(0xDC00u16) == SurrogateKind.Low\n    assert classify_unit(0xDFFFu16) == SurrogateKind.Low\n    assert classify_unit(0xE000u16) == SurrogateKind.Other\n}\n\ntest \"valid high-low pairs map to supplementary scalars\" {\n    assert pair_scalar(0xD83Du16, 0xDCA5u16) == Option.Some(0x1F4A5u32)\n    assert pair_scalar(0xD800u16, 0xDC00u16) == Option.Some(0x10000u32)\n    assert pair_scalar(0xDBFFu16, 0xDFFFu16) == Option.Some(0x10FFFFu32)\n}\n\ntest \"non-surrogates and reversed pairs are rejected\" {\n    assert pair_scalar(0x0041u16, 0x0042u16) == Option.None\n    assert pair_scalar(0xDCA5u16, 0xD83Du16) == Option.None\n    assert pair_scalar(0xD800u16, 0xD800u16) == Option.None\n    assert pair_scalar(0xDC00u16, 0xDC00u16) == Option.None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

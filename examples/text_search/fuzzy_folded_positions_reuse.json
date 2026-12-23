@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_folded_positions_reuse",
+  "title": "Reuse a folded fuzzy matcher and positions vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "positions",
+    "folding"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `folded_positions(matcher, needle, hay, mode, out)` around `fold_of` and `Matcher.match_indices_folded_into`, appending positions to caller-owned `out`, and `folded_score(matcher, needle, hay, mode)` around `score_only_folded`. Test that positions append without clearing earlier entries, a miss leaves `out` untouched, smart case stays sensitive for uppercase needles, insensitive folding matches mixed case, and folded scores agree.",
+  "body": "pub fn folded_positions(mut matcher: fuzzy.Matcher, needle: str, hay: str, mode: fuzzy.CaseMode, mut out: Vec<u64>) -> Option<i64> {\n    let fold = fuzzy.fold_of(mode, needle)\n    matcher.match_indices_folded_into(needle, hay, fold, mut out)\n}\n\npub fn folded_score(mut matcher: fuzzy.Matcher, needle: str, hay: str, mode: fuzzy.CaseMode) -> Option<i64> {\n    let fold = fuzzy.fold_of(mode, needle)\n    matcher.score_only_folded(needle, hay, fold)\n}\n\npub fn main() -> u8 {\n    let matcher = fuzzy.Matcher.new(.Smart)\n    let positions: Vec<u64> = [99u64]\n    let score = folded_positions(mut matcher, \"star\", \"src/star_fold\", .Smart, mut positions)\n    let scorer = fuzzy.Matcher.new(.Smart)\n    let ok = positions.len() == 5u64 && positions[0u64] == 99u64 && score == folded_score(mut scorer, \"star\", \"src/star_fold\", .Smart)\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"folded positions append to the caller vector\" {\n    let matcher = fuzzy.Matcher.new(.Smart)\n    let positions: Vec<u64> = [99u64]\n    let score = folded_positions(mut matcher, \"fzy\", \"src/fuzzy/fuzzy.blood\", .Smart, mut positions)\n    assert score is .Some(_)\n    assert positions.len() == 4u64\n    assert positions[0u64] == 99u64\n    assert positions[1u64] < positions[2u64] && positions[2u64] < positions[3u64]\n}\n\ntest \"a miss leaves existing output untouched\" {\n    let matcher = fuzzy.Matcher.new(.Smart)\n    let positions: Vec<u64> = [7u64, 8u64]\n    let score = folded_positions(mut matcher, \"qqq\", \"src/fuzzy/fuzzy.blood\", .Smart, mut positions)\n    assert score is .None\n    assert positions == [7u64, 8u64]\n}\n\ntest \"smart case is sensitive for uppercase needles and insensitive folds match\" {\n    let matcher = fuzzy.Matcher.new(.Smart)\n    let out: Vec<u64> = []\n    assert folded_positions(mut matcher, \"K\", \"k\", .Smart, mut out) is .None\n    assert out.len() == 0u64\n    assert folded_positions(mut matcher, \"K\", \"k\", .Insensitive, mut out) is .Some(_)\n    assert out == [0u64]\n}\n\ntest \"folded positions and folded score agree\" {\n    let positions: Vec<u64> = []\n    let matcher = fuzzy.Matcher.new(.Insensitive)\n    let score = folded_positions(mut matcher, \"Fzy\", \"src/fuzzy\", .Insensitive, mut positions)\n    let scorer = fuzzy.Matcher.new(.Insensitive)\n    let folded = folded_score(mut scorer, \"Fzy\", \"src/fuzzy\", .Insensitive)\n    assert score == folded\n    assert score is .Some(_)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

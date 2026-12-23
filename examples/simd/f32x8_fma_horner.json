@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "f32x8_fma_horner",
+  "title": "Evaluate a quadratic across eight lanes with f32x8 fma",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "f32x8",
+    "fma",
+    "polynomial"
+  ],
+  "prompt": "Write `eval_quadratic(xs: [f32; 8], a: f32, b: f32, c: f32) -> [f32; 8]` that evaluates `a*x*x + b*x + c` with two `std.simd.f32x8.fma` calls in Horner form. Test integer lanes exactly, fractional lanes with a tolerance, and symmetric inputs.",
+  "body": "pub fn eval_quadratic(xs: [f32; 8], a: f32, b: f32, c: f32) -> [f32; 8] {\n    let x: simd<f32, 8> = std.simd.f32x8.from_array(xs)\n    let va: simd<f32, 8> = std.simd.f32x8.splat(a)\n    let vb: simd<f32, 8> = std.simd.f32x8.splat(b)\n    let vc: simd<f32, 8> = std.simd.f32x8.splat(c)\n    let inner = std.simd.f32x8.fma(x, va, vb)\n    std.simd.f32x8.fma(x, inner, vc).to_array()\n}\n\npub fn main() -> u8 {\n    let xs: [f32; 8] = [0.0f32, 1.0f32, 2.0f32, 3.0f32, 4.0f32, 5.0f32, 6.0f32, 7.0f32]\n    let got = eval_quadratic(xs, 2.0f32, 3.0f32, 4.0f32)\n    if got[0u64] == 4.0f32 && got[1u64] == 9.0f32 && got[2u64] == 18.0f32 && got[3u64] == 31.0f32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"integer lanes evaluate the quadratic exactly\" {\n    let xs: [f32; 8] = [0.0f32, 1.0f32, 2.0f32, -1.0f32, 3.0f32, -2.0f32, 4.0f32, -3.0f32]\n    let got = eval_quadratic(xs, 2.0f32, 3.0f32, 4.0f32)\n    assert got == [4.0f32, 9.0f32, 18.0f32, 3.0f32, 31.0f32, 6.0f32, 48.0f32, 13.0f32]\n}\n\ntest \"fractional lanes stay close to the scalar polynomial\" {\n    let xs: [f32; 8] = [0.5f32, -0.5f32, 1.5f32, -1.5f32, 2.5f32, -2.5f32, 0.25f32, -0.25f32]\n    let got = eval_quadratic(xs, 2.0f32, 3.0f32, 4.0f32)\n    let tol: f32 = 0.0001f32\n    assert (got[0u64] - 6.0f32).abs() < tol\n    assert (got[1u64] - 3.0f32).abs() < tol\n    assert (got[2u64] - 13.0f32).abs() < tol\n    assert (got[3u64] - 4.0f32).abs() < tol\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

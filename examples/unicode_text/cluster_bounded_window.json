@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "cluster_bounded_window",
+  "title": "Clip grapheme clusters at an explicit byte limit",
+  "difficulty": "advanced",
+  "tags": [
+    "unicode_text",
+    "grapheme",
+    "cluster_bounded",
+    "window"
+  ],
+  "prompt": "Using `std.text.cluster_bounded`, write `bounded_next(text, at, limit)` returning `(cluster.end, cluster.width)` for the cluster starting at byte `at` and never passing `limit`. Test a limit that cuts before a combining mark, a complete combining cluster, CJK width, CRLF width zero, emoji width, empty text, and an `at` past the limit.",
+  "body": "pub fn bounded_next(text: str, at: u64, limit: u64) -> (u64, u64) {\n    let cluster = std.text.cluster_bounded(text, at, limit)\n    (cluster.end, cluster.width)\n}\n\npub fn main() -> u8 {\n    let text = \"e\\u{301}\\u{4e2d}\\r\\n\\u{1f525}\"\n    if bounded_next(text, 0u64, 1u64) == (1u64, 1u64)\n        && bounded_next(text, 0u64, 3u64) == (3u64, 1u64)\n        && bounded_next(text, 3u64, 9u64) == (6u64, 2u64)\n        && bounded_next(text, 6u64, 9u64) == (8u64, 0u64)\n        && bounded_next(text, 8u64, 12u64) == (12u64, 2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"limit before a combining mark ends the cluster early\" {\n    let text = \"e\\u{301}\"\n    assert bounded_next(text, 0u64, 1u64) == (1u64, 1u64)\n    assert bounded_next(text, 0u64, 3u64) == (3u64, 1u64)\n}\n\ntest \"CJK, CRLF, and emoji clusters keep their widths\" {\n    let text = \"\\u{4e2d}\\r\\n\\u{1f525}\"\n    assert bounded_next(text, 0u64, 3u64) == (3u64, 2u64)\n    assert bounded_next(text, 3u64, 5u64) == (5u64, 0u64)\n    assert bounded_next(text, 5u64, 9u64) == (9u64, 2u64)\n}\n\ntest \"empty text and limits past the end are safe\" {\n    assert bounded_next(\"\", 0u64, 0u64) == (0u64, 0u64)\n    let text = \"a\"\n    assert bounded_next(text, 1u64, 0u64) == (0u64, 0u64)\n    assert bounded_next(text, 0u64, 99u64) == (1u64, 1u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

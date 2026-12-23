@@ -129,6 +129,30 @@ passes (unless the pipeline is run with `--no-tests`).
 `main` signature: `pub fn main() -> u8` (or `-> u8 needs { ... }` when it uses host
 services directly). `main` returning `0` is enough for UI/TUI/library examples.
 
+## 3b. Quality bar for new rows
+
+Before validation, read the Blood docs listed in §6 and self-review every draft against these rules:
+
+- **Real, clear code.** Make each example look like library or app code, not a puzzle. Keep
+  functions focused (split past ~60 lines), use short domain names (no file-scope prefixes), and
+  do not add helpers, types, or wrappers that only hide a std call.
+- **Reuse std and package APIs.** Use existing functions such as `std.bytes.eq`,
+  `std.bytes.Bytes.into_str_lossy`, `std.num.parse_*`, `std.slice`, or `pkg/*` codecs instead of
+  hand-rolling them. Do not reimplement a standard helper inside a row.
+- **Absence and failure are explicit.** Return `Option`/`fails { Error }` instead of sentinel
+  values (`255`, `0`, `""`) when absence is real. Catch named error variants and return a real
+  fallback; do not use `?? ""` or `?? []` only to hide an impossible failure. Keep structured error
+  fields and derive `Copy, Eq, std.Show` where they fit.
+- **Ownership and visibility.** Write `pub` on exported items and fields, `priv` on hidden items
+  and fields. Borrow with views, move values when ownership transfers, and clone only when an
+  owned copy is needed. Use `@derive(Copy)` on small copy structs. Never use `unsafe`.
+- **Tests prove behavior.** Use sentence test names, real inputs and reference vectors, and one
+  clear fact per assertion where practical. Cover boundaries, malformed input, and round trips.
+  Avoid filler tests that restate constants or only call `main`. Call public functions from
+  `main` so the lint gate sees real use.
+- **Stay distinct.** Check existing slugs, prompts, and code in the category before drafting. Each
+  row must add a new API surface or practical pattern, not a renamed copy of another row.
+
 ## 4. Engines and manifests
 
 - **`engine: "vm"`** (default): fast, supports fibers (`std.tasks.Tasks.Deterministic`), most `std` APIs, `std.sys.MemFs`/`Clock`/`Env.Test`/`Stdio.Capture` layers.
@@ -329,7 +353,7 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 3301 rows)
+## 5. Categories (46, 3403 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -379,7 +403,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 84
  |
-| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 82
+| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 91
  |
 | `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 87
  |
@@ -393,37 +417,37 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 101
  |
-| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 85
+| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 93
  |
-| `compression` | `std.compress.{gzip,deflate,zstd}` round trips, bounded decode, error enums | 16
+| `compression` | `std.compress.{gzip,deflate,zstd}` round trips, bounded decode, error enums | 22
  |
-| `simd` | `std.simd` `u8x16`/`u16x16`/`f32x8` chunks, masks, dot product, reduce | 16
+| `simd` | `std.simd` `u8x16`/`u16x16`/`f32x8` chunks, masks, dot product, reduce | 22
  |
-| `generative_testing` | `std.Tape` replay, `std.gen.open` service, `sometimes` events, `check_exact` | 14
+| `generative_testing` | `std.Tape` replay, `std.gen.open` service, `sometimes` events, `check_exact` | 20
  |
-| `performance` | `std.perf` heap counters, `Span` deltas, `Bencher` fixed batches, `ratio_ci_95` | 14
+| `performance` | `std.perf` heap counters, `Span` deltas, `Bencher` fixed batches, `ratio_ci_95` | 20
  |
-| `float_math` | `std.f64` hypot/atan2, lerp/smoothstep/clamp, exp/log/pow, rounding/bits | 16
+| `float_math` | `std.f64` hypot/atan2, lerp/smoothstep/clamp, exp/log/pow, rounding/bits | 21
  |
-| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 16
+| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 21
  |
-| `ffi` | `std.ffi` CStr, `StringPool`, `CSize`, null ptrs, `@export` C ABI fns | 16
+| `ffi` | `std.ffi` CStr, `StringPool`, `CSize`, null ptrs, `@export` C ABI fns | 22
  |
-| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 15
+| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 21
  |
-| `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 20
+| `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 26
  |
-| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 25
+| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 30
  |
-| `text_search` | `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 25
+| `text_search` | `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 30
  |
-| `graph_algorithms` | `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 24
+| `graph_algorithms` | `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 30
  |
-| `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 22
+| `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 28
  |
-| `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 26
+| `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 31
  |
-| `token_signing` | `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 21
+| `token_signing` | `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 27
  |
 
 ### API cheat sheet (verified on Blood 0.0.20)

@@ -1,0 +1,11 @@
+{
+  "category": "sketches",
+  "slug": "dense_words_and_toggles",
+  "title": "Inspect and edit dense bitmap words",
+  "difficulty": "intermediate",
+  "tags": ["sketches", "bitmap", "pkg/bitmap", "dense", "bits"],
+  "prompt": "Using `pkg/bitmap`, write `word_bitmap_report()` that builds a `Dense` bitmap with `from_words`, toggles two bits, flips a range, shrinks storage, and reports word length, bits set, first word, bounds, next-set, rank, and select values. Test trailing-zero trimming, range edits, and clearing.",
+  "body": "pub fn word_bitmap_report() -> (u64, u64, bool, bool, u64) fails { bitmap.Error } {\n    let d = bitmap.Dense.from_words([11u64, 0u64, 4u64])?\n    let removed = d.toggle(1u64)\n    let added = d.toggle(5u64)\n    d.flip_range(3u64, 5u64)\n    d.shrink_to_fit()\n    let raw: [u64] = d.words()\n    let first_word = raw[0u64]\n    let shape_ok = d.min() == Option.Some(0u64) && d.max() == Option.Some(130u64)\n        && d.next_set(1u64) == Option.Some(4u64)\n    let rank_ok = d.rank(5u64) == 3u64 && d.select(2u64) == Option.Some(5u64)\n    (d.word_len(), d.len(), !removed && added, shape_ok && rank_ok, first_word)\n}\n\npub fn main() -> u8 {\n    let got = word_bitmap_report() ?? (0u64, 0u64, false, false, 0u64)\n    if got.0 == 3u64 && got.1 == 4u64 && got.2 && got.3 && got.4 == 49u64 { 0u8 } else { 1u8 }\n}\n\ntest \"from_words trims trailing zero words\" {\n    let d = bitmap.Dense.from_words([7u64, 0u64, 0u64])?\n    assert d.word_len() == 1u64\n    assert d.len() == 3u64\n}\n\ntest \"toggle and flip_range update membership and rank\" {\n    let got = word_bitmap_report()?\n    assert got.1 == 4u64\n    assert got.2\n    assert got.3\n    assert got.4 == 49u64\n}\n\ntest \"clear empties a dense bitmap and keeps it reusable\" {\n    let d = bitmap.Dense.from_range(4u64, 9u64)?\n    assert d.len() == 5u64\n    d.clear()\n    assert d.is_empty()\n    assert d.len() == 0u64\n    assert d.insert(7u64)\n    assert d.contains(7u64)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}

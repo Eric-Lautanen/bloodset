@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "deflate_scratch_roundtrip",
+  "title": "Reuse deflate scratch buffers across payloads",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "deflate",
+    "scratch",
+    "allocation"
+  ],
+  "prompt": "Using `std.compress.deflate`, write `roundtrip_payloads(payloads: [str]) -> Vec<str>` that creates one `CompressScratch` and one `InflateScratch`, compresses each payload with `deflate_with_scratch_into`, decodes it with `inflate_with_scratch_into`, resets both scratch buffers between payloads, and returns the decoded texts. Test two different payloads and an empty payload.",
+  "body": "pub fn roundtrip_payloads(payloads: [str]) -> Vec<str> fails { std.compress.deflate.Error, std.Malformed } {\n    let cscratch = std.compress.deflate.CompressScratch.new()\n    let iscratch = std.compress.deflate.InflateScratch.new()\n    let texts: Vec<str> = []\n    for payload in payloads {\n        let raw = std.bytes.of_str(payload)\n        let packed: Vec<u8> = []\n        let written = std.compress.deflate.deflate_with_scratch_into(raw.view_of(), mut cscratch, mut packed)\n        let _ = written\n        let plain: Vec<u8> = []\n        let options = std.compress.deflate.Options { max_out: raw.len() + 16u64 }\n        let decoded = std.compress.deflate.inflate_with_scratch_into(packed.view_of(), options, mut iscratch, mut plain)?\n        let _ = decoded\n        texts.push(std.bytes.to_str(plain.view_of())?)\n        std.compress.deflate.CompressScratch.reset(mut cscratch)\n        std.compress.deflate.InflateScratch.reset(mut iscratch)\n    }\n    texts\n}\n\npub fn main() -> u8 {\n    let got = roundtrip_payloads([\"first stream repeated repeated\", \"second stream\", \"\"]) ?? Vec.new<str>()\n    if got.len() == 3u64 && got[0u64] == \"first stream repeated repeated\" && got[1u64] == \"second stream\" && got[2u64] == \"\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"two payloads round-trip through reused scratch buffers\" {\n    let got = roundtrip_payloads([\"alpha alpha alpha\", \"beta gamma beta\"])?\n    assert got.len() == 2u64\n    assert got[0u64] == \"alpha alpha alpha\"\n    assert got[1u64] == \"beta gamma beta\"\n}\n\ntest \"empty payload round-trips after a full payload\" {\n    let got = roundtrip_payloads([\"full payload before empty\", \"\"])?\n    assert got.len() == 2u64\n    assert got[0u64] == \"full payload before empty\"\n    assert got[1u64] == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

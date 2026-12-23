@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_skip_level_heights",
+  "title": "Assign skip-list node levels with seeded draws",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "skip_list",
+    "height"
+  ],
+  "prompt": "Use `Rng.below(4)` to promote skip-list nodes while the draw is zero. Write `skip_levels(seed, nodes, max_level)` returning each node's level from 1 up to `max_level`, review it from `main`, and test the cap, determinism, zero nodes, and zero max level.",
+  "body": "pub fn skip_levels(seed: u64, nodes: u64, max_level: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if max_level == 0u64 {\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    let i = 0u64\n    while i < nodes {\n        let level = 1u64\n        while level < max_level && rng.below(4u64) == 0u64 {\n            level += 1u64\n        }\n        out.push(level)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let levels = skip_levels(12u64, 100u64, 10u64)\n    let in_range = levels.len() == 100u64\n    for level in levels {\n        if level == 0u64 || level > 10u64 {\n            in_range = false\n        }\n    }\n    if in_range { 0u8 } else { 1u8 }\n}\n\ntest \"skip levels stay between one and the cap\" {\n    let levels = skip_levels(12u64, 200u64, 8u64)\n    assert levels.len() == 200u64\n    let elevated = 0u64\n    for level in levels {\n        assert level >= 1u64 && level <= 8u64\n        if level > 1u64 {\n            elevated += 1u64\n        }\n    }\n    assert elevated > 0u64\n}\n\ntest \"skip levels repeat and handle empty limits\" {\n    assert skip_levels(12u64, 50u64, 6u64) == skip_levels(12u64, 50u64, 6u64)\n    assert skip_levels(12u64, 0u64, 6u64).is_empty()\n    assert skip_levels(12u64, 5u64, 0u64).is_empty()\n    assert skip_levels(12u64, 4u64, 1u64) == [1u64, 1u64, 1u64, 1u64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

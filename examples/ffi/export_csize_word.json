@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_csize_word",
+  "title": "Export CSize echo and clamp functions to C",
+  "difficulty": "beginner",
+  "tags": [
+    "ffi",
+    "export",
+    "csize",
+    "c_abi"
+  ],
+  "prompt": "With `ffi: Ffi {}` in the manifest, export `blood_csize_echo(value)` returning its `std.ffi.CSize` argument and `blood_csize_clamp(value, limit)` returning the smaller CSize. Test round trips at zero, small, and large values, plus clamping below, at, and above the limit.",
+  "body": "@export(\"blood_csize_echo\")\npub fn blood_csize_echo(value: std.ffi.CSize) -> std.ffi.CSize {\n    value\n}\n\n@export(\"blood_csize_clamp\")\npub fn blood_csize_clamp(value: std.ffi.CSize, limit: std.ffi.CSize) -> std.ffi.CSize {\n    if value.to_u64() > limit.to_u64() {\n        limit\n    } else {\n        value\n    }\n}\n\npub fn main() -> u8 {\n    let seven = std.ffi.CSize.from_u64(7u64)\n    let limit = std.ffi.CSize.from_u64(5u64)\n    if blood_csize_echo(seven).to_u64() == 7u64\n        && blood_csize_clamp(seven, limit).to_u64() == 5u64\n        && blood_csize_clamp(limit, limit).to_u64() == 5u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"CSize echo preserves the full u64 range\" {\n    let values: Vec<u64> = [0u64, 1u64, 4096u64, 0x1_0000_0000u64, std.u64.MAX]\n    for value in values {\n        let wrapped = std.ffi.CSize.from_u64(value)\n        assert blood_csize_echo(wrapped).to_u64() == value\n    }\n}\n\ntest \"CSize clamp returns the smaller value at each boundary\" {\n    let limit = std.ffi.CSize.from_u64(100u64)\n    let low = std.ffi.CSize.from_u64(40u64)\n    let high = std.ffi.CSize.from_u64(140u64)\n    assert blood_csize_clamp(low, limit).to_u64() == 40u64\n    assert blood_csize_clamp(limit, limit).to_u64() == 100u64\n    assert blood_csize_clamp(high, limit).to_u64() == 100u64\n    let zero = std.ffi.CSize.from_u64(0u64)\n    assert blood_csize_clamp(high, zero).to_u64() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": "ffi: Ffi {}"
+}

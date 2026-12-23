@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_poisson_arrival_times",
+  "title": "Generate Poisson arrival times until a horizon",
+  "difficulty": "advanced",
+  "tags": [
+    "random",
+    "rng",
+    "poisson",
+    "simulation"
+  ],
+  "prompt": "Use `Rng.unit` and `std.f64.ln` to draw exponential inter-arrival gaps and collect arrival times before a horizon. Write `arrival_times(seed, rate, horizon)`, call it from `main`, and test ordering, horizon bounds, determinism, zero horizon, and non-positive rate.",
+  "body": "pub fn arrival_times(seed: u64, rate: f64, horizon: u64) -> Vec<f64> {\n    let out: Vec<f64> = []\n    if !(rate > 0.0f64) || horizon == 0u64 {\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    let limit = horizon.to_f64()\n    let now = 0.0f64\n    while now < limit {\n        let u = rng.unit()\n        let gap = -std.f64.ln(1.0f64 - u) / rate\n        now += gap\n        if now < limit {\n            out.push(now)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let times = arrival_times(12u64, 2.0f64, 10u64)\n    let ok = !times.is_empty()\n    let prev = 0.0f64\n    for t in times {\n        if t < prev || t >= 10.0f64 {\n            ok = false\n        }\n        prev = t\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"arrival times increase inside the horizon\" {\n    let times = arrival_times(12u64, 2.0f64, 10u64)\n    assert !times.is_empty() && times.len() < 80u64\n    let prev = 0.0f64\n    for t in times {\n        assert t >= prev && t < 10.0f64\n        prev = t\n    }\n}\n\ntest \"arrival times repeat and handle disabled inputs\" {\n    let a = arrival_times(12u64, 2.0f64, 10u64)\n    assert a == arrival_times(12u64, 2.0f64, 10u64)\n    assert arrival_times(12u64, 2.0f64, 0u64).is_empty()\n    assert arrival_times(12u64, 0.0f64, 10u64).is_empty()\n    assert arrival_times(12u64, -1.0f64, 10u64).is_empty()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

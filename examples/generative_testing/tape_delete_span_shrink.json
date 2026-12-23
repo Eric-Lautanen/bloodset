@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_delete_span_shrink",
+  "title": "Delete marked collection spans during shrinking",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "shrinking", "span"],
+  "prompt": "Write `delete_element(draws, len_slot, start, end)` that builds a `std.tape.Span` and calls `std.tape.delete_span`. Test deleting one element and stepping the length draw down, a zero-width span at the end, and invalid spans that must leave the record unchanged (inverted, past the end, or enclosing the length slot).",
+  "body": "pub fn delete_element(draws: Vec<u64>, len_slot: u64, start: u64, end: u64) -> Vec<u64> {\n    std.tape.delete_span(draws, std.tape.Span { len_slot, start, end })\n}\n\npub fn main() -> u8 {\n    let changed = delete_element([2u64, 10u64, 20u64, 30u64], 0u64, 1u64, 2u64)\n    if changed == [1u64, 20u64, 30u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"deleting an element also steps the length draw down\" {\n    assert delete_element([2u64, 10u64, 20u64], 0u64, 1u64, 3u64) == [1u64]\n    assert delete_element([2u64, 10u64, 20u64, 30u64], 0u64, 1u64, 2u64) == [1u64, 20u64, 30u64]\n}\n\ntest \"a zero-width span at the end still steps the length down\" {\n    assert delete_element([1u64, 10u64], 0u64, 2u64, 2u64) == [0u64, 10u64]\n    assert delete_element([0u64, 10u64], 0u64, 2u64, 2u64) == [0u64, 10u64]\n}\n\ntest \"invalid spans leave the record unchanged\" {\n    assert delete_element([2u64, 10u64, 20u64], 0u64, 3u64, 1u64) == [2u64, 10u64, 20u64]\n    assert delete_element([2u64, 10u64, 20u64], 0u64, 1u64, 9u64) == [2u64, 10u64, 20u64]\n    assert delete_element([2u64, 10u64, 20u64], 0u64, 0u64, 2u64) == [2u64, 10u64, 20u64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

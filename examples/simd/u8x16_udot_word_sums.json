@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u8x16_udot_word_sums",
+  "title": "Sum unsigned byte products into four u32 lanes with udot",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u8x16",
+    "udot",
+    "dot_product"
+  ],
+  "prompt": "Write `dot4(a: [u8; 16], b: [u8; 16]) -> [u32; 4]` using `std.simd.u8x16.udot` with a zero `u32x4` accumulator so each output lane sums four unsigned byte products. Add `dot_total(a, b) -> u32` summing the lanes. Test sequential bytes, maximum 255 byte products, and zero vectors.",
+  "body": "pub fn dot4(a: [u8; 16], b: [u8; 16]) -> [u32; 4] {\n    let va: simd<u8, 16> = std.simd.u8x16.from_array(a)\n    let vb: simd<u8, 16> = std.simd.u8x16.from_array(b)\n    let acc: simd<u32, 4> = std.simd.u32x4.splat(0u32)\n    std.simd.u8x16.udot(acc, va, vb).to_array()\n}\n\npub fn dot_total(a: [u8; 16], b: [u8; 16]) -> u32 {\n    let lanes = dot4(a, b)\n    lanes[0u64] + lanes[1u64] + lanes[2u64] + lanes[3u64]\n}\n\npub fn main() -> u8 {\n    let a: [u8; 16] = [1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8]\n    let b: [u8; 16] = [1u8; 16]\n    let lanes = dot4(a, b)\n    if lanes[0u64] == 10u32 && lanes[1u64] == 26u32 && lanes[2u64] == 42u32 && lanes[3u64] == 58u32 && dot_total(a, b) == 136u32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"four lane groups sum consecutive byte products\" {\n    let a: [u8; 16] = [1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8]\n    let b: [u8; 16] = [2u8; 16]\n    assert dot4(a, b) == [20u32, 52u32, 84u32, 116u32]\n    assert dot_total(a, b) == 272u32\n}\n\ntest \"largest byte products stay exact and zeros produce zeros\" {\n    let maxed: [u8; 16] = [255u8; 16]\n    assert dot4(maxed, maxed) == [260_100u32, 260_100u32, 260_100u32, 260_100u32]\n    assert dot_total(maxed, maxed) == 1_040_400u32\n    let zeros: [u8; 16] = [0u8; 16]\n    assert dot4(zeros, maxed) == [0u32; 4]\n    assert dot_total(zeros, maxed) == 0u32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

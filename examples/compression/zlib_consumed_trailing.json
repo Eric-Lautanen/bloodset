@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zlib_consumed_trailing",
+  "title": "Decode one zlib stream before trailing bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "zlib",
+    "deflate",
+    "consumed"
+  ],
+  "prompt": "Using `std.compress.deflate`, write `first_zlib_stream(packed, max_out)` that decodes one zlib-wrapped stream with `inflate_zlib_consumed_into` and returns the decoded bytes, bytes written, and consumed offset. Test that trailing bytes stay unconsumed, that two concatenated zlib streams decode in turn, and that a truncated stream fails with `Error.Truncated`.",
+  "body": "pub fn first_zlib_stream(packed: [u8], max_out: u64) -> (Vec<u8>, u64, u64) fails { std.compress.deflate.Error } {\n    let options = std.compress.deflate.Options { max_out }\n    let out: Vec<u8> = []\n    let info = std.compress.deflate.inflate_zlib_consumed_into(packed, options, mut out)?\n    (out, info.written, info.consumed)\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"first zlib stream\")\n    let packed = std.compress.deflate.deflate_zlib(raw.view_of())\n    let joined = packed.clone()\n    joined.push(7u8)\n    let got = first_zlib_stream(joined.view_of(), 1024u64) ?? (Vec.new<u8>(), 0u64, 0u64)\n    if got.1 == raw.len() && got.2 == packed.len() && std.bytes.eq(got.0.view_of(), raw.view_of()) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"trailing bytes stay after the consumed zlib stream\" {\n    let raw = std.bytes.of_str(\"payload before trailer\")\n    let packed = std.compress.deflate.deflate_zlib(raw.view_of())\n    let joined = packed.clone()\n    joined.push(7u8)\n    let got = first_zlib_stream(joined.view_of(), 1024u64)?\n    assert got.1 == raw.len()\n    assert got.2 == packed.len()\n    assert std.bytes.eq(got.0.view_of(), raw.view_of())\n    assert joined.view_of()[got.2] == 7u8\n}\n\ntest \"two zlib streams decode by advancing consumed offset\" {\n    let a = std.bytes.of_str(\"alpha zlib\")\n    let b = std.bytes.of_str(\"beta zlib\")\n    let pa = std.compress.deflate.deflate_zlib(a.view_of())\n    let pb = std.compress.deflate.deflate_zlib(b.view_of())\n    let joined = pa.clone()\n    joined.push_bytes(pb.view_of())\n    let first = first_zlib_stream(joined.view_of(), 1024u64)?\n    assert std.bytes.eq(first.0.view_of(), a.view_of())\n    let second = first_zlib_stream(joined.view_of()[first.2..joined.len()], 1024u64)?\n    assert std.bytes.eq(second.0.view_of(), b.view_of())\n    assert first.2 + second.2 == joined.len()\n}\n\ntest \"truncated zlib stream reports Truncated\" {\n    let raw = std.bytes.of_str(\"cut short zlib stream\")\n    let packed = std.compress.deflate.deflate_zlib(raw.view_of())\n    let cut: [u8] = packed.view_of()[0..packed.len() - 1u64]\n    let refused: bool = try {\n        let _ = first_zlib_stream(cut, 1024u64)?\n        false\n    } catch {\n        std.compress.deflate.Error.Malformed => false,\n        std.compress.deflate.Error.Truncated => true,\n        std.compress.deflate.Error.OutputTooLarge => false,\n        std.compress.deflate.Error.ChecksumMismatch => false,\n        std.compress.deflate.Error.BlockLimit => false,\n        std.compress.deflate.Error.UnsupportedDictionary => false,\n    }\n    assert refused\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

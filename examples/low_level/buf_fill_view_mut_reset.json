@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "buf_fill_view_mut_reset",
+  "title": "Reset and edit buffers through mutable views",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "mutable_view",
+    "reuse"
+  ],
+  "prompt": "Using `std.buf.fill`, `std.buf.view_of_mut`, and `std.buf.slice_u8_mut`, write `reset_round(mut scores, round)`, `lower_ascii(mut text)`, and `zero_window(mut raw, from, to)`. Test reuse of a score row, in-place ASCII lowercasing through a whole-buffer view, and zeroing only a byte window.",
+  "body": "pub fn reset_round(mut scores: buf<u64>, round: u64) -> u64 {\n    std.buf.fill<u64>(mut scores, 0u64)\n    scores.set(0u64, round)\n    scores.get(0u64)\n}\n\npub fn lower_ascii(mut text: buf<u8>) {\n    let view = std.buf.view_of_mut<u8>(mut text)\n    let i = 0u64\n    while i < view.len {\n        let b = view[i]\n        if b >= 65u8 && b <= 90u8 {\n            view[i] = b + 32u8\n        }\n        i += 1u64\n    }\n}\n\npub fn zero_window(mut raw: buf<u8>, from: u64, to: u64) {\n    let part = std.buf.slice_u8_mut(mut raw, from, to)\n    let i = 0u64\n    while i < part.len {\n        part[i] = 0u8\n        i += 1u64\n    }\n}\n\npub fn main() -> u8 {\n    let scores = std.buf.filled<u64>(3u64, 7u64)\n    let top = reset_round(mut scores, 5u64)\n    let text = std.buf.new<u8>()\n    std.buf.reserve<u8>(mut text, 5u64)\n    std.buf.copy_from_str(mut text, 0u64, \"Ab-C!\", 0u64, 5u64)\n    lower_ascii(mut text)\n    let raw = std.buf.filled<u8>(5u64, 1u8)\n    zero_window(mut raw, 1u64, 4u64)\n    let lowered = std.bytes.to_str(std.buf.view_of(text)) ?? \"bad\"\n    if top == 5u64\n        && scores.get(1u64) == 0u64\n        && scores.get(2u64) == 0u64\n        && lowered == \"ab-c!\"\n        && raw.get(0u64) == 1u8\n        && raw.get(1u64) == 0u8\n        && raw.get(3u64) == 0u8\n        && raw.get(4u64) == 1u8 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"fill resets a reused score row without changing length\" {\n    let scores = std.buf.filled<u64>(4u64, 9u64)\n    assert reset_round(mut scores, 12u64) == 12u64\n    assert scores.len() == 4u64\n    assert scores.get(0u64) == 12u64\n    assert scores.get(1u64) == 0u64 && scores.get(3u64) == 0u64\n    assert reset_round(mut scores, 3u64) == 3u64\n    assert scores.get(0u64) == 3u64 && scores.get(1u64) == 0u64\n}\n\ntest \"view_of_mut lowers ASCII letters in place\" {\n    let text = std.buf.new<u8>()\n    std.buf.reserve<u8>(mut text, 9u64)\n    std.buf.copy_from_str(mut text, 0u64, \"Bl-OOD 9!\", 0u64, 9u64)\n    lower_ascii(mut text)\n    assert std.bytes.to_str(std.buf.view_of(text))? == \"bl-ood 9!\"\n}\n\ntest \"slice_u8_mut zeroes only the selected window\" {\n    let raw = std.buf.filled<u8>(6u64, 7u8)\n    zero_window(mut raw, 2u64, 5u64)\n    assert raw.get(0u64) == 7u8 && raw.get(1u64) == 7u8\n    assert raw.get(2u64) == 0u8 && raw.get(3u64) == 0u8 && raw.get(4u64) == 0u8\n    assert raw.get(5u64) == 7u8\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

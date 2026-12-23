@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_clamp_rem_euclid_mix",
+  "title": "Blend and wrap single-precision values",
+  "difficulty": "beginner",
+  "tags": [
+    "float_math",
+    "f32",
+    "lerp",
+    "rem_euclid"
+  ],
+  "prompt": "Using `std.f32.lerp`, `smoothstep`, `rem_euclid`, `copysign`, and `clamp`, write `blend(a, b, t)`, `ease(edge0, edge1, x)`, `wrap_angle(x, turn)`, `signed_magnitude(x, magnitude)`, and `bounded(x, lo, hi)` in single precision. Test endpoints, negative modulo, and copied signs.",
+  "body": "pub fn blend(a: f32, b: f32, t: f32) -> f32 {\n    std.f32.lerp(a, b, t)\n}\n\npub fn ease(edge0: f32, edge1: f32, x: f32) -> f32 {\n    std.f32.smoothstep(edge0, edge1, x)\n}\n\npub fn wrap_angle(x: f32, turn: f32) -> f32 {\n    std.f32.rem_euclid(x, turn)\n}\n\npub fn signed_magnitude(x: f32, magnitude: f32) -> f32 {\n    std.f32.copysign(magnitude, x)\n}\n\npub fn bounded(x: f32, lo: f32, hi: f32) -> f32 {\n    std.f32.clamp(x, lo, hi)\n}\n\npub fn main() -> u8 {\n    let tol: f32 = 0.0001f32\n    if blend(10.0f32, 20.0f32, 0.25f32) == 12.5f32 && (wrap_angle(-0.25f32, 1.0f32) - 0.75f32).abs() < tol && (ease(0.0f32, 1.0f32, 0.5f32) - 0.5f32).abs() < tol && signed_magnitude(-3.5f32, 2.0f32) == -2.0f32 && bounded(20.0f32, 0.0f32, 10.0f32) == 10.0f32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"lerp and smoothstep hit their endpoints\" {\n    let tol: f32 = 0.0001f32\n    assert blend(10.0f32, 20.0f32, 0.0f32) == 10.0f32\n    assert blend(10.0f32, 20.0f32, 1.0f32) == 20.0f32\n    assert blend(10.0f32, 20.0f32, 0.25f32) == 12.5f32\n    assert ease(0.0f32, 1.0f32, 0.0f32) == 0.0f32\n    assert ease(0.0f32, 1.0f32, 1.0f32) == 1.0f32\n    assert (ease(0.0f32, 1.0f32, 0.5f32) - 0.5f32).abs() < tol\n    assert ease(0.0f32, 1.0f32, -2.0f32) == 0.0f32\n    assert ease(0.0f32, 1.0f32, 2.0f32) == 1.0f32\n}\n\ntest \"rem_euclid wraps negative angles into the turn\" {\n    let tol: f32 = 0.0001f32\n    assert (wrap_angle(-0.25f32, 1.0f32) - 0.75f32).abs() < tol\n    assert (wrap_angle(2.25f32, 1.0f32) - 0.25f32).abs() < tol\n    assert wrap_angle(-1.0f32, 1.0f32).abs() < tol\n}\n\ntest \"clamp and copysign keep bounds and sign\" {\n    assert bounded(5.0f32, 0.0f32, 10.0f32) == 5.0f32\n    assert bounded(-1.0f32, 0.0f32, 10.0f32) == 0.0f32\n    assert bounded(20.0f32, 0.0f32, 10.0f32) == 10.0f32\n    assert signed_magnitude(-3.5f32, 2.0f32) == -2.0f32\n    assert signed_magnitude(3.5f32, 2.0f32) == 2.0f32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

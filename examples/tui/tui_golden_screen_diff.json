@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_golden_screen_diff",
+  "title": "Check screen rows with golden line diffs",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "testing",
+    "golden",
+    "snapshot"
+  ],
+  "prompt": "Use `tui.golden_diff` in tests to compare captured `tui.TestApp` rows with expected text. Draw a build counter row and a Bump button, test the increment, verify an equal row returns `None`, and verify a mismatched row reports the expected line.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Bump,\n}\n\n@derive(Copy)\npub struct State {\n    pub builds: u64 = 2u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Bump => s.builds += 1u64,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, gap: 1) { mut v =>\n        v.text(\"Builds: ${s.builds}\", .{ bold: true })\n        v.button(\"bump\", \"Bump\", .Bump)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Bump)\n    if s.builds == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bump increments the build count\" {\n    let s = State {}\n    apply(mut s, .Bump)\n    assert s.builds == 3u64\n    apply(mut s, .Bump)\n    assert s.builds == 4u64\n}\n\ntest \"golden diff accepts the expected row and reports a mismatch\" {\n    let app = tui.TestApp.new<Msg>(32u16, 6u16)\n    app.draw { mut v => draw(State {}, mut v) }\n    let same = tui.golden_diff(\"Builds: 2\", app.row(0u64))\n    assert same is .None\n    app.draw { mut v => draw(State { builds: 3u64 }, mut v) }\n    let next = tui.golden_diff(\"Builds: 3\", app.row(0u64))\n    assert next is .None\n    let diff = tui.golden_diff(\"Builds: 2\", app.row(0u64))\n    match diff {\n        .None => assert false,\n        .Some(text) => assert text.contains(\"want: Builds: 2\"),\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

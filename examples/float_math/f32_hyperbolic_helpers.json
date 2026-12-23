@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_hyperbolic_helpers",
+  "title": "Evaluate single-precision hyperbolic functions",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "hyperbolic",
+    "std.f32"
+  ],
+  "prompt": "Using `std.f32.cosh`, `sinh`, `tanh`, `expm1`, and `log1p`, write `cosh_sinh_gap(x: f32) -> f32` returning `cosh(x)^2 - sinh(x)^2`, `tanh_of(x) -> f32`, and `expm1_log1p_roundtrip(x) -> f32` returning `log1p(expm1(x))`. Test the hyperbolic identity, odd symmetry of tanh, and small-input inversion.",
+  "body": "pub fn cosh_sinh_gap(x: f32) -> f32 {\n    let c = std.f32.cosh(x)\n    let s = std.f32.sinh(x)\n    c * c - s * s\n}\n\npub fn tanh_of(x: f32) -> f32 {\n    std.f32.tanh(x)\n}\n\npub fn expm1_log1p_roundtrip(x: f32) -> f32 {\n    std.f32.log1p(std.f32.expm1(x))\n}\n\npub fn main() -> u8 {\n    let tol: f32 = 0.001f32\n    if (cosh_sinh_gap(0.5f32) - 1.0f32).abs() < tol && (tanh_of(1.5f32) + tanh_of(-1.5f32)).abs() < 0.0001f32 && (expm1_log1p_roundtrip(-0.25f32) + 0.25f32).abs() < 0.0001f32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"hyperbolic identity holds near zero and at one\" {\n    let tol: f32 = 0.001f32\n    assert (cosh_sinh_gap(0.0f32) - 1.0f32).abs() < tol\n    assert (cosh_sinh_gap(0.5f32) - 1.0f32).abs() < tol\n    assert (cosh_sinh_gap(-1.0f32) - 1.0f32).abs() < tol\n}\n\ntest \"tanh is odd and approaches positive and negative one\" {\n    assert tanh_of(0.0f32) == 0.0f32\n    let pos = tanh_of(1.5f32)\n    let neg = tanh_of(-1.5f32)\n    assert (pos + neg).abs() < 0.0001f32\n    assert pos > 0.9f32 && pos < 1.0f32\n    assert neg < -0.9f32 && neg > -1.0f32\n}\n\ntest \"expm1 and log1p invert small changes\" {\n    let tol: f32 = 0.0001f32\n    assert expm1_log1p_roundtrip(0.0f32).abs() < tol\n    assert (expm1_log1p_roundtrip(0.001f32) - 0.001f32).abs() < tol\n    assert (expm1_log1p_roundtrip(-0.25f32) + 0.25f32).abs() < tol\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_untrusted_log_sanitize",
+  "title": "Sanitize untrusted log text in the TUI",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "text",
+    "security",
+    "sanitize"
+  ],
+  "prompt": "Use `v.text_untrusted` for a log preview that may contain terminal escape sequences. Add a Safe/Raw toggle so safe mode strips hazards through `v.text_untrusted`, then test the toggle state and that the rendered screen hides the escape and bidi characters.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Toggle,\n}\n\n@derive(Copy)\npub struct State {\n    pub safe: bool = true,\n}\n\nconst RAW_LOG: str = \"ok \\u{1b}[31mALERT\\u{1b}[0m tail\\u{202e}!\"\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.safe = !s.safe,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Log preview\", .{ bold: true })\n        if s.safe {\n            v.text_untrusted(RAW_LOG, .{})\n        } else {\n            v.text(RAW_LOG, .{})\n        }\n        v.button(\"toggle\", \"Toggle safe view\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Toggle)\n    if !s.safe { 0u8 } else { 1u8 }\n}\n\ntest \"toggle switches between safe and raw rendering\" {\n    let s = State {}\n    apply(mut s, .Toggle)\n    assert !s.safe\n    apply(mut s, .Toggle)\n    assert s.safe\n}\n\ntest \"safe rendering strips terminal hazards\" {\n    let app = tui.TestApp.new<Msg>(48u16, 8u16)\n    app.draw { mut v => draw(State {}, mut v) }\n    assert app.contains(\"ok ALERT tail\")\n    assert !app.contains(\"\\u{1b}[31m\")\n    assert !app.contains(\"\\u{202e}\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

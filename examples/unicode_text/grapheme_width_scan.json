@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "grapheme_width_scan",
+  "title": "Measure each grapheme cluster and compare with total width",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "grapheme",
+    "width",
+    "std.text"
+  ],
+  "prompt": "Using `std.text.next_grapheme`, `grapheme_width`, and `str_width`, write `cluster_widths(text)` that returns the terminal width of each grapheme cluster and `widths_match_total(text)` that checks their sum against `str_width`. Test empty text, combining marks, CJK wide scalars, and emoji.",
+  "body": "pub fn cluster_widths(text: str) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let at = 0u64\n    while at < text.len {\n        let end = std.text.next_grapheme(text, at)\n        let piece: view str = text[at..end]\n        out.push(std.text.grapheme_width(piece))\n        at = end\n    }\n    out\n}\n\npub fn widths_match_total(text: str) -> bool {\n    let total = 0u64\n    for width in cluster_widths(text) {\n        total += width\n    }\n    total == std.text.str_width(text)\n}\n\npub fn main() -> u8 {\n    let text = \"e\\u{301}\\u{4e2d}\\u{1f525}\"\n    let widths = cluster_widths(text)\n    let expected: Vec<u64> = [1u64, 2u64, 2u64]\n    if widths == expected && widths_match_total(text)\n        && std.text.grapheme_width(\"\") == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"cluster widths split combining marks from wide scalars\" {\n    let text = \"e\\u{301}\\u{4e2d}\\u{1f525}\"\n    assert cluster_widths(text) == [1u64, 2u64, 2u64]\n    assert std.text.str_width(text) == 5u64\n    assert widths_match_total(text)\n}\n\ntest \"empty and plain ASCII text measure without clusters\" {\n    let empty: Vec<u64> = []\n    assert cluster_widths(\"\") == empty\n    assert std.text.grapheme_width(\"\") == 0u64\n    assert cluster_widths(\"blood\") == [1u64, 1u64, 1u64, 1u64, 1u64]\n    assert widths_match_total(\"blood\")\n}\n\ntest \"single grapheme width handles multi-scalar clusters\" {\n    let cluster: view str = \"e\\u{301}\"\n    assert std.text.grapheme_width(cluster) == 1u64\n    let flags = \"\\u{1f1fa}\\u{1f1f8}\"\n    assert std.text.grapheme_width(flags) == 2u64\n    assert widths_match_total(flags)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

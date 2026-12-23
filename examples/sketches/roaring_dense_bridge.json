@@ -1,0 +1,11 @@
+{
+  "category": "sketches",
+  "slug": "roaring_dense_bridge",
+  "title": "Convert dense and roaring bitmaps and walk iterators",
+  "difficulty": "intermediate",
+  "tags": ["sketches", "bitmap", "pkg/bitmap", "roaring", "dense", "iter"],
+  "prompt": "Using `pkg/bitmap`, write `dense_roaring_bridge()` that converts a `Dense` bitmap with `Roaring.from_dense`, converts back with `to_dense`, and walks both results with `Dense.iter` and `Roaring.iter`. Test matching lengths, iterator sums, boundary bits, and empty conversions.",
+  "body": "pub fn dense_roaring_bridge() -> (u64, u64, u64, bool) fails { bitmap.Error } {\n    let d = bitmap.Dense.from_slice([1u64, 5u64, 65_536u64])\n    let r = bitmap.Roaring.from_dense(d)?\n    let dense_back = bitmap.Roaring.to_dense(r)?\n    let dense_sum = 0u64\n    let dense_it = dense_back.iter()\n    while dense_it.next() is .Some(value) {\n        dense_sum += value\n    }\n    let roaring_sum = 0u64\n    let roaring_it = r.iter()\n    while roaring_it.next() is .Some(value) {\n        roaring_sum += value.to_u64()\n    }\n    let bounds_ok = dense_back.min() == Option.Some(1u64)\n        && dense_back.max() == Option.Some(65_536u64)\n    (dense_back.len(), r.len(), dense_sum, bounds_ok && dense_sum == roaring_sum)\n}\n\npub fn main() -> u8 {\n    let got = dense_roaring_bridge() ?? (0u64, 0u64, 0u64, false)\n    if got == (3u64, 3u64, 65_542u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"dense and roaring iteration agree on values\" {\n    let got = dense_roaring_bridge()?\n    assert got.0 == 3u64\n    assert got.1 == 3u64\n    assert got.2 == 65_542u64\n    assert got.3\n}\n\ntest \"boundary bits survive dense to roaring round trip\" {\n    let d = bitmap.Dense.from_slice([0u64, 1_000_000u64])\n    let r = bitmap.Roaring.from_dense(d)?\n    let back = bitmap.Roaring.to_dense(r)?\n    assert back.contains(0u64)\n    assert back.contains(1_000_000u64)\n    assert back.len() == 2u64\n}\n\ntest \"empty dense and roaring bitmaps convert cleanly\" {\n    let r = bitmap.Roaring.from_dense(bitmap.Dense.new())?\n    assert r.is_empty()\n    let d = bitmap.Roaring.to_dense(bitmap.Roaring.new())?\n    assert d.is_empty()\n    assert d.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}

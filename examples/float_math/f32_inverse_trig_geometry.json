@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_inverse_trig_geometry",
+  "title": "Compute single-precision angles and lengths",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "trigonometry",
+    "atan2"
+  ],
+  "prompt": "Using `std.f32.asin`, `acos`, `atan`, `atan2`, and `hypot`, write `asin_acos_sum(x: f32) -> f32`, `angle_of(y: f32, x: f32) -> f32`, `atan_of(x: f32) -> f32`, and `length_of(x: f32, y: f32) -> f32`. Test the inverse identity, all four atan2 quadrants, 3-4-5 lengths, and unit angles.",
+  "body": "pub fn asin_acos_sum(x: f32) -> f32 {\n    std.f32.asin(x) + std.f32.acos(x)\n}\n\npub fn angle_of(y: f32, x: f32) -> f32 {\n    std.f32.atan2(y, x)\n}\n\npub fn atan_of(x: f32) -> f32 {\n    std.f32.atan(x)\n}\n\npub fn length_of(x: f32, y: f32) -> f32 {\n    std.f32.hypot(x, y)\n}\n\npub fn main() -> u8 {\n    let tol: f32 = 0.0001f32\n    let angle = angle_of(1.0f32, 1.0f32)\n    if (asin_acos_sum(0.5f32) - std.f32.HALF_PI).abs() < tol && (angle - std.f32.PI / 4.0f32).abs() < tol && (length_of(3.0f32, 4.0f32) - 5.0f32).abs() < tol && (atan_of(1.0f32) - std.f32.PI / 4.0f32).abs() < tol {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"asin and acos sum to half pi on the unit interval\" {\n    let tol: f32 = 0.0001f32\n    assert (asin_acos_sum(0.0f32) - std.f32.HALF_PI).abs() < tol\n    assert (asin_acos_sum(0.5f32) - std.f32.HALF_PI).abs() < tol\n    assert (asin_acos_sum(-0.5f32) - std.f32.HALF_PI).abs() < tol\n    assert (asin_acos_sum(1.0f32) - std.f32.HALF_PI).abs() < tol\n    assert (asin_acos_sum(-1.0f32) - std.f32.HALF_PI).abs() < tol\n}\n\ntest \"atan2 covers all four quadrants\" {\n    let tol: f32 = 0.0001f32\n    assert (angle_of(1.0f32, 1.0f32) - std.f32.PI / 4.0f32).abs() < tol\n    assert (angle_of(1.0f32, -1.0f32) - 3.0f32 * std.f32.PI / 4.0f32).abs() < tol\n    assert (angle_of(-1.0f32, -1.0f32) + 3.0f32 * std.f32.PI / 4.0f32).abs() < tol\n    assert (angle_of(-1.0f32, 1.0f32) + std.f32.PI / 4.0f32).abs() < tol\n}\n\ntest \"hypot handles 3-4-5 and zero lengths\" {\n    let tol: f32 = 0.0001f32\n    assert (length_of(3.0f32, 4.0f32) - 5.0f32).abs() < tol\n    assert (length_of(-3.0f32, -4.0f32) - 5.0f32).abs() < tol\n    assert length_of(0.0f32, 0.0f32) == 0.0f32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

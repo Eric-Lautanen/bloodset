@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "ansi_strip_pending_dcs",
+  "title": "Carry ANSI control-string state across chunks",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "ansi",
+    "streaming",
+    "state"
+  ],
+  "prompt": "Using `pkg/ansi`, write `strip_records(chunks)` that feeds chunks to `ansi.strip_into` in `Strip.All` mode, carries the `ansi.Pending` state, and returns the cleaned text plus whether a control string is still open. Test OSC, DCS, PM, and APC strings split across chunks, ST termination, CAN cancellation, incomplete trailing strings leaving pending open, and plain chunks.",
+  "body": "pub fn strip_records(chunks: [str]) -> (str, bool) {\n    let dst = std.bytes.Bytes.new()\n    let pending = ansi.Pending.None\n    for chunk in chunks {\n        ansi.strip_into(chunk, mut pending, ansi.Strip.All, mut dst)\n    }\n    let raw = dst.view_of()\n    let text = std.text.from_utf8_lossy(raw)\n    let open = match pending {\n        .None => false,\n        .Osc => true,\n        .UntilSt => true,\n    }\n    (text, open)\n}\n\npub fn main() -> u8 {\n    let dcs: Vec<str> = [\"a\\x1bP1;2q\", \"payload\\x1b\\\\b\"]\n    let got = strip_records(dcs)\n    if got.0 == \"ab\" && !got.1 { 0u8 } else { 1u8 }\n}\n\ntest \"OSC split across chunks ends at ST or BEL\" {\n    let st: Vec<str> = [\"a\\x1b]0;ti\", \"tle\\x1b\\\\b\"]\n    let got = strip_records(st)\n    assert got.0 == \"ab\"\n    assert !got.1\n    let bel: Vec<str> = [\"x\\x1b]2;title\", \"\\x07y\"]\n    let second = strip_records(bel)\n    assert second.0 == \"xy\"\n    assert !second.1\n}\n\ntest \"DCS, PM, and APC control strings are stripped across chunks\" {\n    let dcs: Vec<str> = [\"a\\x1bP1;2q\", \"payload\\x1b\\\\b\"]\n    let first = strip_records(dcs)\n    assert first.0 == \"ab\"\n    assert !first.1\n    let pm: Vec<str> = [\"p\\x1b^priv\", \"ate\\x1b\\\\q\"]\n    let second = strip_records(pm)\n    assert second.0 == \"pq\"\n    assert !second.1\n    let apc: Vec<str> = [\"p\\x1b_priv\", \"ate\\x1b\\\\q\"]\n    let third = strip_records(apc)\n    assert third.0 == \"pq\"\n    assert !third.1\n}\n\ntest \"CAN cancels a pending control string\" {\n    let chunks: Vec<str> = [\"\\x1bPdata\", \"\\x18tail\"]\n    let got = strip_records(chunks)\n    assert got.0 == \"tail\"\n    assert !got.1\n}\n\ntest \"incomplete trailing control strings remain pending\" {\n    let got = strip_records([\"\\x1bPunfinished\"])\n    assert got.0 == \"\"\n    assert got.1\n    let osc = strip_records([\"\\x1b]0;title\"])\n    assert osc.0 == \"\"\n    assert osc.1\n}\n\ntest \"plain chunks pass through unchanged\" {\n    let chunks: Vec<str> = [\"plain \", \"text\"]\n    let got = strip_records(chunks)\n    assert got.0 == \"plain text\"\n    assert !got.1\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"ansi\", source: .Blood }]"
+}

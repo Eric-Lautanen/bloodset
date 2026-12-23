@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_log10_cbrt_exp",
+  "title": "Compute single-precision logs, cube roots, and decay",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "log10",
+    "cbrt"
+  ],
+  "prompt": "Using `std.f32.log10`, `cbrt`, and `exp`, write `log10_ratio(value: f32, reference: f32) -> f32`, `cube_root(x: f32) -> f32`, and `decay(rate: f32, time: f32) -> f32` returning `exp(-rate * time)`. Test powers of ten, positive and negative cubes, and exponential decay.",
+  "body": "pub fn log10_ratio(value: f32, reference: f32) -> f32 {\n    std.f32.log10(value / reference)\n}\n\npub fn cube_root(x: f32) -> f32 {\n    std.f32.cbrt(x)\n}\n\npub fn decay(rate: f32, time: f32) -> f32 {\n    std.f32.exp(-rate * time)\n}\n\npub fn main() -> u8 {\n    let tol: f32 = 0.0001f32\n    if (log10_ratio(250.0f32, 2.5f32) - 2.0f32).abs() < tol && (cube_root(27.0f32) - 3.0f32).abs() < tol && (cube_root(-8.0f32) + 2.0f32).abs() < tol && (decay(0.693_147_2f32, 1.0f32) - 0.5f32).abs() < 0.001f32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"log10 maps powers of ten to exponents\" {\n    let tol: f32 = 0.0001f32\n    assert std.f32.log10(1000.0f32) == 3.0f32\n    assert std.f32.log10(1.0f32) == 0.0f32\n    assert (std.f32.log10(0.01f32) + 2.0f32).abs() < tol\n    assert (log10_ratio(250.0f32, 2.5f32) - 2.0f32).abs() < tol\n}\n\ntest \"cbrt inverts positive and negative cubes\" {\n    let tol: f32 = 0.0001f32\n    assert (cube_root(27.0f32) - 3.0f32).abs() < tol\n    assert (cube_root(-8.0f32) + 2.0f32).abs() < tol\n    assert cube_root(0.0f32) == 0.0f32\n}\n\ntest \"exp decay matches a half-life step\" {\n    assert decay(0.0f32, 10.0f32) == 1.0f32\n    assert decay(1.0f32, 0.0f32) == 1.0f32\n    let half = decay(0.693_147_2f32, 1.0f32)\n    assert (half - 0.5f32).abs() < 0.001f32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

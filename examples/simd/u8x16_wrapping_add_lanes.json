@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u8x16_wrapping_add_lanes",
+  "title": "Adjust byte lanes with wrapping add and subtract",
+  "difficulty": "beginner",
+  "tags": [
+    "simd",
+    "u8x16",
+    "wrapping",
+    "arithmetic"
+  ],
+  "prompt": "Write `add_mod_256(a: [u8; 16], b: [u8; 16]) -> [u8; 16]` and `sub_mod_256(a, b)` using `std.simd.u8x16.from_array` with `.wrapping_add(...)` and `.wrapping_sub(...)`. Test ordinary lanes, overflow past 255, underflow below zero, and matching inverse operations.",
+  "body": "pub fn add_mod_256(a: [u8; 16], b: [u8; 16]) -> [u8; 16] {\n    let va: simd<u8, 16> = std.simd.u8x16.from_array(a)\n    let vb: simd<u8, 16> = std.simd.u8x16.from_array(b)\n    va.wrapping_add(vb).to_array()\n}\n\npub fn sub_mod_256(a: [u8; 16], b: [u8; 16]) -> [u8; 16] {\n    let va: simd<u8, 16> = std.simd.u8x16.from_array(a)\n    let vb: simd<u8, 16> = std.simd.u8x16.from_array(b)\n    va.wrapping_sub(vb).to_array()\n}\n\npub fn main() -> u8 {\n    let base: [u8; 16] = [250u8, 0u8, 10u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8]\n    let delta: [u8; 16] = [10u8, 1u8, 20u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8]\n    let sum = add_mod_256(base, delta)\n    let back = sub_mod_256(sum, delta)\n    if sum[0u64] == 4u8 && sum[1u64] == 1u8 && sum[2u64] == 30u8 && back == base {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"overflow wraps past 255 and underflow wraps below zero\" {\n    let a: [u8; 16] = [255u8, 250u8, 128u8, 0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8]\n    let b: [u8; 16] = [1u8, 10u8, 128u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8]\n    let sum = add_mod_256(a, b)\n    assert sum[0u64] == 0u8\n    assert sum[1u64] == 4u8\n    assert sum[2u64] == 0u8\n    let diff = sub_mod_256([0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8], b)\n    assert diff[0u64] == 255u8\n    assert diff[1u64] == 247u8\n}\n\ntest \"add and subtract invert each other lane by lane\" {\n    let a: [u8; 16] = [0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 200u8, 201u8, 202u8, 203u8, 204u8, 205u8, 206u8, 207u8]\n    let b: [u8; 16] = [255u8, 254u8, 253u8, 252u8, 100u8, 99u8, 98u8, 97u8, 10u8, 20u8, 30u8, 40u8, 50u8, 60u8, 70u8, 80u8]\n    assert sub_mod_256(add_mod_256(a, b), b) == a\n    assert add_mod_256(sub_mod_256(a, b), b) == a\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

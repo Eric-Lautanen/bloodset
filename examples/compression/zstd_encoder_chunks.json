@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zstd_encoder_chunks",
+  "title": "Encode zstd from chunks with a configurable checksum",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "zstd",
+    "encoder",
+    "streaming"
+  ],
+  "prompt": "Using `std.compress.zstd.Encoder`, write `pack_zstd_chunks(parts: [str], checksum: bool) -> Vec<u8>` that starts from `EncodeOptions.standard()`, sets the `checksum` field, creates an `Encoder.with_options`, pushes each UTF-8 part with `Encoder.push`, calls `finish`, and returns the compressed bytes. Test that chunked output decodes to the joined text and that enabling the checksum adds four trailer bytes.",
+  "body": "pub fn pack_zstd_chunks(parts: [str], checksum: bool) -> Vec<u8> fails { std.compress.zstd.EncodeError } {\n    let options = std.compress.zstd.EncodeOptions.standard()\n    options.checksum = checksum\n    let encoder = std.compress.zstd.Encoder.with_options(options)\n    let out: Vec<u8> = []\n    for part in parts {\n        let raw = std.bytes.of_str(part)\n        encoder.push(raw.view_of(), mut out)\n    }\n    let written = encoder.finish(mut out)?\n    let _ = written\n    out\n}\n\npub fn main() -> u8 {\n    let parts: [str] = [\"zstd chunked \", \"encoder payload \", \"with repeated repeated words\"]\n    let raw = std.bytes.of_str(\"zstd chunked encoder payload with repeated repeated words\")\n    let packed = pack_zstd_chunks(parts, true) ?? Vec.new<u8>()\n    let plain = std.compress.zstd.decompress(packed.view_of(), 4096u64) ?? Vec.new<u8>()\n    if std.bytes.eq(plain.view_of(), raw.view_of()) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"chunked zstd encoder round-trips joined text\" {\n    let parts: [str] = [\"alpha beta \", \"gamma delta \", \"alpha beta \"]\n    let raw = std.bytes.of_str(\"alpha beta gamma delta alpha beta \")\n    let packed = pack_zstd_chunks(parts, true)?\n    let plain = std.compress.zstd.decompress(packed.view_of(), 4096u64)?\n    assert std.bytes.eq(plain.view_of(), raw.view_of())\n}\n\ntest \"checksum option adds four trailer bytes\" {\n    let parts: [str] = [\"same input for both zstd frames\"]\n    let checked = pack_zstd_chunks(parts, true)?\n    let unchecked = pack_zstd_chunks(parts, false)?\n    assert checked.len() == unchecked.len() + 4u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

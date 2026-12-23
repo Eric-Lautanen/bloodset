@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f64_saturating_casts",
+  "title": "Quantize f64 values with saturating integer casts",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f64",
+    "casts",
+    "saturation"
+  ],
+  "prompt": "Using `std.f64.to_u32_sat` and `std.f64.to_i32_sat`, write `quantize_u32(x: f64) -> u32` and `quantize_i32(x: f64) -> i32`. Test truncation toward zero, negative unsigned input, overflow and underflow to integer limits, infinities, and NaN.",
+  "body": "pub fn quantize_u32(x: f64) -> u32 {\n    std.f64.to_u32_sat(x)\n}\n\npub fn quantize_i32(x: f64) -> i32 {\n    std.f64.to_i32_sat(x)\n}\n\npub fn main() -> u8 {\n    if quantize_u32(300.7f64) == 300u32 && quantize_i32(-42.9f64) == -42i32 && quantize_u32(-1.0f64) == 0u32 && quantize_i32(3_000_000_000.0f64) == 2_147_483_647i32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"finite values truncate toward zero with clamping\" {\n    assert quantize_u32(0.9f64) == 0u32\n    assert quantize_u32(42.9f64) == 42u32\n    assert quantize_u32(-1.5f64) == 0u32\n    assert quantize_u32(5_000_000_000.0f64) == 0xffff_ffffu32\n    assert quantize_i32(-42.9f64) == -42i32\n    assert quantize_i32(3_000_000_000.0f64) == 2_147_483_647i32\n    assert quantize_i32(-3_000_000_000.0f64) == -2_147_483_648i32\n}\n\ntest \"infinities clamp and NaN becomes zero\" {\n    assert quantize_u32(std.f64.INFINITY) == 0xffff_ffffu32\n    assert quantize_u32(std.f64.NEG_INFINITY) == 0u32\n    assert quantize_i32(std.f64.INFINITY) == 2_147_483_647i32\n    assert quantize_i32(std.f64.NEG_INFINITY) == -2_147_483_648i32\n    assert quantize_u32(std.f64.NAN) == 0u32\n    assert quantize_i32(std.f64.NAN) == 0i32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

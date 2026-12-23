@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "utf16_into_buffers",
+  "title": "Append UTF-16 and WTF-8 into existing buffers",
+  "difficulty": "advanced",
+  "tags": [
+    "unicode_text",
+    "utf16",
+    "wtf8",
+    "append"
+  ],
+  "prompt": "Using `std.utf16.utf8_to_utf16_into`, `utf16_to_wtf8_into`, and `wtf8_to_utf16_into`, write `append_text(prefix, text)`, `append_wtf8(prefix, units)`, and `append_from_wtf8(prefix, bytes)`. Test existing prefixes, astral surrogate pairs, chunked high-then-low surrogate merging, and malformed WTF-8 that must restore the destination length.",
+  "body": "pub fn append_text(prefix: [u16], text: str) -> Vec<u16> {\n    let out: Vec<u16> = []\n    for unit in prefix {\n        out.push(unit)\n    }\n    std.utf16.utf8_to_utf16_into(text, mut out)\n    out\n}\n\npub fn append_wtf8(prefix: [u8], units: [u16]) -> Vec<u8> {\n    let out: Vec<u8> = []\n    for byte in prefix {\n        out.push(byte)\n    }\n    std.utf16.utf16_to_wtf8_into(units, mut out)\n    out\n}\n\npub fn append_from_wtf8(prefix: [u16], bytes: [u8]) -> Vec<u16> fails { std.Malformed } {\n    let out: Vec<u16> = []\n    for unit in prefix {\n        out.push(unit)\n    }\n    std.utf16.wtf8_to_utf16_into(bytes, mut out)?\n    out\n}\n\npub fn main() -> u8 {\n    let units = append_text([0x0041u16], \"\\u{3bb}\\u{1f525}\")\n    let no_prefix: [u8; 0] = []\n    let encoded = append_wtf8(no_prefix, units.view_of())\n    let back = append_from_wtf8([], encoded.view_of()) ?? Vec.new<u16>()\n    if units == [0x0041u16, 0x03bbu16, 0xD83Du16, 0xDD25u16] && back == units {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"utf8_to_utf16_into keeps the existing prefix\" {\n    let units = append_text([0x0050u16, 0x0051u16], \"A\\u{1f525}\")\n    assert units.len() == 5u64\n    assert units[0] == 0x0050u16 && units[1] == 0x0051u16\n    assert units[2] == 0x0041u16\n    assert units[3] == 0xD83Du16 && units[4] == 0xDD25u16\n}\n\ntest \"wtf8 append keeps prefixes and merges chunked surrogate halves\" {\n    let direct = append_wtf8([0x7bu8], [0xD83Du16, 0xDCA5u16])\n    let chunked = append_wtf8([0x7bu8], [0xD83Du16])\n    std.utf16.utf16_to_wtf8_into([0xDCA5u16], mut chunked)\n    assert chunked.len() == 5u64\n    assert chunked == direct\n    let decoded = append_from_wtf8([0x0041u16], direct.view_of())?\n    assert decoded.len() == 4u64\n    assert decoded == [0x0041u16, 0x007bu16, 0xD83Du16, 0xDCA5u16]\n}\n\ntest \"malformed WTF-8 restores the destination prefix\" {\n    let out: Vec<u16> = [0x0041u16]\n    let bad: [u8] = [0xFFu8]\n    let failed = try {\n        std.utf16.wtf8_to_utf16_into(bad, mut out)?\n        false\n    } catch {\n        std.Malformed { at } => at == 0u64,\n    }\n    assert failed\n    assert out.len() == 1u64 && out[0] == 0x0041u16\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

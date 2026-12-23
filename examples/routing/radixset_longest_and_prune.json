@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "radixset_longest_and_prune",
+  "title": "Check longest prefixes and prune a radix set",
+  "difficulty": "beginner",
+  "tags": ["routing", "trie", "pkg/trie", "radix_set", "prefix"],
+  "prompt": "Using `pkg/trie`, write `prune_hosts(path)` over a `RadixSet` that reports `longest_prefix_len` for a path, checks `has_prefix`, prunes one branch with `remove_prefix`, and clears the set. Test nested host paths, a metrics path, and an unmatched path.",
+  "body": "priv fn hosts() -> trie.RadixSet {\n    let s = trie.RadixSet.with_capacity(8u64)\n    s.insert_str(\"/api/v1\")\n    s.insert_str(\"/api/v2\")\n    s.insert_str(\"/metrics\")\n    s\n}\n\npub fn prune_hosts(path: str) -> (Option<u64>, bool, u64, bool) {\n    let s = hosts()\n    let longest = s.longest_prefix_len(path)\n    let had_api = s.has_prefix(\"/api\")\n    let removed = s.remove_prefix(\"/api/v1\")\n    let left = s.len()\n    s.clear()\n    (longest, had_api && removed == 1u64, left, s.is_empty())\n}\n\npub fn main() -> u8 {\n    let got = prune_hosts(\"/api/v1/users\")\n    if got == (Option.Some(7u64), true, 2u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"longest_prefix_len returns the deepest stored member\" {\n    let got = prune_hosts(\"/api/v2/users\")\n    assert got.0 == Option.Some(7u64)\n    assert got.1\n}\n\ntest \"metrics path has its own longest match\" {\n    let got = prune_hosts(\"/metrics/up\")\n    assert got.0 == Option.Some(8u64)\n    assert got.1\n}\n\ntest \"unmatched path has no prefix and clear empties the set\" {\n    let got = prune_hosts(\"/unknown\")\n    assert got.0 is .None\n    assert got.2 == 2u64\n    assert got.3\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

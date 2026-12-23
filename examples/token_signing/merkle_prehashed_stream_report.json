@@ -1,0 +1,16 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_prehashed_stream_report",
+  "title": "Stream prehashed leaves into Merkle roots",
+  "difficulty": "intermediate",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "streaming",
+    "hashes"
+  ],
+  "prompt": "Using `pkg/merkle`, write `prehashed_report(alg, leaves)` that hashes leaves with `HashAlg.hash_leaf`, streams them through `RootHasher.push_leaf_hash`, and compares `head()` with `Tree.from_leaf_hashes`, `Tree.from_strs`, and `root_from_leaf_hashes`; return parity and tree size. Write `empty_head_report(alg)` for empty hasher and tree heads. Test SHA-256 and BLAKE3 parity, single-leaf roots, and empty-head invariants.",
+  "body": "pub fn prehashed_report(alg: merkle.HashAlg, leaves: [str]) -> (bool, u64) {\n    let hashes: Vec<merkle.Digest> = []\n    for leaf in leaves {\n        hashes.push(alg.hash_leaf(leaf))\n    }\n    let hasher = merkle.RootHasher.new(alg)\n    for digest in hashes {\n        hasher.push_leaf_hash(digest)\n    }\n    let from_hashes = merkle.Tree.from_leaf_hashes(alg, hashes.view_of())\n    let from_strs = merkle.Tree.from_strs(alg, leaves)\n    let root = merkle.root_from_leaf_hashes(alg, hashes.view_of())\n    let head = hasher.head()\n    let same_alg = head.alg == alg && from_hashes.alg() == alg\n    let ok = same_alg && head.tree_size == leaves.len() && from_hashes.len() == leaves.len() && head.root == from_hashes.root() && head.root == from_strs.root() && head.root == root\n    (ok, head.tree_size)\n}\n\npub fn empty_head_report(alg: merkle.HashAlg) -> (bool, u64) {\n    let hasher = merkle.RootHasher.new(alg)\n    let tree = merkle.Tree.new(alg)\n    let head = hasher.head()\n    let ok = hasher.is_empty() && hasher.len() == 0u64 && head.tree_size == 0u64 && head.alg == alg && head.root == alg.empty_root() && tree.is_empty() && tree.len() == 0u64 && tree.root() == alg.empty_root() && tree.head().root == alg.empty_root()\n    (ok, head.tree_size)\n}\n\npub fn main() -> u8 {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    let sha = prehashed_report(.Sha256, leaves)\n    let blake = prehashed_report(.Blake3, leaves)\n    let empty_sha = empty_head_report(.Sha256)\n    if sha.0 && sha.1 == 3u64 && blake.0 && blake.1 == 3u64 && empty_sha.0 && empty_sha.1 == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"prehashed streaming matches trees for SHA-256 and BLAKE3\" {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    assert prehashed_report(.Sha256, leaves) == (true, 3u64)\n    assert prehashed_report(.Blake3, leaves) == (true, 3u64)\n}\n\ntest \"single prehashed leaf root equals the leaf hash\" {\n    let alg = merkle.HashAlg.Sha256\n    let digest = alg.hash_leaf(\"solo\")\n    let hasher = merkle.RootHasher.new(alg)\n    hasher.push_leaf_hash(digest)\n    assert hasher.root() == digest\n    assert hasher.len() == 1u64\n}\n\ntest \"empty hasher and tree heads use the algorithm empty root\" {\n    assert empty_head_report(.Sha256) == (true, 0u64)\n    assert empty_head_report(.Blake3) == (true, 0u64)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

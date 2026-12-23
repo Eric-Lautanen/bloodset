@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "buf_overlap_insert_delete",
+  "title": "Insert and delete bytes with overlapping buffer copies",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "overlap",
+    "editing"
+  ],
+  "prompt": "Using `std.buf.new`, `reserve`, `copy_within`, `set`, and `truncate`, write `insert_text(mut b, at, text)` and `delete_range(mut b, at, count)` that edit a byte buffer in place. Test middle and edge inserts, overlapping tail shifts, and left-shift deletes with truncation.",
+  "body": "priv fn push_text(mut b: buf<u8>, text: str) {\n    let bytes: [u8] = text\n    for i in 0..bytes.len {\n        b.push(bytes[i])\n    }\n}\n\npub fn insert_text(mut b: buf<u8>, at: u64, text: str) {\n    let old_len = b.len()\n    if at == old_len {\n        push_text(mut b, text)\n        return\n    }\n    let tail = old_len - at\n    std.buf.reserve<u8>(mut b, text.len)\n    std.buf.copy_within<u8>(mut b, at + text.len, at, tail)\n    let bytes: [u8] = text\n    for i in 0..bytes.len {\n        b.set(at + i, bytes[i])\n    }\n}\n\npub fn delete_range(mut b: buf<u8>, at: u64, count: u64) {\n    let old_len = b.len()\n    let tail = old_len - at - count\n    std.buf.copy_within<u8>(mut b, at, at + count, tail)\n    std.buf.truncate<u8>(mut b, old_len - count)\n}\n\npub fn edited_bytes() -> buf<u8> {\n    let b = std.buf.new<u8>()\n    push_text(mut b, \"blood-set\")\n    insert_text(mut b, 5u64, \":\")\n    delete_range(mut b, 0u64, 2u64)\n    b\n}\n\npub fn main() -> u8 {\n    let b = edited_bytes()\n    let got = std.bytes.to_str(std.buf.view_of(b)) ?? \"bad\"\n    if got == \"ood:-set\" { 0u8 } else { 1u8 }\n}\n\ntest \"insert shifts the tail right through an overlap\" {\n    let b = std.buf.new<u8>()\n    push_text(mut b, \"abcd\")\n    insert_text(mut b, 2u64, \"XY\")\n    assert b.len() == 6u64\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"abXYcd\"\n    insert_text(mut b, 0u64, \"<\")\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"<abXYcd\"\n    insert_text(mut b, 7u64, \">\")\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"<abXYcd>\"\n}\n\ntest \"delete shifts left and drops the tail\" {\n    let b = std.buf.new<u8>()\n    push_text(mut b, \"0123456789\")\n    delete_range(mut b, 2u64, 3u64)\n    assert b.len() == 7u64\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"0156789\"\n    delete_range(mut b, 0u64, 1u64)\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"156789\"\n}\n\ntest \"insert then delete returns the original bytes\" {\n    let b = std.buf.new<u8>()\n    push_text(mut b, \"rust\")\n    insert_text(mut b, 2u64, \"xx\")\n    delete_range(mut b, 2u64, 2u64)\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"rust\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

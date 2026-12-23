@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_random_span_merge",
+  "title": "Generate seeded spans and merge overlapping intervals",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "interval",
+    "merge"
+  ],
+  "prompt": "Use `Rng.range_u64` to generate half-open spans inside a limit, then sort and merge overlapping or touching spans. Write `random_spans(seed, count, limit)` and `merge_spans(spans)`, call them from `main`, and test bounds, determinism, merged results, and empty limits.",
+  "body": "@derive(Copy, Eq, Ord)\npub struct Span {\n    pub start: u64,\n    pub end: u64,\n}\n\npub fn random_spans(seed: u64, count: u64, limit: u64) -> Vec<Span> {\n    let out: Vec<Span> = []\n    if limit == 0u64 || count == 0u64 {\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    let i = 0u64\n    while i < count {\n        let start = rng.range_u64(0u64, limit)\n        let len = rng.range_u64(1u64, limit - start + 1u64)\n        out.push(Span { start, end: start + len })\n        i += 1u64\n    }\n    out\n}\n\npub fn merge_spans(mut spans: Vec<Span>) -> Vec<Span> {\n    let out: Vec<Span> = []\n    if spans.is_empty() {\n        return out\n    }\n    spans.sort()\n    let cur = spans[0]\n    for i in 1..spans.len() {\n        let next = spans[i]\n        if next.start <= cur.end {\n            if next.end > cur.end {\n                cur.end = next.end\n            }\n        } else {\n            out.push(cur)\n            cur = next\n        }\n    }\n    out.push(cur)\n    out\n}\n\npub fn main() -> u8 {\n    let spans = random_spans(10u64, 8u64, 50u64)\n    let merged = merge_spans(mut spans)\n    let ok = !merged.is_empty()\n    for span in merged {\n        if span.start >= span.end || span.end > 50u64 {\n            ok = false\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"random spans stay in bounds and repeat\" {\n    let a = random_spans(10u64, 20u64, 50u64)\n    assert a.len() == 20u64\n    for span in a {\n        assert span.start < span.end && span.end <= 50u64\n    }\n    assert a == random_spans(10u64, 20u64, 50u64)\n}\n\ntest \"merge joins overlaps and touching spans\" {\n    let spans: Vec<Span> = [\n        Span { start: 1u64, end: 4u64 },\n        Span { start: 3u64, end: 6u64 },\n        Span { start: 8u64, end: 10u64 },\n        Span { start: 10u64, end: 12u64 },\n    ]\n    let merged = merge_spans(mut spans)\n    assert merged.len() == 2u64\n    assert merged[0] == Span { start: 1u64, end: 6u64 }\n    assert merged[1] == Span { start: 8u64, end: 12u64 }\n}\n\ntest \"empty spans and limits merge to nothing\" {\n    let empty: Vec<Span> = []\n    assert merge_spans(mut empty).is_empty()\n    assert random_spans(10u64, 5u64, 0u64).is_empty()\n    assert random_spans(10u64, 0u64, 50u64).is_empty()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

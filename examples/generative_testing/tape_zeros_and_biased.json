@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_zeros_and_biased",
+  "title": "Probe the simplest witness and a boundary-biased tape",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "zeros", "bias"],
+  "prompt": "Write `zero_probe()` using `std.tape.zeros()` that draws `uint_span(10, 20)`, `int_span(-5, 5)`, `bool()`, and `enter()`. Write `biased_walk(seed, n)` using `std.tape.fresh_biased(seed)` and `n` calls to `uint_span(0, 1000)`. Test that zero tapes pick the simplest values, positive signed spans pick their lower bound, and biased walks repeat for a seed and stay in range.",
+  "body": "pub fn zero_probe() -> (u64, i64, bool, bool) {\n    let t: std.Tape = std.tape.zeros()\n    (t.uint_span(10u64, 20u64), t.int_span(-5i64, 5i64), t.bool(), t.enter())\n}\n\npub fn biased_walk(seed: u64, n: u64) -> Vec<u64> {\n    let t: std.Tape = std.tape.fresh_biased(seed)\n    let out: Vec<u64> = Vec.with_capacity<u64>(n)\n    let i = 0u64\n    while i < n {\n        out.push(t.uint_span(0u64, 1000u64))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let (unsigned, signed, flag, enter) = zero_probe()\n    let walk = biased_walk(7u64, 8u64)\n    if unsigned == 10u64 && signed == 0i64 && !flag && !enter && biased_walk(7u64, 8u64) == walk {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero tapes choose the simplest values\" {\n    assert zero_probe() == (10u64, 0i64, false, false)\n}\n\ntest \"a positive signed span on a zero tape picks its lower bound\" {\n    let t: std.Tape = std.tape.zeros()\n    assert t.int_span(4i64, 9i64) == 4i64\n}\n\ntest \"biased walks are deterministic and stay in range\" {\n    let first = biased_walk(11u64, 16u64)\n    let again = biased_walk(11u64, 16u64)\n    assert first.len() == 16u64\n    assert first == again\n    for value in first {\n        assert value <= 1000u64\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "buf_copy_from_str_edit",
+  "title": "Join and patch UTF-8 fields with byte-buffer string copies",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "copy_from_str",
+    "utf8"
+  ],
+  "prompt": "Using `std.buf.reserve` and `std.buf.copy_from_str`, write `joined_bytes(prefix, middle, suffix)` that appends string fragments by byte length and `patched_bytes()` that copies a two-byte field into an existing buffer and appends a multibyte suffix. Test byte offsets with multibyte text and partial source ranges.",
+  "body": "pub fn joined_bytes(prefix: str, middle: str, suffix: str) -> Vec<u8> {\n    let b = std.buf.new<u8>()\n    std.buf.reserve<u8>(mut b, prefix.len + middle.len + suffix.len)\n    std.buf.copy_from_str(mut b, 0u64, prefix, 0u64, prefix.len)\n    std.buf.copy_from_str(mut b, prefix.len, middle, 0u64, middle.len)\n    std.buf.copy_from_str(mut b, prefix.len + middle.len, suffix, 0u64, suffix.len)\n    std.slice.to_vec(std.buf.view_of(b))\n}\n\npriv fn patch_digits(mut raw: buf<u8>, at: u64, source: str, from: u64, count: u64) {\n    std.buf.copy_from_str(mut raw, at, source, from, count)\n}\n\npub fn patched_bytes() -> Vec<u8> {\n    let b = std.buf.new<u8>()\n    std.buf.reserve<u8>(mut b, 14u64)\n    std.buf.copy_from_str(mut b, 0u64, \"id=00;\", 0u64, 6u64)\n    patch_digits(mut b, 3u64, \"id=42;role=admin\", 3u64, 2u64)\n    std.buf.copy_from_str(mut b, 6u64, \" role=\\u{3bb}\", 0u64, 8u64)\n    std.slice.to_vec(std.buf.view_of(b))\n}\n\npub fn main() -> u8 {\n    let joined = joined_bytes(\"id=\\u{3bb};\", \"role=admin;\", \"ok\")\n    let joined_text = std.bytes.to_str(joined.view_of()) ?? \"bad\"\n    let patched = patched_bytes()\n    let patched_text = std.bytes.to_str(patched.view_of()) ?? \"bad\"\n    if joined_text == \"id=\\u{3bb};role=admin;ok\" && patched_text == \"id=42; role=\\u{3bb}\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"copy_from_str appends fields by byte length\" {\n    let bytes = joined_bytes(\"id=\\u{3bb};\", \"role=admin;\", \"ok\")\n    assert bytes.len() == 19u64\n    assert std.bytes.to_str(bytes.view_of())? == \"id=\\u{3bb};role=admin;ok\"\n    let short = joined_bytes(\"\\u{3bb}:\", \"x\", \"!\")\n    assert std.bytes.to_str(short.view_of())? == \"\\u{3bb}:x!\"\n}\n\ntest \"patched bytes overwrite a range and append multibyte text\" {\n    let bytes = patched_bytes()\n    assert bytes.len() == 14u64\n    assert std.bytes.to_str(bytes.view_of())? == \"id=42; role=\\u{3bb}\"\n}\n\ntest \"copy_from_str copies a middle source range\" {\n    let b = std.buf.new<u8>()\n    std.buf.reserve<u8>(mut b, 6u64)\n    std.buf.copy_from_str(mut b, 0u64, \"abcdef\", 0u64, 6u64)\n    std.buf.copy_from_str(mut b, 2u64, \"id=99\", 3u64, 2u64)\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"ab99ef\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

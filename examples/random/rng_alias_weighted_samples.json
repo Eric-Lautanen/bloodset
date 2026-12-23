@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_alias_weighted_samples",
+  "title": "Sample weighted choices with an alias table",
+  "difficulty": "advanced",
+  "tags": [
+    "random",
+    "rng",
+    "alias",
+    "weighted"
+  ],
+  "prompt": "Build an integer alias table from weights and use `Rng.below` to sample it. Write `alias_pick(seed, weights, draws)` and review it from `main`; test zero-weight exclusion, deterministic counts, the sum of counts, and empty or zero-weight inputs.",
+  "body": "priv fn total_weight(weights: Vec<u64>) -> u64 {\n    let total = 0u64\n    for w in weights {\n        total += w\n    }\n    total\n}\n\npub fn alias_pick(seed: u64, weights: Vec<u64>, draws: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let n = weights.len()\n    if n == 0u64 || draws == 0u64 {\n        return out\n    }\n    let total = total_weight(weights)\n    if total == 0u64 {\n        return out\n    }\n    let prob: Vec<u64> = Vec.with_capacity(n)\n    let alias: Vec<u64> = Vec.with_capacity(n)\n    for i in 0..n {\n        prob.push(weights[i] * n)\n        alias.push(i)\n    }\n    let small: Vec<u64> = []\n    let large: Vec<u64> = []\n    for i in 0..n {\n        if prob[i] < total {\n            small.push(i)\n        } else {\n            large.push(i)\n        }\n    }\n    while small.len() > 0u64 && large.len() > 0u64 {\n        let s = small.pop() ?? 0u64\n        let l = large.pop() ?? 0u64\n        alias[s] = l\n        prob[l] = prob[l] + prob[s] - total\n        if prob[l] < total {\n            small.push(l)\n        } else {\n            large.push(l)\n        }\n    }\n    let rng = std.rand.seeded(seed)\n    let i = 0u64\n    while i < draws {\n        let col = rng.below(n)\n        let roll = rng.below(total)\n        if roll < prob[col] {\n            out.push(col)\n        } else {\n            out.push(alias[col])\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let weights: Vec<u64> = [0, 1, 3, 4]\n    let picked = alias_pick(9u64, weights, 600u64)\n    let counts: Vec<u64> = [0, 0, 0, 0]\n    for p in picked {\n        counts[p] += 1u64\n    }\n    if counts[0] == 0u64 && counts[3] > counts[1] { 0u8 } else { 1u8 }\n}\n\ntest \"alias samples repeat and never pick zero weights\" {\n    let weights: Vec<u64> = [0, 1, 3, 4]\n    let a = alias_pick(9u64, weights, 600u64)\n    let b = alias_pick(9u64, weights, 600u64)\n    assert a == b\n    let counts: Vec<u64> = [0, 0, 0, 0]\n    for p in a {\n        assert p < 4u64\n        counts[p] += 1u64\n    }\n    assert counts[0] == 0u64\n    assert counts[3] > counts[1]\n    assert counts[1] + counts[2] + counts[3] == 600u64\n}\n\ntest \"alias sampling handles empty and zero-weight inputs\" {\n    let empty: Vec<u64> = []\n    assert alias_pick(1u64, empty, 10u64).is_empty()\n    assert alias_pick(1u64, [0u64, 0u64], 10u64).is_empty()\n    assert alias_pick(1u64, [5u64], 4u64) == [0u64, 0u64, 0u64, 0u64]\n    assert alias_pick(1u64, [5u64], 0u64).is_empty()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

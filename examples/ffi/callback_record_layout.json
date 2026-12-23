@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "callback_record_layout",
+  "title": "Lay out a C callback record with CFn and Ctx",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "cfn",
+    "ctx",
+    "repr_c"
+  ],
+  "prompt": "Define a `@repr(C)` copyable `CallbackRecord` holding `callback: std.ffi.CFn<fn(u32) -> u32>` and `ctx: std.ffi.Ctx`, and write `empty_record()` returning null fields. Test record size and alignment, zero raw callback and context values, null flags, and copied records keeping the same null state.",
+  "body": "@repr(C)\n@derive(Copy)\npub struct CallbackRecord {\n    pub callback: std.ffi.CFn<fn(u32) -> u32>,\n    pub ctx: std.ffi.Ctx,\n}\n\npub fn empty_record() -> CallbackRecord {\n    CallbackRecord {\n        callback: std.ffi.CFn.null<fn(u32) -> u32>(),\n        ctx: std.ffi.Ctx.null(),\n    }\n}\n\npub fn record_summary() -> (u64, u64, bool, u64) {\n    let record = empty_record()\n    (\n        std.mem.size_of<CallbackRecord>(),\n        std.mem.align_of<CallbackRecord>(),\n        record.callback.is_null(),\n        record.ctx.as_ptr(),\n    )\n}\n\npub fn main() -> u8 {\n    if record_summary() == (16u64, 8u64, true, 0u64) { 0u8 } else { 1u8 }\n}\n\ntest \"empty callback record has two aligned words\" {\n    let got = record_summary()\n    assert got.0 == 16u64\n    assert got.1 == 8u64\n    assert got.2\n    assert got.3 == 0u64\n}\n\ntest \"copied record keeps null callback and context\" {\n    let record = empty_record()\n    let copy = record\n    assert record.callback.raw() == 0u64\n    assert copy.callback.is_null()\n    assert copy.callback.raw() == 0u64\n    assert copy.ctx.as_ptr() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

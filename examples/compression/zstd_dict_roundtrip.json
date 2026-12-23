@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zstd_dict_roundtrip",
+  "title": "Compress with a raw zstd dictionary",
+  "difficulty": "advanced",
+  "tags": [
+    "compression",
+    "zstd",
+    "dictionary",
+    "roundtrip"
+  ],
+  "prompt": "Using `std.compress.zstd`, write `dict_roundtrip(text, dict_text) -> Option<str>` that builds a `Dict.raw_content` from the dictionary bytes, compresses with `compress_with_dict`, decodes with `decompress_with_dict` under a 64 KiB cap, and returns `.None` on zstd or UTF-8 errors. Test round trips for a JSON-style payload and an empty payload, and check that a raw dictionary has ID zero.",
+  "body": "pub fn dict_roundtrip(text: str, dict_text: str) -> Option<str> {\n    let raw = std.bytes.of_str(text)\n    let dict_raw = std.bytes.of_str(dict_text)\n    let dict = std.compress.zstd.Dict.raw_content(dict_raw.view_of())\n    let packed = std.compress.zstd.compress_with_dict(raw.view_of(), dict)\n    let plain: Vec<u8> = try {\n        std.compress.zstd.decompress_with_dict(packed.view_of(), dict, 65_536u64)?\n    } catch {\n        std.compress.zstd.Error.BadMagic => return Option.None,\n        std.compress.zstd.Error.Corrupt => return Option.None,\n        std.compress.zstd.Error.OutputTooLarge => return Option.None,\n        std.compress.zstd.Error.UnsupportedDict => return Option.None,\n        std.compress.zstd.Error.DictMismatch => return Option.None,\n        std.compress.zstd.Error.WindowTooLarge => return Option.None,\n        std.compress.zstd.Error.ChecksumMismatch => return Option.None,\n        std.compress.zstd.Error.Truncated => return Option.None,\n    }\n    let decoded: str = try {\n        std.bytes.to_str(plain.view_of())?\n    } catch {\n        std.Malformed { .. } => return Option.None,\n    }\n    Option.Some(decoded)\n}\n\npub fn main() -> u8 {\n    let dict = \"{\\\"user\\\":\\\"\\\",\\\"role\\\":\\\"\\\",\\\"active\\\":true} {\\\"user\\\":\\\"\\\",\\\"role\\\":\\\"\\\",\\\"active\\\":true}\"\n    let text = \"{\\\"user\\\":\\\"ada\\\",\\\"role\\\":\\\"maintainer\\\",\\\"active\\\":true} {\\\"user\\\":\\\"ada\\\",\\\"role\\\":\\\"maintainer\\\",\\\"active\\\":true}\"\n    let got = dict_roundtrip(text, dict) ?? \"\"\n    if got == text {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"raw dictionary round-trips JSON-style text\" {\n    let dict = \"{\\\"status\\\":\\\"ok\\\",\\\"items\\\":[]} {\\\"status\\\":\\\"ok\\\",\\\"items\\\":[]}\"\n    let text = \"{\\\"status\\\":\\\"ok\\\",\\\"items\\\":[1,2,3]} {\\\"status\\\":\\\"ok\\\",\\\"items\\\":[4,5,6]}\"\n    let got = dict_roundtrip(text, dict) ?? \"\"\n    assert got == text\n}\n\ntest \"empty text round-trips with a dictionary\" {\n    let dict = \"{\\\"name\\\":\\\"sample\\\",\\\"mode\\\":\\\"test\\\"}\"\n    let got = dict_roundtrip(\"\", dict) ?? \"missing\"\n    assert got == \"\"\n}\n\ntest \"raw content dictionary has id zero\" {\n    let dict_raw = std.bytes.of_str(\"{\\\"id\\\":0,\\\"kind\\\":\\\"raw\\\"}\")\n    let dict = std.compress.zstd.Dict.raw_content(dict_raw.view_of())\n    assert std.compress.zstd.Dict.id(dict) == 0u32\n    assert std.compress.zstd.Dict.content(dict).len > 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

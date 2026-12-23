@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "cstr_owned_text_after_arena",
+  "title": "Return owned text copied from an arena CStr",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "cstr",
+    "arena",
+    "ownership"
+  ],
+  "prompt": "Write `cstr_text(text) -> str fails { std.Malformed }` that builds `std.ffi.CStr.from_str(text)` inside `provide { std.mem.Arena }` and returns `c.to_str()`. Test ASCII, multibyte UTF-8, empty text, and rejection of an embedded NUL at its exact byte offset.",
+  "body": "pub fn cstr_text(text: str) -> str fails { std.Malformed } {\n    provide { std.mem.Arena } {\n        let c: std.ffi.CStr = std.ffi.CStr.from_str(text)?\n        c.to_str()?\n    }\n}\n\npub fn main() -> u8 {\n    let utf8 = cstr_text(\"caf\\u{e9}-\\u{1f525}\") ?? \"bad\"\n    let empty = cstr_text(\"\") ?? \"bad\"\n    if utf8 == \"caf\\u{e9}-\\u{1f525}\" && empty == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"owned text survives after the arena scope closes\" {\n    assert cstr_text(\"plain\")? == \"plain\"\n    assert cstr_text(\"caf\\u{e9}-\\u{1f525}\")? == \"caf\\u{e9}-\\u{1f525}\"\n    assert cstr_text(\"\")? == \"\"\n}\n\ntest \"embedded NUL is refused at its byte offset\" {\n    let bad = try {\n        let _ = cstr_text(\"ab\\u{0}c\")?\n        false\n    } catch {\n        std.Malformed { at } => at == 2u64,\n    }\n    assert bad\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

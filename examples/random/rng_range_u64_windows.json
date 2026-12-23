@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_range_u64_windows",
+  "title": "Draw unsigned values inside half-open windows",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "range",
+    "u64"
+  ],
+  "prompt": "Use `Rng.range_u64` to draw seeded `u64` values in `[lo, hi)`. Write `draw_window(seed, n, lo, hi)` and review it from `main`; test bounds, determinism, and that equal or reversed bounds return `lo` without advancing the stream.",
+  "body": "pub fn draw_window(seed: u64, n: u64, lo: u64, hi: u64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        out.push(rng.range_u64(lo, hi))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs = draw_window(11u64, 5u64, 10u64, 20u64)\n    let ok = xs.len() == 5u64\n    let in_range = true\n    for x in xs {\n        if x < 10u64 || x >= 20u64 {\n            in_range = false\n        }\n    }\n    if ok && in_range { 0u8 } else { 1u8 }\n}\n\ntest \"window draws stay in bounds and repeat for a seed\" {\n    let a = draw_window(11u64, 40u64, 10u64, 20u64)\n    assert a.len() == 40u64\n    for x in a {\n        assert x >= 10u64 && x < 20u64\n    }\n    assert a == draw_window(11u64, 40u64, 10u64, 20u64)\n}\n\ntest \"equal and reversed windows return the low bound without advancing\" {\n    let r1 = std.rand.seeded(7u64)\n    let same = r1.range_u64(5u64, 5u64)\n    let after_same = r1.next()\n    let r2 = std.rand.seeded(7u64)\n    let baseline = r2.next()\n    assert same == 5u64 && after_same == baseline\n    let r3 = std.rand.seeded(7u64)\n    let reversed = r3.range_u64(20u64, 10u64)\n    assert reversed == 20u64\n    assert r3.next() == baseline\n}\n\ntest \"empty window draws no values\" {\n    assert draw_window(3u64, 0u64, 0u64, 10u64).is_empty()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

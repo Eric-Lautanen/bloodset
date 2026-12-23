@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "ipnet_byte_parse_dispatch",
+  "title": "Parse CIDR bytes into the right address family",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "cidr", "parsing"],
+  "prompt": "Using `pkg/trie`, write `byte_prefix(cidr)` that parses a CIDR from bytes with `IpNet.parse_bytes`, reports its family and prefix length, formats canonical text, and checks `parse_strict`. Test IPv4 normalization, IPv6 normalization, and strict host-bit rejection.",
+  "body": "pub fn byte_prefix(cidr: str) -> (bool, bool, u8, str, bool) fails { trie.Error } {\n    let raw = std.bytes.of_str(cidr)\n    let net = trie.IpNet.parse_bytes(raw.view_of())?\n    let strict = try {\n        let _ = trie.IpNet.parse_strict(cidr)?\n        true\n    } catch {\n        trie.Error.InvalidPrefixLen { .. } => false,\n        trie.Error.NonZeroHostBits => false,\n        trie.Error.MalformedCidr { .. } => false,\n    }\n    (net.family() is .V4, net.family() is .V6, net.prefix_len(), net.text(), strict)\n}\n\npub fn main() -> u8 {\n    let got = byte_prefix(\"192.168.0.0/16\") ?? (false, false, 0u8, \"\", false)\n    if got.0 && !got.1 && got.2 == 16u8 && got.3 == \"192.168.0.0/16\" && got.4 { 0u8 } else { 1u8 }\n}\n\ntest \"IPv4 bytes normalize host bits and reject strict parsing\" {\n    let got = byte_prefix(\"10.0.0.5/8\")?\n    assert got.0\n    assert !got.1\n    assert got.2 == 8u8\n    assert got.3 == \"10.0.0.0/8\"\n    assert !got.4\n}\n\ntest \"IPv6 bytes keep the v6 family and prefix length\" {\n    let got = byte_prefix(\"2001:db8::1/32\")?\n    assert !got.0\n    assert got.1\n    assert got.2 == 32u8\n    assert got.3 == \"2001:db8::/32\"\n    assert !got.4\n}\n\ntest \"canonical IPv4 bytes pass strict parsing\" {\n    let got = byte_prefix(\"192.168.0.0/16\")?\n    assert got.4\n    assert got.3 == \"192.168.0.0/16\"\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

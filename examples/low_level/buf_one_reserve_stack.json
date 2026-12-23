@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "buf_one_reserve_stack",
+  "title": "Build a small LIFO stack from one reserved buffer",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "stack",
+    "reserve"
+  ],
+  "prompt": "Using `std.buf.one`, `std.buf.reserve`, `push`, `pop`, and `len`, write `stack_trace()` that starts from a one-item buffer, reserves spare room, pushes and pops in LIFO order, and reuses the buffer after it empties. Test the initial item, pop order, empty state, and later push reuse.",
+  "body": "pub fn stack_trace() -> (Vec<u64>, u64) {\n    let b: buf<u64> = std.buf.one(10u64)\n    std.buf.reserve<u64>(mut b, 2u64)\n    b.push(20u64)\n    b.push(30u64)\n    let popped: Vec<u64> = []\n    popped.push(b.pop())\n    popped.push(b.pop())\n    b.push(40u64)\n    popped.push(b.pop())\n    popped.push(b.pop())\n    b.push(99u64)\n    (popped, b.pop())\n}\n\npub fn main() -> u8 {\n    let (popped, last) = stack_trace()\n    if popped == [30u64, 20u64, 40u64, 10u64] && last == 99u64 { 0u8 } else { 1u8 }\n}\n\ntest \"one-item buffer exposes its value and pops empty\" {\n    let b: buf<u64> = std.buf.one(7u64)\n    assert b.len() == 1u64\n    assert b.get(0u64) == 7u64\n    assert b.pop() == 7u64\n    assert b.len() == 0u64\n}\n\ntest \"reserve keeps the initial item and pops follow LIFO order\" {\n    let (popped, last) = stack_trace()\n    assert popped.len() == 4u64\n    assert popped[0] == 30u64 && popped[1] == 20u64\n    assert popped[2] == 40u64 && popped[3] == 10u64\n    assert last == 99u64\n}\n\ntest \"reserve with zero spare keeps the stack intact\" {\n    let b: buf<u64> = std.buf.one(5u64)\n    std.buf.reserve<u64>(mut b, 0u64)\n    b.push(6u64)\n    assert b.len() == 2u64\n    assert b.get(0u64) == 5u64 && b.get(1u64) == 6u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

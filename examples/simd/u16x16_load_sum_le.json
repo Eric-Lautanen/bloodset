@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u16x16_load_sum_le",
+  "title": "Load little-endian u16 lanes and sum them",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u16x16",
+    "load",
+    "checksum"
+  ],
+  "prompt": "Write `sum_u16_le(bytes: [u8], at: u64) -> u16` that loads 32 bytes as sixteen little-endian `u16` lanes with `std.simd.u16x16.load` and sums the lanes with `.reduce_add()`. Test a consecutive 1..16 block, a second block reached at a nonzero offset, and an all-zero block.",
+  "body": "pub fn sum_u16_le(bytes: [u8], at: u64) -> u16 {\n    let lanes: simd<u16, 16> = std.simd.u16x16.load(bytes, at)\n    lanes.reduce_add()\n}\n\npub fn main() -> u8 {\n    let bytes = std.bytes.Bytes.new()\n    for value in 1u16..=32u16 {\n        bytes.push_u16_le(value)\n    }\n    let first = sum_u16_le(bytes.view_of(), 0u64)\n    let second = sum_u16_le(bytes.view_of(), 32u64)\n    if first == 136u16 && second == 392u16 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"two consecutive little-endian blocks sum correctly\" {\n    let bytes = std.bytes.Bytes.new()\n    for value in 1u16..=32u16 {\n        bytes.push_u16_le(value)\n    }\n    assert sum_u16_le(bytes.view_of(), 0u64) == 136u16\n    assert sum_u16_le(bytes.view_of(), 32u64) == 392u16\n}\n\ntest \"endianness places the low byte in the first lane\" {\n    let bytes = std.bytes.Bytes.new()\n    bytes.push_u16_le(0x1234u16)\n    bytes.push_u16_le(1u16)\n    let i = 2u64\n    while i < 16u64 {\n        bytes.push_u16_le(0u16)\n        i += 1u64\n    }\n    assert sum_u16_le(bytes.view_of(), 0u64) == 0x1235u16\n}\n\ntest \"an all-zero block sums to zero\" {\n    let bytes = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < 16u64 {\n        bytes.push_u16_le(0u16)\n        i += 1u64\n    }\n    assert sum_u16_le(bytes.view_of(), 0u64) == 0u16\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

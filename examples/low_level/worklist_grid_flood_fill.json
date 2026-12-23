@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "worklist_grid_flood_fill",
+  "title": "Flood-fill a grid with Worklist and IdSet",
+  "difficulty": "advanced",
+  "tags": [
+    "low_level",
+    "std.Worklist",
+    "std.IdSet",
+    "flood_fill"
+  ],
+  "prompt": "Using `std.Worklist` and `std.IdSet`, write `component_sizes(grid, width)` that scans a compact grid of `.` and `#` cells, flood-fills each open component breadth-first, and returns sizes in scan order. Reuse one cleared Worklist per component and one IdSet for finished cells. Test an isolated cell, a multi-cell component, all walls, empty input, and zero width.",
+  "body": "priv fn offer(mut work: std.Worklist, mut visited: std.IdSet, grid: str, width: u64, total: u64, next: u64) {\n    if next < total && grid.byte(next) == '.' && work.push(next) {\n        let _ = visited.insert(next.to_u32())\n    }\n}\n\npub fn component_sizes(grid: str, width: u64) -> Vec<u64> {\n    let sizes: Vec<u64> = []\n    let total: u64 = grid.len\n    if width == 0u64 || total == 0u64 {\n        return sizes\n    }\n    let visited = std.IdSet.new()\n    let work = std.Worklist.new()\n    let start = 0u64\n    while start < total {\n        if grid.byte(start) == '.' && !visited.contains(start.to_u32()) {\n            work.clear()\n            let _ = work.push(start)\n            let _ = visited.insert(start.to_u32())\n            let size = 0u64\n            while work.pop() is .Some(id) {\n                size += 1u64\n                let col = id % width\n                if col > 0u64 {\n                    offer(mut work, mut visited, grid, width, total, id - 1u64)\n                }\n                if col + 1u64 < width {\n                    offer(mut work, mut visited, grid, width, total, id + 1u64)\n                }\n                if id >= width {\n                    offer(mut work, mut visited, grid, width, total, id - width)\n                }\n                if id + width < total {\n                    offer(mut work, mut visited, grid, width, total, id + width)\n                }\n            }\n            sizes.push(size)\n        }\n        start += 1u64\n    }\n    sizes\n}\n\npub fn main() -> u8 {\n    let sizes = component_sizes(\"#...#.#.#....#..\", 4u64)\n    if sizes == [10u64, 1u64] { 0u8 } else { 1u8 }\n}\n\ntest \"connected open cells form one component and walls split islands\" {\n    let sizes = component_sizes(\"#...#.#.#....#..\", 4u64)\n    assert sizes.len() == 2u64\n    assert sizes[0] == 10u64\n    assert sizes[1] == 1u64\n}\n\ntest \"single row and all-wall grids handle edge shapes\" {\n    assert component_sizes(\"...\", 3u64) == [3u64]\n    let empty: Vec<u64> = []\n    assert component_sizes(\"###\", 3u64) == empty\n    assert component_sizes(\"\", 4u64) == empty\n    assert component_sizes(\"...\", 0u64) == empty\n}\n\ntest \"repeated scans return the same component order\" {\n    let grid = \".#..#.\"\n    let first = component_sizes(grid, 3u64)\n    let second = component_sizes(grid, 3u64)\n    assert first == [2u64, 2u64]\n    assert second == first\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_theme_scope_swap",
+  "title": "Scope a light theme inside a dark TUI view",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "theme",
+    "scope"
+  ],
+  "prompt": "Use `v.with_theme` to render a light card inside a dark TUI screen. Toggle between light and dark cards, test the toggle and card text in `tui.TestApp`, and verify that `with_theme` restores the outer dark theme after its scope ends.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    ToggleTheme,\n}\n\n@derive(Copy)\npub struct State {\n    pub light: bool = false,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .ToggleTheme => s.light = !s.light,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, padding: .all(1), gap: 1) { mut v =>\n        v.text(\"Theme scope\", .{ bold: true })\n        if s.light {\n            v.with_theme(tui.Theme.light(terminal.ColorDepth.Truecolor)) { mut v =>\n                let th = v.theme()\n                v.text(\"Light card\", .{ foreground: th.text.foreground })\n            }\n        } else {\n            let th = v.theme()\n            v.text(\"Dark card\", .{ foreground: th.text.foreground })\n        }\n        v.button(\"toggle\", \"Toggle theme\", .ToggleTheme)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .ToggleTheme)\n    if s.light { 0u8 } else { 1u8 }\n}\n\ntest \"toggle switches between dark and light cards\" {\n    let s = State {}\n    apply(mut s, .ToggleTheme)\n    assert s.light\n    apply(mut s, .ToggleTheme)\n    assert !s.light\n}\n\ntest \"light card renders in the scoped theme\" {\n    let app = tui.TestApp.new<Msg>(40u16, 10u16)\n    app.draw { mut v => draw(State { light: true }, mut v) }\n    assert app.contains(\"Theme scope\")\n    assert app.contains(\"Light card\")\n}\n\ntest \"with_theme restores the outer dark theme\" {\n    let pal = tui.Theme.dark(terminal.ColorDepth.Truecolor)\n    let v: tui.View<Msg> = tui.View.new<Msg>(32u64, 44u16, 10u16, pal)\n    v.with_theme(tui.Theme.light(terminal.ColorDepth.Truecolor)) { mut v =>\n        let th = v.theme()\n        v.text(\"card\", .{ foreground: th.text.foreground })\n    }\n    v.finish_build()\n    assert v.theme().mode is ui.tokens.Theme.Dark\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

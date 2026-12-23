@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_dag_edge_sampler",
+  "title": "Sample unique forward edges for a DAG",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "graph",
+    "sampling"
+  ],
+  "prompt": "Use `Rng.below` over the number of forward node pairs to sample unique edges `(from, to)` with `from < to`. Write `sample_edges(seed, n, count)` and review it from `main`; test count clamping to all pairs, unique valid endpoints, determinism, and too-small graphs.",
+  "body": "pub fn sample_edges(seed: u64, n: u64, count: u64) -> Vec<(u64, u64)> {\n    let out: Vec<(u64, u64)> = []\n    if n < 2u64 || count == 0u64 {\n        return out\n    }\n    let pairs = n * (n - 1u64) / 2u64\n    let want = if count > pairs { pairs } else { count }\n    let rng = std.rand.seeded(seed)\n    let seen = std.Set.new<u64>()\n    while out.len() < want {\n        let idx = rng.below(pairs)\n        if seen.insert(idx) {\n            let rem = idx\n            let a = 0u64\n            let size = n - 1u64\n            while rem >= size {\n                rem -= size\n                a += 1u64\n                size -= 1u64\n            }\n            out.push((a, a + 1u64 + rem))\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let edges = sample_edges(5u64, 5u64, 8u64)\n    let ok = edges.len() == 8u64\n    for edge in edges {\n        if edge.0 >= edge.1 || edge.1 >= 5u64 {\n            ok = false\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"sampled edges are unique and point forward\" {\n    let edges = sample_edges(5u64, 6u64, 12u64)\n    assert edges.len() == 12u64\n    let seen = std.Set.new<u64>()\n    for edge in edges {\n        assert edge.0 < edge.1 && edge.1 < 6u64\n        assert seen.insert(edge.0 * 6u64 + edge.1)\n    }\n    assert edges == sample_edges(5u64, 6u64, 12u64)\n}\n\ntest \"large requests clamp to every pair\" {\n    let all = sample_edges(8u64, 4u64, 100u64)\n    assert all.len() == 6u64\n    for edge in all {\n        assert edge.0 < edge.1 && edge.1 < 4u64\n    }\n}\n\ntest \"too-small graphs and zero counts return no edges\" {\n    assert sample_edges(1u64, 1u64, 3u64).is_empty()\n    assert sample_edges(1u64, 5u64, 0u64).is_empty()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

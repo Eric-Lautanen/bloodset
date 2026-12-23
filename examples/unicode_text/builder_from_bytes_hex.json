@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "builder_from_bytes_hex",
+  "title": "Validate Builder bytes and append padded uppercase hex",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "builder",
+    "utf8",
+    "hex"
+  ],
+  "prompt": "Using `std.text.Builder.from_bytes`, `push_hex`, `into_bytes`, and `std.bytes.Bytes.to_str`, write `framed_hex(text, tag, width)` returning `text`, ` #`, and an uppercase hex tag padded to `width`. Also write `invalid_byte_rejected()` that passes byte `0xFF` to `from_bytes`. Test padding, values wider than the requested width, empty text, and malformed-byte refusal.",
+  "body": "pub fn framed_hex(text: str, tag: u64, width: u64) -> str fails { std.Malformed } {\n    let raw = std.bytes.Bytes.new()\n    raw.push_str(text)\n    let b = std.text.Builder.from_bytes(move raw)?\n    b.push_str(\" #\")\n    b.push_hex(tag, width, .Upper)\n    let out = b.into_bytes()\n    out.to_str()?\n}\n\npub fn invalid_byte_rejected() -> bool {\n    let raw = std.bytes.Bytes.new()\n    raw.push_byte(0xFFu8)\n    try {\n        let built = std.text.Builder.from_bytes(move raw)?\n        built.len() > 0u64\n    } catch {\n        std.Malformed { .. } => true,\n    }\n}\n\npub fn main() -> u8 {\n    let framed = framed_hex(\"\\u{3bb}\", 0xabu64, 4u64) ?? \"bad\"\n    if framed == \"\\u{3bb} #00AB\" && invalid_byte_rejected() { 0u8 } else { 1u8 }\n}\n\ntest \"builder from_bytes formats uppercase hex with minimum width\" {\n    assert framed_hex(\"\\u{3bb}\", 0xabu64, 4u64)? == \"\\u{3bb} #00AB\"\n    assert framed_hex(\"\", 0u64, 2u64)? == \" #00\"\n    assert framed_hex(\"x\", 0x12345u64, 2u64)? == \"x #12345\"\n}\n\ntest \"builder from_bytes rejects malformed bytes\" {\n    assert invalid_byte_rejected()\n    let raw = std.bytes.Bytes.new()\n    raw.push_str(\"ok\")\n    let b = std.text.Builder.from_bytes(move raw)?\n    assert b.len() == 2u64\n    assert b.to_str() == \"ok\"\n}\n\ntest \"into_bytes keeps the validated builder text\" {\n    let raw = std.bytes.Bytes.new()\n    raw.push_str(\"caf\\u{e9}\")\n    let b = std.text.Builder.from_bytes(move raw)?\n    b.push_str(\"!\")\n    let out = b.into_bytes()\n    assert out.to_str()? == \"caf\\u{e9}!\"\n    assert out.len() == 6u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

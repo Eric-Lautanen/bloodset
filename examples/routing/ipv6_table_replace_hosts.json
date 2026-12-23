@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "ipv6_table_replace_hosts",
+  "title": "Replace and remove exact IPv6 routes",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "ipv6", "routing_table"],
+  "prompt": "Using `pkg/trie`, write `replace_v6_route(cidr, first, second)` over an `Ipv6Table<u64>` that inserts a fallback route, replaces one exact prefix twice, reads it back with `get_view`, checks `overlaps`, and removes it. Test old-value returns, stored value, overlap, and removal.",
+  "body": "pub fn replace_v6_route(cidr: str, first: u64, second: u64) -> (Option<u64>, Option<u64>, u64, bool, bool) fails { trie.Error } {\n    let t: trie.Ipv6Table<u64> = trie.Ipv6Table.new()\n    let net = trie.Ipv6Net.parse(cidr)?\n    let fallback = trie.Ipv6Net.parse(\"2001:db8::/32\")?\n    t.insert(fallback, 1u64)\n    let inserted = t.replace(net, first)\n    let replaced = t.replace(net, second)\n    let current = match t.get_view(net) {\n        .Some(value) => value.to_owned(),\n        .None => 0u64,\n    }\n    let overlaps = t.overlaps(fallback)\n    let removed = t.remove(net) == Option.Some(second)\n    let exact_gone = !t.contains(net)\n    (inserted, replaced, current, overlaps, removed && exact_gone)\n}\n\npub fn main() -> u8 {\n    let got = replace_v6_route(\"2001:db8:1::/48\", 10u64, 20u64) ?? (Option.Some(0u64), Option.None, 0u64, false, false)\n    if got.0 is .None && got.1 == Option.Some(10u64) && got.2 == 20u64 && got.3 && got.4 { 0u8 } else { 1u8 }\n}\n\ntest \"replace inserts an absent IPv6 route and returns None\" {\n    let got = replace_v6_route(\"2001:db8:1::/48\", 10u64, 20u64)?\n    assert got.0 is .None\n    assert got.2 == 20u64\n}\n\ntest \"replace reports the previous value on the second write\" {\n    let got = replace_v6_route(\"2001:db8:1::/48\", 10u64, 20u64)?\n    assert got.1 == Option.Some(10u64)\n}\n\ntest \"nested IPv6 route overlaps and can be removed\" {\n    let got = replace_v6_route(\"2001:db8:1::/48\", 10u64, 20u64)?\n    assert got.3\n    assert got.4\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

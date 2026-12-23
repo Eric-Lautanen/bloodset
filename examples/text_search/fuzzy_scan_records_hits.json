@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_scan_records_hits",
+  "title": "Scan matching lines with fuzzy record hits",
+  "difficulty": "advanced",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "records",
+    "scan"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `scan_records(needle, text, from, max_hits)` around `Matcher.scan_ascii_records` that returns the next unread offset and a `Vec<ScanHit>`. Add `record_len(hit)` and `record_has_cr(hit)` to decode `len_cr`. Test matching line starts and lengths, `max_hits`, starting from an offset, CRLF stripping with the CR flag set, and no matches.",
+  "body": "pub fn scan_records(needle: str, text: str, from: u64, max_hits: u64) -> (u64, Vec<fuzzy.ScanHit>) {\n    let matcher = fuzzy.Matcher.new(fuzzy.CaseMode.Smart)\n    let fold = fuzzy.fold_of(fuzzy.CaseMode.Smart, needle)\n    let hits: Vec<fuzzy.ScanHit> = []\n    let next = matcher.scan_ascii_records(needle, text, from, text.len(), '\\n', fold, fuzzy.MatchGoal.Score, 0u8, 0u8, max_hits, mut hits)\n    (next, hits)\n}\n\npub fn record_len(hit: fuzzy.ScanHit) -> u64 {\n    hit.len_cr >> 1u64\n}\n\npub fn record_has_cr(hit: fuzzy.ScanHit) -> bool {\n    (hit.len_cr & 1u64) != 0u64\n}\n\npub fn main() -> u8 {\n    let text = \"alpha\\nbeta\\ngamma\\n\"\n    let (next, hits) = scan_records(\"a\", text, 0u64, 0u64)\n    let ok = hits.len() == 3u64 && hits[0u64].start == 0u64 && record_len(hits[0u64]) == 5u64 && record_len(hits[1u64]) == 4u64 && !record_has_cr(hits[0u64]) && next == text.len()\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"records report matching starts and stripped lengths\" {\n    let text = \"alpha\\nbeta\\ngamma\\n\"\n    let (next, hits) = scan_records(\"a\", text, 0u64, 0u64)\n    assert hits.len() == 3u64\n    assert hits[0u64].start == 0u64\n    assert hits[1u64].start == 6u64\n    assert hits[2u64].start == 11u64\n    assert record_len(hits[0u64]) == 5u64\n    assert record_len(hits[1u64]) == 4u64\n    assert record_len(hits[2u64]) == 5u64\n    assert next == text.len()\n}\n\ntest \"max hits stops the scan early\" {\n    let text = \"alpha\\nbeta\\ngamma\\n\"\n    let (next, hits) = scan_records(\"a\", text, 0u64, 1u64)\n    assert hits.len() == 1u64\n    assert hits[0u64].start == 0u64\n    assert next > 0u64 && next < text.len()\n}\n\ntest \"from offset skips earlier matching records\" {\n    let text = \"foo\\nfoo\\n\"\n    let (_, hits) = scan_records(\"foo\", text, 4u64, 0u64)\n    assert hits.len() == 1u64\n    assert hits[0u64].start == 4u64\n    assert record_len(hits[0u64]) == 3u64\n}\n\ntest \"CRLF records carry the CR flag and strip it from length\" {\n    let text = \"first\\r\\nmatch line\\r\\n\"\n    let (_, hits) = scan_records(\"match\", text, 0u64, 0u64)\n    assert hits.len() == 1u64\n    assert hits[0u64].start == 7u64\n    assert record_len(hits[0u64]) == 10u64\n    assert record_has_cr(hits[0u64])\n}\n\ntest \"no matching line returns an empty hit list\" {\n    let (next, hits) = scan_records(\"zzz\", \"abc\\ndef\\n\", 0u64, 0u64)\n    assert hits.len() == 0u64\n    assert next == 8u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

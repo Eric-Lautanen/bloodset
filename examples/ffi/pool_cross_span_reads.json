@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "pool_cross_span_reads",
+  "title": "Read substrings across StringPool span boundaries",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "string_pool",
+    "text_span"
+  ],
+  "prompt": "Using `std.ffi.StringPool` and `TextSpan`, write `pool_ranges()` that pushes `\"blood\"`, `\"\\u{3bb}\"`, and `\"set\"`, then reads full, crossing, partial, and empty ranges with `pool.get(TextSpan { off, len })`. Test that offsets use UTF-8 bytes and that reads can start or end inside pushed spans.",
+  "body": "pub fn pool_ranges() -> (Vec<str>, bool, u64) {\n    let pool: std.ffi.StringPool = std.ffi.StringPool.new()\n    let first = pool.push(\"blood\")\n    let second = pool.push(\"\\u{3bb}\")\n    let third = pool.push(\"set\")\n    let whole = pool.get(std.ffi.TextSpan { off: 0u32, len: 5u32 })\n    let across = pool.get(std.ffi.TextSpan { off: 0u32, len: 7u32 })\n    let middle = pool.get(std.ffi.TextSpan { off: 3u32, len: 5u32 })\n    let tail = pool.get(std.ffi.TextSpan { off: 8u32, len: 2u32 })\n    let empty = pool.get(std.ffi.TextSpan { off: 10u32, len: 0u32 })\n    let parts: Vec<str> = []\n    parts.push(whole)\n    parts.push(across)\n    parts.push(middle)\n    parts.push(tail)\n    (parts, empty == \"\", first.len.to_u64() + second.len.to_u64() + third.len.to_u64())\n}\n\npub fn main() -> u8 {\n    let (parts, empty_ok, pushed) = pool_ranges()\n    if parts.len() == 4u64\n        && parts[0] == \"blood\"\n        && parts[1] == \"blood\\u{3bb}\"\n        && parts[2] == \"od\\u{3bb}s\"\n        && parts[3] == \"et\"\n        && empty_ok\n        && pushed == 10u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"pool get slices full and partial UTF-8 ranges\" {\n    let (parts, empty_ok, pushed) = pool_ranges()\n    assert parts.len() == 4u64\n    assert parts[0] == \"blood\"\n    assert parts[1] == \"blood\\u{3bb}\"\n    assert parts[2] == \"od\\u{3bb}s\"\n    assert parts[3] == \"et\"\n    assert empty_ok\n    assert pushed == 10u64\n}\n\ntest \"pool span offsets count bytes across pushes\" {\n    let pool: std.ffi.StringPool = std.ffi.StringPool.new()\n    let first = pool.push(\"blood\")\n    let second = pool.push(\"\\u{3bb}\")\n    let third = pool.push(\"set\")\n    assert first.off == 0u32 && first.len == 5u32\n    assert second.off == 5u32 && second.len == 2u32\n    assert third.off == 7u32 && third.len == 3u32\n    assert pool.len() == 10u64\n    assert pool.get(std.ffi.TextSpan { off: 4u32, len: 4u32 }) == \"d\\u{3bb}s\"\n    assert pool.get(std.ffi.TextSpan { off: 10u32, len: 0u32 }) == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

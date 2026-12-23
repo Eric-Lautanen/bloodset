@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_layout_audit_clean",
+  "title": "Audit a TUI frame for layout and grid defects",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "testing",
+    "layout",
+    "audit"
+  ],
+  "prompt": "Use `tui.lint_layout` and `tui.audit_frame` to check a card panel frame for layout and grid issues. Add a panel open/closed toggle, then test that the initial frame has zero issues and that the toggled state still renders cleanly.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    TogglePanel,\n}\n\n@derive(Copy)\npub struct State {\n    pub open: bool = true,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .TogglePanel => s.open = !s.open,\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, padding: .all(1), gap: 1) { mut v =>\n        v.text(\"Layout audit\", .{ bold: true })\n        tui.kit.card(mut v, \"card\", width: .fixed(30), height: .fixed(5)) { mut v =>\n            let status = if s.open { \"Panel open\" } else { \"Panel closed\" }\n            v.text(status, .{})\n            v.button(\"toggle\", \"Toggle panel\", .TogglePanel)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .TogglePanel)\n    if !s.open { 0u8 } else { 1u8 }\n}\n\ntest \"layout audit reports no issues for a clean frame\" {\n    let app = tui.TestApp.new<Msg>(48u16, 16u16)\n    app.draw { mut v => draw(State {}, mut v) }\n    assert tui.lint_layout(app.rt.view.decl, app.rt.laid).len() == 0u64\n    assert tui.audit_frame(app.rt.view.decl, app.rt.laid, app.rt.grid).len() == 0u64\n}\n\ntest \"toggle changes panel text and keeps the frame clean\" {\n    let s = State {}\n    apply(mut s, .TogglePanel)\n    assert !s.open\n    let app = tui.TestApp.new<Msg>(48u16, 16u16)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Panel closed\")\n    assert tui.lint_layout(app.rt.view.decl, app.rt.laid).len() == 0u64\n    assert tui.audit_frame(app.rt.view.decl, app.rt.laid, app.rt.grid).len() == 0u64\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

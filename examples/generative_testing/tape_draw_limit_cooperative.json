@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_draw_limit_cooperative",
+  "title": "Stop a strict replay at a cooperative draw limit",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "replay", "budget"],
+  "prompt": "Write `read_limited(draws, limit, width)` that wraps `draws` in `std.Tape.replaying_strict`, calls `set_draw_limit(limit)`, reads `pick(width)` while `draw_limit_hit()` is false, and returns the read values plus whether the limit was hit. Test that a limit stops before the next recorded draw, that a limit equal to the record length still reports a hit, and that different widths change the decoded values.",
+  "body": "pub fn read_limited(draws: Vec<u64>, limit: u64, width: u64) -> (Vec<u64>, bool) {\n    let t: std.Tape = std.Tape.replaying_strict(draws)\n    t.set_draw_limit(limit)\n    let out: Vec<u64> = []\n    while !t.draw_limit_hit() {\n        out.push(t.pick(width))\n    }\n    (out, t.draw_limit_hit())\n}\n\npub fn main() -> u8 {\n    let (values, hit) = read_limited([1u64, 2u64, 3u64], 2u64, 4u64)\n    if values == [1u64, 2u64] && hit {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"limit stops before the next recorded draw\" {\n    let (values, hit) = read_limited([1u64, 2u64, 3u64], 2u64, 4u64)\n    assert values == [1u64, 2u64]\n    assert hit\n}\n\ntest \"a limit equal to the record length reads all draws and reports a hit\" {\n    let (values, hit) = read_limited([3u64, 1u64], 2u64, 4u64)\n    assert values == [3u64, 1u64]\n    assert hit\n}\n\ntest \"width controls the decoded values\" {\n    let (values, hit) = read_limited([3u64, 5u64], 1u64, 8u64)\n    assert values == [3u64]\n    assert hit\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "buf_copy_from_slice_rows",
+  "title": "Tile and overwrite rows with buffer slice copies",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "copy_from_slice",
+    "rows"
+  ],
+  "prompt": "Using `std.buf.new`, `reserve`, and `std.buf.copy_from_slice`, write `tiled(seed)` that appends a three-element row twice and then its reverse, and `overwrite_pair(mut b, at, pair)` that replaces two entries in place. Test growth, row order, and partial overwrites.",
+  "body": "pub fn tiled(seed: [u64; 3]) -> buf<u64> {\n    let b = std.buf.new<u64>()\n    std.buf.reserve<u64>(mut b, 9u64)\n    std.buf.copy_from_slice<u64>(mut b, 0u64, seed, 0u64, 3u64)\n    std.buf.copy_from_slice<u64>(mut b, 3u64, seed, 0u64, 3u64)\n    let reversed: [u64; 3] = [seed[2], seed[1], seed[0]]\n    std.buf.copy_from_slice<u64>(mut b, 6u64, reversed, 0u64, 3u64)\n    b\n}\n\npub fn overwrite_pair(mut b: buf<u64>, at: u64, pair: [u64; 2]) {\n    std.buf.copy_from_slice<u64>(mut b, at, pair, 0u64, 2u64)\n}\n\npub fn main() -> u8 {\n    let b = tiled([1u64, 2u64, 3u64])\n    overwrite_pair(mut b, 1u64, [9u64, 8u64])\n    let got = std.slice.to_vec(std.buf.view_of(b))\n    if got == [1u64, 9u64, 8u64, 1u64, 2u64, 3u64, 3u64, 2u64, 1u64] { 0u8 } else { 1u8 }\n}\n\ntest \"copy_from_slice appends rows and grows the buffer\" {\n    let b = tiled([4u64, 5u64, 6u64])\n    assert b.len() == 9u64\n    assert std.slice.to_vec(std.buf.view_of(b)) == [4u64, 5u64, 6u64, 4u64, 5u64, 6u64, 6u64, 5u64, 4u64]\n}\n\ntest \"overwrite_pair replaces only the target entries\" {\n    let b = tiled([1u64, 2u64, 3u64])\n    overwrite_pair(mut b, 1u64, [9u64, 8u64])\n    assert b.len() == 9u64\n    assert std.slice.to_vec(std.buf.view_of(b)) == [1u64, 9u64, 8u64, 1u64, 2u64, 3u64, 3u64, 2u64, 1u64]\n}\n\ntest \"copy_from_slice fills a reserved empty buffer\" {\n    let b = std.buf.new<u64>()\n    std.buf.reserve<u64>(mut b, 2u64)\n    let source: [u64; 2] = [7u64, 8u64]\n    std.buf.copy_from_slice<u64>(mut b, 0u64, source, 0u64, 2u64)\n    assert b.len() == 2u64\n    assert b.get(0u64) == 7u64 && b.get(1u64) == 8u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
