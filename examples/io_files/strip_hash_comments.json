@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "strip_hash_comments",
+  "title": "Strip hash comments and count modified lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "strings",
+    "comments"
+  ],
+  "prompt": "Write `strip_hash_comments(text: str) -> (str, u64)` that removes everything from the first `#` on each line, trims each resulting line, joins the lines with newlines and returns the count of lines that had a `#`. Call it from `main` and test inline comments, full-line comments and clean text.",
+  "body": "priv fn cut_at_hash(line: str) -> (str, bool) {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < line.len() {\n        let b = line.byte(i)\n        if b == 35u8 {\n            let head = out.to_str() ?? \"\"\n            return (head.trim().clone(), true)\n        }\n        out.push_byte(b)\n        i += 1u64\n    }\n    let full = out.to_str() ?? \"\"\n    (full.trim().clone(), false)\n}\n\npub fn strip_hash_comments(text: str) -> (str, u64) {\n    let lines: Vec<str> = []\n    let removed = 0u64\n    for line in text.split(\"\\n\") {\n        let (clean, had_hash) = cut_at_hash(line)\n        if had_hash {\n            removed += 1u64\n        }\n        lines.push(clean)\n    }\n    (std.text.join(lines, \"\\n\"), removed)\n}\n\npub fn main() -> u8 {\n    let (clean, removed) = strip_hash_comments(\"a = 1 # note\\n# full\\nplain\")\n    if removed == 2u64 && clean == \"a = 1\\n\\nplain\" { 0u8 } else { 1u8 }\n}\n\ntest \"inline and full-line comments are removed\" {\n    let (clean, removed) = strip_hash_comments(\"x = 1  # first\\n# whole line\\ny = 2\")\n    assert removed == 2u64\n    assert clean == \"x = 1\\n\\ny = 2\"\n}\n\ntest \"text without comments keeps its trimmed lines\" {\n    let (clean, removed) = strip_hash_comments(\"  alpha\\nbeta  \")\n    assert removed == 0u64\n    assert clean == \"alpha\\nbeta\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "trailing_zeros_factorial",
+  "title": "Count trailing zeros in n factorial",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "number-theory",
+    "loops"
+  ],
+  "prompt": "Write `trailing_zeros_factorial(n: u64) -> u64` that counts the trailing decimal zeros of `n!` without computing the factorial, by summing `n / 5 + n / 25 + ...`. Call it from `main` and test values below 5, multiples of 5, 25 and 100.",
+  "body": "pub fn trailing_zeros_factorial(n: u64) -> u64 {\n    let total = 0u64\n    let p = 5u64\n    while p <= n {\n        total += n / p\n        p *= 5u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if trailing_zeros_factorial(10u64) == 2u64 && trailing_zeros_factorial(25u64) == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"factorials get one zero per factor of five\" {\n    assert trailing_zeros_factorial(0u64) == 0u64\n    assert trailing_zeros_factorial(4u64) == 0u64\n    assert trailing_zeros_factorial(5u64) == 1u64\n    assert trailing_zeros_factorial(10u64) == 2u64\n}\n\ntest \"powers of five add extra zeros\" {\n    assert trailing_zeros_factorial(25u64) == 6u64\n    assert trailing_zeros_factorial(50u64) == 12u64\n    assert trailing_zeros_factorial(100u64) == 24u64\n}\n"
+}

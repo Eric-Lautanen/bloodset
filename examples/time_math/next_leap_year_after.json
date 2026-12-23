@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "next_leap_year_after",
+  "title": "Find the next leap year after a given year",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "calendar",
+    "leap-year"
+  ],
+  "prompt": "Write `next_leap_year(year: u64) -> u64` that returns the smallest leap year strictly greater than `year`, using the divisible-by-four, not-by-100 unless-by-400 rule. Call it from `main` and test ordinary years, leap years, century boundaries and the year 2000.",
+  "body": "priv fn is_leap(year: u64) -> bool {\n    (year % 4u64 == 0u64 && year % 100u64 != 0u64) || year % 400u64 == 0u64\n}\n\npub fn next_leap_year(year: u64) -> u64 {\n    let y = year + 1u64\n    while !is_leap(y) {\n        y += 1u64\n    }\n    y\n}\n\npub fn main() -> u8 {\n    if next_leap_year(2023u64) == 2024u64 && next_leap_year(2024u64) == 2028u64 && next_leap_year(2096u64) == 2104u64 { 0u8 } else { 1u8 }\n}\n\ntest \"ordinary years advance to the next multiple of four\" {\n    assert next_leap_year(2021u64) == 2024u64\n    assert next_leap_year(2022u64) == 2024u64\n    assert next_leap_year(2023u64) == 2024u64\n}\n\ntest \"leap years are skipped to the following one\" {\n    assert next_leap_year(2020u64) == 2024u64\n    assert next_leap_year(2024u64) == 2028u64\n    assert next_leap_year(1996u64) == 2000u64\n}\n\ntest \"century years are not leap unless divisible by four hundred\" {\n    assert next_leap_year(2099u64) == 2104u64\n    assert next_leap_year(1899u64) == 1904u64\n    assert next_leap_year(1999u64) == 2000u64\n    assert next_leap_year(2399u64) == 2400u64\n}\n"
+}

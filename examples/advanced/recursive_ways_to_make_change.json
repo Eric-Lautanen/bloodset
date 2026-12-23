@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_ways_to_make_change",
+  "title": "Count coin combinations recursively",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "coins"
+  ],
+  "prompt": "Write `ways_to_make(coins: Vec<u64>, amount: u64) -> u64` that recursively counts the number of distinct coin combinations summing to `amount`, using each coin type any number of times. Order of coins does not matter. Return 0 for an unreachable amount and 1 when the amount is zero. Call it from `main` and test known combinations, unreachable amounts, empty coins and zero amounts.",
+  "body": "priv fn count_from(coins: Vec<u64>, idx: u64, remaining: u64) -> u64 {\n    if remaining == 0u64 {\n        return 1u64\n    }\n    if idx >= coins.len() {\n        return 0u64\n    }\n    let coin = coins[idx]\n    if coin == 0u64 {\n        return count_from(coins, idx + 1u64, remaining)\n    }\n    let total = 0u64\n    let used = 0u64\n    while used * coin <= remaining {\n        total += count_from(coins, idx + 1u64, remaining - used * coin)\n        used += 1u64\n    }\n    total\n}\n\npub fn ways_to_make(coins: Vec<u64>, amount: u64) -> u64 {\n    count_from(coins, 0u64, amount)\n}\n\npub fn main() -> u8 {\n    let coins: Vec<u64> = [1u64, 2u64, 5u64]\n    if ways_to_make(coins, 5u64) == 4u64 && ways_to_make(coins, 0u64) == 1u64 && ways_to_make(coins, 3u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small coin sets match known counts\" {\n    let coins: Vec<u64> = [1u64, 2u64, 5u64]\n    assert ways_to_make(coins, 1u64) == 1u64\n    assert ways_to_make(coins, 3u64) == 2u64\n    assert ways_to_make(coins, 5u64) == 4u64\n    assert ways_to_make(coins, 6u64) == 5u64\n}\n\ntest \"unreachable amounts have no combinations\" {\n    let coins: Vec<u64> = [2u64, 4u64]\n    assert ways_to_make(coins, 3u64) == 0u64\n    assert ways_to_make(coins, 7u64) == 0u64\n    let even: Vec<u64> = [2u64, 3u64]\n    assert ways_to_make(even, 6u64) == 2u64\n}\n\ntest \"zero amounts and empty coin sets\" {\n    let coins: Vec<u64> = [1u64, 2u64]\n    assert ways_to_make(coins, 0u64) == 1u64\n    let none: Vec<u64> = []\n    assert ways_to_make(none, 0u64) == 1u64\n    assert ways_to_make(none, 4u64) == 0u64\n}\n\ntest \"zero-valued coins do not loop forever\" {\n    let coins: Vec<u64> = [0u64, 1u64]\n    assert ways_to_make(coins, 3u64) == 1u64\n}\n"
+}

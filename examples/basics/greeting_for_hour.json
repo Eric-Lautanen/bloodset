@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "greeting_for_hour",
+  "title": "Pick a greeting from the hour of day",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "strings"
+  ],
+  "prompt": "Write `greeting_for_hour(hour: u64) -> str` using 24-hour time: `\"Night\"` for hours 0 to 4, `\"Morning\"` for 5 to 11, `\"Afternoon\"` for 12 to 17, `\"Evening\"` for 18 to 23 and `\"invalid\"` for 24 or more. Call it from `main` and test each boundary and an invalid hour.",
+  "body": "pub fn greeting_for_hour(hour: u64) -> str {\n    if hour > 23u64 {\n        \"invalid\"\n    } else if hour < 5u64 {\n        \"Night\"\n    } else if hour < 12u64 {\n        \"Morning\"\n    } else if hour < 18u64 {\n        \"Afternoon\"\n    } else {\n        \"Evening\"\n    }\n}\n\npub fn main() -> u8 {\n    if greeting_for_hour(8u64) == \"Morning\" && greeting_for_hour(20u64) == \"Evening\" { 0u8 } else { 1u8 }\n}\n\ntest \"greeting_for_hour follows the hour ranges\" {\n    assert greeting_for_hour(0u64) == \"Night\"\n    assert greeting_for_hour(4u64) == \"Night\"\n    assert greeting_for_hour(5u64) == \"Morning\"\n    assert greeting_for_hour(11u64) == \"Morning\"\n    assert greeting_for_hour(12u64) == \"Afternoon\"\n    assert greeting_for_hour(17u64) == \"Afternoon\"\n    assert greeting_for_hour(18u64) == \"Evening\"\n    assert greeting_for_hour(23u64) == \"Evening\"\n}\n\ntest \"out-of-range hours are rejected\" {\n    assert greeting_for_hour(24u64) == \"invalid\"\n    assert greeting_for_hour(100u64) == \"invalid\"\n}\n"
+}

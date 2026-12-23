@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "sampled_headers",
+  "title": "Read sampled flags from traceparent headers",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "tracing",
+    "traceparent"
+  ],
+  "prompt": "Write `sampled_flag(raw: str) -> Option<bool>` that parses a W3C traceparent with `std.log.parse_traceparent` and returns whether it is sampled, or `None` for malformed input. Also write `count_sampled(headers: Vec<str>) -> u64` returning how many headers parse and are sampled. Call both from `main` and test sampled, unsampled and invalid headers.",
+  "body": "pub fn sampled_flag(raw: str) -> Option<bool> {\n    match std.log.parse_traceparent(raw) {\n        .Some(c) => Option.Some(c.is_sampled()),\n        .None => Option.None,\n    }\n}\n\npub fn count_sampled(headers: Vec<str>) -> u64 {\n    let total = 0u64\n    for header in headers {\n        match sampled_flag(header) {\n            .Some(flag) => if flag { total += 1u64 },\n            .None => {},\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let headers: Vec<str> = [\n        \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\",\n        \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00\",\n        \"garbage\",\n    ]\n    if sampled_flag(headers[0]) == .Some(true) && count_sampled(headers) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sampled and unsampled headers report their flag\" {\n    assert sampled_flag(\"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\") == .Some(true)\n    assert sampled_flag(\"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00\") == .Some(false)\n}\n\ntest \"malformed headers return None\" {\n    assert sampled_flag(\"\") is .None\n    assert sampled_flag(\"00-abc-def-01\") is .None\n    assert sampled_flag(\"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01-extra\") is .None\n}\n\ntest \"count_sampled ignores unsampled and invalid headers\" {\n    let headers: Vec<str> = [\n        \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\",\n        \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00\",\n        \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\",\n        \"broken\",\n    ]\n    assert count_sampled(headers) == 2u64\n    let none: Vec<str> = []\n    assert count_sampled(none) == 0u64\n}\n"
+}

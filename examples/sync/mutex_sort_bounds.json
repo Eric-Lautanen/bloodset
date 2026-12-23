@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_sort_bounds",
+  "title": "Sort a guarded vector and return its min and max",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "sorting"
+  ],
+  "prompt": "Write `sort_and_bounds(m: Mutex<Vec<u64>>) -> (u64, u64)` that sorts the guarded vector in place inside `m.with { mut xs => ... }` and returns `(min, max)`, or `(0, 0)` when the vector is empty. Call it from `main` and test unsorted input, empty input and duplicates, checking the final vector with `Mutex.into_inner`.",
+  "body": "pub fn sort_and_bounds(m: Mutex<Vec<u64>>) -> (u64, u64) {\n    m.with { mut xs => {\n        xs.sort()\n        if xs.len() == 0u64 {\n            (0u64, 0u64)\n        } else {\n            (xs[0], xs[xs.len() - 1u64])\n        }\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new([3u64, 1u64, 2u64])\n    let (lo, hi) = sort_and_bounds(m)\n    let xs = Mutex.into_inner(move m)\n    if lo == 1u64 && hi == 3u64 && xs == [1u64, 2u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"sort_and_bounds sorts the vector and reports the ends\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([9u64, 4u64, 7u64, 1u64])\n    let (lo, hi) = sort_and_bounds(m)\n    assert lo == 1u64 && hi == 9u64\n    let xs = Mutex.into_inner(move m)\n    assert xs == [1u64, 4u64, 7u64, 9u64]\n}\n\ntest \"duplicates and empty vectors are handled\" {\n    let dup: Mutex<Vec<u64>> = Mutex.new([5u64, 5u64, 5u64])\n    let (lo, hi) = sort_and_bounds(dup)\n    assert lo == 5u64 && hi == 5u64\n    let _ = Mutex.into_inner(move dup)\n    let empty: Vec<u64> = []\n    let m: Mutex<Vec<u64>> = Mutex.new(empty)\n    let (elo, ehi) = sort_and_bounds(m)\n    assert elo == 0u64 && ehi == 0u64\n    let xs = Mutex.into_inner(move m)\n    assert xs.len() == 0u64\n}\n"
+}

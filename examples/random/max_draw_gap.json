@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "max_draw_gap",
+  "title": "Largest gap between consecutive seeded draws",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "std.rand",
+    "differences"
+  ],
+  "prompt": "Write `max_draw_gap(seed: u64, count: u64) -> u64` that draws `count` values with `Rng.below(1000)` from `std.rand.seeded(seed)` and returns the largest absolute difference between consecutive draws, or 0 when fewer than two draws are requested. Call it from `main` and test determinism, bounds and small counts.",
+  "body": "pub fn max_draw_gap(seed: u64, count: u64) -> u64 {\n    if count < 2u64 {\n        return 0u64\n    }\n    let rng = std.rand.seeded(seed)\n    let prev = rng.below(1000u64)\n    let best = 0u64\n    let i = 1u64\n    while i < count {\n        let next = rng.below(1000u64)\n        let gap = if next > prev { next - prev } else { prev - next }\n        if gap > best {\n            best = gap\n        }\n        prev = next\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let gap = max_draw_gap(4u64, 20u64)\n    if gap < 1000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the same seed gives the same largest gap\" {\n    assert max_draw_gap(12u64, 30u64) == max_draw_gap(12u64, 30u64)\n}\n\ntest \"the gap never exceeds the draw range\" {\n    let gap = max_draw_gap(77u64, 50u64)\n    assert gap < 1000u64\n}\n\ntest \"fewer than two draws have no gap\" {\n    assert max_draw_gap(1u64, 0u64) == 0u64\n    assert max_draw_gap(1u64, 1u64) == 0u64\n}\n"
+}

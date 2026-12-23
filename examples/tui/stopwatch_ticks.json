@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "stopwatch_ticks",
+  "title": "Running and paused stopwatch state",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "state",
+    "timer"
+  ],
+  "prompt": "Build a TUI stopwatch: `Msg { Toggle, Tick, Reset }`, `State { running, ticks }`, `update(mut s, msg)` where Tick only counts while running, and `draw(s, mut v: tui.View<Msg>)` showing `Ticks: n` with `running` or `paused` and Toggle/Tick buttons. Test that ticks are ignored while paused and that the frame shows the state.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle, Tick, Reset }\n\n@derive(Copy)\npub struct State { pub running: bool, pub ticks: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let mode = if s.running { \"running\" } else { \"paused\" }\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Ticks: ${s.ticks} (${mode})\", .{ bold: true })\n        v.button(\"toggle\", \"Toggle\", .Toggle)\n        v.button(\"tick\", \"Tick\", .Tick)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.running = !s.running,\n        .Tick => if s.running { s.ticks += 1u64 },\n        .Reset => {\n            s.running = false\n            s.ticks = 0u64\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"ticks only count while the stopwatch is running\" {\n    let s = State { running: false, ticks: 0 }\n    update(mut s, .Tick)\n    assert s.ticks == 0u64\n    update(mut s, .Toggle)\n    update(mut s, .Tick)\n    update(mut s, .Tick)\n    assert s.running && s.ticks == 2u64\n    update(mut s, .Toggle)\n    update(mut s, .Tick)\n    assert !s.running && s.ticks == 2u64\n    update(mut s, .Reset)\n    assert !s.running && s.ticks == 0u64\n}\n\ntest \"the frame shows the tick count and mode\" {\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(State { running: true, ticks: 5 }, mut v) }\n    assert app.contains(\"Ticks: 5 (running)\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

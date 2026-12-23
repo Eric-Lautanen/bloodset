@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "hotel_stay",
+  "title": "Hotel stay cost with an optional breakfast",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "methods"
+  ],
+  "prompt": "Define `struct HotelStay { pub nights: u64, pub nightly: u64, pub breakfast: bool }` deriving `Copy, Eq`. Add methods `HotelStay.total(s) -> u64` charging `nightly` per night plus 12 per night when breakfast is included, and `HotelStay.with_breakfast(s) -> HotelStay` that turns breakfast on without changing the other fields. Call both from `main` and test with and without breakfast, zero nights and that the original stay is unchanged.",
+  "body": "@derive(Copy, Eq)\npub struct HotelStay {\n    pub nights: u64,\n    pub nightly: u64,\n    pub breakfast: bool,\n}\n\npub fn HotelStay.total(s: HotelStay) -> u64 {\n    let base = s.nights * s.nightly\n    if s.breakfast {\n        base + s.nights * 12u64\n    } else {\n        base\n    }\n}\n\npub fn HotelStay.with_breakfast(s: HotelStay) -> HotelStay {\n    HotelStay { breakfast: true, ..s }\n}\n\npub fn main() -> u8 {\n    let stay = HotelStay { nights: 3u64, nightly: 80u64, breakfast: false }\n    let with_food = stay.with_breakfast()\n    if stay.total() == 240u64 && with_food.total() == 276u64 { 0u8 } else { 1u8 }\n}\n\ntest \"total adds breakfast per night only when selected\" {\n    let plain = HotelStay { nights: 2u64, nightly: 50u64, breakfast: false }\n    let with_food = HotelStay { nights: 2u64, nightly: 50u64, breakfast: true }\n    assert plain.total() == 100u64\n    assert with_food.total() == 124u64\n}\n\ntest \"with_breakfast keeps the other fields and leaves the source alone\" {\n    let stay = HotelStay { nights: 4u64, nightly: 75u64, breakfast: false }\n    let upgraded = stay.with_breakfast()\n    assert !stay.breakfast\n    assert upgraded.breakfast\n    assert upgraded.nights == 4u64 && upgraded.nightly == 75u64\n}\n\ntest \"zero nights cost nothing even with breakfast\" {\n    let empty = HotelStay { nights: 0u64, nightly: 90u64, breakfast: true }\n    assert empty.total() == 0u64\n}\n"
+}

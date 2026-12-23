@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "set_point_membership",
+  "title": "Deduplicating grid points in a Set with derived Hash",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "hash",
+    "set",
+    "derive"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Hash) struct Point { pub x: u64, pub y: u64 }`. Write `distinct_points(ps: Vec<Point>) -> u64` that inserts each point into a `Set<Point>` and returns the distinct count, and `contains_origin(ps: Vec<Point>) -> bool` that checks whether `(0, 0)` is present. Call both from `main` and test duplicates, empty input and coordinate order.",
+  "body": "@derive(Copy, Eq, Hash)\npub struct Point {\n    pub x: u64,\n    pub y: u64,\n}\n\npub fn distinct_points(ps: Vec<Point>) -> u64 {\n    let seen: Set<Point> = Set.new()\n    for p in ps {\n        let _ = seen.insert(p)\n    }\n    seen.len()\n}\n\npub fn contains_origin(ps: Vec<Point>) -> bool {\n    let seen: Set<Point> = Set.new()\n    for p in ps {\n        let _ = seen.insert(p)\n    }\n    seen.contains(Point { x: 0u64, y: 0u64 })\n}\n\npub fn main() -> u8 {\n    let ps: Vec<Point> = [\n        Point { x: 0u64, y: 0u64 },\n        Point { x: 1u64, y: 2u64 },\n        Point { x: 0u64, y: 0u64 },\n    ]\n    if distinct_points(ps) == 2u64 && contains_origin(ps) { 0u8 } else { 1u8 }\n}\n\ntest \"distinct_points collapses equal coordinates\" {\n    let ps: Vec<Point> = [\n        Point { x: 1u64, y: 2u64 },\n        Point { x: 1u64, y: 2u64 },\n        Point { x: 2u64, y: 1u64 },\n    ]\n    assert distinct_points(ps) == 2u64\n}\n\ntest \"distinct_points is zero for an empty list\" {\n    let none: Vec<Point> = []\n    assert distinct_points(none) == 0u64\n    assert !contains_origin(none)\n}\n\ntest \"contains_origin checks only (0, 0)\" {\n    let shifted: Vec<Point> = [Point { x: 0u64, y: 1u64 }, Point { x: 1u64, y: 0u64 }]\n    assert !contains_origin(shifted)\n    let with_zero: Vec<Point> = [Point { x: 4u64, y: 4u64 }, Point { x: 0u64, y: 0u64 }]\n    assert contains_origin(with_zero)\n}\n"
+}

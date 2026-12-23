@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "property_dedupe_idempotent",
+  "title": "Property tests for deduplicating vectors",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "property",
+    "dedupe"
+  ],
+  "prompt": "Write `dedupe(xs: Vec<u64>) -> Vec<u64>` that removes duplicates while keeping the first occurrence of each value. Test it with seeded property checks: deduplicating twice equals deduplicating once, the result has no duplicates, its length never grows, and every kept value came from the input. Call it from `main` and use a seeded generator for the inputs.",
+  "body": "pub fn dedupe(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in xs {\n        let seen = false\n        let i = 0u64\n        while i < out.len() {\n            if out[i] == x {\n                seen = true\n            }\n            i += 1u64\n        }\n        if !seen {\n            out.push(x)\n        }\n    }\n    out\n}\n\npriv fn seeded_vec(seed: u64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let xs: Vec<u64> = []\n    let n = rng.below(15u64)\n    let i = 0u64\n    while i < n {\n        xs.push(rng.below(8u64))\n        i += 1u64\n    }\n    xs\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 1u64, 3u64, 2u64]\n    if dedupe(xs) == [1u64, 2u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"dedupe is idempotent\" {\n    let seed = 1u64\n    while seed <= 20u64 {\n        let xs = seeded_vec(seed)\n        let once = dedupe(xs)\n        let twice = dedupe(once)\n        assert once == twice\n        seed += 1u64\n    }\n}\n\ntest \"results contain no duplicates and never grow\" {\n    let seed = 1u64\n    while seed <= 20u64 {\n        let xs = seeded_vec(seed)\n        let out = dedupe(xs)\n        assert out.len() <= xs.len()\n        let i = 0u64\n        while i < out.len() {\n            let j = i + 1u64\n            while j < out.len() {\n                assert out[i] != out[j]\n                j += 1u64\n            }\n            i += 1u64\n        }\n        seed += 1u64\n    }\n}\n\ntest \"order of first occurrences is preserved\" {\n    let xs: Vec<u64> = [5u64, 4u64, 5u64, 3u64, 4u64]\n    assert dedupe(xs) == [5u64, 4u64, 3u64]\n    let empty: Vec<u64> = []\n    assert dedupe(empty).len() == 0u64\n    let one: Vec<u64> = [7u64, 7u64]\n    assert dedupe(one) == [7u64]\n}\n"
+}

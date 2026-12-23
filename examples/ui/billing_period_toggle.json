@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "billing_period_toggle",
+  "title": "Monthly and yearly billing period toggle",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "pricing",
+    "toggle"
+  ],
+  "prompt": "Build a billing toggle: `Msg { Toggle }`, `State { yearly: bool }`, `apply` flipping the period, a `price_label` helper returning `$10/mo` or `$100/yr`, a `period_label` helper returning `Monthly` or `Yearly`, and a draw showing both labels and a toggle button. Call the helpers from `main` and test toggling, labels and a headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub yearly: bool }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.yearly = !s.yearly,\n    }\n}\n\npub fn price_label(s: State) -> str {\n    if s.yearly {\n        \"$100/yr\"\n    } else {\n        \"$10/mo\"\n    }\n}\n\npub fn period_label(s: State) -> str {\n    if s.yearly {\n        \"Yearly\"\n    } else {\n        \"Monthly\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"price\", price_label(s), ui.StyleId.none())\n        v.text(\"period\", period_label(s), ui.StyleId.none())\n        v.button(\"toggle\", \"Switch billing\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { yearly: false }\n    let start = price_label(s)\n    let period = period_label(s)\n    apply(mut s, .Toggle)\n    let after = price_label(s)\n    let after_period = period_label(s)\n    if start == \"$10/mo\" && period == \"Monthly\" && after == \"$100/yr\" && after_period == \"Yearly\" { 0u8 } else { 1u8 }\n}\n\ntest \"monthly is the default and toggling switches to yearly\" {\n    let s = State { yearly: false }\n    assert price_label(s) == \"$10/mo\"\n    assert period_label(s) == \"Monthly\"\n    apply(mut s, .Toggle)\n    assert s.yearly\n    assert price_label(s) == \"$100/yr\"\n    assert period_label(s) == \"Yearly\"\n}\n\ntest \"toggling twice returns to monthly\" {\n    let s = State { yearly: false }\n    apply(mut s, .Toggle)\n    apply(mut s, .Toggle)\n    assert !s.yearly\n    assert price_label(s) == \"$10/mo\"\n    assert period_label(s) == \"Monthly\"\n}\n\ntest \"the toggle renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { yearly: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

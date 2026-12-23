@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "pythagorean_check",
+  "title": "Check whether three sides form a right triangle",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "booleans"
+  ],
+  "prompt": "Write `is_pythagorean(a: u64, b: u64, c: u64) -> bool` that returns true when `a*a + b*b == c*c` and the third side is the hypotenuse. Call it from `main` and test classic triples, scaled triples and values in the wrong order.",
+  "body": "pub fn is_pythagorean(a: u64, b: u64, c: u64) -> bool {\n    let lhs = a * a + b * b\n    let rhs = c * c\n    lhs == rhs\n}\n\npub fn main() -> u8 {\n    if is_pythagorean(3u64, 4u64, 5u64) && !is_pythagorean(1u64, 2u64, 3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"pythagorean triples add up\" {\n    assert is_pythagorean(3u64, 4u64, 5u64)\n    assert is_pythagorean(5u64, 12u64, 13u64)\n    assert is_pythagorean(6u64, 8u64, 10u64)\n}\n\ntest \"non-triples and wrong order are rejected\" {\n    assert !is_pythagorean(1u64, 2u64, 3u64)\n    assert !is_pythagorean(5u64, 4u64, 3u64)\n    assert !is_pythagorean(0u64, 0u64, 1u64)\n}\n"
+}

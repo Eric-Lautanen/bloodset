@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "ticket_wait_estimate",
+  "title": "Estimate queue wait time from ticket numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "queue",
+    "arithmetic"
+  ],
+  "prompt": "Write `wait_minutes(now_serving: u64, ticket: u64, avg_minutes: u64) -> u64` that returns 0 when the ticket number is not ahead of the one being served, and otherwise multiplies the number of tickets between them by `avg_minutes`. Call it from `main` and test the current ticket, upcoming tickets, already-called tickets and a zero average.",
+  "body": "pub fn wait_minutes(now_serving: u64, ticket: u64, avg_minutes: u64) -> u64 {\n    if ticket <= now_serving {\n        0u64\n    } else {\n        (ticket - now_serving) * avg_minutes\n    }\n}\n\npub fn main() -> u8 {\n    if wait_minutes(5u64, 8u64, 3u64) == 9u64 && wait_minutes(5u64, 2u64, 3u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"upcoming tickets wait for each ticket in front\" {\n    assert wait_minutes(5u64, 6u64, 3u64) == 3u64\n    assert wait_minutes(5u64, 8u64, 3u64) == 9u64\n    assert wait_minutes(0u64, 10u64, 2u64) == 20u64\n}\n\ntest \"called tickets and zero averages need no wait\" {\n    assert wait_minutes(5u64, 5u64, 3u64) == 0u64\n    assert wait_minutes(5u64, 2u64, 3u64) == 0u64\n    assert wait_minutes(1u64, 7u64, 0u64) == 0u64\n}\n"
+}

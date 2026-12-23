@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "longest_palindrome_len",
+  "title": "Length of the longest palindromic substring",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "strings",
+    "palindrome"
+  ],
+  "prompt": "Write `longest_palindrome_len(text: str) -> u64` that checks every substring with a private `is_pal_slice(text, lo, hi)` byte helper and returns the length of the longest palindrome. Call it from `main` and test odd and even palindromes, single characters and empty text.",
+  "body": "priv fn is_pal_slice(text: str, lo: u64, hi: u64) -> bool {\n    let left = lo\n    let right = hi\n    while left < right {\n        if text.byte(left) != text.byte(right) {\n            return false\n        }\n        left += 1u64\n        right -= 1u64\n    }\n    true\n}\n\npub fn longest_palindrome_len(text: str) -> u64 {\n    let best = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let j = i\n        while j < text.len() {\n            let len = j + 1u64 - i\n            if len > best && is_pal_slice(text, i, j) {\n                best = len\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    if longest_palindrome_len(\"babad\") == 3u64 && longest_palindrome_len(\"cbbd\") == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"longest_palindrome_len finds odd and even palindromes\" {\n    assert longest_palindrome_len(\"babad\") == 3u64\n    assert longest_palindrome_len(\"cbbd\") == 2u64\n    assert longest_palindrome_len(\"racecar\") == 7u64\n}\n\ntest \"longest_palindrome_len handles no palindrome and empty text\" {\n    assert longest_palindrome_len(\"abc\") == 1u64\n    assert longest_palindrome_len(\"a\") == 1u64\n    assert longest_palindrome_len(\"\") == 0u64\n}\n"
+}

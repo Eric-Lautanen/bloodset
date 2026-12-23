@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "totp_step_window",
+  "title": "TOTP time step counter and drift window",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "totp",
+    "time"
+  ],
+  "prompt": "Write `time_step(time_ms: u64, period_s: u64) -> Option<u64>` returning the TOTP counter `floor(time_ms / (period_s * 1000))`, or `None` for a zero period. Add `within_window(counter: u64, now_counter: u64, skew: u64) -> bool` returning true when the counters differ by at most `skew`. Call them from `main` and test step boundaries, invalid periods, drift windows and exact matching.",
+  "body": "pub fn time_step(time_ms: u64, period_s: u64) -> Option<u64> {\n    if period_s == 0u64 {\n        return Option.None\n    }\n    Option.Some(time_ms / (period_s * 1000u64))\n}\n\npub fn within_window(counter: u64, now_counter: u64, skew: u64) -> bool {\n    let diff = if counter > now_counter {\n        counter - now_counter\n    } else {\n        now_counter - counter\n    }\n    diff <= skew\n}\n\npub fn main() -> u8 {\n    let step = time_step(90_000u64, 30u64)\n    if step == .Some(3u64) && time_step(1000u64, 0u64) is .None && within_window(3u64, 4u64, 1u64) && !within_window(3u64, 6u64, 1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"time steps advance every period\" {\n    assert time_step(0u64, 30u64) == .Some(0u64)\n    assert time_step(29_999u64, 30u64) == .Some(0u64)\n    assert time_step(30_000u64, 30u64) == .Some(1u64)\n    assert time_step(59_999u64, 30u64) == .Some(1u64)\n    assert time_step(60_000u64, 30u64) == .Some(2u64)\n}\n\ntest \"other periods scale the counter\" {\n    assert time_step(59_999u64, 60u64) == .Some(0u64)\n    assert time_step(60_000u64, 60u64) == .Some(1u64)\n    assert time_step(10_000u64, 10u64) == .Some(1u64)\n}\n\ntest \"a zero period has no step\" {\n    assert time_step(1000u64, 0u64) is .None\n    assert time_step(0u64, 0u64) is .None\n}\n\ntest \"the drift window accepts nearby counters\" {\n    assert within_window(5u64, 5u64, 0u64)\n    assert !within_window(5u64, 6u64, 0u64)\n    assert within_window(5u64, 6u64, 1u64)\n    assert within_window(6u64, 5u64, 1u64)\n    assert within_window(4u64, 6u64, 2u64)\n    assert !within_window(4u64, 7u64, 2u64)\n}\n"
+}

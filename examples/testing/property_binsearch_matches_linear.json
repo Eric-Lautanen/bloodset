@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "property_binsearch_matches_linear",
+  "title": "Property tests comparing binary and linear search",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "property",
+    "search"
+  ],
+  "prompt": "Write `binary_find(xs: Vec<u64>, target: u64) -> Option<u64>` for sorted vectors and test it against a linear scan with seeded inputs: a found index must point at the target, and a miss must agree with the linear search. Call it from `main` and test empty, single and duplicate-heavy vectors.",
+  "body": "priv fn linear_find(xs: Vec<u64>, target: u64) -> Option<u64> {\n    let i = 0u64\n    while i < xs.len() {\n        if xs[i] == target {\n            return Option.Some(i)\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn binary_find(xs: Vec<u64>, target: u64) -> Option<u64> {\n    let lo = 0u64\n    let hi = xs.len()\n    while lo < hi {\n        let mid = lo + (hi - lo) / 2u64\n        if xs[mid] == target {\n            return Option.Some(mid)\n        } else if xs[mid] < target {\n            lo = mid + 1u64\n        } else {\n            hi = mid\n        }\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 3u64, 5u64, 7u64]\n    if binary_find(xs, 5u64) == .Some(2u64) && binary_find(xs, 4u64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"binary search agrees with linear search on seeded arrays\" {\n    let seed = 1u64\n    while seed <= 20u64 {\n        let rng = std.rand.seeded(seed)\n        let xs: Vec<u64> = []\n        let n = rng.below(12u64)\n        let i = 0u64\n        while i < n {\n            xs.push(rng.below(20u64))\n            i += 1u64\n        }\n        xs.sort()\n        let target = rng.below(25u64)\n        match binary_find(xs, target) {\n            .Some(idx) => {\n                assert idx < xs.len()\n                assert xs[idx] == target\n                assert linear_find(xs, target) is .Some(_)\n            },\n            .None => assert linear_find(xs, target) is .None,\n        }\n        seed += 1u64\n    }\n}\n\ntest \"empty and single-element vectors\" {\n    let empty: Vec<u64> = []\n    assert binary_find(empty, 1u64) is .None\n    let one: Vec<u64> = [9u64]\n    assert binary_find(one, 9u64) == .Some(0u64)\n    assert binary_find(one, 8u64) is .None\n}\n\ntest \"duplicates return some matching index\" {\n    let xs: Vec<u64> = [1u64, 2u64, 2u64, 2u64, 3u64]\n    match binary_find(xs, 2u64) {\n        .Some(idx) => assert xs[idx] == 2u64,\n        .None => assert false,\n    }\n}\n"
+}

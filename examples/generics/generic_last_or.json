@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_last_or",
+  "title": "Generic last element with a fallback",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "defaults"
+  ],
+  "prompt": "Write `last_or<T: std.Copy>(xs: Vec<T>, fallback: T) -> T` that returns the last element of `xs`, or `fallback` when the vector is empty. Call it from `main` with numbers and test non-empty vectors, a single element and the empty fallback for several types.",
+  "body": "pub fn last_or<T: std.Copy>(xs: Vec<T>, fallback: T) -> T {\n    if xs.len() == 0u64 {\n        fallback\n    } else {\n        xs[xs.len() - 1u64].clone()\n    }\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [4u64, 9u64, 2u64]\n    let empty: Vec<u64> = []\n    if last_or(nums, 0u64) == 2u64 && last_or(empty, 7u64) == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"last_or returns the final element when present\" {\n    let nums: Vec<u64> = [10u64, 20u64, 30u64]\n    assert last_or(nums, 0u64) == 30u64\n    let single: Vec<u64> = [5u64]\n    assert last_or(single, 0u64) == 5u64\n}\n\ntest \"last_or returns the fallback for an empty vector\" {\n    let empty: Vec<u64> = []\n    assert last_or(empty, 99u64) == 99u64\n    let none: Vec<bool> = []\n    assert last_or(none, true)\n}\n\ntest \"last_or works for signed numbers and booleans\" {\n    let signed: Vec<i64> = [-4i64, -8i64]\n    assert last_or(signed, 0i64) == -8i64\n    let flags: Vec<bool> = [false, false, true]\n    assert last_or(flags, false)\n}\n"
+}

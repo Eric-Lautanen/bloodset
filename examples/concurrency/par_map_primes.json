@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_primes",
+  "title": "Count primes under many limits in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "primes"
+  ],
+  "prompt": "Write `prime_counts(limits: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks }` using `std.tasks.par_map` that returns how many primes are at most each limit, and `total_primes(limits) -> u64` that sums the counts. Call both from `main` and test order, limits below 2 and an empty list under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn is_prime(n: u64) -> bool {\n    if n < 2u64 {\n        return false\n    }\n    let d = 2u64\n    while d * d <= n {\n        if n % d == 0u64 {\n            return false\n        }\n        d += 1u64\n    }\n    true\n}\n\npriv fn primes_up_to(limit: u64) -> u64 {\n    let count = 0u64\n    let n = 2u64\n    while n <= limit {\n        if is_prime(n) {\n            count += 1u64\n        }\n        n += 1u64\n    }\n    count\n}\n\npub fn prime_counts(limits: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(limits) { n => primes_up_to(n) }\n}\n\npub fn total_primes(limits: Vec<u64>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for c in prime_counts(limits) {\n        total += c\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let limits: Vec<u64> = [10u64, 100u64]\n        let counts = prime_counts(limits)\n        let more: Vec<u64> = [10u64, 100u64]\n        counts.len() == 2u64 && counts[0] == 4u64 && counts[1] == 25u64 && total_primes(more) == 29u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"prime_counts keeps input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let limits: Vec<u64> = [30u64, 5u64, 12u64]\n        let counts = prime_counts(limits)\n        assert counts.len() == 3u64\n        assert counts[0] == 10u64 && counts[1] == 3u64 && counts[2] == 5u64\n    }\n}\n\ntest \"limits below two have no primes\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let limits: Vec<u64> = [0u64, 1u64, 2u64]\n        let counts = prime_counts(limits)\n        assert counts[0] == 0u64 && counts[1] == 0u64 && counts[2] == 1u64\n        let none: Vec<u64> = []\n        assert total_primes(none) == 0u64\n    }\n}\n"
+}

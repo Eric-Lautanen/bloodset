@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_monty_hall",
+  "title": "Simulate Monty Hall stay and switch wins",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "seeded",
+    "simulation"
+  ],
+  "prompt": "Write `monty_hall(seed: u64, trials: u64) -> Vec<u64>` that simulates `trials` seeded Monty Hall games, returning a two-element vector with stay wins first and switch wins second. A stay wins when the initial pick equals the car door; a switch wins otherwise. Call it from `main` and test total wins, determinism, zero trials and the long-run advantage of switching.",
+  "body": "pub fn monty_hall(seed: u64, trials: u64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let stay_wins = 0u64\n    let switch_wins = 0u64\n    let i = 0u64\n    while i < trials {\n        let car = rng.below(3u64)\n        let pick = rng.below(3u64)\n        if pick == car {\n            stay_wins += 1u64\n        } else {\n            switch_wins += 1u64\n        }\n        i += 1u64\n    }\n    let out: Vec<u64> = []\n    out.push(stay_wins)\n    out.push(switch_wins)\n    out\n}\n\npub fn main() -> u8 {\n    let r = monty_hall(7u64, 3000u64)\n    let same = r == monty_hall(7u64, 3000u64)\n    if r.len() == 2u64 && r[0] + r[1] == 3000u64 && same && r[1] > r[0] { 0u8 } else { 1u8 }\n}\n\ntest \"stay and switch wins sum to the number of trials\" {\n    let r = monty_hall(11u64, 500u64)\n    assert r.len() == 2u64\n    assert r[0] + r[1] == 500u64\n}\n\ntest \"switching wins about twice as often\" {\n    let r = monty_hall(2024u64, 3000u64)\n    assert r[1] > r[0] * 3u64 / 2u64\n    assert r[1] < r[0] * 3u64\n}\n\ntest \"zero trials produce zero wins\" {\n    let r = monty_hall(5u64, 0u64)\n    assert r == [0u64, 0u64]\n}\n\ntest \"the same seed repeats the results\" {\n    assert monty_hall(99u64, 400u64) == monty_hall(99u64, 400u64)\n}\n"
+}

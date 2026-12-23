@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "alarm_clock",
+  "title": "Alarm time validation and minute arithmetic",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "arithmetic"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct Alarm { pub hour: u64, pub minute: u64 }`. Add methods `Alarm.valid(a) -> bool` requiring hour below 24 and minute below 60, and `Alarm.plus_minutes(a, add: u64) -> Alarm` that adds minutes and wraps around midnight. Call both from `main` and test the wrap, zero addition and invalid times.",
+  "body": "@derive(Copy, Eq)\npub struct Alarm {\n    pub hour: u64,\n    pub minute: u64,\n}\n\npub fn Alarm.valid(a: Alarm) -> bool {\n    a.hour < 24u64 && a.minute < 60u64\n}\n\npub fn Alarm.plus_minutes(a: Alarm, add: u64) -> Alarm {\n    let total = (a.hour * 60u64 + a.minute + add) % 1440u64\n    Alarm { hour: total / 60u64, minute: total % 60u64 }\n}\n\npub fn main() -> u8 {\n    let start = Alarm { hour: 23u64, minute: 50u64 }\n    let later = start.plus_minutes(25u64)\n    if start.valid() && later.hour == 0u64 && later.minute == 15u64 { 0u8 } else { 1u8 }\n}\n\ntest \"plus_minutes crosses noon and midnight\" {\n    let before_noon = Alarm { hour: 11u64, minute: 45u64 }\n    let noon = before_noon.plus_minutes(20u64)\n    assert noon.hour == 12u64 && noon.minute == 5u64\n    let night = Alarm { hour: 23u64, minute: 30u64 }\n    let next_day = night.plus_minutes(45u64)\n    assert next_day.hour == 0u64 && next_day.minute == 15u64\n}\n\ntest \"plus_minutes wraps whole days\" {\n    let base = Alarm { hour: 8u64, minute: 0u64 }\n    assert base.plus_minutes(0u64) == base\n    assert base.plus_minutes(1440u64) == base\n    let shifted = base.plus_minutes(1440u64 + 90u64)\n    assert shifted.hour == 9u64 && shifted.minute == 30u64\n}\n\ntest \"valid rejects out-of-range hours and minutes\" {\n    assert Alarm { hour: 0u64, minute: 0u64 }.valid()\n    assert Alarm { hour: 23u64, minute: 59u64 }.valid()\n    assert !Alarm { hour: 24u64, minute: 0u64 }.valid()\n    assert !Alarm { hour: 12u64, minute: 60u64 }.valid()\n}\n"
+}

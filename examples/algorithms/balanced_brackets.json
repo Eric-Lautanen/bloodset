@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "balanced_brackets",
+  "title": "Check balanced parentheses, brackets and braces",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "stack",
+    "parsing"
+  ],
+  "prompt": "Write `is_balanced(text: str) -> bool` that checks `()`, `[]` and `{}` are properly nested and matched using a Vec as a stack, ignoring all other characters. Use a private `matching(open, close)` helper. Call it from `main` and test nested, sequential, mismatched, unclosed and extra closing symbols.",
+  "body": "priv fn matching(open: u8, close: u8) -> bool {\n    (open == '(' && close == ')') || (open == '[' && close == ']') || (open == '{' && close == '}')\n}\n\npub fn is_balanced(text: str) -> bool {\n    let expected: Vec<u8> = []\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == '(' || b == '[' || b == '{' {\n            expected.push(b)\n        } else if b == ')' || b == ']' || b == '}' {\n            let open = expected.pop() ?? return false\n            if !matching(open, b) {\n                return false\n            }\n        }\n        i += 1u64\n    }\n    expected.len() == 0u64\n}\n\npub fn main() -> u8 {\n    if is_balanced(\"a(b[c]{d})\") && !is_balanced(\"(]\") { 0u8 } else { 1u8 }\n}\n\ntest \"is_balanced accepts nested and sequential groups\" {\n    assert is_balanced(\"\")\n    assert is_balanced(\"plain text\")\n    assert is_balanced(\"a(b[c]{d})\")\n    assert is_balanced(\"()[]{}\")\n}\n\ntest \"is_balanced rejects mismatched and unclosed groups\" {\n    assert !is_balanced(\"(]\")\n    assert !is_balanced(\"[)\")\n    assert !is_balanced(\"([)]\")\n    assert !is_balanced(\"(((\")\n    assert !is_balanced(\")\")\n    assert !is_balanced(\"{[}\")\n}\n"
+}

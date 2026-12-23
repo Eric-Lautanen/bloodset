@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "parse_grid_coords",
+  "title": "Parse board coordinates with distinct failure kinds",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "enum-errors",
+    "parsing"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) enum CoordError { NotPair, NotNumber, OutOfBounds }`. Write `parse_coord(text: str) -> (u64, u64) fails { CoordError }` that splits `text` on `,`, requires two numeric parts each below 10 and fails with the matching variant otherwise. Add `classify(text: str) -> str` returning `ok:<x>-<y>`, `not-pair`, `not-number` or `out-of-bounds`. Call both from `main` and test valid coordinates and each failure.",
+  "body": "@derive(Copy, Eq, Show)\npub enum CoordError {\n    NotPair,\n    NotNumber,\n    OutOfBounds,\n}\n\npriv fn parse_coord_u64(raw: str) -> u64 fails { CoordError } {\n    let n = try {\n        std.num.parse_u64(raw)?\n    } catch {\n        std.Malformed { .. } => {\n            fail CoordError.NotNumber\n        },\n        std.Overflow { .. } => {\n            fail CoordError.OutOfBounds\n        },\n    }\n    if n >= 10u64 {\n        fail CoordError.OutOfBounds\n    }\n    n\n}\n\npub fn parse_coord(text: str) -> (u64, u64) fails { CoordError } {\n    let parts = text.split(\",\")\n    if parts.len() != 2u64 {\n        fail CoordError.NotPair\n    }\n    let x = parse_coord_u64(parts[0])?\n    let y = parse_coord_u64(parts[1])?\n    (x, y)\n}\n\npub fn classify(text: str) -> str {\n    try {\n        let p = parse_coord(text)?\n        \"ok:${p.0}-${p.1}\"\n    } catch {\n        CoordError.NotPair => \"not-pair\",\n        CoordError.NotNumber => \"not-number\",\n        CoordError.OutOfBounds => \"out-of-bounds\",\n    }\n}\n\npub fn main() -> u8 {\n    let ok = classify(\"3,7\") == \"ok:3-7\"\n    let bad = classify(\"3\") == \"not-pair\" && classify(\"a,1\") == \"not-number\" && classify(\"10,2\") == \"out-of-bounds\"\n    if ok && bad { 0u8 } else { 1u8 }\n}\n\ntest \"parse_coord reads both coordinates\" {\n    assert parse_coord(\"0,0\")? == (0u64, 0u64)\n    assert parse_coord(\"9,4\")? == (9u64, 4u64)\n}\n\ntest \"parse_coord rejects wrong shapes and values\" {\n    assert classify(\"\") == \"not-pair\"\n    assert classify(\"1,2,3\") == \"not-pair\"\n    assert classify(\"1,\") == \"not-number\"\n    assert classify(\"-1,2\") == \"not-number\"\n    assert classify(\"1,10\") == \"out-of-bounds\"\n    assert classify(\"99,0\") == \"out-of-bounds\"\n}\n"
+}

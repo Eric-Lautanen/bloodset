@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "rot47_text",
+  "title": "ROT47 text obfuscation",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "ascii",
+    "cipher"
+  ],
+  "prompt": "Write `rot47(text: str) -> str` that rotates every printable ASCII character in the range 33..126 by 47 positions within that range and leaves all other bytes unchanged. The rotation is its own inverse. Call it from `main` and test the classic example string, digits and punctuation, an already rotated round-trip, and spaces and newlines left alone.",
+  "body": "pub fn rot47(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let w = b.to_u64()\n        if w >= 33u64 && w <= 126u64 {\n            out.push_byte((33u64 + (w - 33u64 + 47u64) % 94u64).to_u8())\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if rot47(\"Hello, World!\") == \"w6==@[ (@C=5P\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"printable ascii rotates by 47 within its range\" {\n    assert rot47(\"Hello, World!\") == \"w6==@[ (@C=5P\"\n    assert rot47(\"123\") == \"`ab\"\n    assert rot47(\"~!\") == \"OP\"\n}\n\ntest \"rot47 is its own inverse\" {\n    let sample = \"Blood 101: fast & small?\"\n    let once = rot47(sample)\n    assert once != sample\n    assert rot47(once) == sample\n}\n\ntest \"whitespace and control bytes pass through unchanged\" {\n    assert rot47(\"a b\\nc\") == \"2 3\\n4\"\n    assert rot47(\"\") == \"\"\n}\n"
+}

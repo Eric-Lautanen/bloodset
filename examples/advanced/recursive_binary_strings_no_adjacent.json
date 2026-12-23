@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_binary_strings_no_adjacent",
+  "title": "Count binary strings without adjacent ones",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursion",
+    "counting"
+  ],
+  "prompt": "Write `count_binary(n: u64) -> u64` that recursively counts binary strings of length `n` with no two adjacent ones. Call it from `main` and test the base cases, the Fibonacci growth and larger lengths.",
+  "body": "priv fn count_end(n: u64, prev_one: u64) -> u64 {\n    if n == 0u64 {\n        return 1u64\n    }\n    let total = count_end(n - 1u64, 0u64)\n    if prev_one == 0u64 {\n        total += count_end(n - 1u64, 1u64)\n    }\n    total\n}\n\npub fn count_binary(n: u64) -> u64 {\n    count_end(n, 0u64)\n}\n\npub fn main() -> u8 {\n    if count_binary(0u64) == 1u64 && count_binary(4u64) == 8u64 && count_binary(6u64) == 21u64 { 0u8 } else { 1u8 }\n}\n\ntest \"base cases and small lengths\" {\n    assert count_binary(0u64) == 1u64\n    assert count_binary(1u64) == 2u64\n    assert count_binary(2u64) == 3u64\n    assert count_binary(3u64) == 5u64\n}\n\ntest \"counts follow the Fibonacci sequence\" {\n    assert count_binary(4u64) == 8u64\n    assert count_binary(5u64) == 13u64\n    assert count_binary(6u64) == 21u64\n    assert count_binary(7u64) == 34u64\n}\n\ntest \"larger lengths keep the recurrence\" {\n    assert count_binary(8u64) == 55u64\n    assert count_binary(10u64) == 144u64\n}\n"
+}

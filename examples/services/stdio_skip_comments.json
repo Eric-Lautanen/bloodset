@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_skip_comments",
+  "title": "Drop comment and blank stdin lines",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "filter"
+  ],
+  "prompt": "Write a service that reads stdin line by line, trims each line, skips blank lines and lines starting with `#`, writes the kept lines to stdout followed by a newline, and returns the number of lines written. Exercise it in `main` and tests with `std.sys.Stdio.Capture.feed_text` and `stdout_text`.",
+  "body": "priv fn emit_kept() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let written = 0u64\n    while reader.next_line()? is .Some(line) {\n        let t = \"${line.trim()}\"\n        if t.len() > 0u64 && !t.starts_with(\"#\") {\n            std.sys.Stdio.write_out(\"${t}\\n\")?\n            written += 1u64\n        }\n    }\n    written\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"# note\\n  alpha \\n\\nbeta\\n  # deep\\n\")\n            emit_kept()? == 2u64 && std.sys.Stdio.Capture.stdout_text()? == \"alpha\\nbeta\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"comments and blanks are dropped and kept lines are trimmed\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"one\\n# two\\n   \\n  three  \\n\")\n        let n = emit_kept()?\n        assert n == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"one\\nthree\\n\"\n    }\n}\n\ntest \"only comments and blank lines write nothing\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"# a\\n\\n# b\\n\")\n        let n = emit_kept()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n\ntest \"a line with a hash in the middle is kept\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"a#b\\n#c\\n\")\n        let n = emit_kept()?\n        assert n == 1u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"a#b\\n\"\n    }\n}\n"
+}

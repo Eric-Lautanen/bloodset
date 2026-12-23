@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "adjacent_max",
+  "title": "Maximum of each adjacent pair in a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "loops"
+  ],
+  "prompt": "Write `adjacent_max(xs: Vec<u64>) -> Vec<u64>` that returns a vector with the larger value of each adjacent pair, so `[1, 4, 2, 8, 5]` becomes `[4, 4, 8, 8]`. Return an empty vector for inputs with fewer than two elements. Call it from `main` and test normal input, equal neighbours and short inputs.",
+  "body": "pub fn adjacent_max(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if xs.len() < 2u64 {\n        return out\n    }\n    let i = 1u64\n    while i < xs.len() {\n        let a = xs[i - 1u64]\n        let b = xs[i]\n        out.push(if a > b { a } else { b })\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 4, 2]\n    let out = adjacent_max(xs)\n    if out.len() == 2u64 && out[0] == 4u64 && out[1] == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"adjacent_max keeps the larger value of each pair\" {\n    let xs: Vec<u64> = [1, 4, 2, 8, 5]\n    let out = adjacent_max(xs)\n    assert out.len() == 4u64\n    assert out[0] == 4u64 && out[1] == 4u64 && out[2] == 8u64 && out[3] == 8u64\n}\n\ntest \"adjacent_max handles ties and short inputs\" {\n    let same: Vec<u64> = [3, 3, 3]\n    let out = adjacent_max(same)\n    assert out.len() == 2u64 && out[0] == 3u64 && out[1] == 3u64\n    let one: Vec<u64> = [9]\n    assert adjacent_max(one).len() == 0u64\n    let empty: Vec<u64> = []\n    assert adjacent_max(empty).len() == 0u64\n}\n"
+}

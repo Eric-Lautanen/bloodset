@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "dotted_key_depth_max",
+  "title": "Maximum dotted depth among field keys",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "keys"
+  ],
+  "prompt": "Write `max_key_depth(keys: Vec<str>) -> u64` that trims each key and returns the largest number of dot-separated segments, counting a key with no dots as depth one and skipping empty keys. Call it from `main` and test flat keys, nested keys, mixed depths, whitespace and empty input.",
+  "body": "pub fn max_key_depth(keys: Vec<str>) -> u64 {\n    let best = 0u64\n    for k in keys {\n        let t = \"${k.trim()}\"\n        if t.len() > 0u64 {\n            let depth = 1u64\n            let i = 0u64\n            while i < t.len() {\n                if t.byte(i) == 46u8 {\n                    depth += 1u64\n                }\n                i += 1u64\n            }\n            if depth > best {\n                best = depth\n            }\n        }\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let keys: Vec<str> = [\"user\", \"http.method\", \"request.headers.host\"]\n    if max_key_depth(keys) == 3u64 && max_key_depth([\"a\", \"b\"]) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"flat keys have depth one\" {\n    let keys: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert max_key_depth(keys) == 1u64\n}\n\ntest \"nested keys report the deepest count\" {\n    let keys: Vec<str> = [\"a.b\", \"a.b.c\", \"x\"]\n    assert max_key_depth(keys) == 3u64\n    let deeper: Vec<str> = [\"a.b.c.d\"]\n    assert max_key_depth(deeper) == 4u64\n}\n\ntest \"whitespace and empty keys are ignored\" {\n    let keys: Vec<str> = [\"\", \"   \", \" a.b \", \"c\"]\n    assert max_key_depth(keys) == 2u64\n    let none: Vec<str> = []\n    assert max_key_depth(none) == 0u64\n}\n"
+}

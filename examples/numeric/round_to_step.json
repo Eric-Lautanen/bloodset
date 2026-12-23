@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "round_to_step",
+  "title": "Round a value to the nearest step",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "rounding",
+    "overflow"
+  ],
+  "prompt": "Write `round_to_step(value: u64, step: u64) -> Option<u64>` that rounds `value` to the nearest multiple of `step`, rounding halfway values up. Return `None` for a zero step or when rounding up would overflow `u64`. Call it from `main` and test below the midpoint, above the midpoint, exact multiples, ties, step one, and the rejection cases.",
+  "body": "pub fn round_to_step(value: u64, step: u64) -> Option<u64> {\n    if step == 0u64 {\n        return .None\n    }\n    let rem = value % step\n    if rem == 0u64 {\n        return .Some(value)\n    }\n    let down = value - rem\n    if rem < step - rem {\n        return .Some(down)\n    }\n    if down > std.u64.MAX - step {\n        return .None\n    }\n    .Some(down + step)\n}\n\npub fn main() -> u8 {\n    if round_to_step(13u64, 5u64) == .Some(15u64) && round_to_step(12u64, 5u64) == .Some(10u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"values round to the nearest multiple\" {\n    assert round_to_step(12u64, 5u64) == .Some(10u64)\n    assert round_to_step(13u64, 5u64) == .Some(15u64)\n    assert round_to_step(15u64, 5u64) == .Some(15u64)\n    assert round_to_step(0u64, 5u64) == .Some(0u64)\n}\n\ntest \"halfway values round up\" {\n    assert round_to_step(10u64, 4u64) == .Some(12u64)\n    assert round_to_step(2u64, 4u64) == .Some(4u64)\n    assert round_to_step(6u64, 4u64) == .Some(8u64)\n    assert round_to_step(7u64, 1u64) == .Some(7u64)\n}\n\ntest \"zero steps and upward overflow return none\" {\n    assert round_to_step(10u64, 0u64) is .None\n    assert round_to_step(0u64, 0u64) is .None\n    assert round_to_step(std.u64.MAX, 10u64) is .None\n    assert round_to_step(std.u64.MAX - 1u64, 10u64) == .Some(std.u64.MAX - 5u64)\n}\n"
+}

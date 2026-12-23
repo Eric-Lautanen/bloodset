@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "sum_even_indices",
+  "title": "Sum values at even positions in a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "indexing"
+  ],
+  "prompt": "Write `sum_even_indices(xs: Vec<u64>) -> u64` that adds the elements at positions 0, 2, 4 and so on by stepping the index by 2. Call it from `main` and test even and odd lengths, a single element and an empty vector.",
+  "body": "pub fn sum_even_indices(xs: Vec<u64>) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        total += xs[i]\n        i += 2u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [10, 20, 30, 40]\n    if sum_even_indices(xs) == 40u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sum_even_indices adds every other value\" {\n    let xs: Vec<u64> = [10, 20, 30, 40, 50]\n    assert sum_even_indices(xs) == 90u64\n    let pair: Vec<u64> = [1, 100]\n    assert sum_even_indices(pair) == 1u64\n}\n\ntest \"sum_even_indices handles small and empty input\" {\n    let one: Vec<u64> = [7]\n    assert sum_even_indices(one) == 7u64\n    let empty: Vec<u64> = []\n    assert sum_even_indices(empty) == 0u64\n}\n"
+}

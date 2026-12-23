@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "pomodoro_phase",
+  "title": "Pomodoro phase cycle UI",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "state",
+    "cycle"
+  ],
+  "prompt": "Build a headless pomodoro UI: `Msg { Next, Reset }`, `State { phase }` with phase 0 = work, 1 = short break and 2 = long break, `apply(mut s, msg)`, and `draw(s, mut v: ui.View<Msg>)` showing the phase name and Next/Reset buttons. Test the reducer and render with `ui.Scene.open<Msg>`, `ui.FakeShell {}`, `ui.OutlineText {}` and `w.step_with`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Next, Reset }\n\n@derive(Copy)\npub struct State { pub phase: u64 }\n\npriv fn phase_name(phase: u64) -> str {\n    if phase == 0u64 {\n        \"work\"\n    } else if phase == 1u64 {\n        \"short break\"\n    } else {\n        \"long break\"\n    }\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => s.phase = (s.phase + 1u64) % 3u64,\n        .Reset => s.phase = 0u64,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"phase\", \"Phase: ${phase_name(s.phase)}\", ui.StyleId.none())\n        v.button(\"next\", \"Next\", .Next)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"next cycles through the three phases and reset returns to work\" {\n    let s = State { phase: 0 }\n    apply(mut s, .Next)\n    assert s.phase == 1u64\n    apply(mut s, .Next)\n    assert s.phase == 2u64\n    apply(mut s, .Next)\n    assert s.phase == 0u64\n    apply(mut s, .Next)\n    apply(mut s, .Reset)\n    assert s.phase == 0u64\n}\n\ntest \"draw renders the current phase headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { phase: 1 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

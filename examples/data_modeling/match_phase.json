@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "match_phase",
+  "title": "Tournament phase enum with match scoring",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum Phase { Group, Knockout, Final }`. Write `points(p: Phase) -> u64` returning 3 for Group, 1 for Knockout and 0 for Final, and `is_elimination(p: Phase) -> bool` that is false for Group and true for Knockout and Final. Call both from `main` and test every variant.",
+  "body": "@derive(Copy, Eq)\npub enum Phase {\n    Group,\n    Knockout,\n    Final,\n}\n\npub fn points(p: Phase) -> u64 {\n    match p {\n        .Group => 3u64,\n        .Knockout => 1u64,\n        .Final => 0u64,\n    }\n}\n\npub fn is_elimination(p: Phase) -> bool {\n    match p {\n        .Group => false,\n        .Knockout => true,\n        .Final => true,\n    }\n}\n\npub fn main() -> u8 {\n    if points(.Group) == 3u64 && !is_elimination(.Group) && is_elimination(.Knockout) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"points rewards the group stage most\" {\n    assert points(.Group) == 3u64\n    assert points(.Knockout) == 1u64\n    assert points(.Final) == 0u64\n}\n\ntest \"is_elimination is false only for the group stage\" {\n    assert !is_elimination(.Group)\n    assert is_elimination(.Knockout)\n    assert is_elimination(.Final)\n}\n"
+}

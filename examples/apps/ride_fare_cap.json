@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "ride_fare_cap",
+  "title": "Transit fare with a daily cap",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "transit",
+    "arithmetic"
+  ],
+  "prompt": "Write `fare_cents(ride_cents: u64, rides: u64, cap_cents: u64) -> u64` that charges `ride_cents` per ride but never more than `cap_cents` in a day, where a cap of 0 means no cap. Also write `total_fares_cents(daily_rides: Vec<u64>, ride_cents: u64, cap_cents: u64) -> u64` that sums the capped daily fare for each day. Call both from `main` and test uncapped days, capped days, zero rides and multi-day totals.",
+  "body": "pub fn fare_cents(ride_cents: u64, rides: u64, cap_cents: u64) -> u64 {\n    let raw = ride_cents * rides\n    if cap_cents > 0u64 && raw > cap_cents {\n        cap_cents\n    } else {\n        raw\n    }\n}\n\npub fn total_fares_cents(daily_rides: Vec<u64>, ride_cents: u64, cap_cents: u64) -> u64 {\n    let total = 0u64\n    for rides in daily_rides {\n        total += fare_cents(ride_cents, rides, cap_cents)\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let week: Vec<u64> = [2u64, 4u64]\n    if fare_cents(250u64, 4u64, 700u64) == 700u64 && total_fares_cents(week, 250u64, 700u64) == 1200u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"daily fares stop at the cap\" {\n    assert fare_cents(250u64, 2u64, 700u64) == 500u64\n    assert fare_cents(250u64, 3u64, 700u64) == 700u64\n    assert fare_cents(250u64, 10u64, 700u64) == 700u64\n}\n\ntest \"a zero cap means uncapped rides\" {\n    assert fare_cents(250u64, 10u64, 0u64) == 2500u64\n    assert fare_cents(250u64, 0u64, 700u64) == 0u64\n}\n\ntest \"multi-day totals cap each day separately\" {\n    let week: Vec<u64> = [1u64, 4u64, 0u64, 2u64, 3u64]\n    assert total_fares_cents(week, 250u64, 700u64) == 250u64 + 700u64 + 0u64 + 500u64 + 700u64\n    let empty: Vec<u64> = []\n    assert total_fares_cents(empty, 250u64, 700u64) == 0u64\n}\n"
+}

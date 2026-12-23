@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_account_transfer",
+  "title": "Transfer between two balances under one mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "structs"
+  ],
+  "prompt": "Define a `@derive(Copy)` struct `Wallet { pub checking: u64, pub savings: u64 }`. Write `transfer_to_savings(m: Mutex<Wallet>, amount: u64) -> bool` that moves `amount` from checking to savings only when checking has enough money, and `balances(m) -> (u64, u64)` that reads both under the lock. Call both from `main` and test a successful transfer, an overdraft and reading the final balances with `Mutex.into_inner`.",
+  "body": "@derive(Copy)\npub struct Wallet {\n    pub checking: u64,\n    pub savings: u64,\n}\n\npub fn transfer_to_savings(m: Mutex<Wallet>, amount: u64) -> bool {\n    let moved = false\n    m.with { mut w => {\n        if w.checking >= amount {\n            w.checking -= amount\n            w.savings += amount\n            moved = true\n        }\n    } }\n    moved\n}\n\npub fn balances(m: Mutex<Wallet>) -> (u64, u64) {\n    m.with { w => (w.checking, w.savings) }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Wallet> = Mutex.new(Wallet { checking: 100u64, savings: 20u64 })\n    let paid = transfer_to_savings(m, 30u64)\n    let refused = transfer_to_savings(m, 500u64)\n    let (checking, savings) = balances(m)\n    let final_wallet = Mutex.into_inner(move m)\n    if paid && !refused && checking == 70u64 && savings == 50u64 && final_wallet.checking == 70u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a valid transfer moves money between the fields\" {\n    let m: Mutex<Wallet> = Mutex.new(Wallet { checking: 50u64, savings: 0u64 })\n    assert transfer_to_savings(m, 25u64)\n    assert transfer_to_savings(m, 25u64)\n    let (checking, savings) = balances(m)\n    assert checking == 0u64 && savings == 50u64\n    assert !transfer_to_savings(m, 1u64)\n    let final_wallet = Mutex.into_inner(move m)\n    assert final_wallet.checking == 0u64 && final_wallet.savings == 50u64\n}\n\ntest \"an overdraft leaves both balances unchanged\" {\n    let m: Mutex<Wallet> = Mutex.new(Wallet { checking: 10u64, savings: 90u64 })\n    assert !transfer_to_savings(m, 11u64)\n    let (checking, savings) = balances(m)\n    assert checking == 10u64 && savings == 90u64\n    assert transfer_to_savings(m, 10u64)\n    let (after_checking, after_savings) = balances(m)\n    assert after_checking == 0u64 && after_savings == 100u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "grid_marker_step",
+  "title": "Move a marker on a three-by-three grid",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "state",
+    "bounds"
+  ],
+  "prompt": "Build a TUI with `Msg { Up, Down, Left, Right }`, `State { x, y }` clamped to 0..2 on both axes, `update(mut s, msg)`, and `draw(s, mut v: tui.View<Msg>)` showing `Marker: (x,y)` and four direction buttons. Test clamping at every edge and that the frame shows the marker position.",
+  "body": "@derive(Copy)\npub enum Msg { Up, Down, Left, Right }\n\n@derive(Copy)\npub struct State { pub x: u64, pub y: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Marker: (${s.x},${s.y})\", .{ bold: true })\n        v.button(\"up\", \"Up\", .Up)\n        v.button(\"down\", \"Down\", .Down)\n        v.button(\"left\", \"Left\", .Left)\n        v.button(\"right\", \"Right\", .Right)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Up => if s.y < 2u64 { s.y += 1u64 },\n        .Down => if s.y > 0u64 { s.y -= 1u64 },\n        .Left => if s.x > 0u64 { s.x -= 1u64 },\n        .Right => if s.x < 2u64 { s.x += 1u64 },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"the marker moves on each axis and clamps at the edges\" {\n    let s = State { x: 1, y: 1 }\n    update(mut s, .Right)\n    update(mut s, .Right)\n    assert s.x == 2u64\n    update(mut s, .Up)\n    update(mut s, .Up)\n    assert s.y == 2u64\n    update(mut s, .Left)\n    update(mut s, .Down)\n    assert s.x == 1u64 && s.y == 1u64\n    update(mut s, .Down)\n    update(mut s, .Down)\n    assert s.y == 0u64\n    update(mut s, .Left)\n    update(mut s, .Left)\n    assert s.x == 0u64\n}\n\ntest \"the frame shows the marker position\" {\n    let app = tui.TestApp.new<Msg>(40, 12)\n    app.draw { mut v => draw(State { x: 2, y: 0 }, mut v) }\n    assert app.contains(\"Marker: (2,0)\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

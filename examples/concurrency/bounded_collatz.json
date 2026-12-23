@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_collatz",
+  "title": "Bounded parallel Collatz step counts",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "for_n_bounded"
+  ],
+  "prompt": "Write `collatz_table(n: u64) -> Vec<u64> needs { std.tasks.Tasks }` using `std.tasks.for_n_bounded<u64>(n, 4u64, |i| ...)` that returns the Collatz step count for each number `i + 1` in `1..=n`, and `total_steps(n)` that sums the table. Call both from `main` and test order, small inputs and zero under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn collatz_steps(n: u64) -> u64 {\n    let x = n\n    let steps = 0u64\n    while x > 1u64 {\n        if x % 2u64 == 0u64 {\n            x = x / 2u64\n        } else {\n            x = x * 3u64 + 1u64\n        }\n        steps += 1u64\n    }\n    steps\n}\n\npub fn collatz_table(n: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<u64>(n, 4u64, |i: u64| -> u64 { collatz_steps(i + 1u64) })\n}\n\npub fn total_steps(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for s in collatz_table(n) {\n        total += s\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { total_steps(4u64) == 10u64 }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"collatz_table returns steps in index order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = collatz_table(5u64)\n        assert xs.len() == 5u64\n        assert xs[0] == 0u64 && xs[1] == 1u64 && xs[2] == 7u64 && xs[3] == 2u64 && xs[4] == 5u64\n        assert total_steps(5u64) == 15u64\n    }\n}\n\ntest \"zero and one item tables are small\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert collatz_table(0u64).len() == 0u64\n        assert total_steps(0u64) == 0u64\n        assert total_steps(1u64) == 0u64\n    }\n}\n"
+}

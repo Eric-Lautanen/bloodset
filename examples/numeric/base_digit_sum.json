@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "base_digit_sum",
+  "title": "Digit sum in an arbitrary base",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "digits",
+    "radix"
+  ],
+  "prompt": "Write `digit_sum_base(n: u64, base: u64) -> Option<u64>` that sums the digits of `n` written in `base`, returning `None` when the base is outside 2..36. Call it from `main` and test decimal, binary, hexadecimal, base 36, zero and invalid bases.",
+  "body": "pub fn digit_sum_base(n: u64, base: u64) -> Option<u64> {\n    if base < 2u64 || base > 36u64 {\n        return .None\n    }\n    let value = n\n    let total = 0u64\n    while value > 0u64 {\n        total += value % base\n        value /= base\n    }\n    .Some(total)\n}\n\npub fn main() -> u8 {\n    if digit_sum_base(255u64, 16u64) == .Some(30u64) && digit_sum_base(255u64, 2u64) == .Some(8u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"digit sums match the chosen radix\" {\n    assert digit_sum_base(123u64, 10u64) == .Some(6u64)\n    assert digit_sum_base(255u64, 16u64) == .Some(30u64)\n    assert digit_sum_base(255u64, 2u64) == .Some(8u64)\n    assert digit_sum_base(255u64, 10u64) == .Some(12u64)\n}\n\ntest \"zero and base 36 behave correctly\" {\n    assert digit_sum_base(0u64, 10u64) == .Some(0u64)\n    assert digit_sum_base(0u64, 2u64) == .Some(0u64)\n    assert digit_sum_base(35u64, 36u64) == .Some(35u64)\n    assert digit_sum_base(36u64, 36u64) == .Some(1u64)\n}\n\ntest \"bases outside two through thirty-six are rejected\" {\n    assert digit_sum_base(10u64, 0u64) is .None\n    assert digit_sum_base(10u64, 1u64) is .None\n    assert digit_sum_base(10u64, 37u64) is .None\n}\n"
+}

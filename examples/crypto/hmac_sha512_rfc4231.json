@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "hmac_sha512_rfc4231",
+  "title": "HMAC-SHA-512 with RFC 4231 vectors",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "hmac",
+    "sha512"
+  ],
+  "prompt": "Write `hmac_sha512_hex(key: [u8], data: [u8]) -> str` around `std.crypto.hmac_sha512` plus `std.enc.hex_str`, and `verify_tag(key: [u8], data: [u8], tag: [u8]) -> bool` around `std.crypto.hmac_sha512_verify`. Call both from `main` and test the RFC 4231 test case 1 vector, determinism, rejection of a wrong key, rejection of a short tag and a changed message.",
+  "body": "pub fn hmac_sha512_hex(key: [u8], data: [u8]) -> str {\n    let tag: [u8; 64] = std.crypto.hmac_sha512(key, data)\n    std.enc.hex_str(tag)\n}\n\npub fn verify_tag(key: [u8], data: [u8], tag: [u8]) -> bool {\n    std.crypto.hmac_sha512_verify(key, data, tag)\n}\n\npub fn main() -> u8 {\n    let key: Vec<u8> = Vec.filled(20u64, 0x0bu8)\n    let data: [u8] = \"Hi There\"\n    let tag: [u8; 64] = std.crypto.hmac_sha512(key.view_of(), data)\n    let expected = \"87aa7cdea5ef619d4ff0b4241a1d6cb02379f4e2ce4ec2787ad0b30545e17cdedaa833b7d6b8a702038b274eaea3f4e4be9d914eeb61f1702e696c203a126854\"\n    if verify_tag(key.view_of(), data, tag) && hmac_sha512_hex(key.view_of(), data) == expected {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"rfc 4231 test case 1 matches the known tag\" {\n    let key: Vec<u8> = Vec.filled(20u64, 0x0bu8)\n    let data: [u8] = \"Hi There\"\n    let expected = \"87aa7cdea5ef619d4ff0b4241a1d6cb02379f4e2ce4ec2787ad0b30545e17cdedaa833b7d6b8a702038b274eaea3f4e4be9d914eeb61f1702e696c203a126854\"\n    assert hmac_sha512_hex(key.view_of(), data) == expected\n    let tag: [u8; 64] = std.crypto.hmac_sha512(key.view_of(), data)\n    assert verify_tag(key.view_of(), data, tag)\n}\n\ntest \"wrong keys, messages and tag lengths fail verification\" {\n    let key: Vec<u8> = Vec.filled(20u64, 0x0bu8)\n    let data: [u8] = \"Hi There\"\n    let tag: [u8; 64] = std.crypto.hmac_sha512(key.view_of(), data)\n    let wrong_key: Vec<u8> = Vec.filled(20u64, 0x0cu8)\n    let other: [u8] = \"Hi There!\"\n    assert !verify_tag(wrong_key.view_of(), data, tag)\n    assert !verify_tag(key.view_of(), other, tag)\n    let short: [u8] = \"short\"\n    assert !verify_tag(key.view_of(), data, short)\n}\n\ntest \"different messages give different tags\" {\n    let key: Vec<u8> = Vec.filled(20u64, 0x0bu8)\n    let a: [u8] = \"first\"\n    let b: [u8] = \"second\"\n    let ha = hmac_sha512_hex(key.view_of(), a)\n    let hb = hmac_sha512_hex(key.view_of(), b)\n    assert ha.len() == 128u64\n    assert hb.len() == 128u64\n    assert ha != hb\n}\n"
+}

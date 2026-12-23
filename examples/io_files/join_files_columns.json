@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "join_files_columns",
+  "title": "Join two files line by line into one file",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "memfs",
+    "columns"
+  ],
+  "prompt": "Write `join_files_columns(left_path: str, right_path: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads two files, pairs lines up to the shorter file's line count, writes each pair joined by `:` as `${left}:${right}` to `out_path`, and returns the number of joined lines. Call it from `main` and test equal files and unequal lengths under `provide { std.sys.MemFs }`.",
+  "body": "pub fn join_files_columns(left_path: str, right_path: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let left_text = std.sys.Fs.read_text(left_path)?\n    let right_text = std.sys.Fs.read_text(right_path)?\n    let left = left_text.split(\"\\n\")\n    let right = right_text.split(\"\\n\")\n    let n = if left.len() < right.len() { left.len() } else { right.len() }\n    let rows: Vec<str> = []\n    let i = 0u64\n    while i < n {\n        rows.push(\"${left[i]}:${right[i]}\")\n        i += 1u64\n    }\n    let count = rows.len()\n    std.sys.write_text(out_path, std.text.join(rows, \"\\n\"))?\n    count\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/names.txt\", \"ann\\nbob\")?\n            std.sys.write_text(\"/roles.txt\", \"admin\\nuser\")?\n            let n = join_files_columns(\"/names.txt\", \"/roles.txt\", \"/joined.txt\")?\n            let out = std.sys.Fs.read_text(\"/joined.txt\")?\n            n == 2u64 && out == \"ann:admin\\nbob:user\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"equal files are joined line by line\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/a.txt\", \"1\\n2\\n3\")?\n        std.sys.write_text(\"/b.txt\", \"one\\ntwo\\nthree\")?\n        assert join_files_columns(\"/a.txt\", \"/b.txt\", \"/out.txt\")? == 3u64\n        assert std.sys.Fs.read_text(\"/out.txt\")? == \"1:one\\n2:two\\n3:three\"\n    }\n}\n\ntest \"the shorter file sets the row count\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/a.txt\", \"x\\ny\\nz\")?\n        std.sys.write_text(\"/b.txt\", \"1\\n2\")?\n        assert join_files_columns(\"/a.txt\", \"/b.txt\", \"/out.txt\")? == 2u64\n        assert std.sys.Fs.read_text(\"/out.txt\")? == \"x:1\\ny:2\"\n    }\n}\n"
+}

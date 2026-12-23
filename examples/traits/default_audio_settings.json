@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "default_audio_settings",
+  "title": "Implement std.Default for audio settings",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "custom-impl"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct AudioSettings { pub volume: u64, pub muted: bool }` and implement `std.Default` with volume 50 and mute off. Add struct-update builders `AudioSettings.with_volume` and `AudioSettings.toggled_mute`, plus `effective_volume(s) -> u64` returning 0 while muted. Call all of them from `main` and test the defaults, builders, mute toggling and effective volume.",
+  "body": "@derive(Copy, Eq)\npub struct AudioSettings {\n    pub volume: u64,\n    pub muted: bool,\n}\n\nimpl std.Default for AudioSettings {\n    fn default() -> Self {\n        AudioSettings { volume: 50u64, muted: false }\n    }\n}\n\npub fn AudioSettings.with_volume(s: AudioSettings, volume: u64) -> AudioSettings {\n    AudioSettings { volume: volume, ..s }\n}\n\npub fn AudioSettings.toggled_mute(s: AudioSettings) -> AudioSettings {\n    AudioSettings { muted: !s.muted, ..s }\n}\n\npub fn effective_volume(s: AudioSettings) -> u64 {\n    if s.muted {\n        0u64\n    } else {\n        s.volume\n    }\n}\n\npub fn main() -> u8 {\n    let base: AudioSettings = std.Default.default()\n    let loud = base.with_volume(80u64)\n    let quiet = loud.toggled_mute()\n    if base.volume == 50u64 && !base.muted && loud.volume == 80u64 && quiet.muted && effective_volume(quiet) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"custom Default returns volume fifty and unmuted\" {\n    let s: AudioSettings = std.Default.default()\n    assert s.volume == 50u64\n    assert !s.muted\n}\n\ntest \"builders change one field and keep the other\" {\n    let base: AudioSettings = std.Default.default()\n    let loud = base.with_volume(90u64)\n    assert loud.volume == 90u64 && !loud.muted\n    let muted = base.toggled_mute()\n    assert muted.volume == 50u64 && muted.muted\n    let unmuted = muted.toggled_mute()\n    assert !unmuted.muted\n}\n\ntest \"effective_volume is zero only while muted\" {\n    let s: AudioSettings = std.Default.default()\n    assert effective_volume(s) == 50u64\n    assert effective_volume(s.with_volume(0u64)) == 0u64\n    assert effective_volume(s.toggled_mute()) == 0u64\n    assert effective_volume(s.toggled_mute().with_volume(35u64)) == 0u64\n}\n"
+}

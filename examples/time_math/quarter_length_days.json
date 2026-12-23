@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "quarter_length_days",
+  "title": "Total days in a calendar quarter",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "calendar",
+    "quarters"
+  ],
+  "prompt": "Write `quarter_days(year: u64, quarter: u64) -> u64` that returns the number of days in quarter 1 through 4 of a year, accounting for leap years, and 0 for an invalid quarter. Call it from `main` and test all four quarters in leap and common years and invalid inputs.",
+  "body": "priv fn is_leap(year: u64) -> bool {\n    (year % 4u64 == 0u64 && year % 100u64 != 0u64) || year % 400u64 == 0u64\n}\n\npriv fn days_in_month(year: u64, month: u64) -> u64 {\n    if month == 2u64 {\n        if is_leap(year) {\n            29u64\n        } else {\n            28u64\n        }\n    } else if month == 4u64 || month == 6u64 || month == 9u64 || month == 11u64 {\n        30u64\n    } else {\n        31u64\n    }\n}\n\npub fn quarter_days(year: u64, quarter: u64) -> u64 {\n    if quarter < 1u64 || quarter > 4u64 {\n        return 0u64\n    }\n    let start = (quarter - 1u64) * 3u64 + 1u64\n    let total = 0u64\n    let i = 0u64\n    while i < 3u64 {\n        total += days_in_month(year, start + i)\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if quarter_days(2023u64, 1u64) == 90u64 && quarter_days(2024u64, 1u64) == 91u64 && quarter_days(2024u64, 0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"common year quarters have standard lengths\" {\n    assert quarter_days(2023u64, 1u64) == 90u64\n    assert quarter_days(2023u64, 2u64) == 91u64\n    assert quarter_days(2023u64, 3u64) == 92u64\n    assert quarter_days(2023u64, 4u64) == 92u64\n}\n\ntest \"leap years add a day to the first quarter\" {\n    assert quarter_days(2024u64, 1u64) == 91u64\n    assert quarter_days(2024u64, 2u64) == 91u64\n    assert quarter_days(2024u64, 3u64) == 92u64\n    assert quarter_days(2024u64, 4u64) == 92u64\n}\n\ntest \"century leap rules apply\" {\n    assert quarter_days(1900u64, 1u64) == 90u64\n    assert quarter_days(2000u64, 1u64) == 91u64\n    assert quarter_days(2100u64, 1u64) == 90u64\n}\n\ntest \"invalid quarters return zero\" {\n    assert quarter_days(2024u64, 0u64) == 0u64\n    assert quarter_days(2024u64, 5u64) == 0u64\n}\n"
+}

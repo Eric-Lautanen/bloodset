@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_palindrome_check",
+  "title": "Check vector palindromes recursively",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "recursion",
+    "palindrome"
+  ],
+  "prompt": "Write `is_palindrome(xs: Vec<u64>) -> bool` that recursively compares elements from both ends inward, returning true for empty and single-element vectors. Call it from `main` and test odd, even, mismatched and duplicate-heavy vectors.",
+  "body": "priv fn check_range(xs: Vec<u64>, lo: u64, hi: u64) -> bool {\n    if hi <= lo + 1u64 {\n        return true\n    }\n    if xs[lo] != xs[hi - 1u64] {\n        return false\n    }\n    check_range(xs, lo + 1u64, hi - 1u64)\n}\n\npub fn is_palindrome(xs: Vec<u64>) -> bool {\n    let n = xs.len()\n    check_range(xs, 0u64, n)\n}\n\npub fn main() -> u8 {\n    let yes: Vec<u64> = [1u64, 2u64, 3u64, 2u64, 1u64]\n    let no: Vec<u64> = [1u64, 2u64, 3u64]\n    if is_palindrome(yes) && !is_palindrome(no) { 0u8 } else { 1u8 }\n}\n\ntest \"empty and single element vectors are palindromes\" {\n    let none: Vec<u64> = []\n    assert is_palindrome(none)\n    let one: Vec<u64> = [7u64]\n    assert is_palindrome(one)\n}\n\ntest \"odd and even length palindromes\" {\n    let odd: Vec<u64> = [1u64, 2u64, 1u64]\n    assert is_palindrome(odd)\n    let even: Vec<u64> = [4u64, 4u64]\n    assert is_palindrome(even)\n    let four: Vec<u64> = [1u64, 2u64, 2u64, 1u64]\n    assert is_palindrome(four)\n}\n\ntest \"mismatches at any depth are detected\" {\n    let a: Vec<u64> = [1u64, 2u64]\n    assert !is_palindrome(a)\n    let b: Vec<u64> = [1u64, 2u64, 3u64, 2u64]\n    assert !is_palindrome(b)\n    let c: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert !is_palindrome(c)\n}\n"
+}

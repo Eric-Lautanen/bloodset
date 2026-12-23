@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "weighted_order",
+  "title": "Weighted ordering without replacement",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "std.rand",
+    "permutation"
+  ],
+  "prompt": "Write `weighted_order(seed: u64, weights: Vec<u64>) -> Vec<u64>` that returns the indices with positive weight in a seed-deterministic order, picking each next index with probability proportional to its remaining weight using `std.rand.seeded` and `Rng.below`. Zero-weight indices are never included. Call it from `main` and test determinism, completeness and zero weights.",
+  "body": "priv fn sum_weights(weights: Vec<u64>) -> u64 {\n    let total = 0u64\n    for w in weights {\n        total += w\n    }\n    total\n}\n\npub fn weighted_order(seed: u64, weights: Vec<u64>) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let remaining = weights.clone()\n    let order: Vec<u64> = []\n    while sum_weights(remaining) > 0u64 {\n        let total = sum_weights(remaining)\n        let target = rng.below(total)\n        let acc = 0u64\n        let pick = 0u64\n        let i = 0u64\n        while i < remaining.len() {\n            acc += remaining[i]\n            if remaining[i] > 0u64 && target < acc {\n                pick = i\n                break\n            }\n            i += 1u64\n        }\n        order.push(pick)\n        remaining[pick] = 0u64\n    }\n    order\n}\n\npub fn main() -> u8 {\n    let weights: Vec<u64> = [1, 2, 3]\n    let order = weighted_order(7u64, weights)\n    if order.len() == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the same seed gives the same order\" {\n    let weights: Vec<u64> = [5, 1, 4, 2]\n    let a = weighted_order(42u64, weights)\n    let b = weighted_order(42u64, weights)\n    assert a.len() == 4u64\n    assert a == b\n}\n\ntest \"every positive-weight index appears exactly once\" {\n    let weights: Vec<u64> = [3, 0, 7, 2]\n    let order = weighted_order(9u64, weights)\n    assert order.len() == 3u64\n    let seen: Vec<bool> = [false, false, false, false]\n    for idx in order {\n        assert idx < 4u64\n        assert weights[idx] > 0u64\n        assert !seen[idx]\n        seen[idx] = true\n    }\n    assert seen[0] && !seen[1] && seen[2] && seen[3]\n}\n\ntest \"all-zero weights and empty input produce an empty order\" {\n    let zeros: Vec<u64> = [0, 0, 0]\n    assert weighted_order(1u64, zeros).len() == 0u64\n    let none: Vec<u64> = []\n    assert weighted_order(1u64, none).len() == 0u64\n}\n"
+}

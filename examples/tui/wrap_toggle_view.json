@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "wrap_toggle_view",
+  "title": "Toggle wrapped text display",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "state",
+    "toggle"
+  ],
+  "prompt": "Build a TUI with `Msg { Toggle }`, `State { wrap }`, `update(mut s, msg)` flipping the flag, and `draw(s, mut v: tui.View<Msg>)` showing a note with `wrap on` or `wrap off` and a Toggle button. Test the flip and that the frame shows both the note and the wrap mode.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub wrap: bool }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let mode = if s.wrap { \"wrap on\" } else { \"wrap off\" }\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"note: the quick brown fox\", .{ bold: true })\n        v.text(\"Mode: ${mode}\", .{})\n        v.button(\"toggle\", \"Toggle wrap\", .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.wrap = !s.wrap,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"toggle flips the wrap flag each time\" {\n    let s = State { wrap: false }\n    update(mut s, .Toggle)\n    assert s.wrap\n    update(mut s, .Toggle)\n    assert !s.wrap\n}\n\ntest \"the frame shows the note and wrap mode\" {\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(State { wrap: true }, mut v) }\n    assert app.contains(\"note: the quick brown fox\")\n    assert app.contains(\"Mode: wrap on\")\n    let off = tui.TestApp.new<Msg>(40, 10)\n    off.draw { mut v => draw(State { wrap: false }, mut v) }\n    assert off.contains(\"Mode: wrap off\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

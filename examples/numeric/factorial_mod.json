@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "factorial_mod",
+  "title": "Factorial modulo m without overflow",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "modular",
+    "factorial"
+  ],
+  "prompt": "Write `factorial_mod(n: u64, m: u64) -> Option<u64>` that computes `n! mod m` using modular multiplication by repeated doubling so intermediate products never overflow `u64`, returning `None` for `m == 0`. Call it from `main` and test `0!`, `5!`, `10!`, a modulus that divides the factorial, a large modulus and the zero-modulus rejection.",
+  "body": "priv fn add_mod(a: u64, b: u64, m: u64) -> u64 {\n    let x = a % m\n    let y = b % m\n    if x >= m - y {\n        x - (m - y)\n    } else {\n        x + y\n    }\n}\n\npriv fn mul_mod(a: u64, b: u64, m: u64) -> u64 {\n    let result = 0u64\n    let x = a % m\n    let y = b\n    while y > 0u64 {\n        if y % 2u64 == 1u64 {\n            result = add_mod(result, x, m)\n        }\n        x = add_mod(x, x, m)\n        y /= 2u64\n    }\n    result\n}\n\npub fn factorial_mod(n: u64, m: u64) -> Option<u64> {\n    if m == 0u64 {\n        return .None\n    }\n    let result = 1u64 % m\n    let i = 2u64\n    while i <= n {\n        result = mul_mod(result, i, m)\n        if result == 0u64 {\n            return .Some(0u64)\n        }\n        i += 1u64\n    }\n    .Some(result)\n}\n\npub fn main() -> u8 {\n    if factorial_mod(10u64, 1_000_000_007u64) == .Some(3628800u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"small factorials reduce modulo m\" {\n    assert factorial_mod(0u64, 7u64) == .Some(1u64)\n    assert factorial_mod(5u64, 7u64) == .Some(1u64)\n    assert factorial_mod(5u64, 100u64) == .Some(20u64)\n    assert factorial_mod(10u64, 1_000_000_007u64) == .Some(3628800u64)\n}\n\ntest \"moduli that divide the factorial give zero\" {\n    assert factorial_mod(12u64, 100u64) == .Some(0u64)\n    assert factorial_mod(7u64, 7u64) == .Some(0u64)\n    assert factorial_mod(10u64, 1000u64) == .Some(800u64)\n}\n\ntest \"a zero modulus returns none\" {\n    assert factorial_mod(0u64, 0u64) is .None\n    assert factorial_mod(10u64, 0u64) is .None\n}\n"
+}

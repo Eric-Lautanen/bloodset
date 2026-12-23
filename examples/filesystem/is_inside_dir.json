@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "is_inside_dir",
+  "title": "Check whether a path is inside a directory",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "normalize"
+  ],
+  "prompt": "Write `is_inside_dir(parent: str, child: str) -> bool` that normalizes both paths with `std.path.normalize` and returns true only when `child` is strictly below `parent`. It must reject equal paths, sibling names that share a prefix and unrelated paths. Call it from `main` and test nested, equal, prefix-sibling and unrelated paths.",
+  "body": "pub fn is_inside_dir(parent: str, child: str) -> bool {\n    let p = std.path.normalize(parent)\n    let c = std.path.normalize(child)\n    if p.len() == 0u64 || c.len() == 0u64 || p == c {\n        return false\n    }\n    let prefix = if p.ends_with(\"/\") { \"${p}\" } else { \"${p}/\" }\n    c.starts_with(prefix)\n}\n\npub fn main() -> u8 {\n    if is_inside_dir(\"a/b\", \"a/b/c\") && !is_inside_dir(\"a/b\", \"a/bc\") { 0u8 } else { 1u8 }\n}\n\ntest \"child paths below the parent are accepted\" {\n    assert is_inside_dir(\"a/b\", \"a/b/c\")\n    assert is_inside_dir(\"a/b\", \"a/b/c/d.txt\")\n    assert is_inside_dir(\"/data/./logs\", \"/data/logs/app.log\")\n}\n\ntest \"equal paths and prefix siblings are rejected\" {\n    assert !is_inside_dir(\"a/b\", \"a/b\")\n    assert !is_inside_dir(\"a/b\", \"a/bc\")\n    assert !is_inside_dir(\"a/b\", \"a/b2/c\")\n    assert !is_inside_dir(\"a/b\", \"a/c\")\n    assert !is_inside_dir(\"\", \"a/b\")\n}\n"
+}

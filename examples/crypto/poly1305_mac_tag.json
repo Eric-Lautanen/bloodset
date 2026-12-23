@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "poly1305_mac_tag",
+  "title": "Poly1305 one-time MAC with RFC 8439 vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "mac",
+    "poly1305"
+  ],
+  "prompt": "Write `poly1305_hex(key: [u8; 32], data: [u8]) -> str` that computes the 16-byte Poly1305 tag with `std.crypto.poly1305_mac` and formats it as lowercase hex with `std.enc.hex_str`. Call it from `main` and test the RFC 8439 section 2.5.2 vector, determinism, a changed message, a changed key and an empty message.",
+  "body": "pub fn poly1305_hex(key: [u8; 32], data: [u8]) -> str {\n    let tag: [u8; 16] = [0u8; 16]\n    std.crypto.poly1305_mac(key, data, mut tag)\n    std.enc.hex_str(tag)\n}\n\npriv fn rfc_key() -> [u8; 32] {\n    [133u8, 214u8, 190u8, 120u8, 87u8, 85u8, 109u8, 51u8, 127u8, 68u8, 82u8, 254u8, 66u8, 213u8, 6u8, 168u8, 1u8, 3u8, 128u8, 138u8, 251u8, 13u8, 178u8, 253u8, 74u8, 191u8, 246u8, 175u8, 65u8, 73u8, 245u8, 27u8]\n}\n\npub fn main() -> u8 {\n    let key = rfc_key()\n    let msg: [u8] = \"Cryptographic Forum Research Group\"\n    if poly1305_hex(key, msg) == \"a8061dc1305136c6c22b8baf0c0127a9\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"rfc 8439 poly1305 vector matches\" {\n    let key = rfc_key()\n    let msg: [u8] = \"Cryptographic Forum Research Group\"\n    assert poly1305_hex(key, msg) == \"a8061dc1305136c6c22b8baf0c0127a9\"\n}\n\ntest \"tags are deterministic and depend on key and message\" {\n    let key = rfc_key()\n    let msg: [u8] = \"Cryptographic Forum Research Group\"\n    let first = poly1305_hex(key, msg)\n    assert first == poly1305_hex(key, msg)\n    assert first.len() == 32u64\n    assert first != poly1305_hex(key, \"Cryptographic Forum Research GrouP\")\n    let other: [u8; 32] = [9u8; 32]\n    assert first != poly1305_hex(other, msg)\n}\n\ntest \"an empty message still produces a tag\" {\n    let key = rfc_key()\n    let empty: [u8] = \"\"\n    let tag = poly1305_hex(key, empty)\n    assert tag.len() == 32u64\n    assert poly1305_hex(key, empty) == tag\n}\n"
+}

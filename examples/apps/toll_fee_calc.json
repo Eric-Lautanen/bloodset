@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "toll_fee_calc",
+  "title": "Toll fee by vehicle class and distance",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "pricing",
+    "conditionals"
+  ],
+  "prompt": "Write `toll_cents(vehicle_class: u64, miles: u64) -> u64` for a toll road: class 1 pays 10 cents per mile, class 2 pays 20, class 3 pays 35, and any other class or zero miles returns 0. Call it from `main` and test every class, an invalid class and zero miles.",
+  "body": "pub fn toll_cents(vehicle_class: u64, miles: u64) -> u64 {\n    if miles == 0u64 || vehicle_class == 0u64 || vehicle_class > 3u64 {\n        return 0u64\n    }\n    let rate = if vehicle_class == 1u64 {\n        10u64\n    } else if vehicle_class == 2u64 {\n        20u64\n    } else {\n        35u64\n    }\n    rate * miles\n}\n\npub fn main() -> u8 {\n    if toll_cents(2u64, 30u64) == 600u64 && toll_cents(4u64, 30u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"each vehicle class has its own per-mile rate\" {\n    assert toll_cents(1u64, 10u64) == 100u64\n    assert toll_cents(2u64, 10u64) == 200u64\n    assert toll_cents(3u64, 10u64) == 350u64\n    assert toll_cents(2u64, 0u64) == 0u64\n}\n\ntest \"unknown classes and zero miles cost nothing\" {\n    assert toll_cents(0u64, 25u64) == 0u64\n    assert toll_cents(4u64, 25u64) == 0u64\n    assert toll_cents(99u64, 100u64) == 0u64\n}\n"
+}

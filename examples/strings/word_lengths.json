@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "word_lengths",
+  "title": "Length of every word in a sentence",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "split",
+    "vec"
+  ],
+  "prompt": "Write `word_lengths(text: str) -> Vec<u64>` that splits on single spaces and returns the byte length of each non-empty word. Call it from `main` and test a normal sentence, repeated spaces and empty text.",
+  "body": "pub fn word_lengths(text: str) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for word in text.split(\" \") {\n        if word.len() > 0u64 {\n            out.push(word.len())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let lengths = word_lengths(\"hi there world\")\n    if lengths.len() == 3u64 && lengths[1] == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"word_lengths reports each word size\" {\n    let lengths = word_lengths(\"hi there world\")\n    assert lengths.len() == 3u64\n    assert lengths[0] == 2u64 && lengths[1] == 5u64 && lengths[2] == 5u64\n}\n\ntest \"word_lengths skips empty pieces\" {\n    let lengths = word_lengths(\" a  bc \")\n    assert lengths.len() == 2u64\n    assert lengths[0] == 1u64 && lengths[1] == 2u64\n    let none = word_lengths(\"\")\n    assert none.len() == 0u64\n}\n"
+}

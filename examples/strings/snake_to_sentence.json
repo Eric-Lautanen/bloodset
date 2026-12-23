@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "snake_to_sentence",
+  "title": "Turn a snake_case name into a capitalized sentence",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "transform"
+  ],
+  "prompt": "Write `snake_to_sentence(text: str) -> str` that replaces underscores with spaces and uppercases only the first letter, so `snake_case_name` becomes `Snake case name`. Call it from `main` and test multiple words, a single word and empty text.",
+  "body": "pub fn snake_to_sentence(text: str) -> str {\n    if text.len() == 0u64 {\n        return \"\"\n    }\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    let capitalize = true\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == '_' {\n            out.push_byte(' ')\n        } else if capitalize {\n            let upper = if b >= 'a' && b <= 'z' { b - 32u8 } else { b }\n            out.push_byte(upper)\n            capitalize = false\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if snake_to_sentence(\"snake_case_name\") == \"Snake case name\" { 0u8 } else { 1u8 }\n}\n\ntest \"snake_to_sentence capitalizes only the start\" {\n    assert snake_to_sentence(\"snake_case_name\") == \"Snake case name\"\n    assert snake_to_sentence(\"two_words\") == \"Two words\"\n}\n\ntest \"snake_to_sentence handles one word and empty text\" {\n    assert snake_to_sentence(\"single\") == \"Single\"\n    assert snake_to_sentence(\"already\") == \"Already\"\n    assert snake_to_sentence(\"\") == \"\"\n}\n"
+}

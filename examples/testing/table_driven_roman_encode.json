@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_roman_encode",
+  "title": "Table-driven tests for Roman numeral encoding",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "roman"
+  ],
+  "prompt": "Write `to_roman(n: u64) -> str` that encodes numbers from 1 to 3999 as Roman numerals using subtractive notation, returning an empty string outside that range. Call it from `main` and test it with a table of numbers and expected numerals, plus boundary values.",
+  "body": "pub fn to_roman(n: u64) -> str {\n    if n == 0u64 || n > 3999u64 {\n        return \"\"\n    }\n    let values: Vec<u64> = [1000u64, 900u64, 500u64, 400u64, 100u64, 90u64, 50u64, 40u64, 10u64, 9u64, 5u64, 4u64, 1u64]\n    let symbols: Vec<str> = [\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"]\n    let out = std.bytes.Bytes.new()\n    let remaining = n\n    let i = 0u64\n    while i < values.len() {\n        while remaining >= values[i] {\n            out.push_str(\"${symbols[i]}\")\n            remaining -= values[i]\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if to_roman(1u64) == \"I\" && to_roman(1994u64) == \"MCMXCIV\" && to_roman(2024u64) == \"MMXXIV\" && to_roman(0u64) == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"encoding matches a table of numerals\" {\n    let inputs: Vec<u64> = [1u64, 4u64, 9u64, 14u64, 40u64, 90u64, 400u64, 900u64, 1994u64, 2024u64]\n    let want: Vec<str> = [\"I\", \"IV\", \"IX\", \"XIV\", \"XL\", \"XC\", \"CD\", \"CM\", \"MCMXCIV\", \"MMXXIV\"]\n    assert inputs.len() == want.len()\n    let i = 0u64\n    while i < inputs.len() {\n        assert to_roman(inputs[i]) == want[i]\n        i += 1u64\n    }\n    assert i == 10u64\n}\n\ntest \"subtractive pairs are used instead of repeated symbols\" {\n    assert to_roman(4u64) == \"IV\"\n    assert to_roman(9u64) == \"IX\"\n    assert to_roman(49u64) == \"XLIX\"\n    assert to_roman(99u64) == \"XCIX\"\n    assert to_roman(444u64) == \"CDXLIV\"\n}\n\ntest \"boundary values\" {\n    assert to_roman(0u64) == \"\"\n    assert to_roman(3999u64) == \"MMMCMXCIX\"\n    assert to_roman(4000u64) == \"\"\n    assert to_roman(3888u64) == \"MMMDCCCLXXXVIII\"\n}\n"
+}

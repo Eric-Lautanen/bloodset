@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_count_between",
+  "title": "Generic inclusive range count with Ord bounds",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "ord",
+    "vec"
+  ],
+  "prompt": "Write `count_between<T: std.Ord + std.Copy>(xs: Vec<T>, lo: T, hi: T) -> u64` that counts the elements `x` with `lo <= x <= hi`, including both bounds. Call it from `main` with `u64` and signed values, and test values inside, on the bounds, outside, an inverted range and the empty vector.",
+  "body": "pub fn count_between<T: std.Ord + std.Copy>(xs: Vec<T>, lo: T, hi: T) -> u64 {\n    let count = 0u64\n    for x in xs {\n        if x >= lo && x <= hi {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1u64, 5u64, 10u64, 15u64]\n    if count_between(nums, 5u64, 10u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count_between includes both bounds\" {\n    let nums: Vec<u64> = [2u64, 3u64, 4u64, 5u64, 6u64]\n    assert count_between(nums, 3u64, 5u64) == 3u64\n    assert count_between(nums, 3u64, 3u64) == 1u64\n}\n\ntest \"count_between excludes values outside the range\" {\n    let nums: Vec<u64> = [0u64, 1u64, 20u64]\n    assert count_between(nums, 2u64, 19u64) == 0u64\n    assert count_between(nums, 50u64, 5u64) == 0u64\n}\n\ntest \"count_between works with signed numbers and empty input\" {\n    let temps: Vec<i64> = [-5i64, 0i64, 4i64, 9i64]\n    assert count_between(temps, -5i64, 4i64) == 3u64\n    let empty: Vec<i64> = []\n    assert count_between(empty, 0i64, 10i64) == 0u64\n}\n"
+}

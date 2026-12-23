@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "team_roster",
+  "title": "Updating team records with struct update syntax",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "struct-update",
+    "methods"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct Team { pub id: u64, pub score: u64, pub wins: u64 }`. Add methods `Team.with_score(t, add: u64) -> Team` and `Team.record_win(t, worth: u64) -> Team` that raise the score and wins while keeping the other fields via `..t`. Call both from `main` and test that fields are preserved, updates chain and the original team is unchanged.",
+  "body": "@derive(Copy, Eq)\npub struct Team {\n    pub id: u64,\n    pub score: u64,\n    pub wins: u64,\n}\n\npub fn Team.with_score(t: Team, add: u64) -> Team {\n    Team { score: t.score + add, ..t }\n}\n\npub fn Team.record_win(t: Team, worth: u64) -> Team {\n    Team { score: t.score + worth, wins: t.wins + 1u64, ..t }\n}\n\npub fn main() -> u8 {\n    let base = Team { id: 7u64, score: 10u64, wins: 1u64 }\n    let after = base.with_score(5u64).record_win(3u64)\n    if base.score == 10u64 && after.id == 7u64 && after.score == 18u64 && after.wins == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"with_score keeps id and wins\" {\n    let team = Team { id: 3u64, score: 12u64, wins: 4u64 }\n    let next = team.with_score(8u64)\n    assert next.id == 3u64\n    assert next.score == 20u64\n    assert next.wins == 4u64\n}\n\ntest \"record_win raises both score and wins\" {\n    let team = Team { id: 1u64, score: 0u64, wins: 0u64 }\n    let won = team.record_win(3u64)\n    assert won.score == 3u64 && won.wins == 1u64 && won.id == 1u64\n}\n\ntest \"updates leave the original team unchanged\" {\n    let team = Team { id: 9u64, score: 5u64, wins: 2u64 }\n    let _ = team.with_score(10u64)\n    let _ = team.record_win(3u64)\n    assert team.score == 5u64 && team.wins == 2u64\n}\n"
+}

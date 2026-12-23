@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_pair_rounds",
+  "title": "Random pairing of players into rounds",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "seeded",
+    "pairing"
+  ],
+  "prompt": "Write `pair_rounds(seed: u64, players: u64) -> Vec<(u64, u64)>` that shuffles player numbers `0` through `players-1` with a seeded generator and groups them into consecutive pairs, ignoring an odd trailing player. Return an empty vector when fewer than two players are given. Call it from `main` and test pair counts, uniqueness, determinism and small inputs.",
+  "body": "pub fn pair_rounds(seed: u64, players: u64) -> Vec<(u64, u64)> {\n    let pairs: Vec<(u64, u64)> = []\n    if players < 2u64 {\n        return pairs\n    }\n    let even = players - (players % 2u64)\n    let pool: Vec<u64> = []\n    let i = 0u64\n    while i < even {\n        pool.push(i)\n        i += 1u64\n    }\n    let rng = std.rand.seeded(seed)\n    rng.shuffle(mut pool)\n    let p = 0u64\n    while p < even {\n        pairs.push((pool[p], pool[p + 1u64]))\n        p += 2u64\n    }\n    pairs\n}\n\npub fn main() -> u8 {\n    let pairs = pair_rounds(7u64, 6u64)\n    let same = pairs == pair_rounds(7u64, 6u64)\n    let odd = pair_rounds(7u64, 5u64)\n    if pairs.len() == 3u64 && same && odd.len() == 2u64 && pair_rounds(7u64, 1u64).len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"every player appears exactly once\" {\n    let pairs = pair_rounds(21u64, 8u64)\n    assert pairs.len() == 4u64\n    let seen: Vec<bool> = []\n    let i = 0u64\n    while i < 8u64 {\n        seen.push(false)\n        i += 1u64\n    }\n    let k = 0u64\n    while k < pairs.len() {\n        let a = pairs[k].0\n        let b = pairs[k].1\n        assert a < 8u64 && b < 8u64\n        assert !seen[a] && !seen[b]\n        seen[a] = true\n        seen[b] = true\n        k += 1u64\n    }\n}\n\ntest \"the same seed repeats the same pairs\" {\n    let a = pair_rounds(42u64, 10u64)\n    let b = pair_rounds(42u64, 10u64)\n    assert a == b\n    assert a.len() == 5u64\n}\n\ntest \"odd player counts leave the last player out\" {\n    let pairs = pair_rounds(3u64, 7u64)\n    assert pairs.len() == 3u64\n    assert pair_rounds(3u64, 0u64).len() == 0u64\n    assert pair_rounds(3u64, 1u64).len() == 0u64\n}\n"
+}

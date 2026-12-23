@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_weighted_letter_counts",
+  "title": "Count weighted letter draws",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "seeded",
+    "weights"
+  ],
+  "prompt": "Write `weighted_letter_counts(seed: u64, n: u64) -> Vec<u64>` that makes `n` seeded draws where `A` has weight 5, `B` weight 3 and `C` weight 2 out of 10, and returns the counts as `[a, b, c]`. Call it from `main` and test total counts, determinism, zero draws and the expected ordering for a large sample.",
+  "body": "pub fn weighted_letter_counts(seed: u64, n: u64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let a = 0u64\n    let b = 0u64\n    let c = 0u64\n    let i = 0u64\n    while i < n {\n        let r = rng.below(10u64)\n        if r < 5u64 {\n            a += 1u64\n        } else if r < 8u64 {\n            b += 1u64\n        } else {\n            c += 1u64\n        }\n        i += 1u64\n    }\n    let out: Vec<u64> = []\n    out.push(a)\n    out.push(b)\n    out.push(c)\n    out\n}\n\npub fn main() -> u8 {\n    let r = weighted_letter_counts(7u64, 2000u64)\n    let same = r == weighted_letter_counts(7u64, 2000u64)\n    if r.len() == 3u64 && r[0] + r[1] + r[2] == 2000u64 && same && r[0] > r[1] && r[1] > r[2] { 0u8 } else { 1u8 }\n}\n\ntest \"counts always sum to the number of draws\" {\n    let r = weighted_letter_counts(3u64, 123u64)\n    assert r.len() == 3u64\n    assert r[0] + r[1] + r[2] == 123u64\n}\n\ntest \"the same seed repeats the counts\" {\n    let a = weighted_letter_counts(42u64, 300u64)\n    let b = weighted_letter_counts(42u64, 300u64)\n    assert a == b\n}\n\ntest \"zero draws give zero counts\" {\n    assert weighted_letter_counts(1u64, 0u64) == [0u64, 0u64, 0u64]\n}\n\ntest \"large samples respect the weight ordering\" {\n    let r = weighted_letter_counts(2024u64, 4000u64)\n    assert r[0] > 1800u64\n    assert r[0] < 2200u64\n    assert r[1] > r[2]\n}\n"
+}

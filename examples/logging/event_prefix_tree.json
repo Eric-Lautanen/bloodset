@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "event_prefix_tree",
+  "title": "Build sorted unique dotted prefixes of event names",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "events",
+    "prefixes"
+  ],
+  "prompt": "Write `prefix_tree(names: Vec<str>) -> Vec<str>` that trims event names, emits every dotted prefix of each name (including the full name), and returns them sorted and deduplicated. Empty names are skipped. Call it from `main` and test shared prefixes, duplicates, single labels and empty input.",
+  "body": "pub fn prefix_tree(names: Vec<str>) -> Vec<str> {\n    let out: Vec<str> = []\n    for name in names {\n        let n = \"${name.trim()}\"\n        if n.len() > 0u64 {\n            let i = 0u64\n            while i < n.len() {\n                if n.byte(i) == 46u8 {\n                    let p = \"${n[0u64..i]}\"\n                    if p.len() > 0u64 {\n                        out.push(p)\n                    }\n                }\n                i += 1u64\n            }\n            out.push(n)\n        }\n    }\n    out.sort()\n    let uniq: Vec<str> = []\n    for p in out {\n        let key = \"${p}\"\n        if uniq.len() == 0u64 || uniq[uniq.len() - 1u64] != key {\n            uniq.push(key)\n        }\n    }\n    uniq\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"svc.api.get\", \"svc.api.post\", \"svc.db\"]\n    if prefix_tree(names) == [\"svc\", \"svc.api\", \"svc.api.get\", \"svc.api.post\", \"svc.db\"] { 0u8 } else { 1u8 }\n}\n\ntest \"shared prefixes appear once in sorted order\" {\n    let names: Vec<str> = [\"a.b.c\", \"a.b.d\", \"a.x\"]\n    assert prefix_tree(names) == [\"a\", \"a.b\", \"a.b.c\", \"a.b.d\", \"a.x\"]\n}\n\ntest \"single labels and duplicates are handled\" {\n    let names: Vec<str> = [\"boot\", \"boot\", \"ready\"]\n    assert prefix_tree(names) == [\"boot\", \"ready\"]\n}\n\ntest \"whitespace and empty names are ignored\" {\n    let names: Vec<str> = [\"  a.b  \", \"\", \"   \"]\n    assert prefix_tree(names) == [\"a\", \"a.b\"]\n    let none: Vec<str> = []\n    assert prefix_tree(none).len() == 0u64\n}\n"
+}

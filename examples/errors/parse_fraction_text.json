@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "parse_fraction_text",
+  "title": "Parse a fraction like 3/4 into numerator and denominator",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "parsing"
+  ],
+  "prompt": "Write `parse_fraction(text: str) -> Option<(u64, u64)>` that splits `text` on `/`, requires exactly two non-empty parts, parses both as `u64` and rejects a zero denominator. Return `None` on any bad input. Call it from `main` and test valid fractions, zero numerators, missing slashes, extra slashes, non-numbers and division by zero.",
+  "body": "priv fn parse_u64_opt(raw: str) -> Option<u64> {\n    try {\n        Option.Some(std.num.parse_u64(raw)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn parse_fraction(text: str) -> Option<(u64, u64)> {\n    let parts = text.split(\"/\")\n    if parts.len() != 2u64 {\n        return Option.None\n    }\n    let num = match parse_u64_opt(parts[0]) {\n        .Some(v) => v,\n        .None => return Option.None,\n    }\n    let den = match parse_u64_opt(parts[1]) {\n        .Some(v) => v,\n        .None => return Option.None,\n    }\n    if den == 0u64 {\n        return Option.None\n    }\n    Option.Some((num, den))\n}\n\npub fn main() -> u8 {\n    match parse_fraction(\"6/8\") {\n        .Some(pair) => if pair.0 == 6u64 && pair.1 == 8u64 { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"parse_fraction returns both parts\" {\n    assert parse_fraction(\"3/4\") == .Some((3u64, 4u64))\n    assert parse_fraction(\"0/5\") == .Some((0u64, 5u64))\n    assert parse_fraction(\"120/7\") == .Some((120u64, 7u64))\n}\n\ntest \"parse_fraction rejects zero denominators\" {\n    assert parse_fraction(\"1/0\") is .None\n    assert parse_fraction(\"0/0\") is .None\n}\n\ntest \"parse_fraction rejects malformed text\" {\n    assert parse_fraction(\"\") is .None\n    assert parse_fraction(\"10\") is .None\n    assert parse_fraction(\"/2\") is .None\n    assert parse_fraction(\"2/\") is .None\n    assert parse_fraction(\"1/2/3\") is .None\n    assert parse_fraction(\"a/b\") is .None\n    assert parse_fraction(\"1.5/2\") is .None\n}\n"
+}

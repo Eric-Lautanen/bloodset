@@ -1,0 +1,10 @@
+{
+  "category": "formats",
+  "slug": "regex_collapse_spaces",
+  "title": "Collapse runs of spaces with regex spans",
+  "difficulty": "intermediate",
+  "tags": ["formats", "regex", "spans"],
+  "prompt": "Using `pkg/regex`, compile the pattern ` +` and write `collapse_spaces(text: str) -> Option<str>` that rebuilds the string from `regex.find_all` spans, replacing each run of one or more spaces with a single space. Leading and trailing runs become one space each, and an invalid pattern returns `None`. Call it from `main` and test runs between words, single spaces, edge spaces and text without spaces.",
+  "body": "pub fn collapse_spaces(text: str) -> Option<str> {\n    try {\n        let m = regex.Matcher.compile(\" +\", regex.CompileOptions {})?\n        let out = \"\"\n        let at = 0u64\n        let spans = regex.find_all(m, text)\n        let i = 0u64\n        while i < spans.len() {\n            let span = spans.get(i)\n            std.text.push(mut out, text[at..span.lo])\n            std.text.push(mut out, \" \")\n            at = span.hi\n            i += 1u64\n        }\n        std.text.push(mut out, text[at..text.len()])\n        Option.Some(out)\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match collapse_spaces(\"a   b\") {\n        .Some(out) => if out == \"a b\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"collapse_spaces turns runs into single spaces\" {\n    assert collapse_spaces(\"one    two   three\") is .Some(\"one two three\")\n    assert collapse_spaces(\"a b\") is .Some(\"a b\")\n}\n\ntest \"collapse_spaces keeps one space at the edges\" {\n    assert collapse_spaces(\"  lead\") is .Some(\" lead\")\n    assert collapse_spaces(\"trail   \") is .Some(\"trail \")\n    assert collapse_spaces(\"  both  \") is .Some(\" both \")\n}\n\ntest \"collapse_spaces leaves text without spaces alone\" {\n    assert collapse_spaces(\"plain\") is .Some(\"plain\")\n    assert collapse_spaces(\"\") is .Some(\"\")\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "cell_counter_bump",
+  "title": "Bump a counter in a Cell and swap its value",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "cell",
+    "interior-mutability"
+  ],
+  "prompt": "Use `std.cell.Cell<u64>`: write `bump(c: std.cell.Cell<u64>, by: u64) -> u64` that adds `by` to the cell and returns the new value, `read(c) -> u64` that reads it, and `swap_value(c, value) -> u64` that stores `value` and returns the old value. Call all three from `main` and test bumping, swapping and consuming the cell with `into_inner`.",
+  "body": "pub fn bump(c: std.cell.Cell<u64>, by: u64) -> u64 {\n    let next: u64 = c.get() + by\n    c.set(next)\n    next\n}\n\npub fn read(c: std.cell.Cell<u64>) -> u64 {\n    c.get()\n}\n\npub fn swap_value(c: std.cell.Cell<u64>, value: u64) -> u64 {\n    let old: u64 = c.get()\n    c.set(value)\n    old\n}\n\npub fn main() -> u8 {\n    let c = std.cell.Cell.new<u64>(5u64)\n    let raised = bump(c, 3u64)\n    let old = swap_value(c, 10u64)\n    let final_value = read(c)\n    let inner = std.cell.Cell.into_inner(move c)\n    if raised == 8u64 && old == 8u64 && final_value == 10u64 && inner == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bump accumulates values stored in the cell\" {\n    let c = std.cell.Cell.new<u64>(1u64)\n    assert bump(c, 2u64) == 3u64\n    assert bump(c, 5u64) == 8u64\n    assert read(c) == 8u64\n    assert swap_value(c, 0u64) == 8u64\n    assert read(c) == 0u64\n    let inner = std.cell.Cell.into_inner(move c)\n    assert inner == 0u64\n}\n\ntest \"a cell starts at its initial value\" {\n    let c = std.cell.Cell.new<u64>(42u64)\n    assert read(c) == 42u64\n    assert bump(c, 0u64) == 42u64\n    let inner = std.cell.Cell.into_inner(move c)\n    assert inner == 42u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "video_clip",
+  "title": "Video clip metadata with frame math",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "methods"
+  ],
+  "prompt": "Define `struct VideoClip { pub title: str, pub seconds: u64, pub fps: u64 }`. Add methods `VideoClip.frames(c) -> u64` returning `seconds * fps`, `VideoClip.is_long(c) -> bool` true at 600 seconds or more, and `VideoClip.renamed(c, title: str) -> VideoClip` returning a copy with a new title. Call all three from `main` and test frame counts, the long threshold and renaming.",
+  "body": "pub struct VideoClip {\n    pub title: str,\n    pub seconds: u64,\n    pub fps: u64,\n}\n\npub fn VideoClip.frames(c: VideoClip) -> u64 {\n    c.seconds * c.fps\n}\n\npub fn VideoClip.is_long(c: VideoClip) -> bool {\n    c.seconds >= 600u64\n}\n\npub fn VideoClip.renamed(c: VideoClip, title: str) -> VideoClip {\n    VideoClip { title: title.clone(), ..c }\n}\n\npub fn main() -> u8 {\n    let clip = VideoClip { title: \"intro\", seconds: 30u64, fps: 24u64 }\n    let teaser = clip.renamed(\"teaser\")\n    if clip.frames() == 720u64 && !clip.is_long() && teaser.title == \"teaser\" { 0u8 } else { 1u8 }\n}\n\ntest \"frames multiplies seconds by frames per second\" {\n    let clip = VideoClip { title: \"clip\", seconds: 12u64, fps: 30u64 }\n    assert clip.frames() == 360u64\n    let still = VideoClip { title: \"still\", seconds: 0u64, fps: 60u64 }\n    assert still.frames() == 0u64\n}\n\ntest \"is_long starts at ten minutes\" {\n    let short = VideoClip { title: \"short\", seconds: 599u64, fps: 24u64 }\n    let long = VideoClip { title: \"long\", seconds: 600u64, fps: 24u64 }\n    assert !short.is_long()\n    assert long.is_long()\n}\n\ntest \"renamed replaces only the title\" {\n    let clip = VideoClip { title: \"draft\", seconds: 45u64, fps: 25u64 }\n    let final = clip.renamed(\"final\")\n    assert final.title == \"final\"\n    assert final.seconds == 45u64 && final.fps == 25u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "word_break",
+  "title": "Check whether text splits into dictionary words",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "strings"
+  ],
+  "prompt": "Write `can_segment(text: str, words: Vec<str>) -> bool` using a boolean reachability vector: `reachable[i]` is true when `text[0..i]` can be split into words from the list. Call it from `main` and test a clear split, an impossible split, a repeated word and empty text.",
+  "body": "pub fn can_segment(text: str, words: Vec<str>) -> bool {\n    let n = text.len()\n    if n == 0u64 {\n        return true\n    }\n    let reachable: Vec<bool> = []\n    let i = 0u64\n    while i <= n {\n        reachable.push(false)\n        i += 1u64\n    }\n    reachable[0] = true\n    let pos = 0u64\n    while pos < n {\n        if reachable[pos] {\n            for w in words {\n                let wl = w.len()\n                if wl > 0u64 && pos + wl <= n && text[pos..pos + wl] == w {\n                    reachable[pos + wl] = true\n                }\n            }\n        }\n        pos += 1u64\n    }\n    reachable[n]\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"blood\", \"forge\"]\n    if can_segment(\"bloodforge\", words) { 0u8 } else { 1u8 }\n}\n\ntest \"can_segment finds a valid split\" {\n    let words: Vec<str> = [\"blood\", \"forge\", \"bloodforge\"]\n    assert can_segment(\"bloodforge\", words)\n}\n\ntest \"can_segment handles repeated words and failures\" {\n    let repeat: Vec<str> = [\"ab\"]\n    assert can_segment(\"ababab\", repeat)\n    let none: Vec<str> = [\"cat\", \"dog\"]\n    assert !can_segment(\"catmouse\", none)\n    let pair: Vec<str> = [\"ca\", \"t\"]\n    assert can_segment(\"cat\", pair)\n}\n\ntest \"empty text is always segmentable\" {\n    let words: Vec<str> = [\"x\"]\n    assert can_segment(\"\", words)\n}\n"
+}

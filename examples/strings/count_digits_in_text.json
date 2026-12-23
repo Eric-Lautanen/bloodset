@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "count_digits_in_text",
+  "title": "Count ASCII digits in a string",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "count"
+  ],
+  "prompt": "Write `count_digits(text: str) -> u64` that counts how many bytes of `text` are ASCII digits `0` through `9`. Call it from `main` and test mixed letters and digits, digits only, no digits and empty text.",
+  "body": "pub fn count_digits(text: str) -> u64 {\n    let count = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= '0' && b <= '9' {\n            count += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if count_digits(\"abc123\") == 3u64 && count_digits(\"nodigits\") == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count_digits counts every digit byte\" {\n    assert count_digits(\"abc123\") == 3u64\n    assert count_digits(\"a1b2c3d4\") == 4u64\n    assert count_digits(\"2026-12-23\") == 8u64\n}\n\ntest \"count_digits returns zero without digits\" {\n    assert count_digits(\"nodigits\") == 0u64\n    assert count_digits(\"\") == 0u64\n}\n"
+}

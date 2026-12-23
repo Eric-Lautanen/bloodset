@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "poll_votes",
+  "title": "Two-option poll with vote counters",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "state",
+    "counters"
+  ],
+  "prompt": "Build a headless poll UI: `Msg { Yes, No, Clear }`, `State { yes, no }`, `apply(mut s, msg)`, and `draw(s, mut v: ui.View<Msg>)` showing the two counts and Yes/No/Clear buttons. Test voting, clearing and render with `ui.Scene.open<Msg>`, `ui.FakeShell {}`, `ui.OutlineText {}` and `w.step_with`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Yes, No, Clear }\n\n@derive(Copy)\npub struct State { pub yes: u64, pub no: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Yes => s.yes += 1u64,\n        .No => s.no += 1u64,\n        .Clear => {\n            s.yes = 0u64\n            s.no = 0u64\n        },\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"tally\", \"Yes: ${s.yes}  No: ${s.no}\", ui.StyleId.none())\n        v.button(\"yes\", \"Yes\", .Yes)\n        v.button(\"no\", \"No\", .No)\n        v.button(\"clear\", \"Clear\", .Clear)\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"votes accumulate per option and clear resets both\" {\n    let s = State { yes: 0, no: 0 }\n    apply(mut s, .Yes)\n    apply(mut s, .No)\n    apply(mut s, .No)\n    assert s.yes == 1u64 && s.no == 2u64\n    apply(mut s, .Clear)\n    assert s.yes == 0u64 && s.no == 0u64\n}\n\ntest \"draw renders the vote tally headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 180.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { yes: 3, no: 1 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

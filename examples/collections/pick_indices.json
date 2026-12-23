@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "pick_indices",
+  "title": "Select values by index and skip out-of-range positions",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "indexing"
+  ],
+  "prompt": "Write `pick_indices(xs: Vec<u64>, idxs: Vec<u64>) -> Vec<u64>` that returns the values at the requested positions in the order given, skipping positions that are out of range and keeping duplicates. Call it from `main` and test ordered picks, skipped indexes and empty inputs.",
+  "body": "pub fn pick_indices(xs: Vec<u64>, idxs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for i in idxs {\n        if i < xs.len() {\n            out.push(xs[i])\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [10, 20, 30, 40]\n    let idxs: Vec<u64> = [3, 0, 9]\n    let out = pick_indices(xs, idxs)\n    if out.len() == 2u64 && out[0] == 40u64 && out[1] == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"pick_indices keeps the requested order\" {\n    let xs: Vec<u64> = [10, 20, 30, 40]\n    let idxs: Vec<u64> = [3, 0, 1]\n    let out = pick_indices(xs, idxs)\n    assert out.len() == 3u64\n    assert out[0] == 40u64 && out[1] == 10u64 && out[2] == 20u64\n}\n\ntest \"pick_indices skips bad positions and repeats\" {\n    let xs: Vec<u64> = [10, 20, 30]\n    let idxs: Vec<u64> = [1, 1, 5]\n    let out = pick_indices(xs, idxs)\n    assert out.len() == 2u64 && out[0] == 20u64 && out[1] == 20u64\n    let none: Vec<u64> = []\n    let empty: Vec<u64> = []\n    assert pick_indices(empty, none).len() == 0u64\n}\n"
+}

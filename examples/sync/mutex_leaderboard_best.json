@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "mutex_leaderboard_best",
+  "title": "Keep personal best scores behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "maps",
+    "leaderboard"
+  ],
+  "prompt": "Write `record(m: Mutex<Map<str, u64>>, name: str, score: u64) -> bool` that stores `score` for `name` only when it beats the stored best (or no score exists yet), returning whether the record improved, and `best_score(m, name) -> u64` returning the stored best or 0. Call both from `main` and test improving, worse, equal and unknown names under `Mutex`.",
+  "body": "pub fn record(m: Mutex<Map<str, u64>>, name: str, score: u64) -> bool {\n    let improved = false\n    m.with { mut scores => {\n        let prev = scores.lookup(name) ?? 0u64\n        if score > prev {\n            scores.insert(\"${name}\", score)\n            improved = true\n        }\n    } }\n    improved\n}\n\npub fn best_score(m: Mutex<Map<str, u64>>, name: str) -> u64 {\n    m.with { scores => scores.lookup(name) ?? 0u64 }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Map<str, u64>> = Mutex.new(Map.new())\n    let first = record(m, \"ann\", 5u64)\n    let worse = record(m, \"ann\", 3u64)\n    let better = record(m, \"ann\", 9u64)\n    let best = best_score(m, \"ann\")\n    let _ = Mutex.into_inner(move m)\n    if first && !worse && better && best == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"only better scores replace the stored best\" {\n    let m: Mutex<Map<str, u64>> = Mutex.new(Map.new())\n    assert record(m, \"bo\", 10u64)\n    assert !record(m, \"bo\", 10u64)\n    assert !record(m, \"bo\", 4u64)\n    assert record(m, \"bo\", 12u64)\n    assert best_score(m, \"bo\") == 12u64\n    assert record(m, \"cy\", 3u64)\n    assert best_score(m, \"cy\") == 3u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"unknown names read as zero\" {\n    let m: Mutex<Map<str, u64>> = Mutex.new(Map.new())\n    assert best_score(m, \"nobody\") == 0u64\n    assert record(m, \"nobody\", 0u64) == false\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

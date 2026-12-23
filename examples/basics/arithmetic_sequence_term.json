@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "arithmetic_sequence_term",
+  "title": "Nth term and partial sum of an arithmetic sequence",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "sequences"
+  ],
+  "prompt": "Write `nth_term(first: u64, diff: u64, n: u64) -> u64` returning the 0-based `n`th term of an arithmetic sequence, and `sum_terms(first: u64, diff: u64, count: u64) -> u64` summing the first `count` terms with a loop. Call both from `main` and test increasing, decreasing and zero-difference sequences.",
+  "body": "pub fn nth_term(first: u64, diff: u64, n: u64) -> u64 {\n    first + diff * n\n}\n\npub fn sum_terms(first: u64, diff: u64, count: u64) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < count {\n        total += nth_term(first, diff, i)\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if nth_term(3u64, 2u64, 4u64) == 11u64 && sum_terms(1u64, 1u64, 5u64) == 15u64 { 0u8 } else { 1u8 }\n}\n\ntest \"nth_term computes sequence values\" {\n    assert nth_term(3u64, 2u64, 0u64) == 3u64\n    assert nth_term(3u64, 2u64, 4u64) == 11u64\n    assert nth_term(10u64, 0u64, 7u64) == 10u64\n}\n\ntest \"sum_terms adds the first count terms\" {\n    assert sum_terms(1u64, 1u64, 5u64) == 15u64\n    assert sum_terms(10u64, 0u64, 4u64) == 40u64\n    assert sum_terms(1u64, 1u64, 0u64) == 0u64\n    assert sum_terms(5u64, 3u64, 3u64) == 24u64\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "coffee_size",
+  "title": "Coffee size buttons with prices",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "state",
+    "buttons"
+  ],
+  "prompt": "Build a TUI with `Msg { Small, Medium, Large }`, `State { size }` (0 = small, 1 = medium, 2 = large), `update(mut s, msg)` setting the size, and `draw(s, mut v: tui.View<Msg>)` showing `Size: small cost 3`, `Size: medium cost 4` or `Size: large cost 5` with three buttons. Test the updates and that the rendered frame shows the active size.",
+  "body": "@derive(Copy)\npub enum Msg { Small, Medium, Large }\n\n@derive(Copy)\npub struct State { pub size: u64 }\n\npriv fn price(size: u64) -> u64 {\n    size + 3u64\n}\n\npriv fn name(size: u64) -> str {\n    if size == 0u64 {\n        \"small\"\n    } else if size == 1u64 {\n        \"medium\"\n    } else {\n        \"large\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Size: ${name(s.size)} cost ${price(s.size)}\", .{ bold: true })\n        v.button(\"small\", \"Small\", .Small)\n        v.button(\"medium\", \"Medium\", .Medium)\n        v.button(\"large\", \"Large\", .Large)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Small => s.size = 0u64,\n        .Medium => s.size = 1u64,\n        .Large => s.size = 2u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"each message sets its own size\" {\n    let s = State { size: 0 }\n    update(mut s, .Large)\n    assert s.size == 2u64\n    update(mut s, .Medium)\n    assert s.size == 1u64\n    update(mut s, .Small)\n    assert s.size == 0u64\n}\n\ntest \"the frame shows the active size and price\" {\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(State { size: 1 }, mut v) }\n    assert app.contains(\"Size: medium cost 4\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "clock_elapsed_minutes",
+  "title": "Whole minutes elapsed on a test clock",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "clock",
+    "time"
+  ],
+  "prompt": "Write `elapsed_minutes(start_ms: u64) -> u64 needs { std.sys.Clock }` that reads `std.sys.Clock.now()` and returns how many whole minutes passed since `start_ms`, clamping to zero when the start is in the future. Call it from `main` and test partial minutes, exact boundaries and future starts under `provide { std.sys.Clock.Test }`.",
+  "body": "priv fn elapsed_minutes(start_ms: u64) -> u64 needs { std.sys.Clock } {\n    let now_ms = std.sys.Clock.now() / 1_000_000u64\n    if now_ms <= start_ms {\n        return 0u64\n    }\n    (now_ms - start_ms) / 60_000u64\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(125))\n        elapsed_minutes(0u64) == 2u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"elapsed_minutes counts whole minutes only\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(59))\n        assert elapsed_minutes(0u64) == 0u64\n        std.sys.Clock.Test.advance(std.time.seconds(1))\n        assert elapsed_minutes(0u64) == 1u64\n        std.sys.Clock.Test.advance(std.time.seconds(119))\n        assert elapsed_minutes(0u64) == 2u64\n    }\n}\n\ntest \"a later start reduces the count and future starts clamp to zero\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(600))\n        assert elapsed_minutes(60_000u64) == 9u64\n        assert elapsed_minutes(600_000u64) == 0u64\n        assert elapsed_minutes(900_000u64) == 0u64\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "modular_inverse",
+  "title": "Modular multiplicative inverse",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "modular",
+    "gcd"
+  ],
+  "prompt": "Write `mod_inverse(a: u64, m: u64) -> Option<u64>` that returns the inverse `x` with `(a * x) % m == 1` for `m > 1` using the extended Euclidean algorithm, and `None` when `m <= 1`, `m` is too large for the signed arithmetic, or `a` and `m` are not coprime. Call it from `main` and test small primes, powers of two, the product identity, and the rejection cases.",
+  "body": "pub fn mod_inverse(a: u64, m: u64) -> Option<u64> {\n    if m <= 1u64 || m > 1_000_000_000_000_000_000u64 {\n        return .None\n    }\n    let old_r = m.to_i64()\n    let r = (a % m).to_i64()\n    let old_s = 0i64\n    let s = 1i64\n    while r != 0i64 {\n        let q = old_r / r\n        let next_r = old_r - q * r\n        old_r = r\n        r = next_r\n        let next_s = old_s - q * s\n        old_s = s\n        s = next_s\n    }\n    if old_r != 1i64 {\n        return .None\n    }\n    let mod_signed = m.to_i64()\n    let inv = old_s % mod_signed\n    let fixed = if inv < 0i64 { inv + mod_signed } else { inv }\n    .Some(fixed.to_u64())\n}\n\npub fn main() -> u8 {\n    let inv = mod_inverse(3u64, 11u64)\n    if inv == .Some(4u64) && (3u64 * 4u64) % 11u64 == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"coprime values have an inverse\" {\n    assert mod_inverse(3u64, 11u64) == .Some(4u64)\n    assert mod_inverse(2u64, 5u64) == .Some(3u64)\n    assert mod_inverse(17u64, 3120u64) == .Some(2753u64)\n    assert mod_inverse(7u64, 40u64) == .Some(23u64)\n}\n\ntest \"powers of two and odd numbers invert correctly\" {\n    assert mod_inverse(3u64, 16u64) == .Some(11u64)\n    assert mod_inverse(7u64, 16u64) == .Some(7u64)\n    assert mod_inverse(1u64, 2u64) == .Some(1u64)\n}\n\ntest \"non-coprime inputs and bad moduli return none\" {\n    assert mod_inverse(4u64, 8u64) is .None\n    assert mod_inverse(6u64, 9u64) is .None\n    assert mod_inverse(0u64, 7u64) is .None\n    assert mod_inverse(3u64, 1u64) is .None\n    assert mod_inverse(3u64, 0u64) is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "shuffle_pick_k",
+  "title": "Pick k indices with a shuffle",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "std.rand",
+    "shuffle"
+  ],
+  "prompt": "Write `pick_indices(seed: u64, n: u64, k: u64) -> Vec<u64>` that builds `[0, n)`, shuffles it with `Rng.shuffle` seeded by `seed`, then returns the first `min(k, n)` indices in ascending order. Call it from `main` and test determinism, count bounds, ascending order and distinct indices.",
+  "body": "pub fn pick_indices(seed: u64, n: u64, k: u64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let xs: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        xs.push(i)\n        i += 1u64\n    }\n    rng.shuffle(mut xs)\n    let take = if k < n { k } else { n }\n    let out: Vec<u64> = []\n    let j = 0u64\n    while j < take {\n        out.push(xs[j])\n        j += 1u64\n    }\n    out.sort_by_key(|x: u64| -> u64 { x })\n    out\n}\n\npub fn main() -> u8 {\n    let picked = pick_indices(11u64, 10u64, 3u64)\n    if picked.len() == 3u64 && picked[0] < picked[1] && picked[1] < picked[2] { 0u8 } else { 1u8 }\n}\n\ntest \"the same seed repeats the same picks\" {\n    let a = pick_indices(5u64, 20u64, 5u64)\n    let b = pick_indices(5u64, 20u64, 5u64)\n    assert a.len() == 5u64\n    assert a == b\n}\n\ntest \"picked indices are distinct and stay in range\" {\n    let picked = pick_indices(99u64, 30u64, 8u64)\n    assert picked.len() == 8u64\n    let i = 1u64\n    while i < picked.len() {\n        assert picked[i - 1u64] < picked[i]\n        i += 1u64\n    }\n    for x in picked {\n        assert x < 30u64\n    }\n}\n\ntest \"k larger than n returns all indices and zero picks none\" {\n    let all = pick_indices(3u64, 4u64, 99u64)\n    assert all.len() == 4u64\n    assert all[0] == 0u64 && all[3] == 3u64\n    assert pick_indices(3u64, 4u64, 0u64).len() == 0u64\n    assert pick_indices(3u64, 0u64, 2u64).len() == 0u64\n}\n"
+}

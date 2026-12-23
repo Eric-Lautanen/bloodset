@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "hex_token",
+  "title": "Seeded lowercase hex token",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "std.rand",
+    "hex"
+  ],
+  "prompt": "Write `hex_token(seed: u64, len: u64) -> str` that builds a lowercase hex string of `len` characters, drawing each nibble with `Rng.below(16)` from `std.rand.seeded(seed)`. Call it from `main` and test length, allowed characters, determinism and zero length.",
+  "body": "priv fn nibble_char(n: u64) -> u8 {\n    let digits = \"0123456789abcdef\"\n    digits.byte(n)\n}\n\npub fn hex_token(seed: u64, len: u64) -> str {\n    let rng = std.rand.seeded(seed)\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < len {\n        out.push_byte(nibble_char(rng.below(16u64)))\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let token = hex_token(3u64, 12u64)\n    if token.len() == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the same seed produces the same token\" {\n    let a = hex_token(1234u64, 16u64)\n    let b = hex_token(1234u64, 16u64)\n    assert a == b\n}\n\ntest \"tokens contain only lowercase hex digits\" {\n    let token = hex_token(9u64, 40u64)\n    assert token.len() == 40u64\n    let i = 0u64\n    while i < token.len() {\n        let b = token.byte(i)\n        let digit = (b >= '0' && b <= '9') || (b >= 'a' && b <= 'f')\n        assert digit\n        i += 1u64\n    }\n}\n\ntest \"zero length produces an empty token\" {\n    assert hex_token(1u64, 0u64) == \"\"\n}\n"
+}

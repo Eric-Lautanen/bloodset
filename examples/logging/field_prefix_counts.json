@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "field_prefix_counts",
+  "title": "Count log fields by key prefix",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "fields",
+    "maps"
+  ],
+  "prompt": "Write `prefix_of(key: str) -> str` that returns the part of a key before its first underscore, or the whole key when there is no underscore, and `prefix_counts(fields: Vec<std.log.Field>) -> Map<str, u64>` that tallies fields by prefix. Call both from `main` and test keys with one, several and no underscores.",
+  "body": "priv fn prefix_of(key: str) -> str {\n    let at = key.find(\"_\") ?? key.len()\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < at {\n        out.push_byte(key.byte(i))\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn prefix_counts(fields: Vec<std.log.Field>) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    for f in fields {\n        let p = prefix_of(f.key())\n        let next = (counts.lookup(p) ?? 0u64) + 1u64\n        counts.insert(move p, next)\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [\n        .Uint(\"http_status\", 200u64),\n        .Str(\"http_method\", \"GET\"),\n        .Uint(\"db_rows\", 3u64),\n        .Str(\"plain\", \"x\"),\n    ]\n    let counts = prefix_counts(fields)\n    if (counts.lookup(\"http\") ?? 0u64) == 2u64 && (counts.lookup(\"plain\") ?? 0u64) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"prefix_of splits at the first underscore only\" {\n    assert prefix_of(\"http_status\") == \"http\"\n    assert prefix_of(\"a_b_c\") == \"a\"\n    assert prefix_of(\"plain\") == \"plain\"\n    assert prefix_of(\"_leading\") == \"\"\n}\n\ntest \"prefix_counts tallies matching prefixes\" {\n    let fields: Vec<std.log.Field> = [\n        .Uint(\"http_status\", 200u64),\n        .Str(\"http_method\", \"POST\"),\n        .Uint(\"http_bytes\", 12u64),\n        .Str(\"db_query\", \"select\"),\n        .Str(\"plain\", \"v\"),\n    ]\n    let counts = prefix_counts(fields)\n    assert counts.len() == 3u64\n    assert (counts.lookup(\"http\") ?? 0u64) == 3u64\n    assert (counts.lookup(\"db\") ?? 0u64) == 1u64\n    assert (counts.lookup(\"plain\") ?? 0u64) == 1u64\n}\n\ntest \"empty field lists produce an empty map\" {\n    let none: Vec<std.log.Field> = []\n    assert prefix_counts(none).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "race_first_hit",
+  "title": "Find the first matching worker with race_n_ok",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "race"
+  ],
+  "prompt": "Define a Copy failure struct `NoHit { index: u64 }` and a pure helper `probe(index: u64, target: u64) -> std.Result<u64, NoHit>` that returns `.Ok(index * 10)` when `index == target` and `.Err(NoHit { index })` otherwise. Write `first_hit(target: u64, n: u64) -> std.Result<u64, NoHit> needs { std.tasks.Tasks }` that runs `std.tasks.race_n_ok<u64, NoHit>(n, 1u64, |i| ...)` and returns the first hit or, when none match, the lowest-index failure. Call it from `main` and test a hit at index 0, a hit at index 3 and a miss under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "@derive(Copy)\npriv struct NoHit {\n    index: u64,\n}\n\npriv fn probe(index: u64, target: u64) -> std.Result<u64, NoHit> {\n    if index == target {\n        std.Result<u64, NoHit>.Ok { value: index * 10u64 }\n    } else {\n        std.Result<u64, NoHit>.Err { error: NoHit { index: index } }\n    }\n}\n\npub fn first_hit(target: u64, n: u64) -> std.Result<u64, NoHit> needs { std.tasks.Tasks } {\n    std.tasks.race_n_ok<u64, NoHit>(n, 1u64, |i: u64| -> std.Result<u64, NoHit> { probe(i, target) })\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        match first_hit(2u64, 5u64) {\n            std.Result.Ok { value } => value == 20u64,\n            std.Result.Err { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"a matching worker returns its scaled index\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        match first_hit(0u64, 4u64) {\n            std.Result.Ok { value } => assert value == 0u64,\n            std.Result.Err { .. } => assert false,\n        }\n        match first_hit(3u64, 4u64) {\n            std.Result.Ok { value } => assert value == 30u64,\n            std.Result.Err { .. } => assert false,\n        }\n    }\n}\n\ntest \"a miss reports the lowest error index\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        match first_hit(9u64, 4u64) {\n            std.Result.Ok { .. } => assert false,\n            std.Result.Err { error } => assert error.index == 0u64,\n        }\n    }\n}\n"
+}

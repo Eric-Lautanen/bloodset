@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "money_format_cents",
+  "title": "Format an integer amount of cents as dollars",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "formatting",
+    "integers"
+  ],
+  "prompt": "Write `format_cents(cents: u64) -> str` that returns a dollar amount with exactly two decimal digits, such as `$12.05` for 1205 cents and `$0.05` for 5 cents. Use integer division, remainder and a `Bytes` builder, call it from `main`, and test whole dollars, values under one dollar and a zero-padded cent part.",
+  "body": "pub fn format_cents(cents: u64) -> str {\n    let whole = cents / 100u64\n    let frac = cents % 100u64\n    let out = std.bytes.Bytes.new()\n    out.push_str(\"$\")\n    out.push_str(\"${whole}\")\n    out.push_str(\".\")\n    if frac < 10u64 {\n        out.push_str(\"0\")\n    }\n    out.push_str(\"${frac}\")\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if format_cents(1205u64) == \"$12.05\" && format_cents(100u64) == \"$1.00\" { 0u8 } else { 1u8 }\n}\n\ntest \"format_cents pads single-digit cents\" {\n    assert format_cents(5u64) == \"$0.05\"\n    assert format_cents(1205u64) == \"$12.05\"\n    assert format_cents(99u64) == \"$0.99\"\n}\n\ntest \"format_cents formats whole and zero amounts\" {\n    assert format_cents(0u64) == \"$0.00\"\n    assert format_cents(100u64) == \"$1.00\"\n    assert format_cents(12300u64) == \"$123.00\"\n}\n"
+}

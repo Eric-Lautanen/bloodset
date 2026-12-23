@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "push_bounded",
+  "title": "Bounded vector push with a custom capacity failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "custom-errors",
+    "vec"
+  ],
+  "prompt": "Define `@derive(Copy) struct Full { pub used: u64 }`. Write `push_bounded(xs: Vec<u64>, max: u64, value: u64) -> Vec<u64> fails { Full }` that returns a copy of `xs` with `value` appended, or fails with the current length when the vector already holds `max` items. Add `push_tag(xs: Vec<u64>, max: u64, value: u64) -> str` returning `ok:<new len>` or `full:<used>`. Call both from `main` and test a normal push, filling to the limit and the failure payload.",
+  "body": "@derive(Copy)\npub struct Full {\n    pub used: u64,\n}\n\npub fn push_bounded(xs: Vec<u64>, max: u64, value: u64) -> Vec<u64> fails { Full } {\n    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x)\n    }\n    if out.len() >= max {\n        fail Full { used: out.len() }\n    }\n    out.push(value)\n    out\n}\n\npub fn push_tag(xs: Vec<u64>, max: u64, value: u64) -> str {\n    try {\n        let out = push_bounded(xs, max, value)?\n        \"ok:${out.len()}\"\n    } catch {\n        Full { used } => \"full:${used}\",\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64]\n    let pushed: bool = try {\n        let out = push_bounded(xs, 4u64, 9u64)?\n        out.len() == 3u64 && out[2] == 9u64\n    } catch {\n        Full { .. } => false,\n    }\n    let full = push_tag([1u64, 2u64, 3u64, 4u64], 4u64, 5u64) == \"full:4\"\n    if pushed && full { 0u8 } else { 1u8 }\n}\n\ntest \"push_bounded appends without changing the input\" {\n    let xs: Vec<u64> = [4u64, 5u64]\n    let out = push_bounded(xs, 3u64, 6u64)?\n    assert out.len() == 3u64\n    assert out[0] == 4u64 && out[1] == 5u64 && out[2] == 6u64\n    assert xs.len() == 2u64\n}\n\ntest \"push_bounded fails when the vector is already full\" {\n    let xs: Vec<u64> = [1u64, 2u64]\n    let seen = try {\n        let _ = push_bounded(xs, 2u64, 3u64)?\n        0u64\n    } catch {\n        Full { used } => used,\n    }\n    assert seen == 2u64\n}\n\ntest \"push_tag reports success and full with the used count\" {\n    assert push_tag([1u64], 2u64, 7u64) == \"ok:2\"\n    assert push_tag([], 0u64, 1u64) == \"full:0\"\n    assert push_tag([1u64, 2u64, 3u64], 3u64, 4u64) == \"full:3\"\n}\n"
+}

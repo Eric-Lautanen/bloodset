@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_last_nonblank",
+  "title": "Print the last non-blank stdin line",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "tail"
+  ],
+  "prompt": "Write a stdin filter that trims each line, remembers the last non-blank one, prints it followed by a newline at the end when one exists, and returns how many non-blank lines were read. Call it from `main` with captured stdio and test trailing blanks, only blanks, whitespace trimming and empty input.",
+  "body": "priv fn emit_last() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let last = \"\"\n    let count = 0u64\n    while reader.next_line()? is .Some(line) {\n        let t = \"${line.trim()}\"\n        if t.len() > 0u64 {\n            last = t\n            count += 1u64\n        }\n    }\n    if count > 0u64 {\n        std.sys.Stdio.write_out(\"${last}\\n\")?\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"alpha\\nbeta\\n\\n\")\n            emit_last()? == 2u64 && std.sys.Stdio.Capture.stdout_text()? == \"beta\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"trailing blank lines are ignored\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"one\\ntwo\\n\\n   \\n\")\n        let n = emit_last()?\n        assert n == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"two\\n\"\n    }\n}\n\ntest \"lines are trimmed before being stored\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  first  \\n  last value  \\n\")\n        let n = emit_last()?\n        assert n == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"last value\\n\"\n    }\n}\n\ntest \"only blank lines print nothing\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\\n   \\n\\t\\n\")\n        let n = emit_last()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n\ntest \"empty input prints nothing\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        let n = emit_last()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n"
+}

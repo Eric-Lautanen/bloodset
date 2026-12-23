@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_initials",
+  "title": "Parallel map to first bytes of words",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "bytes"
+  ],
+  "prompt": "Write `initials(words: Vec<str>) -> Vec<u8> needs { std.tasks.Tasks }` using `std.tasks.par_map` that returns the first byte of each word, with `0u8` for an empty word, and `initials_sum(words) -> u64` that adds those byte values. Call both from `main` and test order, empty words and no words under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn first_byte(word: str) -> u8 {\n    if word.len() == 0u64 {\n        0u8\n    } else {\n        word.byte(0u64)\n    }\n}\n\npub fn initials(words: Vec<str>) -> Vec<u8> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => first_byte(w) }\n}\n\npub fn initials_sum(words: Vec<str>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for b in initials(words) {\n        total += b.to_u64()\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"ant\", \"Bee\", \"\"]\n        let bytes = initials(words)\n        let more: Vec<str> = [\"ant\", \"Bee\", \"\"]\n        bytes.len() == 3u64 && bytes[0] == 97u8 && bytes[1] == 66u8 && bytes[2] == 0u8 && initials_sum(more) == 163u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"initials keeps word order and marks empty words\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"zeta\", \"alpha\", \"\", \"mid\"]\n        let bytes = initials(words)\n        assert bytes.len() == 4u64\n        assert bytes[0] == 122u8 && bytes[1] == 97u8 && bytes[2] == 0u8 && bytes[3] == 109u8\n    }\n}\n\ntest \"an empty word list has a zero sum\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<str> = []\n        assert initials(none).len() == 0u64\n        let more: Vec<str> = []\n        assert initials_sum(more) == 0u64\n    }\n}\n"
+}

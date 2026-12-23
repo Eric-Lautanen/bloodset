@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "next_palindrome_number",
+  "title": "Smallest palindrome greater than a number",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "numbers",
+    "palindrome"
+  ],
+  "prompt": "Write `is_palindrome_num(n: u64) -> bool` by reversing the digits with arithmetic, and `next_palindrome(n: u64) -> u64` that returns the smallest decimal palindrome strictly greater than `n`. Call both from `main` and test single digits, carries across digits and an already palindromic input.",
+  "body": "pub fn is_palindrome_num(n: u64) -> bool {\n    let x = n\n    let rev = 0u64\n    while x > 0u64 {\n        rev = rev * 10u64 + x % 10u64\n        x /= 10u64\n    }\n    rev == n\n}\n\npub fn next_palindrome(n: u64) -> u64 {\n    let cand = n + 1u64\n    while !is_palindrome_num(cand) {\n        cand += 1u64\n    }\n    cand\n}\n\npub fn main() -> u8 {\n    if next_palindrome(10u64) == 11u64 && next_palindrome(11u64) == 22u64 { 0u8 } else { 1u8 }\n}\n\ntest \"next_palindrome returns the next larger palindrome\" {\n    assert next_palindrome(0u64) == 1u64\n    assert next_palindrome(1u64) == 2u64\n    assert next_palindrome(9u64) == 11u64\n    assert next_palindrome(10u64) == 11u64\n}\n\ntest \"next_palindrome crosses digit boundaries\" {\n    assert next_palindrome(11u64) == 22u64\n    assert next_palindrome(123u64) == 131u64\n    assert next_palindrome(199u64) == 202u64\n    assert is_palindrome_num(2002u64)\n    assert !is_palindrome_num(2003u64)\n}\n"
+}

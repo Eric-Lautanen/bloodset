@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "require_value",
+  "title": "Turn an Option into a failure with an error payload",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "custom-errors"
+  ],
+  "prompt": "Define `@derive(Copy) struct Missing { pub key: u64 }`. Write `require_value(opt: Option<u64>, key: u64) -> u64 fails { Missing }` that returns the value from `Some` and fails with `Missing { key }` for `None`. Add `value_or_tag(opt: Option<u64>, key: u64) -> str` returning `ok:<value>` or `missing:<key>`. Call both from `main` and test present and missing values with different keys.",
+  "body": "@derive(Copy)\npub struct Missing {\n    pub key: u64,\n}\n\npub fn require_value(opt: Option<u64>, key: u64) -> u64 fails { Missing } {\n    match opt {\n        .Some(v) => v,\n        .None => fail Missing { key: key },\n    }\n}\n\npub fn value_or_tag(opt: Option<u64>, key: u64) -> str {\n    try {\n        let v = require_value(opt, key)?\n        \"ok:${v}\"\n    } catch {\n        Missing { key } => \"missing:${key}\",\n    }\n}\n\npub fn main() -> u8 {\n    let found = value_or_tag(.Some(9u64), 1u64)\n    let absent = value_or_tag(.None, 4u64)\n    if found == \"ok:9\" && absent == \"missing:4\" { 0u8 } else { 1u8 }\n}\n\ntest \"require_value returns the present value\" {\n    assert require_value(.Some(0u64), 7u64)? == 0u64\n    assert require_value(.Some(123u64), 7u64)? == 123u64\n}\n\ntest \"require_value carries the key in the failure\" {\n    let key = try {\n        let _ = require_value(.None, 42u64)?\n        0u64\n    } catch {\n        Missing { key } => key,\n    }\n    assert key == 42u64\n}\n\ntest \"value_or_tag formats both outcomes\" {\n    assert value_or_tag(.Some(5u64), 3u64) == \"ok:5\"\n    assert value_or_tag(.None, 3u64) == \"missing:3\"\n}\n"
+}

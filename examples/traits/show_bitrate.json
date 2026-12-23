@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_bitrate",
+  "title": "Render bitrates with a custom std.Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl"
+  ],
+  "prompt": "Define `struct Bitrate { pub kbps: u64 }` deriving `Copy, Eq` and implement `std.Show` to render it as `<kbps> kbps` (for example 512 becomes `512 kbps`). Add `is_hd(b: Bitrate) -> bool` true at 1000 kbps or above. Call both from `main` and test rendering, the threshold and equality.",
+  "body": "@derive(Copy, Eq)\npub struct Bitrate {\n    pub kbps: u64,\n}\n\nimpl std.Show for Bitrate {\n    fn show(x: Self, mut s: str) {\n        s.push_u64(x.kbps)\n        s.push(\" kbps\")\n    }\n}\n\npub fn is_hd(b: Bitrate) -> bool {\n    b.kbps >= 1000u64\n}\n\npub fn main() -> u8 {\n    let hd = Bitrate { kbps: 1500u64 }\n    if std.text.show(hd) == \"1500 kbps\" && is_hd(hd) && !is_hd(Bitrate { kbps: 512u64 }) { 0u8 } else { 1u8 }\n}\n\ntest \"custom Show prints the rate and unit\" {\n    assert std.text.show(Bitrate { kbps: 0u64 }) == \"0 kbps\"\n    assert std.text.show(Bitrate { kbps: 512u64 }) == \"512 kbps\"\n    assert std.text.show(Bitrate { kbps: 8000u64 }) == \"8000 kbps\"\n}\n\ntest \"is_hd starts at one thousand kbps\" {\n    assert !is_hd(Bitrate { kbps: 999u64 })\n    assert is_hd(Bitrate { kbps: 1000u64 })\n    assert is_hd(Bitrate { kbps: 4000u64 })\n}\n\ntest \"derived Eq compares the rate\" {\n    assert Bitrate { kbps: 320u64 } == Bitrate { kbps: 320u64 }\n    assert Bitrate { kbps: 320u64 } != Bitrate { kbps: 321u64 }\n}\n"
+}

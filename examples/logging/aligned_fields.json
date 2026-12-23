@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "aligned_fields",
+  "title": "Align log field keys to a fixed width",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "fields",
+    "formatting"
+  ],
+  "prompt": "Write `value_text(field) -> str` rendering a field value as text, and `aligned_fields(fields: Vec<std.log.Field>, width: u64) -> Vec<str>` that pads each key with spaces to `width` and returns `key=value` lines without padding keys that are already long enough. Call both from `main` and test short, exact-width and long keys.",
+  "body": "priv fn value_text(f: std.log.Field) -> str {\n    match f {\n        .Str(_, v) => \"${v}\",\n        .Int(_, v) => \"${v}\",\n        .Uint(_, v) => \"${v}\",\n        .Float(_, v) => \"${v}\",\n        .Bool(_, v) => if v { \"true\" } else { \"false\" },\n    }\n}\n\npub fn aligned_fields(fields: Vec<std.log.Field>, width: u64) -> Vec<str> {\n    let lines: Vec<str> = []\n    for f in fields {\n        let pad = \"${f.key()}\"\n        while pad.len() < width {\n            pad = \"${pad} \"\n        }\n        lines.push(\"${pad}=${value_text(f)}\")\n    }\n    lines\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [.Str(\"id\", \"7\"), .Uint(\"status\", 200u64)]\n    let lines = aligned_fields(fields, 8u64)\n    if lines[1] == \"status  =200\" { 0u8 } else { 1u8 }\n}\n\ntest \"keys are padded to the requested width\" {\n    let fields: Vec<std.log.Field> = [.Str(\"id\", \"7\"), .Uint(\"ok\", 1u64)]\n    let lines = aligned_fields(fields, 6u64)\n    assert lines.len() == 2u64\n    assert lines[0] == \"id    =7\"\n    assert lines[1] == \"ok    =1\"\n}\n\ntest \"keys at or past the width are not padded or cut\" {\n    let fields: Vec<std.log.Field> = [.Str(\"longkey\", \"x\"), .Str(\"abcd\", \"y\")]\n    let lines = aligned_fields(fields, 4u64)\n    assert lines[0] == \"longkey=x\"\n    assert lines[1] == \"abcd=y\"\n}\n\ntest \"every value kind renders as text\" {\n    let fields: Vec<std.log.Field> = [\n        .Bool(\"cached\", false),\n        .Float(\"ratio\", 0.25f64),\n        .Int(\"delta\", -4i64),\n    ]\n    let lines = aligned_fields(fields, 6u64)\n    assert lines[0] == \"cached=false\"\n    assert lines[1] == \"ratio =0.25\"\n    assert lines[2] == \"delta =-4\"\n}\n\ntest \"empty lists produce no lines\" {\n    let none: Vec<std.log.Field> = []\n    assert aligned_fields(none, 5u64).len() == 0u64\n}\n"
+}

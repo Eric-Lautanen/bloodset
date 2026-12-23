@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_fold_index",
+  "title": "Generic fold that passes the element index",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "fold",
+    "higher-order"
+  ],
+  "prompt": "Write `fold_index<T: std.Copy, A: std.Copy>(xs: Vec<T>, init: A, step: fn(A, u64, T) -> A) -> A` that folds `xs` from left to right while passing the zero-based index to `step(acc, index, element)`. Add helpers for a weighted sum and for counting matching booleans. Call them from `main` and test the weighted sum, counting, the empty vector and a single element.",
+  "body": "pub fn fold_index<T: std.Copy, A: std.Copy>(xs: Vec<T>, init: A, step: fn(A, u64, T) -> A) -> A {\n    let acc = init.clone()\n    let i = 0u64\n    while i < xs.len() {\n        acc = step(acc, i, xs[i].clone())\n        i += 1u64\n    }\n    acc.clone()\n}\n\npriv fn add_weighted(acc: u64, index: u64, value: u64) -> u64 {\n    acc + (index + 1u64) * value\n}\n\npriv fn count_true(acc: u64, _index: u64, value: bool) -> u64 {\n    if value {\n        acc + 1u64\n    } else {\n        acc\n    }\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [2u64, 3u64, 4u64]\n    let weighted = fold_index(nums, 0u64, add_weighted)\n    if weighted == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fold_index passes increasing indexes to the step\" {\n    let nums: Vec<u64> = [2u64, 3u64, 4u64]\n    assert fold_index(nums, 0u64, add_weighted) == 2u64 * 1u64 + 3u64 * 2u64 + 4u64 * 3u64\n    let single: Vec<u64> = [9u64]\n    assert fold_index(single, 1u64, add_weighted) == 10u64\n}\n\ntest \"fold_index supports a different accumulator type\" {\n    let flags: Vec<bool> = [true, false, true, true]\n    assert fold_index(flags, 0u64, count_true) == 3u64\n    let empty: Vec<bool> = []\n    assert fold_index(empty, 0u64, count_true) == 0u64\n    let no_nums: Vec<u64> = []\n    assert fold_index(no_nums, 7u64, add_weighted) == 7u64\n}\n"
+}

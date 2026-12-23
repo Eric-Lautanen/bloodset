@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "bowling_score",
+  "title": "Score a ten-pin bowling game",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "scoring",
+    "loops"
+  ],
+  "prompt": "Write `bowling_score(rolls: Vec<u64>) -> u64` that scores a complete ten-frame bowling game from a flat roll list: a strike adds the next two rolls, a spare adds the next roll, and open frames add both rolls. Call it from `main` and test a perfect game of twelve strikes, a gutter game, an all-spare game with a bonus roll and one strike followed by open frames.",
+  "body": "pub fn bowling_score(rolls: Vec<u64>) -> u64 {\n    let score = 0u64\n    let i = 0u64\n    let frame = 0u64\n    while frame < 10u64 && i < rolls.len() {\n        if rolls[i] == 10u64 {\n            if i + 2u64 < rolls.len() {\n                score += 10u64 + rolls[i + 1u64] + rolls[i + 2u64]\n            } else {\n                score += 10u64\n            }\n            i += 1u64\n        } else if i + 1u64 < rolls.len() && rolls[i] + rolls[i + 1u64] == 10u64 {\n            let bonus = if i + 2u64 < rolls.len() { rolls[i + 2u64] } else { 0u64 }\n            score += 10u64 + bonus\n            i += 2u64\n        } else {\n            if i + 1u64 < rolls.len() {\n                score += rolls[i] + rolls[i + 1u64]\n            }\n            i += 2u64\n        }\n        frame += 1u64\n    }\n    score\n}\n\npub fn main() -> u8 {\n    let perfect: Vec<u64> = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]\n    if bowling_score(perfect) == 300u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a perfect game of twelve strikes scores 300\" {\n    let perfect: Vec<u64> = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10]\n    assert bowling_score(perfect) == 300u64\n}\n\ntest \"a gutter game scores zero\" {\n    let zeros: Vec<u64> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\n    assert bowling_score(zeros) == 0u64\n}\n\ntest \"all spares add their bonus roll\" {\n    let spares: Vec<u64> = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]\n    assert bowling_score(spares) == 150u64\n}\n\ntest \"a strike plus open frames adds the next two rolls\" {\n    let rolls: Vec<u64> = [10, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\n    assert bowling_score(rolls) == 24u64\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "shipping_choice",
+  "title": "Shipping method choice with price",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "state",
+    "buttons"
+  ],
+  "prompt": "Build a headless checkout snippet: `Msg { Standard, Express }`, `State { express }`, `apply(mut s, msg)`, and `draw(s, mut v: ui.View<Msg>)` showing `Shipping: standard ($5)` or `Shipping: express ($15)` with Standard and Express buttons. Test switching methods and render with `ui.Scene.open<Msg>`, `ui.FakeShell {}`, `ui.OutlineText {}` and `w.step_with`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Standard, Express }\n\n@derive(Copy)\npub struct State { pub express: bool }\n\npriv fn label_text(s: State) -> str {\n    if s.express {\n        \"Shipping: express ($15)\"\n    } else {\n        \"Shipping: standard ($5)\"\n    }\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Standard => s.express = false,\n        .Express => s.express = true,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"method\", label_text(s), ui.StyleId.none())\n        v.button(\"standard\", \"Standard\", .Standard)\n        v.button(\"express\", \"Express\", .Express)\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"apply switches between standard and express shipping\" {\n    let s = State { express: false }\n    assert label_text(s) == \"Shipping: standard ($5)\"\n    apply(mut s, .Express)\n    assert s.express && label_text(s) == \"Shipping: express ($15)\"\n    apply(mut s, .Standard)\n    assert !s.express && label_text(s) == \"Shipping: standard ($5)\"\n}\n\ntest \"draw renders the selected method headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { express: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

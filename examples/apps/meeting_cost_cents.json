@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "meeting_cost_cents",
+  "title": "Estimate the cost of a meeting in cents",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "arithmetic",
+    "productivity"
+  ],
+  "prompt": "Write `meeting_cost_cents(attendees: u64, minutes: u64, hourly_cents: u64) -> u64` that multiplies the attendee count by the meeting length in minutes and the hourly cost, then divides by 60 with integer division. Call it from `main` and test whole hours, half hours, zero attendees, zero minutes and a one-hour meeting.",
+  "body": "pub fn meeting_cost_cents(attendees: u64, minutes: u64, hourly_cents: u64) -> u64 {\n    attendees * minutes * hourly_cents / 60u64\n}\n\npub fn main() -> u8 {\n    if meeting_cost_cents(4u64, 30u64, 5000u64) == 10000u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"meeting cost scales with people, time and rate\" {\n    assert meeting_cost_cents(4u64, 30u64, 5000u64) == 10000u64\n    assert meeting_cost_cents(1u64, 60u64, 6000u64) == 6000u64\n    assert meeting_cost_cents(10u64, 90u64, 4000u64) == 60000u64\n}\n\ntest \"empty meetings cost nothing\" {\n    assert meeting_cost_cents(0u64, 60u64, 9000u64) == 0u64\n    assert meeting_cost_cents(5u64, 0u64, 9000u64) == 0u64\n    assert meeting_cost_cents(3u64, 20u64, 0u64) == 0u64\n}\n"
+}

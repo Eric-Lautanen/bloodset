@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "split_path",
+  "title": "Split a slash-separated path into directory and name",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "strings"
+  ],
+  "prompt": "Write `split_path(path: str) -> (str, str)` that splits a forward-slash path into `(directory, file_name)`; a bare file name has an empty directory and an absolute path keeps its leading slash in the directory part. Call it from `main` and test nested, bare, absolute and empty paths.",
+  "body": "pub fn split_path(path: str) -> (str, str) {\n    let parts = path.split(\"/\")\n    let n = parts.len()\n    if n == 0u64 {\n        return (\"\", \"\")\n    }\n    let dirs: Vec<str> = []\n    let i = 0u64\n    while i + 1u64 < n {\n        dirs.push(\"${parts[i]}\")\n        i += 1u64\n    }\n    let name = \"${parts[n - 1u64]}\"\n    (std.text.join(dirs, \"/\"), name)\n}\n\npub fn main() -> u8 {\n    let (dir, name) = split_path(\"a/b/c.txt\")\n    if dir == \"a/b\" && name == \"c.txt\" { 0u8 } else { 1u8 }\n}\n\ntest \"nested and bare paths split into two parts\" {\n    let (d1, n1) = split_path(\"a/b/c.txt\")\n    assert d1 == \"a/b\" && n1 == \"c.txt\"\n    let (d2, n2) = split_path(\"file.txt\")\n    assert d2 == \"\" && n2 == \"file.txt\"\n}\n\ntest \"absolute paths keep their leading slash in the directory\" {\n    let (d1, n1) = split_path(\"/x/y\")\n    assert d1 == \"/x\" && n1 == \"y\"\n    let (d2, n2) = split_path(\"/solo\")\n    assert d2 == \"\" && n2 == \"solo\"\n}\n\ntest \"the empty path yields two empty strings\" {\n    let (d, n) = split_path(\"\")\n    assert d == \"\" && n == \"\"\n}\n"
+}

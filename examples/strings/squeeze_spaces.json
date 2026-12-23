@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "squeeze_spaces",
+  "title": "Collapse runs of spaces into one space",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "whitespace"
+  ],
+  "prompt": "Write `squeeze_spaces(text: str) -> str` that replaces every run of two or more ASCII spaces with one space, leaving other characters and single spaces unchanged. Use a `Bytes` builder, call it from `main`, and test inner runs, leading spaces and text without spaces.",
+  "body": "pub fn squeeze_spaces(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let prev_space = false\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == ' ' {\n            if !prev_space {\n                out.push_byte(b)\n            }\n            prev_space = true\n        } else {\n            out.push_byte(b)\n            prev_space = false\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if squeeze_spaces(\"a   b  c\") == \"a b c\" { 0u8 } else { 1u8 }\n}\n\ntest \"squeeze_spaces collapses inner runs\" {\n    assert squeeze_spaces(\"a   b  c\") == \"a b c\"\n    assert squeeze_spaces(\"one space\") == \"one space\"\n    assert squeeze_spaces(\"no-spaces\") == \"no-spaces\"\n}\n\ntest \"squeeze_spaces keeps one leading and trailing space\" {\n    assert squeeze_spaces(\"   lead\") == \" lead\"\n    assert squeeze_spaces(\"trail   \") == \"trail \"\n    assert squeeze_spaces(\"\") == \"\"\n}\n"
+}

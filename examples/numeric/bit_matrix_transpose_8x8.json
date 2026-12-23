@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "bit_matrix_transpose_8x8",
+  "title": "Transpose an 8x8 bit matrix stored in a u64",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bit-manipulation",
+    "matrix"
+  ],
+  "prompt": "Write `transpose8(matrix: u64) -> u64` where byte `r` of `matrix` holds row `r` of an 8x8 bit matrix and bit `c` of that byte is column `c`. The result stores column `c` as row `c`. Call it from `main` and test single cells, that transposing twice restores the matrix, the zero matrix and a full byte pattern.",
+  "body": "pub fn transpose8(matrix: u64) -> u64 {\n    let out = 0u64\n    let r = 0u64\n    while r < 8u64 {\n        let row = (matrix >> (r * 8u64)) & 0xffu64\n        let c = 0u64\n        while c < 8u64 {\n            if ((row >> c) & 1u64) != 0u64 {\n                out |= 1u64 << (c * 8u64 + r)\n            }\n            c += 1u64\n        }\n        r += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let sample = 0x123456789abcdef0u64\n    if transpose8(transpose8(sample)) == sample { 0u8 } else { 1u8 }\n}\n\ntest \"a single cell moves to the mirrored position\" {\n    assert transpose8(1u64 << 1u64) == 1u64 << 8u64\n    assert transpose8(1u64 << 29u64) == 1u64 << 43u64\n    assert transpose8(1u64 << 8u64) == 1u64 << 1u64\n}\n\ntest \"transposing twice restores the matrix\" {\n    let values: Vec<u64> = [0u64, std.u64.MAX, 0x0123456789abcdefu64, 0xfedcba9876543210u64]\n    let i = 0u64\n    let ok = true\n    while i < values.len() {\n        if transpose8(transpose8(values[i])) != values[i] {\n            ok = false\n        }\n        i += 1u64\n    }\n    assert ok\n}\n\ntest \"zero and uniform patterns behave as expected\" {\n    assert transpose8(0u64) == 0u64\n    assert transpose8(0xffu64) == 0x0101010101010101u64\n    assert transpose8(0x0101010101010101u64) == 0xffu64\n}\n"
+}
