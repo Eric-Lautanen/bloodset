@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "leap_year_count_range",
+  "title": "Counting leap years in an inclusive range",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "calendar"
+  ],
+  "prompt": "Write `leap_count(start: u64, end: u64) -> u64` that counts leap years in the inclusive range `start..=end` using the divisible-by-4/100/400 rule, returning 0 when `start > end`. Wire it from `main` and test single years, century spans and reversed ranges.",
+  "body": "pub fn leap_count(start: u64, end: u64) -> u64 {\n    if start > end {\n        return 0u64\n    }\n    let n = 0u64\n    let year = start\n    while year <= end {\n        let leap = (year % 4u64 == 0u64 && year % 100u64 != 0u64) || year % 400u64 == 0u64\n        if leap {\n            n += 1u64\n        }\n        year += 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    if leap_count(2000u64, 2004u64) == 2u64 && leap_count(10u64, 5u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"leap_count counts leap years inclusively\" {\n    assert leap_count(2000u64, 2000u64) == 1u64\n    assert leap_count(1900u64, 1900u64) == 0u64\n    assert leap_count(2000u64, 2004u64) == 2u64\n    assert leap_count(2001u64, 2003u64) == 0u64\n}\n\ntest \"leap_count handles century ranges and reversed bounds\" {\n    assert leap_count(1896u64, 1904u64) == 2u64\n    assert leap_count(2000u64, 2100u64) == 25u64\n    assert leap_count(2024u64, 2024u64) == 1u64\n    assert leap_count(2025u64, 2024u64) == 0u64\n}\n"
+}

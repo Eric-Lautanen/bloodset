@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "validate_range_pair",
+  "title": "Validating an inclusive range pair",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "validation",
+    "options"
+  ],
+  "prompt": "Write `check_range(lo: i64, hi: i64, limit: i64) -> Option<i64>` that returns `.Some(hi - lo)` when `0 <= lo <= hi <= limit` and `.None` otherwise. Wire it from `main` and test valid ranges, inverted bounds, negative bounds and bounds past the limit.",
+  "body": "pub fn check_range(lo: i64, hi: i64, limit: i64) -> Option<i64> {\n    if lo < 0i64 || hi < lo || hi > limit {\n        return Option.None\n    }\n    Option.Some(hi - lo)\n}\n\npub fn main() -> u8 {\n    if check_range(2i64, 5i64, 10i64) == .Some(3i64) && check_range(5i64, 2i64, 10i64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"check_range accepts inclusive bounds inside the limit\" {\n    assert check_range(0i64, 0i64, 0i64) == .Some(0i64)\n    assert check_range(0i64, 10i64, 10i64) == .Some(10i64)\n    assert check_range(3i64, 3i64, 100i64) == .Some(0i64)\n}\n\ntest \"check_range rejects inverted, negative and oversized bounds\" {\n    assert check_range(5i64, 2i64, 10i64) is .None\n    assert check_range(-1i64, 4i64, 10i64) is .None\n    assert check_range(0i64, 11i64, 10i64) is .None\n    assert check_range(0i64, 5i64, -1i64) is .None\n}\n"
+}

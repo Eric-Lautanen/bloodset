@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_require_flag",
+  "title": "Reading a required `--name` option",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "options"
+  ],
+  "prompt": "Write `option_value(args: Vec<str>, flag: str) -> Option<str>` that scans argv for `flag` and returns the following argument, returning `.None` when the flag is missing, last, or the value itself looks like another `--flag`. Wire it from `main` and test found, missing and trailing-flag cases.",
+  "body": "pub fn option_value(args: Vec<str>, flag: str) -> Option<str> {\n    let i = 0u64\n    while i + 1u64 < args.len() {\n        if args[i] == flag {\n            let value = args[i + 1u64].clone()\n            if value.starts_with(\"--\") {\n                return Option.None\n            }\n            return Option.Some(value)\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    match option_value([\"--name\", \"ada\", \"--verbose\"], \"--name\") {\n        .Some(name) => if name == \"ada\" { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"option_value finds a value after the flag\" {\n    let args: Vec<str> = [\"build\", \"--target\", \"wasm\", \"--release\"]\n    match option_value(args, \"--target\") {\n        .Some(v) => assert v == \"wasm\",\n        .None => assert false,\n    }\n}\n\ntest \"option_value rejects missing, trailing and flag-like values\" {\n    let args: Vec<str> = [\"--name\", \"--verbose\", \"--out\"]\n    assert option_value(args, \"--name\") is .None\n    let more: Vec<str> = [\"--name\", \"--verbose\"]\n    assert option_value(more, \"--name\") is .None\n    let other: Vec<str> = [\"--name\", \"ada\"]\n    assert option_value(other, \"--missing\") is .None\n    let tail: Vec<str> = [\"--name\"]\n    assert option_value(tail, \"--name\") is .None\n}\n"
+}

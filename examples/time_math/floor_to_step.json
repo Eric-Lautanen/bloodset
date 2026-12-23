@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "floor_to_step",
+  "title": "Rounding down to a step boundary",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "math",
+    "rounding"
+  ],
+  "prompt": "Write `floor_to_step(value: u64, step: u64) -> u64` that rounds `value` down to the nearest multiple of `step`, returning `value` unchanged when `step` is zero. Wire it from `main` and test minutes, zero step and exact multiples.",
+  "body": "pub fn floor_to_step(value: u64, step: u64) -> u64 {\n    if step == 0u64 {\n        return value\n    }\n    (value / step) * step\n}\n\npub fn main() -> u8 {\n    if floor_to_step(17u64, 5u64) == 15u64 && floor_to_step(17u64, 0u64) == 17u64 { 0u8 } else { 1u8 }\n}\n\ntest \"floor_to_step rounds down to multiples\" {\n    assert floor_to_step(0u64, 10u64) == 0u64\n    assert floor_to_step(9u64, 10u64) == 0u64\n    assert floor_to_step(10u64, 10u64) == 10u64\n    assert floor_to_step(59u64, 15u64) == 45u64\n    assert floor_to_step(1439u64, 60u64) == 1380u64\n}\n\ntest \"a zero step leaves the value alone\" {\n    assert floor_to_step(123u64, 0u64) == 123u64\n}\n"
+}

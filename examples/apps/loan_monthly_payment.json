@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "loan_monthly_payment",
+  "title": "Monthly loan payment from integer arithmetic",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "finance",
+    "loan"
+  ],
+  "prompt": "Write `monthly_payment(principal: u64, annual_bps: u64, months: u64) -> Option<u64>` using integer fixed-point math: interest per month in basis points is `annual_bps / 12`; compute simple amortised payment as `principal * (10000 + monthly_bps) / 10000 / months` plus monthly interest rounding, returning `.None` when `months == 0`. Simpler: compute total owed with simple interest over the term and divide by months with rounding: `principal * (10000 + annual_bps * months / 12) / 10000 / months`. Wire it from `main` and test zero months, zero interest and a short loan.",
+  "body": "pub fn monthly_payment(principal: u64, annual_bps: u64, months: u64) -> Option<u64> {\n    if months == 0u64 {\n        return Option.None\n    }\n    let interest_bps = annual_bps * months / 12u64\n    let total = principal * (10000u64 + interest_bps) / 10000u64\n    Option.Some((total + months / 2u64) / months)\n}\n\npub fn main() -> u8 {\n    if monthly_payment(12000u64, 600u64, 12u64) == .Some(1060u64) { 0u8 } else { 1u8 }\n}\n\ntest \"monthly_payment spreads principal plus simple interest\" {\n    assert monthly_payment(1200u64, 0u64, 12u64) == .Some(100u64)\n    assert monthly_payment(12000u64, 600u64, 12u64) == .Some(1060u64)\n    assert monthly_payment(24000u64, 600u64, 24u64) == .Some(1120u64)\n}\n\ntest \"monthly_payment rejects a zero-month term\" {\n    assert monthly_payment(1000u64, 500u64, 0u64) is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "pop_pair_option",
+  "title": "Popping two values as an Option pair",
+  "difficulty": "intermediate",
+  "tags": [
+    "ownership",
+    "vec",
+    "option"
+  ],
+  "prompt": "Write `pop_pair(mut xs: Vec<u64>) -> Option<(u64, u64)>` that removes and returns the last two elements as `(second_last, last)`, or `.None` when fewer than two remain (catching `std.NotFound` from `xs.pop()`). Wire it from `main` and test even, odd and short vectors.",
+  "body": "pub fn pop_pair(mut xs: Vec<u64>) -> Option<(u64, u64)> {\n    let last = xs.pop() catch {\n        std.NotFound { .. } => return Option.None,\n    }\n    let prev = xs.pop() catch {\n        std.NotFound { .. } => return Option.None,\n    }\n    Option.Some((prev, last))\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    match pop_pair(mut xs) {\n        .Some(pair) => if pair.0 == 2u64 && pair.1 == 3u64 && xs == [1u64] { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"pop_pair returns the last two in order\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64, 40u64]\n    match pop_pair(mut xs) {\n        .Some(pair) => {\n            assert pair.0 == 30u64 && pair.1 == 40u64\n            assert xs == [10u64, 20u64]\n        },\n        .None => assert false,\n    }\n}\n\ntest \"pop_pair returns None when fewer than two values remain\" {\n    let one: Vec<u64> = [7u64]\n    assert pop_pair(mut one) is .None\n    let empty: Vec<u64> = []\n    assert pop_pair(mut empty) is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "order_discount_tiers",
+  "title": "Order discount tiers",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "pricing",
+    "tiers"
+  ],
+  "prompt": "Write `tier_rate(subtotal: u64) -> u64` returning a discount percentage (0, 5, 10 or 15) for subtotals under 10000, 20000, 50000 and above, plus `discount_amount(subtotal: u64) -> u64` and `total_after_discount(subtotal: u64) -> u64`. Wire them from `main` and test each tier boundary.",
+  "body": "pub fn tier_rate(subtotal: u64) -> u64 {\n    if subtotal >= 50000u64 {\n        15u64\n    } else if subtotal >= 20000u64 {\n        10u64\n    } else if subtotal >= 10000u64 {\n        5u64\n    } else {\n        0u64\n    }\n}\n\npub fn discount_amount(subtotal: u64) -> u64 {\n    subtotal * tier_rate(subtotal) / 100u64\n}\n\npub fn total_after_discount(subtotal: u64) -> u64 {\n    subtotal - discount_amount(subtotal)\n}\n\npub fn main() -> u8 {\n    if tier_rate(25000u64) == 10u64 && total_after_discount(25000u64) == 22500u64 { 0u8 } else { 1u8 }\n}\n\ntest \"tier_rate changes at each boundary\" {\n    assert tier_rate(0u64) == 0u64\n    assert tier_rate(9999u64) == 0u64\n    assert tier_rate(10000u64) == 5u64\n    assert tier_rate(19999u64) == 5u64\n    assert tier_rate(20000u64) == 10u64\n    assert tier_rate(49999u64) == 10u64\n    assert tier_rate(50000u64) == 15u64\n}\n\ntest \"discount_amount applies the tier percentage\" {\n    assert discount_amount(10000u64) == 500u64\n    assert discount_amount(20000u64) == 2000u64\n    assert discount_amount(50000u64) == 7500u64\n    assert discount_amount(999u64) == 0u64\n}\n\ntest \"total_after_discount subtracts the discount\" {\n    assert total_after_discount(5000u64) == 5000u64\n    assert total_after_discount(10000u64) == 9500u64\n    assert total_after_discount(50000u64) == 42500u64\n}\n"
+}

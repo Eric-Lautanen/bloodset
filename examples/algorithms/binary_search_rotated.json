@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "binary_search_rotated",
+  "title": "Binary search in a rotated sorted array",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "binary-search",
+    "rotated"
+  ],
+  "prompt": "Write `search_rotated(xs: Vec<u64>, target: u64) -> Option<u64>` that finds `target` in a sorted-then-rotated vector in logarithmic time by checking which half is sorted at each step. Wire it from `main` and test targets in both halves, absent targets and duplicates.",
+  "body": "pub fn search_rotated(xs: Vec<u64>, target: u64) -> Option<u64> {\n    if xs.len() == 0u64 {\n        return Option.None\n    }\n    let lo = 0u64\n    let hi = xs.len() - 1u64\n    while lo <= hi {\n        let mid = lo + (hi - lo) / 2u64\n        if xs[mid] == target {\n            return Option.Some(mid)\n        }\n        if xs[lo] <= xs[mid] {\n            if xs[lo] <= target && target < xs[mid] {\n                if mid == 0u64 {\n                    return Option.None\n                }\n                hi = mid - 1u64\n            } else {\n                lo = mid + 1u64\n            }\n        } else {\n            if xs[mid] < target && target <= xs[hi] {\n                lo = mid + 1u64\n            } else {\n                if mid == 0u64 {\n                    return Option.None\n                }\n                hi = mid - 1u64\n            }\n        }\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [6u64, 7u64, 9u64, 1u64, 3u64, 5u64]\n    match search_rotated(xs, 3u64) {\n        .Some(i) => if i == 4u64 { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"search_rotated finds targets in both halves\" {\n    let xs: Vec<u64> = [6u64, 7u64, 9u64, 1u64, 3u64, 5u64]\n    assert search_rotated(xs, 6u64) == .Some(0u64)\n    assert search_rotated(xs, 9u64) == .Some(2u64)\n    assert search_rotated(xs, 1u64) == .Some(3u64)\n    assert search_rotated(xs, 5u64) == .Some(5u64)\n}\n\ntest \"search_rotated reports missing targets\" {\n    let xs: Vec<u64> = [4u64, 5u64, 6u64, 7u64, 0u64, 1u64, 2u64]\n    assert search_rotated(xs, 3u64) is .None\n    assert search_rotated(xs, 8u64) is .None\n    let empty: Vec<u64> = []\n    assert search_rotated(empty, 1u64) is .None\n}\n"
+}

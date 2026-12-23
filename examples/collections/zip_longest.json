@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "zip_longest",
+  "title": "Zipping vectors with a fill value",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "zip",
+    "vec"
+  ],
+  "prompt": "Write `zip_longest(a: Vec<u64>, b: Vec<u64>, fill: u64) -> Vec<(u64, u64)>` that pairs elements up to the longer length, using `fill` for the missing side. Wire it from `main` and test equal, shorter-first and shorter-second inputs.",
+  "body": "pub fn zip_longest(a: Vec<u64>, b: Vec<u64>, fill: u64) -> Vec<(u64, u64)> {\n    let out: Vec<(u64, u64)> = []\n    let n = if a.len() > b.len() { a.len() } else { b.len() }\n    let i = 0u64\n    while i < n {\n        let left = if i < a.len() { a[i] } else { fill }\n        let right = if i < b.len() { b[i] } else { fill }\n        out.push((left, right))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let a: Vec<u64> = [1u64, 2u64, 3u64]\n    let b: Vec<u64> = [4u64, 5u64]\n    let pairs = zip_longest(a, b, 0u64)\n    if pairs.len() == 3u64 && pairs[2].0 == 3u64 && pairs[2].1 == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zip_longest pairs equal lengths directly\" {\n    let a: Vec<u64> = [1u64, 2u64]\n    let b: Vec<u64> = [3u64, 4u64]\n    assert zip_longest(a, b, 9u64) == [(1u64, 3u64), (2u64, 4u64)]\n}\n\ntest \"zip_longest fills the shorter side\" {\n    let a: Vec<u64> = [1u64]\n    let b: Vec<u64> = [2u64, 3u64, 4u64]\n    assert zip_longest(a, b, 0u64) == [(1u64, 2u64), (0u64, 3u64), (0u64, 4u64)]\n    let c: Vec<u64> = [5u64, 6u64]\n    let d: Vec<u64> = []\n    assert zip_longest(c, d, 7u64) == [(5u64, 7u64), (6u64, 7u64)]\n}\n"
+}

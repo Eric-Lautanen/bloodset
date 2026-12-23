@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "is_rotation",
+  "title": "Checking whether one string is a rotation",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "search",
+    "rotation"
+  ],
+  "prompt": "Write `is_rotation(a: str, b: str) -> bool` that returns true when `b` is a rotation of `a`: same length, and `b` occurs in `a + a`. Wire it from `main` and test rotations, non-rotations, empty strings and different lengths.",
+  "body": "pub fn is_rotation(a: str, b: str) -> bool {\n    if a.len() != b.len() {\n        return false\n    }\n    if a.len() == 0u64 {\n        return true\n    }\n    let doubled = \"${a}${a}\"\n    doubled.contains(b)\n}\n\npub fn main() -> u8 {\n    if is_rotation(\"abcde\", \"cdeab\") && !is_rotation(\"abcde\", \"abced\") { 0u8 } else { 1u8 }\n}\n\ntest \"is_rotation detects rotations\" {\n    assert is_rotation(\"abcde\", \"abcde\")\n    assert is_rotation(\"abcde\", \"bcdea\")\n    assert is_rotation(\"abcde\", \"eabcd\")\n    assert is_rotation(\"abab\", \"abab\")\n}\n\ntest \"is_rotation rejects non-rotations and mismatched lengths\" {\n    assert !is_rotation(\"abcde\", \"abced\")\n    assert !is_rotation(\"abc\", \"abcd\")\n    assert !is_rotation(\"abc\", \"\")\n    assert is_rotation(\"\", \"\")\n}\n"
+}

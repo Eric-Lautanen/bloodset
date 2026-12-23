@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "reading_time_estimate",
+  "title": "Estimating reading time from word count",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "text",
+    "estimate"
+  ],
+  "prompt": "Write `reading_minutes(text: str, words_per_minute: u64) -> u64` that counts whitespace-separated words (ignoring empty parts) and returns the ceiling of `words / words_per_minute`, using at least 1 minute for non-empty text and 0 for empty text. Handle `words_per_minute == 0` by returning 0. Wire it from `main` and test short, long and empty texts.",
+  "body": "pub fn reading_minutes(text: str, words_per_minute: u64) -> u64 {\n    if words_per_minute == 0u64 {\n        return 0u64\n    }\n    let words = 0u64\n    for part in text.split(\" \") {\n        if part.len() > 0u64 {\n            words += 1u64\n        }\n    }\n    if words == 0u64 {\n        return 0u64\n    }\n    (words + words_per_minute - 1u64) / words_per_minute\n}\n\npub fn main() -> u8 {\n    if reading_minutes(\"one two three\", 2u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"reading_minutes rounds up partial minutes\" {\n    assert reading_minutes(\"word\", 200u64) == 1u64\n    assert reading_minutes(\"a b c d e\", 2u64) == 3u64\n    assert reading_minutes(\"a b c d\", 2u64) == 2u64\n}\n\ntest \"reading_minutes handles empty text and zero speed\" {\n    assert reading_minutes(\"\", 200u64) == 0u64\n    assert reading_minutes(\"   \", 200u64) == 0u64\n    assert reading_minutes(\"words here\", 0u64) == 0u64\n}\n"
+}

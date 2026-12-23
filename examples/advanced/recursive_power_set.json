@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_power_set",
+  "title": "Generating all subsets recursively",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "vec"
+  ],
+  "prompt": "Write recursive `subsets(xs: Vec<u64>) -> Vec<Vec<u64>>` that returns every subset: take the first element, recurse on the rest, and add the element to each subset of the rest before combining with the subsets that omit it. Wire it from `main` and test empty input, one element and three elements.",
+  "body": "pub fn subsets(xs: Vec<u64>) -> Vec<Vec<u64>> {\n    if xs.len() == 0u64 {\n        let base: Vec<Vec<u64>> = []\n        base.push([])\n        return base\n    }\n    let head = xs[0]\n    let rest: Vec<u64> = []\n    let i = 1u64\n    while i < xs.len() {\n        rest.push(xs[i])\n        i += 1u64\n    }\n    let smaller = subsets(rest)\n    let out: Vec<Vec<u64>> = []\n    for s in smaller {\n        let copy: Vec<u64> = []\n        for x in s {\n            copy.push(x)\n        }\n        out.push(copy)\n    }\n    for s in smaller {\n        let with_head: Vec<u64> = []\n        with_head.push(head)\n        for x in s {\n            with_head.push(x)\n        }\n        out.push(with_head)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    let all = subsets(xs)\n    if all.len() == 8u64 { 0u8 } else { 1u8 }\n}\n\ntest \"subsets of an empty list is the empty subset\" {\n    let none: Vec<u64> = []\n    let all = subsets(none)\n    assert all.len() == 1u64\n    assert all[0].len() == 0u64\n}\n\ntest \"subsets doubles with each element\" {\n    let one: Vec<u64> = [7u64]\n    assert subsets(one).len() == 2u64\n    let two: Vec<u64> = [1u64, 2u64]\n    assert subsets(two).len() == 4u64\n    let three: Vec<u64> = [1u64, 2u64, 3u64]\n    assert subsets(three).len() == 8u64\n}\n\ntest \"subsets keeps element order\" {\n    let xs: Vec<u64> = [1u64, 2u64]\n    let all = subsets(xs)\n    let found = false\n    for s in all {\n        if s.len() == 2u64 && s[0] == 1u64 && s[1] == 2u64 {\n            found = true\n        }\n    }\n    assert found\n}\n"
+}

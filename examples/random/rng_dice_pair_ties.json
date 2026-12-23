@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_dice_pair_ties",
+  "title": "Counting doubles in seeded dice rolls",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "dice",
+    "seeded"
+  ],
+  "prompt": "Use `std.rand.seeded(seed)` and `rng.below(6u64) + 1u64` to roll two dice per round. Write `dice_ties(seed: u64, rounds: u64) -> u64` returning how many rounds rolled doubles. Wire it from `main` and test determinism, zero rounds and a large-sample range.",
+  "body": "pub fn dice_ties(seed: u64, rounds: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let ties = 0u64\n    let i = 0u64\n    while i < rounds {\n        let first = rng.below(6u64) + 1u64\n        let second = rng.below(6u64) + 1u64\n        if first == second {\n            ties += 1u64\n        }\n        i += 1u64\n    }\n    ties\n}\n\npub fn main() -> u8 {\n    let ties = dice_ties(5u64, 100u64)\n    if ties <= 100u64 && ties > 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the same seed repeats the same tie count\" {\n    assert dice_ties(5u64, 60u64) == dice_ties(5u64, 60u64)\n}\n\ntest \"zero rounds produce zero ties\" {\n    assert dice_ties(9u64, 0u64) == 0u64\n}\n\ntest \"about one round in six is a double\" {\n    let ties = dice_ties(77u64, 1200u64)\n    assert ties > 140u64 && ties < 280u64\n}\n"
+}

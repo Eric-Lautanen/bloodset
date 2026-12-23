@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_gcd_subtract",
+  "title": "Subtractive GCD under a zero-allocation budget",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "budget",
+    "gcd"
+  ],
+  "prompt": "Write `@budget(max_heap_allocs: 0) priv fn gcd_sub(a: u64, b: u64) -> u64` using the subtraction form of Euclid's algorithm (handle zero pairs). Wire it from `main` and test common cases, coprimes and zeros.",
+  "body": "@budget(max_heap_allocs: 0)\npriv fn gcd_sub(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    if x == 0u64 {\n        return y\n    }\n    if y == 0u64 {\n        return x\n    }\n    while x != y {\n        if x > y {\n            x -= y\n        } else {\n            y -= x\n        }\n    }\n    x\n}\n\npub fn main() -> u8 {\n    if gcd_sub(48u64, 18u64) == 6u64 && gcd_sub(7u64, 13u64) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"gcd_sub finds the greatest common divisor\" {\n    assert gcd_sub(48u64, 18u64) == 6u64\n    assert gcd_sub(100u64, 75u64) == 25u64\n    assert gcd_sub(7u64, 13u64) == 1u64\n}\n\ntest \"gcd_sub handles equal and zero values\" {\n    assert gcd_sub(0u64, 0u64) == 0u64\n    assert gcd_sub(9u64, 9u64) == 9u64\n    assert gcd_sub(0u64, 5u64) == 5u64\n    assert gcd_sub(6u64, 0u64) == 6u64\n}\n"
+}

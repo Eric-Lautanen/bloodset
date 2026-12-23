@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_permutation_inversions",
+  "title": "Counting inversions in a shuffled permutation",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "shuffle",
+    "inversions"
+  ],
+  "prompt": "Shuffle `0..n-1` with `rng.shuffle(mut xs)` from `std.rand.seeded(seed)`, then write `inversion_count(xs: Vec<u64>) -> u64` counting pairs `i < j` with `xs[i] > xs[j]`. Return both from `shuffle_inversions(seed: u64, n: u64) -> (Vec<u64>, u64)`. Wire from `main` and test permutation validity, sorted input and reverse input.",
+  "body": "pub fn inversion_count(xs: Vec<u64>) -> u64 {\n    let inv = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        let j = i + 1u64\n        while j < xs.len() {\n            if xs[i] > xs[j] {\n                inv += 1u64\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    inv\n}\n\npub fn shuffle_inversions(seed: u64, n: u64) -> (Vec<u64>, u64) {\n    let xs: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        xs.push(i)\n        i += 1u64\n    }\n    let rng = std.rand.seeded(seed)\n    rng.shuffle(mut xs)\n    let inv = inversion_count(xs.clone())\n    (xs, inv)\n}\n\npub fn main() -> u8 {\n    let (xs, inv) = shuffle_inversions(13u64, 10u64)\n    let sorted = xs.clone()\n    sorted.sort()\n    if sorted.len() == 10u64 && sorted[0] == 0u64 && sorted[9] == 9u64 && inv <= 45u64 { 0u8 } else { 1u8 }\n}\n\ntest \"inversion_count on ordered and reversed inputs\" {\n    let asc: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert inversion_count(asc) == 0u64\n    let desc: Vec<u64> = [4u64, 3u64, 2u64, 1u64]\n    assert inversion_count(desc) == 6u64\n    let empty: Vec<u64> = []\n    assert inversion_count(empty) == 0u64\n}\n\ntest \"shuffle_inversions returns a permutation of 0..n-1\" {\n    let (xs, _) = shuffle_inversions(3u64, 8u64)\n    assert xs.len() == 8u64\n    let seen: Vec<u64> = []\n    for x in xs {\n        seen.push(x)\n    }\n    seen.sort()\n    assert seen == [0u64, 1u64, 2u64, 3u64, 4u64, 5u64, 6u64, 7u64]\n}\n"
+}

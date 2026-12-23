@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "person_full_name",
+  "title": "Consuming a struct to build a string",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "structs",
+    "move"
+  ],
+  "prompt": "Define `Person { first: str, last: str }` and `full_name(p: Person) -> str` that consumes the struct and returns `\"First Last\"` without cloning the fields. Wire it from `main` and test normal and empty names.",
+  "body": "pub struct Person {\n    pub first: str,\n    pub last: str,\n}\n\npub fn full_name(p: Person) -> str {\n    \"${p.first} ${p.last}\"\n}\n\npub fn main() -> u8 {\n    let p = Person { first: \"Ada\", last: \"Lovelace\" }\n    if full_name(p) == \"Ada Lovelace\" { 0u8 } else { 1u8 }\n}\n\ntest \"full_name joins first and last\" {\n    let grace = Person { first: \"Grace\", last: \"Hopper\" }\n    assert full_name(grace) == \"Grace Hopper\"\n}\n\ntest \"full_name keeps empty parts readable\" {\n    let solo = Person { first: \"Cher\", last: \"\" }\n    assert full_name(solo) == \"Cher \"\n}\n"
+}

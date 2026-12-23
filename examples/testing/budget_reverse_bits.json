@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_reverse_bits",
+  "title": "Reversing bits without heap allocation",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "budget",
+    "bits"
+  ],
+  "prompt": "Write `@budget(max_heap_allocs: 0) priv fn reverse_bits(x: u64) -> u64` that builds the bit-reversed value one bit at a time in a loop of 64 steps. Wire it from `main` and test zero, one, powers of two and that applying it twice returns the original.",
+  "body": "@budget(max_heap_allocs: 0)\npriv fn reverse_bits(x: u64) -> u64 {\n    let out = 0u64\n    let i = 0u64\n    while i < 64u64 {\n        out = out * 2u64 + (x >> i) % 2u64\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    if reverse_bits(1u64) == 9223372036854775808u64 && reverse_bits(0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"reverse_bits maps zero and one\" {\n    assert reverse_bits(0u64) == 0u64\n    assert reverse_bits(1u64) == 9223372036854775808u64\n    assert reverse_bits(9223372036854775808u64) == 1u64\n}\n\ntest \"reverse_bits is its own inverse\" {\n    assert reverse_bits(reverse_bits(12345u64)) == 12345u64\n    assert reverse_bits(reverse_bits(255u64)) == 255u64\n    assert reverse_bits(3u64) == 13835058055282163712u64\n}\n"
+}

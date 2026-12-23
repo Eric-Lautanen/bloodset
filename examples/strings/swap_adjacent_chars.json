@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "swap_adjacent_chars",
+  "title": "Swapping adjacent characters in pairs",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "chars",
+    "transform"
+  ],
+  "prompt": "Write `swap_pairs(text: str) -> str` that swaps every pair of adjacent bytes using `std.bytes.Bytes` (or byte slicing), leaving a trailing odd character in place. Wire it from `main` and test even, odd and empty strings.",
+  "body": "pub fn swap_pairs(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        if i + 1u64 < text.len() {\n            out.push_byte(text.byte(i + 1u64))\n            out.push_byte(text.byte(i))\n        } else {\n            out.push_byte(text.byte(i))\n        }\n        i += 2u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if swap_pairs(\"abcdef\") == \"badcfe\" && swap_pairs(\"abc\") == \"bac\" { 0u8 } else { 1u8 }\n}\n\ntest \"swap_pairs swaps even-length input\" {\n    assert swap_pairs(\"blood\") == \"lbood\"\n    assert swap_pairs(\"ab\") == \"ba\"\n}\n\ntest \"swap_pairs keeps a trailing odd character\" {\n    assert swap_pairs(\"abc\") == \"bac\"\n    assert swap_pairs(\"a\") == \"a\"\n    assert swap_pairs(\"\") == \"\"\n}\n\ntest \"swap_pairs is its own inverse\" {\n    assert swap_pairs(swap_pairs(\"abcdefg\")) == \"abcdefg\"\n}\n"
+}

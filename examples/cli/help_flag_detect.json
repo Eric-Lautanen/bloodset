@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "help_flag_detect",
+  "title": "Detecting help flags in argv",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "help"
+  ],
+  "prompt": "Write `wants_help(args: Vec<str>) -> bool` returning true when any argument before a `--` separator is `-h`, `--help` or `help`. Arguments after `--` are ignored. Wire it from `main` and test each spelling and the separator.",
+  "body": "pub fn wants_help(args: Vec<str>) -> bool {\n    for a in args {\n        if a == \"--\" {\n            return false\n        }\n        if a == \"-h\" || a == \"--help\" || a == \"help\" {\n            return true\n        }\n    }\n    false\n}\n\npub fn main() -> u8 {\n    if wants_help([\"build\", \"--help\"]) && !wants_help([\"build\", \"--\", \"--help\"]) { 0u8 } else { 1u8 }\n}\n\ntest \"every help spelling is detected\" {\n    assert wants_help([\"-h\"])\n    assert wants_help([\"run\", \"--help\", \"--fast\"])\n    assert wants_help([\"help\", \"serve\"])\n}\n\ntest \"arguments after the separator are ignored\" {\n    assert !wants_help([\"run\", \"--\", \"--help\"])\n    assert !wants_help([\"--\", \"-h\"])\n    assert !wants_help([\"run\", \"--fast\"])\n    let none: Vec<str> = []\n    assert !wants_help(none)\n}\n"
+}

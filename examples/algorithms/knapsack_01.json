@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "knapsack_01",
+  "title": "Zero-one knapsack capacity table",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "knapsack"
+  ],
+  "prompt": "Write `knapsack(weights: Vec<u64>, values: Vec<u64>, capacity: u64) -> u64` that fills a `Vec<u64>` DP table of length `capacity + 1` and returns the best total value with each item usable at most once. Wire it from `main` and test a classic example, capacity zero and an item heavier than capacity.",
+  "body": "pub fn knapsack(weights: Vec<u64>, values: Vec<u64>, capacity: u64) -> u64 {\n    if weights.len() != values.len() || capacity == 0u64 {\n        return 0u64\n    }\n    let dp: Vec<u64> = []\n    let c0 = 0u64\n    while c0 <= capacity {\n        dp.push(0u64)\n        c0 += 1u64\n    }\n    let i = 0u64\n    while i < weights.len() {\n        let w = weights[i]\n        let v = values[i]\n        if w <= capacity {\n            let c = capacity\n            while c >= w {\n                let cand = dp[c - w] + v\n                if cand > dp[c] {\n                    dp[c] = cand\n                }\n                if c == w {\n                    break\n                }\n                c -= 1u64\n            }\n        }\n        i += 1u64\n    }\n    dp[capacity]\n}\n\npub fn main() -> u8 {\n    let weights: Vec<u64> = [1u64, 3u64, 4u64, 5u64]\n    let values: Vec<u64> = [1u64, 4u64, 5u64, 7u64]\n    if knapsack(weights, values, 7u64) == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"knapsack picks the best subset under capacity\" {\n    let weights: Vec<u64> = [1u64, 3u64, 4u64, 5u64]\n    let values: Vec<u64> = [1u64, 4u64, 5u64, 7u64]\n    assert knapsack(weights, values, 7u64) == 9u64\n    assert knapsack(weights, values, 8u64) == 11u64\n    assert knapsack(weights, values, 9u64) == 12u64\n}\n\ntest \"knapsack handles zero capacity and oversized items\" {\n    let weights: Vec<u64> = [5u64, 6u64]\n    let values: Vec<u64> = [10u64, 20u64]\n    assert knapsack(weights, values, 0u64) == 0u64\n    assert knapsack(weights, values, 4u64) == 0u64\n    assert knapsack(weights, values, 6u64) == 20u64\n}\n"
+}

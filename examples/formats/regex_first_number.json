@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_first_number",
+  "title": "Finding the first number with the regex package",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "regex",
+    "parsing"
+  ],
+  "prompt": "Using the `regex` package, compile `[0-9]+` with `regex.Matcher.compile(pattern, regex.CompileOptions{})`, and write `first_number(text: str) -> Option<u64>` that finds the first match with `regex.find`, slices the matched text and parses it with `std.num.parse_u64`. Wire it from `main` and test text with numbers, none and large values.",
+  "body": "pub fn first_number(text: str) -> Option<u64> {\n    let matcher = try {\n        regex.Matcher.compile(\"[0-9]+\", regex.CompileOptions{})?\n    } catch {\n        regex.Refused { .. } => return Option.None,\n    }\n    match regex.find(matcher, text) {\n        .Some(span) => {\n            let part = text[span.lo..span.hi]\n            let parsed: Option<u64> = try {\n                Option.Some(std.num.parse_u64(part.clone())?)\n            } catch {\n                std.Malformed { .. } => Option.None,\n                std.Overflow { .. } => Option.None,\n            }\n            parsed\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if first_number(\"order 42 shipped\") == .Some(42u64) { 0u8 } else { 1u8 }\n}\n\ntest \"first_number extracts the leading digits of the first match\" {\n    assert first_number(\"v12.5\") == .Some(12u64)\n    assert first_number(\"abc 007 xyz\") == .Some(7u64)\n    assert first_number(\"9999999999\") == .Some(9999999999u64)\n}\n\ntest \"first_number returns None when there are no digits\" {\n    assert first_number(\"no numbers here\") is .None\n    assert first_number(\"\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

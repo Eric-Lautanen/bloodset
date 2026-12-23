@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "temperature_gauge",
+  "title": "A clamped temperature control",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "clamp",
+    "i64"
+  ],
+  "prompt": "Build a TUI with `State { celsius: i64 }` and `Msg { Warmer, Cooler }` that shows `Temp: N C` and two buttons, clamping between -10 and 40 degrees. Test clamping at both ends and that the frame renders the temperature.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Warmer,\n    Cooler,\n}\n\n@derive(Copy)\npub struct State {\n    pub celsius: i64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Temp: ${s.celsius} C\", .{ bold: true })\n        v.button(\"warmer\", \"Warmer\", .Warmer)\n        v.button(\"cooler\", \"Cooler\", .Cooler)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Warmer => if s.celsius < 40i64 { s.celsius += 1i64 },\n        .Cooler => if s.celsius > -10i64 { s.celsius -= 1i64 },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"temperature clamps at both ends\" {\n    let state = State { celsius: 39 }\n    update(mut state, .Warmer)\n    update(mut state, .Warmer)\n    assert state.celsius == 40i64\n    let cold = State { celsius: -9 }\n    update(mut cold, .Cooler)\n    update(mut cold, .Cooler)\n    assert cold.celsius == -10i64\n}\n\ntest \"the frame shows the temperature\" {\n    let state = State { celsius: 21 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Temp: 21 C\")\n    assert app.contains(\"Warmer\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

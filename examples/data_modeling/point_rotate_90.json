@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "point_rotate_90",
+  "title": "Rotating a 2D point by ninety degrees",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "geometry",
+    "methods"
+  ],
+  "prompt": "Define `@derive(Copy, Eq)` struct `Point { x: i64, y: i64 }` with `pub fn Point.rotate_90(p: Point) -> Point` returning `Point { x: -p.y, y: p.x }`. Wire it from `main` and test four rotations returning the original and a sample point.",
+  "body": "@derive(Copy, Eq)\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}\n\npub fn Point.rotate_90(p: Point) -> Point {\n    Point { x: -p.y, y: p.x }\n}\n\npub fn main() -> u8 {\n    let p = Point { x: 3i64, y: 4i64 }\n    let r = p.rotate_90()\n    if r.x == -4i64 && r.y == 3i64 { 0u8 } else { 1u8 }\n}\n\ntest \"rotate_90 turns counter-clockwise\" {\n    let p = Point { x: 1i64, y: 0i64 }\n    let up = p.rotate_90()\n    assert up == Point { x: 0i64, y: 1i64 }\n    let left = up.rotate_90()\n    assert left == Point { x: -1i64, y: 0i64 }\n}\n\ntest \"four rotations return to the start\" {\n    let p = Point { x: 5i64, y: -2i64 }\n    let back = p.rotate_90().rotate_90().rotate_90().rotate_90()\n    assert back == p\n}\n"
+}
