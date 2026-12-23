@@ -1,0 +1,15 @@
+{
+  "category": "cli",
+  "slug": "process_run",
+  "title": "Run a child process and capture output",
+  "difficulty": "advanced",
+  "tags": [
+    "cli",
+    "process",
+    "std.sys"
+  ],
+  "prompt": "Write `run_echo` that builds a platform-appropriate `std.sys.Command` (the Windows shell on Windows, `/bin/sh` elsewhere), runs it with `std.sys.Process.run_status`, and returns a `RunSummary` with ok, exit code and trimmed stdout. Test it under `std.sys.SystemProcess`.",
+  "body": "pub struct RunSummary {\n    pub ok: bool,\n    pub code: u8,\n    pub stdout: str,\n}\n\npriv fn echo_command(message: str) -> std.sys.Command {\n    if std.os.target_os() == 2u8 {\n        let cmd = std.sys.command(\"cmd.exe\")\n        std.sys.arg(mut cmd, \"/c\")\n        std.sys.arg(mut cmd, \"echo ${message}\")\n        cmd\n    } else {\n        let cmd = std.sys.command(\"/bin/sh\")\n        std.sys.arg(mut cmd, \"-c\")\n        std.sys.arg(mut cmd, \"echo ${message}\")\n        cmd\n    }\n}\n\npub fn run_echo(message: str) -> RunSummary needs { std.sys.Process } fails { std.sys.IoError } {\n    let out: std.sys.Output = std.sys.Process.run_status(echo_command(message))?\n    let code: u8 = match out.status {\n        std.sys.Exit.Code { code } => code,\n        _ => 255u8,\n    }\n    RunSummary { ok: code == 0u8, code, stdout: out.stdout.trim().clone() }\n}\n\npub fn main() -> u8 {\n    let summary: Option<RunSummary> = provide { std.sys.SystemProcess } {\n        try {\n            Option.Some(run_echo(\"hello\")?)\n        } catch {\n            std.sys.IoError { .. } => Option.None,\n        }\n    }\n    match summary {\n        .Some(s) => {\n            if s.ok { 0u8 } else { 1u8 }\n        },\n        .None => 2u8,\n    }\n}\n\ntest \"Process.run_status captures stdout and the exit code\" {\n    let s: RunSummary = provide { std.sys.SystemProcess } { run_echo(\"blood\")? }\n    assert s.ok && s.code == 0u8\n    assert s.stdout.contains(\"blood\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

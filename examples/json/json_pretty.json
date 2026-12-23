@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_pretty",
+  "title": "Pretty-print JSON",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "format",
+    "strings"
+  ],
+  "prompt": "Define an `Item { name: str, count: u64 }` struct deriving `std.Json`, and write `pretty_item(item: Item) -> str` that encodes then formats with `std.json.format_pretty`, falling back to the compact encoding via `??`. Test the result spans multiple lines and keeps the values.",
+  "body": "@derive(std.Json)\npub struct Item {\n    pub name: str,\n    pub count: u64,\n}\n\npub fn pretty_item(item: Item) -> str {\n    let raw = std.json.encode(item)\n    std.json.format_pretty(raw) ?? raw\n}\n\npub fn main() -> u8 {\n    let _ = pretty_item(Item { name: \"bolt\", count: 4 })\n    0\n}\n\ntest \"pretty_item produces indented multi-line JSON\" {\n    let text = pretty_item(Item { name: \"bolt\", count: 4 })\n    assert text.contains(\"\\n\")\n    assert text.contains(\"\\\"name\\\"\")\n    assert text.contains(\"\\\"bolt\\\"\")\n    assert text.contains(\"4\")\n}\n"
+}

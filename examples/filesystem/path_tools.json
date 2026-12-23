@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "path_tools",
+  "title": "Path join, parent, normalize and relative",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "strings"
+  ],
+  "prompt": "Wrap `std.path`: `parent_or_root` (with `?? \"\"`), `normalize_path`, `relative_to`, and a `join` check that accepts either separator so the test passes on Windows and POSIX.",
+  "body": "pub fn parent_or_root(p: str) -> str {\n    std.path.parent(p) ?? \"\"\n}\n\npub fn normalize_path(p: str) -> str {\n    std.path.normalize(p)\n}\n\npub fn relative_to(base: str, p: str) -> str {\n    std.path.relative(base, p)\n}\n\npub fn main() -> u8 {\n    let _ = parent_or_root(\"a/b/c\")\n    let _ = normalize_path(\"a/./b/../c\")\n    let _ = relative_to(\"a/b\", \"a/b/c/d\")\n    0\n}\n\ntest \"join builds platform paths\" {\n    let joined = std.path.join(\"data\", \"logs.txt\")\n    assert joined == \"data\\\\logs.txt\" || joined == \"data/logs.txt\"\n}\n\ntest \"parent walks one level up\" {\n    assert parent_or_root(\"a/b/c\") == \"a/b\"\n    assert parent_or_root(\"solo\") == \"\"\n}\n\ntest \"normalize resolves dot segments\" {\n    assert normalize_path(\"a/./b/../c\") == \"a/c\"\n}\n\ntest \"relative strips the base prefix\" {\n    let rel = relative_to(\"a/b\", \"a/b/c/d\")\n    assert rel == std.path.join(\"c\", \"d\")\n}\n"
+}

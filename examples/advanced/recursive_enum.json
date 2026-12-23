@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_enum",
+  "title": "Recursive enum for a linked list",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "enums",
+    "recursion"
+  ],
+  "prompt": "Define a recursive enum `IntList` with `Nil` and `Cons { head: u64, tail: IntList }` variants, plus `list_sum` and `list_len` functions that recurse over it. Test building a three-element list and computing its sum and length.",
+  "body": "pub enum IntList {\n    Nil,\n    Cons { head: u64, tail: IntList },\n}\n\npub fn list_sum(xs: IntList) -> u64 {\n    match xs {\n        .Nil => 0,\n        .Cons { head, tail } => head + list_sum(tail),\n    }\n}\n\npub fn list_len(xs: IntList) -> u64 {\n    match xs {\n        .Nil => 0,\n        .Cons { tail, .. } => 1 + list_len(tail),\n    }\n}\n\npub fn main() -> u8 {\n    let xs = IntList.Cons {\n        head: 1,\n        tail: IntList.Cons { head: 2, tail: IntList.Nil },\n    }\n    let _ = list_sum(xs)\n    let _ = list_len(xs)\n    0\n}\n\ntest \"list_sum and list_len walk a recursive enum\" {\n    let xs = IntList.Cons {\n        head: 1,\n        tail: IntList.Cons {\n            head: 2,\n            tail: IntList.Cons { head: 3, tail: IntList.Nil },\n        },\n    }\n    assert list_len(xs) == 3\n    assert list_sum(xs) == 6\n    assert list_sum(IntList.Nil) == 0\n    assert list_len(IntList.Nil) == 0\n}\n"
+}

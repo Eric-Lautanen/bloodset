@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "arena_slices",
+  "title": "Arena-backed slices",
+  "difficulty": "advanced",
+  "tags": [
+    "ownership",
+    "arena",
+    "slices"
+  ],
+  "prompt": "Use `provide { std.mem.Arena }` with `std.slice.new(len, init)` to build slices confined to the arena block, and sum them without allocating a `Vec`.",
+  "body": "pub fn sum_arena(n: u64) -> u64 {\n    provide { std.mem.Arena } {\n        let xs: [u64] = std.slice.new(n, 2u64)\n        let total: u64 = 0\n        for i in 0..xs.len() {\n            total += xs[i]\n        }\n        total\n    }\n}\n\npub fn filled_sum(n: u64, value: u64) -> u64 {\n    provide { std.mem.Arena } {\n        let xs: [u64] = std.slice.new(n, value)\n        let total: u64 = 0\n        for x in xs {\n            total += x\n        }\n        total\n    }\n}\n\npub fn main() -> u8 {\n    let _ = sum_arena(4)\n    let _ = filled_sum(3, 5)\n    0\n}\n\ntest \"arena slice holds n copies of the initial value\" {\n    assert sum_arena(4) == 8\n    assert sum_arena(0) == 0\n}\n\ntest \"filled slice sums its elements\" {\n    assert filled_sum(3, 5) == 15\n    assert filled_sum(0, 9) == 0\n}\n"
+}

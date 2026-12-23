@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "base64_roundtrip",
+  "title": "Base64 encode and decode",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "base64",
+    "strings"
+  ],
+  "prompt": "Use `std.enc.base64_str` and `base64_decode_vec` to encode text with the Standard and Url alphabets and decode it back to UTF-8. Test padding and invalid input.",
+  "body": "pub fn encode_b64(text: str) -> str {\n    std.enc.base64_str(std.bytes.of_str(text), .Standard)\n}\n\npub fn encode_b64_url(text: str) -> str {\n    std.enc.base64_str(std.bytes.of_str(text), .Url)\n}\n\npub fn decode_b64(text: str) -> str fails { std.Malformed } {\n    let bytes = std.enc.base64_decode_vec(std.bytes.of_str(text), .Standard)?\n    std.text.from_utf8(bytes)?\n}\n\npub fn main() -> u8 {\n    let _ = encode_b64(\"hello\")\n    let _ = encode_b64_url(\"hello\")\n    let _ = try {\n        decode_b64(\"aGVsbG8=\")?\n    } catch {\n        std.Malformed { .. } => \"invalid\",\n    }\n    0\n}\n\ntest \"standard alphabet pads to four characters\" {\n    assert encode_b64(\"hello\") == \"aGVsbG8=\"\n    assert encode_b64(\"blood\") == \"Ymxvb2Q=\"\n    assert encode_b64(\"\") == \"\"\n}\n\ntest \"url alphabet agrees on alphanumeric input\" {\n    assert encode_b64_url(\"hello\") == \"aGVsbG8=\"\n}\n\ntest \"base64 round-trips text\" {\n    assert decode_b64(\"Ymxvb2Q=\")? == \"blood\"\n    assert decode_b64(encode_b64(\"round trip!\"))? == \"round trip!\"\n}\n\ntest \"invalid base64 is malformed\" {\n    let bad = try {\n        decode_b64(\"!!!!\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

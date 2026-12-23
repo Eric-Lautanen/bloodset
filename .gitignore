@@ -1,0 +1,11 @@
+# pipeline build output
+/out/
+
+# Blood build/package cache
+/.blood/
+.blood/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp

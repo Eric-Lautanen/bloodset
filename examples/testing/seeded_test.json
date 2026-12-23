@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "seeded_test",
+  "title": "Seeded tests and deterministic sampling",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "random",
+    "hashing"
+  ],
+  "prompt": "Write `mix(seed, salt)` with `std.hash.wymix` and `sample(seed, n)` producing `n` values below 1000. Use `test \"name\" (seed: u64)` so each test runs for the default seed sweep and must hold for every seed.",
+  "body": "pub fn mix(seed: u64, salt: u64) -> u64 {\n    std.hash.wymix(seed ^ salt, salt + 0x9e3779b97f4a7c15u64)\n}\n\npub fn sample(seed: u64, n: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0\n    while i < n {\n        out.push(mix(seed, i) % 1000u64)\n        i += 1\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let _ = sample(0, 4)\n    0\n}\n\ntest \"seeded sample is deterministic\" (seed: u64) {\n    let a = sample(seed, 8)\n    let b = sample(seed, 8)\n    assert a.len() == 8\n    for i in 0..a.len() {\n        assert a[i] == b[i]\n        assert a[i] < 1000\n    }\n}\n\ntest \"different seeds produce different samples\" (seed: u64) {\n    let a = sample(seed, 4)\n    let b = sample(seed + 1, 4)\n    let differs = a[0] != b[0] || a[1] != b[1] || a[2] != b[2] || a[3] != b[3]\n    assert differs\n}\n"
+}

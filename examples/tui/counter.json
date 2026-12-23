@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "counter",
+  "title": "Terminal UI counter with a button",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "state",
+    "testing"
+  ],
+  "prompt": "Build a terminal UI counter: `Msg { Add }`, `State { count }`, `draw` using `v.col`, `v.text`, `v.button`, and `update` returning `tui.Action` (`.Redraw`). Test with `tui.TestApp.new<Msg>(cols, rows)`, `app.draw { mut v => ... }`, `app.press(terminal.KEY_ENTER, 0)` and `app.contains(...)`.",
+  "body": "@derive(Copy)\npub enum Msg { Add }\n\n@derive(Copy)\npub struct State { pub count: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Count: ${s.count}\", .{ bold: true })\n        v.button(\"add\", \"Add one\", .Add)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Add => {\n            s.count += 1\n            .Redraw\n        },\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"the button adds one\" {\n    let state = State { count: 0 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Count: 1\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

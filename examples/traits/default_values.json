@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "default_values",
+  "title": "Derived Default and state updates",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "derive",
+    "default"
+  ],
+  "prompt": "Define `Stats { hits, misses, ok }` with `@derive(std.Default, Eq, Show, Copy)`, start from `std.Default.default()`, and update it with `record(mut s, hit)`.",
+  "body": "@derive(std.Default, Eq, Show, Copy)\npub struct Stats { pub hits: u64, pub misses: u64, pub ok: bool }\n\npub fn default_stats() -> Stats {\n    std.Default.default()\n}\n\npub fn record(mut s: Stats, hit: bool) {\n    if hit {\n        s.hits += 1\n    } else {\n        s.misses += 1\n    }\n}\n\npub fn main() -> u8 {\n    let s = default_stats()\n    record(mut s, true)\n    let _ = s\n    0\n}\n\ntest \"Default derive zeroes the struct\" {\n    let s: Stats = std.Default.default()\n    assert s.hits == 0\n    assert s.misses == 0\n    assert !s.ok\n}\n\ntest \"record updates the tallies\" {\n    let s = default_stats()\n    record(mut s, true)\n    record(mut s, true)\n    record(mut s, false)\n    assert s.hits == 2\n    assert s.misses == 1\n}\n\ntest \"Show includes field names and values\" {\n    let s = Stats { hits: 1, misses: 2, ok: true }\n    let text = std.text.show(s)\n    assert text.contains(\"hits\")\n    assert text.contains(\"true\")\n}\n"
+}

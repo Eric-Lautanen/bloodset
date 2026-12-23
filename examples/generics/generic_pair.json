@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_pair",
+  "title": "Generic pair with swapped fields",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "structs",
+    "derive"
+  ],
+  "prompt": "Define a generic `Pair<A, B>` struct with `first` and `second` fields and a `swap_pair<A, B>(p: Pair<A, B>) -> Pair<B, A>` function. Derive `Eq` for the struct and test swapping twice restores the original values.",
+  "body": "@derive(Eq)\npub struct Pair<A, B> {\n    pub first: A,\n    pub second: B,\n}\n\npub fn swap_pair<A, B>(move p: Pair<A, B>) -> Pair<B, A> {\n    Pair { first: p.second, second: p.first }\n}\n\npub fn main() -> u8 {\n    let p: Pair<u64, str> = Pair { first: 1, second: \"one\" }\n    let _ = swap_pair(p)\n    0\n}\n\ntest \"swap_pair exchanges fields and preserves types\" {\n    let p: Pair<u64, str> = Pair { first: 1, second: \"one\" }\n    let swapped = swap_pair(p)\n    assert swapped.first == \"one\"\n    assert swapped.second == 1\n}\n\ntest \"swapping twice restores the original\" {\n    let p: Pair<u64, u64> = Pair { first: 10, second: 20 }\n    let back = swap_pair(swap_pair(p))\n    assert back.first == 10 && back.second == 20\n}\n"
+}

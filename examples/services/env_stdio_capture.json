@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_stdio_capture",
+  "title": "Capturing env and stdio in tests",
+  "difficulty": "intermediate",
+  "tags": [
+    "effects",
+    "services",
+    "testing"
+  ],
+  "prompt": "Write `mode()` reading `std.sys.Env.var(\"APP_MODE\")` with a `?? \"production\"` default, and `greet()` writing to `std.sys.Stdio`. Test them under `provide { std.sys.Env.Test }` and `provide { std.sys.Stdio.Capture }`.",
+  "body": "priv fn mode() -> str needs { std.sys.Env } {\n    std.sys.Env.var(\"APP_MODE\") ?? \"production\"\n}\n\npriv fn greet() -> str needs { std.sys.Stdio } fails { std.sys.IoError } {\n    std.sys.Stdio.write_out(\"hello\")?\n    \"hello\"\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"Env.Test starts empty and reads what was set\" {\n    provide { std.sys.Env.Test } {\n        assert mode() == \"production\"\n        std.sys.Env.Test.set(\"APP_MODE\", \"debug\")\n        assert mode() == \"debug\"\n    }\n}\n\ntest \"Stdio.Capture collects written text\" {\n    provide { std.sys.Stdio.Capture } {\n        assert greet()? == \"hello\"\n        assert std.sys.Stdio.Capture.stdout_text()? == \"hello\"\n    }\n}\n"
+}

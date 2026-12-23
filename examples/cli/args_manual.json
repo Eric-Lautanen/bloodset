@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_manual",
+  "title": "Manual argument parsing",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "std.os"
+  ],
+  "prompt": "Write `parse_args` that scans a `Vec<str>` for a positional path, `--depth N` (default 1, malformed values keep the default) and `-v`/`--verbose`, and read the real argv from `std.os.args` in `main`. Test the defaults and the flags.",
+  "body": "pub struct Options {\n    pub path: str = \"\",\n    pub depth: u64 = 1u64,\n    pub verbose: bool = false,\n}\n\npriv fn parse_depth(text: str) -> u64 {\n    let bs: [u8] = text\n    if bs.len == 0u64 { return 1u64 }\n    let n = 0u64\n    let i = 0u64\n    while i < bs.len {\n        let b = bs[i]\n        if b < 48u8 || b > 57u8 { return 1u64 }\n        n = n * 10u64 + (b - 48u8).to_u64()\n        i += 1\n    }\n    n\n}\n\npub fn parse_args(args: Vec<str>) -> Options {\n    let opts = Options {}\n    let i = 0u64\n    while i < args.len() {\n        let a = args[i]\n        if a == \"--verbose\" || a == \"-v\" {\n            opts.verbose = true\n        } else if a == \"--depth\" && i + 1 < args.len() {\n            i += 1\n            opts.depth = parse_depth(args[i])\n        } else if a == \"--help\" || a == \"-h\" {\n            opts.path = \"\"\n        } else if !a.starts_with(\"-\") && opts.path.len == 0 {\n            opts.path = a.clone()\n        }\n        i += 1\n    }\n    opts\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = provide { std.sys.SystemEnv } { std.os.args() }\n    let opts = parse_args(argv)\n    if opts.path.len == 0 { return 2u8 }\n    if opts.verbose && opts.depth > 0u64 { return 0u8 }\n    0u8\n}\n\ntest \"parse_args reads a positional path plus depth and verbose flags\" {\n    let opts = parse_args([\"src\", \"--depth\", \"3\", \"-v\"])\n    assert opts.path == \"src\" && opts.depth == 3u64 && opts.verbose\n}\n\ntest \"parse_args keeps defaults for missing or malformed flags\" {\n    let opts = parse_args([\"--depth\", \"many\"])\n    assert opts.depth == 1u64 && opts.path.len == 0 && !opts.verbose\n    let none = parse_args([])\n    assert none.path.len == 0\n}\n"
+}

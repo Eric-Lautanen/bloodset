@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_counter",
+  "title": "Atomic counters and compare-exchange",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomics",
+    "ordering"
+  ],
+  "prompt": "Use `std.sync.Atomic<u64>`: `add_atomic` via `fetch_add(.., .SeqCst)`, plus tests for `load`, `store`, and `compare_exchange` returning the previous value and a success flag.",
+  "body": "pub fn add_atomic(a: Atomic<u64>, n: u64) -> u64 {\n    a.fetch_add(n, .SeqCst)\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(0u64)\n    let _ = add_atomic(a, 2)\n    let _ = a.load(.SeqCst)\n    0\n}\n\ntest \"fetch_add returns the previous value\" {\n    let a = std.sync.Atomic.new(10u64)\n    assert add_atomic(a, 5) == 10\n    assert a.load(.SeqCst) == 15\n    a.store(0u64, .SeqCst)\n    assert a.load(.SeqCst) == 0\n}\n\ntest \"compare_exchange swaps when the value matches\" {\n    let a = std.sync.Atomic.new(1u64)\n    let (seen, ok) = a.compare_exchange(1u64, 2u64, .SeqCst, .SeqCst)\n    assert ok && seen == 1\n    assert a.load(.SeqCst) == 2\n    let (seen2, ok2) = a.compare_exchange(1u64, 9u64, .SeqCst, .SeqCst)\n    assert !ok2 && seen2 == 2\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_parse",
+  "title": "Parse and decode URLs",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "encoding"
+  ],
+  "prompt": "Use `std.url.parse` to split a URL into scheme, host, port, path, query and fragment, and `std.url.decode_component` to decode query values. Test component extraction, `+`/percent decoding and rejection of malformed URLs.",
+  "body": "pub fn parts(raw: str) -> str fails { std.Malformed } {\n    let u = std.url.parse(raw)?\n    let port: str = match u.port {\n        .Some(p) => \"${p}\",\n        .None => \"none\",\n    }\n    \"${u.scheme}|${u.host}|${port}|${u.path}\"\n}\n\npub fn decode_value(raw: str) -> str fails { std.Malformed } {\n    let out = \"\"\n    std.url.decode_component(raw, mut out)?\n    out\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let p = parts(\"https://example.com:8443/a?x=1\")?\n        let v = decode_value(\"new+year\")?\n        p == \"https|example.com|8443|/a\" && v == \"new year\"\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"url.parse splits scheme, host, port, path, query and fragment\" {\n    let u = std.url.parse(\"HTTPS://Example.COM:8443/Path?K=V#Frag\")?\n    assert u.scheme == \"https\" && u.host == \"example.com\"\n    assert u.port == .Some(8443)\n    assert u.path == \"/Path\" && u.query == .Some(\"K=V\") && u.fragment == .Some(\"Frag\")\n}\n\ntest \"query values decode plus signs and percent escapes\" {\n    let v = decode_value(\"new+year%21\")?\n    assert v == \"new year!\"\n}\n\ntest \"malformed URLs are rejected\" {\n    let bad: bool = try {\n        let _ = std.url.parse(\"http://exa mple.com\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

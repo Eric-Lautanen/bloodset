@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "text_field",
+  "title": "Text field with FieldChange messages",
+  "difficulty": "advanced",
+  "tags": [
+    "ui",
+    "input",
+    "text_field"
+  ],
+  "prompt": "Build a form with `v.text_field`, wrap `ui.FieldChange` in a message enum, and apply changes with `TextField.apply_change` in `on`. Test typing through `edit_field_with` and that Save only flips when the field has text.",
+  "body": "pub enum Msg {\n    Changed { change: ui.FieldChange },\n    Save,\n}\n\npub struct State {\n    pub field: ui.TextField = ui.TextField {},\n    pub saved: bool = false,\n}\n\npriv fn changed(move change: ui.FieldChange) -> Msg {\n    .Changed { change }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"form\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text_field(\"name\", \"Name\", s.field, ui.FieldSpec {}, changed)\n        v.button(\"save\", \"Save\", .Save)\n    }\n}\n\npriv fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {\n    match msg {\n        .Changed { change } => {\n            let _ = s.field.apply_change(change)\n        },\n        .Save => s.saved = s.field.value.len > 0u64,\n    }\n    move cmds\n}\n\npub fn main() -> u8 {\n    provide { ui.WindowHost } { ui.run(\"Profile\", 320.0, 140.0, State {}, draw, on) }\n}\n\ntest \"typing into the field updates state through the message loop\" {\n    let w = ui.Scene.open<Msg>(16, 240.0, 120.0)\n    let sh = ui.Window.headless(.Dark)\n    let app = State {}\n    let text = ui.OutlineText {}\n    let id = ui.key(\"form\").child(\"name\")\n    let _ = w.step_with(app, mut sh, text, draw)\n    w.input_with(mut app, .Focus(id), draw, on)\n    let change = ui.FieldChange { operation: .Type, selection: ui.FieldSelection { anchor: 0u64, caret: 0u64 }, text: \"Ada\" }\n    assert w.edit_field_with(mut app, id, change, draw, on)\n    assert app.field.value == \"Ada\"\n}\n\ntest \"save only flips when the field has text\" {\n    let s = State {}\n    let _ = on(mut s, .Save, ui.Cmds.new<Msg>())\n    assert !s.saved\n    s.field.set(\"Ada\")\n    let _ = on(mut s, .Save, ui.Cmds.new<Msg>())\n    assert s.saved\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

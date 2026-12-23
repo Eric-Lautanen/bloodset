@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "vec_basics",
+  "title": "Vector push and safe lookup",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "option"
+  ],
+  "prompt": "Write `append(mut v: Vec<u64>, xs: Vec<u64>)` that pushes every element of `xs` onto `v`, and `get_or(v: Vec<u64>, i: u64, fallback: u64) -> u64` that returns the element at `i` or the fallback when out of bounds. Test both.",
+  "body": "pub fn append(mut v: Vec<u64>, xs: Vec<u64>) {\n    for x in xs {\n        v.push(x)\n    }\n}\n\npub fn get_or(v: Vec<u64>, i: u64, fallback: u64) -> u64 {\n    v.get(i) ?? fallback\n}\n\npub fn main() -> u8 {\n    let v: Vec<u64> = []\n    let xs: Vec<u64> = [1, 2, 3]\n    append(mut v, xs)\n    let _ = get_or(v, 0, 0)\n    0\n}\n\ntest \"append grows the vector in order\" {\n    let v: Vec<u64> = []\n    let xs: Vec<u64> = [1, 2, 3]\n    append(mut v, xs)\n    assert v.len() == 3\n    assert v[0] == 1 && v[1] == 2 && v[2] == 3\n}\n\ntest \"get_or returns a fallback past the end\" {\n    let v: Vec<u64> = [10, 20]\n    assert get_or(v, 1, 0) == 20\n    assert get_or(v, 5, 99) == 99\n    let empty: Vec<u64> = []\n    assert get_or(empty, 0, 7) == 7\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "log_null",
+  "title": "Structured log levels with a Null sink",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "std.log",
+    "levels"
+  ],
+  "prompt": "Write `describe` that formats a `std.log.Level` as name:severity, emit events under `provide { std.Log.Null }`, and test that the Null layer disables every level, drops calls, and reports the right names and severities.",
+  "body": "pub fn describe(level: std.log.Level) -> str {\n    \"${level.as_str()}:${level.severity()}\"\n}\n\npub fn main() -> u8 {\n    let label = describe(.Info)\n    provide { std.Log.Null } {\n        std.Log.info(\"starting\", [.Str(\"label\", label)])\n    }\n    0u8\n}\n\ntest \"Null layer disables every level and drops events\" {\n    provide { std.Log.Null } {\n        assert !std.Log.enabled(.Trace, \"\")\n        assert !std.Log.enabled(.Error, \"core\")\n        std.Log.trace(\"t\")\n        std.Log.debug(\"d\")\n        std.Log.info(\"i\", [.Str(\"k\", \"v\"), .Uint(\"n\", 3u64)])\n        std.Log.warn(\"w\")\n        std.Log.error(\"e\")\n    }\n}\n\ntest \"levels expose names and severities\" {\n    assert std.log.Level.Trace.as_str() == \"trace\"\n    assert std.log.Level.Error.severity() == 17u8\n    assert describe(.Info) == \"info:9\"\n}\n"
+}

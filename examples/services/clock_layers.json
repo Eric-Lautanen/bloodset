@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "clock_layers",
+  "title": "Deterministic clocks with provide layers",
+  "difficulty": "intermediate",
+  "tags": [
+    "effects",
+    "services",
+    "testing"
+  ],
+  "prompt": "Write `measure_sleep()` needing `std.sys.Clock` and sleeping five seconds. Test it under `provide { std.sys.Clock.Fixed }` (time never moves) and exercise `std.sys.Clock.Test` by advancing it explicitly.",
+  "body": "priv fn measure_sleep() -> u64 needs { std.sys.Clock } {\n    let before = std.sys.Clock.now()\n    std.sys.Clock.sleep(std.time.seconds(5))\n    std.sys.Clock.now() - before\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"Fixed clock never advances\" {\n    provide { std.sys.Clock.Fixed } {\n        assert std.sys.Clock.now() == 0u64\n        assert measure_sleep() == 0u64\n    }\n}\n\ntest \"Test clock advances only when told\" {\n    provide { std.sys.Clock.Test } {\n        assert std.sys.Clock.now() == 0u64\n        std.sys.Clock.Test.advance(std.time.nanos(250))\n        assert std.sys.Clock.now() == 250u64\n        std.sys.Clock.Test.advance(std.time.nanos(750))\n        assert std.sys.Clock.now() == 1000u64\n    }\n}\n"
+}

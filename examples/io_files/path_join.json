@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "path_join",
+  "title": "Join and inspect paths",
+  "difficulty": "intermediate",
+  "tags": [
+    "io",
+    "paths",
+    "strings"
+  ],
+  "prompt": "Write `join_two(base: str, child: str) -> str` using `std.path.join` and `parent_of(path: str) -> Option<str>` that catches `std.NotFound` from `std.path.parent`. Test joining segments and parent lookup for nested and single-segment paths.",
+  "body": "pub fn join_two(base: str, child: str) -> str {\n    std.path.join(base, child)\n}\n\npub fn parent_of(path: str) -> Option<str> {\n    try {\n        .Some(std.path.parent(path)?)\n    } catch {\n        std.NotFound { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = join_two(\"a\", \"b\")\n    let _ = parent_of(\"a/b/c\")\n    0\n}\n\ntest \"join_two connects base and child\" {\n    let path = join_two(\"data\", \"notes.txt\")\n    assert path.starts_with(\"data\")\n    assert path.ends_with(\"notes.txt\")\n}\n\ntest \"parent_of returns a parent for nested paths\" {\n    let nested_ok = match parent_of(\"a/b/c\") {\n        .Some(p) => p.len() > 0,\n        .None => false,\n    }\n    assert nested_ok\n    let solo_empty = match parent_of(\"solo\") {\n        .Some(p) => p.len() == 0,\n        .None => false,\n    }\n    assert solo_empty\n    assert parent_of(\"\") is .None\n}\n"
+}

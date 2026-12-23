@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_encode",
+  "title": "Encode structs as JSON",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "derive",
+    "encode"
+  ],
+  "prompt": "Define a `User { id: u64, name: str, active: bool }` struct deriving `std.Json`, and write `encode_user(u: User) -> str` using `std.json.encode`. Test that the encoded string contains the field values in JSON syntax.",
+  "body": "@derive(std.Json)\npub struct User {\n    pub id: u64,\n    pub name: str,\n    pub active: bool,\n}\n\npub fn encode_user(u: User) -> str {\n    std.json.encode(u)\n}\n\npub fn main() -> u8 {\n    let _ = encode_user(User { id: 1, name: \"ada\", active: true })\n    0\n}\n\ntest \"encode_user renders JSON fields\" {\n    let text = encode_user(User { id: 7, name: \"ada\", active: true })\n    assert text.starts_with(\"{\") && text.ends_with(\"}\")\n    assert text.contains(\"\\\"id\\\":7\")\n    assert text.contains(\"\\\"name\\\":\\\"ada\\\"\")\n    assert text.contains(\"\\\"active\\\":true\")\n}\n\ntest \"encode_user escapes special characters\" {\n    let text = encode_user(User { id: 2, name: \"a\\\"b\", active: false })\n    assert text.contains(\"\\\"active\\\":false\")\n    assert text.contains(\"\\\\\\\"\")\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_counter",
+  "title": "Mutex-protected counter",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "linear-types"
+  ],
+  "prompt": "Write `bump_shared(m: Mutex<u64>, times: u64)` that increments the locked value `times` times with `m.with { mut n => ... }`, then read it back with `Mutex.into_inner(move m)`.",
+  "body": "pub fn bump_shared(m: Mutex<u64>, times: u64) {\n    let i = 0\n    while i < times {\n        m.with { mut n => n += 1 }\n        i += 1\n    }\n}\n\npub fn main() -> u8 {\n    let m = Mutex.new(0u64)\n    bump_shared(m, 3)\n    let _ = Mutex.into_inner(move m)\n    0\n}\n\ntest \"Mutex.with mutates through the lock\" {\n    let m = Mutex.new(0u64)\n    bump_shared(m, 5)\n    assert Mutex.into_inner(move m) == 5\n}\n\ntest \"bumping zero times leaves the value\" {\n    let m = Mutex.new(41u64)\n    bump_shared(m, 0)\n    assert Mutex.into_inner(move m) == 41\n}\n"
+}

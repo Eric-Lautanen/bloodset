@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_cursor",
+  "title": "Read nested JSON with Cursor",
+  "difficulty": "advanced",
+  "tags": [
+    "json",
+    "cursor",
+    "parsing"
+  ],
+  "prompt": "Write `extract_user_id(doc: str) -> Option<u64>` that uses `std.json.Cursor` with `field` navigation to read `user.id` as a `u64`, returning `None` on any `std.json.Bad` error. Test nested access, missing fields, wrong types, and malformed input.",
+  "body": "pub fn extract_user_id(doc: str) -> Option<u64> {\n    try {\n        let cur = std.json.Cursor.new(std.bytes.of_str(doc))\n        .Some(cur.field(\"user\")?.field(\"id\")?.as_u64()?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = extract_user_id(\"{\\\"user\\\":{\\\"id\\\":42}}\")\n    0\n}\n\ntest \"extract_user_id walks nested fields\" {\n    assert extract_user_id(\"{\\\"user\\\":{\\\"id\\\":42,\\\"name\\\":\\\"ada\\\"}}\") is .Some(42)\n    assert extract_user_id(\"{\\\"user\\\":{\\\"id\\\":0}}\") is .Some(0)\n}\n\ntest \"extract_user_id returns None when the path is missing or mistyped\" {\n    assert extract_user_id(\"{\\\"user\\\":{}}\") is .None\n    assert extract_user_id(\"{\\\"other\\\":1}\") is .None\n    assert extract_user_id(\"{\\\"user\\\":{\\\"id\\\":\\\"42\\\"}}\") is .None\n    assert extract_user_id(\"not json\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "tasks_all",
+  "title": "Join structured tasks with all",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "effects"
+  ],
+  "prompt": "Write `conc_add(x: u64, y: u64) -> u64 needs { std.tasks.Tasks }` that uses `all { ... }` to join two expressions and returns their sum. Test it under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn conc_add(x: u64, y: u64) -> u64 needs { std.tasks.Tasks } {\n    let (a, b) = all { x * 2, y + 3 }\n    a + b\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"all joins two arms deterministically\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert conc_add(10, 4) == 27\n        assert conc_add(0, 0) == 3\n    }\n}\n"
+}

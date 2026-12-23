@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_config",
+  "title": "Read and edit TOML config",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "config"
+  ],
+  "prompt": "Use the `toml` package to load a `ServerConfig` (`title`, `port`, `debug`) with defaults, edit a key while preserving comments via `toml.set_value` + `toml.format`, and test defaults, round-tripping and a parse error with line and column.",
+  "body": "pub struct ServerConfig {\n    pub title: str,\n    pub port: u64,\n    pub debug: bool,\n}\n\npub fn load_server(text: str) -> ServerConfig fails { toml.Error } {\n    let doc = toml.parse(text)?\n    let title: str = doc.get_str(\"title\") ?? \"untitled\"\n    let port: u64 = (doc.get_int(\"port\") ?? 8080i64).to_u64()\n    let debug: bool = doc.get_bool(\"debug\") ?? false\n    ServerConfig { title, port, debug }\n}\n\npub fn set_title(text: str, title: str) -> str fails { toml.EditError, toml.Error } {\n    let edited = toml.set_value(text, \"title\", \"\\\"${title}\\\"\")?\n    toml.format(edited)?\n}\n\npub fn main() -> u8 {\n    let cfg: Option<ServerConfig> = try {\n        let edited = set_title(\"# demo\\ntitle = \\\"old\\\"\\n\", \"demo\")?\n        let _ = edited\n        Option.Some(load_server(\"title = \\\"demo\\\"\\nport = 9000\\ndebug = true\\n\")?)\n    } catch {\n        toml.Error { .. } => Option.None,\n        toml.EditError.Parse { .. } => Option.None,\n        toml.EditError.NotFound { .. } => Option.None,\n        toml.EditError.Conflict { .. } => Option.None,\n    }\n    match cfg {\n        .Some(c) => {\n            if c.port == 9000u64 { 0u8 } else { 1u8 }\n        },\n        .None => 2u8,\n    }\n}\n\ntest \"load_server reads strings, integers and booleans with defaults\" {\n    let cfg = load_server(\"title = \\\"demo\\\"\\nport = 9000\\ndebug = true\\n\")?\n    assert cfg.title == \"demo\" && cfg.port == 9000u64 && cfg.debug\n    let bare = load_server(\"\")?\n    assert bare.title == \"untitled\" && bare.port == 8080u64 && !bare.debug\n}\n\ntest \"set_title keeps comments and formats the document\" {\n    let out = set_title(\"# app\\ntitle = \\\"old\\\" # keep\\nport = 1\\n\", \"new\")?\n    assert out.contains(\"# app\") && out.contains(\"title = \\\"new\\\"\") && out.contains(\"# keep\")\n}\n\ntest \"invalid TOML reports a line and column\" {\n    let bad: bool = try {\n        let _ = toml.parse(\"port = \")?\n        false\n    } catch {\n        toml.Error { line, col, .. } => line == 1u64 && col > 0u64,\n    }\n    assert bad\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

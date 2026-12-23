@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "sort_by_key",
+  "title": "Stable sort by key",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "sorting",
+    "vec"
+  ],
+  "prompt": "Write `by_priority` that sorts `Vec<Task>` by a numeric field with `Vec.sort_by_key`, and `descending` that sorts numbers with a derived key. Test struct ordering with ties kept in input order and descending numeric output.",
+  "body": "pub struct Task {\n    pub name: str,\n    pub priority: u64,\n    pub done: bool,\n}\n\npub fn by_priority(mut tasks: Vec<Task>) {\n    tasks.sort_by_key(|t: Task| -> u64 { t.priority })\n}\n\npub fn descending(mut scores: Vec<u64>) {\n    scores.sort_by_key(|x: u64| -> u64 { 100u64 - x })\n}\n\npub fn main() -> u8 {\n    let tasks: Vec<Task> = [\n        Task { name: \"docs\", priority: 2u64, done: false },\n        Task { name: \"fix\", priority: 1u64, done: true },\n    ]\n    by_priority(mut tasks)\n    let scores: Vec<u64> = [3u64, 1u64]\n    descending(mut scores)\n    if tasks[0].name == \"fix\" && scores[0] == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sort_by_key orders structs by a field\" {\n    let tasks: Vec<Task> = [\n        Task { name: \"docs\", priority: 2u64, done: false },\n        Task { name: \"fix\", priority: 1u64, done: true },\n        Task { name: \"ship\", priority: 2u64, done: false },\n    ]\n    by_priority(mut tasks)\n    assert tasks[0].name == \"fix\"\n    assert tasks[1].name == \"docs\" && tasks[2].name == \"ship\"\n}\n\ntest \"sort_by_key can sort descending with a derived key\" {\n    let xs: Vec<u64> = [3u64, 1u64, 4u64, 1u64, 5u64]\n    descending(mut xs)\n    assert xs[0] == 5u64 && xs[4] == 1u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "vec_transform",
+  "title": "Filter, map, and sort vectors",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vec",
+    "closures"
+  ],
+  "prompt": "Write `evens_sorted(move xs: Vec<u64>) -> Vec<u64>` that keeps even values and sorts them ascending, and `doubled(xs: Vec<u64>) -> Vec<u64>` that maps each value to twice itself. Test both with unsorted input.",
+  "body": "pub fn evens_sorted(move xs: Vec<u64>) -> Vec<u64> {\n    xs.retain { x => x % 2 == 0 }\n    xs.sort()\n    xs\n}\n\npub fn doubled(xs: Vec<u64>) -> Vec<u64> {\n    xs.map { x => x * 2 }\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [5, 2, 8, 1, 4]\n    let _ = evens_sorted(move nums)\n    let more: Vec<u64> = [1, 2, 3]\n    let _ = doubled(more)\n    0\n}\n\ntest \"evens_sorted keeps evens in ascending order\" {\n    let nums: Vec<u64> = [5, 2, 8, 1, 4]\n    let result = evens_sorted(move nums)\n    assert result.len() == 3\n    assert result[0] == 2 && result[1] == 4 && result[2] == 8\n}\n\ntest \"doubled maps every element\" {\n    let nums: Vec<u64> = [1, 2, 3]\n    let result = doubled(nums)\n    assert result.len() == 3\n    assert result[0] == 2 && result[1] == 4 && result[2] == 6\n}\n"
+}

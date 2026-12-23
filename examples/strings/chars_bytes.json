@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "chars_bytes",
+  "title": "Bytes and Unicode characters",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "bytes",
+    "unicode"
+  ],
+  "prompt": "Write `ascii_upper(s: str) -> str` that uppercases ASCII letters byte-by-byte using `std.bytes.Bytes`, and `char_count(s: str) -> u64` that counts Unicode scalar values with `chars()`. Test with ASCII and multi-byte UTF-8 input.",
+  "body": "pub fn ascii_upper(s: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let n = s.len()\n    let i = 0\n    while i < n {\n        let b = s.byte(i)\n        let up = if b >= 'a' && b <= 'z' { b - 32 } else { b }\n        out.push_byte(up)\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn char_count(s: str) -> u64 {\n    let n: u64 = 0\n    for _c: u32 in s.chars() {\n        n += 1\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let _ = ascii_upper(\"Blood 2\")\n    let _ = char_count(\"hello\")\n    0\n}\n\ntest \"ascii_upper uppercases letters and keeps other bytes\" {\n    assert ascii_upper(\"Blood 2!\") == \"BLOOD 2!\"\n    assert ascii_upper(\"\") == \"\"\n}\n\ntest \"char_count counts Unicode scalars, not bytes\" {\n    assert char_count(\"hello\") == 5\n    assert char_count(\"héllo\") == 5\n    assert \"héllo\".len() == 6\n}\n"
+}

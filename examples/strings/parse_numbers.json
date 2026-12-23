@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "parse_numbers",
+  "title": "Parse integers with defaults",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "numbers",
+    "parse",
+    "errors"
+  ],
+  "prompt": "Write `parse_or(s: str, fallback: u64) -> u64` that trims and parses an unsigned integer with `std.num.parse_u64`, falling back on malformed input, and `parse_signed_or(s: str, fallback: i64) -> i64`. Test valid, whitespace-padded, and invalid inputs.",
+  "body": "pub fn parse_or(s: str, fallback: u64) -> u64 {\n    std.num.parse_u64(s.trim()) ?? fallback\n}\n\npub fn parse_signed_or(s: str, fallback: i64) -> i64 {\n    std.num.parse_i64(s.trim()) ?? fallback\n}\n\npub fn main() -> u8 {\n    let _ = parse_or(\"42\", 0)\n    let _ = parse_signed_or(\"-7\", 0)\n    0\n}\n\ntest \"parse_or handles valid and invalid unsigned input\" {\n    assert parse_or(\"42\", 0) == 42\n    assert parse_or(\"  17  \", 0) == 17\n    assert parse_or(\"abc\", 99) == 99\n    assert parse_or(\"\", 5) == 5\n}\n\ntest \"parse_signed_or handles negative numbers\" {\n    assert parse_signed_or(\"-7\", 0) == -7\n    assert parse_signed_or(\"12\", 0) == 12\n    assert parse_signed_or(\"x\", -1) == -1\n}\n"
+}

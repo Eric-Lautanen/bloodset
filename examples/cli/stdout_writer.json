@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "stdout_writer",
+  "title": "Buffered stdout writer",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "io",
+    "stdout"
+  ],
+  "prompt": "Use `std.io.StdoutWriter` with a small capacity to buffer several `write_str`/`write_byte` calls and flush them with `flush`/`finish`. Test under `std.sys.Stdio.Capture` that the exact bytes reach stdout.",
+  "body": "pub fn emit_report() needs { std.sys.Stdio } fails { std.sys.IoError } {\n    let w = std.io.StdoutWriter.with_capacity(16)\n    w.write_str(\"name,score\\n\")?\n    w.write_byte('a')?\n    w.write_str(\"da,10\\n\")?\n    w.flush()?\n    w.finish()?\n}\n\npub fn main() -> u8 {\n    let text: str = provide { std.sys.Stdio.Capture } {\n        try {\n            emit_report()?\n            std.sys.Stdio.Capture.stdout_text()?\n        } catch {\n            std.sys.IoError { .. } => \"io-error\",\n            std.Malformed { .. } => \"malformed\",\n        }\n    }\n    if text == \"name,score\\nada,10\\n\" { 0u8 } else { 1u8 }\n}\n\ntest \"buffered writes reach stdout on flush\" {\n    provide { std.sys.Stdio.Capture } {\n        emit_report()?\n        let out = std.sys.Stdio.Capture.stdout_text()?\n        assert out == \"name,score\\nada,10\\n\"\n    }\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "text_input_state",
+  "title": "TUI text input state and input_box",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "input",
+    "text"
+  ],
+  "prompt": "Use `tui.TextInputState.single_line()`/`multiline()` to insert text, delete graphemes with `handle_key`, count lines and clear the buffer, and render a `v.input_box` in a `tui.TestApp`. Test editing, line count, clearing and rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Submit }\n\npub struct State { pub query: str = \"\" }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Search\", .{ bold: true })\n        v.input_box(\"query\", s.query, width: .fixed(20), height: .fixed(3), border: .Single)\n    }\n}\n\npub fn type_text(initial: str, typed: str) -> str {\n    let s = tui.TextInputState.single_line().with_text(initial.clone())\n    let _ = s.insert(typed)\n    s.text()\n}\n\npub fn main() -> u8 {\n    if type_text(\"\", \"hello\") == \"hello\" { 0u8 } else { 1u8 }\n}\n\ntest \"insert appends text and backspace deletes one grapheme\" {\n    let s = tui.TextInputState.single_line()\n    assert s.is_empty()\n    assert s.insert(\"ab中\")\n    assert s.text() == \"ab中\" && s.caret() == \"ab中\".len\n    assert s.handle_key(tui.KeyEvent { code: terminal.KEY_BACKSPACE }) == tui.InputAction.Changed\n    assert s.text() == \"ab\"\n}\n\ntest \"multiline input tracks line count\" {\n    let s = tui.TextInputState.multiline().with_text(\"one\\ntwo\")\n    assert s.line_count() == 2u64\n    assert s.text() == \"one\\ntwo\"\n}\n\ntest \"clear empties the buffer\" {\n    let s = tui.TextInputState.single_line().with_text(\"draft\")\n    s.clear()\n    assert s.is_empty() && s.text() == \"\"\n}\n\ntest \"input_box renders the query in a TestApp\" {\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(State { query: \"abc\" }, mut v) }\n    assert app.contains(\"Search\") && app.contains(\"abc\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "log_fields",
+  "title": "Log fields and spans",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "spans",
+    "fields"
+  ],
+  "prompt": "Emit structured events with `std.Log.info`/`warn` using `Str`, `Int`, `Uint`, `Float` and `Bool` fields, then test that spans are inactive under `std.Log.Null`, `with_span` returns the body value, and `Field.key` reads the key.",
+  "body": "pub fn emit_sample() needs { std.Log } {\n    std.Log.info(\"request\", [.Str(\"method\", \"GET\"), .Uint(\"status\", 200u64)])\n    std.Log.warn(\"slow\", [.Int(\"delta_ms\", -3i64), .Float(\"ratio\", 0.75f64), .Bool(\"cached\", false)])\n}\n\npub fn main() -> u8 {\n    provide { std.Log.Null } {\n        emit_sample()\n    }\n    0u8\n}\n\ntest \"spans are inactive under the Null layer\" {\n    provide { std.Log.Null } {\n        let span = std.Log.span(\"op\", [.Str(\"a\", \"b\")])\n        assert !span.is_active() && span.context() is .None\n        span.mark_error()\n        span.end()\n    }\n}\n\ntest \"with_span returns the body value\" {\n    provide { std.Log.Null } {\n        let value: u64 = std.Log.with_span(\"scoped\", || -> u64 { 5u64 })\n        assert value == 5u64\n    }\n}\n\ntest \"field keys are readable\" {\n    let f: std.log.Field = .Str(\"method\", \"GET\")\n    assert f.key() == \"method\"\n    assert std.log.Field.Uint(\"n\", 3u64).key() == \"n\"\n}\n"
+}

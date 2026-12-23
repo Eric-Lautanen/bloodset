@@ -1,0 +1,14 @@
+{
+  "category": "data_structures",
+  "slug": "bitset",
+  "title": "Fixed-size bitset over u64 words",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "bitset",
+    "bits"
+  ],
+  "prompt": "Implement a small `BitSet` struct over `Vec<u64>` with `new_bitset`, `set`, `clear`, `has` and `count` (using `std.u64.popcount`). Test bits across word boundaries and idempotent setting.",
+  "body": "pub struct BitSet {\n    pub words: Vec<u64>,\n}\n\npub fn new_bitset(bits: u64) -> BitSet {\n    let words: Vec<u64> = []\n    let n = (bits + 63u64) / 64u64\n    let i = 0u64\n    while i < n {\n        words.push(0u64)\n        i += 1\n    }\n    BitSet { words }\n}\n\npub fn set(mut b: BitSet, i: u64) {\n    b.words[i / 64u64] |= 1u64 << (i % 64u64)\n}\n\npub fn clear(mut b: BitSet, i: u64) {\n    b.words[i / 64u64] &= std.u64.MAX ^ (1u64 << (i % 64u64))\n}\n\npub fn has(b: BitSet, i: u64) -> bool {\n    (b.words[i / 64u64] & (1u64 << (i % 64u64))) != 0u64\n}\n\npub fn count(b: BitSet) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < b.words.len() {\n        total += std.u64.popcount(b.words[i])\n        i += 1\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let b = new_bitset(100u64)\n    set(mut b, 3u64)\n    set(mut b, 64u64)\n    set(mut b, 99u64)\n    clear(mut b, 64u64)\n    if count(b) == 2u64 && has(b, 99u64) && !has(b, 64u64) { 0u8 } else { 1u8 }\n}\n\ntest \"set, clear and membership cross word boundaries\" {\n    let b = new_bitset(130u64)\n    assert b.words.len() == 3u64\n    set(mut b, 0u64)\n    set(mut b, 64u64)\n    set(mut b, 129u64)\n    assert has(b, 0u64) && has(b, 64u64) && has(b, 129u64)\n    assert !has(b, 1u64) && !has(b, 65u64)\n    clear(mut b, 64u64)\n    assert !has(b, 64u64) && has(b, 0u64)\n    assert count(b) == 2u64\n}\n\ntest \"setting the same bit twice counts once\" {\n    let b = new_bitset(64u64)\n    set(mut b, 7u64)\n    set(mut b, 7u64)\n    assert count(b) == 1u64\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "filesystem",
+  "slug": "write_atomic",
+  "title": "Atomic file writes with TempDir",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "io",
+    "tempdir"
+  ],
+  "prompt": "Write `save_lines` with `std.fs_ops.write_atomic` (needs `std.os.Libc`, fails `std.os.Errno`) and `read_lines` with `std.sys.Fs.read_text`. Test against a real `std.r#test.TempDir` inside `provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc }`.",
+  "body": "priv fn save_lines(path: str, lines: Vec<str>) -> () needs { std.os.Libc } fails { std.os.Errno } {\n    let text = std.text.join(lines, \"\\n\")\n    std.fs_ops.write_atomic(path, std.bytes.of_str(text))?\n}\n\npriv fn read_lines(path: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    text.split(\"\\n\")\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"atomic save then read back\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_atomic\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"notes.txt\")\n        let lines: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n        save_lines(path, lines)?\n        let back = read_lines(path)?\n        assert back.len() == 3\n        assert back[0] == \"alpha\"\n        assert back[2] == \"gamma\"\n    }\n}\n\ntest \"a second atomic save replaces the contents\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_atomic\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"config.txt\")\n        let first: Vec<str> = [\"old\"]\n        save_lines(path, first)?\n        let second: Vec<str> = [\"new\", \"lines\"]\n        save_lines(path, second)?\n        let back = read_lines(path)?\n        assert back.len() == 2\n        assert back[0] == \"new\"\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

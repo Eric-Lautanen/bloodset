@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "defer_order",
+  "title": "defer and errdefer cleanup order",
+  "difficulty": "intermediate",
+  "tags": [
+    "ownership",
+    "defer",
+    "errors"
+  ],
+  "prompt": "Write `run_cleanup(mut log: Vec<u64>, should_fail: bool)` that registers two `defer` pushes and one `errdefer` push, fails with `Marker { step }` when `should_fail`, and returns 7 otherwise. Test LIFO order on both paths.",
+  "body": "@derive(Copy)\npub struct Marker { pub step: u64 }\n\npub fn run_cleanup(mut log: Vec<u64>, should_fail: bool) -> u64 fails { Marker } {\n    defer log.push(1)\n    defer log.push(2)\n    errdefer log.push(3)\n    if should_fail {\n        fail Marker { step: 0 }\n    }\n    log.push(4)\n    7\n}\n\npub fn main() -> u8 {\n    let ok: Vec<u64> = []\n    let _ = try {\n        run_cleanup(mut ok, false)?\n    } catch {\n        Marker { .. } => 0,\n    }\n    0\n}\n\ntest \"defers run last in first out\" {\n    let log: Vec<u64> = []\n    let value = run_cleanup(mut log, false)?\n    assert value == 7\n    assert log.len() == 3\n    assert log[0] == 4 && log[1] == 2 && log[2] == 1\n}\n\ntest \"errdefer runs only on failure\" {\n    let log: Vec<u64> = []\n    let failed = try {\n        run_cleanup(mut log, true)?\n        false\n    } catch {\n        Marker { .. } => true,\n    }\n    assert failed\n    assert log.len() == 3\n    assert log[0] == 3 && log[1] == 2 && log[2] == 1\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "blake3_digest",
+  "title": "BLAKE3 digest as hex",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "hash",
+    "blake3"
+  ],
+  "prompt": "Hash text with `std.hash.Blake3` (incremental `update`, then `finish`) and format the 32-byte digest with `std.enc.hex_32`. Test against the known BLAKE3 vectors for the empty string and `abc`.",
+  "body": "pub fn digest_hex(text: str) -> str {\n    let h = std.hash.Blake3.new()\n    h.update(std.bytes.of_str(text))\n    let sum = h.finish()\n    std.enc.hex_32(sum)\n}\n\npub fn digest_parts(parts: Vec<str>) -> str {\n    let h = std.hash.Blake3.new()\n    for p in parts {\n        h.update(std.bytes.of_str(p))\n    }\n    let sum = h.finish()\n    std.enc.hex_32(sum)\n}\n\npub fn main() -> u8 {\n    let _ = digest_hex(\"abc\")\n    let parts: Vec<str> = [\"a\", \"b\", \"c\"]\n    let _ = digest_parts(parts)\n    0\n}\n\ntest \"empty input matches the BLAKE3 vector\" {\n    assert digest_hex(\"\") == \"af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262\"\n}\n\ntest \"abc matches the BLAKE3 vector\" {\n    assert digest_hex(\"abc\") == \"6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85\"\n}\n\ntest \"incremental updates equal one-shot hashing\" {\n    let parts: Vec<str> = [\"ab\", \"c\"]\n    assert digest_parts(parts) == digest_hex(\"abc\")\n}\n"
+}

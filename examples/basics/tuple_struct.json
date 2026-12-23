@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "tuple_struct",
+  "title": "Structs, methods, and tuples",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "structs",
+    "tuples"
+  ],
+  "prompt": "Define a `Point` struct with `x` and `y` fields, a `translate` method that returns a shifted point, and a `min_max` function returning a `(u64, u64)` tuple. Test both.",
+  "body": "@derive(Copy, Eq)\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}\n\npub fn Point.translate(p: Point, dx: i64, dy: i64) -> Point {\n    Point { x: p.x + dx, y: p.y + dy }\n}\n\npub fn min_max(xs: Vec<u64>) -> (u64, u64) {\n    let lo = xs[0]\n    let hi = xs[0]\n    for x in xs {\n        if x < lo {\n            lo = x\n        }\n        if x > hi {\n            hi = x\n        }\n    }\n    (lo, hi)\n}\n\npub fn main() -> u8 {\n    let _ = Point { x: 1, y: 2 }.translate(1, 1)\n    let _ = min_max([3, 1, 4])\n    0\n}\n\ntest \"translate shifts both coordinates\" {\n    let p = Point { x: 1, y: 2 }\n    let q = p.translate(3, -1)\n    assert q.x == 4 && q.y == 1\n}\n\ntest \"min_max finds both bounds\" {\n    let bounds = min_max([7, 2, 9, 4])\n    assert bounds.0 == 2 && bounds.1 == 9\n}\n"
+}

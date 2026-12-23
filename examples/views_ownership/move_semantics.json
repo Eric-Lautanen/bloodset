@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "move_semantics",
+  "title": "move parameters, take and replace",
+  "difficulty": "intermediate",
+  "tags": [
+    "ownership",
+    "move",
+    "std.mem"
+  ],
+  "prompt": "Demonstrate ownership transfer with `consume(move b: Boxed)`, `std.mem.take(mut slot)` returning the old value and leaving `.None`, and `std.mem.replace(mut slot, .Some(next))` swapping a value in.",
+  "body": "@derive(Copy)\npub struct Boxed { pub value: u64 }\n\npub fn consume(move b: Boxed) -> u64 {\n    b.value * 2\n}\n\npub fn take_or_default(mut slot: Option<u64>, fallback: u64) -> u64 {\n    std.mem.take(mut slot) ?? fallback\n}\n\npub fn swap_in(mut slot: Option<u64>, next: u64) -> Option<u64> {\n    std.mem.replace(mut slot, .Some(next))\n}\n\npub fn main() -> u8 {\n    let b = Boxed { value: 21 }\n    let _ = consume(move b)\n    let slot: Option<u64> = .Some(5)\n    let _ = take_or_default(mut slot, 0)\n    let empty: Option<u64> = .None\n    let _ = swap_in(mut empty, 9)\n    0\n}\n\ntest \"consume takes ownership of the struct\" {\n    let b = Boxed { value: 21 }\n    assert consume(move b) == 42\n}\n\ntest \"take empties the slot and returns the old value\" {\n    let slot: Option<u64> = .Some(7)\n    assert take_or_default(mut slot, 0) == 7\n    assert slot is .None\n    assert take_or_default(mut slot, 99) == 99\n}\n\ntest \"replace swaps in a new value and returns the old\" {\n    let slot: Option<u64> = .Some(1)\n    let old = swap_in(mut slot, 2)\n    assert old is .Some(1)\n    if slot is .Some(v) {\n        assert v == 2\n    } else {\n        assert false\n    }\n}\n"
+}

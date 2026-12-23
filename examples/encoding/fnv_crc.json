@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "fnv_crc",
+  "title": "FNV-1a and CRC32 checksums",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hash",
+    "integers"
+  ],
+  "prompt": "Use `std.hash.fnv1a` and `std.hash.crc32` on byte slices. Test the FNV-1a 64-bit offset basis and the standard CRC32 check value for `123456789`.",
+  "body": "pub fn fnv64(text: str) -> u64 {\n    std.hash.fnv1a(std.bytes.of_str(text))\n}\n\npub fn crc32_text(text: str) -> u32 {\n    std.hash.crc32(std.bytes.of_str(text))\n}\n\npub fn main() -> u8 {\n    let _ = fnv64(\"blood\")\n    let _ = crc32_text(\"123456789\")\n    0\n}\n\ntest \"fnv1a starts from the standard offset basis\" {\n    assert fnv64(\"\") == 0xcbf29ce484222325u64\n    assert fnv64(\"a\") == 0xaf63dc4c8601ec8cu64\n}\n\ntest \"crc32 matches the standard check value\" {\n    assert crc32_text(\"123456789\") == 0xcbf43926u32\n    assert crc32_text(\"\") == 0u32\n}\n"
+}

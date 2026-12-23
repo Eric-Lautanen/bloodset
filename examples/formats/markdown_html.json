@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "markdown_html",
+  "title": "Render Markdown to HTML and ANSI",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "md"
+  ],
+  "prompt": "Use the `md` package to render a Markdown page to HTML, render with GFM options for task lists, and render ANSI text for a terminal. Test heading ids, emphasis, checkboxes and plain text output.",
+  "body": "pub fn page(title: str, body: str) -> str {\n    let text = \"# ${title}\\n\\n${body}\\n\"\n    md.to_html(text)\n}\n\npub fn terminal_view(body: str) -> str {\n    md.to_ansi(body, 60u64)\n}\n\npub fn gfm_tasks(list: str) -> str {\n    md.to_html_with(list, md.Options.gfm())\n}\n\npub fn main() -> u8 {\n    let html = page(\"Notes\", \"**Ready**\")\n    let gfm = gfm_tasks(\"- [x] Ship it\")\n    let ansi = terminal_view(\"**Ready**\")\n    if html.contains(\"Notes\") && gfm.contains(\"checkbox\") && ansi.contains(\"Ready\") { 0u8 } else { 1u8 }\n}\n\ntest \"to_html renders headings with ids and emphasis\" {\n    let html = page(\"Release Notes\", \"Ship **now**\")\n    assert html.contains(\"<h1 id=\\\"release-notes\\\">Release Notes</h1>\")\n    assert html.contains(\"<strong>now</strong>\")\n}\n\ntest \"gfm options render task lists as checkboxes\" {\n    let html = gfm_tasks(\"- [x] Ship it\\n- [ ] Tag it\")\n    assert html.contains(\"checkbox\") && html.contains(\"checked\")\n}\n\ntest \"ansi output keeps the readable text\" {\n    let out = terminal_view(\"**Ready**\")\n    assert out.contains(\"Ready\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

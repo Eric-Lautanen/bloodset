@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "map_counts",
+  "title": "Count words with a Map",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "strings"
+  ],
+  "prompt": "Write `word_counts(text: str) -> Map<str, u64>` that counts occurrences of space-separated words using `Map.lookup` and `Map.insert`, and `count_of(counts: Map<str, u64>, word: str) -> u64` that defaults missing words to 0. Test repeated and missing words.",
+  "body": "pub fn word_counts(text: str) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    if text.len() == 0 {\n        return counts\n    }\n    for word in text.split(\" \") {\n        let next = (counts.lookup(word) ?? 0) + 1\n        counts.insert(word.clone(), next)\n    }\n    counts\n}\n\npub fn count_of(counts: Map<str, u64>, word: str) -> u64 {\n    counts.lookup(word) ?? 0\n}\n\npub fn main() -> u8 {\n    let counts = word_counts(\"a b a\")\n    let _ = count_of(counts, \"a\")\n    0\n}\n\ntest \"word_counts tallies repeated words\" {\n    let counts = word_counts(\"red blue red green red\")\n    assert count_of(counts, \"red\") == 3\n    assert count_of(counts, \"blue\") == 1\n    assert count_of(counts, \"green\") == 1\n    assert count_of(counts, \"missing\") == 0\n}\n\ntest \"empty text has no entries\" {\n    let counts = word_counts(\"\")\n    assert counts.len() == 0\n    assert count_of(counts, \"\") == 0\n}\n"
+}

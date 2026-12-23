@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "ordered_map",
+  "title": "Insertion-ordered map",
+  "difficulty": "beginner",
+  "tags": [
+    "data-structures",
+    "map",
+    "stdlib"
+  ],
+  "prompt": "Use `std.OrderedMap<str, u64>`: `build_index` inserts pairs, `keys_in_order` returns `keys()`, `remove_key` uses `.remove(k)` returning `Option<V>`, and the order survives removal.",
+  "body": "pub fn build_index(pairs: Vec<(str, u64)>) -> std.OrderedMap<str, u64> {\n    let m: std.OrderedMap<str, u64> = std.OrderedMap.new<str, u64>()\n    for p in pairs {\n        m.insert(p.0.clone(), p.1)\n    }\n    m\n}\n\npub fn keys_in_order(m: std.OrderedMap<str, u64>) -> Vec<str> {\n    m.keys()\n}\n\npub fn lookup(m: std.OrderedMap<str, u64>, key: str) -> u64 {\n    m.get(key) ?? 0\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(str, u64)> = [(\"a\", 1), (\"b\", 2)]\n    let m = build_index(pairs)\n    let _ = keys_in_order(m)\n    let _ = lookup(m, \"a\")\n    0\n}\n\ntest \"keys keep insertion order\" {\n    let pairs: Vec<(str, u64)> = [(\"zebra\", 1), (\"apple\", 2), (\"mango\", 3)]\n    let m = build_index(pairs)\n    let keys = keys_in_order(m)\n    assert keys.len() == 3\n    assert keys[0] == \"zebra\"\n    assert keys[1] == \"apple\"\n    assert keys[2] == \"mango\"\n}\n\ntest \"remove keeps the order of the remaining keys\" {\n    let pairs: Vec<(str, u64)> = [(\"zebra\", 1), (\"apple\", 2), (\"mango\", 3)]\n    let m = build_index(pairs)\n    let gone = m.remove(\"apple\")\n    assert gone is .Some(2)\n    let keys = keys_in_order(m)\n    assert keys.len() == 2\n    assert keys[0] == \"zebra\"\n    assert keys[1] == \"mango\"\n    assert m.remove(\"missing\") is .None\n}\n\ntest \"lookup returns stored values or zero\" {\n    let pairs: Vec<(str, u64)> = [(\"hits\", 42)]\n    let m = build_index(pairs)\n    assert lookup(m, \"hits\") == 42\n    assert lookup(m, \"misses\") == 0\n}\n"
+}

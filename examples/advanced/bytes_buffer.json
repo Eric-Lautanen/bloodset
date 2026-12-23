@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_buffer",
+  "title": "Build a CSV string with a byte buffer",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "strings"
+  ],
+  "prompt": "Write `join_ints(xs: Vec<u64>) -> str` that builds a comma-separated string by appending digits with `std.bytes.Bytes.push_u64` and commas with `push_byte`, converting once with `to_str`. Test an empty vector, one element, and many elements.",
+  "body": "pub fn join_ints(xs: Vec<u64>) -> str {\n    let out = std.bytes.Bytes.new()\n    for i in 0..xs.len() {\n        if i > 0 {\n            out.push_byte(',')\n        }\n        out.push_u64(xs[i])\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    let _ = join_ints(xs)\n    0\n}\n\ntest \"join_ints formats comma-separated numbers\" {\n    let empty: Vec<u64> = []\n    assert join_ints(empty) == \"\"\n    let one: Vec<u64> = [42]\n    assert join_ints(one) == \"42\"\n    let many: Vec<u64> = [1, 20, 300]\n    assert join_ints(many) == \"1,20,300\"\n}\n"
+}

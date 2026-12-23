@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "borrow_vs_clone",
+  "title": "Borrowed views and owned copies",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "views",
+    "strings"
+  ],
+  "prompt": "Show the clone ladder: `first_word` returns an owned `str` cut from a borrowed input, `word_lengths` reads borrowed words from `split`, and `shout` builds a new owned string through `std.bytes.Bytes`.",
+  "body": "pub fn first_word(text: str) -> str {\n    let trimmed = text.trim()\n    let end: u64 = trimmed.find(\" \") ?? trimmed.len()\n    trimmed[0..end].clone()\n}\n\npub fn word_lengths(text: str) -> Vec<u64> {\n    let lens: Vec<u64> = []\n    for w in text.split(\" \") {\n        lens.push(w.len())\n    }\n    lens\n}\n\npub fn shout(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0\n    while i < text.len() {\n        let b = text.byte(i)\n        let upper = if b >= 97u8 && b <= 122u8 { b - 32u8 } else { b }\n        out.push_byte(upper)\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let _ = first_word(\"  hello world \")\n    let _ = word_lengths(\"a bb ccc\")\n    let _ = shout(\"blood\")\n    0\n}\n\ntest \"first_word returns an owned copy\" {\n    assert first_word(\"  hello world \") == \"hello\"\n    assert first_word(\"solo\") == \"solo\"\n    assert first_word(\"   \") == \"\"\n}\n\ntest \"word_lengths reads borrowed words\" {\n    let lens = word_lengths(\"a bb ccc\")\n    assert lens.len() == 3\n    assert lens[0] == 1 && lens[1] == 2 && lens[2] == 3\n}\n\ntest \"shout uppercases ascii\" {\n    assert shout(\"Blood 2\") == \"BLOOD 2\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "enum_state",
+  "title": "Model a traffic light with an enum",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` enum `Light` with `Red`, `Yellow`, and `Green` variants, a `next` method cycling through the states, and a `can_go` method that is true only for green. Test the full cycle.",
+  "body": "@derive(Copy, Eq)\npub enum Light {\n    Red,\n    Yellow,\n    Green,\n}\n\npub fn Light.next(l: Light) -> Light {\n    match l {\n        .Red => .Yellow,\n        .Yellow => .Green,\n        .Green => .Red,\n    }\n}\n\npub fn Light.can_go(l: Light) -> bool {\n    match l {\n        .Green => true,\n        _ => false,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = Light.Red.next()\n    let _ = Light.Green.can_go()\n    0\n}\n\ntest \"next cycles through all three states\" {\n    assert Light.Red.next() == Light.Yellow\n    assert Light.Yellow.next() == Light.Green\n    assert Light.Green.next() == Light.Red\n}\n\ntest \"only green allows movement\" {\n    assert Light.Green.can_go()\n    assert !Light.Red.can_go()\n    assert !Light.Yellow.can_go()\n}\n"
+}

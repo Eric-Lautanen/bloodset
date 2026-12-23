@@ -1,0 +1,289 @@
+namespace dataset_pipeline
+
+pub const VERSION: str = "0.3.0"
+
+/// A pipeline error carried up to `main`, which prints it and exits 1.
+pub struct Failure {
+    pub message: str
+}
+
+@derive(Copy, Eq)
+pub enum Difficulty {
+    Beginner,
+    Intermediate,
+    Advanced,
+    Expert,
+}
+
+pub fn Difficulty.name(d: Difficulty) -> str {
+    match d {
+        .Beginner => "beginner",
+        .Intermediate => "intermediate",
+        .Advanced => "advanced",
+        .Expert => "expert",
+    }
+}
+
+pub fn parse_difficulty(s: str) -> Option<Difficulty> {
+    if s == "beginner" {
+        .Some(.Beginner)
+    } else if s == "intermediate" {
+        .Some(.Intermediate)
+    } else if s == "advanced" {
+        .Some(.Advanced)
+    } else if s == "expert" {
+        .Some(.Expert)
+    } else {
+        .None
+    }
+}
+
+/// One example drafted by an agent. `body` is the Blood source without a
+/// `namespace` line; the pipeline prepends `namespace snip_<category>_<slug>`.
+/// `manifest` holds extra fields for the validation package (for example
+/// `deps: [...]`); `engine` selects the Blood test engine (`vm` or `native`).
+@derive(std.Json)
+pub struct Draft {
+    pub category: str,
+    pub slug: str,
+    pub title: str,
+    pub difficulty: str,
+    pub tags: Vec<str>,
+    pub prompt: str,
+    pub body: str,
+    pub manifest: str = "",
+    pub engine: str = "vm",
+}
+
+@derive(std.Json)
+pub struct Turn {
+    pub role: str,
+    pub content: str,
+}
+
+@derive(std.Json)
+pub struct ValidationRecord {
+    pub check: str,
+    pub lint: str,
+    pub style: str,
+    pub warnings: u64,
+    pub advice: u64,
+    pub tests_passed: u64,
+    pub tests_failed: u64,
+}
+
+/// One JSONL dataset row: `code` is the validated Blood source, `turns` is the
+/// user/assistant conversation rendered around it.
+@derive(std.Json)
+pub struct Record {
+    pub id: str,
+    pub category: str,
+    pub difficulty: str,
+    pub title: str,
+    pub tags: Vec<str>,
+    pub code: str,
+    pub turns: Vec<Turn>,
+    pub validation: ValidationRecord,
+}
+
+pub struct Validation {
+    pub ok: bool,
+    pub input_ok: bool,
+    pub input_errors: Vec<str>,
+    pub check_ok: bool,
+    pub check_diagnostics: Vec<str>,
+    pub lint_ok: bool,
+    pub lint_warnings: u64,
+    pub lint_advice: u64,
+    pub lint_findings: Vec<str>,
+    pub style_ok: bool,
+    pub style_issues: Vec<str>,
+    pub tests_found: bool,
+    pub tests_passed: u64,
+    pub tests_failed: u64,
+    pub tests_refused: u64,
+    /// Empty when no test failure happened.
+    pub test_error: str,
+}
+
+pub fn Validation.empty() -> Validation {
+    Validation {
+        ok: false,
+        input_ok: true,
+        input_errors: [],
+        check_ok: false,
+        check_diagnostics: [],
+        lint_ok: false,
+        lint_warnings: 0,
+        lint_advice: 0,
+        lint_findings: [],
+        style_ok: false,
+        style_issues: [],
+        tests_found: false,
+        tests_passed: 0,
+        tests_failed: 0,
+        tests_refused: 0,
+        test_error: "",
+    }
+}
+
+pub fn summary_line(v: Validation) -> str {
+    let input = if v.input_ok { "ok" } else { "FAIL" }
+    let check = if !v.input_ok {
+        "skip"
+    } else if v.check_ok {
+        "ok"
+    } else {
+        "FAIL"
+    }
+    let lint = if !v.input_ok || !v.check_ok {
+        "skip"
+    } else if v.lint_ok {
+        "ok"
+    } else {
+        "FAIL"
+    }
+    let style = if !v.input_ok {
+        "skip"
+    } else if v.style_ok {
+        "ok"
+    } else {
+        "FAIL"
+    }
+    let tests = if v.tests_found {
+        "${v.tests_passed}p/${v.tests_failed}f"
+    } else {
+        "none"
+    }
+    let refused = if v.tests_refused > 0 { "/${v.tests_refused}r" } else { "" }
+    "input=${input} check=${check} lint=${lint}(w${v.lint_warnings},a${v.lint_advice}) style=${style} tests=${tests}${refused}"
+}
+
+pub fn failure_reasons(v: Validation) -> Vec<str> {
+    let out: Vec<str> = []
+    for e in v.input_errors {
+        out.push("input: ${e}")
+    }
+    if !v.input_ok {
+        return out
+    }
+    if !v.check_ok {
+        if v.check_diagnostics.len() == 0 {
+            out.push("check: failed without diagnostics")
+        }
+        for d in v.check_diagnostics {
+            out.push("check: ${d}")
+        }
+    }
+    if !v.lint_ok && v.check_ok {
+        if v.lint_findings.len() == 0 {
+            out.push("lint: failed without findings")
+        }
+        for f in v.lint_findings {
+            out.push("lint: ${f}")
+        }
+    }
+    if !v.style_ok {
+        for s in v.style_issues {
+            out.push("style: ${s}")
+        }
+    }
+    if v.test_error.len() > 0 {
+        out.push("tests: ${v.test_error}")
+    }
+    out
+}
+
+@derive(Copy)
+pub struct ValidateOptions {
+    pub require_tests: bool,
+    pub strict_advice: bool,
+    pub keep_work: bool,
+}
+
+pub struct Options {
+    pub command: str,
+    pub out: str,
+    pub blood: str,
+    pub cc: str,
+    pub work: str,
+    pub require_tests: bool,
+    pub strict_advice: bool,
+    pub keep_work: bool,
+    pub quiet: bool,
+}
+
+pub fn Options.defaults() -> Options {
+    Options {
+        command: "help",
+        out: "dataset",
+        blood: "",
+        cc: "",
+        work: "",
+        require_tests: true,
+        strict_advice: false,
+        keep_work: false,
+        quiet: false,
+    }
+}
+
+pub fn ValidateOptions.from(opts: Options) -> ValidateOptions {
+    ValidateOptions {
+        require_tests: opts.require_tests,
+        strict_advice: opts.strict_advice,
+        keep_work: opts.keep_work,
+    }
+}
+
+// ---- file-system helpers that convert toolchain errors into `Failure` ----
+
+pub fn read_text_file(p: str) -> str needs { std.sys.Fs } fails { Failure } {
+    std.sys.Fs.read_text(p) catch {
+        std.sys.IoError { path, kind } => fail Failure { message: "cannot read ${path}: ${kind}" },
+        std.Malformed { .. } => fail Failure { message: "file is not valid UTF-8: ${p}" },
+    }
+}
+
+pub fn write_text_file(p: str, text: str) needs { std.sys.Fs } fails { Failure } {
+    std.sys.write_text(p, text) catch {
+        std.sys.IoError { path, kind } => fail Failure { message: "cannot write ${path}: ${kind}" },
+    }
+}
+
+pub fn make_dir_all(p: str) needs { std.sys.Fs } fails { Failure } {
+    std.sys.Fs.make_dir_all(p) catch {
+        std.sys.IoError { path, kind } => fail Failure { message: "cannot create directory ${path}: ${kind}" },
+    }
+}
+
+pub fn path_exists(p: str) -> bool needs { std.sys.Fs } {
+    std.sys.Fs.exists(p) catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+pub fn remove_file_quiet(p: str) -> bool needs { std.sys.Fs } {
+    try {
+        std.sys.Fs.remove(p)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+pub fn remove_tree_quiet(p: str) -> bool needs { std.sys.Fs } {
+    try {
+        std.sys.Fs.remove_tree(p)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+}
+
+pub fn say(s: str) needs { std.sys.Stdio } {
+    std.sys.Stdio.write_out("${s}\n") ?? ()
+}
+
+pub fn say_err(s: str) needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(s)
+}

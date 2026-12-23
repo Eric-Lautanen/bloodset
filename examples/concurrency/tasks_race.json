@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "tasks_race",
+  "title": "Race for the first success",
+  "difficulty": "expert",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "race",
+    "errors"
+  ],
+  "prompt": "Define a Copy failure struct `ArmError { code: u64 }` and a function `first_success() -> u64 needs { std.tasks.Tasks } fails { ArmError }` that uses `race_ok` with one failing arm and one successful arm. Test under `provide { std.tasks.Tasks.Deterministic }` that the success wins.",
+  "body": "@derive(Copy)\npriv struct ArmError {\n    code: u64,\n}\n\npriv fn first_success() -> u64 needs { std.tasks.Tasks } fails { ArmError } {\n    race_ok {\n        { fail ArmError { code: 1 } },\n        41,\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"race_ok keeps the first success\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let winner = first_success()?\n        assert winner == 41\n    }\n}\n\ntest \"race_ok raises the failure when every arm fails\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let code = try {\n            let _ = all_fail()?\n            0\n        } catch {\n            ArmError { code } => code,\n        }\n        assert code == 7\n    }\n}\n\npriv fn all_fail() -> u64 needs { std.tasks.Tasks } fails { ArmError } {\n    race_ok {\n        { fail ArmError { code: 7 } },\n        { fail ArmError { code: 9 } },\n    }\n}\n"
+}

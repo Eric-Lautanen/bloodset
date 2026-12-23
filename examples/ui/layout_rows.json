@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "layout_rows",
+  "title": "Row and column layout navigation",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "layout",
+    "state"
+  ],
+  "prompt": "Build a small list navigator: `Msg { Up, Down }`, `State { index, total }`, `apply` clamps `index` to `0..total`, and `draw` places Up/Down buttons in a `v.row` inside a `v.col` with a position label. Test clamping and a headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Up, Down }\n\n@derive(Copy)\npub struct State { pub index: u64, pub total: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Up => {\n            if s.index > 0 {\n                s.index -= 1\n            }\n        },\n        .Down => {\n            if s.index + 1 < s.total {\n                s.index += 1\n            }\n        },\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 6.0 }) { mut v =>\n        v.row(\"nav\", ui.Box { gap: 6.0 }) { mut v =>\n            v.button(\"up\", \"Up\", .Up)\n            v.button(\"down\", \"Down\", .Down)\n        }\n        v.text(\"pos\", \"Item ${s.index + 1} of ${s.total}\", ui.StyleId.none())\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"navigation clamps at the ends\" {\n    let s = State { index: 0, total: 3 }\n    apply(mut s, .Up)\n    assert s.index == 0\n    apply(mut s, .Down)\n    apply(mut s, .Down)\n    apply(mut s, .Down)\n    assert s.index == 2\n}\n\ntest \"row and column layout renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { index: 1, total: 3 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

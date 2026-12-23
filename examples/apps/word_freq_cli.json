@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "word_freq_cli",
+  "title": "Word frequency report",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "strings",
+    "map"
+  ],
+  "prompt": "Write `normalize_word` (lowercase ASCII alphanumerics only), `count_words` returning a `Map<str, u64>`, and `format_report` producing one `word: count` line per entry. Wire them from `main` and test them.",
+  "body": "pub fn normalize_word(raw: str) -> str {\n    let trimmed = raw.trim()\n    let out = std.bytes.Bytes.new()\n    let i = 0\n    while i < trimmed.len() {\n        let b = trimmed.byte(i)\n        let lower = if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }\n        let keep = (lower >= 97u8 && lower <= 122u8) || (lower >= 48u8 && lower <= 57u8)\n        if keep {\n            out.push_byte(lower)\n        }\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn count_words(text: str) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    for raw in text.split(\" \") {\n        let word = normalize_word(raw)\n        if word.len() > 0 {\n            let next = (counts.lookup(word) ?? 0) + 1\n            counts.insert(move word, next)\n        }\n    }\n    counts\n}\n\npub fn format_report(counts: Map<str, u64>) -> str {\n    let lines: Vec<str> = []\n    for key in counts.keys_view() {\n        let n = counts.lookup(key) ?? 0\n        lines.push(\"${key}: ${n}\")\n    }\n    std.text.join(lines, \"\\n\")\n}\n\npub fn main() -> u8 {\n    let counts = count_words(\"The cat, and the hat!\")\n    let _ = format_report(counts)\n    0\n}\n\ntest \"normalize_word strips punctuation and case\" {\n    assert normalize_word(\"  Hello,\") == \"hello\"\n    assert normalize_word(\"A1!\") == \"a1\"\n    assert normalize_word(\"...\") == \"\"\n}\n\ntest \"count_words tallies repeated words\" {\n    let counts = count_words(\"the cat, and the hat\")\n    assert (counts.lookup(\"the\") ?? 0) == 2\n    assert (counts.lookup(\"cat\") ?? 0) == 1\n    assert (counts.lookup(\"and\") ?? 0) == 1\n    assert (counts.lookup(\"hat\") ?? 0) == 1\n    assert counts.len() == 4\n}\n\ntest \"format_report prints one line per word\" {\n    let counts = count_words(\"red red blue\")\n    let report = format_report(counts)\n    assert report.contains(\"red: 2\")\n    assert report.contains(\"blue: 1\")\n}\n"
+}

@@ -1,0 +1,271 @@
+namespace dataset_pipeline
+
+pub struct Toolchain {
+    pub blood: str,
+    pub blood_cc: str,
+    pub fmt_available: bool,
+    pub version: str,
+}
+
+pub struct Capture {
+    pub spawned: bool,
+    pub code: i64,
+    pub stdout: str,
+    pub stderr: str,
+}
+
+pub fn discover_toolchain(blood_arg: str, cc_arg: str) -> Toolchain needs { std.sys.Env, std.sys.Process, std.sys.Fs } fails { Failure } {
+    let blood = resolve_blood(blood_arg)?
+    let cc = resolve_cc(cc_arg)
+    let tc = Toolchain { blood, blood_cc: cc, fmt_available: false, version: "" }
+    let cap = run_capture(tc, "", ["--version"])
+    if !cap.spawned {
+        fail Failure { message: "cannot run blood (${tc.blood}): ${cap.stderr}" }
+    }
+    if cap.code != 0 {
+        fail Failure { message: "blood --version exited ${cap.code}: ${cap.stdout.trim()} ${cap.stderr.trim()}" }
+    }
+    tc.version = cap.stdout.trim().clone()
+    // Blood 0.0.19 has no `fmt` verb ("formatting is not implemented yet"), so
+    // style is enforced by the pipeline's own deterministic `style_check`.
+    tc
+}
+
+fn resolve_blood(arg: str) -> str needs { std.sys.Env, std.sys.Fs } fails { Failure } {
+    if arg.len() > 0 {
+        if !path_exists(arg) {
+            fail Failure { message: "--blood path does not exist: ${arg}" }
+        }
+        return arg.clone()
+    }
+    let env_bin = std.sys.Env.var("BLOOD_BIN") ?? ""
+    if env_bin.len() > 0 && path_exists(env_bin) {
+        return env_bin
+    }
+    let local = std.sys.Env.var("LOCALAPPDATA") ?? ""
+    if local.len() > 0 {
+        let p1 = std.path.join(local, "Programs")
+        let p2 = std.path.join(p1, "Blood")
+        let p3 = std.path.join(p2, "bin")
+        let exe = std.path.join(p3, "blood.exe")
+        if path_exists(exe) {
+            return exe
+        }
+    }
+    "blood"
+}
+
+fn resolve_cc(arg: str) -> str needs { std.sys.Env, std.sys.Fs } {
+    if arg.len() > 0 && path_exists(arg) {
+        return arg.clone()
+    }
+    let env_cc = std.sys.Env.var("BLOOD_CC") ?? ""
+    if env_cc.len() > 0 && path_exists(env_cc) {
+        return env_cc
+    }
+    let llvm = "C:\\Program Files\\LLVM\\bin\\clang.exe"
+    if path_exists(llvm) {
+        return llvm
+    }
+    ""
+}
+
+pub fn run_capture(tc: Toolchain, dir: str, args: [str]) -> Capture needs { std.sys.Process, std.sys.Env } {
+    let cmd = std.sys.command(tc.blood)
+    for a in args {
+        std.sys.arg(mut cmd, a)
+    }
+    if dir.len() > 0 {
+        std.sys.in_dir(mut cmd, dir)
+    }
+    if tc.blood_cc.len() > 0 {
+        let entries: Vec<str> = []
+        for pair in std.sys.Env.vars() {
+            if pair.0 != "BLOOD_CC" {
+                entries.push("${pair.0}=${pair.1}")
+            }
+        }
+        entries.push("BLOOD_CC=${tc.blood_cc}")
+        cmd.env = .Some(entries)
+    }
+    try {
+        let out = std.sys.run_bytes(cmd, 0u64)?
+        let code = match out.status {
+            std.sys.Exit.Code { code } => code.to_i64(),
+            std.sys.Exit.Signal { number } => 128i64 + number.to_i64(),
+            std.sys.Exit.Unknown => -1i64,
+        }
+        let spawned = out.spawn is .None
+        let stdout = std.text.from_utf8_lossy(out.stdout)
+        let stderr_text = if spawned {
+            std.text.from_utf8_lossy(out.stderr)
+        } else {
+            "failed to start ${tc.blood}"
+        }
+        Capture { spawned, code, stdout, stderr: stderr_text }
+    } catch {
+        std.sys.IoError { path, kind } => Capture { spawned: false, code: -1, stdout: "", stderr: "${path}: ${kind}" },
+    }
+}
+
+// ---- Blood `--json` output parsers ----
+
+pub struct CheckReport {
+    pub ok: bool,
+    pub diagnostics: Vec<str>,
+    pub error: str,
+}
+
+pub fn parse_check_report(stdout: str) -> Option<CheckReport> {
+    let t = stdout.trim()
+    if !t.starts_with("{") {
+        return .None
+    }
+    try {
+        let cur = std.json.Cursor.new(std.bytes.of_str(t))
+        let ok = cur.opt_bool("ok")? ?? false
+        let diags: Vec<str> = []
+        if cur.opt_field("diagnostics")? is .Some(dc) {
+            let it = dc
+            while it.next_elem()? is .Some(elem) {
+                diags.push(elem.as_str()?)
+            }
+        }
+        let error = cur.opt_str("message")? ?? ""
+        .Some(CheckReport { ok, diagnostics: diags, error })
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+}
+
+pub struct LintFinding {
+    pub rule: str,
+    pub severity: str,
+    pub def_name: str,
+    pub file: str,
+    pub line: u64,
+    pub message: str,
+    pub suggestion: str,
+}
+
+pub struct LintReport {
+    pub count: u64,
+    pub warnings: u64,
+    pub advice: u64,
+    pub findings: Vec<LintFinding>,
+}
+
+pub fn parse_lint_report(stdout: str) -> Option<LintReport> {
+    let t = stdout.trim()
+    if !t.starts_with("{") {
+        return .None
+    }
+    try {
+        let cur = std.json.Cursor.new(std.bytes.of_str(t))
+        if cur.opt_field("findings")? is .None {
+            return .None
+        }
+        let count = cur.opt_u64("count")? ?? 0
+        let warnings = cur.opt_u64("warnings")? ?? 0
+        let advice = cur.opt_u64("advice")? ?? 0
+        let findings: Vec<LintFinding> = []
+        if cur.opt_field("findings")? is .Some(fc) {
+            let it = fc
+            while it.next_elem()? is .Some(elem) {
+                let rule = elem.opt_str("rule")? ?? "?"
+                let severity = elem.opt_str("severity")? ?? ""
+                let def_name = elem.opt_str("def_name")? ?? ""
+                let message = elem.opt_str("message")? ?? ""
+                let suggestion = elem.opt_str("suggestion")? ?? ""
+                let file = ""
+                let line: u64 = 0
+                if elem.opt_field("span")? is .Some(sp) {
+                    file = sp.opt_str("file")? ?? ""
+                    line = sp.opt_u64("line")? ?? 0
+                }
+                findings.push(LintFinding { rule, severity, def_name, file, line, message, suggestion })
+            }
+        }
+        .Some(LintReport { count, warnings, advice, findings })
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+}
+
+pub struct TestChoice {
+    pub name: str,
+    pub stop: str,
+    pub detail: str,
+    pub refusal: str,
+}
+
+pub struct TestReport {
+    pub ok: bool,
+    pub passed: u64,
+    pub failed: u64,
+    pub refused: u64,
+    pub choices: Vec<TestChoice>,
+    pub request_error: str,
+    pub parse_error: str,
+}
+
+pub fn parse_test_report(stdout: str) -> TestReport {
+    let t = stdout.trim()
+    let empty: Vec<TestChoice> = []
+    if !t.starts_with("{") {
+        return TestReport { ok: false, passed: 0, failed: 0, refused: 0, choices: empty, request_error: "", parse_error: "test did not emit JSON: ${last_lines(t, 3)}" }
+    }
+    try {
+        let cur = std.json.Cursor.new(std.bytes.of_str(t))
+        let ok = cur.opt_bool("ok")? ?? false
+        let passed = cur.opt_u64("passed")? ?? 0
+        let failed = cur.opt_u64("failed")? ?? 0
+        let refused = cur.opt_u64("refused")? ?? 0
+        let choices: Vec<TestChoice> = []
+        if cur.opt_field("choices")? is .Some(cc) {
+            let it = cc
+            while it.next_elem()? is .Some(elem) {
+                let name = elem.opt_str("name")? ?? ""
+                let refusal = elem.opt_str("refusal")? ?? ""
+                let stop = ""
+                let detail = ""
+                if elem.opt_field("observation")? is .Some(obs) {
+                    stop = obs.opt_str("stop")? ?? ""
+                    detail = obs.opt_str("detail")? ?? ""
+                }
+                choices.push(TestChoice { name, stop, detail, refusal })
+            }
+        }
+        let request_error = ""
+        if cur.opt_field("refusals")? is .Some(rc) {
+            let rit = rc
+            while rit.next_elem()? is .Some(elem) {
+                let name = elem.opt_str("name")? ?? ""
+                let why = elem.opt_str("why")? ?? ""
+                if name == "request" && why.len() > 0 && request_error.len() == 0 {
+                    request_error = why
+                }
+            }
+        }
+        TestReport { ok, passed, failed, refused, choices, request_error, parse_error: "" }
+    } catch {
+        std.json.Bad { .. } => TestReport { ok: false, passed: 0, failed: 0, refused: 0, choices: empty, request_error: "", parse_error: "cannot parse test JSON: ${last_lines(t, 3)}" },
+    }
+}
+
+pub fn last_lines(text: str, n: u64) -> str {
+    let lines = text.split("\n")
+    let kept: Vec<str> = []
+    for i in 0..lines.len() {
+        let t = lines[i].trim()
+        if t.len() > 0 {
+            kept.push(t.clone())
+        }
+    }
+    let start = if kept.len() > n { kept.len() - n } else { 0 }
+    let tail: Vec<str> = []
+    for i in start..kept.len() {
+        tail.push(kept[i].clone())
+    }
+    std.text.join(tail, " / ")
+}

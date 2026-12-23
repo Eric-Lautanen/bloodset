@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "ini_parser",
+  "title": "INI key-value parser",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "strings",
+    "tuples"
+  ],
+  "prompt": "Parse an INI-style text into `Ini { entries: Vec<(str, str)> }`: skip blank lines and `#`/`;` comments, split on the first `=`, trim both sides, ignore keys without `=`. Provide `parse_ini` and `get`.",
+  "body": "pub struct Ini { pub entries: Vec<(str, str)> }\n\npub fn parse_ini(text: str) -> Ini {\n    let entries: Vec<(str, str)> = []\n    for raw in text.split(\"\\n\") {\n        let line = raw.trim()\n        if line.len() > 0 && !line.starts_with(\"#\") && !line.starts_with(\";\") {\n            let eq: u64 = line.find(\"=\") ?? 999999999\n            if eq < line.len() {\n                let key = line[0..eq].trim()\n                let value = line[eq + 1..line.len()].trim()\n                if key.len() > 0 {\n                    entries.push((key.clone(), value.clone()))\n                }\n            }\n        }\n    }\n    Ini { entries }\n}\n\npub fn get(ini: Ini, key: str) -> Option<str> {\n    for pair in ini.entries {\n        if pair.0 == key {\n            return .Some(pair.1.clone())\n        }\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let ini = parse_ini(\"host=localhost\\nport=8080\\n\")\n    let _ = get(ini, \"host\")\n    0\n}\n\ntest \"parse_ini reads key value pairs\" {\n    let ini = parse_ini(\"# comment\\nhost = localhost\\nport=8080\\n\\nempty=\\n\")\n    assert ini.entries.len() == 3\n    assert (get(ini, \"host\") ?? \"\") == \"localhost\"\n    assert (get(ini, \"port\") ?? \"\") == \"8080\"\n    assert (get(ini, \"empty\") ?? \"x\") == \"\"\n    assert get(ini, \"missing\") is .None\n}\n\ntest \"lines without equals are ignored\" {\n    let ini = parse_ini(\"just words\\n=novalue\\nkey=value\\n\")\n    assert ini.entries.len() == 1\n    assert (get(ini, \"key\") ?? \"\") == \"value\"\n}\n\ntest \"only the first equals splits the value\" {\n    let ini = parse_ini(\"query=a=b=c\\n\")\n    assert (get(ini, \"query\") ?? \"\") == \"a=b=c\"\n}\n"
+}

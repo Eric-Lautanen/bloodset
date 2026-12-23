@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "loops",
+  "title": "Sum numbers with a while loop",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "while"
+  ],
+  "prompt": "Write a Blood function `sum_to(n: u64) -> u64` that sums the integers from 1 through n using a `while` loop, and a function `factorial(n: u64) -> u64` using a `for` range loop. Test both.",
+  "body": "pub fn sum_to(n: u64) -> u64 {\n    let total: u64 = 0\n    let i: u64 = 1\n    while i <= n {\n        total += i\n        i += 1\n    }\n    total\n}\n\npub fn factorial(n: u64) -> u64 {\n    let result: u64 = 1\n    for i in 1..=n {\n        result *= i\n    }\n    result\n}\n\npub fn main() -> u8 {\n    let _ = sum_to(10)\n    let _ = factorial(5)\n    0\n}\n\ntest \"sum_to adds a range\" {\n    assert sum_to(0) == 0\n    assert sum_to(5) == 15\n    assert sum_to(100) == 5050\n}\n\ntest \"factorial multiplies a range\" {\n    assert factorial(0) == 1\n    assert factorial(1) == 1\n    assert factorial(5) == 120\n}\n"
+}

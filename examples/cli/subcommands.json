@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "subcommands",
+  "title": "Subcommand enum with per-action options",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "subcommands",
+    "derive"
+  ],
+  "prompt": "Model a notes tool as a `@derive(cli.Command)` enum with `Add { text }`, `List { limit }` and `Clear` subcommands. Write `summarize`, parse argv in `main`, and test each subcommand, a missing subcommand error and subcommand help text.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"notes\", about: \"A tiny notes tool\")\npub enum Command {\n    @cli.Command(help: \"Add a note\")\n    Add {\n        @cli.Command(positional: true, help: \"Note text\")\n        text: str,\n    },\n    @cli.Command(help: \"List notes\")\n    List {\n        @cli.Command(short: \"l\", help: \"Only this many\", default: \"10\")\n        limit: u64,\n    },\n    @cli.Command(help: \"Remove every note\")\n    Clear,\n}\n\npub fn summarize(cmd: Command) -> str {\n    match cmd {\n        .Add { text } => \"add:${text}\",\n        .List { limit } => \"list:${limit}\",\n        .Clear => \"clear\",\n    }\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = provide { std.sys.SystemEnv } { std.os.args() }\n    let parsed: Option<Command> = try {\n        Option.Some(cli.parse<Command>(argv)?)\n    } catch {\n        cli.Usage { .. } => Option.None,\n    }\n    match parsed {\n        .Some(c) => {\n            let _ = summarize(c)\n            0u8\n        },\n        .None => 2u8,\n    }\n}\n\ntest \"subcommands parse their own options\" {\n    let a: Command = cli.parse<Command>([\"add\", \"buy milk\"])?\n    assert summarize(a) == \"add:buy milk\"\n    let l: Command = cli.parse<Command>([\"list\", \"-l\", \"5\"])?\n    assert summarize(l) == \"list:5\"\n    let c: Command = cli.parse<Command>([\"clear\"])?\n    assert summarize(c) == \"clear\"\n}\n\ntest \"missing subcommand is a usage error\" {\n    let none: Vec<str> = []\n    let missing: bool = try {\n        let _ = cli.parse<Command>(none)?\n        false\n    } catch {\n        cli.Usage { .. } => true,\n    }\n    assert missing\n}\n\ntest \"subcommand help names each action\" {\n    let spec: cli.Spec = cli.describe<Command>(\"\")\n    let page: str = cli.help(spec, cli.ROOT_CMD, cli.HelpLevel.Long)\n    assert page.contains(\"add\") && page.contains(\"list\") && page.contains(\"clear\")\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "civil_dates",
+  "title": "Civil date arithmetic",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "dates",
+    "stdlib"
+  ],
+  "prompt": "Use `std.time` to parse ISO dates, add days across month and year boundaries, report weekdays, and check month lengths including leap years. Reject invalid dates like 2023-02-29.",
+  "body": "pub fn iso_after_days(start: str, days: i64) -> str fails { std.Malformed } {\n    let d = std.time.parse_date(start)?\n    std.time.format_date(std.time.add_days(d, days))\n}\n\npub fn weekday_of(date: str) -> str fails { std.Malformed } {\n    let d = std.time.parse_date(date)?\n    std.time.weekday_long(std.time.weekday(d))\n}\n\npub fn month_length(year: i32, month: std.time.Month) -> u8 {\n    std.time.days_in_month(year, month)\n}\n\npub fn main() -> u8 {\n    let _ = try {\n        iso_after_days(\"2024-01-01\", 60)?\n    } catch {\n        std.Malformed { .. } => \"invalid\",\n    }\n    let _ = try {\n        weekday_of(\"2024-01-01\")?\n    } catch {\n        std.Malformed { .. } => \"invalid\",\n    }\n    let _ = month_length(2024, 2)\n    0\n}\n\ntest \"leap years add February 29\" {\n    assert month_length(2024, 2) == 29\n    assert month_length(2023, 2) == 28\n    assert month_length(1900, 2) == 28\n    assert month_length(2000, 2) == 29\n}\n\ntest \"adding days crosses month and year boundaries\" {\n    assert iso_after_days(\"2024-01-01\", 60)? == \"2024-03-01\"\n    assert iso_after_days(\"2023-12-31\", 1)? == \"2024-01-01\"\n    assert iso_after_days(\"2024-03-01\", -1)? == \"2024-02-29\"\n}\n\ntest \"weekday names come from the civil date\" {\n    assert weekday_of(\"2024-01-01\")? == \"Monday\"\n    assert weekday_of(\"2024-01-06\")? == \"Saturday\"\n    assert weekday_of(\"2024-01-07\")? == \"Sunday\"\n}\n\ntest \"invalid dates are rejected\" {\n    let bad = try {\n        std.time.parse_date(\"2023-02-29\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

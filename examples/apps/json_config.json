@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "json_config",
+  "title": "JSON config with defaults",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "json",
+    "config"
+  ],
+  "prompt": "Define a `@derive(std.Json)` `ServerConfig { host, port, debug }` with field defaults, a `default_config`, `load_config` that falls back to defaults on bad JSON, `save_config`, and `endpoint`. Test partial JSON, round-trips and malformed input.",
+  "body": "@derive(std.Json)\npub struct ServerConfig {\n    pub host: str = \"127.0.0.1\",\n    pub port: u64 = 8080,\n    pub debug: bool = false,\n}\n\npub fn default_config() -> ServerConfig {\n    ServerConfig { host: \"127.0.0.1\", port: 8080, debug: false }\n}\n\npub fn load_config(text: str) -> ServerConfig {\n    let decoded: Option<ServerConfig> = try {\n        .Some(std.json.decode<ServerConfig>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n    decoded ?? default_config()\n}\n\npub fn save_config(cfg: ServerConfig) -> str {\n    std.json.encode(cfg)\n}\n\npub fn endpoint(cfg: ServerConfig) -> str {\n    let scheme = if cfg.debug { \"http\" } else { \"https\" }\n    \"${scheme}://${cfg.host}:${cfg.port}\"\n}\n\npub fn main() -> u8 {\n    let cfg = load_config(\"{}\")\n    let _ = endpoint(cfg)\n    let _ = save_config(cfg)\n    0\n}\n\ntest \"missing fields take their defaults\" {\n    let cfg = load_config(\"{\\\"port\\\":9000}\")\n    assert cfg.host == \"127.0.0.1\"\n    assert cfg.port == 9000\n    assert !cfg.debug\n}\n\ntest \"load and save round-trip\" {\n    let cfg = load_config(\"{\\\"host\\\":\\\"example.com\\\",\\\"port\\\":443,\\\"debug\\\":true}\")\n    assert endpoint(cfg) == \"http://example.com:443\"\n    let again = load_config(save_config(cfg))\n    assert again.host == \"example.com\"\n    assert again.port == 443\n    assert again.debug\n}\n\ntest \"bad json falls back to defaults\" {\n    let cfg = load_config(\"not json\")\n    assert cfg.port == 8080\n    assert endpoint(cfg) == \"https://127.0.0.1:8080\"\n}\n"
+}

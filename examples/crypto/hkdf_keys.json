@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "hkdf_keys",
+  "title": "Derive keys with HKDF-SHA-256",
+  "difficulty": "advanced",
+  "tags": [
+    "crypto",
+    "hkdf",
+    "keys"
+  ],
+  "prompt": "Write `derive` that extracts a PRK with `std.crypto.hkdf_sha256_extract` and expands it to the requested length. Test determinism, different info producing different keys, empty salt/info and the OutputTooLong failure.",
+  "body": "pub fn derive(ikm: str, salt: str, info: str, len: u64) -> Vec<u8> fails { std.crypto.HkdfError } {\n    let i: [u8] = ikm\n    let s: [u8] = salt\n    let f: [u8] = info\n    let prk: [u8; 32] = std.crypto.hkdf_sha256_extract(s, i)\n    std.crypto.hkdf_sha256_expand(prk, f, len)?\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        derive(\"password\", \"salt\", \"context\", 32u64)?.len() == 32u64\n    } catch {\n        std.crypto.HkdfError.OutputTooLong => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"same inputs derive the same key\" {\n    let a = derive(\"password\", \"salt\", \"context\", 32u64)?\n    let b = derive(\"password\", \"salt\", \"context\", 32u64)?\n    assert a.len() == 32u64 && a == b\n}\n\ntest \"different info yields a different key\" {\n    let a = derive(\"password\", \"salt\", \"context-a\", 32u64)?\n    let b = derive(\"password\", \"salt\", \"context-b\", 32u64)?\n    assert a != b\n}\n\ntest \"empty salt and empty info are accepted\" {\n    let k = derive(\"ikm\", \"\", \"\", 16u64)?\n    assert k.len() == 16u64\n}\n\ntest \"oversized output fails with OutputTooLong\" {\n    let too_long: bool = try {\n        let _ = derive(\"ikm\", \"salt\", \"info\", 9000u64)?\n        false\n    } catch {\n        std.crypto.HkdfError.OutputTooLong => true,\n    }\n    assert too_long\n}\n"
+}

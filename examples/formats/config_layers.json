@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "config_layers",
+  "title": "Layered configuration with provenance",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "config",
+    "env"
+  ],
+  "prompt": "Use the `config` package's `Loader` to layer defaults, a `.env` string and override pairs, then read required values with `Snapshot.require`. Test precedence (defaults < dotenv < overrides) and a missing key failing with `config.Error`.",
+  "body": "pub fn load_settings(\n    move defaults: Vec<(str, str)>,\n    dotenv: str,\n    move overrides: Vec<(str, str)>,\n) -> (str, u64) fails { config.Error } {\n    let loader: config.Loader = config.Loader.new()\n        .with_defaults(move defaults)\n        .with_dotenv_str(dotenv, \".env\")\n        .with_override_pairs(move overrides)\n    let snap: config.Snapshot = loader.finish()?\n    let host: str = snap.require<str>(\"HOST\")?\n    let port: u64 = snap.require<u64>(\"PORT\")?\n    (host, port)\n}\n\npub fn main() -> u8 {\n    let defaults: Vec<(str, str)> = [(\"HOST\", \"localhost\"), (\"PORT\", \"8080\")]\n    let overrides: Vec<(str, str)> = [(\"PORT\", \"9100\")]\n    let got = try {\n        load_settings(move defaults, \"HOST=staging.internal\\nPORT=9000\\n\", move overrides)?\n    } catch {\n        config.Error { .. } => (\"\", 0u64),\n    }\n    let (host, port) = got\n    if host == \"staging.internal\" && port == 9100u64 { 0u8 } else { 1u8 }\n}\n\ntest \"defaults fill gaps and overrides win\" {\n    let defaults: Vec<(str, str)> = [(\"HOST\", \"localhost\"), (\"PORT\", \"8080\")]\n    let none: Vec<(str, str)> = []\n    let (host, port) = load_settings(move defaults, \"HOST=staging.internal\\n\", move none)?\n    assert host == \"staging.internal\" && port == 8080u64\n}\n\ntest \"dotenv beats defaults\" {\n    let defaults: Vec<(str, str)> = [(\"HOST\", \"localhost\"), (\"PORT\", \"8080\")]\n    let none: Vec<(str, str)> = []\n    let (host, port) = load_settings(move defaults, \"PORT=9000\\n\", move none)?\n    assert host == \"localhost\" && port == 9000u64\n}\n\ntest \"missing required keys fail with a config error\" {\n    let none: Vec<(str, str)> = []\n    let empty: Vec<(str, str)> = []\n    let missing: bool = try {\n        let _ = load_settings(move none, \"\", move empty)?\n        false\n    } catch {\n        config.Error { .. } => true,\n    }\n    assert missing\n}\n",
+  "manifest": "deps: [Dep { name: \"config\", source: .Blood, caps: [.Env, .Fs] }]"
+}

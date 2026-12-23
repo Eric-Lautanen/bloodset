@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "float_math",
+  "title": "Floating point helpers",
+  "difficulty": "beginner",
+  "tags": [
+    "math",
+    "floats",
+    "stdlib"
+  ],
+  "prompt": "Write `average` over `Vec<f64>`, `clamp_unit` using `std.num.clamp`, `safe_ratio` guarding with `std.f64.is_finite`, and `parse_float` using `std.num.parse_f64` with a `??` default.",
+  "body": "pub fn average(xs: Vec<f64>) -> f64 {\n    if xs.len() == 0 {\n        return 0.0\n    }\n    let sum: f64 = 0.0\n    for x in xs {\n        sum += x\n    }\n    sum / xs.len().to_f64()\n}\n\npub fn clamp_unit(x: f64) -> f64 {\n    std.num.clamp(x, 0.0, 1.0)\n}\n\npub fn safe_ratio(a: f64, b: f64) -> f64 {\n    if std.f64.is_finite(b) && b != 0.0 {\n        a / b\n    } else {\n        0.0\n    }\n}\n\npub fn parse_float(s: str) -> f64 {\n    std.num.parse_f64(s.trim()) ?? 0.0\n}\n\npub fn main() -> u8 {\n    let xs: Vec<f64> = [1.0, 2.0, 3.0]\n    let _ = average(xs)\n    let _ = clamp_unit(1.5)\n    let _ = safe_ratio(1.0, 0.0)\n    let _ = parse_float(\"2.5\")\n    0\n}\n\ntest \"average sums and divides\" {\n    let xs: Vec<f64> = [2.0, 4.0, 6.0]\n    assert average(xs) == 4.0\n    let none: Vec<f64> = []\n    assert average(none) == 0.0\n}\n\ntest \"clamp bounds a value to the unit interval\" {\n    assert clamp_unit(-3.0) == 0.0\n    assert clamp_unit(0.25) == 0.25\n    assert clamp_unit(9.0) == 1.0\n}\n\ntest \"safe_ratio avoids division by zero\" {\n    assert safe_ratio(1.0, 4.0) == 0.25\n    assert safe_ratio(1.0, 0.0) == 0.0\n}\n\ntest \"parse_float reads decimal text\" {\n    assert parse_float(\" 3.5 \") == 3.5\n    assert parse_float(\"nope\") == 0.0\n}\n"
+}

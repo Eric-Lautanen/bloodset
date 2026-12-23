@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "if_else",
+  "title": "Classify a number with if/else",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "control-flow",
+    "if"
+  ],
+  "prompt": "Write a Blood function `classify(n: i64) -> str` that returns `\"negative\"`, `\"zero\"`, or `\"positive\"` using if/else chains, and test all three branches.",
+  "body": "pub fn classify(n: i64) -> str {\n    if n < 0 {\n        \"negative\"\n    } else if n == 0 {\n        \"zero\"\n    } else {\n        \"positive\"\n    }\n}\n\npub fn main() -> u8 {\n    let _ = classify(0)\n    0\n}\n\ntest \"classify covers all signs\" {\n    assert classify(-5) == \"negative\"\n    assert classify(0) == \"zero\"\n    assert classify(7) == \"positive\"\n}\n"
+}

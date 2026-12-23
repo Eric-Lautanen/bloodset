@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "match_values",
+  "title": "Pattern matching with match",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "match",
+    "control-flow"
+  ],
+  "prompt": "Write Blood functions `describe(n: u64) -> str` using literal match arms and `sign_label(n: i64) -> str` using a match guard, then test each branch.",
+  "body": "pub fn describe(n: u64) -> str {\n    match n {\n        0 => \"zero\",\n        1 => \"one\",\n        2 => \"two\",\n        _ => \"many\",\n    }\n}\n\npub fn sign_label(n: i64) -> str {\n    match n {\n        x if x < 0 => \"negative\",\n        0 => \"zero\",\n        _ => \"positive\",\n    }\n}\n\npub fn main() -> u8 {\n    let _ = describe(2)\n    let _ = sign_label(-1)\n    0\n}\n\ntest \"describe matches small literals\" {\n    assert describe(0) == \"zero\"\n    assert describe(1) == \"one\"\n    assert describe(2) == \"two\"\n    assert describe(99) == \"many\"\n}\n\ntest \"sign_label uses a guard\" {\n    assert sign_label(-10) == \"negative\"\n    assert sign_label(0) == \"zero\"\n    assert sign_label(10) == \"positive\"\n}\n"
+}

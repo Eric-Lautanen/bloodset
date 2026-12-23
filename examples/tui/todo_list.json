@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "todo_list",
+  "title": "Terminal UI todo counters",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "state",
+    "buttons"
+  ],
+  "prompt": "Build a terminal UI todo panel: `Msg { Add, Clear }`, `State { done, pending }`, `draw` with a bold Done line, a Pending line and two buttons, and `update` moving one pending item to done on `.Add` and resetting on `.Clear`. Test through `tui.TestApp` button presses and direct `update` calls.",
+  "body": "@derive(Copy)\npub enum Msg { Add, Clear }\n\n@derive(Copy)\npub struct State { pub done: u64, pub pending: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Done: ${s.done}\", .{ bold: true })\n        v.text(\"Pending: ${s.pending}\", .{ bold: false })\n        v.button(\"add\", \"Complete one\", .Add)\n        v.button(\"clear\", \"Reset\", .Clear)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Add => {\n            if s.pending > 0 {\n                s.pending -= 1\n                s.done += 1\n            }\n            .Redraw\n        },\n        .Clear => {\n            s.done = 0\n            s.pending = 3\n            .Redraw\n        },\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"completing an item moves it to done\" {\n    let state = State { done: 0, pending: 3 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.done == 1 && state.pending == 2\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Done: 1\")\n    assert app.contains(\"Pending: 2\")\n}\n\ntest \"reset restores pending items\" {\n    let state = State { done: 2, pending: 1 }\n    update(mut state, .Clear)\n    assert state.done == 0 && state.pending == 3\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

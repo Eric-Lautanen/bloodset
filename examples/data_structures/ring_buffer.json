@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "ring_buffer",
+  "title": "Fixed-capacity ring buffer",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "ring-buffer",
+    "generics"
+  ],
+  "prompt": "Implement a fixed-capacity FIFO ring buffer `Ring { slots, head, len }`: `new_ring(capacity)`, `ring_push` returning false when full, and `ring_pop` returning `Option<u64>`; overwrite behavior is avoided by rejecting pushes when full.",
+  "body": "pub struct Ring { pub slots: Vec<u64>, pub head: u64, pub len: u64 }\n\npub fn new_ring(capacity: u64) -> Ring {\n    let slots: Vec<u64> = []\n    let i = 0\n    while i < capacity {\n        slots.push(0)\n        i += 1\n    }\n    Ring { slots, head: 0, len: 0 }\n}\n\npub fn ring_push(mut r: Ring, value: u64) -> bool {\n    if r.len == r.slots.len() {\n        return false\n    }\n    let at = (r.head + r.len) % r.slots.len()\n    r.slots[at] = value\n    r.len += 1\n    true\n}\n\npub fn ring_pop(mut r: Ring) -> Option<u64> {\n    if r.len == 0 {\n        return .None\n    }\n    let value = r.slots[r.head]\n    r.head = (r.head + 1) % r.slots.len()\n    r.len -= 1\n    .Some(value)\n}\n\npub fn main() -> u8 {\n    let r = new_ring(3)\n    let _ = ring_push(mut r, 1)\n    let _ = ring_pop(mut r)\n    0\n}\n\ntest \"push and pop follow FIFO order\" {\n    let r = new_ring(3)\n    assert ring_push(mut r, 10)\n    assert ring_push(mut r, 20)\n    assert ring_push(mut r, 30)\n    assert !ring_push(mut r, 40)\n    assert ring_pop(mut r) == .Some(10)\n    assert ring_pop(mut r) == .Some(20)\n    assert ring_pop(mut r) == .Some(30)\n    assert ring_pop(mut r) is .None\n}\n\ntest \"wraps around after the head advances\" {\n    let r = new_ring(3)\n    assert ring_push(mut r, 1)\n    assert ring_push(mut r, 2)\n    assert ring_pop(mut r) == .Some(1)\n    assert ring_push(mut r, 3)\n    assert ring_push(mut r, 4)\n    assert !ring_push(mut r, 5)\n    assert ring_pop(mut r) == .Some(2)\n    assert ring_pop(mut r) == .Some(3)\n    assert ring_pop(mut r) == .Some(4)\n    assert r.len == 0\n}\n\ntest \"zero capacity rejects everything\" {\n    let r = new_ring(0)\n    assert !ring_push(mut r, 1)\n    assert ring_pop(mut r) is .None\n}\n"
+}

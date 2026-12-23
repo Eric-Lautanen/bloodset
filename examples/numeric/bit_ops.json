@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "bit_ops",
+  "title": "Bit counting, rotation and carry helpers",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bits",
+    "std.u64"
+  ],
+  "prompt": "Use the `std.u64` bit helpers (`popcount`, `leading_zeros`, `trailing_zeros`, `rotate_left/right`, `swap_bytes`, `add_carry`, `sub_borrow`, `bit`, `mask_below`, `clear_lowest`) to implement `popcount_all(xs)` and `lowest_set_bit(x)`. Test popcounts, rotate round-trips, byte swaps, carries and masks.",
+  "body": "pub fn popcount_all(xs: Vec<u64>) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        total += std.u64.popcount(xs[i])\n        i += 1\n    }\n    total\n}\n\npub fn lowest_set_bit(x: u64) -> u64 {\n    if x == 0u64 { 0u64 } else { std.u64.trailing_zeros(x) }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [0xb0u64, 0xf0u64]\n    if popcount_all(xs) == 8u64 && lowest_set_bit(0x1000u64) == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"popcount sums set bits\" {\n    let xs: Vec<u64> = [0u64, 1u64, 0xffu64]\n    assert popcount_all(xs) == 9u64\n    assert std.u64.leading_zeros(1u64) == 63u64\n}\n\ntest \"rotates are inverses\" {\n    let x = 0x8000_0000_0000_0001u64\n    let left = std.u64.rotate_left(x, 4u64)\n    assert std.u64.rotate_right(left, 4u64) == x\n    assert left == 0x0000_0000_0000_0018u64\n}\n\ntest \"byte swaps and carries\" {\n    assert std.u64.swap_bytes(0x0102_0304_0506_0708u64) == 0x0807_0605_0403_0201u64\n    let (sum, carry) = std.u64.add_carry(std.u64.MAX, 1u64, 0u64)\n    assert sum == 0u64 && carry == 1u64\n    let (diff, borrow) = std.u64.sub_borrow(0u64, 1u64, 0u64)\n    assert diff == std.u64.MAX && borrow == 1u64\n}\n\ntest \"bit tests and masks\" {\n    assert std.u64.bit(0b1010u64, 1u64)\n    assert !std.u64.bit(0b1010u64, 0u64)\n    assert std.u64.mask_below(4u64) == 0b1111u64\n    assert std.u64.clear_lowest(0b1010_0000u64) == 0b1000_0000u64\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "toggle_button",
+  "title": "Toggle button UI state",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "state",
+    "buttons"
+  ],
+  "prompt": "Build a toggle UI: `Msg { Toggle }`, `State { on: bool }`, `apply` flips it, `label` renders `On`/`Off`, and `draw` shows the label above a Toggle button. Test the reducer and a headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub on: bool }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.on = !s.on,\n    }\n}\n\npriv fn label(s: State) -> str {\n    if s.on { \"On\" } else { \"Off\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"state\", \"Power: ${label(s)}\", ui.StyleId.none())\n        v.button(\"toggle\", \"Toggle\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"toggle flips the switch\" {\n    let s = State { on: false }\n    apply(mut s, .Toggle)\n    assert s.on\n    assert label(s) == \"On\"\n    apply(mut s, .Toggle)\n    assert !s.on\n    assert label(s) == \"Off\"\n}\n\ntest \"toggle view renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 240.0, 120.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { on: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

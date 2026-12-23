@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "arithmetic",
+  "title": "Integer arithmetic helpers",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "numbers",
+    "functions"
+  ],
+  "prompt": "Write Blood functions `add`, `sub`, `mul`, and `div_checked` for u64 integers, where `div_checked` returns `None` when dividing by zero, and test each one.",
+  "body": "pub fn add(a: u64, b: u64) -> u64 {\n    a + b\n}\n\npub fn sub(a: u64, b: u64) -> u64 {\n    a - b\n}\n\npub fn mul(a: u64, b: u64) -> u64 {\n    a * b\n}\n\npub fn div_checked(a: u64, b: u64) -> Option<u64> {\n    if b == 0 {\n        .None\n    } else {\n        .Some(a / b)\n    }\n}\n\npub fn main() -> u8 {\n    let _ = add(2, 3)\n    let _ = sub(5, 2)\n    let _ = mul(3, 4)\n    let _ = div_checked(10, 2)\n    0\n}\n\ntest \"add and sub\" {\n    assert add(2, 3) == 5\n    assert sub(5, 2) == 3\n}\n\ntest \"mul multiplies\" {\n    assert mul(3, 4) == 12\n    assert mul(0, 99) == 0\n}\n\ntest \"division by zero is None\" {\n    assert div_checked(10, 2) is .Some(5)\n    assert div_checked(10, 0) is .None\n}\n"
+}

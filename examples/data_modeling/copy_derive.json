@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "copy_derive",
+  "title": "Copy structs blend colors",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "copy"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Color { r: u8, g: u8, b: u8 }` and a `mix(a: Color, b: Color) -> Color` function that averages each channel. Test mixing and show that both inputs remain usable after the call.",
+  "body": "@derive(Copy, Eq)\npub struct Color {\n    pub r: u8,\n    pub g: u8,\n    pub b: u8,\n}\n\npub fn mix(a: Color, b: Color) -> Color {\n    Color {\n        r: ((a.r.to_u64() + b.r.to_u64()) / 2).to_u8(),\n        g: ((a.g.to_u64() + b.g.to_u64()) / 2).to_u8(),\n        b: ((a.b.to_u64() + b.b.to_u64()) / 2).to_u8(),\n    }\n}\n\npub fn main() -> u8 {\n    let a = Color { r: 0, g: 100, b: 200 }\n    let b = Color { r: 200, g: 0, b: 100 }\n    let _ = mix(a, b)\n    0\n}\n\ntest \"mix averages each channel\" {\n    let a = Color { r: 0, g: 100, b: 200 }\n    let b = Color { r: 200, g: 0, b: 100 }\n    let m = mix(a, b)\n    assert m == Color { r: 100, g: 50, b: 150 }\n}\n\ntest \"Copy inputs stay usable after mixing\" {\n    let a = Color { r: 10, g: 20, b: 30 }\n    let b = Color { r: 30, g: 40, b: 50 }\n    let _ = mix(a, b)\n    assert a.r == 10 && b.r == 30\n    assert mix(a, a) == a\n}\n"
+}

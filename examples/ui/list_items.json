@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "list_items",
+  "title": "Selectable item list",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "lists",
+    "messages"
+  ],
+  "prompt": "Build a selectable list: `Msg { Pick(u64) }`, `State { selected }`, `apply` stores the picked index, and `draw` renders three buttons under a `Selected: N` label. Test picking and a headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Pick(u64) }\n\n@derive(Copy)\npub struct State { pub selected: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Pick(i) => s.selected = i,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 4.0 }) { mut v =>\n        v.text(\"title\", \"Selected: ${s.selected}\", ui.StyleId.none())\n        v.button(\"item-0\", \"First\", .Pick(0))\n        v.button(\"item-1\", \"Second\", .Pick(1))\n        v.button(\"item-2\", \"Third\", .Pick(2))\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"pick updates the selection\" {\n    let s = State { selected: 0 }\n    apply(mut s, .Pick(2))\n    assert s.selected == 2\n    apply(mut s, .Pick(1))\n    assert s.selected == 1\n}\n\ntest \"button list renders headless\" {\n    let w = ui.Scene.open<Msg>(32, 320.0, 200.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { selected: 1 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

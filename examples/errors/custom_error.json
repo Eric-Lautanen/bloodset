@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "custom_error",
+  "title": "Define and catch a custom failure",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "fails",
+    "custom-errors"
+  ],
+  "prompt": "Define a failure struct `TooLarge { value: u64 }`, a function `bounded_add(a: u64, b: u64, limit: u64) -> u64 fails { TooLarge }` that fails when the sum exceeds the limit, and `clamp_add` that catches the failure and returns the limit. Test both paths and the payload value.",
+  "body": "pub struct TooLarge {\n    pub value: u64,\n}\n\npub fn bounded_add(a: u64, b: u64, limit: u64) -> u64 fails { TooLarge } {\n    let sum = a + b\n    if sum > limit {\n        fail TooLarge { value: sum }\n    }\n    sum\n}\n\npub fn clamp_add(a: u64, b: u64, limit: u64) -> u64 {\n    try {\n        bounded_add(a, b, limit)?\n    } catch {\n        TooLarge { .. } => limit,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = try {\n        bounded_add(2, 3, 10)?\n    } catch {\n        TooLarge { .. } => 0,\n    }\n    let _ = clamp_add(7, 8, 10)\n    0\n}\n\ntest \"bounded_add returns the sum within the limit\" {\n    assert bounded_add(2, 3, 10)? == 5\n    assert bounded_add(5, 5, 10)? == 10\n}\n\ntest \"bounded_add carries the sum in the failure payload\" {\n    let seen = try {\n        bounded_add(7, 8, 10)?\n    } catch {\n        TooLarge { value } => value,\n    }\n    assert seen == 15\n}\n\ntest \"clamp_add recovers with the limit\" {\n    assert clamp_add(2, 3, 10) == 5\n    assert clamp_add(7, 8, 10) == 10\n}\n"
+}

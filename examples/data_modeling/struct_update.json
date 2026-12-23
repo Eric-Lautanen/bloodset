@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "struct_update",
+  "title": "Functional struct updates",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "struct-update"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Config { retries: u64, timeout_ms: u64, verbose: bool }` and methods `with_retries` and `with_timeout` that return updated copies using struct update syntax (`..c`). Test that chained updates leave the base config unchanged.",
+  "body": "@derive(Copy, Eq)\npub struct Config {\n    pub retries: u64,\n    pub timeout_ms: u64,\n    pub verbose: bool,\n}\n\npub fn Config.with_retries(c: Config, n: u64) -> Config {\n    Config { retries: n, ..c }\n}\n\npub fn Config.with_timeout(c: Config, ms: u64) -> Config {\n    Config { timeout_ms: ms, ..c }\n}\n\npub fn main() -> u8 {\n    let base = Config { retries: 3, timeout_ms: 1000, verbose: false }\n    let _ = base.with_retries(5).with_timeout(250)\n    0\n}\n\ntest \"with_retries replaces only retries\" {\n    let base = Config { retries: 3, timeout_ms: 1000, verbose: true }\n    let updated = base.with_retries(5)\n    assert updated.retries == 5\n    assert updated.timeout_ms == 1000 && updated.verbose\n}\n\ntest \"chained updates leave the base unchanged\" {\n    let base = Config { retries: 3, timeout_ms: 1000, verbose: false }\n    let tuned = base.with_retries(5).with_timeout(250)\n    assert tuned.retries == 5 && tuned.timeout_ms == 250\n    assert base.retries == 3 && base.timeout_ms == 1000\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "apps",
+  "slug": "lru_cache",
+  "title": "Bounded LRU cache with stats",
+  "difficulty": "advanced",
+  "tags": [
+    "apps",
+    "cache",
+    "lru"
+  ],
+  "prompt": "Use the `cache` package to build a bounded `Cache<u64, u64>` with `make_cache(max)` and a memoizing `cached_double`. Test LRU eviction on capacity overflow and `stats()` hit/miss/insert counters.",
+  "body": "pub fn make_cache(max: u64) -> cache.Cache<u64, u64> fails { cache.Error } {\n    cache.Cache.new<u64, u64>(cache.Config { max_entries: max })?\n}\n\npub fn cached_double(mut c: cache.Cache<u64, u64>, key: u64) -> u64 {\n    if c.get(key) is .Some(v) {\n        return v\n    }\n    let computed = key * 2u64\n    let _ = c.put(key, computed)\n    computed\n}\n\npub fn main() -> u8 {\n    let c: cache.Cache<u64, u64> = try {\n        make_cache(4u64)?\n    } catch {\n        cache.Error.InvalidConfig { .. } => return 1u8,\n    }\n    let a = cached_double(mut c, 5u64)\n    let b = cached_double(mut c, 5u64)\n    if a == 10u64 && b == 10u64 && c.len() == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"capacity evicts the least recently used entry\" {\n    let c = make_cache(2u64)?\n    let _ = c.put(1u64, 10u64)\n    let _ = c.put(2u64, 20u64)\n    assert c.get(1u64) == .Some(10u64)\n    let _ = c.put(3u64, 30u64)\n    assert c.get(2u64) is .None\n    assert c.get(1u64) == .Some(10u64)\n    assert c.len() == 2u64\n}\n\ntest \"stats count hits and misses\" {\n    let c = make_cache(2u64)?\n    let _ = cached_double(mut c, 3u64)\n    let _ = cached_double(mut c, 3u64)\n    let st = c.stats()\n    assert st.hits == 1u64 && st.misses == 1u64 && st.inserts == 1u64\n}\n",
+  "manifest": "deps: [Dep { name: \"cache\", source: .Blood }]"
+}

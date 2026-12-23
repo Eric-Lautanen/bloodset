@@ -1,0 +1,808 @@
+namespace dataset_pipeline
+
+pub struct Built {
+    pub snippet_id: str,
+    pub record: Record,
+    pub validation: Validation,
+}
+
+struct Prepared {
+    id: str,
+    category: str,
+    title: str,
+    prompt: str,
+    difficulty: str,
+    tags: Vec<str>,
+    package: str,
+    code: str,
+    engine: str,
+    manifest: str,
+    field_error: str,
+    style_issues: Vec<str>,
+}
+
+struct Composed {
+    code: str,
+    error: str,
+}
+
+struct Group {
+    engine: str,
+    manifest: str,
+    members: Vec<u64>,
+}
+
+struct TestTally {
+    found: bool,
+    passed: u64,
+    failed: u64,
+    refused: u64,
+    error: str,
+}
+
+pub struct AppendOutcome {
+    pub id: str,
+    pub category: str,
+    pub appended: bool,
+    pub message: str,
+}
+
+/// Validate a batch of drafts and build their dataset records (nothing is written).
+///
+/// Drafts are grouped by `(engine, manifest)` and each group is validated with
+/// ONE `blood check`, ONE `blood lint` and ONE `blood test` run instead of four
+/// toolchain processes per draft. Results are attributed back to each draft by
+/// its package name (`snip_<category>_<slug>`, which prefixes every file name,
+/// definition name and test name in Blood's JSON reports). Only anomalies fall
+/// back to an isolated single-draft test run.
+pub fn check_drafts(drafts: Vec<Draft>, opts: Options, tc: Toolchain, work_root: str) -> Vec<Built> needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Failure } {
+    let run_dir = std.path.join(work_root, "run")
+    let cache_root = std.path.join(work_root, "cache")
+    let _ = remove_tree_quiet(run_dir)
+    make_dir_all(run_dir)?
+    make_dir_all(cache_root)?
+
+    let preps: Vec<Prepared> = []
+    let i = 0
+    while i < drafts.len() {
+        preps.push(prepare_draft(drafts[i]))
+        i += 1
+    }
+
+    let validations: Vec<Validation> = []
+    let i = 0
+    while i < preps.len() {
+        let v = Validation.empty()
+        if preps[i].field_error.len() > 0 {
+            v.input_ok = false
+            v.input_errors.push(preps[i].field_error.clone())
+        }
+        v.style_ok = preps[i].style_issues.len() == 0
+        if preps[i].style_issues.len() > 0 {
+            let si = 0
+            while si < preps[i].style_issues.len() {
+                v.style_issues.push(preps[i].style_issues[si].clone())
+                si += 1
+            }
+        }
+        validations.push(v)
+        i += 1
+    }
+
+    // group drafts with valid input by (engine, manifest)
+    let groups: Vec<Group> = []
+    let group_pos: Map<str, u64> = Map.new()
+    let i = 0
+    while i < preps.len() {
+        if preps[i].field_error.len() == 0 {
+            let key = "${preps[i].engine}|${preps[i].manifest}"
+            let found = group_pos.lookup(key)
+            if found is .Some(gi) {
+                groups[gi].members.push(i)
+            } else {
+                let gi = groups.len()
+                group_pos.insert(key, gi)
+                let members: Vec<u64> = []
+                members.push(i)
+                groups.push(Group { engine: preps[i].engine.clone(), manifest: preps[i].manifest.clone(), members })
+            }
+        }
+        i += 1
+    }
+
+    let gi = 0
+    while gi < groups.len() {
+        validate_group(groups[gi], preps, mut validations, opts, tc, gi, run_dir, cache_root)?
+        gi += 1
+    }
+
+    // finalize and build records (reverse order so we can pop validations)
+    let built: Vec<Built> = []
+    let i = preps.len()
+    while i > 0 {
+        i -= 1
+        let v = validations.pop() ?? Validation.empty()
+        v.ok = compute_ok(v, opts.require_tests)
+        let assistant = "```blood\n${preps[i].code}```"
+        let record = Record {
+            id: preps[i].id.clone(),
+            category: preps[i].category.clone(),
+            difficulty: preps[i].difficulty.clone(),
+            title: preps[i].title.clone(),
+            tags: preps[i].tags.clone(),
+            code: preps[i].code.clone(),
+            turns: [
+                Turn { role: "user", content: preps[i].prompt.clone() },
+                Turn { role: "assistant", content: assistant },
+            ],
+            validation: ValidationRecord {
+                check: if v.check_ok { "pass" } else { "fail" },
+                lint: if v.lint_ok { "pass" } else { "fail" },
+                style: if v.style_ok { "pass" } else { "fail" },
+                warnings: v.lint_warnings,
+                advice: v.lint_advice,
+                tests_passed: v.tests_passed,
+                tests_failed: v.tests_failed,
+            },
+        }
+        built.push(Built { snippet_id: preps[i].id.clone(), record, validation: v })
+    }
+    built.reverse()
+
+    if !opts.keep_work {
+        let _ = remove_tree_quiet(run_dir)
+    }
+    built
+}
+
+fn compute_ok(v: Validation, require_tests: bool) -> bool {
+    if !v.input_ok || !v.check_ok || !v.style_ok || !v.lint_ok {
+        return false
+    }
+    if v.test_error.len() > 0 || v.tests_failed > 0 || v.tests_refused > 0 {
+        return false
+    }
+    if require_tests && !v.tests_found {
+        return false
+    }
+    true
+}
+
+fn prepare_draft(draft: Draft) -> Prepared {
+    let category = draft.category.trim().clone()
+    let slug = draft.slug.trim().clone()
+    let title = draft.title.trim().clone()
+    let prompt = draft.prompt.trim().clone()
+    let difficulty_raw = draft.difficulty.trim().clone()
+    let engine_raw = draft.engine.trim().clone()
+    let manifest = draft.manifest.trim().clone()
+    let package = package_name(category, slug)
+    let id = "${category}/${slug}"
+    let err = ""
+    if category.len() == 0 {
+        err = "draft category is empty"
+    } else if slug.len() == 0 {
+        err = "draft slug is empty"
+    } else if title.len() == 0 {
+        err = "draft title is empty"
+    } else if prompt.len() == 0 {
+        err = "draft prompt is empty"
+    } else if draft.tags.len() == 0 {
+        err = "draft tags must not be empty"
+    } else if engine_raw != "" && engine_raw != "vm" && engine_raw != "native" {
+        err = "engine '${engine_raw}' must be vm or native"
+    }
+    if err.len() == 0 {
+        for t in draft.tags {
+            if t.trim().len() == 0 {
+                err = "draft tags must be non-empty strings"
+            }
+        }
+    }
+    let difficulty = ""
+    if err.len() == 0 {
+        let parsed = parse_difficulty(difficulty_raw)
+        if parsed is .Some(d) {
+            difficulty = d.name()
+        } else {
+            err = "difficulty '${difficulty_raw}' is not beginner|intermediate|advanced|expert"
+        }
+    }
+    let code = ""
+    if err.len() == 0 {
+        let c = compose_checked(package, draft.body)
+        if c.error.len() > 0 {
+            err = c.error
+        } else {
+            code = c.code
+        }
+    }
+    let style_issues: Vec<str> = []
+    if code.len() > 0 {
+        for s in style_check(code) {
+            style_issues.push(s.clone())
+        }
+    }
+    let engine = if engine_raw == "native" { "native" } else { "vm" }
+    Prepared {
+        id,
+        category,
+        title,
+        prompt,
+        difficulty: difficulty.clone(),
+        tags: draft.tags.clone(),
+        package,
+        code,
+        engine,
+        manifest,
+        field_error: err.clone(),
+        style_issues,
+    }
+}
+
+fn compose_checked(package: str, body: str) -> Composed {
+    try {
+        Composed { code: compose_code(package, body)?, error: "" }
+    } catch {
+        Failure { message } => Composed { code: "", error: message },
+    }
+}
+
+fn package_text(name: str, manifest: str) -> str {
+    if manifest.len() == 0 {
+        "Package {\n    name: \"${name}\"\n}\n"
+    } else {
+        "Package {\n    name: \"${name}\"\n    ${manifest}\n}\n"
+    }
+}
+
+/// 8-hex-digit FNV-1a hash (kept inside u64 with a modular reduction so checked
+/// arithmetic never overflows). Used to name the persistent per-manifest cache.
+fn hash_hex(s: str) -> str {
+    let h: u64 = 2166136261u64
+    let i = 0
+    while i < s.len() {
+        h = ((h ^ s.byte(i).to_u64()) * 16777619u64) % 4294967296u64
+        i += 1
+    }
+    let digits = "0123456789abcdef"
+    let out = std.bytes.Bytes.new()
+    let div: u64 = 268435456u64
+    let k: u64 = 0
+    while k < 8 {
+        let nib: u64 = (h / div) % 16u64
+        out.push_byte(digits.byte(nib))
+        div = div / 16u64
+        k += 1
+    }
+    out.to_str() ?? "00000000"
+}
+
+/// Resolve the package directory for a group. Manifest groups share a persistent
+/// cache directory keyed by the manifest hash, so `blood pkg lock` (which copies
+/// ~90 MB of dependency sources) runs once instead of on every invocation.
+fn prepare_group_dir(g: Group, group_id: u64, run_dir: str, cache_root: str, tc: Toolchain) -> (str, str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Failure } {
+    if g.manifest.len() == 0 {
+        let dir = std.path.join(cache_root, "core_${g.engine}")
+        make_dir_all(dir)?
+        let name = "batch_core"
+        let text = package_text(name, "")
+        let pkg_file = std.path.join(dir, "package.blood")
+        let same = try {
+            read_text_file(pkg_file)?
+        } catch {
+            Failure { .. } => "!",
+        }
+        if same != text {
+            write_text_file(pkg_file, text)?
+        }
+        return (dir, name)
+    }
+    let tag = hash_hex(g.manifest)
+    let dir = std.path.join(cache_root, tag)
+    let name = "batch_${tag}"
+    let text = package_text(name, g.manifest)
+    let reuse = false
+    if path_exists(dir) && path_exists(std.path.join(dir, "package.lock")) {
+        let old = try {
+            read_text_file(std.path.join(dir, "package.blood"))?
+        } catch {
+            Failure { .. } => "!",
+        }
+        if old == text {
+            reuse = true
+        }
+    }
+    if !reuse {
+        let _ = remove_tree_quiet(dir)
+        make_dir_all(dir)?
+        write_text_file(std.path.join(dir, "package.blood"), text)?
+        let lock = run_capture(tc, dir, ["pkg", "lock"])
+        if !lock.spawned || lock.code != 0 {
+            fail Failure { message: "blood pkg lock failed for manifest: ${last_lines(lock.stderr, 2)} ${last_lines(lock.stdout, 2)}" }
+        }
+    }
+    (dir, name)
+}
+
+fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validation>, opts: Options, tc: Toolchain, group_id: u64, run_dir: str, cache_root: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Failure } {
+    let pair = prepare_group_dir(g, group_id, run_dir, cache_root, tc)?
+    let dir = pair.0.clone()
+    let n = g.members.len()
+    let i = 0
+    while i < n {
+        let m = g.members[i]
+        write_text_file(std.path.join(dir, "${preps[m].package}.blood"), preps[m].code.clone())?
+        i += 1
+    }
+
+    // ---- check ----
+    let chk_cap = run_capture(tc, dir, ["--json", "check"])
+    let chk = parse_check_report(chk_cap.stdout)
+    if chk is .None {
+        let msg = "check did not emit JSON: ${last_lines(chk_cap.stderr, 2)} ${last_lines(chk_cap.stdout, 2)}"
+        let i = 0
+        while i < n {
+            let m = g.members[i]
+            validations[m].check_ok = false
+            validations[m].check_diagnostics.push(msg.clone())
+            i += 1
+        }
+        cleanup_member_files(g, preps, dir)
+        return
+    }
+    let report = chk ?? CheckReport { ok: false, diagnostics: [], error: "" }
+    let member_diags: Vec<Vec<str>> = []
+    let i = 0
+    while i < n {
+        member_diags.push([])
+        i += 1
+    }
+    let unattributed: Vec<str> = []
+    for d in report.diagnostics {
+        let matched = false
+        let k = 0
+        while k < n {
+            let m = g.members[k]
+            if d.contains("${preps[m].package}.") {
+                member_diags[k].push(d.clone())
+                matched = true
+            }
+            k += 1
+        }
+        if !matched {
+            unattributed.push(d.clone())
+        }
+    }
+    let passing: Vec<u64> = []
+    let k = 0
+    while k < n {
+        let m = g.members[k]
+        let u = 0
+        while u < unattributed.len() {
+            member_diags[k].push(unattributed[u].clone())
+            u += 1
+        }
+        if member_diags[k].len() == 0 && !report.ok && report.diagnostics.len() == 0 {
+            if report.error.len() > 0 {
+                member_diags[k].push(report.error.clone())
+            } else {
+                member_diags[k].push("check failed: ${last_lines(chk_cap.stderr, 2)} ${last_lines(chk_cap.stdout, 2)}")
+            }
+        }
+        validations[m].check_ok = member_diags[k].len() == 0
+        let d = 0
+        while d < member_diags[k].len() {
+            validations[m].check_diagnostics.push(member_diags[k][d].clone())
+            d += 1
+        }
+        if validations[m].check_ok {
+            passing.push(m)
+        }
+        k += 1
+    }
+    if passing.len() == 0 {
+        cleanup_member_files(g, preps, dir)
+        return
+    }
+    if passing.len() < n {
+        // drop the failing files so lint/test see a clean workspace
+        let k = 0
+        while k < n {
+            let m = g.members[k]
+            if !validations[m].check_ok {
+                let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
+            }
+            k += 1
+        }
+    }
+
+    // ---- lint ----
+    // `lint` compiles the group before linting, so a draft that compiles in `check`
+    // but fails in the lint build arrives as a check report instead of lint JSON.
+    // Blame those drafts, drop their files, and lint the rest once more.
+    let compiled: Vec<u64> = []
+    for m in passing {
+        compiled.push(m)
+    }
+    let lint_cap = run_capture(tc, dir, ["--json", "lint"])
+    let lint_rep = parse_lint_report(lint_cap.stdout)
+    if lint_rep is .None {
+        let crep = parse_check_report(lint_cap.stdout)
+        let blamed: Vec<u64> = []
+        if crep is .Some(report) {
+            for d in report.diagnostics {
+                for m in compiled {
+                    if d.contains("${preps[m].package}.") {
+                        validations[m].lint_ok = false
+                        validations[m].lint_findings.push(d.clone())
+                        if !member_in(blamed, m) {
+                            blamed.push(m)
+                        }
+                    }
+                }
+            }
+        }
+        if blamed.len() > 0 {
+            let clean: Vec<u64> = []
+            for m in compiled {
+                if member_in(blamed, m) {
+                    let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
+                } else {
+                    clean.push(m)
+                }
+            }
+            compiled = move clean
+            if compiled.len() > 0 {
+                let cap2 = run_capture(tc, dir, ["--json", "lint"])
+                let rep2 = parse_lint_report(cap2.stdout)
+                if rep2 is .Some(lr2) {
+                    apply_lint_report(lr2, compiled, preps, mut validations, opts)
+                } else {
+                    let msg = "lint did not emit JSON: ${last_lines(cap2.stderr, 2)} ${last_lines(cap2.stdout, 2)}"
+                    for m in compiled {
+                        validations[m].lint_ok = false
+                        validations[m].lint_findings.push(msg.clone())
+                    }
+                }
+            }
+        } else {
+            let msg = "lint did not emit JSON: ${last_lines(lint_cap.stderr, 2)} ${last_lines(lint_cap.stdout, 2)}"
+            for m in compiled {
+                validations[m].lint_ok = false
+                validations[m].lint_findings.push(msg.clone())
+            }
+        }
+    } else {
+        let lr = lint_rep ?? LintReport { count: 0, warnings: 0, advice: 0, findings: [] }
+        apply_lint_report(lr, compiled, preps, mut validations, opts)
+    }
+
+    // ---- tests ----
+    let test_cap = run_capture(tc, dir, ["--json", "test", "--engine", g.engine.clone()])
+    let tr = parse_test_report(test_cap.stdout)
+    let need_isolated: Vec<u64> = []
+    if tr.parse_error.len() > 0 {
+        for m in compiled {
+            validations[m].tests_found = false
+            validations[m].test_error = tr.parse_error.clone()
+        }
+    } else if !tr.ok && tr.choices.len() == 0 {
+        // whole-run failure (e.g. a request-level refusal): retry each draft alone
+        for m in compiled {
+            need_isolated.push(m)
+        }
+    } else {
+        for m in compiled {
+            let t = tally_tests(tr, preps[m].package)
+            validations[m].tests_found = t.found
+            validations[m].tests_passed = t.passed
+            validations[m].tests_failed = t.failed
+            validations[m].tests_refused = t.refused
+            validations[m].test_error = t.error.clone()
+            if opts.require_tests && !t.found && t.error.len() == 0 {
+                validations[m].test_error = "no test blocks found (add `test \"name\" { ... }`)"
+            }
+        }
+    }
+
+    // isolated retry for whole-run test failures
+    let iso = 0
+    while iso < need_isolated.len() {
+        let m = need_isolated[iso]
+        let rep = isolated_test(g, preps, m, dir, tc, g.engine)
+        let t = tally_tests(rep, preps[m].package)
+        if t.found {
+            validations[m].tests_found = true
+            validations[m].tests_passed = t.passed
+            validations[m].tests_failed = t.failed
+            validations[m].tests_refused = t.refused
+            validations[m].test_error = t.error.clone()
+        } else if rep.parse_error.len() > 0 {
+            validations[m].tests_found = false
+            validations[m].test_error = rep.parse_error.clone()
+        } else if rep.request_error.len() > 0 {
+            validations[m].tests_found = false
+            validations[m].test_error = "test run refused: ${rep.request_error}"
+        } else {
+            validations[m].tests_found = false
+            validations[m].test_error = "test run produced no test choices"
+        }
+        iso += 1
+    }
+
+    // ---- engine fallback: a test refused on one engine may run on the other ----
+    let other = if g.engine == "native" { "vm" } else { "native" }
+    let ri = 0
+    while ri < compiled.len() {
+        let m = compiled[ri]
+        if validations[m].tests_refused > 0 && validations[m].tests_failed == 0 {
+            let rep = isolated_test(g, preps, m, dir, tc, other)
+            let t = tally_tests(rep, preps[m].package)
+            if t.found && t.refused == 0 && t.failed == 0 && t.error.len() == 0 {
+                validations[m].tests_found = true
+                validations[m].tests_passed = t.passed
+                validations[m].tests_failed = 0
+                validations[m].tests_refused = 0
+                validations[m].test_error = ""
+            } else if t.found && t.failed > 0 {
+                validations[m].tests_found = true
+                validations[m].tests_passed = t.passed
+                validations[m].tests_failed = t.failed
+                validations[m].tests_refused = t.refused
+                validations[m].test_error = t.error.clone()
+            }
+        }
+        ri += 1
+    }
+
+    cleanup_member_files(g, preps, dir)
+}
+
+fn cleanup_member_files(g: Group, preps: Vec<Prepared>, dir: str) needs { std.sys.Fs } {
+    let i = 0
+    while i < g.members.len() {
+        let m = g.members[i]
+        let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
+        i += 1
+    }
+}
+
+/// Whether `m` appears in `xs`.
+fn member_in(xs: Vec<u64>, m: u64) -> bool {
+    let i = 0
+    while i < xs.len() {
+        if xs[i] == m { return true }
+        i += 1
+    }
+    false
+}
+
+/// Apply one lint report to `members`, counting warnings and advice per package
+/// and recording each finding's text on the draft it belongs to.
+fn apply_lint_report(lr: LintReport, members: Vec<u64>, preps: Vec<Prepared>, mut validations: Vec<Validation>, opts: Options) {
+    let pn = members.len()
+    let wcounts: Vec<u64> = []
+    let acounts: Vec<u64> = []
+    let pfinds: Vec<Vec<str>> = []
+    let q = 0
+    while q < pn {
+        wcounts.push(0)
+        acounts.push(0)
+        pfinds.push([])
+        q += 1
+    }
+    for f in lr.findings {
+        let at = if f.def_name.len() > 0 { "${f.def_name}" } else { "${f.file}" }
+        let where = if f.line > 0 { "${at}:${f.line}" } else { at.clone() }
+        let text = if f.suggestion.len() > 0 {
+            "${f.rule} (${f.severity}) at ${where}: ${f.message} -- ${f.suggestion}"
+        } else {
+            "${f.rule} (${f.severity}) at ${where}: ${f.message}"
+        }
+        let q2 = 0
+        while q2 < pn {
+            let m = members[q2]
+            let pkg = preps[m].package
+            let mine = f.def_name.starts_with("${pkg}.") || f.file.starts_with("${pkg}.blood")
+            if mine {
+                pfinds[q2].push(text.clone())
+                if f.severity == "advice" {
+                    acounts[q2] += 1
+                } else {
+                    wcounts[q2] += 1
+                }
+            }
+            q2 += 1
+        }
+    }
+    let q3 = 0
+    while q3 < pn {
+        let m = members[q3]
+        validations[m].lint_warnings = wcounts[q3]
+        validations[m].lint_advice = acounts[q3]
+        validations[m].lint_ok = wcounts[q3] == 0 && (!opts.strict_advice || acounts[q3] == 0)
+        let q4 = 0
+        while q4 < pfinds[q3].len() {
+            validations[m].lint_findings.push(pfinds[q3][q4].clone())
+            q4 += 1
+        }
+        q3 += 1
+    }
+}
+
+/// Run `blood --json test` on one member of a group in isolation, inside the
+/// group's own directory (so locked deps and build caches are reused).
+fn isolated_test(g: Group, preps: Vec<Prepared>, target: u64, dir: str, tc: Toolchain, engine: str) -> TestReport needs { std.sys.Fs, std.sys.Process, std.sys.Env } {
+    let i = 0
+    while i < g.members.len() {
+        let m = g.members[i]
+        if m != target {
+            let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
+        }
+        i += 1
+    }
+    let path = std.path.join(dir, "${preps[target].package}.blood")
+    let wrote = try {
+        std.sys.write_text(path, preps[target].code.clone())?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+    if !wrote {
+        return TestReport { ok: false, passed: 0, failed: 0, refused: 0, choices: [], request_error: "cannot write snippet file", parse_error: "cannot write snippet file" }
+    }
+    let cap = run_capture(tc, dir, ["--json", "test", "--engine", engine.clone()])
+    let rep = parse_test_report(cap.stdout)
+    if rep.parse_error.len() > 0 && rep.parse_error.contains("did not emit JSON") {
+        return TestReport { ok: rep.ok, passed: rep.passed, failed: rep.failed, refused: rep.refused, choices: rep.choices, request_error: rep.request_error, parse_error: "test did not emit JSON: ${last_lines(cap.stderr, 2)} ${last_lines(cap.stdout, 2)}" }
+    }
+    rep
+}
+
+fn tally_tests(tr: TestReport, pkg: str) -> TestTally {
+    let found = false
+    let passed: u64 = 0
+    let failed: u64 = 0
+    let refused: u64 = 0
+    let error = ""
+    let prefix = "${pkg}."
+    for c in tr.choices {
+        if c.name.starts_with(prefix) {
+            found = true
+            if c.refusal.len() > 0 {
+                refused += 1
+                if error.len() == 0 {
+                    error = "test '${c.name}' refused: ${c.refusal}"
+                }
+            } else if c.stop == "Complete" {
+                passed += 1
+            } else {
+                failed += 1
+                if error.len() == 0 {
+                    if c.detail.len() > 0 {
+                        error = "test '${c.name}' ${c.stop}: ${c.detail}"
+                    } else {
+                        error = "test '${c.name}' ${c.stop}"
+                    }
+                }
+            }
+        }
+    }
+    TestTally { found, passed, failed, refused, error: error.clone() }
+}
+
+
+/// `<category>_<slug>` sanitized to a Blood package identifier: lowercase ASCII
+/// alnum and single underscores, always prefixed `snip_`.
+pub fn package_name(category: str, slug: str) -> str {
+    let raw = "${category}_${slug}"
+    let out = std.bytes.Bytes.new()
+    out.push_str("snip_")
+    let last_us = false
+    let n = raw.len()
+    let i = 0
+    while i < n {
+        let b = raw.byte(i)
+        let lower = if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
+        let ok = (lower >= 97u8 && lower <= 122u8) || (lower >= 48u8 && lower <= 57u8)
+        if ok {
+            out.push_byte(lower)
+            last_us = false
+        } else if !last_us {
+            out.push_byte(95u8)
+            last_us = true
+        }
+        i += 1
+    }
+    out.to_str() ?? "snip_invalid"
+}
+
+fn ids_contain(ids: Vec<str>, id: str) -> bool {
+    for x in ids {
+        if x == id {
+            return true
+        }
+    }
+    false
+}
+
+fn collect_ids(existing: str) -> Vec<str> {
+    let ids: Vec<str> = []
+    for line in existing.split("\n") {
+        let t = line.trim()
+        if t.len() > 0 {
+            let cur = std.json.Cursor.new(std.bytes.of_str(t))
+            let id: Option<str> = try {
+                cur.opt_str("id")?
+            } catch {
+                std.json.Bad { .. } => .None,
+            }
+            if id is .Some(v) {
+                ids.push(v.clone())
+            }
+        }
+    }
+    ids
+}
+
+/// Append valid records to `<out_dir>/<category>.jsonl` in one pass per
+/// category. Duplicate ids (already in the file or repeated within the batch)
+/// are refused; outcomes are returned aligned with `records`.
+pub fn append_records(out_dir: str, records: Vec<Record>) -> Vec<AppendOutcome> needs { std.sys.Fs } fails { Failure } {
+    make_dir_all(out_dir)?
+    let outcomes: Vec<AppendOutcome> = []
+    let i = 0
+    while i < records.len() {
+        outcomes.push(AppendOutcome { id: "", category: "", appended: false, message: "" })
+        i += 1
+    }
+    let cats: Vec<str> = []
+    let groups: Vec<Vec<u64>> = []
+    let pos: Map<str, u64> = Map.new()
+    let i = 0
+    while i < records.len() {
+        let cat = records[i].category.clone()
+        let found = pos.lookup(cat)
+        if found is .Some(gi) {
+            groups[gi].push(i)
+        } else {
+            let gi = groups.len()
+            pos.insert(cat.clone(), gi)
+            cats.push(cat)
+            let members: Vec<u64> = []
+            members.push(i)
+            groups.push(members)
+        }
+        i += 1
+    }
+    let k = 0
+    while k < cats.len() {
+        let path = std.path.join(out_dir, "${cats[k]}.jsonl")
+        let existing = if path_exists(path) { read_text_file(path)? } else { "" }
+        let known = collect_ids(existing)
+        let added: Vec<str> = []
+        let extra = ""
+        let gi = 0
+        while gi < groups[k].len() {
+            let ri = groups[k][gi]
+            let id = records[ri].id.clone()
+            let cat = records[ri].category.clone()
+            if ids_contain(known, id) || ids_contain(added, id) {
+                outcomes[ri] = AppendOutcome { id: id.clone(), category: cat, appended: false, message: "duplicate id ${id} already in ${path}" }
+            } else {
+                let line = std.json.encode(records[ri])
+                added.push(id.clone())
+                extra = "${extra}${line}\n"
+                outcomes[ri] = AppendOutcome { id, category: cat, appended: true, message: "" }
+            }
+            gi += 1
+        }
+        if extra.len() > 0 {
+            let sep = if existing.len() > 0 && !existing.ends_with("\n") { "\n" } else { "" }
+            write_text_file(path, "${existing}${sep}${extra}")?
+        }
+        k += 1
+    }
+    outcomes
+}

@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "fibonacci",
+  "title": "Fibonacci iterative and recursive",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "loops",
+    "recursion"
+  ],
+  "prompt": "Write `fib(n: u64) -> u64` iteratively with a while loop and `fib_rec(n: u64) -> u64` recursively, both returning the nth Fibonacci number with fib(0) = 0 and fib(1) = 1. Test the first ten values.",
+  "body": "pub fn fib(n: u64) -> u64 {\n    let a: u64 = 0\n    let b: u64 = 1\n    let i: u64 = 0\n    while i < n {\n        let next = a + b\n        a = b\n        b = next\n        i += 1\n    }\n    a\n}\n\npub fn fib_rec(n: u64) -> u64 {\n    if n < 2 {\n        n\n    } else {\n        fib_rec(n - 1) + fib_rec(n - 2)\n    }\n}\n\npub fn main() -> u8 {\n    let _ = fib(10)\n    let _ = fib_rec(10)\n    0\n}\n\ntest \"fib matches known values\" {\n    assert fib(0) == 0\n    assert fib(1) == 1\n    assert fib(2) == 1\n    assert fib(10) == 55\n    assert fib(20) == 6765\n}\n\ntest \"fib_rec agrees with the iterative version\" {\n    for n in 0..=15 {\n        assert fib_rec(n) == fib(n)\n    }\n}\n"
+}

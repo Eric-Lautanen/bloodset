@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "bigint",
+  "title": "Arbitrary-precision integers",
+  "difficulty": "advanced",
+  "tags": [
+    "numeric",
+    "bigint",
+    "std.bigint"
+  ],
+  "prompt": "Use `std.bigint.BigInt` to implement `factorial(n: u32) -> BigInt` with `mul`/`from_u64`/`one`, and test results past `u64`, `pow(64)` with `to_u64_checked` overflowing, and `div_rem` reassembling the dividend.",
+  "body": "pub fn factorial(n: u32) -> std.bigint.BigInt {\n    let acc = std.bigint.BigInt.one()\n    let i = 1u32\n    while i <= n {\n        acc = acc.mul(std.bigint.BigInt.from_u64(i.to_u64()))\n        i += 1\n    }\n    acc\n}\n\npub fn main() -> u8 {\n    let f = factorial(10u32)\n    if f.to_str() == \"3628800\" { 0u8 } else { 1u8 }\n}\n\ntest \"factorial grows past u64\" {\n    let f = factorial(25u32)\n    assert f.to_str() == \"15511210043330985984000000\"\n    let parsed = std.bigint.BigInt.parse(\"15511210043330985984000000\")?\n    assert parsed.to_str() == f.to_str()\n}\n\ntest \"two to the sixty-fourth is one past u64\" {\n    let p = std.bigint.BigInt.from_u64(2u64).pow(64u32)\n    assert p.to_str() == \"18446744073709551616\"\n    assert p.bit_len() == 65u64\n    let over: bool = try {\n        let _ = p.to_u64_checked()?\n        false\n    } catch {\n        std.Overflow { .. } => true,\n    }\n    assert over\n}\n\ntest \"division and remainder\" {\n    let big = factorial(20u32)\n    let (q, r) = big.div_rem(std.bigint.BigInt.from_u64(97u64))?\n    assert r.to_u64_checked()? < 97u64\n    assert q.mul(std.bigint.BigInt.from_u64(97u64)).add(r).to_str() == big.to_str()\n}\n",
+  "engine": "vm"
+}

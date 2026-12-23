@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "catch_recover",
+  "title": "Recover from failures with catch",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "catch",
+    "parse"
+  ],
+  "prompt": "Write `parse_or_zero(s: str) -> u64` that catches `Malformed` and `Overflow` from `std.num.parse_u64`, and `safe_get(xs: Vec<u64>, i: u64) -> Option<u64>` that catches `std.NotFound` from `Vec.get`. Test success and recovery paths.",
+  "body": "pub fn parse_or_zero(s: str) -> u64 {\n    try {\n        std.num.parse_u64(s)?\n    } catch {\n        std.Malformed { .. } => 0,\n        std.Overflow { .. } => 0,\n    }\n}\n\npub fn safe_get(xs: Vec<u64>, i: u64) -> Option<u64> {\n    try {\n        .Some(xs.get(i)?)\n    } catch {\n        std.NotFound { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = parse_or_zero(\"12\")\n    let xs: Vec<u64> = [1, 2, 3]\n    let _ = safe_get(xs, 1)\n    0\n}\n\ntest \"parse_or_zero recovers from malformed and overflow\" {\n    assert parse_or_zero(\"12\") == 12\n    assert parse_or_zero(\"nope\") == 0\n    assert parse_or_zero(\"999999999999999999999999999\") == 0\n}\n\ntest \"safe_get returns None instead of failing\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert safe_get(xs, 1) is .Some(2)\n    assert safe_get(xs, 9) is .None\n}\n"
+}

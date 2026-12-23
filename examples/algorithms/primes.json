@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "primes",
+  "title": "Sieve-free prime testing",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "primes",
+    "loops"
+  ],
+  "prompt": "Write `is_prime(n: u64) -> bool` using trial division up to the square root and `primes_up_to(limit: u64) -> Vec<u64>` collecting all primes from 2 through limit. Test small ranges and edge cases.",
+  "body": "pub fn is_prime(n: u64) -> bool {\n    if n < 2 {\n        return false\n    }\n    let d: u64 = 2\n    while d * d <= n {\n        if n % d == 0 {\n            return false\n        }\n        d += 1\n    }\n    true\n}\n\npub fn primes_up_to(limit: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for n in 2..=limit {\n        if is_prime(n) {\n            out.push(n)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let _ = is_prime(17)\n    let _ = primes_up_to(20)\n    0\n}\n\ntest \"is_prime classifies small numbers\" {\n    assert !is_prime(0)\n    assert !is_prime(1)\n    assert is_prime(2)\n    assert is_prime(17)\n    assert !is_prime(18)\n    assert is_prime(97)\n}\n\ntest \"primes_up_to lists primes in order\" {\n    let primes = primes_up_to(20)\n    assert primes.len() == 8\n    assert primes[0] == 2 && primes[7] == 19\n    assert primes.contains(13)\n    assert !primes.contains(15)\n    assert primes_up_to(1).len() == 0\n}\n"
+}

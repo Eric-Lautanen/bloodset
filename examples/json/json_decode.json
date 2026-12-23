@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_decode",
+  "title": "Decode JSON into a struct",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "derive",
+    "decode",
+    "errors"
+  ],
+  "prompt": "Define a `User { id: u64, name: str, active: bool }` struct deriving `std.Json`, and write `decode_user(text: str) -> Option<User>` that decodes with `std.json.decode` and returns `None` on `std.json.Bad`. Test valid JSON and malformed JSON.",
+  "body": "@derive(std.Json)\npub struct User {\n    pub id: u64,\n    pub name: str,\n    pub active: bool,\n}\n\npub fn decode_user(text: str) -> Option<User> {\n    try {\n        .Some(std.json.decode<User>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = decode_user(\"{\\\"id\\\":1,\\\"name\\\":\\\"ada\\\",\\\"active\\\":true}\")\n    0\n}\n\ntest \"decode_user reads every field\" {\n    let parsed = decode_user(\"{\\\"id\\\":1,\\\"name\\\":\\\"ada\\\",\\\"active\\\":true}\")\n    assert parsed is .Some(User { id: 1, name: \"ada\", active: true })\n}\n\ntest \"decode_user returns None on malformed JSON\" {\n    assert decode_user(\"not json\") is .None\n    assert decode_user(\"\") is .None\n    assert decode_user(\"{\\\"id\\\":\") is .None\n}\n"
+}

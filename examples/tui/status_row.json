@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "status_row",
+  "title": "Terminal UI row layout",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "layout",
+    "state"
+  ],
+  "prompt": "Build a terminal UI status row: `Msg { Inc }`, `State { count }`, `draw` nesting a `v.row` with two text labels inside a padded `v.col`, and `update` incrementing on `.Inc`. Test the layout with `tui.TestApp` and the update function directly.",
+  "body": "@derive(Copy)\npub enum Msg { Inc }\n\n@derive(Copy)\npub struct State { pub count: u64 }\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.row(tui.Box { padding: .all(1) }) { mut v =>\n            v.text(\"Count\", .{ bold: true })\n            v.text(\"${s.count}\", .{ bold: false })\n        }\n        v.button(\"inc\", \"Increment\", .Inc)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Inc => {\n            s.count += 1\n            .Redraw\n        },\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"row layout keeps both labels\" {\n    let state = State { count: 7 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Count\")\n    assert app.contains(\"7\")\n}\n\ntest \"increment updates the count\" {\n    let state = State { count: 0 }\n    update(mut state, .Inc)\n    update(mut state, .Inc)\n    assert state.count == 2\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

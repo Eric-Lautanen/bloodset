@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "kit_widgets",
+  "title": "Checklist with ui.kit widgets",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "widgets"
+  ],
+  "prompt": "Build a release checklist with `ui.kit.switch`, `ui.kit.divider_h` and `ui.kit.button`, toggling items and disabling the publish button after publishing. Test `on` toggling/reset behavior and render headlessly.",
+  "body": "const ITEMS: [str; 3] = [\"Write docs\", \"Tag release\", \"Publish\"]\n\n@derive(Copy, Eq)\npub enum Msg { Toggle(u64), Publish }\n\n@derive(Copy)\npub struct State {\n    pub done: [bool; 3] = [true, false, false],\n    pub published: bool = false,\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let t = ui.Theme.dark()\n    let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(16.0) })\n    let card = v.style(ui.Style {\n        radius: 10.0, corners: .Squircle, bg: .Some(t.surface)\n        border_w: 1.0, border: .Some(t.border), clip_children: true\n    })\n    let btn = ui.kit.ButtonStyle { kind: .Primary, size: .Lg, disabled: s.published }\n    let label = if s.published { \"Published\" } else { \"Publish\" }\n    v.col(\"root\", ui.Box { h: .Fill, gap: 12.0, style: root }) { mut v =>\n        v.col(\"card\", ui.Box { style: card }) { mut v =>\n            for i in 0..3u64 {\n                if i > 0u64 { ui.kit.divider_h(mut v, \"d${i}\", .Dark) }\n                ui.kit.switch(mut v, ITEMS[i], ITEMS[i], s.done[i], .Toggle(i), .Dark)\n            }\n        }\n        ui.kit.button(mut v, \"publish\", label, btn, .Dark, .Publish)\n    }\n}\n\npriv fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {\n    match msg {\n        .Toggle(i) => {\n            s.done[i] = !s.done[i]\n            s.published = false\n        },\n        .Publish => s.published = true,\n    }\n    move cmds\n}\n\npub fn main() -> u8 {\n    provide { ui.WindowHost } { ui.run(\"Release checklist\", 360.0, 260.0, State {}, draw, on) }\n}\n\ntest \"on toggles items and resets published\" {\n    let s = State {}\n    let _ = on(mut s, .Toggle(1u64), ui.Cmds.new<Msg>())\n    assert s.done[1]\n    let _ = on(mut s, .Publish, ui.Cmds.new<Msg>())\n    assert s.published\n    let _ = on(mut s, .Toggle(0u64), ui.Cmds.new<Msg>())\n    assert !s.done[0] && !s.published\n}\n\ntest \"draw renders the checklist headless\" {\n    let w = ui.Scene.open<Msg>(64, 360.0, 260.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State {}, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

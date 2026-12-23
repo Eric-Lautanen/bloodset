@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "hello_main",
+  "title": "Hello, Blood",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "functions",
+    "main"
+  ],
+  "prompt": "Write a minimal Blood program with a `greet` function that returns a greeting and a `main` that returns exit code 0, plus a test that checks the greeting.",
+  "body": "pub fn greet(name: str) -> str {\n    \"Hello, ${name}!\"\n}\n\npub fn main() -> u8 {\n    let message = greet(\"Blood\")\n    let _ = message\n    0\n}\n\ntest \"greet builds a greeting\" {\n    assert greet(\"Blood\") == \"Hello, Blood!\"\n}\n"
+}

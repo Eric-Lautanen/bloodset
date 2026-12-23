@@ -1,0 +1,11 @@
+/// `dataset-pipeline`: builds and validates a Blood LLM training dataset.
+///
+/// The pipeline is written in Blood itself: it loads a corpus of Blood snippets,
+/// validates every snippet with the Blood toolchain (`blood check`, `blood lint`,
+/// `blood test`, plus a deterministic style check standing in for the missing
+/// `blood fmt`), and emits JSONL records with `code` and `turns` fields.
+Package {
+    name: "dataset-pipeline"
+    src: "src"
+    entry: "dataset_pipeline.main"
+}

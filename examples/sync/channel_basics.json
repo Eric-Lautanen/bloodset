@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "channel_basics",
+  "title": "Bounded channel send and receive",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "channels",
+    "queues"
+  ],
+  "prompt": "Use `std.sync.Channel.new<u64>(cap)` with non-blocking `try_send`/`try_recv`: a bounded channel holds `cap` items, reports `.Err(.Full { item })` when full, drains in FIFO order, reports `.Err(.Empty)` when empty, and is released with `Channel.release(move ch)`.",
+  "body": "priv fn send_full(ch: std.sync.Channel<u64>, v: u64) -> bool {\n    match ch.try_send(v) {\n        .Ok(()) => false,\n        .Err(.Full { item }) => item == v,\n        .Err(.Closed { .. }) => false,\n    }\n}\n\npriv fn recv_or(ch: std.sync.Channel<u64>, fallback: u64) -> u64 {\n    match ch.try_recv() {\n        .Ok(v) => v,\n        .Err(.Empty) => fallback,\n        .Err(.Closed) => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    let ch = std.sync.Channel.new<u64>(2)\n    let _ = ch.try_send(1u64)\n    let _ = ch.try_recv()\n    std.sync.Channel.release(move ch)\n    0\n}\n\ntest \"bounded channel holds at most capacity\" {\n    let ch = std.sync.Channel.new<u64>(2)\n    assert ch.try_send(1u64).is_ok()\n    assert ch.try_send(2u64).is_ok()\n    assert send_full(ch, 3u64)\n    assert recv_or(ch, 0) == 1\n    assert recv_or(ch, 0) == 2\n    assert recv_or(ch, 99) == 99\n    std.sync.Channel.release(move ch)\n}\n\ntest \"channel length tracks queued items\" {\n    let ch = std.sync.Channel.new<u64>(4)\n    let _ = ch.try_send(7u64)\n    let _ = ch.try_send(8u64)\n    assert ch.len() == 2\n    assert recv_or(ch, 0) == 7\n    assert ch.len() == 1\n    std.sync.Channel.release(move ch)\n}\n"
+}

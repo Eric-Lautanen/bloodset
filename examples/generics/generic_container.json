@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_container",
+  "title": "A generic stack type",
+  "difficulty": "advanced",
+  "tags": [
+    "generics",
+    "structs",
+    "vec"
+  ],
+  "prompt": "Implement a generic `Stack<T>` struct wrapping a `Vec<T>` with `new`, `push`, `pop`, and `len` methods, where `pop` returns `Option<T>` and catches `std.NotFound` from `Vec.pop`. Test LIFO order and popping an empty stack.",
+  "body": "pub struct Stack<T> {\n    items: Vec<T>,\n}\n\npub fn Stack.new<T>() -> Stack<T> {\n    Stack { items: [] }\n}\n\npub fn Stack.push<T>(mut s: Stack<T>, move x: T) {\n    s.items.push(move x)\n}\n\npub fn Stack.pop<T>(mut s: Stack<T>) -> Option<T> {\n    try {\n        .Some(s.items.pop()?)\n    } catch {\n        std.NotFound { .. } => .None,\n    }\n}\n\npub fn Stack.len<T>(s: Stack<T>) -> u64 {\n    s.items.len()\n}\n\npub fn main() -> u8 {\n    let s = Stack.new<u64>()\n    s.push(1)\n    let _ = s.len()\n    let _ = s.pop()\n    0\n}\n\ntest \"stack pushes and pops in LIFO order\" {\n    let s = Stack.new<u64>()\n    s.push(1)\n    s.push(2)\n    s.push(3)\n    assert s.len() == 3\n    assert s.pop() is .Some(3)\n    assert s.pop() is .Some(2)\n    assert s.len() == 1\n}\n\ntest \"popping an empty stack returns None\" {\n    let s = Stack.new<str>()\n    assert s.len() == 0\n    assert s.pop() is .None\n}\n"
+}

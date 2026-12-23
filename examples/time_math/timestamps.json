@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "timestamps",
+  "title": "RFC 3339 timestamps and durations",
+  "difficulty": "intermediate",
+  "tags": [
+    "time",
+    "timestamps",
+    "errors"
+  ],
+  "prompt": "Parse RFC 3339 timestamps with `std.time.parse_rfc3339`, read the `ns` field, add a `std.time.seconds` duration with `std.time.add`, and format back with `format_rfc3339`.",
+  "body": "pub fn epoch_seconds(ts: str) -> i64 fails { std.Malformed } {\n    let t = std.time.parse_rfc3339(ts)?\n    t.ns / 1000000000i64\n}\n\npub fn add_duration(ts: str, secs: i64) -> str fails { std.Malformed, std.Overflow } {\n    let t = std.time.parse_rfc3339(ts)?\n    let later = std.time.add(t, std.time.seconds(secs))?\n    std.time.format_rfc3339(later)\n}\n\npub fn main() -> u8 {\n    let _ = try {\n        epoch_seconds(\"1970-01-01T00:01:00Z\")?\n    } catch {\n        std.Malformed { .. } => 0,\n    }\n    let _ = try {\n        add_duration(\"2024-01-01T00:00:00Z\", 3600)?\n    } catch {\n        std.Malformed { .. } => \"malformed\",\n        std.Overflow { .. } => \"overflow\",\n    }\n    0\n}\n\ntest \"rfc3339 parses to epoch nanoseconds\" {\n    assert epoch_seconds(\"1970-01-01T00:00:00Z\")? == 0\n    assert epoch_seconds(\"1970-01-01T00:01:00Z\")? == 60\n    assert epoch_seconds(\"2024-01-01T00:00:00Z\")? == 1704067200\n}\n\ntest \"adding a duration formats back to rfc3339\" {\n    assert add_duration(\"2024-01-01T00:00:00Z\", 3600)? == \"2024-01-01T01:00:00Z\"\n    assert add_duration(\"2024-02-28T23:30:00Z\", 3600)? == \"2024-02-29T00:30:00Z\"\n}\n\ntest \"malformed timestamps are rejected\" {\n    let bad = try {\n        epoch_seconds(\"yesterday\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

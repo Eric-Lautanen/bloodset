@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "trace_context",
+  "title": "W3C trace ids and traceparent",
+  "difficulty": "advanced",
+  "tags": [
+    "logging",
+    "tracing",
+    "w3c"
+  ],
+  "prompt": "Write `trace_id_hex` and `make_traceparent` using `std.log.TraceId`, `SpanId` and `SpanContext`. Test hex round-tripping, rejecting short ids, formatting and parsing a W3C traceparent, and the sampled flag.",
+  "body": "pub fn trace_id_hex(hi: u64, lo: u64) -> str {\n    std.log.TraceId.from_u64s(hi, lo).to_hex()\n}\n\npub fn make_traceparent(trace_hex: str, span_hex: str, sampled: bool) -> Option<str> {\n    let trace = std.log.TraceId.from_hex(trace_hex)\n    let span = std.log.SpanId.from_hex(span_hex)\n    match trace {\n        .Some(t) => match span {\n            .Some(s) => {\n                let flags: u8 = if sampled { 1u8 } else { 0u8 }\n                let ctx = std.log.SpanContext { trace_id: t, span_id: s, flags }\n                ctx.to_traceparent()\n            },\n            .None => Option.None,\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let hex = trace_id_hex(1u64, 2u64)\n    let built = make_traceparent(hex, \"0000000000000001\", true)\n    if built is .Some(_) { 0u8 } else { 1u8 }\n}\n\ntest \"TraceId and SpanId round-trip through hex\" {\n    let tid = std.log.TraceId.from_u64s(0x0123_4567_89ab_cdefu64, 0x0011_2233_4455_6677u64)\n    assert tid.is_valid()\n    let hex = tid.to_hex()\n    assert hex == \"0123456789abcdef0011223344556677\"\n    assert std.log.TraceId.from_hex(hex) == .Some(tid)\n    assert std.log.TraceId.from_hex(\"short\") is .None\n    let sid = std.log.SpanId.from_u64(0x00f0_67aa_0ba9_02b7u64)\n    assert sid.to_hex() == \"00f067aa0ba902b7\"\n}\n\ntest \"SpanContext formats and parses a W3C traceparent\" {\n    let raw = \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\"\n    match std.log.parse_traceparent(raw) {\n        .Some(c) => {\n            assert c.is_valid() && c.is_sampled()\n            let formatted = c.to_traceparent()\n            match formatted {\n                .Some(text) => assert text == raw,\n                .None => assert false,\n            }\n        },\n        .None => assert false,\n    }\n    let built = make_traceparent(\"4bf92f3577b34da6a3ce929d0e0e4736\", \"00f067aa0ba902b7\", true)\n    match built {\n        .Some(text) => assert text == raw,\n        .None => assert false,\n    }\n}\n"
+}

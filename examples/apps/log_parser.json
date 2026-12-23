@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "log_parser",
+  "title": "Structured log line parser",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "parsing",
+    "enums"
+  ],
+  "prompt": "Parse log lines of the form `LEVEL: message` into `Entry { level, message }` with a `Level` enum (Debug, Info, Warn, Error). Provide `parse_level`, `parse_line`, `level_name` and `summarize` (counts per level).",
+  "body": "@derive(Copy, Eq)\npub enum Level { Debug, Info, Warn, Error }\n\npub struct Entry { pub level: Level, pub message: str }\n\npub fn parse_level(s: str) -> Option<Level> {\n    if s == \"DEBUG\" {\n        .Some(.Debug)\n    } else if s == \"INFO\" {\n        .Some(.Info)\n    } else if s == \"WARN\" {\n        .Some(.Warn)\n    } else if s == \"ERROR\" {\n        .Some(.Error)\n    } else {\n        .None\n    }\n}\n\npub fn level_name(l: Level) -> str {\n    match l {\n        .Debug => \"debug\",\n        .Info => \"info\",\n        .Warn => \"warn\",\n        .Error => \"error\",\n    }\n}\n\npub fn parse_line(line: str) -> Option<Entry> {\n    let idx: u64 = line.find(\": \") ?? 999999999\n    if idx >= line.len() {\n        return .None\n    }\n    let head = line[0..idx].trim()\n    let body = line[idx + 2..line.len()].trim()\n    let parsed = parse_level(head)\n    if parsed is .Some(level) {\n        .Some(Entry { level, message: body.clone() })\n    } else {\n        .None\n    }\n}\n\npub fn summarize(log: str) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    for line in log.split(\"\\n\") {\n        let parsed = parse_line(line)\n        if parsed is .Some(entry) {\n            let key = level_name(entry.level)\n            let next = (counts.lookup(key) ?? 0) + 1\n            counts.insert(move key, next)\n        }\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let _ = parse_level(\"INFO\")\n    let _ = parse_line(\"INFO: started\")\n    let counts = summarize(\"INFO: a\\nERROR: b\\nINFO: c\\n\")\n    let _ = counts\n    0\n}\n\ntest \"parse_line splits level and message\" {\n    let entry = parse_line(\"WARN: disk almost full\")\n    if entry is .Some(e) {\n        assert e.level == .Warn\n        assert e.message == \"disk almost full\"\n    } else {\n        assert false\n    }\n    assert parse_line(\"plain text\") is .None\n    assert parse_line(\"TRACE: unknown level\") is .None\n}\n\ntest \"summarize counts entries per level\" {\n    let counts = summarize(\"INFO: a\\nERROR: b\\nINFO: c\\nDEBUG: d\")\n    assert (counts.lookup(\"info\") ?? 0) == 2\n    assert (counts.lookup(\"error\") ?? 0) == 1\n    assert (counts.lookup(\"debug\") ?? 0) == 1\n    assert (counts.lookup(\"warn\") ?? 0) == 0\n}\n"
+}

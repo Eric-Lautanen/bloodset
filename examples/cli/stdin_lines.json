@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "stdin_lines",
+  "title": "Read stdin line by line",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "stdin",
+    "io"
+  ],
+  "prompt": "Write `read_non_empty` using `std.io.StdinLineReader` that trims each line and drops blanks, and handle the I/O and length failures in `main`. Test with `std.sys.Stdio.Capture.feed_text` that lines are trimmed and empty input yields none.",
+  "body": "priv fn no_lines() -> Vec<str> {\n    []\n}\n\npub fn read_non_empty() -> Vec<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let lines: Vec<str> = []\n    while reader.next_line()? is .Some(line) {\n        let trimmed = line.trim()\n        if trimmed.len > 0u64 {\n            lines.push(trimmed.clone())\n        }\n    }\n    lines\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = provide { std.sys.Stdio.Capture } {\n        try {\n            read_non_empty()?\n        } catch {\n            std.sys.IoError { .. } => no_lines(),\n            std.Malformed { .. } => no_lines(),\n            std.io.TooLong { .. } => no_lines(),\n        }\n    }\n    if lines.len() == 0u64 { 1u8 } else { 0u8 }\n}\n\ntest \"stdin lines are trimmed and blank lines dropped\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  alpha \\n\\nbeta\\n\")\n        let lines = read_non_empty()?\n        assert lines.len() == 2 && lines[0] == \"alpha\" && lines[1] == \"beta\"\n    }\n}\n\ntest \"empty stdin produces no lines\" {\n    provide { std.sys.Stdio.Capture } {\n        let lines = read_non_empty()?\n        assert lines.len() == 0\n    }\n}\n"
+}

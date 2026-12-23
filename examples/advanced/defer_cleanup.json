@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "defer_cleanup",
+  "title": "Deferred cleanup in LIFO order",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "defer",
+    "errors"
+  ],
+  "prompt": "Write `deferred_log(mut log: Vec<u64>, should_fail: bool) fails { std.NotFound }` that registers two `defer` pushes and one `errdefer` push, then fails when `should_fail` is true. Test that success runs defers in LIFO order and failure runs `errdefer` first.",
+  "body": "priv fn deferred_log(mut log: Vec<u64>, should_fail: bool) fails { std.NotFound } {\n    defer log.push(1)\n    defer log.push(2)\n    errdefer log.push(3)\n    if should_fail {\n        fail std.NotFound {}\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"defer runs last in first out and errdefer runs only on failure\" {\n    let ok: Vec<u64> = []\n    deferred_log(mut ok, false)?\n    assert ok.len() == 2\n    assert ok[0] == 2 && ok[1] == 1\n\n    let bad: Vec<u64> = []\n    let failed = try {\n        deferred_log(mut bad, true)?\n        false\n    } catch {\n        std.NotFound { .. } => true,\n    }\n    assert failed\n    assert bad.len() == 3\n    assert bad[0] == 3 && bad[1] == 2 && bad[2] == 1\n}\n"
+}

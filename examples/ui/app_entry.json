@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "app_entry",
+  "title": "Full ui.run application entry",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "app",
+    "entry"
+  ],
+  "prompt": "Write a complete `ui.run` app: a `draw` using `ui.Theme`/`ui.Style` with a counter and two buttons, an `on` returning `ui.Cmds` that updates state and can request quit, and a `main` providing `ui.WindowHost`. Test `on` state changes, the quit effect and a headless draw.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Add, Reset, Quit }\n\n@derive(Copy)\npub struct State { pub count: u64 = 0u64 }\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let t = ui.Theme.dark()\n    let root = v.style(ui.Style { bg: .Some(t.bg), pad: ui.Insets.all(16.0) })\n    v.col(\"root\", ui.Box { h: .Fill, gap: 8.0, style: root }) { mut v =>\n        v.text(\"count\", \"Count: ${s.count}\", ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"add\", \"Add one\", .Add)\n            v.button(\"reset\", \"Reset\", .Reset)\n        }\n    }\n}\n\npriv fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {\n    match msg {\n        .Add => s.count += 1,\n        .Reset => s.count = 0,\n        .Quit => cmds.quit(),\n    }\n    move cmds\n}\n\npub fn main() -> u8 {\n    provide { ui.WindowHost } { ui.run(\"Counter\", 320.0, 160.0, State {}, draw, on) }\n}\n\ntest \"on updates state and returns an empty command list for plain messages\" {\n    let s = State {}\n    let cmds = on(mut s, .Add, ui.Cmds.new<Msg>())\n    assert s.count == 1u64 && cmds.is_empty()\n    let cmds2 = on(mut s, .Reset, ui.Cmds.new<Msg>())\n    assert s.count == 0u64 && cmds2.is_empty()\n}\n\ntest \"on can request a quit effect\" {\n    let s = State {}\n    let cmds = on(mut s, .Quit, ui.Cmds.new<Msg>())\n    match cmds.pop() {\n        .Some(e) => assert e is .Quit,\n        .None => assert false,\n    }\n}\n\ntest \"draw renders the counter headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { count: 2u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

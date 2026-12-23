@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "btree_map",
+  "title": "Ordered map with BTreeMap",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "btree",
+    "collections"
+  ],
+  "prompt": "Use `std.BTreeMap<u64, str>` to insert pairs, return sorted keys via `keys_cloned`, and slice an ordered range with `range_cloned` and `std.Bound`. Test key ordering and lower-inclusive/upper-exclusive ranges.",
+  "body": "pub fn sorted_keys(pairs: Vec<(u64, str)>) -> Vec<u64> {\n    let m: std.BTreeMap<u64, str> = std.BTreeMap.new<u64, str>()\n    for pair in pairs {\n        m.insert(pair.0, pair.1.clone())\n    }\n    m.keys_cloned()\n}\n\npub fn range_names(pairs: Vec<(u64, str)>, lo: u64, hi: u64) -> Vec<(u64, str)> {\n    let m: std.BTreeMap<u64, str> = std.BTreeMap.new<u64, str>()\n    for pair in pairs {\n        m.insert(pair.0, pair.1.clone())\n    }\n    m.range_cloned(std.Bound<u64>.Included { value: lo }, std.Bound<u64>.Excluded { value: hi })\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(u64, str)> = [(3u64, \"c\"), (1u64, \"a\")]\n    let keys = sorted_keys(pairs)\n    let range_pairs: Vec<(u64, str)> = [(1u64, \"a\"), (2u64, \"b\")]\n    let got = range_names(range_pairs, 1u64, 3u64)\n    if keys[0] == 1u64 && got.len() == 2 { 0u8 } else { 1u8 }\n}\n\ntest \"keys come back in sorted order\" {\n    let pairs: Vec<(u64, str)> = [(3u64, \"c\"), (1u64, \"a\"), (2u64, \"b\")]\n    let keys = sorted_keys(pairs)\n    assert keys.len() == 3 && keys[0] == 1u64 && keys[1] == 2u64 && keys[2] == 3u64\n}\n\ntest \"range_cloned includes the lower bound and excludes the upper\" {\n    let pairs: Vec<(u64, str)> = [(1u64, \"a\"), (2u64, \"b\"), (3u64, \"c\")]\n    let got = range_names(pairs, 2u64, 4u64)\n    let first = got[0]\n    let second = got[1]\n    assert got.len() == 2 && first.0 == 2u64 && second.1 == \"c\"\n}\n"
+}

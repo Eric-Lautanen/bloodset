@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "hof_closures",
+  "title": "Function pointers and closures",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "functions"
+  ],
+  "prompt": "Write `fold_with(xs: Vec<u64>, init: u64, f: fn(u64, u64) -> u64) -> u64` that folds with a function pointer, two named combiner functions `add` and `max_u64`, and `scaled(xs: Vec<u64>, k: u64) -> Vec<u64>` that uses a closure capturing `k`. Test each.",
+  "body": "pub fn fold_with(xs: Vec<u64>, init: u64, f: fn(u64, u64) -> u64) -> u64 {\n    let acc = init\n    for x in xs {\n        acc = f(acc, x)\n    }\n    acc\n}\n\npub fn add(a: u64, b: u64) -> u64 {\n    a + b\n}\n\npub fn max_u64(a: u64, b: u64) -> u64 {\n    if a > b {\n        a\n    } else {\n        b\n    }\n}\n\npub fn scaled(xs: Vec<u64>, k: u64) -> Vec<u64> {\n    xs.map { x => x * k }\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1, 2, 3]\n    let _ = fold_with(nums, 0, add)\n    let more: Vec<u64> = [1, 2, 3]\n    let _ = fold_with(more, 0, max_u64)\n    let more2: Vec<u64> = [1, 2, 3]\n    let _ = scaled(more2, 2)\n    0\n}\n\ntest \"fold_with sums or takes the maximum\" {\n    let nums: Vec<u64> = [3, 1, 4, 2]\n    assert fold_with(nums, 0, add) == 10\n    let more: Vec<u64> = [3, 1, 4, 2]\n    assert fold_with(more, 0, max_u64) == 4\n}\n\ntest \"scaled multiplies every element by a captured factor\" {\n    let nums: Vec<u64> = [1, 2, 3]\n    let result = scaled(nums, 5)\n    assert result.len() == 3\n    assert result[0] == 5 && result[1] == 10 && result[2] == 15\n}\n"
+}

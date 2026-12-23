@@ -1,0 +1,14 @@
+{
+  "category": "encoding",
+  "slug": "bind_pack",
+  "title": "Binary pack/unpack with bind.Pack",
+  "difficulty": "advanced",
+  "tags": [
+    "encoding",
+    "binary",
+    "bind"
+  ],
+  "prompt": "Derive `bind.Pack` on a `Point` struct and a `Shape` enum, then implement `encode(shape) -> Vec<u8>` and `decode(bytes) -> Shape` using `bind.Pack.pack`/`unpack`, `bind.reader` and `bind.finished`. Test round-trips, truncated input and trailing bytes.",
+  "body": "@derive(bind.Pack, Copy, Eq)\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}\n\n@derive(bind.Pack, Copy, Eq)\npub enum Shape {\n    Dot { at: Point },\n    Line { from: Point, to: Point },\n}\n\npub fn encode(shape: Shape) -> Vec<u8> {\n    let out: Vec<u8> = []\n    bind.Pack.pack(shape, mut out.items)\n    out\n}\n\npub fn decode(bytes: Vec<u8>) -> Shape fails { std.Malformed, bind.TooLarge } {\n    let src = bytes.view_of()\n    let r = bind.reader(src)?\n    let shape: Shape = bind.Pack.unpack(src, mut r)?\n    bind.finished(src, r)?\n    shape\n}\n\npub fn main() -> u8 {\n    let shape = Shape.Dot { at: Point { x: 1i64, y: 2i64 } }\n    let bytes = encode(shape)\n    let back: Shape = try {\n        decode(bytes)?\n    } catch {\n        std.Malformed { .. } => Shape.Line { from: Point { x: 0i64, y: 0i64 }, to: Point { x: 0i64, y: 0i64 } },\n        bind.TooLarge { .. } => Shape.Line { from: Point { x: 0i64, y: 0i64 }, to: Point { x: 0i64, y: 0i64 } },\n    }\n    if back == shape { 0u8 } else { 1u8 }\n}\n\ntest \"packed shapes round-trip through bytes\" {\n    let shape = Shape.Line { from: Point { x: -1i64, y: 0i64 }, to: Point { x: 5i64, y: 6i64 } }\n    let back = decode(encode(shape))?\n    assert back == shape\n}\n\ntest \"truncated bytes are refused\" {\n    let raw: Vec<u8> = [1u8]\n    let refused: bool = try {\n        let _ = decode(raw)?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n        bind.TooLarge { .. } => false,\n    }\n    assert refused\n}\n\ntest \"trailing bytes are refused\" {\n    let mut_bytes = encode(Shape.Dot { at: Point { x: 1i64, y: 2i64 } })\n    mut_bytes.push(0u8)\n    let refused: bool = try {\n        let _ = decode(mut_bytes)?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n        bind.TooLarge { .. } => false,\n    }\n    assert refused\n}\n",
+  "engine": "vm"
+}

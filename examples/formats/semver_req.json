@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "semver_req",
+  "title": "SemVer requirements and precedence",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "semver",
+    "versions"
+  ],
+  "prompt": "Use the `semver` package to test whether a version satisfies a requirement and to compare versions by precedence. Test caret/tilde/range matching, prerelease exclusion, build metadata being ignored and a malformed version error.",
+  "body": "pub fn accepts(req_text: str, version_text: str) -> bool fails { semver.Error } {\n    let req = semver.VersionReq.parse(req_text)?\n    let ver = semver.Version.parse(version_text)?\n    req.matches(ver)\n}\n\npub fn newer(a: str, b: str) -> bool fails { semver.Error } {\n    let va = semver.Version.parse(a)?\n    let vb = semver.Version.parse(b)?\n    va.cmp_precedence(vb) is .Greater\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let accepted = accepts(\"^1.2.3\", \"1.5.0\")?\n        let bumped = newer(\"1.3.0\", \"1.2.9\")?\n        accepted && bumped\n    } catch {\n        semver.Error { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"requirements match releases and skip prereleases\" {\n    let a = accepts(\">=1.2.3, <1.8.0\", \"1.5.0\")?\n    let b = accepts(\"^1.2.3\", \"2.0.0\")?\n    let c = accepts(\">=1.2.3, <1.8.0\", \"1.8.0-alpha.1\")?\n    let d = accepts(\"~0.2.3\", \"0.2.9\")?\n    assert a && !b && !c && d\n}\n\ntest \"precedence ignores build metadata\" {\n    let same = newer(\"1.3.0+sha.5114f85\", \"1.3.0\")?\n    let higher = newer(\"1.3.0\", \"1.2.9\")?\n    let pre = newer(\"1.0.0-alpha.1\", \"1.0.0-alpha\")?\n    assert !same && higher && pre\n}\n\ntest \"bad version text fails with a position\" {\n    let bad: bool = try {\n        let _ = semver.Version.parse(\"1.2\")?\n        false\n    } catch {\n        semver.Error { .. } => true,\n    }\n    assert bad\n}\n",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}

@@ -1,0 +1,231 @@
+namespace dataset_pipeline
+
+pub const USAGE: str = "dataset-pipeline ${VERSION} - validate Blood examples and append them to category JSONL files
+
+usage: dataset-pipeline <command> <draft.json>... [options]
+
+commands:
+  add       validate each draft and append it to <out>/<category>.jsonl
+  validate  validate each draft and print the result without appending
+  help      show this help
+
+draft JSON fields:
+  category, slug, title, difficulty, tags, prompt, body
+  optional: engine (vm | native, default vm), manifest (extra Package fields, e.g. deps)
+  (difficulty: beginner | intermediate | advanced | expert; body: Blood source without a namespace line)
+
+validation gates (all must pass before a row is appended):
+  input   required fields present, difficulty/engine valid, body has no namespace line
+  check   blood --json check: zero diagnostics
+  lint    blood --json lint: zero warnings (advice only fails with --strict-advice)
+  style   deterministic style check (no tabs, no trailing whitespace, no let mut, no trailing ;, ...)
+  tests   blood --json test --engine <engine>: at least one test, zero failures, zero refusals
+          (a test refused on one engine is retried once on the other engine)
+
+options:
+  --out DIR          dataset directory (default: dataset)
+  --blood PATH       blood executable (default: BLOOD_BIN, %LOCALAPPDATA%\\\\Programs\\\\Blood\\\\bin\\\\blood.exe, blood)
+  --cc PATH          clang used for BLOOD_CC (default: BLOOD_CC, C:\\\\Program Files\\\\LLVM\\\\bin\\\\clang.exe)
+  --work DIR         scratch/cache directory (default: <TEMP>/blood-dataset-pipeline)
+  --no-tests         do not require a test block
+  --strict-advice    fail on lint advice as well as warnings
+  --keep-work        keep the per-group work directory
+  --quiet            less output"
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    try {
+        run()?
+    } catch {
+        Failure { message } => {
+            say_err("error: ${message}")
+            1
+        },
+    }
+}
+
+fn default_work_root(opts: Options) -> str needs { std.sys.Env } {
+    if opts.work.len() > 0 {
+        return opts.work.clone()
+    }
+    let temp = std.sys.Env.var("TEMP") ?? ""
+    if temp.len() == 0 {
+        temp = std.sys.Env.var("TMP") ?? ""
+    }
+    if temp.len() == 0 {
+        return std.path.join(opts.out, ".work")
+    }
+    std.path.join(temp, "blood-dataset-pipeline")
+}
+
+pub fn run() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Failure } {
+    let args = std.os.args()
+    let parsed = parse_args(args)?
+    let opts = parsed.0
+    let files = parsed.1
+    if opts.command == "help" {
+        say(USAGE)
+        return 0
+    }
+    if files.len() == 0 {
+        fail Failure { message: "${opts.command} needs at least one draft JSON file" }
+    }
+
+    // Decode every draft first: one malformed file must not block the rest of the batch.
+    let drafts: Vec<Draft> = []
+    let failed: u64 = 0
+    let i = 0
+    while i < files.len() {
+        let path = files[i]
+        let text = read_text_file(path)?
+        let decoded: Option<Draft> = try {
+            .Some(std.json.decode<Draft>(text)?)
+        } catch {
+            std.json.Bad { .. } => .None,
+        }
+        if decoded is .Some(d) {
+            drafts.push(d)
+        } else {
+            failed += 1
+            say("FAIL ${path}: not a valid draft JSON (needs category, slug, title, difficulty, tags, prompt, body)")
+        }
+        i += 1
+    }
+    if drafts.len() == 0 {
+        say("0 valid")
+        return 1
+    }
+
+    let tc = discover_toolchain(opts.blood, opts.cc)?
+    if !opts.quiet {
+        say("blood: ${tc.version}")
+    }
+    let work_root = default_work_root(opts)
+    make_dir_all(work_root)?
+    let built = check_drafts(drafts, opts, tc, work_root)?
+
+    // Collect records that passed validation so `add` can append them in one
+    // pass per category file (instead of rewriting the file per row).
+    let records: Vec<Record> = []
+    let i = 0
+    while i < built.len() {
+        if built[i].validation.ok && opts.command == "add" {
+            records.push(built[i].record.clone())
+        }
+        i += 1
+    }
+    let outcomes: Vec<AppendOutcome> = if opts.command == "add" {
+        append_records(opts.out, records)?
+    } else {
+        []
+    }
+
+    let added: u64 = 0
+    let rec_idx: u64 = 0
+    let i = 0
+    while i < built.len() {
+        let v = built[i].validation
+        if !opts.quiet {
+            let mark = if v.ok { "ok  " } else { "FAIL" }
+            say("[${i + 1}/${built.len()}] ${mark} ${built[i].snippet_id}  ${summary_line(v)}")
+        }
+        if v.ok {
+            if opts.command == "add" {
+                let out = outcomes[rec_idx]
+                rec_idx += 1
+                if out.appended {
+                    added += 1
+                    if !opts.quiet {
+                        say("    appended to ${opts.out}/${out.category}.jsonl")
+                    }
+                } else {
+                    failed += 1
+                    say("    ${out.message}")
+                }
+            }
+        } else {
+            failed += 1
+            for reason in failure_reasons(v) {
+                say("    ${reason}")
+            }
+        }
+        i += 1
+    }
+
+    if opts.command == "add" {
+        say("${added} appended, ${failed} failed")
+    } else {
+        say("${built.len() - failed}/${built.len()} valid")
+    }
+    if failed > 0 {
+        1
+    } else {
+        0
+    }
+}
+
+pub fn parse_args(args: Vec<str>) -> (Options, Vec<str>) fails { Failure } {
+    let opts = Options.defaults()
+    let files: Vec<str> = []
+    if args.len() == 0 {
+        opts.command = "help"
+        return (opts, files)
+    }
+    let first = args[0]
+    if first == "help" || first == "--help" || first == "-h" {
+        opts.command = "help"
+        return (opts, files)
+    }
+    if first.starts_with("-") {
+        opts.command = "add"
+    } else {
+        opts.command = first.clone()
+        if opts.command != "add" && opts.command != "validate" {
+            fail Failure { message: "unknown command: ${opts.command} (try `help`)" }
+        }
+    }
+    let i = 1
+    while i < args.len() {
+        let a = args[i]
+        if a == "--out" {
+            i += 1
+            if i >= args.len() {
+                fail Failure { message: "--out needs a value" }
+            }
+            opts.out = args[i].clone()
+        } else if a == "--blood" {
+            i += 1
+            if i >= args.len() {
+                fail Failure { message: "--blood needs a value" }
+            }
+            opts.blood = args[i].clone()
+        } else if a == "--cc" {
+            i += 1
+            if i >= args.len() {
+                fail Failure { message: "--cc needs a value" }
+            }
+            opts.cc = args[i].clone()
+        } else if a == "--work" {
+            i += 1
+            if i >= args.len() {
+                fail Failure { message: "--work needs a value" }
+            }
+            opts.work = args[i].clone()
+        } else if a == "--no-tests" {
+            opts.require_tests = false
+        } else if a == "--strict-advice" {
+            opts.strict_advice = true
+        } else if a == "--keep-work" {
+            opts.keep_work = true
+        } else if a == "--quiet" {
+            opts.quiet = true
+        } else if a == "--help" || a == "-h" {
+            opts.command = "help"
+        } else if a.starts_with("-") {
+            fail Failure { message: "unknown option: ${a} (try `help`)" }
+        } else {
+            files.push(a.clone())
+        }
+        i += 1
+    }
+    (opts, files)
+}

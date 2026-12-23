@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_match",
+  "title": "Regex search and captures",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "text"
+  ],
+  "prompt": "Use the `regex` package to compile patterns (returning `None` on `Refused`), find the first match span, count all matches and read the first capture group. Test a date span, a key=value capture, an invalid pattern and counting.",
+  "body": "@derive(Copy)\npub struct Match {\n    pub start: u64,\n    pub end: u64,\n}\n\npub fn compile(pattern: str) -> Option<regex.Matcher> {\n    try {\n        Option.Some(regex.Matcher.compile(pattern, regex.CompileOptions {})?)\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn first_match(m: regex.Matcher, hay: str) -> Option<Match> {\n    match regex.find(m, hay) {\n        .Some(span) => Option.Some(Match { start: span.lo, end: span.hi }),\n        .None => Option.None,\n    }\n}\n\npub fn count_matches(m: regex.Matcher, hay: str) -> u64 {\n    regex.find_all(m, hay).len()\n}\n\npub fn first_group(m: regex.Matcher, hay: str) -> Option<str> {\n    match m.captures(hay) {\n        .Some(caps) => caps.text(hay, 1u64),\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let m = match compile(\"\\\\d+\") {\n        .Some(m) => m,\n        .None => {\n            return 2u8\n        },\n    }\n    let hay = \"a1 b22 c333\"\n    let count = count_matches(m, hay)\n    let first = first_match(m, hay)\n    let group = first_group(m, \"host=localhost\")\n    if count == 3u64 && first is .Some(_) && group is .Some(_) { 0u8 } else { 1u8 }\n}\n\ntest \"find returns the byte span of a date\" {\n    let m = match compile(\"\\\\d{4}-\\\\d{2}-\\\\d{2}\") {\n        .Some(m) => m,\n        .None => {\n            assert false\n            return\n        },\n    }\n    let hay = \"due 2026-12-23 ok\"\n    let hit = match first_match(m, hay) {\n        .Some(h) => h,\n        .None => {\n            assert false\n            return\n        },\n    }\n    assert hit.start == 4u64 && hit.end == 14u64\n    assert hay[hit.start..hit.end] == \"2026-12-23\"\n}\n\ntest \"captures pull out a key\" {\n    let m = match compile(\"(\\\\w+)=(\\\\w+)\") {\n        .Some(m) => m,\n        .None => {\n            assert false\n            return\n        },\n    }\n    assert first_group(m, \"host=localhost\") == .Some(\"host\")\n}\n\ntest \"invalid pattern is refused and find_all counts matches\" {\n    assert compile(\"(\") is .None\n    let m = match compile(\"\\\\d+\") {\n        .Some(m) => m,\n        .None => {\n            assert false\n            return\n        },\n    }\n    assert count_matches(m, \"a1 bb22 c333\") == 3u64\n    assert m.matches(\"12345\")\n    assert !m.matches(\"abc\")\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

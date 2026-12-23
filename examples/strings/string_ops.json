@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "string_ops",
+  "title": "String trimming and replacement",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "text",
+    "replace"
+  ],
+  "prompt": "Write a Blood function `collapse_spaces(s: str) -> str` that trims the input and replaces double spaces with single spaces, plus helpers `starts_with_blood` and `ends_with_tick` that test prefix and suffix. Test all three.",
+  "body": "pub fn collapse_spaces(s: str) -> str {\n    let trimmed = s.trim()\n    trimmed.replace(\"  \", \" \")\n}\n\npub fn starts_with_blood(s: str) -> bool {\n    s.starts_with(\"Blood\")\n}\n\npub fn ends_with_tick(s: str) -> bool {\n    s.ends_with(\"!\")\n}\n\npub fn main() -> u8 {\n    let _ = collapse_spaces(\"  hello  world  \")\n    let _ = starts_with_blood(\"Blood\")\n    let _ = ends_with_tick(\"Blood!\")\n    0\n}\n\ntest \"collapse_spaces trims and collapses pairs\" {\n    assert collapse_spaces(\"  hello  world  \") == \"hello world\"\n    assert collapse_spaces(\"plain\") == \"plain\"\n}\n\ntest \"prefix and suffix checks\" {\n    assert starts_with_blood(\"Blood is here\")\n    assert !starts_with_blood(\"blood is here\")\n    assert ends_with_tick(\"Blood!\")\n    assert !ends_with_tick(\"Blood\")\n}\n"
+}

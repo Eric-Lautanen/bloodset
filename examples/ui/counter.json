@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "counter",
+  "title": "Headless counter UI with messages",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "state",
+    "headless"
+  ],
+  "prompt": "Build a counter UI: `Msg { Add, Reset }`, `State { count }`, `apply(mut s, msg)`, and `draw(s, mut v: ui.View<Msg>)` laying out a text label and two buttons in a column. Test the reducer and render headless with `ui.Scene.open<Msg>` + `ui.FakeShell {}` + `ui.OutlineText {}` via `w.step_with`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Add, Reset }\n\n@derive(Copy)\npub struct State { pub count: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Add => s.count += 1,\n        .Reset => s.count = 0,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"count\", \"Count: ${s.count}\", ui.StyleId.none())\n        v.button(\"add\", \"Add\", .Add)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"apply updates the counter\" {\n    let s = State { count: 0 }\n    apply(mut s, .Add)\n    apply(mut s, .Add)\n    assert s.count == 2\n    apply(mut s, .Reset)\n    assert s.count == 0\n}\n\ntest \"draw renders the counter headless\" {\n    let app = State { count: 3 }\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(app, mut sh, ui.OutlineText {}, draw)\n    let root = ui.key(\"root\")\n    let .Some(ci) = w.slab.shown.find(root.child(\"count\")) else { assert false; return }\n    let _ = ci\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

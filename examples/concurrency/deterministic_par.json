@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "deterministic_par",
+  "title": "Parallel map with deterministic tasks",
+  "difficulty": "expert",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "closures"
+  ],
+  "prompt": "Write `doubled(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` with a closure to double each element. Test the order and values under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn doubled(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs) { x => x * 2 }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"par_map doubles every element in order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1, 2, 3, 4]\n        let result = doubled(xs)\n        assert result.len() == 4\n        assert result[0] == 2 && result[1] == 4\n        assert result[2] == 6 && result[3] == 8\n    }\n}\n"
+}

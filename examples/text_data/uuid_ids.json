@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "uuid_ids",
+  "title": "UUID v7 generation and parsing",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "uuid",
+    "ids"
+  ],
+  "prompt": "Write `new_id` using `std.Uuid.v7_from` and `round_trip` using `std.Uuid.parse`, and test version bits, the 36-character text form, the nil UUID and malformed text rejection.",
+  "body": "pub fn new_id(ms: u64, seq: u64) -> str {\n    let id = std.Uuid.v7_from(ms, seq, seq + 1u64)\n    id.text()\n}\n\npub fn round_trip(text: str) -> bool fails { std.Malformed } {\n    let id = std.Uuid.parse(text)?\n    id.text() == text\n}\n\npub fn main() -> u8 {\n    let id = new_id(1_700_000_000_000u64, 7u64)\n    let ok: bool = try {\n        id.len == 36 && round_trip(id)?\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"v7_from encodes version and variant bits\" {\n    let id = std.Uuid.v7_from(1_700_000_000_000u64, 7u64, 9u64)\n    assert id.version() == 7u8\n    let text = id.text()\n    assert text.len == 36\n    assert round_trip(text)?\n}\n\ntest \"nil UUID has the canonical zero text\" {\n    let nil = std.Uuid.nil()\n    assert nil.text() == \"00000000-0000-0000-0000-000000000000\"\n    assert nil.version() == 0u8\n}\n\ntest \"malformed text fails to parse\" {\n    let bad: bool = try {\n        let _ = std.Uuid.parse(\"not-a-uuid\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

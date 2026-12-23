@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "derive_eq_ord_show",
+  "title": "Derived Eq, Ord, Show and Hash",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "derive",
+    "ordering"
+  ],
+  "prompt": "Define `Version { major, minor, patch }` with `@derive(Eq, Ord, Show, Hash)`, parse `major.minor.patch` text into `Option<Version>`, format it back, and compare versions with `>`.",
+  "body": "@derive(Eq, Ord, Show, Hash, Copy)\npub struct Version { pub major: u64, pub minor: u64, pub patch: u64 }\n\npriv fn number(s: str) -> Option<u64> {\n    try {\n        .Some(std.num.parse_u64(s)?)\n    } catch {\n        std.Malformed { .. } => .None,\n        std.Overflow { .. } => .None,\n    }\n}\n\npub fn parse_version(text: str) -> Option<Version> {\n    let parts = text.trim().split(\".\")\n    if parts.len() != 3 {\n        return .None\n    }\n    let major = number(parts[0])\n    let minor = number(parts[1])\n    let patch = number(parts[2])\n    if major is .Some(a) && minor is .Some(b) && patch is .Some(c) {\n        .Some(Version { major: a, minor: b, patch: c })\n    } else {\n        .None\n    }\n}\n\npub fn format_version(v: Version) -> str {\n    \"${v.major}.${v.minor}.${v.patch}\"\n}\n\npub fn newer(a: Version, b: Version) -> bool {\n    a > b\n}\n\npub fn main() -> u8 {\n    let v = parse_version(\"1.2.3\")\n    let _ = v\n    let base = Version { major: 1, minor: 0, patch: 0 }\n    let _ = format_version(base)\n    let _ = newer(base, base)\n    let _ = std.text.show(base)\n    0\n}\n\ntest \"derived Eq compares all fields\" {\n    let a = Version { major: 1, minor: 2, patch: 3 }\n    let b = Version { major: 1, minor: 2, patch: 3 }\n    let c = Version { major: 1, minor: 2, patch: 4 }\n    assert a == b\n    assert a != c\n}\n\ntest \"derived Ord orders by field order\" {\n    assert Version { major: 1, minor: 9, patch: 0 } < Version { major: 2, minor: 0, patch: 0 }\n    assert Version { major: 1, minor: 2, patch: 10 } > Version { major: 1, minor: 2, patch: 9 }\n    assert newer(Version { major: 2, minor: 0, patch: 0 }, Version { major: 1, minor: 9, patch: 9 })\n}\n\ntest \"parse and format round-trip\" {\n    let v = parse_version(\"1.2.3\")\n    if v is .Some(x) {\n        assert format_version(x) == \"1.2.3\"\n    } else {\n        assert false\n    }\n    assert parse_version(\"1.2\") is .None\n    assert parse_version(\"1.x.3\") is .None\n}\n\ntest \"Show renders the struct\" {\n    let s = std.text.show(Version { major: 1, minor: 2, patch: 3 })\n    assert s.contains(\"Version\")\n}\n"
+}

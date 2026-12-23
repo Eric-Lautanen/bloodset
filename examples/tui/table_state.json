@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "table_state",
+  "title": "TUI table selection state",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "table",
+    "state"
+  ],
+  "prompt": "Use `tui.kit.TableState` to select rows, move the cursor, keep it visible in the viewport and report visible bounds. Test clamping past the last row, no movement at the end, and empty tables.",
+  "body": "pub fn clamp_selection() -> (u64, u64) {\n    let st = tui.kit.TableState.new()\n    st.select(3u64, 10u64, 4u64)\n    let moved = st.move_by(2i64, 10u64, 4u64)\n    let bounds = st.visible_bounds(10u64, 4u64)\n    if !moved { return (st.selected, st.offset) }\n    bounds\n}\n\npub fn main() -> u8 {\n    let bounds = clamp_selection()\n    if bounds.1 > bounds.0 { 0u8 } else { 1u8 }\n}\n\ntest \"select and move_by clamp to the row count and keep the cursor visible\" {\n    let st = tui.kit.TableState.new()\n    st.select(3u64, 10u64, 4u64)\n    assert st.selected == 3u64\n    assert st.move_by(2i64, 10u64, 4u64)\n    assert st.selected == 5u64\n    assert st.offset >= 2u64\n    st.select(99u64, 10u64, 4u64)\n    assert st.selected == 9u64\n    assert !st.move_by(1i64, 10u64, 4u64)\n}\n\ntest \"empty tables keep selection and offset at zero\" {\n    let st = tui.kit.TableState.new()\n    st.select(4u64, 0u64, 4u64)\n    assert st.selected == 0u64 && st.offset == 0u64\n    assert !st.move_by(-1i64, 0u64, 4u64)\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

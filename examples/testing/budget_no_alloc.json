@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_no_alloc",
+  "title": "Zero-allocation budget checks",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "perf",
+    "budget"
+  ],
+  "prompt": "Annotate pure helpers with `@budget(max_heap_allocs: 0)` so tests fail if they allocate on the heap: `sum_to(n)` and `count_vowels(text)` scan bytes with no heap use.",
+  "body": "@budget(max_heap_allocs: 0)\npriv fn sum_to(n: u64) -> u64 {\n    let total: u64 = 0\n    let i = 1\n    while i <= n {\n        total += i\n        i += 1\n    }\n    total\n}\n\n@budget(max_heap_allocs: 0)\npriv fn count_vowels(text: str) -> u64 {\n    let n: u64 = 0\n    let i = 0\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 'a' || b == 'e' || b == 'i' || b == 'o' || b == 'u' {\n            n += 1\n        }\n        i += 1\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let _ = sum_to(10)\n    let _ = count_vowels(\"blood\")\n    0\n}\n\ntest \"sum_to adds without allocating\" {\n    assert sum_to(10) == 55\n    assert sum_to(0) == 0\n}\n\ntest \"count_vowels scans bytes without allocating\" {\n    assert count_vowels(\"education\") == 5\n    assert count_vowels(\"rhythm\") == 0\n}\n"
+}

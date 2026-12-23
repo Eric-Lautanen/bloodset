@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "mime_lookup",
+  "title": "Media types by extension and sniffing",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "mime",
+    "files"
+  ],
+  "prompt": "Write `kind_of` that maps a path to a media type by extension with `std.mime.from_path` and falls back to `application/octet-stream` when the extension is unknown. Test extension lookup, case-insensitive extensions, and the fallback.",
+  "body": "pub fn kind_of(path: str) -> str {\n    std.mime.from_path(path) ?? \"application/octet-stream\"\n}\n\npub fn main() -> u8 {\n    if kind_of(\"readme.txt\") == \"text/plain\" { 0u8 } else { 1u8 }\n}\n\ntest \"extensions and paths map to media types\" {\n    assert std.mime.from_extension(\"Json\") == .Some(\"application/json\")\n    assert std.mime.from_path(\"notes.md\") == .Some(\"text/markdown\")\n    assert std.mime.from_extension(\"nope\") is .None\n}\n\ntest \"unknown paths fall back to a generic binary type\" {\n    assert kind_of(\"archive.unknownext\") == \"application/octet-stream\"\n    assert kind_of(\"photo.JPG\") == \"image/jpeg\"\n}\n"
+}

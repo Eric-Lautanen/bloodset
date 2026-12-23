@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "result_try",
+  "title": "Handle parse failures with try/catch",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "try",
+    "parse"
+  ],
+  "prompt": "Write `parse_pair_sum(a: str, b: str) -> Option<u64>` that parses two unsigned integers using `?` inside `try` and returns their sum, returning `None` on `std.Malformed` or `std.Overflow`. Test valid, malformed, and overflowing input.",
+  "body": "pub fn parse_pair_sum(a: str, b: str) -> Option<u64> {\n    try {\n        let x = std.num.parse_u64(a.trim())?\n        let y = std.num.parse_u64(b.trim())?\n        .Some(x + y)\n    } catch {\n        std.Malformed { .. } => .None,\n        std.Overflow { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = parse_pair_sum(\"2\", \"3\")\n    0\n}\n\ntest \"parse_pair_sum adds two valid numbers\" {\n    assert parse_pair_sum(\"2\", \"3\") is .Some(5)\n    assert parse_pair_sum(\" 10 \", \" 4 \") is .Some(14)\n}\n\ntest \"parse_pair_sum returns None for malformed input\" {\n    assert parse_pair_sum(\"2\", \"abc\") is .None\n    assert parse_pair_sum(\"\", \"1\") is .None\n}\n\ntest \"parse_pair_sum returns None on overflow\" {\n    assert parse_pair_sum(\"999999999999999999999999999\", \"1\") is .None\n}\n"
+}

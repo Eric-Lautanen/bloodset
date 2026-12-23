@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_max",
+  "title": "Generic min and max",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "traits",
+    "ordering"
+  ],
+  "prompt": "Write generic functions `largest<T: std.Ord + std.Copy>(move a: T, move b: T) -> T` and `smallest<T: std.Ord + std.Copy>(move a: T, move b: T) -> T` that compare with `std.Ord.cmp`. Test them with `u64` and `i64` values.",
+  "body": "pub fn largest<T: std.Ord + std.Copy>(move a: T, move b: T) -> T {\n    match std.Ord.cmp(a, b) {\n        .Less => b,\n        _ => a,\n    }\n}\n\npub fn smallest<T: std.Ord + std.Copy>(move a: T, move b: T) -> T {\n    match std.Ord.cmp(a, b) {\n        .Greater => b,\n        _ => a,\n    }\n}\n\npub fn main() -> u8 {\n    let _ = largest<u64>(3, 9)\n    let _ = smallest<i64>(-4, 2)\n    0\n}\n\ntest \"largest returns the greater value\" {\n    assert largest<u64>(3, 9) == 9\n    assert largest<u64>(9, 3) == 9\n    assert largest<i64>(-5, -2) == -2\n}\n\ntest \"smallest returns the lesser value\" {\n    assert smallest<u64>(3, 9) == 3\n    assert smallest<i64>(-5, -2) == -5\n    assert smallest<i64>(4, 4) == 4\n}\n"
+}

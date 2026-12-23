@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "hex_roundtrip",
+  "title": "Hex encode and decode",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hex",
+    "strings"
+  ],
+  "prompt": "Wrap `std.enc` hex helpers: `to_hex`, `uppercase_hex` using `hex_str_in(.., .Upper)`, and `from_hex` that decodes bytes back to UTF-8 text. Test round-trips and malformed input.",
+  "body": "pub fn to_hex(text: str) -> str {\n    std.enc.hex_str(std.bytes.of_str(text))\n}\n\npub fn uppercase_hex(text: str) -> str {\n    std.enc.hex_str_in(std.bytes.of_str(text), .Upper)\n}\n\npub fn from_hex(hex: str) -> str fails { std.Malformed } {\n    let bytes = std.enc.hex_decode_vec(hex)?\n    std.text.from_utf8(bytes)?\n}\n\npub fn main() -> u8 {\n    let _ = to_hex(\"hi\")\n    let _ = uppercase_hex(\"hi\")\n    let _ = try {\n        from_hex(\"6869\")?\n    } catch {\n        std.Malformed { .. } => \"invalid\",\n    }\n    0\n}\n\ntest \"hex encodes ascii bytes\" {\n    assert to_hex(\"hi\") == \"6869\"\n    assert to_hex(\"\\n\") == \"0a\"\n    assert uppercase_hex(\"\\n\") == \"0A\"\n    assert to_hex(\"\") == \"\"\n}\n\ntest \"hex round-trips text\" {\n    assert from_hex(\"626c6f6f64\")? == \"blood\"\n    assert from_hex(\"0a\")? == \"\\n\"\n    assert from_hex(to_hex(\"Hello, Blood!\"))? == \"Hello, Blood!\"\n}\n\ntest \"invalid hex is malformed\" {\n    let bad = try {\n        from_hex(\"zz\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}
