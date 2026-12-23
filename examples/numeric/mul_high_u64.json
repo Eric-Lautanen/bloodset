@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "mul_high_u64",
+  "title": "High 64 bits of an unsigned 64x64 product",
+  "difficulty": "advanced",
+  "tags": [
+    "numeric",
+    "multiplication",
+    "limbs"
+  ],
+  "prompt": "Without a 128-bit integer type, write `mul_high(a: u64, b: u64) -> u64` returning the high 64 bits of the 128-bit product by splitting both operands into 32-bit halves and summing the partial products with their carries. Call it from `main` and test zero and one operands, powers of two, `MAX * MAX` giving `MAX - 1`, commutativity and a few small products that should have a zero high word.",
+  "body": "pub fn mul_high(a: u64, b: u64) -> u64 {\n    let a_lo = a & 0xFFFF_FFFFu64\n    let a_hi = a >> 32u64\n    let b_lo = b & 0xFFFF_FFFFu64\n    let b_hi = b >> 32u64\n    let p0 = a_lo * b_lo\n    let p1 = a_lo * b_hi\n    let p2 = a_hi * b_lo\n    let p3 = a_hi * b_hi\n    let mid = (p0 >> 32u64) + (p1 & 0xFFFF_FFFFu64) + (p2 & 0xFFFF_FFFFu64)\n    p3 + (p1 >> 32u64) + (p2 >> 32u64) + (mid >> 32u64)\n}\n\npub fn main() -> u8 {\n    let max = std.u64.MAX\n    let ok = mul_high(max, max) == max - 1u64 && mul_high(1u64 << 63u64, 2u64) == 1u64 && mul_high(3u64, 5u64) == 0u64\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"small products have a zero high word\" {\n    assert mul_high(0u64, 99u64) == 0u64\n    assert mul_high(1u64, std.u64.MAX) == 0u64\n    assert mul_high(3u64, 5u64) == 0u64\n    assert mul_high(0xFFFF_FFFFu64, 0xFFFF_FFFFu64) == 0u64\n}\n\ntest \"powers of two shift into the high word\" {\n    assert mul_high(1u64 << 63u64, 2u64) == 1u64\n    assert mul_high(1u64 << 62u64, 4u64) == 1u64\n    assert mul_high(1u64 << 63u64, 1u64 << 63u64) == 1u64 << 62u64\n}\n\ntest \"the maximum product is exact\" {\n    assert mul_high(std.u64.MAX, std.u64.MAX) == std.u64.MAX - 1u64\n    assert mul_high(std.u64.MAX, 2u64) == 1u64\n    assert mul_high(2u64, std.u64.MAX) == 1u64\n    assert mul_high(0x1234_5678u64, 0x9ABC_DEF0u64) == mul_high(0x9ABC_DEF0u64, 0x1234_5678u64)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_peek_ends",
+  "title": "Peek at the first and last elements generically",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "options",
+    "vec"
+  ],
+  "prompt": "Write `peek_ends<T: std.Clone>(xs: Vec<T>) -> Option<(T, T)>` that returns the first and last elements as an `Option` and returns `None` when the vector has fewer than two elements. Call it from `main` and test numbers, strings, two elements, one element and empty input.",
+  "body": "pub fn peek_ends<T: std.Clone>(xs: Vec<T>) -> Option<(T, T)> {\n    if xs.len() < 2u64 {\n        return Option.None\n    }\n    let first = xs[0].clone()\n    let last = xs[xs.len() - 1u64].clone()\n    Option.Some((first, last))\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4, 5, 6]\n    match peek_ends(xs) {\n        .Some(ends) => if ends.0 == 4u64 && ends.1 == 6u64 { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"peek_ends returns the first and last numbers\" {\n    let xs: Vec<u64> = [10, 20, 30, 40]\n    let ends = peek_ends(xs)\n    assert ends is .Some((10u64, 40u64))\n    let two: Vec<u64> = [7, 9]\n    assert peek_ends(two) is .Some((7u64, 9u64))\n}\n\ntest \"peek_ends clones string ends\" {\n    let words: Vec<str> = [\"start\", \"middle\", \"end\"]\n    let ends = peek_ends(words)\n    assert ends is .Some((\"start\", \"end\"))\n}\n\ntest \"peek_ends returns none for short vectors\" {\n    let empty: Vec<u64> = []\n    assert peek_ends(empty) is .None\n    let one: Vec<u64> = [1]\n    assert peek_ends(one) is .None\n}\n"
+}

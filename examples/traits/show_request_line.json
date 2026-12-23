@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_request_line",
+  "title": "Format an HTTP request line with a custom std.Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "http"
+  ],
+  "prompt": "Define `struct RequestLine { pub method: str, pub target: str, pub version: str }` with a custom `std.Show` impl that renders `METHOD target VERSION` separated by single spaces. Write `line_len(r: RequestLine) -> u64` returning the rendered length. Call both from `main` and test rendering, interpolation, the length helper and an empty target.",
+  "body": "pub struct RequestLine {\n    pub method: str,\n    pub target: str,\n    pub version: str,\n}\n\nimpl std.Show for RequestLine {\n    fn show(x: Self, mut s: str) {\n        s.push(x.method)\n        s.push(\" \")\n        s.push(x.target)\n        s.push(\" \")\n        s.push(x.version)\n    }\n}\n\npub fn line_len(r: RequestLine) -> u64 {\n    r.method.len() + 1u64 + r.target.len() + 1u64 + r.version.len()\n}\n\npub fn main() -> u8 {\n    let r = RequestLine { method: \"GET\", target: \"/health\", version: \"HTTP/1.1\" }\n    if std.text.show(r) == \"GET /health HTTP/1.1\" && line_len(r) == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"custom Show prints the request line\" {\n    let r = RequestLine { method: \"POST\", target: \"/items\", version: \"HTTP/1.1\" }\n    assert std.text.show(r) == \"POST /items HTTP/1.1\"\n    let get = RequestLine { method: \"GET\", target: \"/\", version: \"HTTP/2\" }\n    assert std.text.show(get) == \"GET / HTTP/2\"\n}\n\ntest \"custom Show works with interpolation and line_len\" {\n    let r = RequestLine { method: \"DELETE\", target: \"/users/7\", version: \"HTTP/1.1\" }\n    assert \"${r}\" == \"DELETE /users/7 HTTP/1.1\"\n    assert line_len(r) == 24u64\n}\n\ntest \"empty target still renders both spaces\" {\n    let r = RequestLine { method: \"GET\", target: \"\", version: \"HTTP/1.0\" }\n    assert std.text.show(r) == \"GET  HTTP/1.0\"\n    assert line_len(r) == 13u64\n}\n"
+}

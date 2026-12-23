@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "weather_alert",
+  "title": "Classify weather readings into alerts",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "structs"
+  ],
+  "prompt": "Define `enum Alert { Heat, Cold, Dry, Normal }` and `struct Reading { temp_c: i64, humidity: u64 }`, both deriving `Copy, Eq`. Write `classify(r: Reading) -> Alert` (35 C or more is Heat, 0 C or less is Cold, humidity below 20 is Dry, else Normal) and `advice(a: Alert) -> str`. Call both from `main` and test each branch and its boundary.",
+  "body": "@derive(Copy, Eq)\npub enum Alert {\n    Heat,\n    Cold,\n    Dry,\n    Normal,\n}\n\n@derive(Copy, Eq)\npub struct Reading {\n    pub temp_c: i64,\n    pub humidity: u64,\n}\n\npub fn classify(r: Reading) -> Alert {\n    if r.temp_c >= 35i64 {\n        Alert.Heat\n    } else if r.temp_c <= 0i64 {\n        Alert.Cold\n    } else if r.humidity < 20u64 {\n        Alert.Dry\n    } else {\n        Alert.Normal\n    }\n}\n\npub fn advice(a: Alert) -> str {\n    match a {\n        .Heat => \"stay hydrated\",\n        .Cold => \"wear a coat\",\n        .Dry => \"use a humidifier\",\n        .Normal => \"enjoy the weather\",\n    }\n}\n\npub fn main() -> u8 {\n    let hot = Reading { temp_c: 38i64, humidity: 30u64 }\n    let dry = Reading { temp_c: 22i64, humidity: 10u64 }\n    if classify(hot) == .Heat && advice(classify(dry)) == \"use a humidifier\" { 0u8 } else { 1u8 }\n}\n\ntest \"classify picks the alert by temperature then humidity\" {\n    assert classify(Reading { temp_c: 40i64, humidity: 5u64 }) == .Heat\n    assert classify(Reading { temp_c: -3i64, humidity: 90u64 }) == .Cold\n    assert classify(Reading { temp_c: 20i64, humidity: 19u64 }) == .Dry\n    assert classify(Reading { temp_c: 20i64, humidity: 20u64 }) == .Normal\n}\n\ntest \"classify uses inclusive temperature boundaries\" {\n    assert classify(Reading { temp_c: 35i64, humidity: 50u64 }) == .Heat\n    assert classify(Reading { temp_c: 34i64, humidity: 50u64 }) == .Normal\n    assert classify(Reading { temp_c: 0i64, humidity: 50u64 }) == .Cold\n    assert classify(Reading { temp_c: 1i64, humidity: 50u64 }) == .Normal\n}\n\ntest \"advice matches every alert\" {\n    assert advice(.Heat) == \"stay hydrated\"\n    assert advice(.Cold) == \"wear a coat\"\n    assert advice(.Dry) == \"use a humidifier\"\n    assert advice(.Normal) == \"enjoy the weather\"\n}\n"
+}

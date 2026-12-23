@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_count_equal",
+  "title": "Count elements equal to a target value",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "eq",
+    "vec"
+  ],
+  "prompt": "Write `count_equal<T: std.Eq>(xs: Vec<T>, target: T) -> u64` that returns how many elements equal `target`. Call it from `main` with numbers and test repeated values, a missing target, a bool list and empty input.",
+  "body": "pub fn count_equal<T: std.Eq>(xs: Vec<T>, target: T) -> u64 {\n    let count = 0u64\n    for x in xs {\n        if x == target {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 3, 7, 3]\n    let threes = count_equal(xs, 3u64)\n    let missing = count_equal(xs, 9u64)\n    if threes == 3u64 && missing == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count_equal counts repeated values\" {\n    let xs: Vec<u64> = [1, 2, 1, 1]\n    assert count_equal(xs, 1u64) == 3u64\n    let pair: Vec<u64> = [5, 5]\n    assert count_equal(pair, 5u64) == 2u64\n    let distinct: Vec<u64> = [1, 2, 3]\n    assert count_equal(distinct, 4u64) == 0u64\n}\n\ntest \"count_equal works for bools and empty vectors\" {\n    let flags: Vec<bool> = [true, false, true, true]\n    assert count_equal(flags, true) == 3u64\n    let offs: Vec<bool> = [false, false]\n    assert count_equal(offs, true) == 0u64\n    let empty: Vec<u64> = []\n    assert count_equal(empty, 1u64) == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "time_clock_totals",
+  "title": "Sum time-clock minutes per employee",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "maps",
+    "time"
+  ],
+  "prompt": "Define a struct `Shift { pub name: str, pub in_min: u64, pub out_min: u64 }`. Write `minutes_by_name(shifts: Vec<Shift>) -> Map<str, u64>` that adds the duration of each valid shift (`out_min > in_min`) to the employee's total and ignores the rest, and `hours_of(totals: Map<str, u64>, name: str) -> u64` returning whole hours of tracked time or 0 for an unknown name. Call both from `main` and test several shifts per employee, skipped reversed shifts and missing names.",
+  "body": "pub struct Shift {\n    pub name: str,\n    pub in_min: u64,\n    pub out_min: u64,\n}\n\npub fn minutes_by_name(shifts: Vec<Shift>) -> Map<str, u64> {\n    let totals: Map<str, u64> = Map.new()\n    for s in shifts {\n        if s.out_min > s.in_min {\n            let previous = totals.lookup(s.name) ?? 0u64\n            totals.insert(s.name.clone(), previous + (s.out_min - s.in_min))\n        }\n    }\n    totals\n}\n\npub fn hours_of(totals: Map<str, u64>, name: str) -> u64 {\n    (totals.lookup(name) ?? 0u64) / 60u64\n}\n\npub fn main() -> u8 {\n    let shifts: Vec<Shift> = [\n        Shift { name: \"ada\", in_min: 540u64, out_min: 720u64 },\n        Shift { name: \"ada\", in_min: 780u64, out_min: 900u64 },\n        Shift { name: \"grace\", in_min: 600u64, out_min: 480u64 },\n    ]\n    let totals = minutes_by_name(shifts)\n    if hours_of(totals, \"ada\") == 5u64 && hours_of(totals, \"grace\") == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"shifts for one employee are added together\" {\n    let shifts: Vec<Shift> = [\n        Shift { name: \"ada\", in_min: 540u64, out_min: 720u64 },\n        Shift { name: \"ada\", in_min: 780u64, out_min: 900u64 },\n        Shift { name: \"grace\", in_min: 500u64, out_min: 620u64 },\n    ]\n    let totals = minutes_by_name(shifts)\n    assert (totals.lookup(\"ada\") ?? 0u64) == 300u64\n    assert hours_of(totals, \"ada\") == 5u64\n    assert hours_of(totals, \"grace\") == 2u64\n}\n\ntest \"reversed and zero-length shifts are ignored\" {\n    let shifts: Vec<Shift> = [\n        Shift { name: \"ada\", in_min: 600u64, out_min: 480u64 },\n        Shift { name: \"ada\", in_min: 300u64, out_min: 300u64 },\n        Shift { name: \"ada\", in_min: 600u64, out_min: 690u64 },\n    ]\n    let totals = minutes_by_name(shifts)\n    assert (totals.lookup(\"ada\") ?? 0u64) == 90u64\n    assert hours_of(totals, \"grace\") == 0u64\n    assert hours_of(totals, \"ada\") == 1u64\n}\n"
+}

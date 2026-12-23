@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "align_pipe_table",
+  "title": "Align a pipe-separated table into padded columns",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "text",
+    "tables"
+  ],
+  "prompt": "Write `align_pipe_table(text: str) -> str` that splits each line on `|`, trims every cell, pads each column except the last with spaces to the widest cell in that column, and joins cells with ` | `. Return an empty string for blank text. Call it from `main` and test uneven tables, trimmed cells and blank text.",
+  "body": "pub fn align_pipe_table(text: str) -> str {\n    if text.trim().len() == 0u64 {\n        return \"\"\n    }\n    let rows: Vec<Vec<str>> = []\n    for line in text.split(\"\\n\") {\n        let cells: Vec<str> = []\n        for raw in line.split(\"|\") {\n            cells.push(\"${raw.trim()}\")\n        }\n        rows.push(cells)\n    }\n    let cols = 0u64\n    for r in rows {\n        if r.len() > cols {\n            cols = r.len()\n        }\n    }\n    let widths: Vec<u64> = []\n    let c = 0u64\n    while c < cols {\n        widths.push(0u64)\n        c += 1u64\n    }\n    for r in rows {\n        let j = 0u64\n        while j < r.len() {\n            if r[j].len() > widths[j] {\n                widths[j] = r[j].len()\n            }\n            j += 1u64\n        }\n    }\n    let out: Vec<str> = []\n    for r in rows {\n        let line = std.bytes.Bytes.new()\n        let k = 0u64\n        while k < cols {\n            if k > 0u64 {\n                line.push_str(\" | \")\n            }\n            let cell: str = if k < r.len() { \"${r[k]}\" } else { \"\" }\n            line.push_str(cell)\n            if k + 1u64 < cols {\n                let pad = widths[k] - cell.len()\n                let p = 0u64\n                while p < pad {\n                    line.push_str(\" \")\n                    p += 1u64\n                }\n            }\n            k += 1u64\n        }\n        out.push(line.to_str() ?? \"\")\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn main() -> u8 {\n    let table = align_pipe_table(\"name|age\\nalan|9\")\n    if table == \"name | age\\nalan | 9\" { 0u8 } else { 1u8 }\n}\n\ntest \"align_pipe_table pads columns to the widest cell\" {\n    let table = align_pipe_table(\"a|bb\\nlong|c\\nxy|zzz\")\n    assert table == \"a    | bb\\nlong | c\\nxy   | zzz\"\n}\n\ntest \"align_pipe_table trims cells and keeps single rows\" {\n    assert align_pipe_table(\"  red | green | blue \") == \"red | green | blue\"\n    assert align_pipe_table(\"solo|row\") == \"solo | row\"\n}\n\ntest \"align_pipe_table returns empty for blank text\" {\n    assert align_pipe_table(\"\") == \"\"\n    assert align_pipe_table(\"   \\n  \") == \"\"\n}\n",
+  "engine": "vm"
+}

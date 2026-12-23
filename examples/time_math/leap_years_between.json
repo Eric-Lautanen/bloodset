@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "leap_years_between",
+  "title": "Count leap years in an inclusive range",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "calendar",
+    "leap-years"
+  ],
+  "prompt": "Write `leap_years_between(first: u64, last: u64) -> u64` returning how many Gregorian leap years fall in the inclusive range `first..=last`, using the count-up-to formula `y/4 - y/100 + y/400` and returning 0 when the range is reversed. Call it from `main` and test single years, century rules and a long range.",
+  "body": "priv fn leaps_up_to(year: u64) -> u64 {\n    year / 4u64 - year / 100u64 + year / 400u64\n}\n\npub fn leap_years_between(first: u64, last: u64) -> u64 {\n    if last < first || last == 0u64 {\n        return 0u64\n    }\n    let before = if first == 0u64 {\n        0u64\n    } else {\n        leaps_up_to(first - 1u64)\n    }\n    leaps_up_to(last) - before\n}\n\npub fn main() -> u8 {\n    if leap_years_between(2000u64, 2025u64) == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"single years report whether they are leap years\" {\n    assert leap_years_between(2024u64, 2024u64) == 1u64\n    assert leap_years_between(2000u64, 2000u64) == 1u64\n    assert leap_years_between(1900u64, 1900u64) == 0u64\n    assert leap_years_between(2023u64, 2023u64) == 0u64\n}\n\ntest \"century rules are respected across a span\" {\n    assert leap_years_between(1800u64, 1900u64) == 24u64\n    assert leap_years_between(1901u64, 2000u64) == 25u64\n    assert leap_years_between(2000u64, 2025u64) == 7u64\n    assert leap_years_between(1u64, 2100u64) == 509u64\n}\n\ntest \"reversed and zero ranges count nothing\" {\n    assert leap_years_between(2025u64, 2000u64) == 0u64\n    assert leap_years_between(0u64, 0u64) == 0u64\n    assert leap_years_between(5u64, 5u64) == 0u64\n}\n"
+}

@@ -1,0 +1,10 @@
+{
+  "category": "formats",
+  "slug": "semver_same_core",
+  "title": "Compare major.minor.patch ignoring prerelease and build",
+  "difficulty": "beginner",
+  "tags": ["formats", "semver", "compare"],
+  "prompt": "Use the `semver` package to write `same_core(a: str, b: str) -> Option<bool>` that parses two versions with `semver.Version.parse` and returns whether their `major`, `minor` and `patch` numbers match, ignoring prerelease and build metadata. Return `None` if either version is invalid. Call it from `main` and test identical cores with different suffixes, different components and invalid input.",
+  "body": "pub fn same_core(a: str, b: str) -> Option<bool> {\n    try {\n        let va = semver.Version.parse(a)?\n        let vb = semver.Version.parse(b)?\n        Option.Some(va.major == vb.major && va.minor == vb.minor && va.patch == vb.patch)\n    } catch {\n        semver.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if same_core(\"1.2.3-rc.1\", \"1.2.3+build.7\") == .Some(true) && same_core(\"1.2.3\", \"1.2.4\") == .Some(false) { 0u8 } else { 1u8 }\n}\n\ntest \"same_core ignores prerelease and build metadata\" {\n    assert same_core(\"1.2.3-alpha\", \"1.2.3\") == .Some(true)\n    assert same_core(\"2.0.0+sha.aaa\", \"2.0.0+sha.bbb\") == .Some(true)\n    assert same_core(\"0.1.0-beta.2\", \"0.1.0-beta.9\") == .Some(true)\n}\n\ntest \"same_core detects differing components\" {\n    assert same_core(\"1.2.3\", \"1.2.4\") == .Some(false)\n    assert same_core(\"1.2.3\", \"1.3.3\") == .Some(false)\n    assert same_core(\"1.2.3\", \"2.2.3\") == .Some(false)\n}\n\ntest \"same_core rejects invalid versions\" {\n    assert same_core(\"1.2\", \"1.2.3\") is .None\n    assert same_core(\"1.2.3\", \"v1.2.3\") is .None\n    assert same_core(\"\", \"\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}

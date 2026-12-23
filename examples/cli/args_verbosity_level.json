@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_verbosity_level",
+  "title": "Compute verbosity level from repeated v flags",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "flags"
+  ],
+  "prompt": "Write `verbosity(argv: Vec<str>) -> u64` that counts verbosity requests: each `--verbose` adds one, and each short flag cluster like `-v`, `-vv` or `-qv` adds one per `v` character. Stop counting at a `--` separator and ignore other long flags. Call it from `main` and test single flags, clusters, mixed forms, the separator and empty argv.",
+  "body": "pub fn verbosity(argv: Vec<str>) -> u64 {\n    let level = 0u64\n    for raw in argv {\n        let arg = \"${raw}\"\n        if arg == \"--\" {\n            return level\n        }\n        if arg == \"--verbose\" {\n            level += 1u64\n        } else if arg.starts_with(\"-\") && !arg.starts_with(\"--\") && arg.len() > 1u64 {\n            let i = 1u64\n            while i < arg.len() {\n                if arg.byte(i) == 'v' {\n                    level += 1u64\n                }\n                i += 1u64\n            }\n        }\n    }\n    level\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"app\", \"-v\", \"--verbose\", \"-vv\"]\n    if verbosity(argv) == 4u64 && verbosity([\"--\", \"-v\"]) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"single flags add one each\" {\n    let argv: Vec<str> = [\"app\", \"-v\", \"-v\", \"--verbose\"]\n    assert verbosity(argv) == 3u64\n}\n\ntest \"clusters count each v character\" {\n    let a: Vec<str> = [\"-vvv\"]\n    let b: Vec<str> = [\"-qv\", \"-vv\"]\n    assert verbosity(a) == 3u64\n    assert verbosity(b) == 3u64\n}\n\ntest \"flags after the double dash are ignored\" {\n    let argv: Vec<str> = [\"app\", \"-v\", \"--\", \"-v\", \"--verbose\"]\n    assert verbosity(argv) == 1u64\n}\n\ntest \"unrelated flags and empty argv give zero\" {\n    let a: Vec<str> = [\"app\", \"--version\", \"-q\", \"-\", \"file\"]\n    let none: Vec<str> = []\n    assert verbosity(a) == 0u64\n    assert verbosity(none) == 0u64\n}\n"
+}

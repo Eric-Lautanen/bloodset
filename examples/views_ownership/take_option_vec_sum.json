@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "take_option_vec_sum",
+  "title": "Take a vector out of an Option and sum it",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "option",
+    "take"
+  ],
+  "prompt": "Write `take_sum(mut box: Option<Vec<u64>>) -> u64` that removes the vector with `std.mem.take` and returns its sum, or 0 when the slot is empty. Call it from `main` and test a present vector, a second call on the emptied slot and an empty slot.",
+  "body": "pub fn take_sum(mut box: Option<Vec<u64>>) -> u64 {\n    match std.mem.take(mut box) {\n        .Some(xs) => {\n            let total = 0u64\n            for x in xs {\n                total += x\n            }\n            total\n        },\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    let box: Option<Vec<u64>> = Option.Some(xs)\n    let first = take_sum(mut box)\n    if first == 6u64 && box is .None && take_sum(mut box) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"take_sum removes the vector from its slot\" {\n    let xs: Vec<u64> = [4, 5, 6, 7]\n    let box: Option<Vec<u64>> = Option.Some(xs)\n    assert take_sum(mut box) == 22u64\n    assert box is .None\n}\n\ntest \"empty slots and empty vectors both sum to zero\" {\n    let none: Option<Vec<u64>> = Option.None\n    assert take_sum(mut none) == 0u64\n    let empty: Vec<u64> = []\n    let box: Option<Vec<u64>> = Option.Some(empty)\n    assert take_sum(mut box) == 0u64\n    assert box is .None\n}\n"
+}

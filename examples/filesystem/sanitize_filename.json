@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "sanitize_filename",
+  "title": "Turn arbitrary text into a safe file name",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "names",
+    "ascii"
+  ],
+  "prompt": "Write `sanitize_filename(text: str) -> str` that lowercases ASCII letters, keeps letters and digits, turns each run of other characters into a single `_`, never leaves leading or trailing underscores, and returns `untitled` when nothing remains. Call it from `main` and test punctuation, spaces, mixed case, separators and text with no usable characters.",
+  "body": "pub fn sanitize_filename(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let produced = 0u64\n    let pending = false\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let is_lower = b >= 97u8 && b <= 122u8\n        let is_upper = b >= 65u8 && b <= 90u8\n        let is_digit = b >= 48u8 && b <= 57u8\n        if is_lower || is_upper || is_digit {\n            if pending && produced > 0u64 {\n                out.push_byte(95u8)\n                produced += 1u64\n            }\n            pending = false\n            if is_upper {\n                out.push_byte(b + 32u8)\n            } else {\n                out.push_byte(b)\n            }\n            produced += 1u64\n        } else {\n            pending = true\n        }\n        i += 1u64\n    }\n    let name = out.to_str() ?? \"\"\n    if name.len() == 0u64 {\n        \"untitled\"\n    } else {\n        name\n    }\n}\n\npub fn main() -> u8 {\n    if sanitize_filename(\"Hello, World!.txt\") == \"hello_world_txt\" { 0u8 } else { 1u8 }\n}\n\ntest \"sanitize_filename lowercases and replaces punctuation runs\" {\n    assert sanitize_filename(\"Hello, World!.txt\") == \"hello_world_txt\"\n    assert sanitize_filename(\"  a/b:c  \") == \"a_b_c\"\n    assert sanitize_filename(\"CamelCase2024\") == \"camelcase2024\"\n}\n\ntest \"sanitize_filename trims edge separators and keeps single underscores\" {\n    assert sanitize_filename(\"---draft---\") == \"draft\"\n    assert sanitize_filename(\"already_ok-1\") == \"already_ok_1\"\n}\n\ntest \"sanitize_filename falls back to untitled\" {\n    assert sanitize_filename(\"\") == \"untitled\"\n    assert sanitize_filename(\"***\") == \"untitled\"\n    assert sanitize_filename(\"   \") == \"untitled\"\n}\n",
+  "engine": "vm"
+}

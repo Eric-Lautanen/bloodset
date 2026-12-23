@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "continued_fraction_terms",
+  "title": "Continued fraction terms of a rational number",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "fractions",
+    "euclid"
+  ],
+  "prompt": "Write `cf_terms(num: u64, den: u64) -> Vec<u64>` returning the simple continued fraction expansion `[a0; a1, ...]` of `num / den` by repeated division and remainder, with an empty vector when `den` is zero. Call it from `main` and test familiar approximations such as `355/113` and `22/7`, an integer, zero numerator and denominator zero.",
+  "body": "pub fn cf_terms(num: u64, den: u64) -> Vec<u64> {\n    let terms: Vec<u64> = []\n    let n = num\n    let d = den\n    while d != 0u64 {\n        terms.push(n / d)\n        let r = n % d\n        n = d\n        d = r\n    }\n    terms\n}\n\npub fn main() -> u8 {\n    let pi_approx = cf_terms(355u64, 113u64)\n    let week = cf_terms(22u64, 7u64)\n    if pi_approx.len() == 3u64 && pi_approx[0] == 3u64 && pi_approx[2] == 16u64 && week.len() == 2u64 && week[1] == 7u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"classic rational approximations expand as expected\" {\n    let pi = cf_terms(355u64, 113u64)\n    assert pi.len() == 3u64\n    assert pi[0] == 3u64 && pi[1] == 7u64 && pi[2] == 16u64\n    let week = cf_terms(22u64, 7u64)\n    assert week.len() == 2u64\n    assert week[0] == 3u64 && week[1] == 7u64\n    let eight = cf_terms(13u64, 8u64)\n    assert eight == [1u64, 1u64, 1u64, 1u64, 2u64]\n}\n\ntest \"integers and zero numerators give short expansions\" {\n    assert cf_terms(5u64, 1u64) == [5u64]\n    assert cf_terms(0u64, 5u64) == [0u64]\n    assert cf_terms(7u64, 2u64) == [3u64, 2u64]\n}\n\ntest \"a zero denominator has no terms\" {\n    let none = cf_terms(9u64, 0u64)\n    assert none.len() == 0u64\n    assert cf_terms(0u64, 0u64).len() == 0u64\n}\n"
+}

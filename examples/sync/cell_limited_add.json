@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "cell_limited_add",
+  "title": "Add to a Cell only while it stays under a limit",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "cell",
+    "interior-mutability"
+  ],
+  "prompt": "Use `std.cell.Cell<u64>` as a capped accumulator: write `add_within_limit(c, amount: u64, limit: u64) -> bool` that adds `amount` only when the sum stays at or below `limit` and returns whether it changed, `reset_cell(c)` that stores 0, and `value_of(c) -> u64` that reads the cell. Call all three from `main` and test accumulating to the limit, refusing an overflowing add and resetting afterwards.",
+  "body": "pub fn add_within_limit(c: std.cell.Cell<u64>, amount: u64, limit: u64) -> bool {\n    let cur: u64 = c.get()\n    if amount > limit || cur > limit - amount {\n        return false\n    }\n    c.set(cur + amount)\n    true\n}\n\npub fn reset_cell(c: std.cell.Cell<u64>) {\n    c.set(0u64)\n}\n\npub fn value_of(c: std.cell.Cell<u64>) -> u64 {\n    c.get()\n}\n\npub fn main() -> u8 {\n    let c = std.cell.Cell.new<u64>(0u64)\n    let a = add_within_limit(c, 6u64, 10u64)\n    let b = add_within_limit(c, 5u64, 10u64)\n    reset_cell(c)\n    let d = add_within_limit(c, 10u64, 10u64)\n    let value = value_of(c)\n    let inner = std.cell.Cell.into_inner(move c)\n    if a && !b && d && value == 10u64 && inner == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"add_within_limit accumulates up to the cap\" {\n    let c = std.cell.Cell.new<u64>(0u64)\n    assert add_within_limit(c, 4u64, 10u64)\n    assert add_within_limit(c, 6u64, 10u64)\n    assert value_of(c) == 10u64\n    assert !add_within_limit(c, 1u64, 10u64)\n    assert value_of(c) == 10u64\n}\n\ntest \"add_within_limit refuses large amounts and handles reset\" {\n    let c = std.cell.Cell.new<u64>(7u64)\n    assert !add_within_limit(c, 20u64, 10u64)\n    assert value_of(c) == 7u64\n    reset_cell(c)\n    assert value_of(c) == 0u64\n    assert add_within_limit(c, 3u64, 5u64)\n    assert value_of(c) == 3u64\n    let inner = std.cell.Cell.into_inner(move c)\n    assert inner == 3u64\n}\n",
+  "engine": "vm"
+}

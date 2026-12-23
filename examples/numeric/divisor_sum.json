@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "divisor_sum",
+  "title": "Sum of all divisors by paired trial division",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "divisors",
+    "loops"
+  ],
+  "prompt": "Write `divisor_sum(n: u64) -> u64` returning the sum of every positive divisor of `n` (including 1 and `n`), using trial division up to `d <= n / d` so paired divisors are added once and square roots are not double-counted; return 0 for `n = 0`. Call it from `main` and test 1, primes, perfect numbers, prime squares and composites.",
+  "body": "pub fn divisor_sum(n: u64) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let sum = 0u64\n    let d = 1u64\n    while d <= n / d {\n        if n % d == 0u64 {\n            let other = n / d\n            sum += d\n            if other != d {\n                sum += other\n            }\n        }\n        d += 1u64\n    }\n    sum\n}\n\npub fn main() -> u8 {\n    let ok = divisor_sum(28u64) == 56u64 && divisor_sum(0u64) == 0u64 && divisor_sum(13u64) == 14u64\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"one and primes sum to themselves plus one\" {\n    assert divisor_sum(1u64) == 1u64\n    assert divisor_sum(2u64) == 3u64\n    assert divisor_sum(13u64) == 14u64\n    assert divisor_sum(97u64) == 98u64\n}\n\ntest \"perfect numbers double themselves\" {\n    assert divisor_sum(6u64) == 12u64\n    assert divisor_sum(28u64) == 56u64\n    assert divisor_sum(496u64) == 992u64\n}\n\ntest \"squares count their root only once\" {\n    assert divisor_sum(9u64) == 13u64\n    assert divisor_sum(25u64) == 31u64\n    assert divisor_sum(36u64) == 91u64\n    assert divisor_sum(12u64) == 28u64\n}\n\ntest \"zero has no divisors\" {\n    assert divisor_sum(0u64) == 0u64\n}\n"
+}

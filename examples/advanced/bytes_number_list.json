@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_number_list",
+  "title": "Format a list of numbers with a Bytes builder",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "formatting"
+  ],
+  "prompt": "Using `std.bytes.Bytes`, write `join_numbers(xs: Vec<u64>, sep: str) -> str` that renders each number with `push_u64` and puts `sep` between numbers. Call it from `main` and test multiple numbers, a single number, empty input and a large value.",
+  "body": "pub fn join_numbers(xs: Vec<u64>, sep: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < xs.len() {\n        if i > 0u64 {\n            out.push_str(sep)\n        }\n        out.push_u64(xs[i])\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 1, 4]\n    if join_numbers(xs, \",\") == \"3,1,4\" { 0u8 } else { 1u8 }\n}\n\ntest \"join_numbers writes decimal numbers between separators\" {\n    let xs: Vec<u64> = [1, 22, 333]\n    assert join_numbers(xs, \" | \") == \"1 | 22 | 333\"\n    let one: Vec<u64> = [9]\n    assert join_numbers(one, \",\") == \"9\"\n}\n\ntest \"join_numbers handles empty input and large values\" {\n    let empty: Vec<u64> = []\n    assert join_numbers(empty, \",\") == \"\"\n    let big: Vec<u64> = [0, 1000000]\n    assert join_numbers(big, \"-\") == \"0-1000000\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "linked_list_cycle_detect",
+  "title": "Detect a cycle in an index-based linked list",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "linked-list",
+    "cycle"
+  ],
+  "prompt": "Write `has_cycle(next: Vec<i64>, start: u64) -> bool` where `next[i]` is the index of the next node after `i`, and any negative value (normally -1) marks the end of the list. Return true when following links from `start` revisits a node, and false when the chain ends or the start is out of range. Call it from `main` and test acyclic chains, cycles, tails leading into cycles, self loops, out-of-range starts and empty input.",
+  "body": "pub fn has_cycle(next: Vec<i64>, start: u64) -> bool {\n    if start >= next.len() {\n        return false\n    }\n    let seen: Vec<bool> = []\n    let i = 0u64\n    while i < next.len() {\n        seen.push(false)\n        i += 1u64\n    }\n    let cur = start.to_i64()\n    let limit = next.len().to_i64()\n    while cur >= 0i64 && cur < limit {\n        let idx = cur.to_u64()\n        if seen[idx] {\n            return true\n        }\n        seen[idx] = true\n        cur = next[idx]\n    }\n    false\n}\n\npub fn main() -> u8 {\n    let chain: Vec<i64> = [-1i64, 2i64, 3i64, -1i64]\n    let looped: Vec<i64> = [-1i64, 2i64, 3i64, 1i64]\n    if !has_cycle(chain, 1u64) && has_cycle(looped, 1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"acyclic chains end at a negative link\" {\n    let chain: Vec<i64> = [1i64, 2i64, 3i64, -1i64]\n    assert !has_cycle(chain, 0u64)\n    assert !has_cycle(chain, 2u64)\n    assert !has_cycle(chain, 3u64)\n}\n\ntest \"cycles and tails into cycles are detected\" {\n    let looped: Vec<i64> = [1i64, 2i64, 3i64, 2i64]\n    assert has_cycle(looped, 0u64)\n    assert has_cycle(looped, 2u64)\n    let two: Vec<i64> = [1i64, 0i64]\n    assert has_cycle(two, 0u64)\n}\n\ntest \"self loops count as cycles\" {\n    let self_loop: Vec<i64> = [0i64]\n    assert has_cycle(self_loop, 0u64)\n    let tail: Vec<i64> = [1i64, 1i64]\n    assert has_cycle(tail, 0u64)\n}\n\ntest \"out of range starts and empty input\" {\n    let chain: Vec<i64> = [1i64, -1i64]\n    assert !has_cycle(chain, 2u64)\n    assert !has_cycle(chain, 99u64)\n    let none: Vec<i64> = []\n    assert !has_cycle(none, 0u64)\n    let negative_start: Vec<i64> = [-5i64]\n    assert !has_cycle(negative_start, 0u64)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "is_max_heap_check",
+  "title": "Check whether an array is a valid max-heap",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "heap",
+    "validation"
+  ],
+  "prompt": "Write `is_max_heap(xs: Vec<u64>) -> bool` that checks the array-based binary heap property: every parent at index `(i - 1) / 2` must be greater than or equal to its children. Empty and single-element arrays are valid heaps. Call it from `main` and test valid heaps, a single violation, equal values, sorted arrays and two elements.",
+  "body": "pub fn is_max_heap(xs: Vec<u64>) -> bool {\n    if xs.len() <= 1u64 {\n        return true\n    }\n    let i = 1u64\n    while i < xs.len() {\n        let parent = (i - 1u64) / 2u64\n        if xs[parent] < xs[i] {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let good: Vec<u64> = [9u64, 7u64, 8u64, 3u64, 6u64, 5u64]\n    let bad: Vec<u64> = [9u64, 7u64, 8u64, 3u64, 10u64, 5u64]\n    if is_max_heap(good) && !is_max_heap(bad) { 0u8 } else { 1u8 }\n}\n\ntest \"valid max-heaps are accepted\" {\n    let a: Vec<u64> = [10u64, 9u64, 8u64, 7u64, 6u64, 5u64]\n    let b: Vec<u64> = [5u64, 4u64, 3u64, 2u64, 1u64]\n    assert is_max_heap(a)\n    assert is_max_heap(b)\n}\n\ntest \"a single parent violation is rejected\" {\n    let a: Vec<u64> = [9u64, 7u64, 8u64, 3u64, 10u64, 5u64]\n    let b: Vec<u64> = [5u64, 6u64]\n    assert !is_max_heap(a)\n    assert !is_max_heap(b)\n}\n\ntest \"equal values and small heaps are valid\" {\n    let equal: Vec<u64> = [4u64, 4u64, 4u64, 4u64]\n    assert is_max_heap(equal)\n    let none: Vec<u64> = []\n    let one: Vec<u64> = [42u64]\n    assert is_max_heap(none)\n    assert is_max_heap(one)\n}\n\ntest \"sorted ascending arrays are not heaps\" {\n    let ascending: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert !is_max_heap(ascending)\n}\n"
+}

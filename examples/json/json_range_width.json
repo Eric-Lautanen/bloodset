@@ -1,0 +1,9 @@
+{
+  "category": "json",
+  "slug": "json_range_width",
+  "title": "Validate and measure JSON numeric ranges",
+  "difficulty": "beginner",
+  "tags": ["json", "std.Json", "validation"],
+  "prompt": "Define `@derive(std.Json)` struct `Range { lo: u64, hi: u64 }`. Write `range_width(text: str) -> Option<u64>` that decodes a JSON range and returns `hi - lo` when `hi >= lo`, otherwise `None`. Return `None` for malformed JSON, missing fields or reversed bounds. Call it from `main` and test valid ranges, equal bounds, reversed bounds and invalid input.",
+  "body": "@derive(std.Json, Copy)\npub struct Range {\n    pub lo: u64,\n    pub hi: u64,\n}\n\npub fn range_width(text: str) -> Option<u64> {\n    try {\n        let range = std.json.decode<Range>(text)?\n        if range.hi < range.lo {\n            return Option.None\n        }\n        Option.Some(range.hi - range.lo)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if range_width(\"{\\\"lo\\\":3,\\\"hi\\\":10}\") == .Some(7u64) && range_width(\"{\\\"lo\\\":9,\\\"hi\\\":2}\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"range_width subtracts the bounds\" {\n    assert range_width(\"{\\\"lo\\\":0,\\\"hi\\\":12}\") == .Some(12u64)\n    assert range_width(\"{\\\"lo\\\":5,\\\"hi\\\":5}\") == .Some(0u64)\n    assert range_width(\"{\\\"lo\\\":100,\\\"hi\\\":250}\") == .Some(150u64)\n}\n\ntest \"range_width rejects reversed bounds and malformed input\" {\n    assert range_width(\"{\\\"lo\\\":10,\\\"hi\\\":4}\") is .None\n    assert range_width(\"{\\\"lo\\\":-1,\\\"hi\\\":4}\") is .None\n    assert range_width(\"{\\\"lo\\\":1}\") is .None\n    assert range_width(\"nope\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_palindrome_partitions",
+  "title": "Count palindromic partitions of a string",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "palindrome"
+  ],
+  "prompt": "Write `palindrome_partitions(text: str) -> u64` that counts how many ways `text` can be split into contiguous non-empty pieces that are each palindromes. The whole string counts as one partition when it is itself a palindrome, and the empty string has one empty partition. Use a recursive helper that tries every prefix length. Call it from `main` and test single letters, repeated letters, mixed strings, palindromes and empty input.",
+  "body": "priv fn is_pal_range(text: str, lo: u64, hi: u64) -> bool {\n    let a = lo\n    let b = hi\n    while a + 1u64 < b {\n        if text.byte(a) != text.byte(b - 1u64) {\n            return false\n        }\n        a += 1u64\n        b -= 1u64\n    }\n    true\n}\n\npriv fn count_parts(text: str, start: u64) -> u64 {\n    if start == text.len() {\n        return 1u64\n    }\n    let total = 0u64\n    let end = start + 1u64\n    while end <= text.len() {\n        if is_pal_range(text, start, end) {\n            total += count_parts(text, end)\n        }\n        end += 1u64\n    }\n    total\n}\n\npub fn palindrome_partitions(text: str) -> u64 {\n    count_parts(text, 0u64)\n}\n\npub fn main() -> u8 {\n    if palindrome_partitions(\"aba\") == 2u64 && palindrome_partitions(\"aaa\") == 4u64 && palindrome_partitions(\"abc\") == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"single letters and repeated letters\" {\n    assert palindrome_partitions(\"a\") == 1u64\n    assert palindrome_partitions(\"aa\") == 2u64\n    assert palindrome_partitions(\"aaa\") == 4u64\n    assert palindrome_partitions(\"aaaa\") == 8u64\n}\n\ntest \"palindromic and mixed strings\" {\n    assert palindrome_partitions(\"aba\") == 2u64\n    assert palindrome_partitions(\"abba\") == 3u64\n    assert palindrome_partitions(\"aab\") == 2u64\n    assert palindrome_partitions(\"abc\") == 1u64\n}\n\ntest \"non-palindromic mixed strings split in several ways\" {\n    assert palindrome_partitions(\"abac\") == 2u64\n    assert palindrome_partitions(\"aabb\") == 4u64\n}\n\ntest \"empty input has one empty partition\" {\n    assert palindrome_partitions(\"\") == 1u64\n}\n"
+}

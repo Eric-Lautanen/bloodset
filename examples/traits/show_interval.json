@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_interval",
+  "title": "Format numeric intervals with a custom std.Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "ranges"
+  ],
+  "prompt": "Define `struct Interval { pub lo: u64, pub hi: u64 }` deriving `Copy, Eq` and implement `std.Show` to render `[lo, hi]` with a comma and a space. Add `width(i: Interval) -> u64` returning `hi - lo` for ordered bounds and 0 when `hi < lo`, plus `contains(i: Interval, x: u64) -> bool` for inclusive bounds. Call all three from `main` and test rendering, widths, membership and empty or reversed intervals.",
+  "body": "@derive(Copy, Eq)\npub struct Interval {\n    pub lo: u64,\n    pub hi: u64,\n}\n\nimpl std.Show for Interval {\n    fn show(x: Self, mut s: str) {\n        s.push(\"[\")\n        s.push_u64(x.lo)\n        s.push(\", \")\n        s.push_u64(x.hi)\n        s.push(\"]\")\n    }\n}\n\npub fn width(i: Interval) -> u64 {\n    if i.hi < i.lo {\n        0u64\n    } else {\n        i.hi - i.lo\n    }\n}\n\npub fn contains(i: Interval, x: u64) -> bool {\n    if i.hi < i.lo {\n        false\n    } else {\n        x >= i.lo && x <= i.hi\n    }\n}\n\npub fn main() -> u8 {\n    let i = Interval { lo: 2u64, hi: 6u64 }\n    if std.text.show(i) == \"[2, 6]\" && width(i) == 4u64 && contains(i, 6u64) && !contains(i, 7u64) { 0u8 } else { 1u8 }\n}\n\ntest \"custom Show formats inclusive intervals\" {\n    assert std.text.show(Interval { lo: 0u64, hi: 0u64 }) == \"[0, 0]\"\n    assert std.text.show(Interval { lo: 10u64, hi: 99u64 }) == \"[10, 99]\"\n    assert \"${Interval { lo: 3u64, hi: 5u64 }}\" == \"[3, 5]\"\n}\n\ntest \"width handles ordered and reversed bounds\" {\n    assert width(Interval { lo: 1u64, hi: 5u64 }) == 4u64\n    assert width(Interval { lo: 7u64, hi: 7u64 }) == 0u64\n    assert width(Interval { lo: 9u64, hi: 4u64 }) == 0u64\n}\n\ntest \"contains checks both ends inclusively\" {\n    let i = Interval { lo: 4u64, hi: 8u64 }\n    assert !contains(i, 3u64)\n    assert contains(i, 4u64)\n    assert contains(i, 6u64)\n    assert contains(i, 8u64)\n    assert !contains(i, 9u64)\n    let reversed = Interval { lo: 8u64, hi: 4u64 }\n    assert !contains(reversed, 6u64)\n}\n"
+}

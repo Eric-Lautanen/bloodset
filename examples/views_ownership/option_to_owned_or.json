@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "option_to_owned_or",
+  "title": "Consume an optional string into an owned value",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "option",
+    "owned"
+  ],
+  "prompt": "Write `option_to_owned_or(slot: Option<str>, fallback: str) -> str` that consumes the option and returns an owned copy of its value, or an owned copy of `fallback` when the slot is empty. An empty string inside `Some` is a real value and must not be replaced by the fallback. Call it from `main` and test both branches, empty strings and that the fallback stays usable.",
+  "body": "pub fn option_to_owned_or(slot: Option<str>, fallback: str) -> str {\n    match slot {\n        .Some(value) => \"${value}\",\n        .None => \"${fallback}\",\n    }\n}\n\npub fn main() -> u8 {\n    let some: Option<str> = .Some(\"configured\")\n    let none: Option<str> = .None\n    if option_to_owned_or(some, \"default\") == \"configured\" && option_to_owned_or(none, \"default\") == \"default\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"some returns the value and none returns the fallback\" {\n    let a: Option<str> = .Some(\"value\")\n    let b: Option<str> = .None\n    assert option_to_owned_or(a, \"fallback\") == \"value\"\n    assert option_to_owned_or(b, \"fallback\") == \"fallback\"\n}\n\ntest \"an empty string inside some is preserved\" {\n    let empty: Option<str> = .Some(\"\")\n    assert option_to_owned_or(empty, \"fallback\") == \"\"\n}\n\ntest \"the fallback parameter stays usable after the call\" {\n    let fallback = \"keep\"\n    let none: Option<str> = .None\n    let got = option_to_owned_or(none, fallback)\n    assert got == \"keep\"\n    assert fallback == \"keep\"\n}\n\ntest \"both results are owned copies\" {\n    let some: Option<str> = .Some(\"first\")\n    let got = option_to_owned_or(some, \"other\")\n    assert got == \"first\"\n    assert got.len() == 5u64\n}\n"
+}

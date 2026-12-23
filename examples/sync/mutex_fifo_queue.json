@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "mutex_fifo_queue",
+  "title": "FIFO queue of numbers behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "queue"
+  ],
+  "prompt": "Use a `Mutex<Vec<u64>>` as a FIFO queue: write `push_back(m: Mutex<Vec<u64>>, value: u64)` to enqueue, `pop_front(m: Mutex<Vec<u64>>) -> Option<u64>` to dequeue the oldest value or return `None`, and `snapshot(m) -> Vec<u64>` to copy the current contents under the lock. Call all three from `main` and test FIFO order, the empty queue and consuming the mutex with `Mutex.into_inner`.",
+  "body": "pub fn push_back(m: Mutex<Vec<u64>>, value: u64) {\n    m.with { mut items => {\n        items.push(value)\n    } }\n}\n\npub fn pop_front(m: Mutex<Vec<u64>>) -> Option<u64> {\n    let front: Option<u64> = Option.None\n    m.with { mut items => {\n        if items.len() > 0u64 {\n            front = Option.Some(items[0])\n            let rest: Vec<u64> = []\n            let i = 1u64\n            while i < items.len() {\n                rest.push(items[i])\n                i += 1u64\n            }\n            let _ = std.mem.replace(mut items, rest)\n        }\n    } }\n    front\n}\n\npub fn snapshot(m: Mutex<Vec<u64>>) -> Vec<u64> {\n    m.with { items => {\n        let out: Vec<u64> = []\n        for x in items {\n            out.push(x)\n        }\n        out\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    push_back(m, 10u64)\n    push_back(m, 20u64)\n    push_back(m, 30u64)\n    let first = pop_front(m)\n    let rest = snapshot(m)\n    let final_items = Mutex.into_inner(move m)\n    if first == Option.Some(10u64) && rest.len() == 2u64 && rest[0] == 20u64 && final_items.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"push_back and pop_front keep FIFO order\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    push_back(m, 1u64)\n    push_back(m, 2u64)\n    push_back(m, 3u64)\n    assert pop_front(m) == Option.Some(1u64)\n    assert pop_front(m) == Option.Some(2u64)\n    let left = snapshot(m)\n    assert left.len() == 1u64 && left[0] == 3u64\n    assert pop_front(m) == Option.Some(3u64)\n    assert pop_front(m) is Option.None\n    let final_items = Mutex.into_inner(move m)\n    assert final_items.len() == 0u64\n}\n\ntest \"popping an empty queue returns none\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    assert pop_front(m) is Option.None\n    push_back(m, 9u64)\n    assert snapshot(m) == [9u64]\n    let _ = Mutex.into_inner(move m)\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "xor_basis_max",
+  "title": "Linear xor basis for maximum subset xor",
+  "difficulty": "advanced",
+  "tags": [
+    "data_structures",
+    "xor",
+    "bitwise"
+  ],
+  "prompt": "Implement `XorBasis { rows: Vec<u64> }` with `new_basis()` holding 64 zero rows, `insert(mut b, value)` that reduces by the highest set bit and stores a new pivot, and `max_xor(b) -> u64` that greedily raises the result from bit 63 down to 0. Call all three from `main` and test single values, combinations, duplicates and the empty basis.",
+  "body": "pub struct XorBasis {\n    pub rows: Vec<u64>,\n}\n\npub fn new_basis() -> XorBasis {\n    let rows: Vec<u64> = []\n    let i = 0u64\n    while i < 64u64 {\n        rows.push(0u64)\n        i += 1u64\n    }\n    XorBasis { rows: rows }\n}\n\npub fn insert(mut b: XorBasis, value: u64) {\n    let x = value\n    let bit = 64u64\n    while bit > 0u64 {\n        bit -= 1u64\n        let mask = 1u64 << bit\n        if x & mask != 0u64 {\n            if b.rows[bit] == 0u64 {\n                b.rows[bit] = x\n                return\n            }\n            x ^= b.rows[bit]\n        }\n    }\n}\n\npub fn max_xor(b: XorBasis) -> u64 {\n    let best = 0u64\n    let bit = 64u64\n    while bit > 0u64 {\n        bit -= 1u64\n        let candidate = best ^ b.rows[bit]\n        if candidate > best {\n            best = candidate\n        }\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let b = new_basis()\n    insert(mut b, 3u64)\n    insert(mut b, 5u64)\n    if max_xor(b) == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"one value gives itself as the maximum xor\" {\n    let b = new_basis()\n    insert(mut b, 9u64)\n    assert max_xor(b) == 9u64\n}\n\ntest \"two values combine when their xor is larger\" {\n    let b = new_basis()\n    insert(mut b, 3u64)\n    insert(mut b, 5u64)\n    assert max_xor(b) == 6u64\n    insert(mut b, 12u64)\n    assert max_xor(b) == 15u64\n}\n\ntest \"duplicates and zero add nothing to the basis\" {\n    let b = new_basis()\n    insert(mut b, 0u64)\n    insert(mut b, 7u64)\n    insert(mut b, 7u64)\n    assert max_xor(b) == 7u64\n    let empty = new_basis()\n    assert max_xor(empty) == 0u64\n}\n"
+}

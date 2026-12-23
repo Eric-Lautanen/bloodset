@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "clock_progress_percent",
+  "title": "Percent of day elapsed at a clock time",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "clock",
+    "percent"
+  ],
+  "prompt": "Write `progress_percent(hour: u64, minute: u64) -> u64` returning the whole percent of a day that has passed at `hour:minute`, wrapping hour modulo 24 and minute modulo 60 with integer floor division. Call it from `main` and test midnight, noon, quarters and a late time.",
+  "body": "pub fn progress_percent(hour: u64, minute: u64) -> u64 {\n    let h = hour % 24u64\n    let m = minute % 60u64\n    (h * 60u64 + m) * 100u64 / 1440u64\n}\n\npub fn main() -> u8 {\n    if progress_percent(12u64, 0u64) == 50u64 { 0u8 } else { 1u8 }\n}\n\ntest \"progress_percent maps key times to whole percents\" {\n    assert progress_percent(0u64, 0u64) == 0u64\n    assert progress_percent(6u64, 0u64) == 25u64\n    assert progress_percent(12u64, 0u64) == 50u64\n    assert progress_percent(18u64, 0u64) == 75u64\n    assert progress_percent(23u64, 59u64) == 99u64\n}\n\ntest \"partial hours round down and inputs wrap\" {\n    assert progress_percent(13u64, 30u64) == 56u64\n    assert progress_percent(0u64, 1u64) == 0u64\n    assert progress_percent(24u64, 0u64) == 0u64\n    assert progress_percent(49u64, 60u64) == 4u64\n}\n"
+}

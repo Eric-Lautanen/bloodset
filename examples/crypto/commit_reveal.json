@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "commit_reveal",
+  "title": "Hash commitment and reveal check",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha256",
+    "commitment"
+  ],
+  "prompt": "Write `commit(value: str, nonce: str) -> str` that returns the lowercase hex SHA-256 of `commit:v1:` followed by the nonce, a colon and the value, and `reveal_matches(value: str, nonce: str, tag: str) -> bool` that compares `commit(value, nonce)` with `tag` using `std.crypto.ct_eq`. Call both from `main` and test the correct reveal, a changed value, a changed nonce, tag length and determinism.",
+  "body": "pub fn commit(value: str, nonce: str) -> str {\n    let out = std.bytes.Bytes.new()\n    out.push_str(\"commit:v1:\")\n    out.push_str(nonce)\n    out.push_str(\":\")\n    out.push_str(value)\n    let text = out.to_str() ?? \"commit:v1::\"\n    std.enc.hex_str(std.crypto.sha256(std.bytes.of_str(text)))\n}\n\npub fn reveal_matches(value: str, nonce: str, tag: str) -> bool {\n    std.crypto.ct_eq(commit(value, nonce), tag)\n}\n\npub fn main() -> u8 {\n    let tag = commit(\"heads\", \"n-123\")\n    if reveal_matches(\"heads\", \"n-123\", tag) && !reveal_matches(\"tails\", \"n-123\", tag) { 0u8 } else { 1u8 }\n}\n\ntest \"the matching value and nonce verify\" {\n    let tag = commit(\"bid-500\", \"seed-7\")\n    assert tag.len() == 64u64\n    assert reveal_matches(\"bid-500\", \"seed-7\", tag)\n    assert tag == commit(\"bid-500\", \"seed-7\")\n}\n\ntest \"changing the value or nonce breaks the commitment\" {\n    let tag = commit(\"bid-500\", \"seed-7\")\n    assert !reveal_matches(\"bid-501\", \"seed-7\", tag)\n    assert !reveal_matches(\"bid-500\", \"seed-8\", tag)\n    assert !reveal_matches(\"\", \"\", tag)\n}\n\ntest \"the domain prefix separates commitments from plain hashes\" {\n    let tag = commit(\"x\", \"y\")\n    assert tag != std.enc.hex_str(std.crypto.sha256(std.bytes.of_str(\"xy\")))\n    assert tag == std.enc.hex_str(std.crypto.sha256(std.bytes.of_str(\"commit:v1:y:x\")))\n}\n"
+}

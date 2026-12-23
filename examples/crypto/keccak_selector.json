@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "keccak_selector",
+  "title": "Compute four-byte Keccak function selectors",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "keccak",
+    "hex"
+  ],
+  "prompt": "Write `selector(signature: str) -> [u8; 4]` that hashes the UTF-8 bytes of the signature with `std.crypto.keccak256` and returns the first four digest bytes, and `selector_hex(signature: str) -> str` that renders them as eight lowercase hex characters. Call both from `main` and test the known selectors for `transfer(address,uint256)` (`a9059cbb`) and `balanceOf(address)` (`70a08231`), length and that different signatures produce different selectors.",
+  "body": "pub fn selector(signature: str) -> [u8; 4] {\n    let digest = std.crypto.keccak256(std.bytes.of_str(signature))\n    let out: [u8; 4] = [digest[0], digest[1], digest[2], digest[3]]\n    out\n}\n\npub fn selector_hex(signature: str) -> str {\n    std.enc.hex_str(selector(signature))\n}\n\npub fn main() -> u8 {\n    let ok = selector_hex(\"transfer(address,uint256)\") == \"a9059cbb\" && selector_hex(\"balanceOf(address)\") == \"70a08231\"\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"known ERC-20 selectors match\" {\n    assert selector_hex(\"transfer(address,uint256)\") == \"a9059cbb\"\n    assert selector_hex(\"balanceOf(address)\") == \"70a08231\"\n    assert selector(\"transfer(address,uint256)\") == [0xA9u8, 0x05u8, 0x9Cu8, 0xBBu8]\n}\n\ntest \"selectors are short hex and depend on the signature\" {\n    let a = selector_hex(\"approve(address,uint256)\")\n    let b = selector_hex(\"approve(address,uint96)\")\n    assert a.len() == 8u64\n    assert a != b\n    assert selector_hex(\"\").len() == 8u64\n    assert selector_hex(\"transfer(address,uint256)\") == selector_hex(\"transfer(address,uint256)\")\n}\n"
+}

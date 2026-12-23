@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "numeric_sort_names",
+  "title": "Sort file names by their embedded number",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "names",
+    "sorting"
+  ],
+  "prompt": "Write `name_number(name: str) -> u64` that reads the first contiguous run of digits in a name as a number and returns 0 when there are none. Write `sort_names_numeric(mut names: Vec<str>)` that sorts names by that key with a stable sort, and `sorted_names(names: Vec<str>) -> Vec<str>` that returns a sorted copy. Call it from `main` and test digit positions, ties and names without numbers.",
+  "body": "pub fn name_number(name: str) -> u64 {\n    let i = 0u64\n    let n = name.len()\n    while i < n {\n        let b = name.byte(i)\n        if b >= 48u8 && b <= 57u8 {\n            let value = 0u64\n            while i < n && name.byte(i) >= 48u8 && name.byte(i) <= 57u8 {\n                value = value * 10u64 + (name.byte(i) - 48u8).to_u64()\n                i += 1u64\n            }\n            return value\n        }\n        i += 1u64\n    }\n    0u64\n}\n\npub fn sort_names_numeric(mut names: Vec<str>) {\n    names.sort_by_key(|name: str| -> u64 { name_number(name) })\n}\n\npub fn sorted_names(names: Vec<str>) -> Vec<str> {\n    let copy: Vec<str> = []\n    for name in names {\n        copy.push(\"${name}\")\n    }\n    sort_names_numeric(mut copy)\n    copy\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"file10\", \"file2\", \"file1\"]\n    let ordered = sorted_names(names)\n    if ordered[0] == \"file1\" && ordered[2] == \"file10\" { 0u8 } else { 1u8 }\n}\n\ntest \"name_number reads the first digit run\" {\n    assert name_number(\"file2\") == 2u64\n    assert name_number(\"v10\") == 10u64\n    assert name_number(\"a1b22\") == 1u64\n    assert name_number(\"readme\") == 0u64\n}\n\ntest \"sorted_names orders by number, not by text\" {\n    let names: Vec<str> = [\"file10\", \"file2\", \"readme\", \"file1\"]\n    let ordered = sorted_names(names)\n    assert ordered[0] == \"readme\"\n    assert ordered[1] == \"file1\"\n    assert ordered[2] == \"file2\"\n    assert ordered[3] == \"file10\"\n}\n\ntest \"sort_names_numeric keeps the input order on equal numbers\" {\n    let names: Vec<str> = [\"first_2\", \"second_2\", \"third_1\"]\n    sort_names_numeric(mut names)\n    assert names[0] == \"third_1\"\n    assert names[1] == \"first_2\"\n    assert names[2] == \"second_2\"\n}\n",
+  "engine": "vm"
+}

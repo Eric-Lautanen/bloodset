@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "running_median",
+  "title": "Running median of inserted numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "median",
+    "vec"
+  ],
+  "prompt": "Define `MedianSet { values: Vec<u64> }` with `new_median_set()`, `add(mut s, value)` that stores a value, and `median(s) -> Option<u64>` that returns the lower median of a sorted copy, or `None` when empty. Call all three from `main` and test empty, odd counts, even counts and duplicate values.",
+  "body": "pub struct MedianSet {\n    pub values: Vec<u64>,\n}\n\npub fn new_median_set() -> MedianSet {\n    MedianSet { values: Vec.new() }\n}\n\npub fn add(mut s: MedianSet, value: u64) {\n    s.values.push(value)\n}\n\npub fn median(s: MedianSet) -> Option<u64> {\n    if s.values.len() == 0u64 {\n        return Option.None\n    }\n    let sorted = s.values.clone()\n    sorted.sort_by_key(|x: u64| -> u64 { x })\n    Option.Some(sorted[(sorted.len() - 1u64) / 2u64])\n}\n\npub fn main() -> u8 {\n    let s = new_median_set()\n    add(mut s, 5u64)\n    add(mut s, 1u64)\n    add(mut s, 3u64)\n    if median(s) == .Some(3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"odd counts return the middle element\" {\n    let s = new_median_set()\n    add(mut s, 10u64)\n    add(mut s, 2u64)\n    add(mut s, 8u64)\n    assert median(s) == .Some(8u64)\n    add(mut s, 4u64)\n    add(mut s, 6u64)\n    assert median(s) == .Some(6u64)\n}\n\ntest \"even counts return the lower median\" {\n    let s = new_median_set()\n    add(mut s, 1u64)\n    add(mut s, 9u64)\n    assert median(s) == .Some(1u64)\n    add(mut s, 5u64)\n    add(mut s, 7u64)\n    assert median(s) == .Some(5u64)\n}\n\ntest \"duplicates and empty sets are handled\" {\n    let empty = new_median_set()\n    assert median(empty) is .None\n    let s = new_median_set()\n    add(mut s, 4u64)\n    add(mut s, 4u64)\n    add(mut s, 4u64)\n    assert median(s) == .Some(4u64)\n}\n"
+}

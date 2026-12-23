@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "next_multiple",
+  "title": "Round up to the next multiple",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "modulo",
+    "functions"
+  ],
+  "prompt": "Write `next_multiple(n: u64, k: u64) -> u64` that returns the smallest multiple of `k` that is at least `n`, returning `n` unchanged when `k` is zero. Call it from `main` and test an exact multiple, a value that needs rounding up and a zero step.",
+  "body": "pub fn next_multiple(n: u64, k: u64) -> u64 {\n    if k == 0u64 {\n        return n\n    }\n    let rem = n % k\n    if rem == 0u64 {\n        n\n    } else {\n        n + (k - rem)\n    }\n}\n\npub fn main() -> u8 {\n    if next_multiple(13u64, 5u64) == 15u64 { 0u8 } else { 1u8 }\n}\n\ntest \"rounds up to the smallest multiple at least n\" {\n    assert next_multiple(13u64, 5u64) == 15u64\n    assert next_multiple(15u64, 5u64) == 15u64\n    assert next_multiple(1u64, 8u64) == 8u64\n    assert next_multiple(0u64, 4u64) == 0u64\n}\n\ntest \"a zero step leaves the value unchanged\" {\n    assert next_multiple(7u64, 0u64) == 7u64\n    assert next_multiple(0u64, 0u64) == 0u64\n}\n"
+}

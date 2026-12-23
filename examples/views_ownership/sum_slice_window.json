@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "sum_slice_window",
+  "title": "Sum a borrowed slice window without cloning",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "slice",
+    "borrow"
+  ],
+  "prompt": "Write `slice_sum(xs: [u64], lo: u64, hi: u64) -> u64` that sums `xs[lo..hi]` from a borrowed slice, clamping both bounds to the slice length. Call it from `main` with a `Vec<u64>` and test normal windows, out-of-range bounds and empty windows.",
+  "body": "pub fn slice_sum(xs: [u64], lo: u64, hi: u64) -> u64 {\n    let start = if lo > xs.len() { xs.len() } else { lo }\n    let end = if hi > xs.len() { xs.len() } else { hi }\n    let total = 0u64\n    let i = start\n    while i < end {\n        total += xs[i]\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5]\n    if slice_sum(xs, 1u64, 4u64) == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"slice_sum adds only the requested window\" {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5]\n    assert slice_sum(xs, 1u64, 4u64) == 9u64\n    assert slice_sum(xs, 0u64, 5u64) == 15u64\n    assert slice_sum(xs, 2u64, 2u64) == 0u64\n}\n\ntest \"slice_sum clamps bounds past the end\" {\n    let xs: Vec<u64> = [4, 8]\n    assert slice_sum(xs, 1u64, 99u64) == 8u64\n    assert slice_sum(xs, 50u64, 60u64) == 0u64\n    let empty: Vec<u64> = []\n    assert slice_sum(empty, 0u64, 3u64) == 0u64\n}\n"
+}

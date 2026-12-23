@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "remove_first_in_place",
+  "title": "Remove the first matching value in place",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "in-place"
+  ],
+  "prompt": "Write `remove_first(mut xs: Vec<u64>, value: u64) -> bool` that removes only the first occurrence of `value` from the vector in place, keeping the order of the remaining elements, and returns whether anything was removed. Build the compacted vector and swap it into the parameter with `std.mem.replace`. Call it from `main` and test duplicates, missing values, empty vectors and single-element vectors.",
+  "body": "pub fn remove_first(mut xs: Vec<u64>, value: u64) -> bool {\n    let idx = xs.len()\n    let i = 0u64\n    while i < xs.len() {\n        if idx == xs.len() && xs[i] == value {\n            idx = i\n        }\n        i += 1u64\n    }\n    if idx == xs.len() {\n        return false\n    }\n    let kept: Vec<u64> = []\n    let k = 0u64\n    while k < xs.len() {\n        if k != idx {\n            kept.push(xs[k])\n        }\n        k += 1u64\n    }\n    let _ = std.mem.replace(mut xs, kept)\n    true\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3u64, 1u64, 3u64, 2u64]\n    let removed = remove_first(mut xs, 3u64)\n    let missing = remove_first(mut xs, 9u64)\n    if removed && !missing && xs == [1u64, 3u64, 2u64] { 0u8 } else { 1u8 }\n}\n\ntest \"only the first duplicate is removed\" {\n    let xs: Vec<u64> = [5u64, 5u64, 5u64]\n    assert remove_first(mut xs, 5u64)\n    assert xs == [5u64, 5u64]\n    assert remove_first(mut xs, 5u64)\n    assert xs == [5u64]\n}\n\ntest \"order of the remaining values is preserved\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64, 20u64, 40u64]\n    assert remove_first(mut xs, 20u64)\n    assert xs == [10u64, 30u64, 20u64, 40u64]\n}\n\ntest \"missing values leave the vector unchanged\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    assert !remove_first(mut xs, 4u64)\n    assert xs == [1u64, 2u64, 3u64]\n}\n\ntest \"empty and single element vectors\" {\n    let none: Vec<u64> = []\n    assert !remove_first(mut none, 1u64)\n    let one: Vec<u64> = [7u64]\n    assert remove_first(mut one, 7u64)\n    assert one.len() == 0u64\n    let other: Vec<u64> = [8u64]\n    assert !remove_first(mut other, 9u64)\n    assert other == [8u64]\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "normalize_dots",
+  "title": "Resolve dot segments in a slash-separated path",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "paths",
+    "normalization"
+  ],
+  "prompt": "Write `normalize_dots(path: str) -> str` that resolves `.` and `..` segments and collapses duplicate slashes in a forward-slash path. Keep a leading `/` for absolute paths, stop `..` at the root, keep leading `..` segments for relative paths, return `/` for an empty absolute path and `.` for an empty relative path. Call it from `main` and test absolute, relative, nested and degenerate paths.",
+  "body": "pub fn normalize_dots(path: str) -> str {\n    let absolute = path.starts_with(\"/\")\n    let stack: Vec<str> = []\n    for part in path.split(\"/\") {\n        let seg = \"${part}\"\n        if seg.len() > 0u64 && seg != \".\" {\n            if seg == \"..\" {\n                if stack.len() > 0u64 && stack[stack.len() - 1u64] != \"..\" {\n                    let kept: Vec<str> = []\n                    let j = 0u64\n                    while j + 1u64 < stack.len() {\n                        kept.push(\"${stack[j]}\")\n                        j += 1u64\n                    }\n                    stack = kept\n                } else if !absolute {\n                    stack.push(\"..\")\n                }\n            } else {\n                stack.push(seg)\n            }\n        }\n    }\n    if stack.len() == 0u64 {\n        if absolute {\n            return \"/\"\n        }\n        return \".\"\n    }\n    let joined = std.text.join(stack, \"/\")\n    if absolute {\n        \"/${joined}\"\n    } else {\n        joined\n    }\n}\n\npub fn main() -> u8 {\n    if normalize_dots(\"/a/b/../c\") == \"/a/c\" { 0u8 } else { 1u8 }\n}\n\ntest \"normalize_dots resolves parent and current segments\" {\n    assert normalize_dots(\"/a/b/../c\") == \"/a/c\"\n    assert normalize_dots(\"a/./b/../b/c\") == \"a/b/c\"\n    assert normalize_dots(\"a//b///c\") == \"a/b/c\"\n}\n\ntest \"normalize_dots stops at the absolute root\" {\n    assert normalize_dots(\"/../a\") == \"/a\"\n    assert normalize_dots(\"/../../\") == \"/\"\n    assert normalize_dots(\"/\") == \"/\"\n}\n\ntest \"normalize_dots keeps leading parents in relative paths\" {\n    assert normalize_dots(\"../a/./b\") == \"../a/b\"\n    assert normalize_dots(\"../../x\") == \"../../x\"\n    assert normalize_dots(\"a/../../b\") == \"../b\"\n    assert normalize_dots(\"\") == \".\"\n}\n",
+  "engine": "vm"
+}

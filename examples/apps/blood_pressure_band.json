@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "blood_pressure_band",
+  "title": "Classify blood pressure readings into bands",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "enums",
+    "rules"
+  ],
+  "prompt": "Define a Copy/Eq enum `Band { Low, Normal, Elevated, High }` and write `classify(systolic: u64, diastolic: u64) -> Band` with these rules in order: `Low` when systolic is under 90 or diastolic is under 60; `High` when systolic is 140 or more or diastolic is 90 or more; `Elevated` when systolic is 130 or more or diastolic is 85 or more; otherwise `Normal`. Call it from `main` and test values in every band and on each boundary.",
+  "body": "@derive(Copy, Eq)\npub enum Band {\n    Low,\n    Normal,\n    Elevated,\n    High,\n}\n\npub fn classify(systolic: u64, diastolic: u64) -> Band {\n    if systolic < 90u64 || diastolic < 60u64 {\n        .Low\n    } else if systolic >= 140u64 || diastolic >= 90u64 {\n        .High\n    } else if systolic >= 130u64 || diastolic >= 85u64 {\n        .Elevated\n    } else {\n        .Normal\n    }\n}\n\npub fn main() -> u8 {\n    if classify(118u64, 76u64) == .Normal && classify(145u64, 80u64) == .High && classify(88u64, 70u64) == .Low {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"low readings win when either number is under the floor\" {\n    assert classify(89u64, 70u64) == .Low\n    assert classify(120u64, 59u64) == .Low\n    assert classify(90u64, 60u64) == .Normal\n}\n\ntest \"elevated and high boundaries are inclusive\" {\n    assert classify(129u64, 84u64) == .Normal\n    assert classify(130u64, 80u64) == .Elevated\n    assert classify(120u64, 85u64) == .Elevated\n    assert classify(139u64, 89u64) == .Elevated\n    assert classify(140u64, 80u64) == .High\n    assert classify(120u64, 90u64) == .High\n}\n"
+}

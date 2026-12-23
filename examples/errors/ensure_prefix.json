@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "ensure_prefix",
+  "title": "Strip a required prefix or report the missing prefix",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "strings"
+  ],
+  "prompt": "Define `struct MissingPrefix { pub expected: str }`. Write `strip_prefix(text: str, prefix: str) -> str fails { MissingPrefix }` that returns the remainder when `text` starts with `prefix` and fails with the expected prefix otherwise, and `strip_or_keep(text: str, prefix: str) -> str` that returns the original text on failure. Call both from `main` and test a match, a full-string prefix, empty prefixes, mismatches and the failure payload.",
+  "body": "pub struct MissingPrefix {\n    pub expected: str,\n}\n\npub fn strip_prefix(text: str, prefix: str) -> str fails { MissingPrefix } {\n    if prefix.len() > text.len() || text[0..prefix.len()] != prefix {\n        fail MissingPrefix { expected: prefix.clone() }\n    }\n    text[prefix.len()..text.len()].clone()\n}\n\npub fn strip_or_keep(text: str, prefix: str) -> str {\n    try {\n        strip_prefix(text, prefix)?\n    } catch {\n        MissingPrefix { .. } => text.clone(),\n    }\n}\n\npub fn main() -> u8 {\n    if strip_or_keep(\"key=value\", \"key=\") == \"value\" && strip_or_keep(\"other\", \"key=\") == \"other\" { 0u8 } else { 1u8 }\n}\n\ntest \"strip_prefix returns the text after the prefix\" {\n    assert strip_prefix(\"key=value\", \"key=\")? == \"value\"\n    assert strip_prefix(\"prefixbody\", \"prefix\")? == \"body\"\n    assert strip_prefix(\"abc\", \"abc\")? == \"\"\n    assert strip_prefix(\"abc\", \"\")? == \"abc\"\n}\n\ntest \"strip_prefix fails with the expected prefix\" {\n    let seen = try {\n        strip_prefix(\"value\", \"key=\")?\n        \"matched\"\n    } catch {\n        MissingPrefix { expected } => expected,\n    }\n    assert seen == \"key=\"\n}\n\ntest \"strip_or_keep keeps text without the prefix\" {\n    assert strip_or_keep(\"http://a\", \"http://\") == \"a\"\n    assert strip_or_keep(\"ftp://a\", \"http://\") == \"ftp://a\"\n    assert strip_or_keep(\"\", \"x\") == \"\"\n}\n"
+}

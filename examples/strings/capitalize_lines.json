@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "capitalize_lines",
+  "title": "Capitalize the first letter of each line",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "lines"
+  ],
+  "prompt": "Write `capitalize_lines(text: str) -> str` that uppercases the first ASCII letter on each line and leaves every other byte unchanged. Spaces before the first letter do not stop it from being capitalized. Call it from `main` and test several lines, already-capitalized lines, indented lines and an empty string.",
+  "body": "pub fn capitalize_lines(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let at_start = true\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if at_start && b >= 'a' && b <= 'z' {\n            out.push_byte(b - 32u8)\n            at_start = false\n        } else {\n            out.push_byte(b)\n            if b == '\\n' {\n                at_start = true\n            } else if b != ' ' {\n                at_start = false\n            }\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if capitalize_lines(\"hello\\nworld\") == \"Hello\\nWorld\" { 0u8 } else { 1u8 }\n}\n\ntest \"capitalizes the first letter of each line\" {\n    assert capitalize_lines(\"hello\\nworld\") == \"Hello\\nWorld\"\n    assert capitalize_lines(\"already\\nDone\") == \"Already\\nDone\"\n    assert capitalize_lines(\"  indented\") == \"  Indented\"\n}\n\ntest \"leaves empty lines and empty text alone\" {\n    assert capitalize_lines(\"\\nnext\") == \"\\nNext\"\n    assert capitalize_lines(\"\") == \"\"\n}\n"
+}

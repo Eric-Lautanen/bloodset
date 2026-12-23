@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "weighted_average_two",
+  "title": "Weighted average of two values",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "functions"
+  ],
+  "prompt": "Write `weighted_average_two(a: u64, wa: u64, b: u64, wb: u64) -> u64` returning the integer weighted average `(a*wa + b*wb) / (wa + wb)`, or `0` when the total weight is zero. Call it from `main` and test equal weights, skewed weights and zero total weight.",
+  "body": "pub fn weighted_average_two(a: u64, wa: u64, b: u64, wb: u64) -> u64 {\n    let total_weight = wa + wb\n    if total_weight == 0u64 {\n        return 0u64\n    }\n    (a * wa + b * wb) / total_weight\n}\n\npub fn main() -> u8 {\n    if weighted_average_two(10u64, 1u64, 20u64, 1u64) == 15u64 { 0u8 } else { 1u8 }\n}\n\ntest \"computes the integer weighted average\" {\n    assert weighted_average_two(10u64, 1u64, 20u64, 1u64) == 15u64\n    assert weighted_average_two(10u64, 3u64, 20u64, 1u64) == 12u64\n    assert weighted_average_two(5u64, 2u64, 9u64, 6u64) == 8u64\n}\n\ntest \"zero total weight returns zero\" {\n    assert weighted_average_two(10u64, 0u64, 20u64, 0u64) == 0u64\n}\n"
+}

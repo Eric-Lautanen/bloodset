@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_output_positionals",
+  "title": "Extract positionals while skipping an output flag",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "argv",
+    "positionals"
+  ],
+  "prompt": "Write `positionals(argv: Vec<str>) -> Vec<str>` that returns every argument that is not a flag, skipping both `-o`/`--output` and the value that follows it, and skipping any other token that starts with `-`. Call it from `main` and test mixed input, the output flag at the end and empty argv.",
+  "body": "pub fn positionals(argv: Vec<str>) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < argv.len() {\n        let a = argv[i]\n        if a == \"-o\" || a == \"--output\" {\n            i += 2u64\n        } else if a.starts_with(\"-\") {\n            i += 1u64\n        } else {\n            out.push(a.clone())\n            i += 1u64\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let got = positionals([\"src\", \"-o\", \"out.bin\", \"tests\", \"-v\"])\n    if got == [\"src\", \"tests\"] { 0u8 } else { 1u8 }\n}\n\ntest \"positionals skips flags and output values\" {\n    let argv: Vec<str> = [\"-v\", \"alpha\", \"-o\", \"out.txt\", \"beta\", \"--output\", \"report.txt\", \"gamma\"]\n    let got = positionals(argv)\n    assert got == [\"alpha\", \"beta\", \"gamma\"]\n}\n\ntest \"a trailing output flag is ignored safely\" {\n    let argv: Vec<str> = [\"one\", \"-o\"]\n    let got = positionals(argv)\n    assert got == [\"one\"]\n    let none: Vec<str> = []\n    assert positionals(none).len() == 0u64\n}\n\ntest \"standalone flags do not become positionals\" {\n    let argv: Vec<str> = [\"--verbose\", \"-x\", \"--dry-run\"]\n    assert positionals(argv).len() == 0u64\n}\n"
+}

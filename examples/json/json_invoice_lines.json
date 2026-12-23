@@ -1,0 +1,9 @@
+{
+  "category": "json",
+  "slug": "json_invoice_lines",
+  "title": "Sum invoice line totals from JSON",
+  "difficulty": "beginner",
+  "tags": ["json", "std.Json", "decode"],
+  "prompt": "Define `@derive(std.Json)` struct `Line { sku: str, qty: u64, unit_cents: u64 }`. Write `invoice_total(text: str) -> Option<u64>` that decodes a JSON array of lines and returns the sum of `qty * unit_cents`, using `std.json.decode` and returning `None` on malformed JSON or missing fields. Call it from `main` and test multiple lines, an empty array and invalid input.",
+  "body": "@derive(std.Json)\npub struct Line {\n    pub sku: str,\n    pub qty: u64,\n    pub unit_cents: u64,\n}\n\npub fn invoice_total(text: str) -> Option<u64> {\n    try {\n        let lines = std.json.decode<Vec<Line>>(text)?\n        let total = 0u64\n        for line in lines {\n            total += line.qty * line.unit_cents\n        }\n        Option.Some(total)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = invoice_total(\"[{\\\"sku\\\":\\\"bolt\\\",\\\"qty\\\":2,\\\"unit_cents\\\":150}]\")\n    if ok == .Some(300u64) { 0u8 } else { 1u8 }\n}\n\ntest \"invoice_total adds qty times unit price\" {\n    let text = \"[{\\\"sku\\\":\\\"bolt\\\",\\\"qty\\\":2,\\\"unit_cents\\\":150},{\\\"sku\\\":\\\"nut\\\",\\\"qty\\\":3,\\\"unit_cents\\\":20}]\"\n    assert invoice_total(text) == .Some(360u64)\n    assert invoice_total(\"[]\") == .Some(0u64)\n}\n\ntest \"invoice_total rejects malformed input\" {\n    assert invoice_total(\"not json\") is .None\n    assert invoice_total(\"[{\\\"sku\\\":\\\"bolt\\\"}]\") is .None\n    assert invoice_total(\"[{\\\"sku\\\":\\\"bolt\\\",\\\"qty\\\":1,\\\"unit_cents\\\":5},{\\\"sku\\\":\\\"x\\\"}]\") is .None\n}\n"
+}

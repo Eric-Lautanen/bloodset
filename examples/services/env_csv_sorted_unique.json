@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_csv_sorted_unique",
+  "title": "Sorted unique tokens from a CSV environment variable",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "csv"
+  ],
+  "prompt": "Write `sorted_unique_tokens(raw: str) -> Vec<str>` that splits on commas, trims each token, drops blanks and duplicates, and returns the tokens sorted. Then write `env_sorted_unique(name: str) -> Vec<str> needs { std.sys.Env }` that applies it to an environment variable, returning an empty vector when the variable is unset. Call `env_sorted_unique` from `main` and test with the test environment: duplicates, blanks, missing variables and sorting.",
+  "body": "pub fn sorted_unique_tokens(raw: str) -> Vec<str> {\n    let out: Vec<str> = []\n    for part in raw.split(\",\") {\n        let t = \"${part.trim()}\"\n        if t.len() > 0u64 {\n            let exists = false\n            let i = 0u64\n            while i < out.len() {\n                if out[i] == t {\n                    exists = true\n                }\n                i += 1u64\n            }\n            if !exists {\n                out.push(t)\n            }\n        }\n    }\n    out.sort()\n    out\n}\n\npub fn env_sorted_unique(name: str) -> Vec<str> needs { std.sys.Env } {\n    let none: Vec<str> = []\n    match std.sys.Env.var(name) {\n        .Some(value) => sorted_unique_tokens(value),\n        .None => none,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"TAGS\", \"beta, alpha,beta , gamma,,alpha\")\n        env_sorted_unique(\"TAGS\") == [\"alpha\", \"beta\", \"gamma\"] && env_sorted_unique(\"MISSING_TAGS\").len() == 0u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"tokens are trimmed, deduplicated and sorted\" {\n    assert sorted_unique_tokens(\"beta, alpha,beta , gamma,,alpha\") == [\"alpha\", \"beta\", \"gamma\"]\n    assert sorted_unique_tokens(\"  z , a , m \") == [\"a\", \"m\", \"z\"]\n}\n\ntest \"blank input and only separators yield nothing\" {\n    assert sorted_unique_tokens(\"\").len() == 0u64\n    assert sorted_unique_tokens(\" , ,  , \").len() == 0u64\n}\n\ntest \"unset variables return an empty vector\" {\n    provide { std.sys.Env.Test } {\n        assert env_sorted_unique(\"NOT_SET_CSV\").len() == 0u64\n        std.sys.Env.Test.set(\"EMPTY_CSV\", \"  ,  \")\n        assert env_sorted_unique(\"EMPTY_CSV\").len() == 0u64\n    }\n}\n\ntest \"environment tokens keep original casing\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"MIXED_CSV\", \"Beta,alpha,ALPHA\")\n        assert env_sorted_unique(\"MIXED_CSV\") == [\"ALPHA\", \"Beta\", \"alpha\"]\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_filter_by_extension",
+  "title": "Filter positional arguments by file extension",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "paths"
+  ],
+  "prompt": "Write `filter_by_extension(argv: Vec<str>, ext: str) -> Vec<str>` that returns positional arguments whose name ends with the given extension (with or without a leading dot), preserving order. Flags are skipped, a lone `-` is treated as positional, everything after `--` counts as positional, and a bare extension without a name is excluded. Call it from `main` and test mixed argv, both extension spellings, dashed names after `--`, case sensitivity and empty input.",
+  "body": "pub fn filter_by_extension(argv: Vec<str>, ext: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let suffix = if ext.starts_with(\".\") { \"${ext}\" } else { \".${ext}\" }\n    let after_dd = false\n    for raw in argv {\n        let arg = \"${raw}\"\n        if !after_dd && arg == \"--\" {\n            after_dd = true\n        } else if after_dd || !arg.starts_with(\"-\") || arg == \"-\" {\n            if arg.ends_with(suffix) && arg.len() > suffix.len() {\n                out.push(arg)\n            }\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"app\", \"a.txt\", \"--out\", \"b.md\", \"c.txt\"]\n    if filter_by_extension(argv, \"txt\") == [\"a.txt\", \"c.txt\"] { 0u8 } else { 1u8 }\n}\n\ntest \"both extension spellings match the same files\" {\n    let argv: Vec<str> = [\"a.txt\", \"b.md\", \"c.txt\"]\n    assert filter_by_extension(argv, \"txt\") == [\"a.txt\", \"c.txt\"]\n    assert filter_by_extension(argv, \".txt\") == [\"a.txt\", \"c.txt\"]\n    assert filter_by_extension(argv, \".md\") == [\"b.md\"]\n}\n\ntest \"flags are skipped and order is preserved\" {\n    let argv: Vec<str> = [\"app\", \"--out\", \"x.log\", \"one.log\", \"-q\", \"two.log\"]\n    assert filter_by_extension(argv, \"log\") == [\"x.log\", \"one.log\", \"two.log\"]\n}\n\ntest \"tokens after the double dash count as positional\" {\n    let argv: Vec<str> = [\"app\", \"--\", \"--dashed.txt\", \"plain.txt\"]\n    assert filter_by_extension(argv, \"txt\") == [\"--dashed.txt\", \"plain.txt\"]\n}\n\ntest \"bare extensions, case and empty input\" {\n    let argv: Vec<str> = [\".txt\", \"A.TXT\", \"a.txt\", \"txt\"]\n    assert filter_by_extension(argv, \"txt\") == [\"a.txt\"]\n    let none: Vec<str> = []\n    assert filter_by_extension(none, \"txt\").len() == 0u64\n}\n"
+}

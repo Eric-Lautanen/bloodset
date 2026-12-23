@@ -1,0 +1,9 @@
+{
+  "category": "parsing",
+  "slug": "parse_chess_square",
+  "title": "Parse chess squares like e4",
+  "difficulty": "beginner",
+  "tags": ["parsing", "chess", "validation"],
+  "prompt": "Write `parse_square(text: str) -> Option<(u8, u8)>` that parses a two-character chess square like `e4` into zero-based `(file, rank)` coordinates: `a`..`h` maps to `0`..`7` and `1`..`8` maps to `0`..`7`. Reject wrong lengths, uppercase files and off-board letters or digits. Call it from `main` and test corners, a middle square and invalid text.",
+  "body": "priv fn file_index(b: u8) -> Option<u8> {\n    if b >= 'a' && b <= 'h' {\n        Option.Some(b - 'a')\n    } else {\n        Option.None\n    }\n}\n\npriv fn rank_index(b: u8) -> Option<u8> {\n    if b >= '1' && b <= '8' {\n        Option.Some(b - '1')\n    } else {\n        Option.None\n    }\n}\n\npub fn parse_square(text: str) -> Option<(u8, u8)> {\n    if text.len() != 2u64 {\n        return Option.None\n    }\n    let file = file_index(text.byte(0u64))?\n    let rank = rank_index(text.byte(1u64))?\n    Option.Some((file, rank))\n}\n\npub fn main() -> u8 {\n    if parse_square(\"e4\") == .Some((4u8, 3u8)) && parse_square(\"i4\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"parse_square maps files and ranks\" {\n    assert parse_square(\"a1\") == .Some((0u8, 0u8))\n    assert parse_square(\"h8\") == .Some((7u8, 7u8))\n    assert parse_square(\"e4\") == .Some((4u8, 3u8))\n    assert parse_square(\"b7\") == .Some((1u8, 6u8))\n}\n\ntest \"parse_square rejects off-board and malformed input\" {\n    assert parse_square(\"e9\") is .None\n    assert parse_square(\"i4\") is .None\n    assert parse_square(\"E4\") is .None\n    assert parse_square(\"e\") is .None\n    assert parse_square(\"e44\") is .None\n    assert parse_square(\"\") is .None\n}\n"
+}

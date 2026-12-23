@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "fib_fast_doubling",
+  "title": "Fast-doubling Fibonacci in u64",
+  "difficulty": "advanced",
+  "tags": [
+    "numeric",
+    "fibonacci",
+    "bit-loop"
+  ],
+  "prompt": "Write `fib_pair(n: u64) -> (u64, u64)` that computes `(F(n), F(n+1))` with the fast-doubling identities `F(2k) = F(k) * (2*F(k+1) - F(k))` and `F(2k+1) = F(k)^2 + F(k+1)^2`, walking all 64 bits of `n` from most significant to least significant; it is valid for `n <= 92`, where `F(n+1)` still fits in `u64`. Write `fib(n: u64) -> Option<u64>` returning `Some(F(n))` for `n <= 93` and `None` above, using `fib_pair(92)` for `F(93)`. Call both from `main` and test small values, `F(50)`, `F(92)`, `F(93)` and the `None` cutoff.",
+  "body": "pub fn fib_pair(n: u64) -> (u64, u64) {\n    let a = 0u64\n    let b = 1u64\n    for k in 0..64u64 {\n        let bit = (n >> (63u64 - k)) & 1u64\n        let c = a * (2u64 * b - a)\n        let d = a * a + b * b\n        if bit == 0u64 {\n            a = c\n            b = d\n        } else {\n            a = d\n            b = c + d\n        }\n    }\n    (a, b)\n}\n\npub fn fib(n: u64) -> Option<u64> {\n    if n > 93u64 {\n        return .None\n    }\n    if n == 93u64 {\n        let p = fib_pair(92u64)\n        return .Some(p.1)\n    }\n    .Some(fib_pair(n).0)\n}\n\npub fn main() -> u8 {\n    let ok = fib(10u64) == .Some(55u64) && fib(93u64) == .Some(12200160415121876738u64) && fib(94u64) is .None\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"small and moderate values match the sequence\" {\n    assert fib(0u64) == .Some(0u64)\n    assert fib(1u64) == .Some(1u64)\n    assert fib(2u64) == .Some(1u64)\n    assert fib(3u64) == .Some(2u64)\n    assert fib(10u64) == .Some(55u64)\n    assert fib(50u64) == .Some(12586269025u64)\n    assert fib_pair(10u64) == (55u64, 89u64)\n}\n\ntest \"the top of the u64 range is exact\" {\n    assert fib(92u64) == .Some(7540113804746346429u64)\n    assert fib(93u64) == .Some(12200160415121876738u64)\n    assert fib(94u64) is .None\n    assert fib(1000u64) is .None\n    assert fib_pair(92u64) == (7540113804746346429u64, 12200160415121876738u64)\n}\n"
+}

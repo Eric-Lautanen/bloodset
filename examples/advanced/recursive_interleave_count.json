@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_interleave_count",
+  "title": "Count ways two strings interleave into a target",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "strings"
+  ],
+  "prompt": "Write `interleave_count(a: str, b: str, target: str) -> u64` that counts how many ways characters of `a` and `b` can be interleaved, preserving the order within each string, to spell `target`. Use a recursive helper over the three positions and return 0 when the lengths do not add up. Call it from `main` and test unique, ambiguous and impossible interleavings, repeated characters and empty strings.",
+  "body": "priv fn count_ways(a: str, b: str, target: str, i: u64, j: u64, k: u64) -> u64 {\n    if k == target.len() {\n        return 1u64\n    }\n    let ways = 0u64\n    if i < a.len() && a.byte(i) == target.byte(k) {\n        ways += count_ways(a, b, target, i + 1u64, j, k + 1u64)\n    }\n    if j < b.len() && b.byte(j) == target.byte(k) {\n        ways += count_ways(a, b, target, i, j + 1u64, k + 1u64)\n    }\n    ways\n}\n\npub fn interleave_count(a: str, b: str, target: str) -> u64 {\n    if a.len() + b.len() != target.len() {\n        return 0u64\n    }\n    count_ways(a, b, target, 0u64, 0u64, 0u64)\n}\n\npub fn main() -> u8 {\n    if interleave_count(\"ab\", \"ac\", \"aacb\") == 2u64 && interleave_count(\"aa\", \"aa\", \"aaaa\") == 6u64 && interleave_count(\"abc\", \"def\", \"acbdef\") == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"unambiguous interleavings count once\" {\n    assert interleave_count(\"ab\", \"cd\", \"abcd\") == 1u64\n    assert interleave_count(\"abc\", \"def\", \"abcdef\") == 1u64\n    assert interleave_count(\"abc\", \"def\", \"defabc\") == 1u64\n    assert interleave_count(\"abc\", \"def\", \"abdecf\") == 1u64\n}\n\ntest \"repeated characters create multiple ways\" {\n    assert interleave_count(\"a\", \"a\", \"aa\") == 2u64\n    assert interleave_count(\"aa\", \"aa\", \"aaaa\") == 6u64\n    assert interleave_count(\"ab\", \"ac\", \"aacb\") == 2u64\n    assert interleave_count(\"aba\", \"baa\", \"ababaa\") == 3u64\n}\n\ntest \"impossible targets count zero\" {\n    assert interleave_count(\"abc\", \"def\", \"acbdef\") == 0u64\n    assert interleave_count(\"ab\", \"cd\", \"abdc\") == 0u64\n    assert interleave_count(\"ab\", \"cd\", \"abc\") == 0u64\n    assert interleave_count(\"a\", \"\", \"b\") == 0u64\n}\n\ntest \"empty strings and empty targets\" {\n    assert interleave_count(\"\", \"\", \"\") == 1u64\n    assert interleave_count(\"a\", \"\", \"a\") == 1u64\n    assert interleave_count(\"\", \"b\", \"b\") == 1u64\n    assert interleave_count(\"ab\", \"\", \"ab\") == 1u64\n}\n"
+}

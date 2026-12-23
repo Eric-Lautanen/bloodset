@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_chunk_scaled",
+  "title": "Work-stealing chunks with par_map_dynamic",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par_map_dynamic"
+  ],
+  "prompt": "Write `chunk_scaled(values: Vec<u64>, chunk_len: u64) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map_dynamic` to return `x * 3 + 2` for every value while preserving order, and `chunk_sum(values, chunk_len) -> u64` that adds the results. Call both from `main` and test chunk sizes of one, two and larger than the input, plus an empty list, under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn chunk_scaled(values: Vec<u64>, chunk_len: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map_dynamic(values, chunk_len, |x: u64| -> u64 { x * 3u64 + 2u64 })\n}\n\npub fn chunk_sum(values: Vec<u64>, chunk_len: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in chunk_scaled(values, chunk_len) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let values: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n        let scaled = chunk_scaled(values, 2u64)\n        scaled.len() == 5u64 && scaled[0] == 5u64 && scaled[4] == 17u64 && chunk_sum(values, 2u64) == 55u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"chunk_scaled preserves order across chunk sizes\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let values: Vec<u64> = [0u64, 10u64, 20u64, 30u64]\n        let by_one = chunk_scaled(values, 1u64)\n        let by_two = chunk_scaled(values, 2u64)\n        assert by_one.len() == 4u64\n        assert by_two.len() == 4u64\n        assert by_one[0] == 2u64 && by_one[3] == 92u64\n        assert by_two[1] == 32u64 && by_two[2] == 62u64\n    }\n}\n\ntest \"chunk_scaled handles big chunks and empty input\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let values: Vec<u64> = [7u64, 8u64]\n        let whole = chunk_scaled(values, 100u64)\n        assert whole[0] == 23u64 && whole[1] == 26u64\n        let none: Vec<u64> = []\n        assert chunk_scaled(none, 3u64).len() == 0u64\n        assert chunk_sum(none, 3u64) == 0u64\n    }\n}\n",
+  "engine": "vm"
+}

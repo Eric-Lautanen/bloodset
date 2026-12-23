@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_collapse_adjacent",
+  "title": "Collapse adjacent duplicates under a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "dedupe"
+  ],
+  "prompt": "Write `collapse_adjacent(move xs: Vec<u64>) -> Vec<u64>` that stores the vector in a `Mutex` and replaces its contents under the lock with a vector where only the first element of each run of equal adjacent values remains, then returns the unlocked vector. Call it from `main` and test runs, non-adjacent repeats, already unique input, all-equal input and an empty vector.",
+  "body": "pub fn collapse_adjacent(move xs: Vec<u64>) -> Vec<u64> {\n    let m: Mutex<Vec<u64>> = Mutex.new(xs)\n    m.with { mut items => {\n        let kept: Vec<u64> = []\n        let i = 0u64\n        while i < items.len() {\n            if kept.len() == 0u64 || kept[kept.len() - 1u64] != items[i] {\n                kept.push(items[i])\n            }\n            i += 1u64\n        }\n        let _ = std.mem.replace(mut items, kept)\n    } }\n    Mutex.into_inner(move m)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 1u64, 2u64, 2u64, 2u64, 3u64, 1u64]\n    if collapse_adjacent(move xs) == [1u64, 2u64, 3u64, 1u64] { 0u8 } else { 1u8 }\n}\n\ntest \"runs collapse to their first value\" {\n    let xs: Vec<u64> = [5u64, 5u64, 4u64, 4u64, 4u64, 9u64]\n    assert collapse_adjacent(move xs) == [5u64, 4u64, 9u64]\n}\n\ntest \"non-adjacent repeats are kept\" {\n    let xs: Vec<u64> = [1u64, 2u64, 1u64, 2u64, 1u64]\n    assert collapse_adjacent(move xs) == [1u64, 2u64, 1u64, 2u64, 1u64]\n}\n\ntest \"already unique and all-equal inputs\" {\n    let unique: Vec<u64> = [3u64, 1u64, 4u64, 1u64, 5u64]\n    assert collapse_adjacent(move unique) == [3u64, 1u64, 4u64, 1u64, 5u64]\n    let same: Vec<u64> = [7u64, 7u64, 7u64, 7u64]\n    assert collapse_adjacent(move same) == [7u64]\n}\n\ntest \"empty and single element vectors\" {\n    let none: Vec<u64> = []\n    assert collapse_adjacent(move none).len() == 0u64\n    let one: Vec<u64> = [2u64]\n    assert collapse_adjacent(move one) == [2u64]\n}\n"
+}

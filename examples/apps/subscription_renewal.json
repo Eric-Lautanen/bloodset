@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "subscription_renewal",
+  "title": "Find the next renewal day after today",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "dates",
+    "arithmetic"
+  ],
+  "prompt": "Days are plain integers counted from an epoch. Write `next_renewal(start_day: u64, period_days: u64, today: u64) -> Option<u64>` returning the first renewal day strictly after `today` (starting from `start_day` and stepping by `period_days`), or `None` when `period_days` is zero, and `days_remaining(start_day: u64, period_days: u64, today: u64) -> Option<u64>` returning the number of days until that renewal. Call both from `main` and test before the start, exactly on a renewal day, between renewals, a zero period and a long period.",
+  "body": "pub fn next_renewal(start_day: u64, period_days: u64, today: u64) -> Option<u64> {\n    if period_days == 0u64 {\n        return .None\n    }\n    if today < start_day {\n        return .Some(start_day)\n    }\n    let elapsed = today - start_day\n    let cycles = elapsed / period_days\n    .Some(start_day + (cycles + 1u64) * period_days)\n}\n\npub fn days_remaining(start_day: u64, period_days: u64, today: u64) -> Option<u64> {\n    match next_renewal(start_day, period_days, today) {\n        .Some(next) => .Some(next - today),\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let next = next_renewal(10u64, 30u64, 25u64)\n    let left = days_remaining(10u64, 30u64, 25u64)\n    if next == .Some(40u64) && left == .Some(15u64) && next_renewal(10u64, 0u64, 25u64) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"renewal days are strictly after today\" {\n    assert next_renewal(10u64, 30u64, 0u64) == .Some(10u64)\n    assert next_renewal(10u64, 30u64, 9u64) == .Some(10u64)\n    assert next_renewal(10u64, 30u64, 10u64) == .Some(40u64)\n    assert next_renewal(10u64, 30u64, 39u64) == .Some(40u64)\n    assert next_renewal(10u64, 30u64, 40u64) == .Some(70u64)\n}\n\ntest \"days remaining count down to the next renewal\" {\n    assert days_remaining(10u64, 30u64, 10u64) == .Some(30u64)\n    assert days_remaining(10u64, 30u64, 25u64) == .Some(15u64)\n    assert days_remaining(10u64, 30u64, 39u64) == .Some(1u64)\n    assert days_remaining(0u64, 365u64, 1000u64) == .Some(95u64)\n}\n\ntest \"a zero period has no renewal\" {\n    assert next_renewal(5u64, 0u64, 5u64) is .None\n    assert days_remaining(5u64, 0u64, 5u64) is .None\n}\n"
+}

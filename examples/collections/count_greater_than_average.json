@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "count_greater_than_average",
+  "title": "Count values above the integer average",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "aggregation"
+  ],
+  "prompt": "Write `count_greater_than_average(xs: Vec<u64>) -> u64` that computes the integer average of the slice and counts how many elements are strictly greater than it, returning `0` for an empty slice. Call it from `main` and test several values, all-equal values and an empty slice.",
+  "body": "pub fn count_greater_than_average(xs: Vec<u64>) -> u64 {\n    if xs.len() == 0u64 {\n        return 0u64\n    }\n    let total = 0u64\n    for x in xs {\n        total += x\n    }\n    let avg = total / xs.len()\n    let count = 0u64\n    for x in xs {\n        if x > avg {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    if count_greater_than_average(xs) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts values strictly above the integer average\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    assert count_greater_than_average(xs) == 2u64\n    let ys: Vec<u64> = [10, 20, 30]\n    assert count_greater_than_average(ys) == 1u64\n    let zs: Vec<u64> = [5, 5, 5]\n    assert count_greater_than_average(zs) == 0u64\n}\n\ntest \"empty and single-element slices\" {\n    let empty: Vec<u64> = []\n    assert count_greater_than_average(empty) == 0u64\n    let one: Vec<u64> = [9]\n    assert count_greater_than_average(one) == 0u64\n}\n"
+}

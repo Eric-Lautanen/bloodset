@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "uuencode_line",
+  "title": "Encode bytes as a uuencode line",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "uuencode",
+    "bytes"
+  ],
+  "prompt": "Write `uuencode_line(data: [u8]) -> str` that encodes a payload of at most 45 bytes as one uuencode-style line: the first byte is `32 + data.len()`, then each group of 3 input bytes (zero-padded at the end) becomes four 6-bit values plus 32 in big-endian bit order. Call it from `main` and test `Cat` producing `#0V%T`, a single byte and a two-byte payload with zero padding, an empty payload and the maximum length.",
+  "body": "pub fn uuencode_line(data: [u8]) -> str {\n    let out = std.bytes.Bytes.new()\n    out.push_byte(32u8 + data.len().to_u8())\n    let i = 0u64\n    while i < data.len() {\n        let b0 = data[i]\n        let b1 = if i + 1u64 < data.len() { data[i + 1u64] } else { 0u8 }\n        let b2 = if i + 2u64 < data.len() { data[i + 2u64] } else { 0u8 }\n        out.push_byte(32u8 + (b0 >> 2u8))\n        out.push_byte(32u8 + (((b0 & 3u8) << 4u8) | (b1 >> 4u8)))\n        out.push_byte(32u8 + (((b1 & 15u8) << 2u8) | (b2 >> 6u8)))\n        out.push_byte(32u8 + (b2 & 63u8))\n        i += 3u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let text = uuencode_line(std.bytes.of_str(\"Cat\"))\n    if text == \"#0V%T\" && uuencode_line(std.bytes.of_str(\"A\")) == \"!00  \" { 0u8 } else { 1u8 }\n}\n\ntest \"uuencode encodes Cat to the standard group values\" {\n    assert uuencode_line(std.bytes.of_str(\"Cat\")) == \"#0V%T\"\n    let all: [u8; 3] = [0u8, 0u8, 0u8]\n    assert uuencode_line(all) == \"#    \"\n}\n\ntest \"short payloads are padded with zero bytes\" {\n    assert uuencode_line(std.bytes.of_str(\"A\")) == \"!00  \"\n    assert uuencode_line(std.bytes.of_str(\"AB\")) == \"\\\"04( \"\n    assert uuencode_line(std.bytes.of_str(\"\")) == \" \"\n}\n\ntest \"a forty-five byte payload produces a sixty-one byte line\" {\n    let data: Vec<u8> = []\n    let i = 0u64\n    while i < 45u64 {\n        data.push(i.to_u8())\n        i += 1u64\n    }\n    let line = uuencode_line(data.view_of())\n    assert line.len() == 61u64\n    assert line.byte(0u64) == 77u8\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "reverse_each_word",
+  "title": "Reverse every word in a sentence",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "loops"
+  ],
+  "prompt": "Write `reverse_each_word(text: str) -> str` that reverses the characters of each space-separated word while keeping the words in order and keeping single spaces. Call it from `main` and test a multi-word sentence, one word, an empty string and leading or trailing spaces.",
+  "body": "pub fn reverse_each_word(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let start = i\n        while i < text.len() && text.byte(i) != ' ' {\n            i += 1u64\n        }\n        let k = i\n        while k > start {\n            k -= 1u64\n            out.push_byte(text.byte(k))\n        }\n        if i < text.len() && text.byte(i) == ' ' {\n            out.push_byte(' ')\n            i += 1u64\n        }\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if reverse_each_word(\"hi there\") == \"ih ereht\" { 0u8 } else { 1u8 }\n}\n\ntest \"reverses each word and keeps the order\" {\n    assert reverse_each_word(\"hi there\") == \"ih ereht\"\n    assert reverse_each_word(\"blood\") == \"doolb\"\n    assert reverse_each_word(\"a bc def\") == \"a cb fed\"\n}\n\ntest \"keeps spaces around and between words\" {\n    assert reverse_each_word(\" ab\") == \" ba\"\n    assert reverse_each_word(\"ab \") == \"ba \"\n    assert reverse_each_word(\"\") == \"\"\n}\n"
+}

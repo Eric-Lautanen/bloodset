@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "human_size",
+  "title": "Format a byte count with binary size units",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "sizes",
+    "formatting"
+  ],
+  "prompt": "Write `human_size(bytes: u64) -> str` that formats a byte count as `N B` below 1024, otherwise as a value in KB, MB or GB with one truncated decimal (for example 1536 becomes `1.5 KB`). Keep the tenths computation overflow-safe with quotient and remainder arithmetic. Call it from `main` and test each unit boundary, fractional values and zero.",
+  "body": "priv fn tenths(value: u64, divisor: u64) -> u64 {\n    (value / divisor) * 10u64 + (value % divisor) * 10u64 / divisor\n}\n\npub fn human_size(bytes: u64) -> str {\n    if bytes < 1024u64 {\n        \"${bytes} B\"\n    } else if bytes < 1048576u64 {\n        let t = tenths(bytes, 1024u64)\n        \"${t / 10u64}.${t % 10u64} KB\"\n    } else if bytes < 1073741824u64 {\n        let t = tenths(bytes, 1048576u64)\n        \"${t / 10u64}.${t % 10u64} MB\"\n    } else {\n        let t = tenths(bytes, 1073741824u64)\n        \"${t / 10u64}.${t % 10u64} GB\"\n    }\n}\n\npub fn main() -> u8 {\n    if human_size(1536u64) == \"1.5 KB\" && human_size(512u64) == \"512 B\" { 0u8 } else { 1u8 }\n}\n\ntest \"human_size formats bytes below one kilobyte\" {\n    assert human_size(0u64) == \"0 B\"\n    assert human_size(512u64) == \"512 B\"\n    assert human_size(1023u64) == \"1023 B\"\n}\n\ntest \"human_size formats kilobytes and megabytes with one decimal\" {\n    assert human_size(1024u64) == \"1.0 KB\"\n    assert human_size(1536u64) == \"1.5 KB\"\n    assert human_size(1048576u64) == \"1.0 MB\"\n    assert human_size(5242880u64) == \"5.0 MB\"\n}\n\ntest \"human_size formats gigabytes and truncates the tenth\" {\n    assert human_size(1073741824u64) == \"1.0 GB\"\n    assert human_size(1610612736u64) == \"1.5 GB\"\n    assert human_size(11776u64) == \"11.5 KB\"\n}\n",
+  "engine": "vm"
+}

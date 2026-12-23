@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "utf32_le_codec",
+  "title": "Encode and decode UTF-32 code points in little-endian order",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "utf32",
+    "unicode"
+  ],
+  "prompt": "Write `utf32_le_bytes(cp: u32) -> [u8; 4]` returning a code point as four little-endian bytes, and `utf32_from_le(bs: [u8; 4]) -> Option<u32>` reversing it while returning `None` for values above `U+10FFFF` and for surrogate code points `D800..DFFF`. Call both from `main` and test ASCII, accented letters, a code point above the BMP, the surrogate range, an out-of-range value and round-trips.",
+  "body": "pub fn utf32_le_bytes(cp: u32) -> [u8; 4] {\n    let out: [u8; 4] = [\n        (cp & 0xFFu32).to_u8(),\n        ((cp >> 8u32) & 0xFFu32).to_u8(),\n        ((cp >> 16u32) & 0xFFu32).to_u8(),\n        ((cp >> 24u32) & 0xFFu32).to_u8(),\n    ]\n    out\n}\n\npub fn utf32_from_le(bs: [u8; 4]) -> Option<u32> {\n    let cp = bs[0].to_u32() | (bs[1].to_u32() << 8u32) | (bs[2].to_u32() << 16u32) | (bs[3].to_u32() << 24u32)\n    if cp > 0x10FFFFu32 {\n        return .None\n    }\n    if cp >= 0xD800u32 && cp <= 0xDFFFu32 {\n        return .None\n    }\n    .Some(cp)\n}\n\npub fn main() -> u8 {\n    let encoded = utf32_le_bytes(0x1F680u32)\n    let decoded = utf32_from_le(encoded)\n    if decoded == .Some(0x1F680u32) && utf32_from_le([0u8, 0u8, 0x11u8, 0u8]) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"code points encode little-endian and round-trip\" {\n    assert utf32_le_bytes(65u32) == [65u8, 0u8, 0u8, 0u8]\n    assert utf32_le_bytes(0xE9u32) == [0xE9u8, 0u8, 0u8, 0u8]\n    assert utf32_le_bytes(0x1F680u32) == [0x80u8, 0xF6u8, 0x01u8, 0u8]\n    assert utf32_from_le([65u8, 0u8, 0u8, 0u8]) == .Some(65u32)\n    assert utf32_from_le([0x80u8, 0xF6u8, 0x01u8, 0u8]) == .Some(0x1F680u32)\n}\n\ntest \"out-of-range values are rejected\" {\n    assert utf32_from_le([0u8, 0u8, 0x11u8, 0u8]) is .None\n    assert utf32_from_le([0xFFu8, 0xFFu8, 0xFFu8, 0xFFu8]) is .None\n    assert utf32_from_le([0u8, 0u8, 0u8, 0x01u8]) is .None\n}\n\ntest \"surrogate code points are rejected\" {\n    assert utf32_from_le([0x00u8, 0xD8u8, 0x00u8, 0u8]) is .None\n    assert utf32_from_le([0xFFu8, 0xDFu8, 0x00u8, 0u8]) is .None\n    assert utf32_from_le([0xFFu8, 0xD7u8, 0x00u8, 0u8]) == .Some(0xD7FFu32)\n    assert utf32_from_le([0x00u8, 0xE0u8, 0x00u8, 0u8]) == .Some(0xE000u32)\n}\n"
+}

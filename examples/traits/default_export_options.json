@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "default_export_options",
+  "title": "Default export options with builder methods",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "builders"
+  ],
+  "prompt": "Define `struct ExportOptions { pub landscape: bool, pub dpi: u64, pub include_header: bool }` deriving `Copy, Eq` and implement `std.Default` with portrait, 300 dpi and headers enabled. Add method-style builders `ExportOptions.with_landscape`, `ExportOptions.with_dpi` and `ExportOptions.without_header`, plus `is_print_ready(o) -> bool` that requires at least 150 dpi. Call all of them from `main` and test defaults, each builder and the readiness check.",
+  "body": "@derive(Copy, Eq)\npub struct ExportOptions {\n    pub landscape: bool,\n    pub dpi: u64,\n    pub include_header: bool,\n}\n\nimpl std.Default for ExportOptions {\n    fn default() -> Self {\n        ExportOptions { landscape: false, dpi: 300u64, include_header: true }\n    }\n}\n\npub fn ExportOptions.with_landscape(o: ExportOptions) -> ExportOptions {\n    ExportOptions { landscape: true, ..o }\n}\n\npub fn ExportOptions.with_dpi(o: ExportOptions, dpi: u64) -> ExportOptions {\n    ExportOptions { dpi: dpi, ..o }\n}\n\npub fn ExportOptions.without_header(o: ExportOptions) -> ExportOptions {\n    ExportOptions { include_header: false, ..o }\n}\n\npub fn is_print_ready(o: ExportOptions) -> bool {\n    o.dpi >= 150u64\n}\n\npub fn main() -> u8 {\n    let base: ExportOptions = std.Default.default()\n    let draft = base.with_dpi(96u64).without_header()\n    let wide = base.with_landscape()\n    if base.dpi == 300u64 && base.include_header && wide.landscape && !is_print_ready(draft) && is_print_ready(base) { 0u8 } else { 1u8 }\n}\n\ntest \"default export options are portrait, 300 dpi with header\" {\n    let o: ExportOptions = std.Default.default()\n    assert !o.landscape\n    assert o.dpi == 300u64\n    assert o.include_header\n}\n\ntest \"builders change one field at a time\" {\n    let base: ExportOptions = std.Default.default()\n    let wide = base.with_landscape()\n    assert wide.landscape && wide.dpi == 300u64 && wide.include_header\n    let low = base.with_dpi(72u64)\n    assert !low.landscape && low.dpi == 72u64 && low.include_header\n    let bare = base.without_header()\n    assert !bare.landscape && bare.dpi == 300u64 && !bare.include_header\n}\n\ntest \"is_print_ready checks the dpi threshold\" {\n    let base: ExportOptions = std.Default.default()\n    assert is_print_ready(base)\n    assert is_print_ready(base.with_dpi(150u64))\n    assert !is_print_ready(base.with_dpi(149u64))\n    assert !is_print_ready(base.with_dpi(0u64))\n}\n"
+}

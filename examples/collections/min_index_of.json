@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "min_index_of",
+  "title": "Return the index of the smallest element",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "search"
+  ],
+  "prompt": "Write `min_index_of(xs: Vec<u64>) -> Option<u64>` that returns the index of the smallest value, keeping the first index on ties, and `None` for an empty slice. Call it from `main` and test a mixed slice, ties and an empty slice.",
+  "body": "pub fn min_index_of(xs: Vec<u64>) -> Option<u64> {\n    if xs.len() == 0u64 {\n        return Option.None\n    }\n    let best = 0u64\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] < xs[best] {\n            best = i\n        }\n        i += 1u64\n    }\n    Option.Some(best)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 1, 2]\n    if min_index_of(xs) is .Some(1) { 0u8 } else { 1u8 }\n}\n\ntest \"finds the first index of the minimum\" {\n    let xs: Vec<u64> = [3, 1, 2]\n    assert min_index_of(xs) is .Some(1)\n    let ties: Vec<u64> = [5, 2, 2, 4]\n    assert min_index_of(ties) is .Some(1)\n    let one: Vec<u64> = [7]\n    assert min_index_of(one) is .Some(0)\n}\n\ntest \"an empty slice has no minimum index\" {\n    let empty: Vec<u64> = []\n    assert min_index_of(empty) is .None\n}\n"
+}

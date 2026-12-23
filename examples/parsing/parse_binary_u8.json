@@ -1,0 +1,9 @@
+{
+  "category": "parsing",
+  "slug": "parse_binary_u8",
+  "title": "Parse binary strings into bytes",
+  "difficulty": "beginner",
+  "tags": ["parsing", "binary", "numbers"],
+  "prompt": "Write `parse_binary_u8(text: str) -> Option<u8>` that parses a non-empty string of one to eight `0` and `1` digits into a `u8`. Reject empty input, more than eight digits and any other character. Call it from `main` and test small values, leading zeros, the maximum byte and invalid input.",
+  "body": "pub fn parse_binary_u8(text: str) -> Option<u8> {\n    if text.len() == 0u64 || text.len() > 8u64 {\n        return Option.None\n    }\n    let value = 0u8\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b != '0' && b != '1' {\n            return Option.None\n        }\n        value = value * 2u8 + (b - '0')\n        i += 1u64\n    }\n    Option.Some(value)\n}\n\npub fn main() -> u8 {\n    if parse_binary_u8(\"1010\") == .Some(10u8) && parse_binary_u8(\"11111111\") == .Some(255u8) { 0u8 } else { 1u8 }\n}\n\ntest \"parse_binary_u8 reads binary digits\" {\n    assert parse_binary_u8(\"0\") == .Some(0u8)\n    assert parse_binary_u8(\"1\") == .Some(1u8)\n    assert parse_binary_u8(\"0101\") == .Some(5u8)\n    assert parse_binary_u8(\"1010\") == .Some(10u8)\n    assert parse_binary_u8(\"11111111\") == .Some(255u8)\n}\n\ntest \"parse_binary_u8 rejects wrong lengths and characters\" {\n    assert parse_binary_u8(\"\") is .None\n    assert parse_binary_u8(\"100000000\") is .None\n    assert parse_binary_u8(\"102\") is .None\n    assert parse_binary_u8(\" 1\") is .None\n    assert parse_binary_u8(\"one\") is .None\n}\n"
+}

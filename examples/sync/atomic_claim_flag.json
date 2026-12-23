@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "atomic_claim_flag",
+  "title": "Claim and release a boolean flag atomically",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "atomic",
+    "compare-exchange"
+  ],
+  "prompt": "Use `std.sync.Atomic<bool>` for a one-shot claim flag: write `try_claim(a) -> bool` that compares `false` with `true` using `compare_exchange` and returns whether the claim succeeded, `release(a)` that stores `false`, and `is_claimed(a) -> bool` that loads the flag. Call all three from `main` and test claiming twice, releasing and claiming again.",
+  "body": "pub fn try_claim(a: Atomic<bool>) -> bool {\n    if a.load(.SeqCst) {\n        return false\n    }\n    let (_seen, ok) = a.compare_exchange(false, true, .SeqCst, .SeqCst)\n    ok\n}\n\npub fn release(a: Atomic<bool>) {\n    a.store(false, .SeqCst)\n}\n\npub fn is_claimed(a: Atomic<bool>) -> bool {\n    a.load(.SeqCst)\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(false)\n    let first = try_claim(a)\n    let second = try_claim(a)\n    release(a)\n    let third = try_claim(a)\n    if first && !second && third && is_claimed(a) { 0u8 } else { 1u8 }\n}\n\ntest \"try_claim succeeds once until the flag is released\" {\n    let a = std.sync.Atomic.new(false)\n    assert !is_claimed(a)\n    assert try_claim(a)\n    assert is_claimed(a)\n    assert !try_claim(a)\n    release(a)\n    assert !is_claimed(a)\n    assert try_claim(a)\n}\n\ntest \"releasing an unclaimed flag keeps it free\" {\n    let a = std.sync.Atomic.new(false)\n    release(a)\n    release(a)\n    assert !is_claimed(a)\n    assert try_claim(a)\n    assert is_claimed(a)\n}\n",
+  "engine": "vm"
+}

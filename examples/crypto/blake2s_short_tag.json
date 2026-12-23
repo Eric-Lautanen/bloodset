@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "blake2s_short_tag",
+  "title": "Short keyed BLAKE2s tags with a chosen output length",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "blake2s",
+    "mac"
+  ],
+  "prompt": "Write `short_tag(key: str, text: str) -> str` that returns the lowercase hex of a 16-byte keyed BLAKE2s tag made with `std.crypto.blake2s_keyed(key_bytes, text_bytes, 16)`, using `fails { std.crypto.Blake2sError }` and `?`. Call it from `main` and test determinism, that different keys and messages give different tags, the 32-character hex length and that an over-long key (33 bytes) fails.",
+  "body": "pub fn short_tag(key: str, text: str) -> str fails { std.crypto.Blake2sError } {\n    let k: [u8] = key\n    let d: [u8] = text\n    let tag = std.crypto.blake2s_keyed(k, d, 16u64)?\n    std.enc.hex_str(tag)\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        short_tag(\"key-a\", \"message\")?.len() == 32u64\n    } catch {\n        std.crypto.Blake2sError.InvalidKeyLength => false,\n        std.crypto.Blake2sError.InvalidOutputLength => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"short tags are deterministic and 16 bytes long\" {\n    let a = short_tag(\"secret\", \"hello\")?\n    let b = short_tag(\"secret\", \"hello\")?\n    assert a == b\n    assert a.len() == 32u64\n}\n\ntest \"keys and messages both change the tag\" {\n    let base = short_tag(\"key-one\", \"payload\")?\n    assert base != short_tag(\"key-two\", \"payload\")?\n    assert base != short_tag(\"key-one\", \"payload!\")?\n    assert short_tag(\"\", \"payload\")?.len() == 32u64\n}\n\ntest \"a key longer than 32 bytes is rejected\" {\n    let long_key = \"abcdefghijklmnopqrstuvwxyz0123456789\"\n    let failed: bool = try {\n        let _ = short_tag(long_key, \"payload\")?\n        false\n    } catch {\n        std.crypto.Blake2sError.InvalidKeyLength => true,\n        std.crypto.Blake2sError.InvalidOutputLength => false,\n    }\n    assert failed\n}\n"
+}

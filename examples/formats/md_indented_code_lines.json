@@ -1,0 +1,9 @@
+{
+  "category": "formats",
+  "slug": "md_indented_code_lines",
+  "title": "Count indented code lines in Markdown",
+  "difficulty": "beginner",
+  "tags": ["formats", "markdown", "lines"],
+  "prompt": "Write `indented_code_lines(text: str) -> u64` that counts Markdown code lines indented by four spaces or a tab, ignoring blank or whitespace-only lines. Call it from `main` and test prose only, mixed prose and code, blank indented lines and empty input.",
+  "body": "pub fn indented_code_lines(text: str) -> u64 {\n    if text.len() == 0u64 {\n        return 0u64\n    }\n    let count = 0u64\n    for line in text.split(\"\\n\") {\n        let indented = line.starts_with(\"    \") || line.starts_with(\"\\t\")\n        if indented && line.trim().len() > 0u64 {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let text = \"# Title\n\n    let x = 1\n\ntext\n    let y = 2\n\"\n    if indented_code_lines(text) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"indented_code_lines counts code blocks\" {\n    let text = \"intro\n    a\n    b\nplain\n\"\n    assert indented_code_lines(text) == 2u64\n    let tabs = \"\\tfirst\n\\tsecond\n\"\n    assert indented_code_lines(tabs) == 2u64\n}\n\ntest \"indented_code_lines ignores blank indented lines\" {\n    let text = \"    \n\t\n    real\n\\t\t\n\"\n    assert indented_code_lines(text) == 1u64\n    assert indented_code_lines(\"prose only\nmore prose\n\") == 0u64\n    assert indented_code_lines(\"\") == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "volumetric_weight",
+  "title": "Chargeable parcel weight from size and mass",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "shipping",
+    "math"
+  ],
+  "prompt": "Couriers charge the greater of actual mass and volumetric mass, using `ceil(length_mm * width_mm * height_mm / 5000)` grams. Write `volumetric_grams(l_mm: u64, w_mm: u64, h_mm: u64) -> u64` with that rounded-up formula, and `chargeable_grams(actual_g: u64, l_mm: u64, w_mm: u64, h_mm: u64) -> u64` returning the larger value. Call both from `main` and test a light bulky box, a heavy small box, an exact division, zero dimensions and an empty box.",
+  "body": "pub fn volumetric_grams(l_mm: u64, w_mm: u64, h_mm: u64) -> u64 {\n    let volume = l_mm * w_mm * h_mm\n    (volume + 4999u64) / 5000u64\n}\n\npub fn chargeable_grams(actual_g: u64, l_mm: u64, w_mm: u64, h_mm: u64) -> u64 {\n    let volume_g = volumetric_grams(l_mm, w_mm, h_mm)\n    if actual_g > volume_g {\n        actual_g\n    } else {\n        volume_g\n    }\n}\n\npub fn main() -> u8 {\n    let light = chargeable_grams(120u64, 100u64, 100u64, 100u64)\n    let heavy = chargeable_grams(2500u64, 100u64, 100u64, 100u64)\n    if light == 200u64 && heavy == 2500u64 { 0u8 } else { 1u8 }\n}\n\ntest \"volumetric grams round up to whole grams\" {\n    assert volumetric_grams(100u64, 100u64, 100u64) == 200u64\n    assert volumetric_grams(10u64, 10u64, 10u64) == 1u64\n    assert volumetric_grams(1u64, 1u64, 1u64) == 1u64\n    assert volumetric_grams(50u64, 100u64, 50u64) == 50u64\n}\n\ntest \"the larger of actual and volumetric weight is charged\" {\n    assert chargeable_grams(120u64, 100u64, 100u64, 100u64) == 200u64\n    assert chargeable_grams(900u64, 50u64, 50u64, 50u64) == 900u64\n    assert chargeable_grams(0u64, 100u64, 100u64, 100u64) == 200u64\n    assert chargeable_grams(0u64, 0u64, 0u64, 0u64) == 0u64\n}\n"
+}

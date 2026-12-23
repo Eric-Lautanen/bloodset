@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "sliding_window_average",
+  "title": "Sliding-window average with a bounded vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "window",
+    "average"
+  ],
+  "prompt": "Define `WindowAvg { items: Vec<u64>, capacity: u64 }` with `new_window(capacity)`, `push(mut w, value)` that appends and drops the oldest value when full, and `average(w) -> Option<u64>` returning integer-floor average or `None` when empty. Call all three from `main` and test partial windows, sliding past capacity, zero capacity and duplicates.",
+  "body": "pub struct WindowAvg {\n    pub items: Vec<u64>,\n    pub capacity: u64,\n}\n\npub fn new_window(capacity: u64) -> WindowAvg {\n    WindowAvg { items: Vec.new(), capacity: capacity }\n}\n\npub fn push(mut w: WindowAvg, value: u64) {\n    if w.capacity == 0u64 {\n        return\n    }\n    w.items.push(value)\n    if w.items.len() > w.capacity {\n        let kept: Vec<u64> = []\n        let i = 1u64\n        while i < w.items.len() {\n            kept.push(w.items[i])\n            i += 1u64\n        }\n        let _ = std.mem.replace(mut w.items, kept)\n    }\n}\n\npub fn average(w: WindowAvg) -> Option<u64> {\n    if w.items.len() == 0u64 {\n        return Option.None\n    }\n    let total = 0u64\n    for x in w.items {\n        total += x\n    }\n    Option.Some(total / w.items.len())\n}\n\npub fn main() -> u8 {\n    let w = new_window(3u64)\n    push(mut w, 2u64)\n    push(mut w, 4u64)\n    push(mut w, 6u64)\n    if average(w) == .Some(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"partial windows average what they hold\" {\n    let w = new_window(4u64)\n    assert average(w) is .None\n    push(mut w, 10u64)\n    assert average(w) == .Some(10u64)\n    push(mut w, 20u64)\n    assert average(w) == .Some(15u64)\n}\n\ntest \"pushing past capacity drops the oldest value\" {\n    let w = new_window(3u64)\n    push(mut w, 1u64)\n    push(mut w, 2u64)\n    push(mut w, 3u64)\n    push(mut w, 100u64)\n    assert w.items.len() == 3u64\n    assert w.items[0] == 2u64 && w.items[2] == 100u64\n    assert average(w) == .Some(35u64)\n}\n\ntest \"zero capacity ignores values and stays empty\" {\n    let w = new_window(0u64)\n    push(mut w, 7u64)\n    assert w.items.len() == 0u64\n    assert average(w) is .None\n    let dup = new_window(2u64)\n    push(mut dup, 5u64)\n    push(mut dup, 5u64)\n    assert average(dup) == .Some(5u64)\n}\n"
+}

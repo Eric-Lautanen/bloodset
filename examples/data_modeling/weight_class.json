@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "weight_class",
+  "title": "Map parcel weights to classes and surcharges",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `enum WeightClass { Letter, Small, Medium, Large }` deriving `Copy, Eq`. Write `classify(grams: u64) -> WeightClass` with limits of 50, 500 and 5000 grams, `surcharge_cents(cls: WeightClass) -> u64` returning 0, 80, 240 and 900, and `shipping_cents(grams: u64) -> u64` that classifies and prices a parcel. Call all of them from `main` and test the class boundaries and each surcharge.",
+  "body": "@derive(Copy, Eq)\npub enum WeightClass {\n    Letter,\n    Small,\n    Medium,\n    Large,\n}\n\npub fn classify(grams: u64) -> WeightClass {\n    if grams <= 50u64 {\n        WeightClass.Letter\n    } else if grams <= 500u64 {\n        WeightClass.Small\n    } else if grams <= 5000u64 {\n        WeightClass.Medium\n    } else {\n        WeightClass.Large\n    }\n}\n\npub fn surcharge_cents(cls: WeightClass) -> u64 {\n    match cls {\n        .Letter => 0u64,\n        .Small => 80u64,\n        .Medium => 240u64,\n        .Large => 900u64,\n    }\n}\n\npub fn shipping_cents(grams: u64) -> u64 {\n    surcharge_cents(classify(grams))\n}\n\npub fn main() -> u8 {\n    if classify(50u64) == .Letter && shipping_cents(501u64) == 240u64 && shipping_cents(6000u64) == 900u64 { 0u8 } else { 1u8 }\n}\n\ntest \"classify handles inclusive limits\" {\n    assert classify(0u64) == .Letter\n    assert classify(50u64) == .Letter\n    assert classify(51u64) == .Small\n    assert classify(500u64) == .Small\n    assert classify(501u64) == .Medium\n    assert classify(5000u64) == .Medium\n    assert classify(5001u64) == .Large\n}\n\ntest \"surcharge_cents prices every class\" {\n    assert surcharge_cents(.Letter) == 0u64\n    assert surcharge_cents(.Small) == 80u64\n    assert surcharge_cents(.Medium) == 240u64\n    assert surcharge_cents(.Large) == 900u64\n}\n\ntest \"shipping_cents follows the weight class\" {\n    assert shipping_cents(20u64) == 0u64\n    assert shipping_cents(300u64) == 80u64\n    assert shipping_cents(3000u64) == 240u64\n    assert shipping_cents(9000u64) == 900u64\n}\n"
+}

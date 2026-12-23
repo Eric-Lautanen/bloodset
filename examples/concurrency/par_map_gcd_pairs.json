@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_gcd_pairs",
+  "title": "Compute greatest common divisors in parallel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "numbers"
+  ],
+  "prompt": "Write `gcd_pairs(pairs: Vec<(u64, u64)>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to return the greatest common divisor of each pair with Euclid's algorithm, and `sum_gcds(pairs) -> u64` that adds the results. Call both from `main` and test order, pairs with zero, coprime pairs and an empty list under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn gcd(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    x\n}\n\npub fn gcd_pairs(pairs: Vec<(u64, u64)>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(pairs) { p => gcd(p.0, p.1) }\n}\n\npub fn sum_gcds(pairs: Vec<(u64, u64)>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for g in gcd_pairs(pairs) {\n        total += g\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let pairs: Vec<(u64, u64)> = [(12u64, 18u64), (7u64, 13u64)]\n        let results = gcd_pairs(pairs)\n        results.len() == 2u64 && results[0] == 6u64 && results[1] == 1u64 && sum_gcds([(8u64, 12u64), (10u64, 15u64)]) == 9u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"gcd_pairs returns results in input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let pairs: Vec<(u64, u64)> = [(24u64, 36u64), (9u64, 6u64), (0u64, 5u64), (0u64, 0u64)]\n        let results = gcd_pairs(pairs)\n        assert results.len() == 4u64\n        assert results[0] == 12u64 && results[1] == 3u64\n        assert results[2] == 5u64 && results[3] == 0u64\n    }\n}\n\ntest \"sum_gcds handles large pairs and an empty list\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let pairs: Vec<(u64, u64)> = [(1071u64, 462u64), (17u64, 17u64)]\n        assert sum_gcds(pairs) == 38u64\n        let none: Vec<(u64, u64)> = []\n        assert gcd_pairs(none).len() == 0u64\n        assert sum_gcds(none) == 0u64\n    }\n}\n",
+  "engine": "vm"
+}

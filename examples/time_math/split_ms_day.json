@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "split_ms_day",
+  "title": "Split Unix milliseconds into day index and time of day",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "unix-time",
+    "arithmetic"
+  ],
+  "prompt": "Write `split_ms(ms: u64) -> (u64, u64)` that returns the whole day index since the Unix epoch and the milliseconds into that day, and `day_start_ms(day: u64) -> u64` returning the first millisecond of a day. Call both from `main` and test midnight, the last millisecond of a day and a later date.",
+  "body": "pub fn split_ms(ms: u64) -> (u64, u64) {\n    (ms / 86_400_000u64, ms % 86_400_000u64)\n}\n\npub fn day_start_ms(day: u64) -> u64 {\n    day * 86_400_000u64\n}\n\npub fn main() -> u8 {\n    let (day, rem) = split_ms(86_400_000u64 + 1500u64)\n    if day == 1u64 && rem == 1500u64 && day_start_ms(2u64) == 172_800_000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"midnight starts a new day with zero remainder\" {\n    let (d0, r0) = split_ms(0u64)\n    assert d0 == 0u64 && r0 == 0u64\n    let (d1, r1) = split_ms(86_400_000u64)\n    assert d1 == 1u64 && r1 == 0u64\n}\n\ntest \"the last millisecond stays in its day\" {\n    let (d, r) = split_ms(86_399_999u64)\n    assert d == 0u64 && r == 86_399_999u64\n    let (d2, r2) = split_ms(86_400_000u64 * 10u64 + 86_399_999u64)\n    assert d2 == 10u64 && r2 == 86_399_999u64\n}\n\ntest \"day_start_ms matches the split boundary\" {\n    assert day_start_ms(0u64) == 0u64\n    assert day_start_ms(1u64) == 86_400_000u64\n    let start = day_start_ms(19723u64)\n    let (day, rem) = split_ms(start)\n    assert day == 19723u64 && rem == 0u64\n}\n"
+}

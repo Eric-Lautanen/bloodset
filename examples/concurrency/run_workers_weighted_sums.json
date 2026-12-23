@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "run_workers_weighted_sums",
+  "title": "Weighted worker totals with run_workers",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "run-workers"
+  ],
+  "prompt": "Write `weighted_sums(workers: u64) -> Vec<u64> needs { std.tasks.Tasks }` using `std.tasks.run_workers`, where worker `w` sums `i * (w + 1)` for `i` from 1 through `w + 2`. Write `total_weighted(workers) -> u64` that sums the per-worker results. Call both from `main` and test four workers, one worker and zero workers under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn weighted_sums(workers: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.run_workers<u64>(workers, |w: u64| -> u64 {\n        let weight = w + 1u64\n        let count = w + 2u64\n        let total = 0u64\n        let i = 1u64\n        while i <= count {\n            total += i * weight\n            i += 1u64\n        }\n        total\n    })\n}\n\npub fn total_weighted(workers: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for part in weighted_sums(workers) {\n        total += part\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let parts = weighted_sums(3u64)\n        parts.len() == 3u64 && parts[2] == 30u64 && total_weighted(3u64) == 45u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"weighted_sums gives one increasing total per worker\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let parts = weighted_sums(4u64)\n        assert parts.len() == 4u64\n        assert parts[0] == 3u64 && parts[1] == 12u64\n        assert parts[2] == 30u64 && parts[3] == 60u64\n    }\n}\n\ntest \"weighted_sums handles one worker and zero workers\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let one = weighted_sums(1u64)\n        assert one.len() == 1u64 && one[0] == 3u64\n        assert weighted_sums(0u64).len() == 0u64\n        assert total_weighted(0u64) == 0u64\n    }\n}\n",
+  "engine": "vm"
+}

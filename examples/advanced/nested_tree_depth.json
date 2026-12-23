@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "nested_tree_depth",
+  "title": "Sum and depth of a recursive nested enum",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursive-enum",
+    "recursion"
+  ],
+  "prompt": "Define a recursive enum `Nested { Leaf(u64), Pair(Nested, Nested) }` and write `total(n: Nested) -> u64` that sums every leaf, and `depth(n: Nested) -> u64` returning 1 for a leaf and one plus the deeper child for a pair. Call both from `main` and test leaves, pairs and unbalanced nesting.",
+  "body": "pub enum Nested {\n    Leaf(u64),\n    Pair(Nested, Nested),\n}\n\npub fn total(n: Nested) -> u64 {\n    match n {\n        .Leaf(v) => v,\n        .Pair(a, b) => total(a) + total(b),\n    }\n}\n\npub fn depth(n: Nested) -> u64 {\n    match n {\n        .Leaf(_) => 1u64,\n        .Pair(a, b) => {\n            let da = depth(a)\n            let db = depth(b)\n            1u64 + if da > db { da } else { db }\n        },\n    }\n}\n\npub fn main() -> u8 {\n    let tree = Nested.Pair(Nested.Leaf(2u64), Nested.Pair(Nested.Leaf(3u64), Nested.Leaf(5u64)))\n    if total(tree) == 10u64 && depth(tree) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a single leaf has depth one\" {\n    assert total(Nested.Leaf(7u64)) == 7u64\n    assert depth(Nested.Leaf(7u64)) == 1u64\n}\n\ntest \"pairs add their leaves and grow one level\" {\n    let pair = Nested.Pair(Nested.Leaf(4u64), Nested.Leaf(6u64))\n    assert total(pair) == 10u64\n    assert depth(pair) == 2u64\n}\n\ntest \"depth follows the deeper branch of an unbalanced tree\" {\n    let skew = Nested.Pair(Nested.Pair(Nested.Pair(Nested.Leaf(1u64), Nested.Leaf(2u64)), Nested.Leaf(3u64)), Nested.Leaf(4u64))\n    assert total(skew) == 10u64\n    assert depth(skew) == 4u64\n    assert depth(Nested.Pair(Nested.Leaf(1u64), skew)) == 5u64\n}\n"
+}

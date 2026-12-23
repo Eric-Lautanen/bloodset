@@ -1,0 +1,10 @@
+{
+  "category": "formats",
+  "slug": "toml_int_default",
+  "title": "Read a TOML integer with clamping and defaults",
+  "difficulty": "beginner",
+  "tags": ["formats", "toml", "config"],
+  "prompt": "Use the `toml` package to write `max_connections(text: str) -> u64` that parses the document with `toml.parse`, reads `max_connections` with `doc.get_int`, returns the value when it is zero or more, clamps negative values to `0`, and returns `10` when the key is missing or the TOML is invalid. Call it from `main` and test present values, zero, negative values, missing keys and invalid TOML.",
+  "body": "pub fn max_connections(text: str) -> u64 {\n    try {\n        let doc = toml.parse(text)?\n        let raw = doc.get_int(\"max_connections\") ?? 10i64\n        if raw < 0i64 {\n            0u64\n        } else {\n            raw.to_u64()\n        }\n    } catch {\n        toml.Error { .. } => 10u64,\n    }\n}\n\npub fn main() -> u8 {\n    if max_connections(\"max_connections = 25\n\") == 25u64 && max_connections(\"\") == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"max_connections reads positive values\" {\n    assert max_connections(\"max_connections = 1\n\") == 1u64\n    assert max_connections(\"max_connections = 512\n\") == 512u64\n    assert max_connections(\"max_connections = 0\n\") == 0u64\n}\n\ntest \"max_connections clamps negatives to zero\" {\n    assert max_connections(\"max_connections = -3\n\") == 0u64\n    assert max_connections(\"max_connections = -100\n\") == 0u64\n}\n\ntest \"max_connections falls back to ten\" {\n    assert max_connections(\"\") == 10u64\n    assert max_connections(\"other = 5\n\") == 10u64\n    assert max_connections(\"max_connections = \\\"many\\\"\n\") == 10u64\n    assert max_connections(\"max_connections = \n\") == 10u64\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

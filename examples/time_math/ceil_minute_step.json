@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "ceil_minute_step",
+  "title": "Round seconds up to a minute step boundary",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "rounding",
+    "seconds"
+  ],
+  "prompt": "Write `ceil_step(seconds: u64, step_minutes: u64) -> u64` that rounds `seconds` up to the next multiple of `step_minutes * 60`, leaving an exact multiple unchanged and returning `seconds` untouched when `step_minutes` is zero. Call it from `main` and test exact boundaries, values just past a boundary and a zero step.",
+  "body": "pub fn ceil_step(seconds: u64, step_minutes: u64) -> u64 {\n    if step_minutes == 0u64 {\n        return seconds\n    }\n    let span = step_minutes * 60u64\n    let rem = seconds % span\n    if rem == 0u64 {\n        seconds\n    } else {\n        seconds + (span - rem)\n    }\n}\n\npub fn main() -> u8 {\n    if ceil_step(301u64, 5u64) == 600u64 { 0u8 } else { 1u8 }\n}\n\ntest \"exact multiples are already on the boundary\" {\n    assert ceil_step(0u64, 5u64) == 0u64\n    assert ceil_step(300u64, 5u64) == 300u64\n    assert ceil_step(120u64, 1u64) == 120u64\n}\n\ntest \"values between boundaries round up\" {\n    assert ceil_step(1u64, 5u64) == 300u64\n    assert ceil_step(301u64, 5u64) == 600u64\n    assert ceil_step(61u64, 1u64) == 120u64\n    assert ceil_step(59u64, 1u64) == 60u64\n}\n\ntest \"a zero step leaves the value unchanged\" {\n    assert ceil_step(123u64, 0u64) == 123u64\n    assert ceil_step(0u64, 0u64) == 0u64\n}\n"
+}

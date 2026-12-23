@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "option_zip_strings",
+  "title": "Take two owned strings out of matching Options",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "option",
+    "take"
+  ],
+  "prompt": "Write `zip_opt(mut a: Option<str>, mut b: Option<str>) -> Option<(str, str)>` that empties both slots with `std.mem.take` and returns the two owned strings as a pair only when both are present. Call it from `main` and test two present values, a missing side on either side and both missing.",
+  "body": "pub fn zip_opt(mut a: Option<str>, mut b: Option<str>) -> Option<(str, str)> {\n    match std.mem.take(mut a) {\n        .Some(x) => match std.mem.take(mut b) {\n            .Some(y) => Option.Some((x, y)),\n            .None => Option.None,\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let a: Option<str> = Option.Some(\"left\")\n    let b: Option<str> = Option.Some(\"right\")\n    let pair = zip_opt(mut a, mut b)\n    let ok = match pair {\n        .Some(p) => p.0 == \"left\" && p.1 == \"right\" && a is .None && b is .None,\n        .None => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"both present strings are moved into the pair and emptied\" {\n    let a: Option<str> = Option.Some(\"alpha\")\n    let b: Option<str> = Option.Some(\"beta\")\n    let pair = zip_opt(mut a, mut b)\n    match pair {\n        .Some(p) => {\n            assert p.0 == \"alpha\"\n            assert p.1 == \"beta\"\n        },\n        .None => assert false,\n    }\n    assert a is .None && b is .None\n}\n\ntest \"a missing side yields None\" {\n    let x: Option<str> = Option.Some(\"alpha\")\n    let no: Option<str> = Option.None\n    assert zip_opt(mut x, mut no) is .None\n    let no2: Option<str> = Option.None\n    let y: Option<str> = Option.Some(\"beta\")\n    assert zip_opt(mut no2, mut y) is .None\n    let p: Option<str> = Option.None\n    let q: Option<str> = Option.None\n    assert zip_opt(mut p, mut q) is .None\n    assert y is .Some(\"beta\")\n}\n"
+}

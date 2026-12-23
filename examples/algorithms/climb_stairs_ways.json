@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "climb_stairs_ways",
+  "title": "Count ways to climb a staircase",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "counting"
+  ],
+  "prompt": "Write `climb_stairs_ways(n: u64) -> u64` that counts the number of ways to climb `n` steps when each move takes 1 or 2 steps, using an iterative Fibonacci-style dynamic program. Call it from `main` and test small step counts up to ten.",
+  "body": "pub fn climb_stairs_ways(n: u64) -> u64 {\n    if n <= 1u64 {\n        return 1u64\n    }\n    let prev = 1u64\n    let cur = 1u64\n    let i = 2u64\n    while i <= n {\n        let next = prev + cur\n        prev = cur\n        cur = next\n        i += 1u64\n    }\n    cur\n}\n\npub fn main() -> u8 {\n    if climb_stairs_ways(5u64) == 8u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts one and two step climbs\" {\n    assert climb_stairs_ways(1u64) == 1u64\n    assert climb_stairs_ways(2u64) == 2u64\n    assert climb_stairs_ways(3u64) == 3u64\n    assert climb_stairs_ways(5u64) == 8u64\n}\n\ntest \"follows the Fibonacci sequence for larger counts\" {\n    assert climb_stairs_ways(6u64) == 13u64\n    assert climb_stairs_ways(10u64) == 89u64\n}\n"
+}

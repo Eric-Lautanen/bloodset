@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "next_prime",
+  "title": "Find the next prime above a number",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "primes",
+    "number-theory"
+  ],
+  "prompt": "Write `next_prime(n: u64) -> u64` that returns the smallest prime strictly greater than `n`, using a private trial-division primality test. Call it from `main` and test zero, one, values just below a prime and values past gaps between primes.",
+  "body": "priv fn is_prime(n: u64) -> bool {\n    if n < 2u64 {\n        return false\n    }\n    if n == 2u64 {\n        return true\n    }\n    if n % 2u64 == 0u64 {\n        return false\n    }\n    let d = 3u64\n    while d * d <= n {\n        if n % d == 0u64 {\n            return false\n        }\n        d += 2u64\n    }\n    true\n}\n\npub fn next_prime(n: u64) -> u64 {\n    let candidate = if n < 2u64 { 2u64 } else { n + 1u64 }\n    while !is_prime(candidate) {\n        candidate += 1u64\n    }\n    candidate\n}\n\npub fn main() -> u8 {\n    if next_prime(10u64) == 11u64 && next_prime(13u64) == 17u64 { 0u8 } else { 1u8 }\n}\n\ntest \"finds the next prime strictly greater than n\" {\n    assert next_prime(0u64) == 2u64\n    assert next_prime(1u64) == 2u64\n    assert next_prime(2u64) == 3u64\n    assert next_prime(10u64) == 11u64\n    assert next_prime(13u64) == 17u64\n}\n\ntest \"skips across larger gaps between primes\" {\n    assert next_prime(23u64) == 29u64\n    assert next_prime(90u64) == 97u64\n    assert next_prime(96u64) == 97u64\n}\n"
+}

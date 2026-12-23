@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_split_while",
+  "title": "Split a vector into a matching prefix and the rest",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "vec",
+    "closures"
+  ],
+  "prompt": "Write `split_while<T: std.Clone>(xs: Vec<T>, keep: |T| -> bool) -> (Vec<T>, Vec<T>)` that takes elements while `keep` is true, then puts every remaining element (including later matches) into the second vector. Call it from `main` on numbers and strings and test a leading run, no leading match, every element matching, no element matching and empty input.",
+  "body": "pub fn split_while<T: std.Clone>(xs: Vec<T>, keep: |T| -> bool) -> (Vec<T>, Vec<T>) {\n    let head: Vec<T> = []\n    let tail: Vec<T> = []\n    let taking = true\n    for x in xs {\n        if taking && keep(x) {\n            head.push(x.clone())\n        } else {\n            taking = false\n            tail.push(x.clone())\n        }\n    }\n    (head, tail)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 9, 3]\n    let (head, tail) = split_while(xs, |x: u64| -> bool { x < 5u64 })\n    if head.len() == 2u64 && tail.len() == 2u64 && tail[0] == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"split_while stops at the first failing element\" {\n    let xs: Vec<u64> = [2, 4, 5, 1, 3]\n    let (head, tail) = split_while(xs, |x: u64| -> bool { x < 5u64 })\n    assert head.len() == 2u64 && head[0] == 2u64 && head[1] == 4u64\n    assert tail.len() == 3u64 && tail[0] == 5u64 && tail[1] == 1u64\n}\n\ntest \"split_while handles all matching and none matching\" {\n    let all: Vec<u64> = [1, 2, 3]\n    let (h1, t1) = split_while(all, |x: u64| -> bool { x > 0u64 })\n    assert h1.len() == 3u64 && t1.len() == 0u64\n    let none: Vec<u64> = [7, 8]\n    let (h2, t2) = split_while(none, |x: u64| -> bool { x < 5u64 })\n    assert h2.len() == 0u64 && t2.len() == 2u64 && t2[0] == 7u64\n}\n\ntest \"split_while works on strings and empty input\" {\n    let words: Vec<str> = [\"a\", \"an\", \"the\", \"ant\"]\n    let (short, rest) = split_while(words, |w: str| -> bool { w.len() <= 2u64 })\n    assert short.len() == 2u64 && short[1] == \"an\"\n    assert rest.len() == 2u64 && rest[0] == \"the\"\n    let empty: Vec<u64> = []\n    let (h, t) = split_while(empty, |x: u64| -> bool { x > 0u64 })\n    assert h.len() == 0u64 && t.len() == 0u64\n}\n"
+}

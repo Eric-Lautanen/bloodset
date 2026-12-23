@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "collatz_max_value",
+  "title": "Peak value of a Collatz sequence",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "loops",
+    "collatz"
+  ],
+  "prompt": "Write `collatz_max_value(n: u64) -> u64` that runs the Collatz rule from `n` down to `1` and returns the largest value reached, including `n` itself. Call it from `main` and test 1, 6, 27 and a starting point that sets its peak immediately.",
+  "body": "pub fn collatz_max_value(n: u64) -> u64 {\n    let value = n\n    let peak = n\n    while value > 1u64 {\n        if value % 2u64 == 0u64 {\n            value /= 2u64\n        } else {\n            value = value * 3u64 + 1u64\n        }\n        if value > peak {\n            peak = value\n        }\n    }\n    peak\n}\n\npub fn main() -> u8 {\n    if collatz_max_value(6u64) == 16u64 { 0u8 } else { 1u8 }\n}\n\ntest \"records the highest value in the sequence\" {\n    assert collatz_max_value(1u64) == 1u64\n    assert collatz_max_value(6u64) == 16u64\n    assert collatz_max_value(27u64) == 9232u64\n}\n\ntest \"keeps the starting value when it is already the peak\" {\n    assert collatz_max_value(2u64) == 2u64\n    assert collatz_max_value(4u64) == 4u64\n    assert collatz_max_value(8u64) == 8u64\n}\n"
+}

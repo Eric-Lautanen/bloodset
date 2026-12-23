@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "sum_range_step",
+  "title": "Sum a range with a step",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "arithmetic"
+  ],
+  "prompt": "Write `sum_range_step(start: u64, end: u64, step: u64) -> u64` that sums every number from `start` up to `end` inclusive at the given step, returning `0` for an empty range, a reversed range or a zero step. Call it from `main` and test even, odd and invalid ranges.",
+  "body": "pub fn sum_range_step(start: u64, end: u64, step: u64) -> u64 {\n    if step == 0u64 || start > end {\n        return 0u64\n    }\n    let total = 0u64\n    let x = start\n    while x <= end {\n        total += x\n        x += step\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if sum_range_step(1u64, 10u64, 2u64) == 25u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sums every step from start to end\" {\n    assert sum_range_step(1u64, 10u64, 2u64) == 25u64\n    assert sum_range_step(0u64, 5u64, 1u64) == 15u64\n    assert sum_range_step(1u64, 9u64, 3u64) == 12u64\n}\n\ntest \"empty, reversed and zero-step ranges return zero\" {\n    assert sum_range_step(5u64, 3u64, 1u64) == 0u64\n    assert sum_range_step(1u64, 10u64, 0u64) == 0u64\n    assert sum_range_step(2u64, 2u64, 4u64) == 2u64\n}\n"
+}

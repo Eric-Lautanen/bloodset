@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "count_repeated_values",
+  "title": "Count distinct values that repeat",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vec",
+    "sorting"
+  ],
+  "prompt": "Write `count_repeated_values(mut xs: Vec<u64>) -> u64` that sorts the vector and counts how many distinct values appear more than once, so `[1, 2, 2, 3, 3, 3]` gives `2`. Call it from `main` and test repeated groups, unique values and an empty vector.",
+  "body": "pub fn count_repeated_values(mut xs: Vec<u64>) -> u64 {\n    xs.sort_by_key(|x: u64| -> u64 { x })\n    let repeated = 0u64\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] == xs[i - 1u64] && (i < 2u64 || xs[i - 2u64] != xs[i - 1u64]) {\n            repeated += 1u64\n        }\n        i += 1u64\n    }\n    repeated\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 2, 3, 3, 3]\n    if count_repeated_values(mut xs) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts each repeated value once\" {\n    let xs: Vec<u64> = [1, 2, 2, 3, 3, 3]\n    assert count_repeated_values(mut xs) == 2u64\n    let ys: Vec<u64> = [4, 4, 4, 4]\n    assert count_repeated_values(mut ys) == 1u64\n}\n\ntest \"unique and empty vectors have no repeated values\" {\n    let xs: Vec<u64> = [3, 1, 2]\n    assert count_repeated_values(mut xs) == 0u64\n    let empty: Vec<u64> = []\n    assert count_repeated_values(mut empty) == 0u64\n}\n"
+}

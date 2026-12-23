@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_zip_with",
+  "title": "Combine two vectors with a generic closure",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "vec"
+  ],
+  "prompt": "Write `zip_with<A: std.Copy, B: std.Copy, C: std.Copy>(xs: Vec<A>, ys: Vec<B>, f: |A, B| -> C) -> Vec<C>` that applies `f` to matching positions up to the shorter length. Call it from `main` with numeric addition and boolean checks, and test different lengths, the same type on both sides and empty input.",
+  "body": "pub fn zip_with<A: std.Copy, B: std.Copy, C: std.Copy>(xs: Vec<A>, ys: Vec<B>, f: |A, B| -> C) -> Vec<C> {\n    let out: Vec<C> = []\n    let n = if xs.len() < ys.len() { xs.len() } else { ys.len() }\n    let i = 0u64\n    while i < n {\n        out.push(f(xs[i].clone(), ys[i].clone()))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    let ys: Vec<u64> = [10, 20]\n    let sums = zip_with(xs, ys, |a: u64, b: u64| -> u64 { a + b })\n    if sums.len() == 2u64 && sums[0] == 11u64 && sums[1] == 22u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zip_with combines numbers and truncates to the shorter input\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let ys: Vec<u64> = [4, 5]\n    let products = zip_with(xs, ys, |a: u64, b: u64| -> u64 { a * b })\n    assert products.len() == 2u64\n    assert products[0] == 4u64 && products[1] == 10u64\n}\n\ntest \"zip_with compares two value types\" {\n    let limits: Vec<u64> = [5, 10, 15]\n    let values: Vec<u64> = [7, 9, 20, 30]\n    let over = zip_with(limits, values, |limit: u64, value: u64| -> bool { value > limit })\n    assert over.len() == 3u64\n    assert over[0] == true && over[1] == false && over[2] == true\n}\n\ntest \"zip_with returns nothing when either side is empty\" {\n    let xs: Vec<u64> = [1, 2]\n    let none: Vec<u64> = []\n    let empty = zip_with(xs, none, |a: u64, b: u64| -> u64 { a + b })\n    assert empty.len() == 0u64\n    let none2: Vec<u64> = []\n    let ys: Vec<u64> = [3, 4]\n    assert zip_with(none2, ys, |a: u64, b: u64| -> u64 { a + b }).len() == 0u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "cli",
+  "slug": "stdin_count_nonempty",
+  "title": "Count non-empty lines from stdin",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "stdin",
+    "counting"
+  ],
+  "prompt": "Write `count_nonempty(lines: Vec<str>) -> u64` that counts lines whose trimmed text has at least one byte, and `read_lines() -> Vec<str>` that reads stdin to EOF with `std.io.StdinLineReader` and trims each line. In `main` handle I/O failures with a fallback and test mixed blank input with `std.sys.Stdio.Capture.feed_text`.",
+  "body": "priv fn read_lines() -> Vec<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let out: Vec<str> = []\n    while reader.next_line()? is .Some(line) {\n        out.push(line.trim().clone())\n    }\n    out\n}\n\npub fn count_nonempty(lines: Vec<str>) -> u64 {\n    let n = 0u64\n    for line in lines {\n        if line.trim().len() > 0u64 {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let n: u64 = provide { std.sys.Stdio.Capture } {\n        try {\n            count_nonempty(read_lines()?)\n        } catch {\n            std.sys.IoError { .. } => 9999u64,\n            std.Malformed { .. } => 9999u64,\n            std.io.TooLong { .. } => 9999u64,\n        }\n    }\n    if n == 0u64 { 1u8 } else { 0u8 }\n}\n\ntest \"blank and spaced lines are not counted\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"alpha\\n\\n   \\nbeta \\n  gamma\\n\")\n        let n = count_nonempty(read_lines()?)\n        assert n == 3u64\n    }\n}\n\ntest \"empty stdin counts zero lines\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        assert count_nonempty(read_lines()?) == 0u64\n    }\n}\n\ntest \"count_nonempty trims plain vector entries\" {\n    let lines: Vec<str> = [\"a\", \"\", \"  \", \"b\"]\n    assert count_nonempty(lines) == 2u64\n    let none: Vec<str> = []\n    assert count_nonempty(none) == 0u64\n}\n",
+  "engine": "native"
+}

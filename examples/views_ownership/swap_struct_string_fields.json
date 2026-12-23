@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "swap_struct_string_fields",
+  "title": "Swap two owned string fields on a struct",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "struct",
+    "swap"
+  ],
+  "prompt": "Define `Pair { left: str, right: str }` and write `swap_fields(mut p: Pair)` that exchanges the two owned string fields using a temporary owned copy. Call it from `main` and test swapping, swapping twice, empty fields and that other fields are untouched.",
+  "body": "pub struct Pair {\n    pub left: str,\n    pub right: str,\n}\n\npub fn swap_fields(mut p: Pair) {\n    let temp = \"${p.left}\"\n    p.left = \"${p.right}\"\n    p.right = temp\n}\n\npub fn main() -> u8 {\n    let p = Pair { left: \"hello\", right: \"world\" }\n    swap_fields(mut p)\n    if p.left == \"world\" && p.right == \"hello\" { 0u8 } else { 1u8 }\n}\n\ntest \"swapping twice restores the fields\" {\n    let p = Pair { left: \"alpha\", right: \"beta\" }\n    swap_fields(mut p)\n    assert p.left == \"beta\" && p.right == \"alpha\"\n    swap_fields(mut p)\n    assert p.left == \"alpha\" && p.right == \"beta\"\n}\n\ntest \"empty fields swap cleanly\" {\n    let a = Pair { left: \"\", right: \"full\" }\n    swap_fields(mut a)\n    assert a.left == \"full\" && a.right == \"\"\n    let b = Pair { left: \"\", right: \"\" }\n    swap_fields(mut b)\n    assert b.left == \"\" && b.right == \"\"\n}\n\ntest \"long strings move intact\" {\n    let p = Pair { left: \"the quick brown fox\", right: \"jumps over\" }\n    swap_fields(mut p)\n    assert p.left == \"jumps over\"\n    assert p.right == \"the quick brown fox\"\n}\n"
+}

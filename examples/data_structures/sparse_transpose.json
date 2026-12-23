@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "sparse_transpose",
+  "title": "Transpose a sparse matrix given as triples",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "sparse",
+    "matrix"
+  ],
+  "prompt": "Write `transpose(entries: Vec<(u64, u64, u64)>) -> Vec<(u64, u64, u64)>` that swaps row and column in every `(row, col, value)` triple and returns the entries sorted by row then column. Call it from `main` and test a small matrix, empty input and a matrix with a single entry.",
+  "body": "pub fn transpose(entries: Vec<(u64, u64, u64)>) -> Vec<(u64, u64, u64)> {\n    let out: Vec<(u64, u64, u64)> = []\n    for e in entries {\n        out.push((e.1, e.0, e.2))\n    }\n    out.sort_by_key(|t: (u64, u64, u64)| -> u64 { t.0 * 1000u64 + t.1 })\n    out\n}\n\npub fn main() -> u8 {\n    let m: Vec<(u64, u64, u64)> = [(0, 1, 5), (1, 0, 7), (2, 2, 3)]\n    let t = transpose(m)\n    if t.len() == 3u64 && t[0] == (0u64, 1u64, 7u64) && t[1] == (1u64, 0u64, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"transpose swaps coordinates and sorts rows then columns\" {\n    let m: Vec<(u64, u64, u64)> = [(2, 1, 4), (0, 3, 9), (1, 0, 2)]\n    let t = transpose(m)\n    assert t.len() == 3u64\n    assert t[0] == (0u64, 1u64, 2u64)\n    assert t[1] == (1u64, 2u64, 4u64)\n    assert t[2] == (3u64, 0u64, 9u64)\n}\n\ntest \"transposing twice restores the original order\" {\n    let m: Vec<(u64, u64, u64)> = [(0, 2, 1), (0, 1, 2), (1, 0, 3)]\n    let once = transpose(m)\n    let back = transpose(once)\n    assert back[0] == (0u64, 1u64, 2u64)\n    assert back[1] == (0u64, 2u64, 1u64)\n    assert back[2] == (1u64, 0u64, 3u64)\n}\n\ntest \"empty and single-entry matrices transpose cleanly\" {\n    let none: Vec<(u64, u64, u64)> = []\n    assert transpose(none).len() == 0u64\n    let one: Vec<(u64, u64, u64)> = [(3, 4, 8)]\n    assert transpose(one) == [(4u64, 3u64, 8u64)]\n}\n"
+}

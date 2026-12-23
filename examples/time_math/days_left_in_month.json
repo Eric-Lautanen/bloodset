@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "days_left_in_month",
+  "title": "Days remaining in the current month",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "calendar",
+    "date"
+  ],
+  "prompt": "Write `days_left_in_month(year: u64, month: u64, day: u64) -> Option<u64>` that returns how many days remain in the month after the given valid date (0 on the last day), or `None` for an invalid month or day, accounting for leap years. Call it from `main` and test the last day, the first day, leap February, a thirty-day month and invalid dates.",
+  "body": "priv fn is_leap(year: u64) -> bool {\n    (year % 4u64 == 0u64 && year % 100u64 != 0u64) || year % 400u64 == 0u64\n}\n\npriv fn month_length(year: u64, month: u64) -> u64 {\n    if month == 2u64 {\n        if is_leap(year) {\n            29u64\n        } else {\n            28u64\n        }\n    } else if month == 4u64 || month == 6u64 || month == 9u64 || month == 11u64 {\n        30u64\n    } else {\n        31u64\n    }\n}\n\npub fn days_left_in_month(year: u64, month: u64, day: u64) -> Option<u64> {\n    if month < 1u64 || month > 12u64 || day < 1u64 {\n        return .None\n    }\n    let total = month_length(year, month)\n    if day > total {\n        return .None\n    }\n    .Some(total - day)\n}\n\npub fn main() -> u8 {\n    if days_left_in_month(2024u64, 2u64, 29u64) == .Some(0u64) && days_left_in_month(2024u64, 2u64, 1u64) == .Some(28u64) && days_left_in_month(2023u64, 2u64, 1u64) == .Some(27u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"first and last days of a month\" {\n    assert days_left_in_month(2024u64, 1u64, 1u64) == .Some(30u64)\n    assert days_left_in_month(2024u64, 1u64, 31u64) == .Some(0u64)\n    assert days_left_in_month(2024u64, 4u64, 15u64) == .Some(15u64)\n    assert days_left_in_month(2024u64, 4u64, 30u64) == .Some(0u64)\n}\n\ntest \"february follows the leap rule\" {\n    assert days_left_in_month(2024u64, 2u64, 1u64) == .Some(28u64)\n    assert days_left_in_month(2024u64, 2u64, 29u64) == .Some(0u64)\n    assert days_left_in_month(2023u64, 2u64, 1u64) == .Some(27u64)\n    assert days_left_in_month(2023u64, 2u64, 28u64) == .Some(0u64)\n    assert days_left_in_month(2000u64, 2u64, 29u64) == .Some(0u64)\n}\n\ntest \"invalid dates return None\" {\n    assert days_left_in_month(2024u64, 0u64, 1u64) is .None\n    assert days_left_in_month(2024u64, 13u64, 1u64) is .None\n    assert days_left_in_month(2024u64, 1u64, 0u64) is .None\n    assert days_left_in_month(2024u64, 4u64, 31u64) is .None\n    assert days_left_in_month(2023u64, 2u64, 29u64) is .None\n}\n"
+}

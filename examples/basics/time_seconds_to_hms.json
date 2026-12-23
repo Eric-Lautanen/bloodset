@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "time_seconds_to_hms",
+  "title": "Split seconds into hours, minutes and seconds",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "tuples",
+    "arithmetic"
+  ],
+  "prompt": "Write `split_hms(total: u64) -> (u64, u64, u64)` that turns a number of seconds into `(hours, minutes, seconds)` using division and modulo. Call it from `main` and test zero, sub-minute, exact hour and multi-hour values.",
+  "body": "pub fn split_hms(total: u64) -> (u64, u64, u64) {\n    let hours = total / 3600u64\n    let rem = total % 3600u64\n    (hours, rem / 60u64, rem % 60u64)\n}\n\npub fn main() -> u8 {\n    let (h, m, s) = split_hms(3661u64)\n    if h == 1u64 && m == 1u64 && s == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"splits seconds into hours minutes and seconds\" {\n    let (h0, m0, s0) = split_hms(0u64)\n    assert h0 == 0u64 && m0 == 0u64 && s0 == 0u64\n    let (h1, m1, s1) = split_hms(59u64)\n    assert h1 == 0u64 && m1 == 0u64 && s1 == 59u64\n    let (h2, m2, s2) = split_hms(3661u64)\n    assert h2 == 1u64 && m2 == 1u64 && s2 == 1u64\n}\n\ntest \"handles exact hours and multi-hour values\" {\n    let (h1, m1, s1) = split_hms(3600u64)\n    assert h1 == 1u64 && m1 == 0u64 && s1 == 0u64\n    let (h2, m2, s2) = split_hms(90061u64)\n    assert h2 == 25u64 && m2 == 1u64 && s2 == 1u64\n}\n"
+}

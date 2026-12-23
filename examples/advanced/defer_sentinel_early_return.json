@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "defer_sentinel_early_return",
+  "title": "Deferred sentinel push on every return path",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "defer",
+    "control-flow"
+  ],
+  "prompt": "Write `collect_into(mut log: Vec<u64>, n: u64)` that pushes `0..n` into `log`, registers a `defer` that pushes `999` to `log`, returns early once the counter would reach 3, and otherwise pushes `100` before finishing. Call it from `main` and test the early exit, a short count and an exact loop finish.",
+  "body": "priv fn collect_into(mut log: Vec<u64>, n: u64) {\n    defer log.push(999u64)\n    let i = 0u64\n    while i < n {\n        if i == 3u64 {\n            return\n        }\n        log.push(i)\n        i += 1u64\n    }\n    log.push(100u64)\n}\n\npub fn main() -> u8 {\n    let early: Vec<u64> = []\n    collect_into(mut early, 5u64)\n    if early.len() == 4u64 && early[3] == 999u64 { 0u8 } else { 1u8 }\n}\n\ntest \"an early return still runs the deferred push\" {\n    let early: Vec<u64> = []\n    collect_into(mut early, 5u64)\n    assert early.len() == 4u64\n    assert early[0] == 0u64 && early[1] == 1u64 && early[2] == 2u64 && early[3] == 999u64\n}\n\ntest \"a short loop pushes the tail marker before the defer\" {\n    let short: Vec<u64> = []\n    collect_into(mut short, 2u64)\n    assert short.len() == 4u64\n    assert short[0] == 0u64 && short[1] == 1u64 && short[2] == 100u64 && short[3] == 999u64\n    let none: Vec<u64> = []\n    collect_into(mut none, 0u64)\n    assert none.len() == 2u64 && none[0] == 100u64 && none[1] == 999u64\n}\n\ntest \"counts four and above exit from inside the loop\" {\n    let four: Vec<u64> = []\n    collect_into(mut four, 4u64)\n    assert four.len() == 4u64 && four[3] == 999u64\n    let ten: Vec<u64> = []\n    collect_into(mut ten, 10u64)\n    assert ten.len() == 4u64\n    assert ten[2] == 2u64\n}\n\ntest \"a count of three finishes the loop before the defer\" {\n    let three: Vec<u64> = []\n    collect_into(mut three, 3u64)\n    assert three.len() == 5u64\n    assert three[2] == 2u64 && three[3] == 100u64 && three[4] == 999u64\n}\n"
+}

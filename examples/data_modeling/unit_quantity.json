@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "unit_quantity",
+  "title": "Convert distances between units",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "floats"
+  ],
+  "prompt": "Define `enum Unit { Meter, Foot, Mile }` deriving `Copy, Eq` and `struct Quantity { value: f64, unit: Unit }` deriving `Copy`. Write `to_meters(q: Quantity) -> f64` and `convert(q: Quantity, target: Unit) -> Quantity` using `1 foot = 0.3048 m` and `1 mile = 1609.344 m`. Call both from `main` and test each unit, a round-trip and a zero value with a small tolerance.",
+  "body": "@derive(Copy, Eq)\npub enum Unit {\n    Meter,\n    Foot,\n    Mile,\n}\n\n@derive(Copy)\npub struct Quantity {\n    pub value: f64,\n    pub unit: Unit,\n}\n\npriv fn near(a: f64, b: f64) -> bool {\n    let d = a - b\n    let mag = if d < 0.0 { 0.0 - d } else { d }\n    mag < 0.000001\n}\n\npub fn to_meters(q: Quantity) -> f64 {\n    match q.unit {\n        .Meter => q.value,\n        .Foot => q.value * 0.3048,\n        .Mile => q.value * 1609.344,\n    }\n}\n\npub fn convert(q: Quantity, target: Unit) -> Quantity {\n    let meters = to_meters(q)\n    let value = match target {\n        .Meter => meters,\n        .Foot => meters / 0.3048,\n        .Mile => meters / 1609.344,\n    }\n    Quantity { value: value, unit: target }\n}\n\npub fn main() -> u8 {\n    let mile = Quantity { value: 1.0, unit: Unit.Mile }\n    let as_meters = convert(mile, Unit.Meter)\n    if near(as_meters.value, 1609.344) && as_meters.unit == .Meter { 0u8 } else { 1u8 }\n}\n\ntest \"to_meters scales feet and miles\" {\n    assert near(to_meters(Quantity { value: 2.0, unit: Unit.Meter }), 2.0)\n    assert near(to_meters(Quantity { value: 10.0, unit: Unit.Foot }), 3.048)\n    assert near(to_meters(Quantity { value: 1.0, unit: Unit.Mile }), 1609.344)\n}\n\ntest \"convert crosses units and keeps the target label\" {\n    let hundred_m = Quantity { value: 100.0, unit: Unit.Meter }\n    let feet = convert(hundred_m, Unit.Foot)\n    assert feet.unit == .Foot\n    assert near(feet.value, 328.0839895)\n    let back = convert(feet, Unit.Meter)\n    assert back.unit == .Meter\n    assert near(back.value, 100.0)\n}\n\ntest \"zero converts to zero\" {\n    let zero = Quantity { value: 0.0, unit: Unit.Mile }\n    let meters = convert(zero, Unit.Meter)\n    assert meters.unit == .Meter\n    assert near(meters.value, 0.0)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "property_trim_idempotent",
+  "title": "Property test for trimming idempotence",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "property",
+    "strings"
+  ],
+  "prompt": "Write `trim_spaces(text: str) -> str` that returns an owned trimmed copy of the text. Add a seeded property test that builds random strings from pieces like letters, spaces and tabs, then asserts that trimming never grows the string, trimming twice equals trimming once, and the result has no leading or trailing space or tab bytes. Call the helper from `main` and test fixed examples in a separate case.",
+  "body": "pub fn trim_spaces(text: str) -> str {\n    \"${text.trim()}\"\n}\n\npub fn main() -> u8 {\n    if trim_spaces(\"  hi  \") == \"hi\" && trim_spaces(\" \\t \") == \"\" && trim_spaces(\"none\") == \"none\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"trimming is idempotent and never grows the string\" {\n    let pieces: Vec<str> = [\"a\", \" \", \"  \", \"b\", \"\\t\", \"xyz\"]\n    let rng = std.rand.seeded(17u64)\n    let round = 0u64\n    while round < 200u64 {\n        let raw = \"\"\n        let len = rng.below(8u64)\n        let k = 0u64\n        while k < len {\n            let idx = rng.below(6u64)\n            raw.push(pieces[idx])\n            k += 1u64\n        }\n        let once = trim_spaces(raw)\n        let twice = trim_spaces(once)\n        assert once == twice\n        assert once.len() <= raw.len()\n        if once.len() > 0u64 {\n            let first = once.byte(0u64)\n            let last = once.byte(once.len() - 1u64)\n            assert first != 32u8 && first != 9u8\n            assert last != 32u8 && last != 9u8\n        }\n        round += 1u64\n    }\n}\n\ntest \"fixed examples trim only the outside\" {\n    assert trim_spaces(\"  spaced  \") == \"spaced\"\n    assert trim_spaces(\"\\tinner  spaces\\t\") == \"inner  spaces\"\n    assert trim_spaces(\"\") == \"\"\n    assert trim_spaces(\"   \") == \"\"\n}\n"
+}

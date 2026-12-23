@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "option_fill_slot",
+  "title": "Fill or replace an Option slot with std.mem.replace",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "option",
+    "replace"
+  ],
+  "prompt": "Write `fill(mut slot: Option<u64>, value: u64) -> Option<u64>` that stores `Option.Some(value)` with `std.mem.replace` and returns the previous contents. Call it from `main` and test filling an empty slot, replacing an occupied slot and reading the final value.",
+  "body": "pub fn fill(mut slot: Option<u64>, value: u64) -> Option<u64> {\n    std.mem.replace(mut slot, Option.Some(value))\n}\n\npub fn main() -> u8 {\n    let slot: Option<u64> = Option.None\n    let first = fill(mut slot, 4u64)\n    let second = fill(mut slot, 9u64)\n    if first is .None && second == .Some(4u64) && slot == .Some(9u64) { 0u8 } else { 1u8 }\n}\n\ntest \"filling an empty slot returns None\" {\n    let slot: Option<u64> = Option.None\n    let old = fill(mut slot, 12u64)\n    assert old is .None\n    assert slot == .Some(12u64)\n}\n\ntest \"replacing an occupied slot returns the previous value\" {\n    let slot: Option<u64> = Option.Some(3u64)\n    let old = fill(mut slot, 8u64)\n    assert old == .Some(3u64)\n    assert slot == .Some(8u64)\n    let again = fill(mut slot, 0u64)\n    assert again == .Some(8u64)\n    assert slot == .Some(0u64)\n}\n"
+}

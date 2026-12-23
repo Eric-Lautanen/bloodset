@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "ends_with_ignore_case",
+  "title": "Case-insensitive suffix check",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "case"
+  ],
+  "prompt": "Write `ends_with_ignore_case(text: str, suffix: str) -> bool` that compares ASCII letters without regard to case, returning true when `text` ends with `suffix` and false when `suffix` is longer than `text`. Call it from `main` and test matching suffixes in different cases, non-matches and empty suffixes.",
+  "body": "priv fn lower_byte(b: u8) -> u8 {\n    if b >= 'A' && b <= 'Z' {\n        b + 32u8\n    } else {\n        b\n    }\n}\n\npub fn ends_with_ignore_case(text: str, suffix: str) -> bool {\n    if suffix.len() > text.len() {\n        return false\n    }\n    let offset = text.len() - suffix.len()\n    let i = 0u64\n    while i < suffix.len() {\n        if lower_byte(text.byte(offset + i)) != lower_byte(suffix.byte(i)) {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if ends_with_ignore_case(\"Report.TXT\", \"txt\") && !ends_with_ignore_case(\"report\", \"port\") { 0u8 } else { 1u8 }\n}\n\ntest \"matches suffixes regardless of case\" {\n    assert ends_with_ignore_case(\"Report.TXT\", \"txt\")\n    assert ends_with_ignore_case(\"report\", \"PORT\")\n    assert ends_with_ignore_case(\"a.Blood\", \".blood\")\n}\n\ntest \"rejects longer, different and empty suffixes\" {\n    assert !ends_with_ignore_case(\"report\", \"report.txt\")\n    assert !ends_with_ignore_case(\"report\", \"ports\")\n    assert ends_with_ignore_case(\"report\", \"\")\n}\n"
+}

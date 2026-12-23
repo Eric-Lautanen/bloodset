@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "text_initialism",
+  "title": "Build an initialism from the first letters of words",
+  "difficulty": "beginner",
+  "tags": ["text_data", "strings", "bytes"],
+  "prompt": "Write `initialism(text: str) -> str` that returns the first byte of every space-separated non-empty word, converting lowercase ASCII letters to uppercase, in a `Bytes` builder. Call it from `main` and test lowercase words, mixed case, repeated spaces and empty input.",
+  "body": "pub fn initialism(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    for word in text.split(\" \") {\n        if word.len() > 0u64 {\n            let b = word.byte(0u64)\n            let upper = if b >= 'a' && b <= 'z' { b - 32u8 } else { b }\n            out.push_byte(upper)\n        }\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if initialism(\"portable network graphics\") == \"PNG\" && initialism(\"  a   b \") == \"AB\" { 0u8 } else { 1u8 }\n}\n\ntest \"initialism uppercases the first letter of each word\" {\n    assert initialism(\"portable network graphics\") == \"PNG\"\n    assert initialism(\"hyper text transfer protocol\") == \"HTTP\"\n    assert initialism(\"Blood\") == \"B\"\n}\n\ntest \"initialism skips extra spaces\" {\n    assert initialism(\"  multiple   spaces \") == \"MS\"\n    assert initialism(\"one\") == \"O\"\n    assert initialism(\"   \") == \"\"\n    assert initialism(\"\") == \"\"\n}\n"
+}

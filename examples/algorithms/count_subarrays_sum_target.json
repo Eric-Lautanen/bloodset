@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "count_subarrays_sum_target",
+  "title": "Count contiguous subarrays with a target sum",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "sliding-window",
+    "subarrays"
+  ],
+  "prompt": "Write `count_subarrays_sum_target(xs: Vec<u64>, target: u64) -> u64` that counts contiguous non-empty subarrays summing exactly to `target` for positive values, stopping each inner scan once the sum passes the target. Call it from `main` and test two matches, overlapping matches, no matches and an empty slice.",
+  "body": "pub fn count_subarrays_sum_target(xs: Vec<u64>, target: u64) -> u64 {\n    let count = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        let sum = 0u64\n        let j = i\n        while j < xs.len() {\n            sum += xs[j]\n            if sum == target {\n                count += 1u64\n            }\n            if sum > target {\n                break\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 2]\n    if count_subarrays_sum_target(xs, 5u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts matching contiguous subarrays\" {\n    let xs: Vec<u64> = [1, 2, 3, 2]\n    assert count_subarrays_sum_target(xs, 5u64) == 2u64\n    assert count_subarrays_sum_target(xs, 3u64) == 2u64\n    assert count_subarrays_sum_target(xs, 1u64) == 1u64\n}\n\ntest \"counts overlapping runs and handles no matches\" {\n    let ones: Vec<u64> = [1, 1, 1]\n    assert count_subarrays_sum_target(ones, 2u64) == 2u64\n    assert count_subarrays_sum_target(ones, 4u64) == 0u64\n    let empty: Vec<u64> = []\n    assert count_subarrays_sum_target(empty, 1u64) == 0u64\n}\n"
+}

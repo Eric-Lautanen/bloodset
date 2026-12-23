@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "mime_is_textual",
+  "title": "Classify text-like MIME types",
+  "difficulty": "beginner",
+  "tags": ["text_data", "mime", "classification"],
+  "prompt": "Write `is_textual(mime: str) -> bool` that returns true for any `text/*` type, `application/json`, `application/xml`, and types whose subtype ends with `+json` or `+xml`, and false otherwise. Call it from `main` and test plain text, HTML, JSON, structured suffixes, binary types and empty input.",
+  "body": "pub fn is_textual(mime: str) -> bool {\n    if mime.starts_with(\"text/\") {\n        return true\n    }\n    if mime == \"application/json\" || mime == \"application/xml\" {\n        return true\n    }\n    mime.ends_with(\"+json\") || mime.ends_with(\"+xml\")\n}\n\npub fn main() -> u8 {\n    if is_textual(\"text/plain\") && is_textual(\"application/problem+json\") && !is_textual(\"image/png\") { 0u8 } else { 1u8 }\n}\n\ntest \"is_textual accepts text and structured syntax types\" {\n    assert is_textual(\"text/plain\")\n    assert is_textual(\"text/html\")\n    assert is_textual(\"text/csv\")\n    assert is_textual(\"application/json\")\n    assert is_textual(\"application/xml\")\n    assert is_textual(\"application/problem+json\")\n    assert is_textual(\"image/svg+xml\")\n}\n\ntest \"is_textual rejects binary and malformed types\" {\n    assert !is_textual(\"image/png\")\n    assert !is_textual(\"application/octet-stream\")\n    assert !is_textual(\"video/mp4\")\n    assert !is_textual(\"json\")\n    assert !is_textual(\"\")\n}\n"
+}

@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "text_ascii_only",
+  "title": "Check whether text uses only ASCII bytes",
+  "difficulty": "beginner",
+  "tags": ["text_data", "ascii", "bytes"],
+  "prompt": "Write `ascii_only(text: str) -> bool` that returns true when every byte of `text` is below 128 and false when any byte is 128 or above. Call it from `main` and test ASCII text, punctuation, empty input, accented UTF-8 text and a CJK character.",
+  "body": "pub fn ascii_only(text: str) -> bool {\n    let i = 0u64\n    while i < text.len() {\n        if text.byte(i) >= 128u8 {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if ascii_only(\"hello, world! 123\") && !ascii_only(\"café\") { 0u8 } else { 1u8 }\n}\n\ntest \"ascii_only accepts printable ASCII and controls\" {\n    assert ascii_only(\"hello\")\n    assert ascii_only(\"\")\n    assert ascii_only(\"tab\\there\")\n    assert ascii_only(\"line\\nbreak\")\n}\n\ntest \"ascii_only rejects multi-byte UTF-8 text\" {\n    assert !ascii_only(\"café\")\n    assert !ascii_only(\"naïve\")\n    assert !ascii_only(\"中\")\n    assert !ascii_only(\"—\")\n}\n"
+}

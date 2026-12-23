@@ -1,0 +1,10 @@
+{
+  "category": "formats",
+  "slug": "regex_hex_token",
+  "title": "Validate hexadecimal tokens with a regex",
+  "difficulty": "beginner",
+  "tags": ["formats", "regex", "validation"],
+  "prompt": "Use the `regex` package to compile `[0-9a-fA-F]+` and write `is_hex_token(text: str) -> Option<bool>` that uses `Matcher.matches` to accept only non-empty strings of hexadecimal digits. Return `None` if the pattern fails to compile. Call it from `main` and test lower, upper and mixed digits, empty input, and strings with spaces or non-hex letters.",
+  "body": "pub fn is_hex_token(text: str) -> Option<bool> {\n    try {\n        let matcher = regex.Matcher.compile(\"[0-9a-fA-F]+\", regex.CompileOptions {})?\n        Option.Some(matcher.matches(text))\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if is_hex_token(\"deadBEEF\") == Option.Some(true) && is_hex_token(\"dead beef\") == Option.Some(false) { 0u8 } else { 1u8 }\n}\n\ntest \"is_hex_token accepts hexadecimal digits\" {\n    assert is_hex_token(\"0\") == .Some(true)\n    assert is_hex_token(\"deadbeef\") == .Some(true)\n    assert is_hex_token(\"DEADBEEF\") == .Some(true)\n    assert is_hex_token(\"01aB23\") == .Some(true)\n}\n\ntest \"is_hex_token rejects empty and non-hex text\" {\n    assert is_hex_token(\"\") == .Some(false)\n    assert is_hex_token(\"xyz\") == .Some(false)\n    assert is_hex_token(\"dead beef\") == .Some(false)\n    assert is_hex_token(\"0x10\") == .Some(false)\n    assert is_hex_token(\"123g\") == .Some(false)\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

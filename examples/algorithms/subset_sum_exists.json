@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "subset_sum_exists",
+  "title": "Subset sum with dynamic programming",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "subsets"
+  ],
+  "prompt": "Write `subset_sum_exists(xs: Vec<u64>, target: u64) -> bool` that returns true when some subset of the non-negative values sums exactly to `target`, using bottom-up reachability over sums `0..=target`. Call it from `main` and test a reachable target, an unreachable target, an empty subset for zero and values larger than the target.",
+  "body": "pub fn subset_sum_exists(xs: Vec<u64>, target: u64) -> bool {\n    let reachable: Vec<bool> = [true]\n    let i = 0u64\n    while i < target {\n        reachable.push(false)\n        i += 1u64\n    }\n    for x in xs {\n        if x > 0u64 && x <= target {\n            let s = target\n            while s >= x {\n                if reachable[s - x] {\n                    reachable[s] = true\n                }\n                s -= 1u64\n            }\n        }\n    }\n    reachable[target]\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 34, 4, 12, 5, 2]\n    if subset_sum_exists(xs, 9u64) && !subset_sum_exists(xs, 30u64) { 0u8 } else { 1u8 }\n}\n\ntest \"finds a reachable subset sum\" {\n    let xs: Vec<u64> = [3, 34, 4, 12, 5, 2]\n    assert subset_sum_exists(xs, 9u64)\n    assert subset_sum_exists(xs, 12u64)\n    assert subset_sum_exists(xs, 46u64)\n}\n\ntest \"rejects unreachable targets and handles edge cases\" {\n    let xs: Vec<u64> = [3, 34, 4, 12, 5, 2]\n    assert !subset_sum_exists(xs, 30u64)\n    assert !subset_sum_exists(xs, 1u64)\n    assert subset_sum_exists(xs, 0u64)\n    let empty: Vec<u64> = []\n    assert subset_sum_exists(empty, 0u64)\n    assert !subset_sum_exists(empty, 3u64)\n}\n"
+}

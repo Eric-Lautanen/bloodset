@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "adjacent_pair_sums",
+  "title": "Sums of adjacent pairs in a slice",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "windows"
+  ],
+  "prompt": "Write `adjacent_pair_sums(xs: Vec<u64>) -> Vec<u64>` that returns a new vector of length `xs.len() - 1` where each entry is the sum of two neighbouring elements, and an empty vector when there are fewer than two elements. Call it from `main` and test a normal slice, a single element and an empty slice.",
+  "body": "pub fn adjacent_pair_sums(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i + 1u64 < xs.len() {\n        out.push(xs[i] + xs[i + 1u64])\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let sums = adjacent_pair_sums(xs)\n    if sums.len() == 3u64 && sums[0] == 3u64 && sums[2] == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sums each neighbouring pair in order\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let sums = adjacent_pair_sums(xs)\n    assert sums.len() == 3u64\n    assert sums[0] == 3u64 && sums[1] == 5u64 && sums[2] == 7u64\n}\n\ntest \"short slices produce an empty vector\" {\n    let one: Vec<u64> = [8]\n    assert adjacent_pair_sums(one).len() == 0u64\n    let empty: Vec<u64> = []\n    assert adjacent_pair_sums(empty).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "sum_of_squares_vec",
+  "title": "Sum the squares of a slice",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "reduce"
+  ],
+  "prompt": "Write `sum_of_squares(xs: Vec<u64>) -> u64` that returns the sum of `x * x` over every element, and `sum_of_squares_odd(xs: Vec<u64>) -> u64` that sums the squares of the odd elements only. Call both from `main` and test mixed values, odd-only filtering and an empty slice.",
+  "body": "pub fn sum_of_squares(xs: Vec<u64>) -> u64 {\n    let total = 0u64\n    for x in xs {\n        total += x * x\n    }\n    total\n}\n\npub fn sum_of_squares_odd(xs: Vec<u64>) -> u64 {\n    let total = 0u64\n    for x in xs {\n        if x % 2u64 == 1u64 {\n            total += x * x\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    if sum_of_squares(xs) == 14u64 && sum_of_squares_odd(xs) == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sums every squared element\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert sum_of_squares(xs) == 14u64\n    let ys: Vec<u64> = [4, 5]\n    assert sum_of_squares(ys) == 41u64\n}\n\ntest \"filters to odd elements and handles empty slices\" {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5]\n    assert sum_of_squares_odd(xs) == 35u64\n    let empty: Vec<u64> = []\n    assert sum_of_squares(empty) == 0u64\n    assert sum_of_squares_odd(empty) == 0u64\n}\n"
+}

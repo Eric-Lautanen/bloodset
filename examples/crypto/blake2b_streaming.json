@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "blake2b_streaming",
+  "title": "Incremental BLAKE2b hashing over string parts",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "blake2b",
+    "streaming"
+  ],
+  "prompt": "Write `blake2b_chunks_hex(parts: Vec<str>) -> str` using `std.crypto.Blake2b.new()`, `update` for each part's bytes, `finish` and `std.enc.hex_str`, and `blake2b_hex(text: str) -> str` hashing the whole text in one update. Call both from `main` and test that chunked and single-shot hashing agree, the `abc` vector, the empty input and that changing one chunk changes the digest.",
+  "body": "pub fn blake2b_chunks_hex(parts: Vec<str>) -> str {\n    let h = std.crypto.Blake2b.new()\n    for part in parts {\n        h.update(std.bytes.of_str(part))\n    }\n    std.enc.hex_str(h.finish())\n}\n\npub fn blake2b_hex(text: str) -> str {\n    let h = std.crypto.Blake2b.new()\n    h.update(std.bytes.of_str(text))\n    std.enc.hex_str(h.finish())\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"bl\", \"ood\", \"set\"]\n    if blake2b_chunks_hex(parts) == blake2b_hex(\"bloodset\") { 0u8 } else { 1u8 }\n}\n\ntest \"chunked hashing equals one-shot hashing\" {\n    let parts: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert blake2b_chunks_hex(parts) == blake2b_hex(\"abc\")\n    assert blake2b_chunks_hex(parts) == \"ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923\"\n    let empty: Vec<str> = []\n    assert blake2b_chunks_hex(empty) == blake2b_hex(\"\")\n}\n\ntest \"digests are deterministic and input sensitive\" {\n    let a = blake2b_hex(\"release-1\")\n    let b = blake2b_hex(\"release-1\")\n    let c = blake2b_hex(\"release-2\")\n    assert a == b\n    assert a != c\n    assert a.len() == 128u64\n}\n\ntest \"changing one chunk changes the digest\" {\n    let one: Vec<str> = [\"head\", \"tail\"]\n    let two: Vec<str> = [\"head\", \"tall\"]\n    assert blake2b_chunks_hex(one) != blake2b_chunks_hex(two)\n    let split: Vec<str> = [\"hea\", \"dt\", \"ail\"]\n    assert blake2b_chunks_hex(split) == blake2b_chunks_hex(one)\n}\n"
+}

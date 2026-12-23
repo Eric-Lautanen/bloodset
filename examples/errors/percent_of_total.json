@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "percent_of_total",
+  "title": "Percent of total with a zero-total failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "math"
+  ],
+  "prompt": "Define `struct ZeroTotal { pub total: u64 }` deriving `Copy`. Write `percent_of(part: u64, total: u64) -> u64 fails { ZeroTotal }` that fails when the total is zero and otherwise returns the integer percentage `part * 100 / total`, and `share_or_zero(part: u64, total: u64) -> u64` that recovers with zero. Call both from `main` and test normal percentages, truncation, zero total and the failure payload.",
+  "body": "@derive(Copy)\npub struct ZeroTotal {\n    pub total: u64,\n}\n\npub fn percent_of(part: u64, total: u64) -> u64 fails { ZeroTotal } {\n    if total == 0u64 {\n        fail ZeroTotal { total: total }\n    }\n    part * 100u64 / total\n}\n\npub fn share_or_zero(part: u64, total: u64) -> u64 {\n    try {\n        percent_of(part, total)?\n    } catch {\n        ZeroTotal { .. } => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    if share_or_zero(25u64, 200u64) == 12u64 && share_or_zero(3u64, 0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"percent_of computes the integer percentage\" {\n    assert percent_of(25u64, 200u64)? == 12u64\n    assert percent_of(1u64, 3u64)? == 33u64\n    assert percent_of(300u64, 300u64)? == 100u64\n    assert percent_of(0u64, 50u64)? == 0u64\n}\n\ntest \"percent_of carries the zero total in the failure\" {\n    let seen = try {\n        percent_of(5u64, 0u64)?\n    } catch {\n        ZeroTotal { total } => total,\n    }\n    assert seen == 0u64\n}\n\ntest \"share_or_zero falls back only for a zero total\" {\n    assert share_or_zero(1u64, 4u64) == 25u64\n    assert share_or_zero(999u64, 0u64) == 0u64\n    assert share_or_zero(0u64, 0u64) == 0u64\n}\n"
+}

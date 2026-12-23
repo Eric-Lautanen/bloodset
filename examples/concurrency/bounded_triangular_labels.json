@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_triangular_labels",
+  "title": "Bounded parallel labels for triangular numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "bounded"
+  ],
+  "prompt": "Write `triangular(n: u64) -> u64` returning `n * (n + 1) / 2`, `triangular_labels(n: u64) -> Vec<str> needs { std.tasks.Tasks }` using `std.tasks.for_n_bounded<str>(n, 3u64, ...)` that produces `T<i>=<value>` for `0..n`, and `joined_labels(n) -> str` that joins them with commas. Call them from `main` and test label order, zero and one.",
+  "body": "pub fn triangular(n: u64) -> u64 {\n    n * (n + 1u64) / 2u64\n}\n\npub fn triangular_labels(n: u64) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<str>(n, 3u64, |i: u64| -> str {\n        let value = triangular(i)\n        \"T${i}=${value}\"\n    })\n}\n\npub fn joined_labels(n: u64) -> str needs { std.tasks.Tasks } {\n    std.text.join(triangular_labels(n), \",\")\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        joined_labels(3u64) == \"T0=0,T1=1,T2=3\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"triangular_labels keeps index order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let labels = triangular_labels(5u64)\n        assert labels.len() == 5u64\n        assert labels[0] == \"T0=0\"\n        assert labels[1] == \"T1=1\"\n        assert labels[4] == \"T4=10\"\n    }\n}\n\ntest \"triangular_labels handles zero and one\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert triangular_labels(0u64).len() == 0u64\n        assert joined_labels(0u64) == \"\"\n        assert joined_labels(1u64) == \"T0=0\"\n        assert triangular(10u64) == 55u64\n    }\n}\n",
+  "engine": "vm"
+}

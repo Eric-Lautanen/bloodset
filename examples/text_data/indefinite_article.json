@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "indefinite_article",
+  "title": "Pick a or an by the first letter",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "grammar",
+    "strings"
+  ],
+  "prompt": "Write `indefinite_article(word: str) -> str` that returns `an` when the trimmed word starts with a vowel (a, e, i, o, u, case-insensitive) and `a` otherwise, including for an empty word. This is the simple spelling rule and ignores silent letters. Call it from `main` and test vowels, consonants, uppercase, surrounding spaces and an empty string.",
+  "body": "pub fn indefinite_article(word: str) -> str {\n    let w = \"${word.trim()}\"\n    if w.len() == 0u64 {\n        return \"a\"\n    }\n    let head = \"${w[0u64..1u64]}\"\n    let first = \"${std.text.lower(head)}\"\n    if first == \"a\" || first == \"e\" || first == \"i\" || first == \"o\" || first == \"u\" {\n        \"an\"\n    } else {\n        \"a\"\n    }\n}\n\npub fn main() -> u8 {\n    if indefinite_article(\"apple\") == \"an\" && indefinite_article(\"banana\") == \"a\" && indefinite_article(\"Orange\") == \"an\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"vowels take an and consonants take a\" {\n    assert indefinite_article(\"egg\") == \"an\"\n    assert indefinite_article(\"ice\") == \"an\"\n    assert indefinite_article(\"owl\") == \"an\"\n    assert indefinite_article(\"umbrella\") == \"an\"\n    assert indefinite_article(\"cat\") == \"a\"\n    assert indefinite_article(\"dog\") == \"a\"\n}\n\ntest \"uppercase and surrounding whitespace are ignored\" {\n    assert indefinite_article(\"Apple\") == \"an\"\n    assert indefinite_article(\"  Elephant \") == \"an\"\n    assert indefinite_article(\"  Zebra\") == \"a\"\n}\n\ntest \"empty and single letter words\" {\n    assert indefinite_article(\"\") == \"a\"\n    assert indefinite_article(\"   \") == \"a\"\n    assert indefinite_article(\"x\") == \"a\"\n    assert indefinite_article(\"a\") == \"an\"\n}\n"
+}

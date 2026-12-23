@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_biased_coin_trials",
+  "title": "Simulate biased coin flips with a seeded RNG",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "probability"
+  ],
+  "prompt": "Write `biased_heads(seed: u64, percent: u64, trials: u64) -> u64` that performs `trials` flips where a draw from `rng.below(100)` below `percent` counts as heads, returning the number of heads. Zero percent always yields zero heads and one hundred percent yields `trials`. Call it from `main` and test the extremes, determinism, zero trials and a loose range check for a fair coin.",
+  "body": "pub fn biased_heads(seed: u64, percent: u64, trials: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let heads = 0u64\n    let i = 0u64\n    while i < trials {\n        let draw = rng.below(100u64)\n        if draw < percent {\n            heads += 1u64\n        }\n        i += 1u64\n    }\n    heads\n}\n\npub fn main() -> u8 {\n    if biased_heads(1u64, 0u64, 50u64) == 0u64 && biased_heads(1u64, 100u64, 50u64) == 50u64 && biased_heads(1u64, 50u64, 0u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"extreme probabilities are deterministic\" {\n    assert biased_heads(7u64, 0u64, 100u64) == 0u64\n    assert biased_heads(7u64, 100u64, 100u64) == 100u64\n    assert biased_heads(7u64, 101u64, 40u64) == 40u64\n}\n\ntest \"zero trials produce zero heads\" {\n    assert biased_heads(3u64, 50u64, 0u64) == 0u64\n    assert biased_heads(3u64, 100u64, 0u64) == 0u64\n}\n\ntest \"the same seed repeats the same count\" {\n    let a = biased_heads(42u64, 30u64, 80u64)\n    let b = biased_heads(42u64, 30u64, 80u64)\n    assert a == b\n    assert a <= 80u64\n}\n\ntest \"a fair coin lands in a plausible range\" {\n    let heads = biased_heads(11u64, 50u64, 1000u64)\n    assert heads >= 300u64 && heads <= 700u64\n    let mostly = biased_heads(11u64, 80u64, 1000u64)\n    assert mostly >= 650u64 && mostly <= 950u64\n}\n"
+}
