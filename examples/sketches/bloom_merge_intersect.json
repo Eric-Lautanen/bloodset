@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "bloom_merge_intersect",
+  "title": "Combine and intersect Bloom filters",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "bloom"
+  ],
+  "prompt": "Using `pkg/sketch`, write `merge_probe()` that builds two compatible Bloom filters, inserts separate and shared keys, then uses `merge` and `intersect`. Test that the union contains keys from both filters, the intersection keeps the shared key, and intersection popcount does not exceed either input.",
+  "body": "pub fn merge_probe() -> (bool, bool, bool, bool) fails { sketch.Error } {\n    let a = sketch.Bloom.with_fpr(500u64, 0.01, 12345u64)?\n    let b = sketch.Bloom.with_fpr(500u64, 0.01, 12345u64)?\n    a.insert_bytes(\"alpha\")\n    a.insert_bytes(\"shared\")\n    b.insert_bytes(\"gamma\")\n    b.insert_bytes(\"shared\")\n    let union = a.clone()\n    union.merge(b)?\n    let inter = a.clone()\n    inter.intersect(b)?\n    (union.contains_bytes(\"alpha\"), union.contains_bytes(\"gamma\"), inter.contains_bytes(\"shared\"), inter.popcount() <= a.popcount())\n}\n\npub fn main() -> u8 {\n    let got: (bool, bool, bool, bool) = merge_probe() ?? (false, false, false, false)\n    if got.0 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"union keeps keys from both filters\" {\n    let (left, right, shared, bounded) = merge_probe()?\n    assert left\n    assert right\n    assert shared\n    assert bounded\n}\n\ntest \"intersection keeps the shared key and shrinks bits\" {\n    let a = sketch.Bloom.with_fpr(500u64, 0.01, 12345u64)?\n    let b = sketch.Bloom.with_fpr(500u64, 0.01, 12345u64)?\n    a.insert_bytes(\"only-a\")\n    a.insert_bytes(\"common\")\n    b.insert_bytes(\"only-b\")\n    b.insert_bytes(\"common\")\n    let before = a.popcount()\n    let inter = a.clone()\n    inter.intersect(b)?\n    assert inter.contains_bytes(\"common\")\n    assert inter.popcount() <= before\n    assert inter.popcount() <= b.popcount()\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

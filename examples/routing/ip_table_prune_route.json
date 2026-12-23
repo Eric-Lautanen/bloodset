@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "ip_table_prune_route",
+  "title": "Remove a CIDR route and check remaining tables",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "cidr"
+  ],
+  "prompt": "Using `pkg/trie`, write `prune_summary()` over a dual-stack `IpTable` that removes the `10.0.0.0/8` route and returns remaining IPv4 count, IPv6 count, whether the removed value was 4, and whether `10.1.0.0/16` is still present. Test counts and exact lookups after removal.",
+  "body": "priv fn table() -> trie.IpTable<u64> fails { trie.Error } {\n    let t: trie.IpTable<u64> = trie.IpTable.new()\n    t.insert(trie.IpNet.parse(\"10.0.0.0/8\")?, 4u64)\n    t.insert(trie.IpNet.parse(\"10.1.0.0/16\")?, 16u64)\n    t.insert(trie.IpNet.parse(\"192.0.2.0/24\")?, 100u64)\n    t.insert(trie.IpNet.parse(\"2001:db8::/32\")?, 32u64)\n    t\n}\n\npub fn prune_summary() -> (u64, u64, bool, bool) fails { trie.Error } {\n    let t = table()?\n    let removed = match t.remove(trie.IpNet.parse(\"10.0.0.0/8\")?) {\n        .Some(value) => value == 4u64,\n        .None => false,\n    }\n    let still = t.contains(trie.IpNet.parse(\"10.1.0.0/16\")?)\n    (t.len_v4(), t.len_v6(), removed, still)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, bool, bool) = prune_summary() ?? (0u64, 0u64, false, false)\n    if got.0 == 2u64 && got.1 == 1u64 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"removing a supernet keeps more specific routes\" {\n    let t = table()?\n    let old = t.remove(trie.IpNet.parse(\"10.0.0.0/8\")?)\n    assert old == Option.Some(4u64)\n    assert t.len_v4() == 2u64\n    assert t.len_v6() == 1u64\n    assert t.contains(trie.IpNet.parse(\"10.1.0.0/16\")?)\n    assert !t.contains(trie.IpNet.parse(\"10.0.0.0/8\")?)\n}\n\ntest \"removing an absent route returns none\" {\n    let t = table()?\n    assert t.remove(trie.IpNet.parse(\"203.0.113.0/24\")?) is .None\n    assert t.len() == 4u64\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

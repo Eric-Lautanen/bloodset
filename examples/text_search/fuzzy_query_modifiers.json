@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_query_modifiers",
+  "title": "Use fzf-style anchors and negation in queries",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "query"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `best_line(query, lines)` that returns the top line from `Matcher.rank_lines` or `None` when no line matches. Test the `^prefix`, `suffix$`, `'exact`, and `!negation` query forms, plus a query with no match.",
+  "body": "pub fn best_line(query: str, lines: [str]) -> Option<str> {\n    let matcher = fuzzy.Matcher.new(fuzzy.CaseMode.Smart)\n    let ranked = matcher.rank_lines(query, lines, 1u64, fuzzy.QueryMode.Fuzzy)\n    if ranked.len() == 0u64 {\n        return Option.None\n    }\n    let index = ranked[0u64].index\n    Option.Some(lines[index].clone())\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = [\"src/main.blood\", \"tests/main_test.blood\", \"docs/blood.md\", \"tools/blood_check.blood\"]\n    let prefix = best_line(\"^src\", lines) ?? \"\"\n    let suffix = best_line(\"blood$\", lines) ?? \"\"\n    let exact = best_line(\"'main\", lines) ?? \"\"\n    let excluded = best_line(\"blood !test\", lines) ?? \"\"\n    if prefix == \"src/main.blood\"\n        && suffix.ends_with(\"blood\")\n        && exact.contains(\"main\")\n        && excluded.contains(\"blood\")\n        && !excluded.contains(\"test\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"prefix anchor selects the src line\" {\n    let lines: Vec<str> = [\"src/main.blood\", \"tests/main_test.blood\", \"docs/blood.md\"]\n    assert best_line(\"^src\", lines) == Option.Some(\"src/main.blood\")\n}\n\ntest \"suffix anchor limits matches to trailing blood\" {\n    let lines: Vec<str> = [\"src/main.blood\", \"tests/main_test.blood\", \"docs/blood.md\"]\n    let hit = best_line(\"blood$\", lines) ?? \"\"\n    assert hit.ends_with(\"blood\")\n    assert !hit.ends_with(\".md\")\n}\n\ntest \"negated term removes test files\" {\n    let lines: Vec<str> = [\"src/main.blood\", \"tests/main_test.blood\", \"tools/blood_check.blood\"]\n    let hit = best_line(\"blood !test\", lines) ?? \"\"\n    assert hit.contains(\"blood\")\n    assert !hit.contains(\"test\")\n}\n\ntest \"query with no matching term returns none\" {\n    let lines: Vec<str> = [\"src/main.blood\", \"docs/blood.md\"]\n    assert best_line(\"zzz_none\", lines) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "radix_subtree_count",
+  "title": "Count keys under a radix prefix",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "prefix"
+  ],
+  "prompt": "Using `pkg/trie`, write `subtree_size(prefix)` that returns whether any key starts with the prefix and how many keys share it via `RadixMap.has_prefix` and `count_prefix`. Test nested API prefixes, a single static route, and an unknown prefix.",
+  "body": "priv fn routes() -> trie.RadixMap<u64> {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"/\", 0u64)\n    m.insert_str(\"/api\", 1u64)\n    m.insert_str(\"/api/v1\", 2u64)\n    m.insert_str(\"/api/v1/users\", 3u64)\n    m.insert_str(\"/api/v2\", 4u64)\n    m.insert_str(\"/static\", 5u64)\n    m\n}\n\npub fn subtree_size(prefix: str) -> (bool, u64) {\n    let m = routes()\n    (m.has_prefix(prefix), m.count_prefix(prefix))\n}\n\npub fn main() -> u8 {\n    let api = subtree_size(\"/api\")\n    let static = subtree_size(\"/static\")\n    let missing = subtree_size(\"/zz\")\n    if api == (true, 4u64) && static == (true, 1u64) && missing == (false, 0u64) { 0u8 } else { 1u8 }\n}\n\ntest \"nested API prefix counts every child route\" {\n    assert subtree_size(\"/api\") == (true, 4u64)\n    assert subtree_size(\"/api/v1\") == (true, 2u64)\n    assert subtree_size(\"/api/v1/users\") == (true, 1u64)\n}\n\ntest \"missing prefixes report no matches\" {\n    assert subtree_size(\"/zz\") == (false, 0u64)\n    assert subtree_size(\"/static/\") == (false, 0u64)\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

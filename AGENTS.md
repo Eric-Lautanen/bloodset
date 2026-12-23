@@ -329,7 +329,7 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 2572 rows)
+## 5. Categories (46, 2587 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -415,15 +415,15 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 9
  |
-| `text_search` | `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 4
+| `text_search` | `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 7
  |
-| `graph_algorithms` | `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 3
+| `graph_algorithms` | `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 6
  |
-| `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 3
+| `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 6
  |
-| `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 4
+| `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 8
  |
-| `token_signing` | `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 3
+| `token_signing` | `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 5
  |
 
 ### API cheat sheet (verified on Blood 0.0.20)

@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "kll_quantile_report",
+  "title": "Answer quantile queries with a KLL sketch",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "kll"
+  ],
+  "prompt": "Using `pkg/sketch`, write `quantile_report(values, q)` that feeds values into `Kll.new(200, 42)` and returns `quantile(q)`. Test the median and 95th percentile of 1 through 100, duplicate values, and a tiny sorted sample.",
+  "body": "pub fn quantile_report(values: [f64], q: f64) -> f64 fails { sketch.Error } {\n    let s = sketch.Kll.new(200u16, 42u64)?\n    for value in values {\n        s.add(value)?\n    }\n    s.quantile(q)?\n}\n\npriv fn one_to_hundred() -> Vec<f64> {\n    let values: Vec<f64> = []\n    let i = 1u64\n    while i <= 100u64 {\n        values.push(i.to_f64())\n        i += 1u64\n    }\n    values\n}\n\npub fn main() -> u8 {\n    let values = one_to_hundred()\n    let median: f64 = quantile_report(values, 0.5) ?? -1.0\n    let high: f64 = quantile_report(values, 0.95) ?? -1.0\n    if (median - 50.0).abs() < 1.0 && (high - 95.0).abs() < 1.0 { 0u8 } else { 1u8 }\n}\n\ntest \"median and tail match the sorted stream\" {\n    let values = one_to_hundred()\n    let median = quantile_report(values, 0.5)?\n    let high = quantile_report(values, 0.95)?\n    assert (median - 50.0).abs() < 1.0\n    assert (high - 95.0).abs() < 1.0\n}\n\ntest \"duplicate values keep quantiles constant\" {\n    let values: Vec<f64> = [7.0, 7.0, 7.0, 7.0, 7.0]\n    assert quantile_report(values, 0.0)? == 7.0\n    assert quantile_report(values, 0.5)? == 7.0\n    assert quantile_report(values, 1.0)? == 7.0\n}\n\ntest \"tiny sample returns exact middle\" {\n    let values: Vec<f64> = [1.0, 2.0, 3.0]\n    assert quantile_report(values, 0.5)? == 2.0\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

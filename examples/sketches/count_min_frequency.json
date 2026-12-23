@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "count_min_frequency",
+  "title": "Estimate item frequencies with Count-Min Sketch",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "count_min"
+  ],
+  "prompt": "Using `pkg/sketch`, write `frequency_estimate(stream, queries)` that adds each stream value as one Count-Min count and returns the estimates for the queried keys plus `total_count()`. Test that heavy keys never underestimate, stay close to their true counts, and total matches the stream length.",
+  "body": "pub fn frequency_estimate(stream: [u64], queries: [u64]) -> (Vec<u64>, u64) fails { sketch.Error } {\n    let cm = sketch.CountMin.with_error(0.01, 0.001, 77u64)?\n    for key in stream {\n        cm.add_u64(key, 1u64)\n    }\n    let out: Vec<u64> = []\n    for query in queries {\n        out.push(cm.estimate_u64(query))\n    }\n    (out, cm.total_count())\n}\n\npub fn main() -> u8 {\n    let stream: Vec<u64> = []\n    let i = 0u64\n    while i < 30u64 {\n        stream.push(1u64)\n        i += 1u64\n    }\n    let j = 0u64\n    while j < 20u64 {\n        stream.push(2u64)\n        j += 1u64\n    }\n    let queries: Vec<u64> = [1, 2]\n    let report: (Vec<u64>, u64) = frequency_estimate(stream, queries) ?? (Vec.new<u64>(), 0u64)\n    if report.0.len() == 2u64 && report.0[0u64] >= 30u64 && report.0[1u64] >= 20u64 && report.1 == 50u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"heavy keys are never underestimated\" {\n    let stream: Vec<u64> = []\n    let i = 0u64\n    while i < 30u64 {\n        stream.push(1u64)\n        i += 1u64\n    }\n    let j = 0u64\n    while j < 20u64 {\n        stream.push(2u64)\n        j += 1u64\n    }\n    let (hits, total) = frequency_estimate(stream, [1, 2])?\n    assert total == 50u64\n    assert hits[0u64] >= 30u64 && hits[0u64] <= 35u64\n    assert hits[1u64] >= 20u64 && hits[1u64] <= 25u64\n}\n\ntest \"missing key estimate is small\" {\n    let stream: Vec<u64> = [9, 9, 9, 9, 9]\n    let (hits, total) = frequency_estimate(stream, [123])?\n    assert total == 5u64\n    assert hits[0u64] <= 5u64\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_csr_edges",
+  "title": "Build a CSR graph from edge pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "pkg/graph",
+    "csr"
+  ],
+  "prompt": "Using `pkg/graph`, write `csr_summary()` that builds a `CsrDiGraph` from four edge pairs with `from_edges` and returns node count, edge count, and whether node 0 reaches node 3. Test edge counts, neighbors, BFS reachability, and reverse reachability.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn build() -> graph.CsrDiGraph<(), ()> fails { graph.Error } {\n    let edges: Vec<(graph.NodeId, graph.NodeId)> = [\n        (nid(0u64), nid(1u64)),\n        (nid(1u64), nid(2u64)),\n        (nid(2u64), nid(3u64)),\n        (nid(0u64), nid(3u64)),\n    ]\n    graph.CsrDiGraph.from_edges(4u64, edges.view_of())?\n}\n\npub fn csr_summary() -> (u64, u64, bool) fails { graph.Error } {\n    let g = build()?\n    let reachable = g.bfs(nid(0u64))?\n    (g.node_count(), g.edge_count(), g.has_path(nid(0u64), nid(3u64))? && reachable.len() == 4u64)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, bool) = csr_summary() ?? (0u64, 0u64, false)\n    if got.0 == 4u64 && got.1 == 4u64 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"CSR graph preserves counts and neighbors\" {\n    let g = build()?\n    assert g.node_count() == 4u64\n    assert g.edge_count() == 4u64\n    assert g.neighbors(nid(0u64))?.len() == 2u64\n    assert g.contains_edge(nid(2u64), nid(3u64))\n    assert !g.contains_edge(nid(3u64), nid(0u64))\n}\n\ntest \"CSR traversal follows edge direction\" {\n    let g = build()?\n    assert g.bfs(nid(0u64))?.len() == 4u64\n    assert g.has_path(nid(0u64), nid(3u64))?\n    assert !g.has_path(nid(3u64), nid(0u64))?\n    assert g.has_path(nid(1u64), nid(3u64))?\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

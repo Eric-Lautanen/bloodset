@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_components_summary",
+  "title": "Report weakly connected components and cycle state",
+  "difficulty": "intermediate",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "pkg/graph",
+    "components"
+  ],
+  "prompt": "Using `pkg/graph`, write `component_summary()` over an undirected `UnGraph` with five nodes and two separate groups. Return the group count, whether nodes 0 and 2 share a group, whether nodes 0 and 3 share one, and whether the graph has a cycle. Test group sizes sum to the node count.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn sample() -> graph.UnGraph<(), ()> fails { graph.Error } {\n    let g: graph.UnGraph<(), ()> = graph.UnGraph.with_capacity<(), ()>(5u64, 4u64)\n    let i = 0u64\n    while i < 5u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), ())?\n    let _ = g.add_edge(nid(1u64), nid(2u64), ())?\n    let _ = g.add_edge(nid(3u64), nid(4u64), ())?\n    g\n}\n\npub fn component_summary() -> (u64, bool, bool, bool) fails { graph.Error } {\n    let g = sample()?\n    let comps = g.connected_components()\n    let same_chain = comps.same_component(nid(0u64), nid(2u64))?\n    let across = comps.same_component(nid(0u64), nid(3u64))?\n    (comps.len(), same_chain, across, g.is_cyclic())\n}\n\npub fn main() -> u8 {\n    let summary: (u64, bool, bool, bool) = component_summary() ?? (0u64, false, true, true)\n    if summary.0 == 2u64 && summary.1 && !summary.2 && !summary.3 { 0u8 } else { 1u8 }\n}\n\ntest \"components separate the chain from the pair\" {\n    let g = sample()?\n    let comps = g.connected_components()\n    assert comps.len() == 2u64\n    assert comps.same_component(nid(0u64), nid(2u64))?\n    assert comps.same_component(nid(3u64), nid(4u64))?\n    assert !comps.same_component(nid(0u64), nid(3u64))?\n}\n\ntest \"component sizes cover every node\" {\n    let g = sample()?\n    let comps = g.connected_components()\n    let total = 0u64\n    let i = 0u64\n    while i < comps.len() {\n        total += comps.component(i).len()\n        i += 1u64\n    }\n    assert total == g.node_count()\n    assert !g.is_cyclic()\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

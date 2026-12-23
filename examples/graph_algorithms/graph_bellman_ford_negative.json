@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_bellman_ford_negative",
+  "title": "Shortest paths with negative edges via Bellman-Ford",
+  "difficulty": "advanced",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "pkg/graph",
+    "bellman_ford"
+  ],
+  "prompt": "Using `pkg/graph`, write `shortest_summary()` that runs `DiGraph.bellman_ford_i64` from node 0 on a five-node graph with a negative edge and one unreachable node. Return distances to nodes 1, 3, and 4. Test that the negative route wins and the unreachable node returns `None`.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn weighted() -> graph.DiGraph<(), i64> fails { graph.Error } {\n    let g: graph.DiGraph<(), i64> = graph.DiGraph.with_capacity<(), i64>(5u64, 4u64)\n    let i = 0u64\n    while i < 5u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), 4i64)?\n    let _ = g.add_edge(nid(0u64), nid(2u64), 2i64)?\n    let _ = g.add_edge(nid(2u64), nid(1u64), -3i64)?\n    let _ = g.add_edge(nid(1u64), nid(3u64), 1i64)?\n    g\n}\n\npub fn shortest_summary() -> (Option<i64>, Option<i64>, Option<i64>) fails { graph.Error } {\n    let g = weighted()?\n    let paths = g.bellman_ford_i64(nid(0u64))?\n    (paths.distance(nid(1u64)), paths.distance(nid(3u64)), paths.distance(nid(4u64)))\n}\n\npub fn main() -> u8 {\n    let got: (Option<i64>, Option<i64>, Option<i64>) = shortest_summary() ?? (Option.Some(99i64), Option.Some(99i64), Option.Some(99i64))\n    if got.0 == Option.Some(-1i64) && got.1 == Option.Some(0i64) && got.2 is .None { 0u8 } else { 1u8 }\n}\n\ntest \"negative edge lowers the distance to node 1\" {\n    let g = weighted()?\n    let paths = g.bellman_ford_i64(nid(0u64))?\n    assert paths.distance(nid(0u64)) == Option.Some(0i64)\n    assert paths.distance(nid(1u64)) == Option.Some(-1i64)\n    assert paths.distance(nid(2u64)) == Option.Some(2i64)\n    assert paths.distance(nid(3u64)) == Option.Some(0i64)\n}\n\ntest \"unreachable node has no distance\" {\n    let g = weighted()?\n    let paths = g.bellman_ford_i64(nid(0u64))?\n    assert paths.distance(nid(4u64)) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "ansi_keep_pairs_chunks",
+  "title": "Strip chunked ANSI while carrying OSC state",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "ansi",
+    "pkg/ansi",
+    "streaming"
+  ],
+  "prompt": "Using `pkg/ansi`, write `clean_chunks(chunks)` that feeds line chunks through `ansi.strip_into` with `Strip.KeepPairs` and returns the cleaned string. Test an OSC title split across two chunks, an OSC sequence closed by BEL, preserved ESC+7 pairs, a CSI color stripped in one chunk, and plain text.",
+  "body": "pub fn clean_chunks(chunks: [str]) -> str {\n    let dst = std.bytes.Bytes.new()\n    let pending = ansi.Pending.None\n    for chunk in chunks {\n        ansi.strip_into(chunk, mut pending, ansi.Strip.KeepPairs, mut dst)\n    }\n    dst.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let chunks: Vec<str> = [\"a\\x1b7b\\x1b]0;ti\", \"tle\\x07c\\x1b[31mred\\x1b[0m\"]\n    if clean_chunks(chunks) == \"ab\\x1b7cred\" { 0u8 } else { 1u8 }\n}\n\ntest \"OSC title split across chunks is removed\" {\n    let chunks: Vec<str> = [\"start\\x1b]0;ti\", \"tle\\x07end\"]\n    assert clean_chunks(chunks) == \"startend\"\n}\n\ntest \"BEL-terminated OSC in one chunk is removed\" {\n    let chunks: Vec<str> = [\"x\\x1b]2;title\\x07y\"]\n    assert clean_chunks(chunks) == \"xy\"\n}\n\ntest \"KeepPairs preserves ESC plus final byte\" {\n    let chunks: Vec<str> = [\"\\x1b7hi\"]\n    assert clean_chunks(chunks) == \"\\x1b7hi\"\n}\n\ntest \"complete CSI within a chunk is stripped\" {\n    let chunks: Vec<str> = [\"a\\x1b[31mred\\x1b[0mz\"]\n    assert clean_chunks(chunks) == \"aredz\"\n}\n\ntest \"plain chunks pass through\" {\n    let chunks: Vec<str> = [\"plain \", \"text\"]\n    assert clean_chunks(chunks) == \"plain text\"\n}\n",
+  "manifest": "deps: [Dep { name: \"ansi\", source: .Blood }]"
+}

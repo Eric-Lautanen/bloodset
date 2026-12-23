@@ -1,0 +1,15 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_leaf_hash_parity",
+  "title": "Verify Merkle proofs with pre-hashed leaves",
+  "difficulty": "advanced",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "leaf_hash"
+  ],
+  "prompt": "Using `pkg/merkle`, write `leaf_hash_hex(leaves, index)`, `root_from_hashes(leaves)`, and `verify_hash_proof(leaves, index)` using `Tree.leaf_hash`, `root_from_leaf_hashes`, and `Proof.verify_leaf_hash`. Test root parity, distinct leaf hashes, and pre-hashed inclusion proofs.",
+  "body": "pub fn leaf_hash_hex(leaves: [str], index: u64) -> str fails { merkle.Error } {\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    merkle.Digest.to_hex(tree.leaf_hash(index)?)\n}\n\npub fn root_from_hashes(leaves: [str]) -> str fails { merkle.Error } {\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    let hashes: Vec<merkle.Digest> = []\n    let i = 0u64\n    while i < tree.len() {\n        hashes.push(tree.leaf_hash(i)?)\n        i += 1u64\n    }\n    merkle.Digest.to_hex(merkle.root_from_leaf_hashes(.Sha256, hashes.view_of()))\n}\n\npub fn verify_hash_proof(leaves: [str], index: u64) -> bool fails { merkle.Error } {\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    let proof = tree.proof(index)?\n    let hash = tree.leaf_hash(index)?\n    proof.verify_leaf_hash(tree.head(), hash)?\n    true\n}\n\npub fn main() -> u8 {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n    let root = root_from_hashes(leaves) ?? \"\"\n    let first = leaf_hash_hex(leaves, 0u64) ?? \"\"\n    let second = leaf_hash_hex(leaves, 1u64) ?? \"\"\n    let proof_ok = verify_hash_proof(leaves, 2u64) ?? false\n    if root.len() == 64u64 && first.len() == 64u64 && first != second && proof_ok { 0u8 } else { 1u8 }\n}\n\ntest \"hashed root matches the tree root\" {\n    let leaves: Vec<str> = [\"one\", \"two\", \"three\", \"four\"]\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    assert root_from_hashes(leaves)? == merkle.Digest.to_hex(tree.root())\n}\n\ntest \"distinct leaves produce distinct hashes\" {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    assert leaf_hash_hex(leaves, 0u64)? != leaf_hash_hex(leaves, 1u64)?\n    assert leaf_hash_hex(leaves, 1u64)? != leaf_hash_hex(leaves, 2u64)?\n}\n\ntest \"pre-hashed inclusion proofs verify\" {\n    let leaves: Vec<str> = [\"a\", \"b\", \"c\", \"d\", \"e\"]\n    assert verify_hash_proof(leaves, 0u64)?\n    assert verify_hash_proof(leaves, 2u64)?\n    assert verify_hash_proof(leaves, 4u64)?\n}\n",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

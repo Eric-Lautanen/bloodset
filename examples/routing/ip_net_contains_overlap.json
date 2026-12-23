@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "ip_net_contains_overlap",
+  "title": "CIDR containment and overlap checks",
+  "difficulty": "beginner",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "ip"
+  ],
+  "prompt": "Using `pkg/trie`, write `net_checks()` using `IpNet.parse`, `contains`, `contains_net`, and `overlaps` for IPv4 networks and addresses. Test address containment, reject an outside address, check a subnet is contained, and test overlapping versus disjoint subnets plus one IPv6 containment check.",
+  "body": "pub fn net_checks() -> (bool, bool, bool, bool) fails { trie.Error, std.Malformed } {\n    let lan = trie.IpNet.parse(\"10.0.0.0/8\")?\n    let mid = trie.IpNet.parse(\"10.1.0.0/16\")?\n    let sub = trie.IpNet.parse(\"10.1.128.0/17\")?\n    let other = trie.IpNet.parse(\"10.2.0.0/16\")?\n    let inside = std.sys.IpAddr.parse(\"10.1.2.3\")?\n    let outside = std.sys.IpAddr.parse(\"11.1.2.3\")?\n    (lan.contains(inside), lan.contains(outside), mid.contains_net(sub), mid.overlaps(other))\n}\n\npub fn main() -> u8 {\n    let checks: (bool, bool, bool, bool) = net_checks() ?? (false, true, false, true)\n    if checks.0 && !checks.1 && checks.2 && !checks.3 { 0u8 } else { 1u8 }\n}\n\ntest \"IPv4 containment and subnet checks\" {\n    let lan = trie.IpNet.parse(\"10.0.0.0/8\")?\n    let mid = trie.IpNet.parse(\"10.1.0.0/16\")?\n    let sub = trie.IpNet.parse(\"10.1.128.0/17\")?\n    let inside = std.sys.IpAddr.parse(\"10.9.8.7\")?\n    let outside = std.sys.IpAddr.parse(\"192.0.2.1\")?\n    assert lan.contains(inside)\n    assert !lan.contains(outside)\n    assert lan.contains_net(mid)\n    assert mid.contains_net(sub)\n    assert mid.overlaps(sub)\n    assert !mid.overlaps(trie.IpNet.parse(\"10.2.0.0/16\")?)\n}\n\ntest \"IPv6 prefix contains IPv6 addresses only\" {\n    let v6 = trie.IpNet.parse(\"2001:db8::/32\")?\n    let ip6 = std.sys.IpAddr.parse(\"2001:db8:1::5\")?\n    let ip4 = std.sys.IpAddr.parse(\"10.1.2.3\")?\n    assert v6.contains(ip6)\n    assert !v6.contains(ip4)\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

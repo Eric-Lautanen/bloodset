@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "dense_bitmap_set_ops",
+  "title": "Union, intersect, and subtract dense bitmaps",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "bitmap",
+    "pkg/bitmap",
+    "set_ops"
+  ],
+  "prompt": "Using `pkg/bitmap`, write `set_ops()` that builds `bitmap.Dense` ranges 10..20 and 15..25 and returns intersection length, union length, difference length, and whether the intersection is a subset of the union. Test membership, disjointness, and count helpers.",
+  "body": "pub fn set_ops() -> (u64, u64, u64, bool) fails { bitmap.Error } {\n    let a = bitmap.Dense.from_range(10u64, 20u64)?\n    let b = bitmap.Dense.from_range(15u64, 25u64)?\n    let overlap = bitmap.Dense.intersection(a, b)\n    let union = bitmap.Dense.union(a, b)\n    let diff = bitmap.Dense.difference(a, b)\n    (overlap.len(), union.len(), diff.len(), overlap.is_subset(union))\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, u64, bool) = set_ops() ?? (0u64, 0u64, 0u64, false)\n    if got == (5u64, 15u64, 5u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"overlap and difference contain the right bits\" {\n    let a = bitmap.Dense.from_range(10u64, 20u64)?\n    let b = bitmap.Dense.from_range(15u64, 25u64)?\n    let overlap = bitmap.Dense.intersection(a, b)\n    let diff = bitmap.Dense.difference(a, b)\n    assert overlap.contains(15u64) && overlap.contains(19u64)\n    assert !overlap.contains(14u64) && !overlap.contains(20u64)\n    assert diff.contains(14u64) && !diff.contains(15u64)\n    assert diff.is_disjoint(b)\n    assert overlap.is_subset(a)\n}\n\ntest \"union spans both ranges and counts agree\" {\n    let a = bitmap.Dense.from_range(10u64, 20u64)?\n    let b = bitmap.Dense.from_range(15u64, 25u64)?\n    let union = bitmap.Dense.union(a, b)\n    assert union.len() == 15u64\n    assert union.contains(10u64) && union.contains(24u64)\n    assert bitmap.Dense.union_count(a, b) == 15u64\n}\n",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}
