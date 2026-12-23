@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "rational_compare_and_round",
+  "title": "Compare and round Rational values",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "rational",
+    "pkg/rational",
+    "rounding"
+  ],
+  "prompt": "Using `pkg/rational`, write `compare(an, ad, bn, bd)` that returns `-1`, `0` or `1` from `x.cmp(y)` (matching `.Less`, `.Equal`, `.Greater`), and `floor_ratio(an, ad)` that returns `x.floor().to_ratio_i64()`. Test ordering, equal fractions with different representations, floor of a negative fraction and `ceil`.",
+  "body": "pub fn compare(an: i64, ad: i64, bn: i64, bd: i64) -> i64 {\n    let zero = rational.Rational.zero()\n    let x = rational.Rational.from_ratio(an, ad) ?? zero\n    let y = rational.Rational.from_ratio(bn, bd) ?? zero\n    match x.cmp(y) {\n        .Less => -1i64,\n        .Equal => 0i64,\n        .Greater => 1i64,\n    }\n}\n\npub fn floor_ratio(an: i64, ad: i64) -> (i64, u64) {\n    let zero = rational.Rational.zero()\n    let x = rational.Rational.from_ratio(an, ad) ?? zero\n    x.floor().to_ratio_i64() ?? (0i64, 1u64)\n}\n\npub fn main() -> u8 {\n    let (fn1, fd1) = floor_ratio(-7i64, 2i64)\n    if compare(1i64, 3i64, 1i64, 2i64) == -1i64 && compare(2i64, 4i64, 1i64, 2i64) == 0i64 && fn1 == -4i64 && fd1 == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"cmp orders fractions by value\" {\n    assert compare(1i64, 3i64, 1i64, 2i64) == -1i64\n    assert compare(2i64, 4i64, 1i64, 2i64) == 0i64\n    assert compare(5i64, 4i64, 7i64, 6i64) == 1i64\n}\n\ntest \"floor and ceil round toward negative and positive infinity\" {\n    let (fn1, fd1) = floor_ratio(-7i64, 2i64)\n    assert fn1 == -4i64 && fd1 == 1u64\n    let (fn2, fd2) = floor_ratio(7i64, 2i64)\n    assert fn2 == 3i64 && fd2 == 1u64\n    let zero = rational.Rational.zero()\n    let x = rational.Rational.from_ratio(7i64, 2i64) ?? zero\n    let (cn, cd) = x.ceil().to_ratio_i64() ?? (0i64, 1u64)\n    assert cn == 4i64 && cd == 1u64\n}\n",
+  "manifest": "deps: [Dep { name: \"rational\", source: .Blood }]"
+}

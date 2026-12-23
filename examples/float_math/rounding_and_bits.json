@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "rounding_and_bits",
+  "title": "Rounding modes, bit patterns and special values",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "rounding"
+  ],
+  "prompt": "Write `snap_grid(x)` that floors `x * 10.0` and divides by `10.0`, `split_fraction(x)` returning `(trunc, fract)`, and `same_bits(x)` that round-trips through `std.f64.to_bits` / `from_bits` and checks the value is finite and not NaN. Test floor, ceil, trunc, round, ties-to-even, `fract`, and NaN/infinity classification.",
+  "body": "pub fn snap_grid(x: f64) -> f64 {\n    std.f64.floor(x * 10.0) / 10.0\n}\n\npub fn split_fraction(x: f64) -> (f64, f64) {\n    (std.f64.trunc(x), std.f64.fract(x))\n}\n\npub fn same_bits(x: f64) -> bool {\n    let bits = std.f64.to_bits(x)\n    let back = std.f64.from_bits(bits)\n    back == x && !std.f64.is_nan(back) && std.f64.is_finite(back)\n}\n\npub fn main() -> u8 {\n    let (whole, part) = split_fraction(-1.25)\n    if snap_grid(3.47) == 3.4 && std.f64.round_ties_even(2.5) == 2.0 && same_bits(1.5) && whole == -1.0 && part == -0.25 { 0u8 } else { 1u8 }\n}\n\ntest \"floor, ceil, trunc, round and fract\" {\n    assert std.f64.floor(-1.5) == -2.0\n    assert std.f64.ceil(-1.5) == -1.0\n    assert std.f64.trunc(-1.9) == -1.0\n    assert std.f64.fract(-1.25) == -0.25\n    assert std.f64.round(2.5) == 3.0\n    assert std.f64.round_ties_even(2.5) == 2.0\n    assert std.f64.round_ties_even(3.5) == 4.0\n    let (whole, part) = split_fraction(-1.25)\n    assert whole == -1.0 && part == -0.25\n}\n\ntest \"bits round-trip and special values are classified\" {\n    assert same_bits(1.5)\n    assert same_bits(-0.25)\n    let zero: f64 = 0.0\n    let nan = zero / zero\n    assert std.f64.is_nan(nan) && !std.f64.is_finite(nan)\n    let inf = 1.0 / zero\n    assert std.f64.is_infinite(inf) && !std.f64.is_nan(inf)\n    assert std.f64.max(2.0, 5.0) == 5.0 && std.f64.min(2.0, 5.0) == 2.0\n}\n"
+}

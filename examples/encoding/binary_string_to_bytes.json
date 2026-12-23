@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "binary_string_to_bytes",
+  "title": "Parse space-separated binary digits into bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "binary",
+    "bytes"
+  ],
+  "prompt": "Write `binary_to_bytes(text: str) -> Option<Vec<u8>>` that reads a string of `0`, `1` and space characters, groups every 8 bits into a byte, ignores spaces, and returns `None` when any other character appears or the total bit count is not a multiple of 8. Call it from `main` and test ASCII text, a spaced bit string, an empty string and invalid input.",
+  "body": "pub fn binary_to_bytes(text: str) -> Option<Vec<u8>> {\n    let out: Vec<u8> = []\n    let value = 0u64\n    let bits = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == ' ' {\n            i += 1u64\n            continue\n        }\n        if b != '0' && b != '1' {\n            return Option.None\n        }\n        value = value * 2u64 + (b - '0').to_u64()\n        bits += 1u64\n        if bits == 8u64 {\n            out.push(value.to_u8())\n            value = 0u64\n            bits = 0u64\n        }\n        i += 1u64\n    }\n    if bits != 0u64 {\n        return Option.None\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    let hi = binary_to_bytes(\"01001000 01101001\")\n    match hi {\n        .Some(bs) => if bs.len() == 2u64 && bs[0] == 72u8 && bs[1] == 105u8 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"eight bits become one byte\" {\n    assert binary_to_bytes(\"01000001\") == Option.Some([65u8])\n    assert binary_to_bytes(\"0110000101100010\") == Option.Some([97u8, 98u8])\n    assert binary_to_bytes(\"00000000 11111111\") == Option.Some([0u8, 255u8])\n}\n\ntest \"spaces and empty text are ignored\" {\n    assert binary_to_bytes(\"\") == Option.Some([])\n    assert binary_to_bytes(\"   \") == Option.Some([])\n    assert binary_to_bytes(\"01 000001\") == Option.Some([65u8])\n}\n\ntest \"bad characters and partial bytes are rejected\" {\n    assert binary_to_bytes(\"0100100\") is .None\n    assert binary_to_bytes(\"010000012\") is .None\n    assert binary_to_bytes(\"abc\") is .None\n    assert binary_to_bytes(\"0000 0000 1\") is .None\n}\n"
+}

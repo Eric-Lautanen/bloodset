@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "decimal_round_and_scale",
+  "title": "Half-even rounding, rescaling and multiplication",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "decimal",
+    "pkg/decimal",
+    "rounding"
+  ],
+  "prompt": "Using `pkg/decimal`, write `round_money(text)` that parses and calls `round_dp_with(2, decimal.Rounding.HalfEven)`, `pad_to_cents(text)` using `rescale_exact(2)`, and `mul_tax(amount, rate)` using `mul_rounded(rate, 2, HalfEven)`. Test banker's rounding at .005/.015/.345/.355, exact rescaling, and tax multiplication.",
+  "body": "pub fn round_money(text: str) -> str {\n    let zero = decimal.Decimal.from_u64(0u64)\n    let d = decimal.Decimal.parse(text) ?? zero\n    let r = d.round_dp_with(2u8, decimal.Rounding.HalfEven) ?? zero\n    r.to_str()\n}\n\npub fn pad_to_cents(text: str) -> str {\n    let zero = decimal.Decimal.from_u64(0u64)\n    let d = decimal.Decimal.parse(text) ?? zero\n    let r = d.rescale_exact(2u8) ?? zero\n    r.to_str()\n}\n\npub fn mul_tax(amount: str, rate: str) -> str {\n    let zero = decimal.Decimal.from_u64(0u64)\n    let a = decimal.Decimal.parse(amount) ?? zero\n    let b = decimal.Decimal.parse(rate) ?? zero\n    let p = a.mul_rounded(b, 2u8, decimal.Rounding.HalfEven) ?? zero\n    p.to_str()\n}\n\npub fn main() -> u8 {\n    if round_money(\"1.005\") == \"1.00\" && pad_to_cents(\"1.5\") == \"1.50\" && mul_tax(\"19.99\", \"0.0825\") == \"1.65\" { 0u8 } else { 1u8 }\n}\n\ntest \"half-even rounding at two decimal places\" {\n    assert round_money(\"1.005\") == \"1.00\"\n    assert round_money(\"1.015\") == \"1.02\"\n    assert round_money(\"2.345\") == \"2.34\"\n    assert round_money(\"2.355\") == \"2.36\"\n}\n\ntest \"rescale_exact pads without losing precision\" {\n    assert pad_to_cents(\"1.5\") == \"1.50\"\n    assert pad_to_cents(\"7\") == \"7.00\"\n    assert pad_to_cents(\"0.05\") == \"0.05\"\n}\n\ntest \"mul_rounded multiplies and rounds once\" {\n    assert mul_tax(\"19.99\", \"0.0825\") == \"1.65\"\n    assert mul_tax(\"100.00\", \"0.07\") == \"7.00\"\n}\n",
+  "manifest": "deps: [Dep { name: \"decimal\", source: .Blood }]"
+}

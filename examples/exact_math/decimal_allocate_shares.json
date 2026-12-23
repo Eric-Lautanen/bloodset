@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "decimal_allocate_shares",
+  "title": "Penny-exact bill splitting with Decimal.allocate",
+  "difficulty": "advanced",
+  "tags": [
+    "exact_math",
+    "decimal",
+    "pkg/decimal",
+    "allocation"
+  ],
+  "prompt": "Using `pkg/decimal`, write `split_bill(total, weights)` that parses `total`, calls `decimal.Decimal.allocate(amount, weights, 2)` and formats each share with `to_str()`, and `parts_total(parts)` that parses each share and sums them with `checked_add`. Test three-way splits of 10.00 and 0.05 (largest remainder), weighted splits, and that the shares always sum to the total.",
+  "body": "pub fn split_bill(total: str, weights: [u64]) -> Vec<str> {\n    let zero = decimal.Decimal.from_u64(0u64)\n    let amount = decimal.Decimal.parse(total) ?? zero\n    let none: Vec<decimal.Decimal> = []\n    let shares: Vec<decimal.Decimal> = decimal.Decimal.allocate(amount, weights, 2u8) ?? none\n    let out: Vec<str> = []\n    for s in shares {\n        out.push(s.to_str())\n    }\n    out\n}\n\npub fn parts_total(parts: [str]) -> str {\n    let zero = decimal.Decimal.from_u64(0u64)\n    let sum = zero\n    for p in parts {\n        let d = decimal.Decimal.parse(p) ?? zero\n        sum = sum.checked_add(d) ?? sum\n    }\n    sum.to_str()\n}\n\npub fn main() -> u8 {\n    let parts = split_bill(\"10.00\", [1u64, 1u64, 1u64])\n    if parts.len() == 3u64 && parts_total(parts.view_of()) == \"10.00\" { 0u8 } else { 1u8 }\n}\n\ntest \"largest-remainder allocation sums to the total\" {\n    let three = split_bill(\"10.00\", [1u64, 1u64, 1u64])\n    assert three.len() == 3u64\n    assert three[0] == \"3.34\" && three[1] == \"3.33\" && three[2] == \"3.33\"\n    assert parts_total(three.view_of()) == \"10.00\"\n    let tiny = split_bill(\"0.05\", [1u64, 1u64, 1u64])\n    assert tiny[0] == \"0.02\" && tiny[1] == \"0.02\" && tiny[2] == \"0.01\"\n    assert parts_total(tiny.view_of()) == \"0.05\"\n}\n\ntest \"weighted allocation honours weights\" {\n    let parts = split_bill(\"9.00\", [1u64, 2u64])\n    assert parts[0] == \"3.00\" && parts[1] == \"6.00\"\n    assert parts_total(parts.view_of()) == \"9.00\"\n    let even = split_bill(\"1.00\", [1u64, 1u64])\n    assert even[0] == \"0.50\" && even[1] == \"0.50\"\n}\n",
+  "manifest": "deps: [Dep { name: \"decimal\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "decimal_parse_and_add",
+  "title": "Exact decimal parsing and addition",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "decimal",
+    "pkg/decimal",
+    "money"
+  ],
+  "prompt": "Using `pkg/decimal`, write `parse_amount(text) -> Option<decimal.Decimal>` that catches `std.Malformed` and `std.Overflow` from `decimal.Decimal.parse`, and `add_amounts(a, b)` that parses both and returns `checked_add(...).to_str()` with a zero fallback. Test `0.10 + 0.20 == 0.30` (no binary float error), mixed scales, negative values and invalid input.",
+  "body": "pub fn parse_amount(text: str) -> Option<decimal.Decimal> {\n    try {\n        Option.Some(decimal.Decimal.parse(text)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn add_amounts(a: str, b: str) -> str {\n    let zero = decimal.Decimal.from_u64(0u64)\n    let x = parse_amount(a) ?? zero\n    let y = parse_amount(b) ?? zero\n    let sum = x.checked_add(y) ?? zero\n    sum.to_str()\n}\n\npub fn main() -> u8 {\n    if add_amounts(\"0.10\", \"0.20\") == \"0.30\" && parse_amount(\"abc\") is Option.None { 0u8 } else { 1u8 }\n}\n\ntest \"decimal parses and adds exactly\" {\n    assert add_amounts(\"0.10\", \"0.20\") == \"0.30\"\n    assert add_amounts(\"1.5\", \"2.25\") == \"3.75\"\n    assert add_amounts(\"0.1\", \"0.2\") == \"0.3\"\n    assert add_amounts(\"-1.25\", \"1.25\") == \"0.00\"\n    assert add_amounts(\"999.99\", \"0.01\") == \"1000.00\"\n}\n\ntest \"invalid input yields none\" {\n    assert parse_amount(\"abc\") is Option.None\n    assert parse_amount(\"\") is Option.None\n    let zero = decimal.Decimal.from_u64(0u64)\n    let ok = parse_amount(\"12.34\") ?? zero\n    assert ok.to_str() == \"12.34\"\n}\n",
+  "manifest": "deps: [Dep { name: \"decimal\", source: .Blood }]"
+}

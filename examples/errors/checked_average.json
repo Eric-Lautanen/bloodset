@@ -1,0 +1,9 @@
+{
+  "category": "errors",
+  "slug": "checked_average",
+  "title": "Average with a failure on empty input and a safe wrapper",
+  "difficulty": "beginner",
+  "tags": ["errors", "fails", "vec", "fallback"],
+  "prompt": "Define `@derive(Copy, Eq) struct NoValues { pub count: u64 }`. Write `average(xs: Vec<u64>) -> u64 fails { NoValues }` returning integer mean `sum / count` and failing on an empty vector, plus `average_or_zero(xs: Vec<u64>) -> u64` that catches the failure and returns 0. Call both from `main` and test means, truncation, a single value and empty input.",
+  "body": "@derive(Copy, Eq)\npub struct NoValues {\n    pub count: u64,\n}\n\npub fn average(xs: Vec<u64>) -> u64 fails { NoValues } {\n    if xs.len() == 0u64 {\n        fail NoValues { count: 0u64 }\n    }\n    let sum = 0u64\n    for x in xs {\n        sum += x\n    }\n    sum / xs.len()\n}\n\npub fn average_or_zero(xs: Vec<u64>) -> u64 {\n    try {\n        average(xs)?\n    } catch {\n        NoValues { .. } => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let first: Vec<u64> = [4u64, 8u64, 6u64]\n    let empty: Vec<u64> = []\n    let ok = average_or_zero(first) == 6u64 && average_or_zero(empty) == 0u64\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"average returns the integer mean\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64, 40u64]\n    assert average(xs)? == 25u64\n    let one: Vec<u64> = [7u64]\n    assert average(one)? == 7u64\n}\n\ntest \"average truncates toward zero\" {\n    let xs: Vec<u64> = [1u64, 2u64]\n    assert average(xs)? == 1u64\n    let mixed: Vec<u64> = [2u64, 2u64, 3u64]\n    assert average(mixed)? == 2u64\n}\n\ntest \"empty input fails and the wrapper returns zero\" {\n    let none: Vec<u64> = []\n    let count = try {\n        average(none)?\n    } catch {\n        NoValues { count } => count,\n    }\n    assert count == 0u64\n    let empty: Vec<u64> = []\n    assert average_or_zero(empty) == 0u64\n}\n"
+}

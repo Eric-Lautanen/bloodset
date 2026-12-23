@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "egyptian_fraction_terms",
+  "title": "Greedy Egyptian fraction decomposition",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "fractions",
+    "gcd"
+  ],
+  "prompt": "Write `egyptian_fraction(num: u64, den: u64) -> Option<Vec<u64>>` that decomposes a proper fraction `num/den` into unit fractions `1/d` with the greedy algorithm: take `ceil(den/num)`, subtract `1/d`, and reduce the remainder with the greatest common divisor before repeating. Return `None` when `num` is zero, `den` is zero, `num >= den` or the loop does not finish. Call it from `main` and test common decompositions, already-unit fractions and invalid inputs.",
+  "body": "priv fn gcd(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    x\n}\n\npub fn egyptian_fraction(num: u64, den: u64) -> Option<Vec<u64>> {\n    if num == 0u64 || den == 0u64 || num >= den {\n        return Option.None\n    }\n    let out: Vec<u64> = []\n    let n = num\n    let d = den\n    let guard = 0u64\n    while n > 0u64 && guard < 100u64 {\n        let unit = (d + n - 1u64) / n\n        out.push(unit)\n        let next_n = n * unit - d\n        let next_d = d * unit\n        let g = gcd(next_n, next_d)\n        n = next_n / g\n        d = next_d / g\n        guard += 1u64\n    }\n    if n != 0u64 {\n        return Option.None\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    match egyptian_fraction(4u64, 13u64) {\n        .Some(terms) => if terms.len() == 3u64 && terms[0] == 4u64 && terms[1] == 18u64 && terms[2] == 468u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"simple proper fractions decompose into unit fractions\" {\n    assert egyptian_fraction(1u64, 2u64) == Option.Some([2u64])\n    assert egyptian_fraction(1u64, 7u64) == Option.Some([7u64])\n    assert egyptian_fraction(2u64, 3u64) == Option.Some([2u64, 6u64])\n    assert egyptian_fraction(5u64, 6u64) == Option.Some([2u64, 3u64])\n}\n\ntest \"greedy decomposition expands longer fractions\" {\n    assert egyptian_fraction(3u64, 7u64) == Option.Some([3u64, 11u64, 231u64])\n    assert egyptian_fraction(4u64, 13u64) == Option.Some([4u64, 18u64, 468u64])\n    assert egyptian_fraction(4u64, 7u64) == Option.Some([2u64, 14u64])\n    assert egyptian_fraction(3u64, 10u64) == Option.Some([4u64, 20u64])\n}\n\ntest \"improper and zero fractions are rejected\" {\n    assert egyptian_fraction(0u64, 5u64) is .None\n    assert egyptian_fraction(5u64, 0u64) is .None\n    assert egyptian_fraction(5u64, 5u64) is .None\n    assert egyptian_fraction(6u64, 5u64) is .None\n}\n"
+}

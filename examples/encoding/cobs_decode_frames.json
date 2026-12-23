@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "cobs_decode_frames",
+  "title": "Decode COBS frames into bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "cobs",
+    "framing"
+  ],
+  "prompt": "Write `cobs_decode(frame: [u8]) -> Option<Vec<u8>>` that decodes one Consistent Overhead Byte Stuffing frame: each code byte gives the number of bytes in the group including the code itself, bytes between groups are zero bytes, a zero code byte is invalid, and a truncated group returns `None`. An empty frame decodes to an empty vector. Call it from `main` and test plain data, zero-byte groups, a single empty block and malformed frames.",
+  "body": "pub fn cobs_decode(frame: [u8]) -> Option<Vec<u8>> {\n    if frame.len() == 0u64 {\n        return Option.Some(Vec.new())\n    }\n    let out: Vec<u8> = []\n    let i = 0u64\n    while i < frame.len() {\n        let code = frame[i]\n        if code == 0u8 {\n            return Option.None\n        }\n        let count = code.to_u64()\n        let j = 1u64\n        while j < count {\n            if i + j >= frame.len() {\n                return Option.None\n            }\n            out.push(frame[i + j])\n            j += 1u64\n        }\n        if i + count < frame.len() {\n            out.push(0u8)\n        }\n        i += count\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    let frame: [u8] = [6u8, 104u8, 101u8, 108u8, 108u8, 111u8]\n    match cobs_decode(frame) {\n        .Some(bs) => if bs.len() == 5u64 && bs[0] == 104u8 && bs[1] == 101u8 && bs[4] == 111u8 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"a frame without zeros decodes to its payload\" {\n    let frame: [u8; 6] = [6u8, 104u8, 101u8, 108u8, 108u8, 111u8]\n    assert cobs_decode(frame) == Option.Some([104u8, 101u8, 108u8, 108u8, 111u8])\n    let one: [u8; 2] = [2u8, 65u8]\n    assert cobs_decode(one) == Option.Some([65u8])\n}\n\ntest \"short code bytes insert zero bytes between groups\" {\n    let frame: [u8; 3] = [2u8, 1u8, 1u8]\n    assert cobs_decode(frame) == Option.Some([1u8, 0u8])\n    let pair: [u8; 4] = [2u8, 1u8, 2u8, 2u8]\n    assert cobs_decode(pair) == Option.Some([1u8, 0u8, 2u8])\n}\n\ntest \"empty frames and a single code one are accepted\" {\n    assert cobs_decode([]) == Option.Some([])\n    assert cobs_decode([1u8]) == Option.Some([])\n    assert cobs_decode([1u8, 1u8]) == Option.Some([0u8])\n}\n\ntest \"zero code bytes and truncated groups are rejected\" {\n    assert cobs_decode([0u8]) is .None\n    assert cobs_decode([0u8, 2u8]) is .None\n    assert cobs_decode([5u8, 1u8]) is .None\n    assert cobs_decode([3u8, 1u8]) is .None\n}\n"
+}

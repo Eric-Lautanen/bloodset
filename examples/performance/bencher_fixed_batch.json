@@ -1,0 +1,14 @@
+{
+  "category": "performance",
+  "slug": "bencher_fixed_batch",
+  "title": "Fixed-batch benchmarking with Bencher",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "performance",
+    "bencher",
+    "std.perf"
+  ],
+  "prompt": "Write `bench_sum(reps)` that configures `std.perf.Bencher.with_config(\"sum_loop\", ...)` with `BenchConfig { warmup_batches: 2, samples: 3, fixed_batch_iters: Option<u64>.Some(reps) }`, loops `while b.step()` doing `reps` additions per iteration, and returns `b.finish()`. Test that `samples == 3`, `total_iters == 3 * reps`, and the JSON report names the benchmark.",
+  "body": "pub fn bench_sum(reps: u64) -> std.perf.BenchReport {\n    let cfg = std.perf.BenchConfig {\n        warmup_batches: 2u64,\n        samples: 3u64,\n        fixed_batch_iters: Option<u64>.Some(reps),\n    }\n    let b = std.perf.Bencher.with_config(\"sum_loop\", cfg)\n    let acc = 0u64\n    while b.step() {\n        let s = 0u64\n        let i = 0u64\n        while i < reps {\n            s += i\n            i += 1u64\n        }\n        acc += s\n    }\n    let _ = acc\n    b.finish()\n}\n\npub fn main() -> u8 {\n    let r = bench_sum(4u64)\n    if r.stats.samples == 3u64 && r.stats.total_iters == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fixed batch bencher runs warmup batches plus samples\" {\n    let r = bench_sum(2u64)\n    assert r.name == \"sum_loop\"\n    assert r.stats.samples == 3u64\n    assert r.stats.total_iters == 6u64\n    assert r.stats.median_ns_per_iter >= 0.0\n    assert r.to_json().contains(\"sum_loop\")\n}\n\ntest \"zero warmup still runs every sample\" {\n    let cfg = std.perf.BenchConfig {\n        warmup_batches: 0u64,\n        samples: 1u64,\n        fixed_batch_iters: Option<u64>.Some(1u64),\n    }\n    let b = std.perf.Bencher.with_config(\"once\", cfg)\n    let steps = 0u64\n    while b.step() {\n        steps += 1u64\n    }\n    let r = b.finish()\n    assert steps == 1u64\n    assert r.stats.samples == 1u64 && r.stats.total_iters == 1u64\n}\n"
+}

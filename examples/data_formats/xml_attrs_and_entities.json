@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "xml_attrs_and_entities",
+  "title": "XML attributes, escaping and entity decoding",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "xml",
+    "pkg/xml",
+    "attributes"
+  ],
+  "prompt": "Using `pkg/xml`, write `attr_value(text, tag, attr)` that scans tokens and returns `token.attr(s.buffer(), attr).value(s.buffer())` for the first `StartTag` named `tag` (`\"missing\"`/`\"not found\"` otherwise). Also write `decoded_text(raw)` via `xml.decode` and `escaped_text(raw)` via `xml.escape_text` into `std.bytes.Bytes.new()`. Test attributes on a start tag, entity decoding and escaping.",
+  "body": "pub fn attr_value(text: str, tag: str, attr: str) -> str fails { xml.Error } {\n    let raw = std.bytes.of_str(text)\n    let s = xml.Scanner.new()\n    s.push(raw.view_of())\n    s.finish()\n    loop {\n        match s.next()? {\n            xml.Step.Token { token } => {\n                if token.kind is xml.TokenKind.StartTag && token.named(s.buffer(), tag) {\n                    match token.attr(s.buffer(), attr) {\n                        Option.Some(a) => return a.value(s.buffer()),\n                        Option.None => return \"missing\",\n                    }\n                }\n            },\n            xml.Step.NeedMore => break,\n            xml.Step.Eof => break,\n        }\n    }\n    \"not found\"\n}\n\npub fn decoded_text(raw: str) -> str {\n    let bytes = std.bytes.of_str(raw)\n    xml.decode(bytes.view_of())\n}\n\npub fn escaped_text(raw: str) -> str {\n    let out: std.bytes.Bytes = std.bytes.Bytes.new()\n    xml.escape_text(mut out, raw)\n    std.bytes.to_str(out.view_of()) ?? \"bad\"\n}\n\npub fn main() -> u8 {\n    let doc = \"<config name=\\\"a &amp; b\\\" host='localhost'>x</config>\"\n    let name = attr_value(doc, \"config\", \"name\") ?? \"\"\n    if name == \"a & b\" && escaped_text(\"a < b\") == \"a &lt; b\" && decoded_text(\"x &gt; y\") == \"x > y\" { 0u8 } else { 1u8 }\n}\n\ntest \"reads attributes from the first matching start tag\" {\n    let doc = \"<config name=\\\"a &amp; b\\\" host='localhost'>x</config>\"\n    assert attr_value(doc, \"config\", \"name\")? == \"a & b\"\n    assert attr_value(doc, \"config\", \"host\")? == \"localhost\"\n    assert attr_value(doc, \"config\", \"port\")? == \"missing\"\n    assert attr_value(doc, \"other\", \"name\")? == \"not found\"\n}\n\ntest \"escapes and decodes markup characters\" {\n    assert decoded_text(\"x &lt; y &amp;&amp; z &gt; 0\") == \"x < y && z > 0\"\n    assert escaped_text(\"a < b & c\") == \"a &lt; b &amp; c\"\n    assert decoded_text(\"plain\") == \"plain\"\n}\n",
+  "manifest": "deps: [Dep { name: \"xml\", source: .Blood }]"
+}

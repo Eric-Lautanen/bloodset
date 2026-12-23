@@ -1,0 +1,14 @@
+{
+  "category": "compression",
+  "slug": "gzip_roundtrip",
+  "title": "Gzip round-trip with std.compress.gzip",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "compression",
+    "gzip",
+    "std.compress"
+  ],
+  "prompt": "Write `gzip_roundtrip(text)` that gzips UTF-8 text with `std.compress.gzip.compress`, decodes it with `decompress` under a 64 KiB output cap, and returns the original string (or a fallback message on a gzip error). Also write `gzip_saves_space(text)` that reports whether the compressed form is smaller. Call both from `main` and test empty, short and repetitive inputs.",
+  "body": "pub fn gzip_roundtrip(text: str) -> str {\n    let raw = std.bytes.of_str(text)\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let plain: Vec<u8> = try {\n        std.compress.gzip.decompress(packed.view_of(), 65_536u64)?\n    } catch {\n        std.compress.gzip.Error.BadMagic => std.bytes.of_str(\"decode failed\"),\n        std.compress.gzip.Error.Corrupt => std.bytes.of_str(\"decode failed\"),\n        std.compress.gzip.Error.Truncated => std.bytes.of_str(\"decode failed\"),\n        std.compress.gzip.Error.ChecksumMismatch => std.bytes.of_str(\"decode failed\"),\n        std.compress.gzip.Error.OutputTooLarge => std.bytes.of_str(\"decode failed\"),\n    }\n    std.bytes.to_str(plain.view_of()) ?? \"malformed\"\n}\n\npub fn gzip_saves_space(text: str) -> bool {\n    let raw = std.bytes.of_str(text)\n    let packed = std.compress.gzip.compress(raw.view_of())\n    packed.len() < raw.len()\n}\n\npub fn main() -> u8 {\n    let sample = \"blood blood blood blood blood blood blood blood\"\n    if gzip_roundtrip(sample) == sample && gzip_saves_space(sample) { 0u8 } else { 1u8 }\n}\n\ntest \"gzip round-trips empty, short and repetitive text\" {\n    assert gzip_roundtrip(\"\") == \"\"\n    assert gzip_roundtrip(\"hello, blood\") == \"hello, blood\"\n    let text = \"row,row,row,row,row,row,row,row,row,row,row,row,row,row\"\n    assert gzip_roundtrip(text) == text\n}\n\ntest \"gzip shrinks repetitive input but not a single byte\" {\n    assert gzip_saves_space(\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\")\n    assert !gzip_saves_space(\"x\")\n}\n"
+}

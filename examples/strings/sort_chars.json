@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "sort_chars",
+  "title": "Sort the bytes of a string",
+  "difficulty": "beginner",
+  "tags": ["strings", "sorting", "bytes"],
+  "prompt": "Write `sort_chars(text: str) -> str` that collects the bytes of `text` into a `Vec<u8>`, sorts them with insertion sort, and returns the result as a string. Call it from `main` and test already sorted text, reversed text, repeated bytes and empty input.",
+  "body": "pub fn sort_chars(text: str) -> str {\n    let bs: Vec<u8> = []\n    let i = 0u64\n    while i < text.len() {\n        bs.push(text.byte(i))\n        i += 1u64\n    }\n    let j = 1u64\n    while j < bs.len() {\n        let key = bs[j]\n        let k = j\n        while k > 0u64 && bs[k - 1u64] > key {\n            bs[k] = bs[k - 1u64]\n            k -= 1u64\n        }\n        bs[k] = key\n        j += 1u64\n    }\n    std.bytes.to_str(bs.view_of()) ?? \"\"\n}\n\npub fn main() -> u8 {\n    if sort_chars(\"cba\") == \"abc\" && sort_chars(\"blood\") == \"bdloo\" { 0u8 } else { 1u8 }\n}\n\ntest \"mixed bytes are ordered by code point\" {\n    assert sort_chars(\"cba\") == \"abc\"\n    assert sort_chars(\"blood\") == \"bdloo\"\n    assert sort_chars(\"aAbB\") == \"ABab\"\n}\n\ntest \"sorted and repeated input stays stable\" {\n    assert sort_chars(\"abc\") == \"abc\"\n    assert sort_chars(\"mississippi\") == \"iiiimppssss\"\n}\n\ntest \"empty input returns empty\" {\n    assert sort_chars(\"\") == \"\"\n    assert sort_chars(\"z\") == \"z\"\n}\n"
+}

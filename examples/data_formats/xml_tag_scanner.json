@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "xml_tag_scanner",
+  "title": "Count XML tags with xml.Scanner",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "xml",
+    "pkg/xml",
+    "scanner"
+  ],
+  "prompt": "Using `pkg/xml`, write `count_start_tags(text)` and `count_end_tags(text)` that push the bytes into `xml.Scanner.new()`, call `finish()`, and loop on `s.next()?` matching `xml.Step.Token { token }`, `NeedMore` and `Eof` to count `StartTag` and `EndTag` tokens. Test a small document, a self-closing tag (not a StartTag), plain text, and that a truncated document fails with `xml.Error`.",
+  "body": "pub fn count_start_tags(text: str) -> u64 fails { xml.Error } {\n    let raw = std.bytes.of_str(text)\n    let s = xml.Scanner.new()\n    s.push(raw.view_of())\n    s.finish()\n    let count = 0u64\n    loop {\n        match s.next()? {\n            xml.Step.Token { token } => {\n                if token.kind is xml.TokenKind.StartTag {\n                    count += 1u64\n                }\n            },\n            xml.Step.NeedMore => break,\n            xml.Step.Eof => break,\n        }\n    }\n    count\n}\n\npub fn count_end_tags(text: str) -> u64 fails { xml.Error } {\n    let raw = std.bytes.of_str(text)\n    let s = xml.Scanner.new()\n    s.push(raw.view_of())\n    s.finish()\n    let count = 0u64\n    loop {\n        match s.next()? {\n            xml.Step.Token { token } => {\n                if token.kind is xml.TokenKind.EndTag {\n                    count += 1u64\n                }\n            },\n            xml.Step.NeedMore => break,\n            xml.Step.Eof => break,\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let doc = \"<root><item>1</item><item>2</item></root>\"\n    let starts = count_start_tags(doc) ?? 0u64\n    let ends = count_end_tags(doc) ?? 0u64\n    if starts == 3u64 && ends == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts start and end tags in a small document\" {\n    let doc = \"<root><item>1</item><item>2</item></root>\"\n    assert count_start_tags(doc)? == 3u64\n    assert count_end_tags(doc)? == 3u64\n    assert count_start_tags(\"<a></a>\")? == 1u64\n    assert count_end_tags(\"<a/>\")? == 0u64\n    assert count_start_tags(\"plain text\")? == 0u64\n}\n\ntest \"a truncated document fails with an xml error\" {\n    let bad = try {\n        count_start_tags(\"<root><item\")?\n    } catch {\n        xml.Error.Truncated { .. } => 99u64,\n        xml.Error.Malformed { .. } => 99u64,\n        xml.Error.TooLarge { .. } => 99u64,\n        xml.Error.TooManyAttributes { .. } => 99u64,\n        xml.Error.WrongState { .. } => 99u64,\n    }\n    assert bad == 99u64\n}\n",
+  "manifest": "deps: [Dep { name: \"xml\", source: .Blood }]"
+}

@@ -1,0 +1,9 @@
+{
+  "category": "basics",
+  "slug": "coin_count_greedy",
+  "title": "Fewest US coins for an amount",
+  "difficulty": "beginner",
+  "tags": ["basics", "greedy", "money"],
+  "prompt": "Write `coin_count(cents: u64) -> u64` that uses quarters (25), dimes (10), nickels (5) and pennies (1) greedily with `/` and `%` to count the fewest coins for an amount. Call it from `main` and test exact coin values, mixed amounts and zero.",
+  "body": "pub fn coin_count(cents: u64) -> u64 {\n    let rest = cents\n    let count = rest / 25u64\n    rest = rest % 25u64\n    count += rest / 10u64\n    rest = rest % 10u64\n    count += rest / 5u64\n    count += rest % 5u64\n    count\n}\n\npub fn main() -> u8 {\n    if coin_count(41u64) == 4u64 && coin_count(30u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"single coin values use one coin\" {\n    assert coin_count(25u64) == 1u64\n    assert coin_count(10u64) == 1u64\n    assert coin_count(5u64) == 1u64\n    assert coin_count(1u64) == 1u64\n}\n\ntest \"mixed amounts use the greedy breakdown\" {\n    assert coin_count(41u64) == 4u64\n    assert coin_count(30u64) == 2u64\n    assert coin_count(99u64) == 9u64\n    assert coin_count(63u64) == 6u64\n}\n\ntest \"zero needs no coins\" {\n    assert coin_count(0u64) == 0u64\n}\n"
+}

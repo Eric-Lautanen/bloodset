@@ -1,0 +1,14 @@
+{
+  "category": "simd",
+  "slug": "count_byte_chunks",
+  "title": "Count a byte with u8x16 bitmasks",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "simd",
+    "u8x16",
+    "bitmask"
+  ],
+  "prompt": "Write `count_byte(buf, target)` that counts occurrences of a byte in a byte slice using `std.simd.u8x16.load` on 16-byte chunks: compare `v == target`, take `.bitmask()`, popcount it, and handle the trailing bytes with a scalar loop. Test empty input, short input, a full 16-byte chunk and a tail.",
+  "body": "pub fn count_byte(buf: [u8], target: u8) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i + 16u64 <= buf.len() {\n        let v: simd<u8, 16> = std.simd.u8x16.load(buf, i)\n        total += (v == target).bitmask().popcount().to_u64()\n        i += 16u64\n    }\n    while i < buf.len() {\n        if buf[i] == target {\n            total += 1u64\n        }\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let text = std.bytes.of_str(\"abracadabra abracadabra!\")\n    if count_byte(text.view_of(), 'a') == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts target bytes in full chunks and the tail\" {\n    let empty = std.bytes.of_str(\"\")\n    let short = std.bytes.of_str(\"aaa\")\n    let chunk = std.bytes.of_str(\"0123456789abcdef\")\n    let long = std.bytes.of_str(\"aaaaaaaaaaaaaaaaaaaa\")\n    assert count_byte(empty.view_of(), 'a') == 0u64\n    assert count_byte(short.view_of(), 'a') == 3u64\n    assert count_byte(chunk.view_of(), 'f') == 1u64\n    assert count_byte(long.view_of(), 'a') == 20u64\n}\n"
+}

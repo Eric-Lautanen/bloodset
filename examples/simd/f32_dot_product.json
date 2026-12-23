@@ -1,0 +1,14 @@
+{
+  "category": "simd",
+  "slug": "f32_dot_product",
+  "title": "Dot product and max over f32x8 lanes",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "simd",
+    "f32x8",
+    "floats"
+  ],
+  "prompt": "Write `dot8(a, b)` that computes the dot product of two 8-element `f32` arrays with `std.simd.f32x8.from_array`, `.mul(...)` and `.reduce_add()`, and `max8(xs)` using `.reduce_max()`. Compare with tolerance in tests (lanes are floats) and test a negative array.",
+  "body": "pub fn dot8(a: [f32; 8], b: [f32; 8]) -> f32 {\n    let va: simd<f32, 8> = std.simd.f32x8.from_array(a)\n    let vb: simd<f32, 8> = std.simd.f32x8.from_array(b)\n    va.mul(vb).reduce_add()\n}\n\npub fn max8(xs: [f32; 8]) -> f32 {\n    let v: simd<f32, 8> = std.simd.f32x8.from_array(xs)\n    v.reduce_max()\n}\n\npub fn main() -> u8 {\n    let a: [f32; 8] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]\n    let b: [f32; 8] = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]\n    let d = dot8(a, b)\n    if d > 35.9 && d < 36.1 && max8(a) == 8.0 { 0u8 } else { 1u8 }\n}\n\ntest \"dot product and max on eight lanes\" {\n    let a: [f32; 8] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]\n    let b: [f32; 8] = [2.0, 0.0, 2.0, 0.0, 2.0, 0.0, 2.0, 0.0]\n    let d = dot8(a, b)\n    assert d > 31.99 && d < 32.01\n    assert max8(b) == 2.0\n}\n\ntest \"max tracks the largest negative lane\" {\n    let neg: [f32; 8] = [-1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0]\n    assert max8(neg) == -1.0\n    let zero: [f32; 8] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]\n    assert dot8(neg, zero) == 0.0\n}\n"
+}

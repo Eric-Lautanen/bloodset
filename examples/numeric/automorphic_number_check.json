@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "automorphic_number_check",
+  "title": "Check automorphic numbers up to one million",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "digits",
+    "squares"
+  ],
+  "prompt": "Write `is_automorphic(n: u64) -> bool` for `n` up to `1_000_000`: a number is automorphic when its square ends with the decimal digits of `n` (so `n == 0` is true, `5` and `6` are true, and `25` is true). Larger inputs return false. Call it from `main` and test single digits, classic automorphic numbers and nearby non-automorphic numbers.",
+  "body": "pub fn is_automorphic(n: u64) -> bool {\n    if n > 1_000_000u64 {\n        return false\n    }\n    if n == 0u64 {\n        return true\n    }\n    let square = n * n\n    let modulus = 10u64\n    let x = n\n    while x >= 10u64 {\n        modulus *= 10u64\n        x /= 10u64\n    }\n    square % modulus == n\n}\n\npub fn main() -> u8 {\n    if is_automorphic(0u64) && is_automorphic(5u64) && is_automorphic(76u64) && !is_automorphic(10u64) { 0u8 } else { 1u8 }\n}\n\ntest \"single digits that square to themselves mod ten\" {\n    assert is_automorphic(0u64)\n    assert is_automorphic(1u64)\n    assert is_automorphic(5u64)\n    assert is_automorphic(6u64)\n    assert !is_automorphic(2u64)\n    assert !is_automorphic(7u64)\n}\n\ntest \"classic automorphic numbers are detected\" {\n    assert is_automorphic(25u64)\n    assert is_automorphic(76u64)\n    assert is_automorphic(376u64)\n    assert is_automorphic(625u64)\n    assert is_automorphic(9376u64)\n    assert is_automorphic(90625u64)\n    assert is_automorphic(109376u64)\n    assert is_automorphic(890625u64)\n}\n\ntest \"nearby values are rejected\" {\n    assert !is_automorphic(10u64)\n    assert !is_automorphic(11u64)\n    assert !is_automorphic(24u64)\n    assert !is_automorphic(26u64)\n    assert !is_automorphic(100u64)\n    assert !is_automorphic(1000000u64)\n}\n\ntest \"inputs above one million return false\" {\n    assert !is_automorphic(1_000_001u64)\n    assert !is_automorphic(89_062_500u64)\n}\n"
+}

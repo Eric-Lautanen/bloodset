@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "cell_shared_counter",
+  "title": "Interior mutability with std.cell.Cell",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "low_level",
+    "std.cell",
+    "cell"
+  ],
+  "prompt": "Write `bump(c, times)` that reads `c.get()`, writes `c.set(cur + 1)` in a loop and returns the final value, and `reset_to(c, value)` that calls `c.replace(value)` and returns the previous value. Test get/set/replace, several `Cell` scalar widths, and `std.cell.Cell.into_inner(move c)`.",
+  "body": "pub fn bump(c: std.cell.Cell<u64>, times: u64) -> u64 {\n    let i = 0u64\n    while i < times {\n        let cur = c.get()\n        c.set(cur + 1u64)\n        i += 1u64\n    }\n    c.get()\n}\n\npub fn reset_to(c: std.cell.Cell<u64>, value: u64) -> u64 {\n    c.replace(value)\n}\n\npub fn main() -> u8 {\n    let c: std.cell.Cell<u64> = std.cell.Cell.new<u64>(0u64)\n    let _ = bump(c, 3u64)\n    let old = reset_to(c, 10u64)\n    if old == 3u64 && c.get() == 10u64 && std.cell.Cell.into_inner(move c) == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"cell get, set and replace share one value\" {\n    let c: std.cell.Cell<u64> = std.cell.Cell.new<u64>(5u64)\n    assert c.get() == 5u64\n    assert bump(c, 4u64) == 9u64\n    assert reset_to(c, 1u64) == 9u64\n    assert c.get() == 1u64\n    assert std.cell.Cell.into_inner(move c) == 1u64\n}\n\ntest \"cells hold copyable scalar widths\" {\n    let flag: std.cell.Cell<bool> = std.cell.Cell.new<bool>(false)\n    flag.set(true)\n    assert flag.get()\n    let small: std.cell.Cell<u8> = std.cell.Cell.new<u8>(250u8)\n    assert small.replace(255u8) == 250u8 && small.get() == 255u8\n}\n"
+}

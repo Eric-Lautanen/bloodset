@@ -1,0 +1,10 @@
+{
+  "category": "formats",
+  "slug": "md_strikethrough_html",
+  "title": "Render GFM strikethrough and codespans to HTML",
+  "difficulty": "beginner",
+  "tags": ["formats", "markdown", "html"],
+  "prompt": "Use the `md` package's `to_html_with` and `Options.gfm()` to write `note_html(note: str) -> str` that wraps the note in a paragraph and renders `~~struck~~` as `<del>` and inline code spans as `<code>...&lt;...&gt;...</code>` with HTML escaping. Call it from `main` and test strikethrough, escaped code, and a plain note.",
+  "body": "pub fn note_html(note: str) -> str {\n    let page = \"${note}\\n\"\n    md.to_html_with(page, md.Options.gfm())\n}\n\npub fn main() -> u8 {\n    let html = note_html(\"old ~~price~~ now `a < b`\")\n    if html.contains(\"<del>price</del>\") && html.contains(\"<code>\") { 0u8 } else { 1u8 }\n}\n\ntest \"note_html renders strikethrough with GFM\" {\n    let html = note_html(\"~~removed~~ kept\")\n    assert html.contains(\"<del>removed</del>\")\n    assert html.contains(\"kept\")\n}\n\ntest \"note_html escapes angle brackets inside code spans\" {\n    let html = note_html(\"compare `a < b && b > c`\")\n    assert html.contains(\"<code>\")\n    assert html.contains(\"a &lt; b\")\n    assert html.contains(\"b &gt; c\")\n}\n\ntest \"note_html keeps plain text readable\" {\n    let html = note_html(\"just a note\")\n    assert html.contains(\"<p>\")\n    assert html.contains(\"just a note\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

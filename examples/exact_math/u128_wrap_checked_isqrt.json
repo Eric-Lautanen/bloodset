@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "u128_wrap_checked_isqrt",
+  "title": "Wrapping overflow, checked add and isqrt on U128",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "uint",
+    "pkg/uint",
+    "overflow"
+  ],
+  "prompt": "Using `pkg/uint`, write `wrap_overflow()` that adds 1 to `uint.U128.MAX` with `wrapping_add` and checks `.is_zero()`, `checked_overflow()` that does the same with `checked_add` and a zero fallback, and `isqrt_u128(n)` using `U128.isqrt`. Test wrap/checked behavior, `bit_len()` of MAX, and integer square roots.",
+  "body": "pub fn wrap_overflow() -> bool {\n    let max = uint.U128.MAX\n    let one = uint.U128.from_u64(1u64)\n    let wrapped = max.wrapping_add(one)\n    wrapped.is_zero()\n}\n\npub fn checked_overflow() -> bool {\n    let max = uint.U128.MAX\n    let one = uint.U128.from_u64(1u64)\n    let fallback = uint.U128.zero()\n    let sum = max.checked_add(one) ?? fallback\n    sum.is_zero()\n}\n\npub fn isqrt_u128(n: u64) -> u64 {\n    let x = uint.U128.from_u64(n)\n    uint.U128.isqrt(x).to_u64_checked() ?? 0u64\n}\n\npub fn main() -> u8 {\n    if wrap_overflow() && checked_overflow() && isqrt_u128(144u64) == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"wrapping add wraps and checked add refuses\" {\n    assert wrap_overflow()\n    assert checked_overflow()\n    let max = uint.U128.MAX\n    assert max.bit_len() == 128u64\n    assert max.bit(127u64) && max.bit(0u64)\n    let zero = uint.U128.zero()\n    assert zero.bit_len() == 0u64\n}\n\ntest \"isqrt returns the floor square root\" {\n    assert isqrt_u128(0u64) == 0u64\n    assert isqrt_u128(1u64) == 1u64\n    assert isqrt_u128(144u64) == 12u64\n    assert isqrt_u128(145u64) == 12u64\n    assert isqrt_u128(1_000_000u64) == 1_000u64\n}\n",
+  "manifest": "deps: [Dep { name: \"uint\", source: .Blood }]"
+}

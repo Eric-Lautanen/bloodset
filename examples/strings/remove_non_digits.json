@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "remove_non_digits",
+  "title": "Strip everything except decimal digits",
+  "difficulty": "beginner",
+  "tags": ["strings", "bytes", "filter"],
+  "prompt": "Write `remove_non_digits(text: str) -> str` that scans bytes and keeps only ASCII digits. Call it from `main` and test mixed text, a phone number, text without digits and empty input.",
+  "body": "pub fn remove_non_digits(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= '0' && b <= '9' {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if remove_non_digits(\"a1b2c3\") == \"123\" && remove_non_digits(\"no digits\") == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"digits keep their order\" {\n    assert remove_non_digits(\"a1b2c3\") == \"123\"\n    assert remove_non_digits(\"order #42, item 7\") == \"427\"\n    assert remove_non_digits(\"(555) 123-4567\") == \"5551234567\"\n}\n\ntest \"text without digits becomes empty\" {\n    assert remove_non_digits(\"no digits\") == \"\"\n    assert remove_non_digits(\"\") == \"\"\n    assert remove_non_digits(\"   \") == \"\"\n}\n"
+}

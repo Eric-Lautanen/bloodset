@@ -1,0 +1,15 @@
+{
+  "category": "ffi",
+  "slug": "export_c_functions",
+  "title": "Export C ABI functions with @export",
+  "difficulty": "advanced",
+  "tags": [
+    "ffi",
+    "ffi",
+    "std.ffi",
+    "export"
+  ],
+  "prompt": "With `ffi: Ffi {}` in the manifest, write `@export(\"blood_add_u64\") pub fn blood_add_u64(a, b) -> u64` and `@export(\"blood_sum_bytes\") pub fn blood_sum_bytes(data: [u8]) -> u64` that sums bytes of a slice. Call both from `main` and test sums including the empty slice.",
+  "body": "@export(\"blood_add_u64\")\npub fn blood_add_u64(a: u64, b: u64) -> u64 {\n    a + b\n}\n\n@export(\"blood_sum_bytes\")\npub fn blood_sum_bytes(data: [u8]) -> u64 {\n    let total = 0u64\n    for b in data {\n        total += b.to_u64()\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"ABC\")\n    if blood_add_u64(2u64, 3u64) == 5u64 && blood_sum_bytes(raw.view_of()) == 198u64 { 0u8 } else { 1u8 }\n}\n\ntest \"exported functions are callable from Blood\" {\n    assert blood_add_u64(40u64, 2u64) == 42u64\n    let raw = std.bytes.of_str(\"ABC\")\n    assert blood_sum_bytes(raw.view_of()) == 198u64\n    let empty: Vec<u8> = []\n    assert blood_sum_bytes(empty.view_of()) == 0u64\n}\n",
+  "manifest": "ffi: Ffi {}"
+}

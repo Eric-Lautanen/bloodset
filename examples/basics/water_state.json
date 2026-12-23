@@ -1,0 +1,9 @@
+{
+  "category": "basics",
+  "slug": "water_state",
+  "title": "Label water state from a temperature",
+  "difficulty": "beginner",
+  "tags": ["basics", "conditionals", "science"],
+  "prompt": "Write `water_state(celsius: i64) -> str` returning `\"solid\"` at or below `0`, `\"gas\"` at or above `100` and `\"liquid\"` between. Call it from `main` and test negative, boundary and mid-range temperatures.",
+  "body": "pub fn water_state(celsius: i64) -> str {\n    if celsius <= 0i64 {\n        \"solid\"\n    } else if celsius >= 100i64 {\n        \"gas\"\n    } else {\n        \"liquid\"\n    }\n}\n\npub fn main() -> u8 {\n    if water_state(0i64) == \"solid\" && water_state(20i64) == \"liquid\" && water_state(100i64) == \"gas\" { 0u8 } else { 1u8 }\n}\n\ntest \"boundaries are solid and gas\" {\n    assert water_state(0i64) == \"solid\"\n    assert water_state(100i64) == \"gas\"\n}\n\ntest \"temperatures above and below are classified\" {\n    assert water_state(-40i64) == \"solid\"\n    assert water_state(-1i64) == \"solid\"\n    assert water_state(1i64) == \"liquid\"\n    assert water_state(50i64) == \"liquid\"\n    assert water_state(99i64) == \"liquid\"\n    assert water_state(150i64) == \"gas\"\n}\n"
+}

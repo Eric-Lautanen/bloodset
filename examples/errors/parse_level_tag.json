@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "parse_level_tag",
+  "title": "Parse log level tags case-insensitively with a failure payload",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "parsing",
+    "enums"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum Level { Debug, Info, Warn, Error }` and `@derive(Copy, Eq) struct UnknownLevel { pub first: u8 }`. Write `parse_level(text: str) -> Level fails { UnknownLevel }` matching the names case-insensitively, `level_rank(level: Level) -> u8` (Debug=0, Info=1, Warn=2, Error=3) and `rank_of(text: str) -> u8` that returns `255` after catching `UnknownLevel`. Call all of them from `main` and test every accepted spelling, the failure payload (first byte, or 0 for empty text) and unknown text.",
+  "body": "@derive(Copy, Eq)\npub enum Level {\n    Debug,\n    Info,\n    Warn,\n    Error,\n}\n\n@derive(Copy, Eq)\npub struct UnknownLevel {\n    pub first: u8,\n}\n\npub fn parse_level(text: str) -> Level fails { UnknownLevel } {\n    if std.text.eq_fold(text, \"debug\") {\n        .Debug\n    } else if std.text.eq_fold(text, \"info\") {\n        .Info\n    } else if std.text.eq_fold(text, \"warn\") {\n        .Warn\n    } else if std.text.eq_fold(text, \"error\") {\n        .Error\n    } else {\n        let first = 0u8\n        if text.len() > 0u64 {\n            first = text.byte(0u64)\n        }\n        fail UnknownLevel { first }\n    }\n}\n\npub fn level_rank(level: Level) -> u8 {\n    match level {\n        .Debug => 0u8,\n        .Info => 1u8,\n        .Warn => 2u8,\n        .Error => 3u8,\n    }\n}\n\npub fn rank_of(text: str) -> u8 {\n    try {\n        level_rank(parse_level(text)?)\n    } catch {\n        UnknownLevel { .. } => 255u8,\n    }\n}\n\npub fn main() -> u8 {\n    let level = parse_level(\"WaRn\") ?? .Debug\n    let ok = level == .Warn\n        && level_rank(level) == 2u8\n        && rank_of(\"INFO\") == 1u8\n        && rank_of(\"trace\") == 255u8\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"parse_level accepts every level in any case\" {\n    assert parse_level(\"debug\")? == .Debug\n    assert parse_level(\"Info\")? == .Info\n    assert parse_level(\"WARN\")? == .Warn\n    assert parse_level(\"Error\")? == .Error\n}\n\ntest \"rank_of maps known levels and falls back for unknown ones\" {\n    assert rank_of(\"debug\") == 0u8\n    assert rank_of(\"warn\") == 2u8\n    assert rank_of(\"error\") == 3u8\n    assert rank_of(\"fatal\") == 255u8\n    assert rank_of(\"\") == 255u8\n}\n\ntest \"unknown text reports its first byte\" {\n    let first = try {\n        let _ = parse_level(\"trace\")?\n        0u8\n    } catch {\n        UnknownLevel { first } => first,\n    }\n    assert first == 't'\n}\n"
+}

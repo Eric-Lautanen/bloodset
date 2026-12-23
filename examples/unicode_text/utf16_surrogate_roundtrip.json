@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "utf16_surrogate_roundtrip",
+  "title": "UTF-8 to UTF-16 with surrogate pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "unicode",
+    "std.utf16",
+    "surrogates"
+  ],
+  "prompt": "Write `to_units(text)` using `std.utf16.utf8_to_utf16` and `from_units(units)` using `std.utf16.utf16_to_utf8_strict`, catching `std.Malformed` and returning `\"invalid utf16\"`. Test that `\"A\\u{3bb}\\u{1f525}\"` encodes to four units with a surrogate pair for the astral scalar, that `surrogate_scalar` recovers `0x1f525`, and that an unpaired high surrogate is rejected.",
+  "body": "pub fn to_units(text: str) -> Vec<u16> {\n    std.utf16.utf8_to_utf16(text)\n}\n\npub fn from_units(units: [u16]) -> str {\n    try {\n        std.utf16.utf16_to_utf8_strict(units)?\n    } catch {\n        std.Malformed { .. } => \"invalid utf16\",\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"A\\u{3bb}\\u{1f525}\"\n    let units = to_units(text)\n    if units.len() == 4u64 && from_units(units.view_of()) == text { 0u8 } else { 1u8 }\n}\n\ntest \"BMP scalars take one unit and astral scalars take a surrogate pair\" {\n    let text = \"A\\u{3bb}\\u{1f525}\"\n    let units = to_units(text)\n    assert units.len() == 4u64\n    assert units[0] == 0x41u16\n    assert units[1] == 0x3bbu16\n    assert std.utf16.is_high_surrogate(units[2])\n    assert std.utf16.is_low_surrogate(units[3])\n    assert std.utf16.surrogate_scalar(units[2], units[3]) == 0x1f525u32\n    assert from_units(units.view_of()) == text\n}\n\ntest \"unpaired surrogates are rejected\" {\n    let bad: Vec<u16> = [0xd83du16]\n    assert from_units(bad.view_of()) == \"invalid utf16\"\n    let empty: Vec<u16> = []\n    assert from_units(empty.view_of()) == \"\"\n}\n"
+}

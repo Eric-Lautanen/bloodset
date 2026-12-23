@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "msgpack_doc_lookup",
+  "title": "Look up MessagePack fields with Doc",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "msgpack",
+    "pkg/msgpack",
+    "doc"
+  ],
+  "prompt": "Using `pkg/msgpack`, write `encode_profile(name, age)` as a 2-entry map and `profile_age(bytes)` that decodes into a `msgpack.Doc` with `msgpack.Doc.decode`, looks up `\"age\"` with `doc.get(root, \"age\")` and returns `as_uint64(node)` (0 when missing or malformed). Test the round-trip, a missing field, and garbage bytes.",
+  "body": "pub fn encode_profile(name: str, age: u64) -> Vec<u8> fails { msgpack.Error } {\n    let w: msgpack.Writer = msgpack.Writer.new()\n    w.write_map_len(2u32)\n    w.write_str(\"name\")?\n    w.write_str(name)?\n    w.write_str(\"age\")?\n    w.write_uint64(age)\n    w.finish()\n}\n\npub fn profile_age(bytes: [u8]) -> u64 fails { msgpack.Error } {\n    let doc = msgpack.Doc.decode(bytes)?\n    let root = doc.root()\n    let node = match doc.get(root, \"age\") {\n        Option.Some(n) => n,\n        Option.None => return 0u64,\n    }\n    match doc.as_uint64(node) {\n        Option.Some(v) => v,\n        Option.None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let packed = encode_profile(\"ada\", 36u64) ?? []\n    let age = profile_age(packed.view_of()) ?? 0u64\n    if age == 36u64 { 0u8 } else { 1u8 }\n}\n\ntest \"decodes a map into a flat tape Doc\" {\n    let packed = encode_profile(\"ada\", 36u64)?\n    assert profile_age(packed.view_of())? == 36u64\n    let packed2 = encode_profile(\"grace\", 85u64)?\n    assert profile_age(packed2.view_of())? == 85u64\n}\n\ntest \"missing field and malformed bytes return zero\" {\n    let w: msgpack.Writer = msgpack.Writer.new()\n    w.write_map_len(1u32)\n    w.write_str(\"name\")?\n    w.write_str(\"ada\")?\n    let packed = w.finish()\n    assert profile_age(packed.view_of())? == 0u64\n    let bad: Vec<u8> = [0xc1u8]\n    let refused = try {\n        let _ = profile_age(bad.view_of())?\n        false\n    } catch {\n        msgpack.Error { .. } => true,\n    }\n    assert refused\n}\n",
+  "manifest": "deps: [Dep { name: \"msgpack\", source: .Blood }]"
+}

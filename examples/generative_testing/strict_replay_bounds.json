@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "strict_replay_bounds",
+  "title": "Strict tape replay stays inside spans",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "generative_testing",
+    "tape",
+    "replay"
+  ],
+  "prompt": "Write `strict_replay_bounds()` that builds a `std.Tape` with `std.Tape.replaying_strict([3, 4])`, draws two bounded values with `uint_span(0, 9)` and `uint_span(5, 15)`, and returns whether the draws are `3` and `9`, both inside their ranges, and `std.tape.check_exact(t)` reports no leftover draws. Test it and a short witness that reports `\"witness ended before draw 0\"`.",
+  "body": "pub fn strict_replay_bounds() -> bool {\n    let t: std.Tape = std.Tape.replaying_strict([3u64, 4u64])\n    let a = t.uint_span(0u64, 9u64)\n    let b = t.uint_span(5u64, 15u64)\n    let exact = std.tape.check_exact(t) is Option.None\n    a == 3u64 && b == 9u64 && a <= 9u64 && b >= 5u64 && b <= 15u64 && exact\n}\n\npub fn short_witness_problem() -> str {\n    let t: std.Tape = std.Tape.replaying_strict([])\n    let _ = t.uint_span(0u64, 9u64)\n    std.tape.check_exact(t) ?? \"exact\"\n}\n\npub fn main() -> u8 {\n    if strict_replay_bounds() && short_witness_problem() == \"witness ended before draw 0\" { 0u8 } else { 1u8 }\n}\n\ntest \"strict replay consumes draws in order and checks exactness\" {\n    assert strict_replay_bounds()\n    let t: std.Tape = std.Tape.replaying_strict([1u64, 2u64, 3u64])\n    assert t.pick(10u64) == 1u64\n    assert t.uint_span(0u64, 2u64) == 2u64\n    assert t.uint_span(0u64, 100u64) == 3u64\n    assert std.tape.check_exact(t) is Option.None\n}\n\ntest \"an exhausted witness reports which draw was missing\" {\n    assert short_witness_problem() == \"witness ended before draw 0\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "heart_rate_zone",
+  "title": "Heart-rate training zones from age and pulse",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "health",
+    "classification"
+  ],
+  "prompt": "Write `max_heart_rate(age: u64) -> u64` returning `220 - age`, or 0 for ages 220 and above. Write `heart_rate_zone(age: u64, bpm: u64) -> str` that returns `\"invalid\"` when the maximum or pulse is zero, and otherwise classifies `bpm * 100 / max` as `\"rest\"` below 50, `\"warmup\"` below 60, `\"aerobic\"` below 75, `\"threshold\"` below 90, and `\"max\"` from 90. Call both from `main` and test every zone, zone boundaries and invalid inputs.",
+  "body": "pub fn max_heart_rate(age: u64) -> u64 {\n    if age >= 220u64 {\n        0u64\n    } else {\n        220u64 - age\n    }\n}\n\npub fn heart_rate_zone(age: u64, bpm: u64) -> str {\n    let max = max_heart_rate(age)\n    if max == 0u64 || bpm == 0u64 {\n        return \"invalid\"\n    }\n    let percent = bpm * 100u64 / max\n    if percent < 50u64 {\n        \"rest\"\n    } else if percent < 60u64 {\n        \"warmup\"\n    } else if percent < 75u64 {\n        \"aerobic\"\n    } else if percent < 90u64 {\n        \"threshold\"\n    } else {\n        \"max\"\n    }\n}\n\npub fn main() -> u8 {\n    if heart_rate_zone(40u64, 140u64) == \"threshold\" && heart_rate_zone(40u64, 80u64) == \"rest\" && heart_rate_zone(220u64, 100u64) == \"invalid\" { 0u8 } else { 1u8 }\n}\n\ntest \"each percent band maps to its zone\" {\n    assert heart_rate_zone(40u64, 80u64) == \"rest\"\n    assert heart_rate_zone(40u64, 90u64) == \"warmup\"\n    assert heart_rate_zone(40u64, 120u64) == \"aerobic\"\n    assert heart_rate_zone(40u64, 140u64) == \"threshold\"\n    assert heart_rate_zone(40u64, 170u64) == \"max\"\n}\n\ntest \"zone boundaries follow integer percentages\" {\n    assert heart_rate_zone(40u64, 89u64) == \"rest\"\n    assert heart_rate_zone(40u64, 108u64) == \"aerobic\"\n    assert heart_rate_zone(40u64, 135u64) == \"threshold\"\n    assert heart_rate_zone(40u64, 162u64) == \"max\"\n    assert heart_rate_zone(40u64, 161u64) == \"threshold\"\n}\n\ntest \"pulse above the maximum still reports the max zone\" {\n    assert heart_rate_zone(50u64, 190u64) == \"max\"\n}\n\ntest \"invalid ages and pulses are rejected\" {\n    assert max_heart_rate(40u64) == 180u64\n    assert max_heart_rate(220u64) == 0u64\n    assert max_heart_rate(250u64) == 0u64\n    assert heart_rate_zone(40u64, 0u64) == \"invalid\"\n    assert heart_rate_zone(220u64, 100u64) == \"invalid\"\n    assert heart_rate_zone(220u64, 0u64) == \"invalid\"\n}\n"
+}

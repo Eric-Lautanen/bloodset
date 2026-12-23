@@ -1,0 +1,9 @@
+{
+  "category": "generics",
+  "slug": "generic_take_every_nth",
+  "title": "Keep every nth element of a vector",
+  "difficulty": "beginner",
+  "tags": ["generics", "vec", "filtering"],
+  "prompt": "Write `take_every_nth<T: std.Clone>(xs: Vec<T>, step: u64) -> Vec<T>` that returns a new vector with elements at indexes 0, `step`, `2*step` and so on; return an empty vector when `step` is zero. Call it from `main` and test step sizes of one, two and three, a step larger than the input, strings and empty input.",
+  "body": "pub fn take_every_nth<T: std.Clone>(xs: Vec<T>, step: u64) -> Vec<T> {\n    let out: Vec<T> = []\n    if step == 0u64 {\n        return out\n    }\n    let i = 0u64\n    while i < xs.len() {\n        out.push(xs[i].clone())\n        i += step\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64, 6u64]\n    let every_two = take_every_nth(xs, 2u64)\n    let ok = every_two == [1u64, 3u64, 5u64]\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"take_every_nth steps through the vector\" {\n    let xs: Vec<u64> = [0u64, 1u64, 2u64, 3u64, 4u64, 5u64, 6u64]\n    assert take_every_nth(xs.clone(), 1u64) == [0u64, 1u64, 2u64, 3u64, 4u64, 5u64, 6u64]\n    assert take_every_nth(xs.clone(), 3u64) == [0u64, 3u64, 6u64]\n    assert take_every_nth(xs, 10u64) == [0u64]\n}\n\ntest \"a zero step yields nothing\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    assert take_every_nth(xs, 0u64).len() == 0u64\n    let none: Vec<u64> = []\n    assert take_every_nth(none, 2u64).len() == 0u64\n}\n\ntest \"string vectors keep their values\" {\n    let words: Vec<str> = [\"a\", \"b\", \"c\", \"d\", \"e\"]\n    let picked = take_every_nth(words, 2u64)\n    assert picked.len() == 3u64\n    assert picked[0] == \"a\" && picked[1] == \"c\" && picked[2] == \"e\"\n}\n"
+}

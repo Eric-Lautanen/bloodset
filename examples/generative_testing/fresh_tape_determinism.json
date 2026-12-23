@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "fresh_tape_determinism",
+  "title": "Fresh tapes are deterministic per seed",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "generative_testing",
+    "tape",
+    "seeds"
+  ],
+  "prompt": "Write `draw_sequence(seed, n)` that opens `std.tape.fresh(seed)` and draws `n` values with `uint_span(10, 20)` into a `Vec<u64>`. Test that the same seed produces the same sequence, values stay in `10..=20`, the length is `n`, and a different seed produces a different sequence.",
+  "body": "pub fn draw_sequence(seed: u64, n: u64) -> Vec<u64> {\n    let t: std.Tape = std.tape.fresh(seed)\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        out.push(t.uint_span(10u64, 20u64))\n        i += 1u64\n    }\n    out\n}\n\npub fn all_in_range(xs: [u64], lo: u64, hi: u64) -> bool {\n    for x in xs {\n        if x < lo || x > hi {\n            return false\n        }\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let xs = draw_sequence(7u64, 5u64)\n    if xs == draw_sequence(7u64, 5u64) && all_in_range(xs.view_of(), 10u64, 20u64) { 0u8 } else { 1u8 }\n}\n\ntest \"the same seed yields the same draws\" {\n    assert draw_sequence(7u64, 5u64) == draw_sequence(7u64, 5u64)\n    assert draw_sequence(0u64, 3u64) == draw_sequence(0u64, 3u64)\n}\n\ntest \"draws stay inside the requested range\" {\n    let xs = draw_sequence(11u64, 32u64)\n    assert xs.len() == 32u64\n    assert all_in_range(xs.view_of(), 10u64, 20u64)\n}\n\ntest \"different seeds diverge\" {\n    assert draw_sequence(7u64, 5u64) != draw_sequence(8u64, 5u64)\n}\n"
+}

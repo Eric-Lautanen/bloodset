@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "yaml_emit_and_seq",
+  "title": "Emit YAML and read sequences",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "yaml",
+    "pkg/yaml",
+    "emit"
+  ],
+  "prompt": "Using `pkg/yaml`, write `normalize(text)` that parses with `yaml.parse` and returns `yaml.emit(doc)` (or `\"invalid\"` on a `yaml.Error`), and `tag_list(text)` that reads the `tags` sequence with `child_count`/`at`/`as_str` into a `Vec<str>`. Test normalization of extra spaces, emitted output staying parseable, sequence items, and malformed input.",
+  "body": "priv fn parse_tags(text: str) -> Option<Vec<str>> {\n    let doc: yaml.Doc = try {\n        yaml.parse(text)?\n    } catch {\n        yaml.Error { .. } => return Option.None,\n    }\n    let root = match doc.root_id() {\n        Option.Some(id) => id,\n        Option.None => return Option.None,\n    }\n    let tags = match doc.get(root, \"tags\") {\n        Option.Some(id) => id,\n        Option.None => return Option.None,\n    }\n    let out: Vec<str> = []\n    let count = doc.child_count(tags)\n    let i = 0u64\n    while i < count {\n        if doc.at(tags, i) is Option.Some(item) {\n            if doc.as_str(item) is Option.Some(s) {\n                out.push(s)\n            }\n        }\n        i += 1u64\n    }\n    Option.Some(out)\n}\n\npub fn tag_list(text: str) -> Vec<str> {\n    let none: Vec<str> = []\n    parse_tags(text) ?? none\n}\n\npub fn normalize(text: str) -> str {\n    let doc: yaml.Doc = try {\n        yaml.parse(text)?\n    } catch {\n        yaml.Error { .. } => return \"invalid\",\n    }\n    yaml.emit(doc)\n}\n\npub fn main() -> u8 {\n    let tags = tag_list(\"tags:\\n  - alpha\\n  - beta\\n\")\n    let out = normalize(\"name:   blood\\nport:   8080\\n\")\n    if tags.len() == 2u64 && tags[0] == \"alpha\" && out.contains(\"port: 8080\") { 0u8 } else { 1u8 }\n}\n\ntest \"sequence items are read in order\" {\n    let tags = tag_list(\"tags:\\n  - alpha\\n  - beta\\n\")\n    assert tags.len() == 2u64\n    assert tags[0] == \"alpha\" && tags[1] == \"beta\"\n    assert tag_list(\"name: no-tags\\n\").len() == 0u64\n    assert tag_list(\"tags: [1\").len() == 0u64\n}\n\ntest \"emit normalizes a document and stays parseable\" {\n    let out = normalize(\"name:   blood\\nport:   8080\\n\")\n    assert out.contains(\"port: 8080\")\n    assert out.contains(\"name: blood\")\n    assert normalize(out) == out\n    assert normalize(\"port: [1\") == \"invalid\"\n}\n",
+  "manifest": "deps: [Dep { name: \"yaml\", source: .Blood }]"
+}

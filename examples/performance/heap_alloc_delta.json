@@ -1,0 +1,14 @@
+{
+  "category": "performance",
+  "slug": "heap_alloc_delta",
+  "title": "Measure allocations with std.perf.heap_allocs",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "performance",
+    "allocations",
+    "std.perf"
+  ],
+  "prompt": "Write `allocations_for_pushes(n)` and `allocations_for_loop(n)` that read `std.perf.heap_allocs()` before and after the work and return the delta. Pushing to a growable `Vec` should allocate; a pure integer loop should allocate nothing. Call both from `main` and assert the deltas in tests.",
+  "body": "pub fn allocations_for_pushes(n: u64) -> u64 {\n    let before = std.perf.heap_allocs()\n    let xs: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        xs.push(i)\n        i += 1u64\n    }\n    std.perf.heap_allocs() - before\n}\n\npub fn allocations_for_loop(n: u64) -> u64 {\n    let before = std.perf.heap_allocs()\n    let total = 0u64\n    let i = 0u64\n    while i < n {\n        total += i\n        i += 1u64\n    }\n    let _ = total\n    std.perf.heap_allocs() - before\n}\n\npub fn main() -> u8 {\n    if allocations_for_loop(100u64) == 0u64 && allocations_for_pushes(16u64) >= 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a growable vector allocates while a pure loop does not\" {\n    assert allocations_for_pushes(64u64) >= 1u64\n    assert allocations_for_loop(1_000u64) == 0u64\n}\n\ntest \"zero pushes allocate nothing\" {\n    assert allocations_for_pushes(0u64) == 0u64\n}\n"
+}

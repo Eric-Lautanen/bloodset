@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "csize_and_null_ptrs",
+  "title": "CSize conversion and null pointers",
+  "difficulty": "beginner",
+  "tags": [
+    "ffi",
+    "ffi",
+    "std.ffi",
+    "pointers"
+  ],
+  "prompt": "Write `null_pointer_checks()` that builds `std.ffi.Ptr.null<u8>()` and `std.ffi.MutPtr.null<u8>()` and checks `is_null()` and `raw() == 0`, and `size_roundtrip(n)` that converts `u64` to `std.ffi.CSize` with `CSize.from_u64` and back with `to_u64`. Test zero, a page size and `std.u64.MAX`.",
+  "body": "pub fn null_pointer_checks() -> bool {\n    let p: std.ffi.Ptr<u8> = std.ffi.Ptr.null<u8>()\n    let m: std.ffi.MutPtr<u8> = std.ffi.MutPtr.null<u8>()\n    p.is_null() && m.is_null() && p.raw() == 0u64 && m.raw() == 0u64\n}\n\npub fn size_roundtrip(n: u64) -> u64 {\n    std.ffi.CSize.from_u64(n).to_u64()\n}\n\npub fn main() -> u8 {\n    if null_pointer_checks() && size_roundtrip(4096u64) == 4096u64 { 0u8 } else { 1u8 }\n}\n\ntest \"null pointers report null and raw zero\" {\n    assert null_pointer_checks()\n    let p: std.ffi.Ptr<u32> = std.ffi.Ptr.null<u32>()\n    assert p.is_null() && p.raw() == 0u64\n}\n\ntest \"CSize round-trips unsigned sizes\" {\n    assert size_roundtrip(0u64) == 0u64\n    assert size_roundtrip(4096u64) == 4096u64\n    assert size_roundtrip(std.u64.MAX) == std.u64.MAX\n}\n"
+}

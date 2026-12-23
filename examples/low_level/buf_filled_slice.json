@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "buf_filled_slice",
+  "title": "Filled buffers and mutable slices",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "low_level",
+    "std.buf",
+    "slices"
+  ],
+  "prompt": "Write `fill_bytes(n, value)` returning `std.buf.filled<u8>(n, value)` and `patch_second(mut b)` that takes `std.buf.slice_mut<u8>(mut b, 1, 3)`, writes 65 and 66 into the two elements and returns `b.get(1)`. Test that the fill is uniform and that the slice writes are visible through the buffer.",
+  "body": "pub fn fill_bytes(n: u64, value: u8) -> buf<u8> {\n    std.buf.filled<u8>(n, value)\n}\n\npub fn patch_second(mut b: buf<u8>) -> u8 {\n    let view = std.buf.slice_mut<u8>(mut b, 1u64, 3u64)\n    view[0] = 65u8\n    view[1] = 66u8\n    b.get(1u64)\n}\n\npub fn main() -> u8 {\n    let b = fill_bytes(4u64, 7u8)\n    let first = patch_second(mut b)\n    if first == 65u8 && b.get(2u64) == 66u8 && b.get(0u64) == 7u8 && b.get(3u64) == 7u8 { 0u8 } else { 1u8 }\n}\n\ntest \"filled buffers start uniform and slice_mut edits in place\" {\n    let b = fill_bytes(5u64, 1u8)\n    assert b.len() == 5u64\n    let v = std.buf.view_of(b)\n    assert v[0] == 1u8 && v[4] == 1u8\n    let patched = patch_second(mut b)\n    assert patched == 65u8\n    assert b.get(0u64) == 1u8 && b.get(1u64) == 65u8 && b.get(2u64) == 66u8\n    assert b.get(3u64) == 1u8 && b.get(4u64) == 1u8\n}\n\ntest \"zero-length filled buffer is empty\" {\n    let b = fill_bytes(0u64, 9u8)\n    assert b.len() == 0u64\n}\n"
+}

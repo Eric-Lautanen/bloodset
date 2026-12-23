@@ -1,0 +1,9 @@
+{
+  "category": "collections",
+  "slug": "append_if_missing",
+  "title": "Append a value only when it is absent",
+  "difficulty": "beginner",
+  "tags": ["collections", "vec", "membership"],
+  "prompt": "Write `append_if_missing(mut xs: Vec<u64>, value: u64) -> bool` that scans `xs`, pushes `value` and returns true when absent, and leaves the vector unchanged and returns false when present. Call it from `main` and test new values, repeats and empty vectors.",
+  "body": "pub fn append_if_missing(mut xs: Vec<u64>, value: u64) -> bool {\n    let i = 0u64\n    while i < xs.len() {\n        if xs[i] == value {\n            return false\n        }\n        i += 1u64\n    }\n    xs.push(value)\n    true\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64]\n    let added = append_if_missing(mut xs, 3u64)\n    let skipped = append_if_missing(mut xs, 2u64)\n    if added && !skipped && xs == [1u64, 2u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"absent values are appended once\" {\n    let xs: Vec<u64> = [4u64, 8u64]\n    assert append_if_missing(mut xs, 15u64)\n    assert xs == [4u64, 8u64, 15u64]\n    assert !append_if_missing(mut xs, 15u64)\n    assert xs == [4u64, 8u64, 15u64]\n}\n\ntest \"empty vectors accept the first value\" {\n    let xs: Vec<u64> = []\n    assert append_if_missing(mut xs, 0u64)\n    assert xs == [0u64]\n    assert !append_if_missing(mut xs, 0u64)\n    assert xs.len() == 1u64\n}\n"
+}

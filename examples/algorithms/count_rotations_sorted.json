@@ -1,0 +1,9 @@
+{
+  "category": "algorithms",
+  "slug": "count_rotations_sorted",
+  "title": "Count rotations of an ascending vector",
+  "difficulty": "beginner",
+  "tags": ["algorithms", "sorting", "search"],
+  "prompt": "Write `count_rotations(xs: Vec<u64>) -> u64` that returns the index of the smallest value in an ascending vector rotated to the right, which equals the number of rotation steps. Call it from `main` and test an unrotated vector, rotated vectors with distinct and repeated values, a single element and an empty vector.",
+  "body": "pub fn count_rotations(xs: Vec<u64>) -> u64 {\n    if xs.len() <= 1u64 {\n        return 0u64\n    }\n    let min_i = 0u64\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] < xs[min_i] {\n            min_i = i\n        }\n        i += 1u64\n    }\n    min_i\n}\n\npub fn main() -> u8 {\n    let rotated: Vec<u64> = [3u64, 4u64, 5u64, 1u64, 2u64]\n    let sorted: Vec<u64> = [1u64, 2u64, 3u64]\n    if count_rotations(rotated) == 3u64 && count_rotations(sorted) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"unrotated vectors count zero rotations\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert count_rotations(xs) == 0u64\n}\n\ntest \"rotated vectors report the index of the minimum\" {\n    let r1: Vec<u64> = [3u64, 4u64, 5u64, 1u64, 2u64]\n    assert count_rotations(r1) == 3u64\n    let r2: Vec<u64> = [2u64, 3u64, 4u64, 5u64, 1u64]\n    assert count_rotations(r2) == 4u64\n    let r3: Vec<u64> = [5u64, 1u64, 2u64, 3u64, 4u64]\n    assert count_rotations(r3) == 1u64\n}\n\ntest \"repeated minima use the first occurrence\" {\n    let xs: Vec<u64> = [2u64, 2u64, 2u64, 1u64, 1u64]\n    assert count_rotations(xs) == 3u64\n}\n\ntest \"small vectors have no rotation\" {\n    let one: Vec<u64> = [9u64]\n    assert count_rotations(one) == 0u64\n    let empty: Vec<u64> = []\n    assert count_rotations(empty) == 0u64\n}\n"
+}

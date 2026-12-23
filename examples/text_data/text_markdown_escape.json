@@ -1,0 +1,10 @@
+{
+  "category": "text_data",
+  "slug": "text_markdown_escape",
+  "title": "Escape Markdown punctuation with backslashes",
+  "difficulty": "beginner",
+  "tags": ["text_data", "markdown", "escaping"],
+  "prompt": "Write `escape_markdown(text: str) -> str` that puts a backslash before each occurrence of `*`, `_`, `` ` ``, `[`, `]`, `#` and `\\` so literal text can sit safely in Markdown. Leave all other bytes unchanged. Call it from `main` and test emphasis markers, brackets and headings, existing backslashes, plain text and empty input.",
+  "body": "priv fn is_special(b: u8) -> bool {\n    b == '*' || b == '_' || b == '`' || b == '[' || b == ']' || b == '#' || b == '\\\\'\n}\n\npub fn escape_markdown(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if is_special(b) {\n            out.push_byte('\\\\')\n        }\n        out.push_byte(b)\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if escape_markdown(\"*hi*\") == \"\\\\*hi\\\\*\" { 0u8 } else { 1u8 }\n}\n\ntest \"escape_markdown escapes emphasis and code markers\" {\n    assert escape_markdown(\"*bold* and _em_ and `code`\") == \"\\\\*bold\\\\* and \\\\_em\\\\_ and \\\\`code\\\\`\"\n}\n\ntest \"escape_markdown escapes headings, brackets and backslashes\" {\n    assert escape_markdown(\"# title [a]\") == \"\\\\# title \\\\[a\\\\]\"\n    assert escape_markdown(\"a\\\\b\") == \"a\\\\\\\\b\"\n}\n\ntest \"escape_markdown leaves ordinary text alone\" {\n    assert escape_markdown(\"plain text, 123.\") == \"plain text, 123.\"\n    assert escape_markdown(\"\") == \"\"\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha256_rolling_window",
+  "title": "Digest each rolling window of lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "sha256",
+    "windows"
+  ],
+  "prompt": "Write `window_digests(text: str, size: u64) -> Vec<str>` that splits `text` into trimmed non-empty lines, takes every consecutive window of `size` lines, joins each window with newlines, and returns the first 8 hex characters of the SHA-256 digest of the joined text. Return an empty vector when `size` is zero or larger than the number of lines. Call it from `main` and test window count, repeated windows giving equal digests, and tiny inputs.",
+  "body": "pub fn window_digests(text: str, size: u64) -> Vec<str> {\n    let lines: Vec<str> = []\n    for raw in text.split(\"\\n\") {\n        let trimmed = raw.trim()\n        if trimmed.len() > 0u64 {\n            lines.push(\"${trimmed}\")\n        }\n    }\n    let out: Vec<str> = []\n    if size == 0u64 || size > lines.len() {\n        return out\n    }\n    let i = 0u64\n    while i + size <= lines.len() {\n        let joined = lines[i].clone()\n        let k = 1u64\n        while k < size {\n            joined.push(\"\\n\")\n            joined.push(lines[i + k])\n            k += 1u64\n        }\n        let data: [u8] = joined\n        let digest = std.crypto.sha256(data)\n        let head: Vec<u8> = []\n        let j = 0u64\n        while j < 4u64 {\n            head.push(digest[j])\n            j += 1u64\n        }\n        out.push(std.enc.hex_str(head.view_of()))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let digests = window_digests(\"a\\nb\\nc\\nd\", 2u64)\n    if digests.len() == 3u64 && digests[0] != digests[1] && digests[0].len() == 8u64 { 0u8 } else { 1u8 }\n}\n\ntest \"window count shrinks with each line\" {\n    let digests = window_digests(\"a\\nb\\nc\\nd\", 2u64)\n    assert digests.len() == 3u64\n    let whole = window_digests(\"a\\nb\\nc\\nd\", 4u64)\n    assert whole.len() == 1u64\n}\n\ntest \"blank lines and spaces do not count as lines\" {\n    let a = window_digests(\"  a  \\n\\n  b\\n c \\n\", 2u64)\n    let b = window_digests(\"a\\nb\\nc\", 2u64)\n    assert a == b\n}\n\ntest \"repeated windows produce equal digests\" {\n    let d = window_digests(\"x\\ny\\nz\\nx\\ny\\nz\", 2u64)\n    assert d.len() == 5u64\n    assert d[0] == d[3]\n    assert d[1] == d[4]\n    assert d[0] != d[1]\n}\n\ntest \"sizes that do not fit yield no digests\" {\n    assert window_digests(\"a\\nb\", 0u64).len() == 0u64\n    assert window_digests(\"a\\nb\", 3u64).len() == 0u64\n    assert window_digests(\"\", 1u64).len() == 0u64\n}\n"
+}

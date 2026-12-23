@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "worklist_bfs",
+  "title": "Breadth-first traversal with std.Worklist",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "low_level",
+    "std.Worklist",
+    "graphs"
+  ],
+  "prompt": "Write `bfs_order(adj, start)` that uses `std.Worklist.new()`, `push` and `pop` to traverse an adjacency list breadth-first, skipping already-seen nodes, and returns the visit order. Test a four-node graph from node 0 (order 0,1,2,3), from node 2 (2,3,1), and check that a worklist refuses duplicate pushes.",
+  "body": "pub fn bfs_order(adj: Vec<Vec<u64>>, start: u64) -> Vec<u64> {\n    let w: std.Worklist = std.Worklist.new()\n    let order: Vec<u64> = []\n    let _ = w.push(start)\n    loop {\n        let cur = w.pop()\n        if cur is Option.Some(node) {\n            order.push(node)\n            let edges = adj[node].view_of()\n            let i = 0u64\n            while i < edges.len() {\n                let _ = w.push(edges[i])\n                i += 1u64\n            }\n        } else {\n            break\n        }\n    }\n    order\n}\n\npub fn sample_graph() -> Vec<Vec<u64>> {\n    let g: Vec<Vec<u64>> = []\n    let r0: Vec<u64> = [1u64, 2u64]\n    let r1: Vec<u64> = [3u64]\n    let r2: Vec<u64> = [3u64, 1u64]\n    let r3: Vec<u64> = []\n    g.push(r0)\n    g.push(r1)\n    g.push(r2)\n    g.push(r3)\n    g\n}\n\npub fn main() -> u8 {\n    let order = bfs_order(sample_graph(), 0u64)\n    if order.len() == 4u64 && order[0] == 0u64 && order[1] == 1u64 && order[2] == 2u64 && order[3] == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"breadth-first order visits each reachable node once\" {\n    let g = sample_graph()\n    let from0 = bfs_order(g, 0u64)\n    assert from0.len() == 4u64\n    assert from0[0] == 0u64 && from0[1] == 1u64 && from0[2] == 2u64 && from0[3] == 3u64\n    let from2 = bfs_order(g, 2u64)\n    assert from2.len() == 3u64\n    assert from2[0] == 2u64 && from2[1] == 3u64 && from2[2] == 1u64\n}\n\ntest \"worklist push reports first occurrence and seen_len tracks marks\" {\n    let w: std.Worklist = std.Worklist.new()\n    assert w.push(3u64)\n    assert !w.push(3u64)\n    assert w.mark_seen(7u64)\n    assert !w.push(7u64)\n    assert w.len() == 1u64 && w.seen_len() == 2u64\n    assert w.pop() is Option.Some(3u64)\n    assert w.pop() is Option.None\n    assert w.has_seen(7u64)\n}\n"
+}

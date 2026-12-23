@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_insert_at",
+  "title": "Insert a value at a clamped index into a new vector",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "insert"
+  ],
+  "prompt": "Write `insert_at<T: std.Clone>(xs: Vec<T>, index: u64, value: T) -> Vec<T>` that returns a new vector with `value` placed before position `index`; if `index` is past the end, append the value instead. Call it from `main` and test front, middle, past-the-end and empty inputs as well as string elements.",
+  "body": "pub fn insert_at<T: std.Clone>(xs: Vec<T>, index: u64, value: T) -> Vec<T> {\n    let out: Vec<T> = []\n    let i = 0u64\n    let placed = false\n    while i < xs.len() {\n        if !placed && i == index {\n            out.push(value.clone())\n            placed = true\n        }\n        out.push(xs[i].clone())\n        i += 1u64\n    }\n    if !placed {\n        out.push(value.clone())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 3u64, 4u64]\n    let with_two = insert_at(xs, 1u64, 2u64)\n    let ok = with_two == [1u64, 2u64, 3u64, 4u64]\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"insert_at places values at front, middle and end\" {\n    let xs: Vec<u64> = [2u64, 3u64]\n    assert insert_at(xs.clone(), 0u64, 1u64) == [1u64, 2u64, 3u64]\n    assert insert_at(xs.clone(), 1u64, 9u64) == [2u64, 9u64, 3u64]\n    assert insert_at(xs.clone(), 2u64, 4u64) == [2u64, 3u64, 4u64]\n    assert insert_at(xs, 9u64, 5u64) == [2u64, 3u64, 5u64]\n}\n\ntest \"empty input gets a single element\" {\n    let none: Vec<u64> = []\n    assert insert_at(none, 0u64, 7u64) == [7u64]\n    let none2: Vec<u64> = []\n    assert insert_at(none2, 50u64, 8u64) == [8u64]\n}\n\ntest \"strings insert without losing order\" {\n    let words: Vec<str> = [\"red\", \"blue\"]\n    let out = insert_at(words, 1u64, \"green\")\n    assert out.len() == 3u64\n    assert out[0] == \"red\" && out[1] == \"green\" && out[2] == \"blue\"\n}\n"
+}

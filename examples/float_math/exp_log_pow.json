@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "exp_log_pow",
+  "title": "Powers, roots and logarithms",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "growth"
+  ],
+  "prompt": "Write `compound(principal, rate, years)` using `std.f64.pow`, `side_length_from_area(area)` using `std.f64.sqrt`, and `cube_root(x)` using `std.f64.cbrt`. Test compound interest, square and cube roots (including a negative cube root), that `ln` inverts `exp`, and `log2` / `log10` / `sin_cos` values.",
+  "body": "pub fn compound(principal: f64, rate: f64, years: f64) -> f64 {\n    principal * std.f64.pow(1.0 + rate, years)\n}\n\npub fn side_length_from_area(area: f64) -> f64 {\n    std.f64.sqrt(area)\n}\n\npub fn cube_root(x: f64) -> f64 {\n    std.f64.cbrt(x)\n}\n\npub fn main() -> u8 {\n    let total = compound(100.0, 0.05, 2.0)\n    if total > 110.24 && total < 110.26 && side_length_from_area(81.0) == 9.0 && cube_root(27.0) == 3.0 { 0u8 } else { 1u8 }\n}\n\ntest \"pow, sqrt and cbrt\" {\n    let total = compound(100.0, 0.05, 2.0)\n    assert total > 110.24 && total < 110.26\n    assert side_length_from_area(81.0) == 9.0\n    assert cube_root(27.0) == 3.0\n    assert cube_root(-8.0) == -2.0\n}\n\ntest \"ln, log2 and log10 invert exp and powers\" {\n    let e = std.f64.exp(1.0)\n    let back = std.f64.ln(e)\n    assert back > 0.999 && back < 1.001\n    let l2 = std.f64.log2(1024.0)\n    assert l2 > 9.999 && l2 < 10.001\n    let l10 = std.f64.log10(1000.0)\n    assert l10 > 2.999 && l10 < 3.001\n    let (s, c) = std.f64.sin_cos(0.0)\n    assert s == 0.0 && c == 1.0\n}\n"
+}

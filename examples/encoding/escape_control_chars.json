@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "escape_control_chars",
+  "title": "Escape control characters in text",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "escapes",
+    "bytes"
+  ],
+  "prompt": "Write `escape_controls(text: str) -> str` that returns a copy of `text` where backslash becomes `\\\\`, newline becomes `\\n`, carriage return becomes `\\r`, tab becomes `\\t`, and any other byte below 32 or equal to 127 becomes `?`. Printable bytes stay unchanged. Call it from `main` and test printable text, each escape, mixed control characters and empty input.",
+  "body": "pub fn escape_controls(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 92u8 {\n            out.push_str(\"\\\\\\\\\")\n        } else if b == 10u8 {\n            out.push_str(\"\\\\n\")\n        } else if b == 13u8 {\n            out.push_str(\"\\\\r\")\n        } else if b == 9u8 {\n            out.push_str(\"\\\\t\")\n        } else if b < 32u8 || b == 127u8 {\n            out.push_byte('?')\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if escape_controls(\"a\\tb\\nc\") == \"a\\\\tb\\\\nc\" && escape_controls(\"plain\") == \"plain\" { 0u8 } else { 1u8 }\n}\n\ntest \"printable text is unchanged\" {\n    assert escape_controls(\"hello world\") == \"hello world\"\n    assert escape_controls(\"cafe 42\") == \"cafe 42\"\n    assert escape_controls(\"\") == \"\"\n}\n\ntest \"newline, carriage return and tab become named escapes\" {\n    assert escape_controls(\"a\\nb\") == \"a\\\\nb\"\n    assert escape_controls(\"a\\rb\") == \"a\\\\rb\"\n    assert escape_controls(\"a\\tb\") == \"a\\\\tb\"\n    assert escape_controls(\"line1\\r\\nline2\") == \"line1\\\\r\\\\nline2\"\n}\n\ntest \"backslashes are doubled\" {\n    assert escape_controls(\"c:\\\\dir\") == \"c:\\\\\\\\dir\"\n    assert escape_controls(\"\\\\n\") == \"\\\\\\\\n\"\n}\n\ntest \"other control bytes become question marks\" {\n    let raw: [u8; 4] = [65u8, 0u8, 31u8, 127u8]\n    let text = std.bytes.to_str(raw)?\n    assert escape_controls(text) == \"A???\"\n}\n"
+}

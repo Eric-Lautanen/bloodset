@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "u128_parse_and_add",
+  "title": "Hex parsing and decimal formatting of U128",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "uint",
+    "pkg/uint",
+    "u128"
+  ],
+  "prompt": "Using `pkg/uint`, write `add_hex(a, b)` that parses two hex strings with `uint.U128.parse_bytes_radix(bytes, 16)` (catching `std.Malformed`/`std.Overflow` and returning `\"bad hex\"`), adds with `checked_add`, and formats via `\"${sum}\"`. Write `dec_text(v)` using `format_dec_into` into a `[u8; 40]` buffer and `std.bytes.to_str(buf[0..n])`. Test carries past 64 bits, invalid input and formatting.",
+  "body": "pub fn add_hex(a: str, b: str) -> str {\n    let xa = std.bytes.of_str(a)\n    let xb = std.bytes.of_str(b)\n    let x: uint.U128 = try {\n        uint.U128.parse_bytes_radix(xa.view_of(), 16u32)?\n    } catch {\n        std.Malformed { .. } => return \"bad hex\",\n        std.Overflow { .. } => return \"bad hex\",\n    }\n    let y: uint.U128 = try {\n        uint.U128.parse_bytes_radix(xb.view_of(), 16u32)?\n    } catch {\n        std.Malformed { .. } => return \"bad hex\",\n        std.Overflow { .. } => return \"bad hex\",\n    }\n    let sum: uint.U128 = try {\n        x.checked_add(y)?\n    } catch {\n        std.Overflow { .. } => return \"overflow\",\n    }\n    \"${sum}\"\n}\n\npub fn dec_text(v: u64) -> str {\n    let x = uint.U128.from_u64(v)\n    let buf: [u8; 40] = [0u8; 40]\n    let n = x.format_dec_into(mut buf) ?? 0u64\n    std.bytes.to_str(buf[0u64..n]) ?? \"bad\"\n}\n\npub fn main() -> u8 {\n    if add_hex(\"ff\", \"1\") == \"256\" && dec_text(123456u64) == \"123456\" { 0u8 } else { 1u8 }\n}\n\ntest \"hex parsing and addition stay exact\" {\n    assert add_hex(\"ff\", \"1\") == \"256\"\n    assert add_hex(\"7fffffffffffffffffffffffffffffff\", \"1\") == \"170141183460469231731687303715884105728\"\n    assert add_hex(\"ffffffffffffffffffffffffffffffff\", \"1\") == \"overflow\"\n    assert add_hex(\"zz\", \"1\") == \"bad hex\"\n}\n\ntest \"format_dec_into writes the decimal digits\" {\n    assert dec_text(0u64) == \"0\"\n    assert dec_text(123456u64) == \"123456\"\n    assert dec_text(std.u64.MAX) == \"18446744073709551615\"\n}\n",
+  "manifest": "deps: [Dep { name: \"uint\", source: .Blood }]"
+}

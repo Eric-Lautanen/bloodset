@@ -1,0 +1,9 @@
+{
+  "category": "collections",
+  "slug": "all_same",
+  "title": "Check whether every vector element is equal",
+  "difficulty": "beginner",
+  "tags": ["collections", "vec", "predicate"],
+  "prompt": "Write `all_same(xs: Vec<u64>) -> bool` that returns true when every element equals the first one, and true for an empty vector. Call it from `main` and test equal values, a single differing value, singletons and empty vectors.",
+  "body": "pub fn all_same(xs: Vec<u64>) -> bool {\n    if xs.len() == 0u64 {\n        return true\n    }\n    let first = xs[0]\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] != first {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let same: Vec<u64> = [3u64, 3u64, 3u64]\n    let mixed: Vec<u64> = [3u64, 4u64, 3u64]\n    if all_same(same) && !all_same(mixed) { 0u8 } else { 1u8 }\n}\n\ntest \"uniform vectors are all same\" {\n    let xs: Vec<u64> = [5u64, 5u64, 5u64, 5u64]\n    assert all_same(xs)\n    let one: Vec<u64> = [9u64]\n    assert all_same(one)\n}\n\ntest \"any differing element makes it false\" {\n    let xs: Vec<u64> = [2u64, 2u64, 3u64]\n    assert !all_same(xs)\n    let head: Vec<u64> = [1u64, 2u64, 2u64]\n    assert !all_same(head)\n}\n\ntest \"empty vectors count as all same\" {\n    let empty: Vec<u64> = []\n    assert all_same(empty)\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "grapheme_clusters",
+  "title": "Grapheme clusters and combining marks",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "unicode",
+    "std.text",
+    "graphemes"
+  ],
+  "prompt": "Write `count_graphemes(text)` using `std.text.grapheme_count`, `first_grapheme_end(text)` using `std.text.next_grapheme(text, 0)`, and `cluster_width(text)` reading `std.text.cluster_at(text, 0).width`. Test that `\"e\\u{301}b\"` is two graphemes across four bytes with a three-byte first cluster, and plain ASCII is one per byte.",
+  "body": "pub fn count_graphemes(text: str) -> u64 {\n    std.text.grapheme_count(text)\n}\n\npub fn first_grapheme_end(text: str) -> u64 {\n    if text.len == 0u64 {\n        return 0u64\n    }\n    std.text.next_grapheme(text, 0u64)\n}\n\npub fn cluster_width(text: str) -> u64 {\n    if text.len == 0u64 {\n        return 0u64\n    }\n    std.text.cluster_at(text, 0u64).width\n}\n\npub fn main() -> u8 {\n    let combined = \"e\\u{301}b\"\n    if count_graphemes(combined) == 2u64 && first_grapheme_end(combined) == 3u64 && cluster_width(combined) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"combining marks stay inside one grapheme\" {\n    let combined = \"e\\u{301}b\"\n    assert combined.len == 4u64\n    assert count_graphemes(combined) == 2u64\n    assert first_grapheme_end(combined) == 3u64\n    assert cluster_width(combined) == 1u64\n}\n\ntest \"plain ASCII counts one grapheme per byte\" {\n    assert count_graphemes(\"blood\") == 5u64\n    assert count_graphemes(\"\") == 0u64\n    assert first_grapheme_end(\"blood\") == 1u64\n    assert cluster_width(\"\") == 0u64\n}\n"
+}

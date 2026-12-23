@@ -1,0 +1,9 @@
+{
+  "category": "sync",
+  "slug": "channel_pair_sums",
+  "title": "Group numbers from a channel into pair sums",
+  "difficulty": "beginner",
+  "tags": ["sync", "channel", "pairs"],
+  "prompt": "Write `pair_sums(items: Vec<u64>) -> Vec<u64>` that sends every item into `std.sync.Channel.new<u64>(32)`, drains the channel with `try_recv` until empty, releases the channel, and returns the sums of consecutive pairs, ignoring an odd trailing item. Call it from `main` and test several pairs, an odd count, a single item and an empty list.",
+  "body": "pub fn pair_sums(items: Vec<u64>) -> Vec<u64> {\n    let ch = std.sync.Channel.new<u64>(32u64)\n    for x in items {\n        let _ = ch.try_send(x)\n    }\n    let drained: Vec<u64> = []\n    let more = true\n    while more {\n        match ch.try_recv() {\n            .Ok(v) => drained.push(v),\n            .Err(.Empty) => more = false,\n            .Err(.Closed) => more = false,\n        }\n    }\n    std.sync.Channel.release(move ch)\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i + 1u64 < drained.len() {\n        out.push(drained[i] + drained[i + 1u64])\n        i += 2u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let items: Vec<u64> = [1u64, 2u64, 10u64, 20u64, 99u64]\n    let got = pair_sums(items)\n    if got == [3u64, 30u64] { 0u8 } else { 1u8 }\n}\n\ntest \"pair_sums adds consecutive pairs in order\" {\n    let items: Vec<u64> = [4u64, 6u64, 1u64, 1u64, 0u64, 9u64]\n    assert pair_sums(items) == [10u64, 2u64, 9u64]\n}\n\ntest \"odd counts ignore the trailing item\" {\n    let items: Vec<u64> = [5u64, 7u64, 100u64]\n    assert pair_sums(items) == [12u64]\n}\n\ntest \"short and empty inputs produce no pairs\" {\n    let one: Vec<u64> = [8u64]\n    assert pair_sums(one).len() == 0u64\n    let none: Vec<u64> = []\n    assert pair_sums(none).len() == 0u64\n}\n"
+}

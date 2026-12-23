@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "split_total_shares",
+  "title": "Split a total into shares and return a failure for zero people",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "fails",
+    "tuples",
+    "custom-errors"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct BadSplit { pub people: u64 }`. Write `split_shares(total: u64, people: u64) -> (u64, u64) fails { BadSplit }` that returns the per-person share and remainder, failing when `people` is zero. Add `describe_split(total, people) -> str` that returns `\"<each> each, <rem> left\"` or `\"cannot split\"` after catching the failure. Call both from `main` and test exact division, a remainder and zero people.",
+  "body": "@derive(Copy, Eq)\npub struct BadSplit {\n    pub people: u64,\n}\n\npub fn split_shares(total: u64, people: u64) -> (u64, u64) fails { BadSplit } {\n    if people == 0u64 {\n        fail BadSplit { people }\n    }\n    (total / people, total % people)\n}\n\npub fn describe_split(total: u64, people: u64) -> str {\n    try {\n        let (each, rem) = split_shares(total, people)?\n        \"${each} each, ${rem} left\"\n    } catch {\n        BadSplit { .. } => \"cannot split\",\n    }\n}\n\npub fn main() -> u8 {\n    let (share, rem) = split_shares(10u64, 3u64) ?? (0u64, 0u64)\n    let ok = share == 3u64\n        && rem == 1u64\n        && describe_split(10u64, 3u64) == \"3 each, 1 left\"\n        && describe_split(10u64, 0u64) == \"cannot split\"\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"split_shares divides with a remainder\" {\n    let (each, rem) = split_shares(9u64, 3u64)?\n    assert each == 3u64 && rem == 0u64\n    let (partial, rest) = split_shares(11u64, 4u64)?\n    assert partial == 2u64 && rest == 3u64\n}\n\ntest \"zero people carries the count in the failure\" {\n    let caught = try {\n        split_shares(7u64, 0u64)?\n    } catch {\n        BadSplit { people } => (people, 1u64),\n    }\n    assert caught.0 == 0u64\n    assert describe_split(7u64, 0u64) == \"cannot split\"\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "cstr_static_and_dynamic",
+  "title": "C strings: static literals and Arena-built CStr",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "ffi",
+    "std.ffi",
+    "cstr"
+  ],
+  "prompt": "Write `static_cstr_roundtrip()` that builds a `std.ffi.cstr_static(\"blood-ffi\")`, checks `as_ptr()` is nonzero and returns `to_str()`, and `dynamic_cstr_len(text)` that builds a `std.ffi.CStr.from_str(text)` inside `provide { std.mem.Arena }`, falling back to an empty static CStr on `std.Malformed`. Test ASCII, a non-ASCII string and that an embedded NUL fails `from_str`.",
+  "body": "pub fn static_cstr_roundtrip() -> str {\n    let c = std.ffi.cstr_static(\"blood-ffi\")\n    if c.as_ptr() == 0u64 || c.len() != 9u64 {\n        return \"bad cstr\"\n    }\n    c.to_str() ?? \"bad utf8\"\n}\n\npub fn dynamic_cstr_len(text: str) -> u64 {\n    provide { std.mem.Arena } {\n        let c: std.ffi.CStr = try {\n            std.ffi.CStr.from_str(text)?\n        } catch {\n            std.Malformed { .. } => std.ffi.cstr_static(\"\"),\n        }\n        c.len()\n    }\n}\n\npub fn main() -> u8 {\n    if static_cstr_roundtrip() == \"blood-ffi\" && dynamic_cstr_len(\"hello\") == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"static C strings expose pointer, length and text\" {\n    assert static_cstr_roundtrip() == \"blood-ffi\"\n    let empty = std.ffi.cstr_static(\"\")\n    assert empty.len() == 0u64\n    assert empty.to_str()? == \"\"\n}\n\ntest \"Arena-built C strings measure bytes and refuse embedded NUL\" {\n    assert dynamic_cstr_len(\"\") == 0u64\n    assert dynamic_cstr_len(\"hello\") == 5u64\n    assert dynamic_cstr_len(\"hello-\\u{3bb}\") == 8u64\n    assert dynamic_cstr_len(\"ab\\u{0}c\") == 0u64\n}\n"
+}

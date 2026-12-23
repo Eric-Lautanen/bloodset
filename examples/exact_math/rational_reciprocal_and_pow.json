@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "rational_reciprocal_and_pow",
+  "title": "Signed powers and reciprocals of fractions",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "rational",
+    "pkg/rational",
+    "power"
+  ],
+  "prompt": "Using `pkg/rational`, write `ratio_pow(an, ad, exp)` that returns `from_ratio(an, ad).pow(exp).to_ratio_i64()`, and `reciprocal_text(an, ad)` using `.recip().to_str()`. Test positive and negative exponents, exponent zero, reciprocal sign handling, and that `recip()` on zero falls back to `Rational.one()` via `??`.",
+  "body": "pub fn ratio_pow(an: i64, ad: i64, exp: i32) -> (i64, u64) {\n    let zero = rational.Rational.zero()\n    let x = rational.Rational.from_ratio(an, ad) ?? zero\n    let p = x.pow(exp) ?? zero\n    p.to_ratio_i64() ?? (0i64, 1u64)\n}\n\npub fn reciprocal_text(an: i64, ad: i64) -> str {\n    let zero = rational.Rational.zero()\n    let x = rational.Rational.from_ratio(an, ad) ?? zero\n    let r = x.recip() ?? zero\n    r.to_str()\n}\n\npub fn main() -> u8 {\n    let (n, d) = ratio_pow(2i64, 3i64, 3i32)\n    if n == 8i64 && d == 27u64 && reciprocal_text(3i64, 4i64) == \"4/3\" { 0u8 } else { 1u8 }\n}\n\ntest \"pow raises a fraction to a signed exponent\" {\n    let (n, d) = ratio_pow(2i64, 3i64, 3i32)\n    assert n == 8i64 && d == 27u64\n    let (n2, d2) = ratio_pow(2i64, 3i64, -1i32)\n    assert n2 == 3i64 && d2 == 2u64\n    let (n3, d3) = ratio_pow(5i64, 7i64, 0i32)\n    assert n3 == 1i64 && d3 == 1u64\n}\n\ntest \"reciprocal flips numerator and denominator\" {\n    assert reciprocal_text(3i64, 4i64) == \"4/3\"\n    assert reciprocal_text(-2i64, 5i64) == \"-5/2\"\n    let zero = rational.Rational.zero()\n    let fallback = rational.Rational.one()\n    let r = zero.recip() ?? fallback\n    assert r.is_one()\n}\n",
+  "manifest": "deps: [Dep { name: \"rational\", source: .Blood }]"
+}

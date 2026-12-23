@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "idset_membership",
+  "title": "Deduplicate ids with std.IdSet",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "low_level",
+    "std.IdSet",
+    "sets"
+  ],
+  "prompt": "Write `dedupe_ids(ids)` that uses `std.IdSet.new()` and `insert(id)` (true on first occurrence) to keep the first-seen order of a `[u32]` slice. Test that `insert` returns false for duplicates, `remove` returns true only when present, `len`/`is_empty` track membership, and `dedupe_ids` preserves order.",
+  "body": "pub fn dedupe_ids(ids: [u32]) -> Vec<u32> {\n    let seen: std.IdSet = std.IdSet.new()\n    let out: Vec<u32> = []\n    for id in ids {\n        if seen.insert(id) {\n            out.push(id)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let ids: [u32] = [3u32, 1u32, 3u32, 7u32, 1u32]\n    let unique = dedupe_ids(ids)\n    if unique.len() == 3u64 && unique[0] == 3u32 && unique[1] == 1u32 && unique[2] == 7u32 { 0u8 } else { 1u8 }\n}\n\ntest \"IdSet insert reports first occurrence\" {\n    let s: std.IdSet = std.IdSet.new()\n    assert s.insert(5u32)\n    assert !s.insert(5u32)\n    assert s.contains(5u32)\n    assert s.len() == 1u64\n    assert s.remove(5u32)\n    assert !s.remove(5u32)\n    assert !s.contains(5u32)\n    assert s.is_empty()\n}\n\ntest \"dedupe preserves first-seen order\" {\n    let ids: [u32] = [3u32, 1u32, 3u32, 7u32, 1u32]\n    let unique = dedupe_ids(ids)\n    assert unique.len() == 3u64\n    assert unique[0] == 3u32 && unique[1] == 1u32 && unique[2] == 7u32\n    let none: Vec<u32> = []\n    assert dedupe_ids(none.view_of()).len() == 0u64\n}\n"
+}

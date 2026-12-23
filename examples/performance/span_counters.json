@@ -1,0 +1,14 @@
+{
+  "category": "performance",
+  "slug": "span_counters",
+  "title": "Time and allocation span with std.perf.Span",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "performance",
+    "span",
+    "std.perf"
+  ],
+  "prompt": "Write `span_work(n)` that starts a `std.perf.Span.begin()`, pushes `n` values into a `Vec<u64>`, ends the span and returns the `SpanDelta`. Test that the delta reports at least one allocation, nonzero heap bytes, and a bounded elapsed time.",
+  "body": "pub fn span_work(n: u64) -> std.perf.SpanDelta {\n    let span = std.perf.Span.begin()\n    let xs: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        xs.push(i * 2u64)\n        i += 1u64\n    }\n    span.end()\n}\n\npub fn main() -> u8 {\n    let d = span_work(32u64)\n    if d.allocs >= 1u64 && d.elapsed_ns < 60_000_000_000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"span records allocations, heap bytes and elapsed time\" {\n    let d = span_work(8u64)\n    assert d.allocs >= 1u64\n    assert d.heap_bytes > 0u64\n    assert d.elapsed_ns < 60_000_000_000u64\n}\n\ntest \"an empty span allocates nothing\" {\n    let span = std.perf.Span.begin()\n    let d = span.end()\n    assert d.allocs == 0u64\n    assert d.elapsed_ns < 60_000_000_000u64\n}\n"
+}

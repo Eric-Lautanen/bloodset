@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "gym_cancel_fee",
+  "title": "Late cancellation fee for gym classes",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "fees",
+    "membership"
+  ],
+  "prompt": "Write `cancel_fee(hours_before: u64, is_member: bool) -> u64` for a gym class: cancelling at least 12 hours before the class is free, between 2 and 11 hours costs 300 cents for members and 500 for non-members, and less than 2 hours costs 800 cents for members and 1000 for non-members. Call it from `main` and test the 12-hour and 2-hour boundaries for both membership types and a same-hour cancellation.",
+  "body": "pub fn cancel_fee(hours_before: u64, is_member: bool) -> u64 {\n    if hours_before >= 12u64 {\n        0u64\n    } else if hours_before >= 2u64 {\n        if is_member {\n            300u64\n        } else {\n            500u64\n        }\n    } else {\n        if is_member {\n            800u64\n        } else {\n            1000u64\n        }\n    }\n}\n\npub fn main() -> u8 {\n    if cancel_fee(12u64, false) == 0u64 && cancel_fee(6u64, true) == 300u64 && cancel_fee(0u64, false) == 1000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"early cancellations are free for everyone\" {\n    assert cancel_fee(12u64, true) == 0u64\n    assert cancel_fee(12u64, false) == 0u64\n    assert cancel_fee(24u64, false) == 0u64\n    assert cancel_fee(100u64, true) == 0u64\n}\n\ntest \"middle window fees depend on membership\" {\n    assert cancel_fee(11u64, true) == 300u64\n    assert cancel_fee(11u64, false) == 500u64\n    assert cancel_fee(2u64, true) == 300u64\n    assert cancel_fee(2u64, false) == 500u64\n}\n\ntest \"late and same-hour cancellations cost the most\" {\n    assert cancel_fee(1u64, true) == 800u64\n    assert cancel_fee(1u64, false) == 1000u64\n    assert cancel_fee(0u64, true) == 800u64\n    assert cancel_fee(0u64, false) == 1000u64\n}\n"
+}

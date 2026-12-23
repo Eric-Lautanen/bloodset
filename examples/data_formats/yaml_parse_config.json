@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "yaml_parse_config",
+  "title": "Read a YAML config map",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "yaml",
+    "pkg/yaml",
+    "config"
+  ],
+  "prompt": "Using `pkg/yaml`, write `server_port(text)` that parses `text` with `yaml.parse`, walks `root_id()` and `get(root, \"port\")`, and returns `as_u64(node)` (0 on any failure or missing key). Write `service_name(text)` the same way with `as_str` and `\"unknown\"` fallbacks. Test a valid config, a missing key, and malformed YAML.",
+  "body": "priv fn parse_doc(text: str) -> Option<yaml.Doc> {\n    try {\n        Option.Some(yaml.parse(text)?)\n    } catch {\n        yaml.Error { .. } => Option.None,\n    }\n}\n\npub fn server_port(text: str) -> u64 {\n    let doc = match parse_doc(text) {\n        Option.Some(d) => d,\n        Option.None => return 0u64,\n    }\n    let root = match doc.root_id() {\n        Option.Some(id) => id,\n        Option.None => return 0u64,\n    }\n    let node = match doc.get(root, \"port\") {\n        Option.Some(id) => id,\n        Option.None => return 0u64,\n    }\n    doc.as_u64(node) ?? 0u64\n}\n\npub fn service_name(text: str) -> str {\n    let doc = match parse_doc(text) {\n        Option.Some(d) => d,\n        Option.None => return \"unknown\",\n    }\n    let root = match doc.root_id() {\n        Option.Some(id) => id,\n        Option.None => return \"unknown\",\n    }\n    let node = match doc.get(root, \"name\") {\n        Option.Some(id) => id,\n        Option.None => return \"unknown\",\n    }\n    doc.as_str(node) ?? \"unknown\"\n}\n\npub fn main() -> u8 {\n    let text = \"name: blood\\nport: 8080\\n\"\n    if server_port(text) == 8080u64 && service_name(text) == \"blood\" { 0u8 } else { 1u8 }\n}\n\ntest \"parses scalar map values by key\" {\n    let text = \"name: blood\\nport: 8080\\n\"\n    assert server_port(text) == 8080u64\n    assert service_name(text) == \"blood\"\n    assert server_port(\"name: only\\n\") == 0u64\n    assert service_name(\"name: only\\n\") == \"only\"\n}\n\ntest \"malformed yaml yields fallbacks\" {\n    assert server_port(\"port: [1, 2\") == 0u64\n    assert service_name(\"port: [1, 2\") == \"unknown\"\n    assert server_port(\"\") == 0u64\n}\n",
+  "manifest": "deps: [Dep { name: \"yaml\", source: .Blood }]"
+}

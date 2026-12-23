@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "str_width_display",
+  "title": "Terminal display width of text",
+  "difficulty": "beginner",
+  "tags": [
+    "unicode_text",
+    "unicode",
+    "std.text",
+    "width"
+  ],
+  "prompt": "Write `display_width(text)` using `std.text.str_width` and `prefix_width(text, bytes)` using `std.text.str_width_range(text, 0, bytes)`. Test ASCII, a two-character CJK string that is four columns wide, a combining-mark grapheme that is one column, and a prefix that ends after a three-byte character.",
+  "body": "pub fn display_width(text: str) -> u64 {\n    std.text.str_width(text)\n}\n\npub fn prefix_width(text: str, bytes: u64) -> u64 {\n    std.text.str_width_range(text, 0u64, bytes)\n}\n\npub fn main() -> u8 {\n    if display_width(\"abc\") == 3u64 && display_width(\"\\u{65e5}\\u{672c}\") == 4u64 && prefix_width(\"a\\u{65e5}b\", 4u64) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"wide characters take two columns\" {\n    assert display_width(\"abc\") == 3u64\n    assert display_width(\"\\u{65e5}\\u{672c}\") == 4u64\n    assert std.text.grapheme_width(\"\\u{65e5}\") == 2u64\n    assert display_width(\"e\\u{301}\") == 1u64\n    assert display_width(\"\") == 0u64\n}\n\ntest \"str_width_range measures a prefix at a char boundary\" {\n    let text = \"a\\u{65e5}b\"\n    assert text.len == 5u64\n    assert prefix_width(text, 0u64) == 0u64\n    assert prefix_width(text, 1u64) == 1u64\n    assert prefix_width(text, 4u64) == 3u64\n    assert prefix_width(text, 5u64) == 4u64\n}\n"
+}

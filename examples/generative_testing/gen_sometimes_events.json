@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "gen_sometimes_events",
+  "title": "Record sometimes events on a tape",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "generative_testing",
+    "std.Gen",
+    "sometimes"
+  ],
+  "prompt": "Write `record_flags()` that opens a `std.Gen.Memory` over `std.Tape.replaying_strict([1, 0])`, draws two booleans, records each with `std.Gen.sometimes(\"first\", ...)` and `std.Gen.sometimes(\"second\", ...)`, and returns `(hits, events)` from `std.gen.close(h).events`, where `hits` counts `true` then `false`. Test that both events are recorded with their labels and hit flags.",
+  "body": "pub fn record_flags() -> (u64, Vec<std.gen.SometimesEvent>) {\n    let t: std.Tape = std.Tape.replaying_strict([1u64, 0u64])\n    let h = std.gen.open(std.gen.State { tape: move t, events: [] })\n    let hits = 0u64\n    provide { std.Gen.Memory(h) } {\n        let first = std.Gen.bool()\n        std.Gen.sometimes(\"first\", first)\n        let second = std.Gen.bool()\n        std.Gen.sometimes(\"second\", second)\n        if first && !second {\n            hits = 1u64\n        }\n    }\n    let st = std.gen.close(move h)\n    (hits, st.events)\n}\n\npub fn main() -> u8 {\n    let (hits, events) = record_flags()\n    if hits == 1u64 && events.len() == 2u64 && events[0].hit && !events[1].hit { 0u8 } else { 1u8 }\n}\n\ntest \"sometimes records a labelled event for each draw\" {\n    let (hits, events) = record_flags()\n    assert hits == 1u64\n    assert events.len() == 2u64\n    assert events[0].label == \"first\" && events[0].hit\n    assert events[1].label == \"second\" && !events[1].hit\n}\n\ntest \"an all-true tape reports two hits\" {\n    let t: std.Tape = std.Tape.replaying_strict([1u64, 1u64])\n    let h = std.gen.open(std.gen.State { tape: move t, events: [] })\n    provide { std.Gen.Memory(h) } {\n        let a = std.Gen.bool()\n        std.Gen.sometimes(\"a\", a)\n        let b = std.Gen.bool()\n        std.Gen.sometimes(\"b\", b)\n    }\n    let st = std.gen.close(move h)\n    assert st.events.len() == 2u64 && st.events[0].hit && st.events[1].hit\n}\n"
+}

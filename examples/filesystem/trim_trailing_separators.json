@@ -1,0 +1,9 @@
+{
+  "category": "filesystem",
+  "slug": "trim_trailing_separators",
+  "title": "Trim trailing path separators",
+  "difficulty": "beginner",
+  "tags": ["filesystem", "paths", "strings"],
+  "prompt": "Write `trim_trailing(path: str) -> str` that removes trailing `/` and `\\` separators, keeps a root path of one separator, and returns `\"\"` for empty input. Call it from `main` and test nested paths, double separators, Windows-style paths and roots.",
+  "body": "pub fn trim_trailing(path: str) -> str {\n    if path.len() == 0u64 {\n        return \"\"\n    }\n    let end = path.len()\n    let done = false\n    while end > 1u64 && !done {\n        let c = path.byte(end - 1u64)\n        if c == '/' || c == '\\\\' {\n            end -= 1u64\n        } else {\n            done = true\n        }\n    }\n    \"${path[0u64..end]}\"\n}\n\npub fn main() -> u8 {\n    if trim_trailing(\"/tmp/dir//\") == \"/tmp/dir\" && trim_trailing(\"/\") == \"/\" && trim_trailing(\"\") == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"trim_trailing removes repeated separators\" {\n    assert trim_trailing(\"/a/b///\") == \"/a/b\"\n    assert trim_trailing(\"folder/\") == \"folder\"\n    assert trim_trailing(\"a/b\") == \"a/b\"\n}\n\ntest \"trim_trailing handles backslashes and roots\" {\n    assert trim_trailing(\"C:\\\\data\\\\\") == \"C:\\\\data\"\n    assert trim_trailing(\"\\\\\") == \"\\\\\"\n    assert trim_trailing(\"///\") == \"/\"\n    assert trim_trailing(\"\") == \"\"\n}\n"
+}

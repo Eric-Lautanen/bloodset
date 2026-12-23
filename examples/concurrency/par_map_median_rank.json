@@ -1,0 +1,9 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_median_rank",
+  "title": "Compute rank counts for every number in parallel",
+  "difficulty": "beginner",
+  "tags": ["concurrency", "par_map", "numbers"],
+  "prompt": "Write `ranks(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to return, for each value, how many values in the input are strictly smaller. Call it from `main` and test distinct numbers, duplicates, sorted input and an empty vector under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn ranks(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs) { x =>\n        let count = 0u64\n        for y in xs {\n            if y < x {\n                count += 1u64\n            }\n        }\n        count\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [10u64, 30u64, 20u64]\n        let got = ranks(xs)\n        got == [0u64, 2u64, 1u64]\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"ranks counts smaller values\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [5u64, 1u64, 4u64, 2u64, 3u64]\n        let got = ranks(xs)\n        assert got == [4u64, 0u64, 3u64, 1u64, 2u64]\n    }\n}\n\ntest \"duplicates share the same rank count\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [7u64, 7u64, 2u64, 9u64]\n        let got = ranks(xs)\n        assert got == [1u64, 1u64, 0u64, 3u64]\n    }\n}\n\ntest \"empty and single inputs produce simple ranks\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert ranks(none).len() == 0u64\n        let one: Vec<u64> = [42u64]\n        assert ranks(one) == [0u64]\n    }\n}\n"
+}

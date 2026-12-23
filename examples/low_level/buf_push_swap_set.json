@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "buf_push_swap_set",
+  "title": "Mutable buffers with std.buf",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "low_level",
+    "std.buf",
+    "buffers"
+  ],
+  "prompt": "Write `build_and_swap()` that creates `std.buf.new<u64>()`, pushes 10, 20, 30, swaps indices 0 and 2, sets index 1 to 99, and returns the values as a `Vec<u64>`. Call it from `main` and test pushes, `get`, `set`, `swap` and `pop`.",
+  "body": "pub fn build_and_swap() -> Vec<u64> {\n    let b: buf<u64> = std.buf.new<u64>()\n    b.push(10u64)\n    b.push(20u64)\n    b.push(30u64)\n    b.swap(0u64, 2u64)\n    b.set(1u64, 99u64)\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < b.len() {\n        out.push(b.get(i))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs = build_and_swap()\n    if xs.len() == 3u64 && xs[0] == 30u64 && xs[1] == 99u64 && xs[2] == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"buf pushes, swaps and sets by index\" {\n    let got = build_and_swap()\n    assert got.len() == 3u64\n    assert got[0] == 30u64 && got[1] == 99u64 && got[2] == 10u64\n}\n\ntest \"buf pop removes the last value and len tracks size\" {\n    let b: buf<u64> = std.buf.new<u64>()\n    assert b.len() == 0u64\n    b.push(7u64)\n    b.push(8u64)\n    assert b.len() == 2u64\n    assert b.pop() == 8u64\n    assert b.len() == 1u64 && b.get(0u64) == 7u64\n}\n"
+}

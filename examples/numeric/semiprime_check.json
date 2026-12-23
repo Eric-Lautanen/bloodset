@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "semiprime_check",
+  "title": "Check whether a number is a semiprime",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "primes",
+    "factorization"
+  ],
+  "prompt": "Write `is_semiprime(n: u64) -> bool` that returns true when `n` is the product of two primes (including equal primes such as 4 or 9) and false otherwise. Write a private prime check with trial division. Call it from `main` and test prime squares, distinct prime products, composites with three factors, primes and numbers below four.",
+  "body": "priv fn is_prime(n: u64) -> bool {\n    if n < 2u64 {\n        return false\n    }\n    if n % 2u64 == 0u64 {\n        return n == 2u64\n    }\n    let d = 3u64\n    while d * d <= n {\n        if n % d == 0u64 {\n            return false\n        }\n        d += 2u64\n    }\n    true\n}\n\npub fn is_semiprime(n: u64) -> bool {\n    if n < 4u64 {\n        return false\n    }\n    let p = 2u64\n    while p * p <= n {\n        if n % p == 0u64 {\n            let other = n / p\n            return is_prime(p) && is_prime(other)\n        }\n        p += 1u64\n    }\n    false\n}\n\npub fn main() -> u8 {\n    if is_semiprime(6u64) && is_semiprime(9u64) && !is_semiprime(8u64) && !is_semiprime(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"products of two primes are semiprimes\" {\n    assert is_semiprime(4u64)\n    assert is_semiprime(6u64)\n    assert is_semiprime(9u64)\n    assert is_semiprime(10u64)\n    assert is_semiprime(14u64)\n    assert is_semiprime(15u64)\n    assert is_semiprime(21u64)\n    assert is_semiprime(25u64)\n    assert is_semiprime(22u64)\n}\n\ntest \"numbers with three factors and primes are not semiprimes\" {\n    assert !is_semiprime(8u64)\n    assert !is_semiprime(12u64)\n    assert !is_semiprime(16u64)\n    assert !is_semiprime(18u64)\n    assert !is_semiprime(27u64)\n    assert !is_semiprime(30u64)\n    assert !is_semiprime(7u64)\n    assert !is_semiprime(97u64)\n}\n\ntest \"small numbers are never semiprimes\" {\n    assert !is_semiprime(0u64)\n    assert !is_semiprime(1u64)\n    assert !is_semiprime(2u64)\n    assert !is_semiprime(3u64)\n}\n\ntest \"larger semiprimes and non-semiprimes are classified correctly\" {\n    assert is_semiprime(49u64)\n    assert is_semiprime(77u64)\n    assert is_semiprime(91u64)\n    assert is_semiprime(121u64)\n    assert !is_semiprime(45u64)\n    assert !is_semiprime(63u64)\n    assert !is_semiprime(100u64)\n}\n"
+}

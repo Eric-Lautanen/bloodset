@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "digit_positions",
+  "title": "Find byte indexes of decimal digits",
+  "difficulty": "beginner",
+  "tags": ["strings", "bytes", "scanner"],
+  "prompt": "Write `digit_positions(text: str) -> Vec<u64>` that returns the byte index of every ASCII digit in `text`, in order. Call it from `main` and test mixed text, all digits, no digits and empty input.",
+  "body": "pub fn digit_positions(text: str) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= '0' && b <= '9' {\n            out.push(i)\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    if digit_positions(\"a1b23\") == [1u64, 3u64, 4u64] && digit_positions(\"abc\").len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"digit indexes follow byte order\" {\n    assert digit_positions(\"a1b23\") == [1u64, 3u64, 4u64]\n    assert digit_positions(\"123\") == [0u64, 1u64, 2u64]\n    assert digit_positions(\"v2.10\") == [1u64, 3u64, 4u64]\n}\n\ntest \"text without digits yields an empty vector\" {\n    assert digit_positions(\"abc\").len() == 0u64\n    assert digit_positions(\"\").len() == 0u64\n    assert digit_positions(\" - \").len() == 0u64\n}\n"
+}

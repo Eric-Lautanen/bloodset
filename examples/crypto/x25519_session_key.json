@@ -1,0 +1,14 @@
+{
+  "category": "crypto",
+  "slug": "x25519_session_key",
+  "title": "Derive a session key from an X25519 handshake",
+  "difficulty": "advanced",
+  "tags": [
+    "crypto",
+    "x25519",
+    "hkdf",
+    "session-key"
+  ],
+  "prompt": "Write `public_key(secret: [u8; 32]) -> [u8; 32]` around `std.crypto.x25519_public`, and `session_key(secret: [u8; 32], peer_public: [u8; 32]) -> Option<str>` that computes the X25519 shared secret with `std.crypto.x25519_shared`, extracts an HKDF-SHA-256 key with salt `\"session-v1\"` and info `\"session-key\"`, expands 32 bytes and returns lowercase hex (`None` on a low-order point or HKDF failure). Call both from `main` and test that two parties agree, different peers give different keys, the key is deterministic, and an all-zero peer point is rejected.",
+  "body": "pub fn public_key(secret: [u8; 32]) -> [u8; 32] {\n    std.crypto.x25519_public(secret)\n}\n\npub fn session_key(secret: [u8; 32], peer_public: [u8; 32]) -> Option<str> {\n    try {\n        let shared: [u8; 32] = std.crypto.x25519_shared(secret, peer_public)?\n        let shared_bytes: [u8] = shared\n        let salt: [u8] = \"session-v1\"\n        let info: [u8] = \"session-key\"\n        let prk: [u8; 32] = std.crypto.hkdf_sha256_extract(salt, shared_bytes)\n        let key = std.crypto.hkdf_sha256_expand(prk, info, 32u64)?\n        Option.Some(std.enc.hex_str(key.view_of()))\n    } catch {\n        std.crypto.X25519Error.LowOrderPoint => Option.None,\n        std.crypto.HkdfError.OutputTooLong => Option.None,\n    }\n}\n\npriv fn derived(a: [u8; 32], b: [u8; 32]) -> Option<str> {\n    session_key(a, public_key(b))\n}\n\npub fn main() -> u8 {\n    let alice: [u8; 32] = [3u8; 32]\n    let bob: [u8; 32] = [5u8; 32]\n    let left = derived(alice, bob)\n    let right = derived(bob, alice)\n    if left is .Some && left == right { 0u8 } else { 1u8 }\n}\n\ntest \"both peers derive the same 64-character session key\" {\n    let alice: [u8; 32] = [3u8; 32]\n    let bob: [u8; 32] = [5u8; 32]\n    let left = derived(alice, bob) ?? \"\"\n    let right = derived(bob, alice) ?? \"\"\n    let again = derived(alice, bob) ?? \"\"\n    assert left.len() == 64u64\n    assert left == right\n    assert left == again\n}\n\ntest \"a different peer secret changes the session key\" {\n    let alice: [u8; 32] = [3u8; 32]\n    let bob: [u8; 32] = [5u8; 32]\n    let carol: [u8; 32] = [7u8; 32]\n    let a = derived(alice, bob) ?? \"\"\n    let b = derived(alice, carol) ?? \"\"\n    assert a.len() == 64u64 && b.len() == 64u64\n    assert a != b\n    assert public_key(bob) != public_key(carol)\n}\n\ntest \"low-order peer points are rejected\" {\n    let alice: [u8; 32] = [3u8; 32]\n    let zero: [u8; 32] = [0u8; 32]\n    assert session_key(alice, zero) is .None\n}\n"
+}

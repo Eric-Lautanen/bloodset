@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "power_digit_sum",
+  "title": "Sum the decimal digits of 2 to a large power",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "digits",
+    "big-numbers"
+  ],
+  "prompt": "Write `power_two_digit_sum(exp: u64) -> u64` that computes `2^exp` with a digit vector (least significant digit first, doubling and carrying each step) and returns the sum of its decimal digits. Call it from `main` and test small exponents, known values and the large `2^1000` digit sum.",
+  "body": "pub fn power_two_digit_sum(exp: u64) -> u64 {\n    let digits: Vec<u64> = [1]\n    let step = 0u64\n    while step < exp {\n        let carry = 0u64\n        let i = 0u64\n        while i < digits.len() {\n            let v = digits[i] * 2u64 + carry\n            digits[i] = v % 10u64\n            carry = v / 10u64\n            i += 1u64\n        }\n        if carry > 0u64 {\n            digits.push(carry)\n        }\n        step += 1u64\n    }\n    let sum = 0u64\n    for d in digits {\n        sum += d\n    }\n    sum\n}\n\npub fn main() -> u8 {\n    if power_two_digit_sum(0u64) == 1u64 && power_two_digit_sum(10u64) == 7u64 && power_two_digit_sum(15u64) == 26u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small powers have the expected digit sums\" {\n    assert power_two_digit_sum(0u64) == 1u64\n    assert power_two_digit_sum(1u64) == 2u64\n    assert power_two_digit_sum(3u64) == 8u64\n    assert power_two_digit_sum(10u64) == 7u64\n    assert power_two_digit_sum(15u64) == 26u64\n}\n\ntest \"known large powers match their published digit sums\" {\n    assert power_two_digit_sum(100u64) == 115u64\n    assert power_two_digit_sum(256u64) == 376u64\n    assert power_two_digit_sum(1000u64) == 1366u64\n}\n\ntest \"digit sums vary and stay positive\" {\n    let a = power_two_digit_sum(20u64)\n    let b = power_two_digit_sum(21u64)\n    assert a == 31u64\n    assert b == 26u64\n    assert a != b\n}\n"
+}

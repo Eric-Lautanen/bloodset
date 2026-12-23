@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "course_enrollment",
+  "title": "Course enrollment with capacity and seat counting",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "mutation"
+  ],
+  "prompt": "Define `struct Course { pub capacity: u64, pub enrolled: u64 }` with methods `Course.seats_left(c: Course) -> u64` (clamped at zero when over capacity) and `Course.try_enroll(mut c: Course) -> bool` that increments `enrolled` only when a seat is free. Call both from `main` and test enrolling up to capacity, enrolling past capacity and a course with zero seats.",
+  "body": "@derive(Copy, Eq)\npub struct Course {\n    pub capacity: u64,\n    pub enrolled: u64,\n}\n\npub fn Course.seats_left(c: Course) -> u64 {\n    if c.enrolled >= c.capacity {\n        0u64\n    } else {\n        c.capacity - c.enrolled\n    }\n}\n\npub fn Course.try_enroll(mut c: Course) -> bool {\n    if c.enrolled >= c.capacity {\n        false\n    } else {\n        c.enrolled += 1u64\n        true\n    }\n}\n\npub fn main() -> u8 {\n    let c = Course { capacity: 2u64, enrolled: 0u64 }\n    let first = c.try_enroll()\n    let second = c.try_enroll()\n    let third = c.try_enroll()\n    if first && second && !third && c.enrolled == 2u64 && c.seats_left() == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"enrollment stops at capacity\" {\n    let c = Course { capacity: 3u64, enrolled: 1u64 }\n    assert c.seats_left() == 2u64\n    assert c.try_enroll()\n    assert c.enrolled == 2u64\n    assert c.try_enroll()\n    assert !c.try_enroll()\n    assert c.enrolled == 3u64\n    assert c.seats_left() == 0u64\n}\n\ntest \"a course with no seats rejects everyone\" {\n    let full = Course { capacity: 0u64, enrolled: 0u64 }\n    assert full.seats_left() == 0u64\n    assert !full.try_enroll()\n    assert full.enrolled == 0u64\n    let over = Course { capacity: 2u64, enrolled: 5u64 }\n    assert over.seats_left() == 0u64\n    assert !over.try_enroll()\n}\n"
+}

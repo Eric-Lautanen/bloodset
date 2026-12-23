@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "next_harshad_number",
+  "title": "Find the next Harshad number",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "digits",
+    "divisibility"
+  ],
+  "prompt": "Write `digit_sum(n: u64) -> u64` and `next_harshad(n: u64) -> u64` where a Harshad number is a positive integer divisible by the sum of its decimal digits. `next_harshad` returns the smallest Harshad number that is at least `n`, treating zero as one. Call both from `main` and test values that are already Harshad, values that need stepping, zero and a large value.",
+  "body": "pub fn digit_sum(n: u64) -> u64 {\n    let x = n\n    let sum = 0u64\n    while x > 0u64 {\n        sum += x % 10u64\n        x /= 10u64\n    }\n    sum\n}\n\npub fn next_harshad(n: u64) -> u64 {\n    let x = if n < 1u64 { 1u64 } else { n }\n    let guard = 0u64\n    while guard < 1000u64 {\n        let s = digit_sum(x)\n        if s > 0u64 && x % s == 0u64 {\n            return x\n        }\n        x += 1u64\n        guard += 1u64\n    }\n    x\n}\n\npub fn main() -> u8 {\n    if next_harshad(0u64) == 1u64 && next_harshad(11u64) == 12u64 && next_harshad(18u64) == 18u64 { 0u8 } else { 1u8 }\n}\n\ntest \"digit_sum adds the decimal digits\" {\n    assert digit_sum(0u64) == 0u64\n    assert digit_sum(7u64) == 7u64\n    assert digit_sum(123u64) == 6u64\n    assert digit_sum(9999u64) == 36u64\n}\n\ntest \"Harshad numbers are returned unchanged\" {\n    assert next_harshad(1u64) == 1u64\n    assert next_harshad(10u64) == 10u64\n    assert next_harshad(12u64) == 12u64\n    assert next_harshad(18u64) == 18u64\n    assert next_harshad(100u64) == 100u64\n}\n\ntest \"non-Harshad numbers step up to the next one\" {\n    assert next_harshad(11u64) == 12u64\n    assert next_harshad(19u64) == 20u64\n    assert next_harshad(99u64) == 100u64\n    assert next_harshad(101u64) == 102u64\n    assert next_harshad(1111u64) == 1116u64\n}\n\ntest \"zero maps to one\" {\n    assert next_harshad(0u64) == 1u64\n}\n"
+}

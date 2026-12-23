@@ -1,0 +1,9 @@
+{
+  "category": "basics",
+  "slug": "valid_clock",
+  "title": "Validate a clock time and convert to seconds",
+  "difficulty": "beginner",
+  "tags": ["basics", "booleans", "time"],
+  "prompt": "Write `valid_clock(hour: u64, minute: u64, second: u64) -> bool` that accepts `0..23`, `0..59` and `0..59`, and `clock_to_seconds(hour: u64, minute: u64, second: u64) -> Option<u64>` that returns the seconds since midnight or `None` for invalid fields. Call both from `main` and test boundaries and invalid values.",
+  "body": "pub fn valid_clock(hour: u64, minute: u64, second: u64) -> bool {\n    hour < 24u64 && minute < 60u64 && second < 60u64\n}\n\npub fn clock_to_seconds(hour: u64, minute: u64, second: u64) -> Option<u64> {\n    if !valid_clock(hour, minute, second) {\n        return Option.None\n    }\n    Option.Some(hour * 3600u64 + minute * 60u64 + second)\n}\n\npub fn main() -> u8 {\n    let ok = valid_clock(23u64, 59u64, 59u64) && !valid_clock(24u64, 0u64, 0u64)\n    if ok && clock_to_seconds(1u64, 2u64, 3u64) == .Some(3723u64) { 0u8 } else { 1u8 }\n}\n\ntest \"valid boundary times convert to seconds\" {\n    assert valid_clock(0u64, 0u64, 0u64)\n    assert valid_clock(23u64, 59u64, 59u64)\n    assert clock_to_seconds(0u64, 0u64, 0u64) == .Some(0u64)\n    assert clock_to_seconds(23u64, 59u64, 59u64) == .Some(86399u64)\n    assert clock_to_seconds(12u64, 30u64, 0u64) == .Some(45000u64)\n}\n\ntest \"out of range fields are rejected\" {\n    assert !valid_clock(24u64, 0u64, 0u64)\n    assert !valid_clock(12u64, 60u64, 0u64)\n    assert !valid_clock(12u64, 0u64, 60u64)\n    assert clock_to_seconds(24u64, 0u64, 0u64) is .None\n    assert clock_to_seconds(12u64, 60u64, 0u64) is .None\n}\n"
+}

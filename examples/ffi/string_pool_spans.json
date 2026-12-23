@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "string_pool_spans",
+  "title": "Intern strings into spans with StringPool",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "ffi",
+    "std.ffi",
+    "stringpool"
+  ],
+  "prompt": "Write `pool_roundtrip()` that creates a `std.ffi.StringPool`, pushes `\"alpha\"` and `\"beta\"` with `push`, and returns both strings read back with `get(span)`. Test that spans are `(off, len)` slices of the pool bytes, that `len()` tracks total bytes, and that `clear()` resets the pool.",
+  "body": "pub fn pool_roundtrip() -> Vec<str> {\n    let pool: std.ffi.StringPool = std.ffi.StringPool.new()\n    let a = pool.push(\"alpha\")\n    let b = pool.push(\"beta\")\n    let out: Vec<str> = []\n    out.push(pool.get(a).clone())\n    out.push(pool.get(b).clone())\n    out\n}\n\npub fn main() -> u8 {\n    let got = pool_roundtrip()\n    if got.len() == 2u64 && got[0] == \"alpha\" && got[1] == \"beta\" { 0u8 } else { 1u8 }\n}\n\ntest \"spans index into the pooled bytes\" {\n    let pool: std.ffi.StringPool = std.ffi.StringPool.new()\n    let a = pool.push(\"alpha\")\n    let b = pool.push(\"beta\")\n    assert a.off == 0u32 && a.len == 5u32\n    assert b.off == 5u32 && b.len == 4u32\n    assert pool.len() == 9u64\n    assert pool.get(a) == \"alpha\"\n    assert pool.get(b) == \"beta\"\n    assert std.bytes.to_str(pool.view_of())? == \"alphabeta\"\n}\n\ntest \"clear resets length and the next push starts at offset zero\" {\n    let pool: std.ffi.StringPool = std.ffi.StringPool.with_capacity(32u64)\n    let _ = pool.push(\"first\")\n    pool.clear()\n    assert pool.len() == 0u64\n    let again = pool.push(\"second\")\n    assert again.off == 0u32 && again.len == 6u32\n    assert pool.get(again) == \"second\"\n}\n"
+}

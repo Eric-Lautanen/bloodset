@@ -1,0 +1,9 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_xor_checksum",
+  "title": "Compute XOR byte checksums of words in parallel",
+  "difficulty": "beginner",
+  "tags": ["concurrency", "par_map", "checksum"],
+  "prompt": "Write `xor_checksum(word: str) -> u64` that XOR-folds every byte of a word into a `u64` starting from zero, and `xor_checksums(words: Vec<str>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map`. Call both from `main` and test repeated bytes, different words, empty strings and an empty list under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn xor_checksum(word: str) -> u64 {\n    let acc = 0u64\n    let i = 0u64\n    while i < word.len() {\n        acc = acc ^ word.byte(i).to_u64()\n        i += 1u64\n    }\n    acc\n}\n\npub fn xor_checksums(words: Vec<str>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => xor_checksum(w) }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"aa\", \"ab\", \"\"]\n        let got = xor_checksums(words)\n        got.len() == 3u64 && got[0] == 0u64 && got[1] == 3u64 && got[2] == 0u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"xor_checksum folds bytes with xor\" {\n    assert xor_checksum(\"aa\") == 0u64\n    assert xor_checksum(\"abc\") == (97u64 ^ 98u64 ^ 99u64)\n    assert xor_checksum(\"A\") == 65u64\n}\n\ntest \"xor_checksum handles empty words and longer text\" {\n    assert xor_checksum(\"\") == 0u64\n    assert xor_checksum(\"abab\") == 0u64\n}\n\ntest \"xor_checksums keeps order and handles empty input\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"x\", \"yy\", \"zzz\"]\n        let got = xor_checksums(words)\n        assert got == [120u64, 0u64, 122u64]\n        let none: Vec<str> = []\n        assert xor_checksums(none).len() == 0u64\n    }\n}\n"
+}

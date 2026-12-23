@@ -1,0 +1,14 @@
+{
+  "category": "compression",
+  "slug": "gzip_rejects_corrupt",
+  "title": "Bounded gzip decode and error paths",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "compression",
+    "gzip",
+    "errors"
+  ],
+  "prompt": "Write `gzip_is_valid(packed, max_out)` that returns whether a gzip byte stream decodes without error under a maximum output size, and `gzip_unpack(packed, max_out)` that returns the decoded text or a short error label. Test a valid payload, a non-gzip blob, a truncated payload and a payload whose output exceeds `max_out`.",
+  "body": "pub fn gzip_is_valid(packed: [u8], max_out: u64) -> bool {\n    try {\n        let plain = std.compress.gzip.decompress(packed, max_out)?\n        plain.len() >= 0u64\n    } catch {\n        std.compress.gzip.Error.BadMagic => false,\n        std.compress.gzip.Error.Corrupt => false,\n        std.compress.gzip.Error.Truncated => false,\n        std.compress.gzip.Error.ChecksumMismatch => false,\n        std.compress.gzip.Error.OutputTooLarge => false,\n    }\n}\n\npub fn gzip_unpack(packed: [u8], max_out: u64) -> str {\n    try {\n        let plain = std.compress.gzip.decompress(packed, max_out)?\n        std.bytes.to_str(plain.view_of()) ?? \"not utf8\"\n    } catch {\n        std.compress.gzip.Error.BadMagic => \"gzip error\",\n        std.compress.gzip.Error.Corrupt => \"gzip error\",\n        std.compress.gzip.Error.Truncated => \"gzip error\",\n        std.compress.gzip.Error.ChecksumMismatch => \"gzip error\",\n        std.compress.gzip.Error.OutputTooLarge => \"gzip error\",\n    }\n}\n\npub fn main() -> u8 {\n    let packed = std.compress.gzip.compress(std.bytes.of_str(\"payload\"))\n    if gzip_is_valid(packed.view_of(), 1024u64) && gzip_unpack(packed.view_of(), 1024u64) == \"payload\" { 0u8 } else { 1u8 }\n}\n\ntest \"a valid gzip payload decodes\" {\n    let packed = std.compress.gzip.compress(std.bytes.of_str(\"payload\"))\n    assert gzip_is_valid(packed.view_of(), 1024u64)\n    assert gzip_unpack(packed.view_of(), 1024u64) == \"payload\"\n}\n\ntest \"corrupt and truncated payloads are rejected\" {\n    let bad: Vec<u8> = [1u8, 2u8, 3u8, 4u8]\n    assert !gzip_is_valid(bad.view_of(), 1024u64)\n    assert gzip_unpack(bad.view_of(), 1024u64) == \"gzip error\"\n    let packed = std.compress.gzip.compress(std.bytes.of_str(\"truncated payload\"))\n    let short = packed.slice(0u64, packed.len() - 2u64)\n    assert !gzip_is_valid(short.view_of(), 1024u64)\n}\n\ntest \"max_out bounds the decoded size\" {\n    let packed = std.compress.gzip.compress(std.bytes.of_str(\"0123456789\"))\n    assert !gzip_is_valid(packed.view_of(), 4u64)\n    assert gzip_is_valid(packed.view_of(), 10u64)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "reused_nonce_count",
+  "title": "Count nonces that appear more than once",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "nonce",
+    "maps"
+  ],
+  "prompt": "Write `reused_nonce_count(nonces: Vec<str>) -> u64` that counts how many distinct nonce values appear more than once in the list. Call it from `main` and test unique lists, repeated values, one value repeated many times and empty input.",
+  "body": "pub fn reused_nonce_count(nonces: Vec<str>) -> u64 {\n    let counts: Map<str, u64> = Map.new()\n    for n in nonces {\n        let next = (counts.lookup(n) ?? 0u64) + 1u64\n        counts.insert(n.clone(), next)\n    }\n    let reused = 0u64\n    for key in counts.keys_view() {\n        if (counts.lookup(key) ?? 0u64) > 1u64 {\n            reused += 1u64\n        }\n    }\n    reused\n}\n\npub fn main() -> u8 {\n    let list: Vec<str> = [\"a\", \"b\", \"a\", \"c\", \"b\"]\n    if reused_nonce_count(list) == 2u64 && reused_nonce_count([\"x\", \"y\"]) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"unique nonces report zero reuse\" {\n    let unique: Vec<str> = [\"n1\", \"n2\", \"n3\"]\n    assert reused_nonce_count(unique) == 0u64\n    let empty: Vec<str> = []\n    assert reused_nonce_count(empty) == 0u64\n}\n\ntest \"each repeated value counts once\" {\n    let list: Vec<str> = [\"a\", \"a\", \"a\", \"b\", \"b\", \"c\"]\n    assert reused_nonce_count(list) == 2u64\n    let one: Vec<str> = [\"same\", \"same\"]\n    assert reused_nonce_count(one) == 1u64\n}\n\ntest \"every value repeated counts each distinct value\" {\n    let list: Vec<str> = [\"a\", \"b\", \"c\", \"a\", \"b\", \"c\"]\n    assert reused_nonce_count(list) == 3u64\n    let single: Vec<str> = [\"solo\"]\n    assert reused_nonce_count(single) == 0u64\n}\n"
+}

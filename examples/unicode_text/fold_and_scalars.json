@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "fold_and_scalars",
+  "title": "Case folding and scalar conversion",
+  "difficulty": "beginner",
+  "tags": [
+    "unicode_text",
+    "unicode",
+    "std.text",
+    "scalars"
+  ],
+  "prompt": "Write `same_folded(a, b)` using `std.text.eq_fold`, `scalar_code(text, at)` using `std.text.scalar_at`, and `scalar_text(code)` using `std.text.from_scalar`. Test case-insensitive equality, scalar codes at char boundaries in a mixed string, and building the emoji scalar `0x1f525` back into text.",
+  "body": "pub fn same_folded(a: str, b: str) -> bool {\n    std.text.eq_fold(a, b)\n}\n\npub fn scalar_code(text: str, at: u64) -> u32 {\n    std.text.scalar_at(text, at)\n}\n\npub fn scalar_text(code: u32) -> str {\n    std.text.from_scalar(code)\n}\n\npub fn main() -> u8 {\n    if same_folded(\"Blood\", \"bLOOD\") && scalar_code(\"\\u{65e5}\", 0u64) == 0x65e5u32 && scalar_text(0x1f525u32) == \"\\u{1f525}\" { 0u8 } else { 1u8 }\n}\n\ntest \"eq_fold compares case-insensitively\" {\n    assert same_folded(\"Blood\", \"bLOOD\")\n    assert same_folded(\"abc\", \"abc\")\n    assert !same_folded(\"abc\", \"abd\")\n}\n\ntest \"scalar_at and from_scalar convert between code points and text\" {\n    let text = \"a\\u{3bb}\"\n    assert scalar_code(text, 0u64) == 0x61u32\n    assert scalar_code(text, 1u64) == 0x3bbu32\n    assert scalar_text(0x3bbu32) == \"\\u{3bb}\"\n    assert std.text.from_scalar(0x41u32) == \"A\"\n    assert text.is_char_boundary(1u64)\n}\n"
+}

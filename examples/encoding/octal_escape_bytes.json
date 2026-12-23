@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "octal_escape_bytes",
+  "title": "Render bytes with octal escapes",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "octal",
+    "escapes"
+  ],
+  "prompt": "Write `octal_escape(bs: [u8]) -> str` that keeps printable ASCII bytes from 32 to 126 except backslash as-is, and writes every other byte as a backslash followed by three octal digits (for example newline is `\\012`). Call it from `main` and test plain text, control bytes, a backslash and high bytes.",
+  "body": "pub fn octal_escape(bs: [u8]) -> str {\n    let out = std.bytes.Bytes.new()\n    for b in bs {\n        if b >= 32u8 && b <= 126u8 && b != 92u8 {\n            out.push_byte(b)\n        } else {\n            out.push_byte(92u8)\n            out.push_byte(48u8 + b / 64u8)\n            out.push_byte(48u8 + (b / 8u8) % 8u8)\n            out.push_byte(48u8 + b % 8u8)\n        }\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if octal_escape(std.bytes.of_str(\"hi\\n\")) == \"hi\\\\012\" && octal_escape([0u8, 255u8]) == \"\\\\000\\\\377\" { 0u8 } else { 1u8 }\n}\n\ntest \"printable text stays readable\" {\n    assert octal_escape(std.bytes.of_str(\"Blood 0.0.19\")) == \"Blood 0.0.19\"\n    assert octal_escape([]) == \"\"\n    assert octal_escape(std.bytes.of_str(\" ~!\")) == \" ~!\"\n}\n\ntest \"control bytes use three octal digits\" {\n    assert octal_escape([10u8]) == \"\\\\012\"\n    assert octal_escape([9u8, 13u8]) == \"\\\\011\\\\015\"\n    assert octal_escape([0u8]) == \"\\\\000\"\n    assert octal_escape([31u8, 127u8]) == \"\\\\037\\\\177\"\n}\n\ntest \"backslash and high bytes are escaped\" {\n    assert octal_escape(std.bytes.of_str(\"a\\\\b\")) == \"a\\\\134b\"\n    assert octal_escape([200u8]) == \"\\\\310\"\n    assert octal_escape([255u8]) == \"\\\\377\"\n}\n"
+}

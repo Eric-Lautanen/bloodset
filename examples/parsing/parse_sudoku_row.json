@@ -1,0 +1,10 @@
+{
+  "category": "parsing",
+  "slug": "parse_sudoku_row",
+  "title": "Parse a nine-cell Sudoku row",
+  "difficulty": "beginner",
+  "tags": ["parsing", "grid", "validation"],
+  "prompt": "Write `parse_sudoku_row(text: str) -> Option<Vec<u8>>` that parses a nine-character Sudoku row where each character is `1` through `9` or `.` for an empty cell. Return nine bytes where empty cells are `0`; reject any other length or character. Call it from `main` and test rows with blanks, full rows and malformed rows.",
+  "body": "pub fn parse_sudoku_row(text: str) -> Option<Vec<u8>> {\n    if text.len() != 9u64 {\n        return Option.None\n    }\n    let out: Vec<u8> = []\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == '.' {\n            out.push(0u8)\n        } else if b >= '1' && b <= '9' {\n            out.push(b - '0')\n        } else {\n            return Option.None\n        }\n        i += 1u64\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    match parse_sudoku_row(\"53..7....\") {\n        .Some(row) => if row.len() == 9u64 && row[0] == 5u8 && row[2] == 0u8 && row[4] == 7u8 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_sudoku_row maps digits and dots\" {\n    match parse_sudoku_row(\"..12.6789\") {\n        .Some(row) => {\n            assert row.len() == 9u64\n            assert row[0] == 0u8 && row[1] == 0u8\n            assert row[2] == 1u8 && row[3] == 2u8 && row[4] == 0u8\n            assert row[5] == 6u8 && row[8] == 9u8\n        },\n        .None => assert false,\n    }\n    match parse_sudoku_row(\"987654321\") {\n        .Some(row) => assert row[0] == 9u8 && row[8] == 1u8,\n        .None => assert false,\n    }\n}\n\ntest \"parse_sudoku_row rejects wrong length and characters\" {\n    assert parse_sudoku_row(\"53..7...\") is .None\n    assert parse_sudoku_row(\"53..7.....\") is .None\n    assert parse_sudoku_row(\"53..0....\") is .None\n    assert parse_sudoku_row(\"53..a....\") is .None\n    assert parse_sudoku_row(\"\") is .None\n}\n",
+  "engine": "vm"
+}

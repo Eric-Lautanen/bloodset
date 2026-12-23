@@ -1,0 +1,9 @@
+{
+  "category": "strings",
+  "slug": "is_alpha",
+  "title": "Check that a string is ASCII letters only",
+  "difficulty": "beginner",
+  "tags": ["strings", "validation", "bytes"],
+  "prompt": "Write `is_alpha(text: str) -> bool` that returns true only when `text` is non-empty and every byte is an ASCII letter `A-Z` or `a-z`. Call it from `main` and test letters, mixed case, digits, spaces and empty input.",
+  "body": "pub fn is_alpha(text: str) -> bool {\n    if text.len() == 0u64 {\n        return false\n    }\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let upper = b >= 'A' && b <= 'Z'\n        let lower = b >= 'a' && b <= 'z'\n        if !upper && !lower {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if is_alpha(\"Hello\") && !is_alpha(\"Hello1\") && !is_alpha(\"\") { 0u8 } else { 1u8 }\n}\n\ntest \"letters in both cases pass\" {\n    assert is_alpha(\"abc\")\n    assert is_alpha(\"AbCdEf\")\n    assert is_alpha(\"Z\")\n}\n\ntest \"digits, spaces and symbols fail\" {\n    assert !is_alpha(\"abc1\")\n    assert !is_alpha(\"a b\")\n    assert !is_alpha(\"hi!\")\n    assert !is_alpha(\"a_b\")\n}\n\ntest \"empty input is not alphabetic\" {\n    assert !is_alpha(\"\")\n}\n"
+}

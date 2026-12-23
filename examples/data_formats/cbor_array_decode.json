@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "cbor_array_decode",
+  "title": "Stream CBOR arrays with Decoder",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "cbor",
+    "pkg/cbor",
+    "decoder"
+  ],
+  "prompt": "Using `pkg/cbor`, write `encode_scores(scores)` that writes an array header with `Encoder.array(scores.len())` and one `u64` per element, and `decode_scores(bytes)` that uses `cbor.Decoder.new(bytes, cbor.Options.standard())`, reads `d.array(bytes)?`, loops `d.u64(bytes)?` and finishes with `d.expect_end()?`. Test the round-trip, an empty array, and that extra trailing bytes fail.",
+  "body": "pub fn encode_scores(scores: [u64]) -> Vec<u8> {\n    let e: cbor.Encoder = cbor.Encoder.new()\n    e.array(scores.len())\n    for s in scores {\n        e.u64(s)\n    }\n    e.finish()\n}\n\npub fn decode_scores(bytes: [u8]) -> Vec<u64> fails { cbor.Error } {\n    let d: cbor.Decoder = cbor.Decoder.new(bytes, cbor.Options.standard())?\n    let n = match d.array(bytes)? {\n        Option.Some(count) => count,\n        Option.None => 0u64,\n    }\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        out.push(d.u64(bytes)?)\n        i += 1u64\n    }\n    d.expect_end()?\n    out\n}\n\npub fn main() -> u8 {\n    let scores: [u64] = [3u64, 5u64, 8u64]\n    let packed = encode_scores(scores)\n    let none: Vec<u64> = []\n    let got = decode_scores(packed.view_of()) ?? none\n    if got.len() == 3u64 && got[0] == 3u64 && got[1] == 5u64 && got[2] == 8u64 { 0u8 } else { 1u8 }\n}\n\ntest \"array round-trips through the streaming decoder\" {\n    let scores: [u64] = [3u64, 5u64, 8u64]\n    let packed = encode_scores(scores)\n    assert decode_scores(packed.view_of())? == scores\n    let empty: [u64] = []\n    let packed_empty = encode_scores(empty)\n    assert decode_scores(packed_empty.view_of())? == empty\n}\n\ntest \"trailing bytes fail expect_end\" {\n    let scores: [u64] = [1u64]\n    let packed = encode_scores(scores)\n    let extra: Vec<u8> = [packed[0], packed[1], 0x00u8]\n    let refused = try {\n        let _ = decode_scores(extra.view_of())?\n        false\n    } catch {\n        cbor.Error { .. } => true,\n    }\n    assert refused\n}\n",
+  "manifest": "deps: [Dep { name: \"cbor\", source: .Blood }]"
+}

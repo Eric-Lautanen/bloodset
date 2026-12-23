@@ -1,0 +1,14 @@
+{
+  "category": "simd",
+  "slug": "classify_ascii_chunk",
+  "title": "Count digits and capitals with in_range",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "simd",
+    "u8x16",
+    "select"
+  ],
+  "prompt": "Write `digit_count(chunk)` and `upper_count(chunk)` for 16-byte ASCII chunks. Use `std.simd.u8x16.from_array`, `v.in_range('0', '9')` / `v.in_range('A', 'Z')` to get a `simd<bool, 16>`, then `std.simd.boolx16.select_u8(mask, 1, 0)` and `reduce_add` to count. Test a mixed chunk, all digits and an empty-ish chunk of spaces.",
+  "body": "pub fn digit_count(chunk: [u8; 16]) -> u64 {\n    let v: simd<u8, 16> = std.simd.u8x16.from_array(chunk)\n    let digits: simd<bool, 16> = v.in_range('0', '9')\n    std.simd.boolx16.select_u8(digits, 1u8, 0u8).reduce_add().to_u64()\n}\n\npub fn upper_count(chunk: [u8; 16]) -> u64 {\n    let v: simd<u8, 16> = std.simd.u8x16.from_array(chunk)\n    let uppers: simd<bool, 16> = v.in_range('A', 'Z')\n    std.simd.boolx16.select_u8(uppers, 1u8, 0u8).reduce_add().to_u64()\n}\n\npub fn main() -> u8 {\n    let sample: [u8; 16] = ['A', 'b', '1', 'Z', '9', 'x', 'Q', '0', ' ', '!', 'm', '7', 'R', 'd', '2', 'k']\n    if digit_count(sample) == 5u64 && upper_count(sample) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"counts digits and capitals in a mixed chunk\" {\n    let sample: [u8; 16] = ['A', 'b', '1', 'Z', '9', 'x', 'Q', '0', ' ', '!', 'm', '7', 'R', 'd', '2', 'k']\n    assert digit_count(sample) == 5u64\n    assert upper_count(sample) == 4u64\n}\n\ntest \"boundaries of the ranges\" {\n    let digits: [u8; 16] = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ':', '/', '@', '[', '`', '{']\n    assert digit_count(digits) == 10u64\n    assert upper_count(digits) == 0u64\n    let spaces: [u8; 16] = [' '; 16]\n    assert digit_count(spaces) == 0u64\n    assert upper_count(spaces) == 0u64\n}\n"
+}

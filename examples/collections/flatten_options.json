@@ -1,0 +1,9 @@
+{
+  "category": "collections",
+  "slug": "flatten_options",
+  "title": "Collect the present values from options",
+  "difficulty": "beginner",
+  "tags": ["collections", "option", "vec"],
+  "prompt": "Write `flatten_options(xs: Vec<Option<u64>>) -> Vec<u64>` that matches each element and keeps the values of `Some` entries in order, dropping `None`. Call it from `main` and test mixed entries, all present, all missing and empty input.",
+  "body": "pub fn flatten_options(xs: Vec<Option<u64>>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for item in xs {\n        match item {\n            .Some(v) => out.push(v),\n            .None => {},\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<Option<u64>> = [.Some(1u64), .None, .Some(4u64)]\n    if flatten_options(xs) == [1u64, 4u64] { 0u8 } else { 1u8 }\n}\n\ntest \"some values keep their order\" {\n    let xs: Vec<Option<u64>> = [.Some(3u64), .None, .Some(1u64), .Some(9u64), .None]\n    assert flatten_options(xs) == [3u64, 1u64, 9u64]\n}\n\ntest \"all and none inputs\" {\n    let all: Vec<Option<u64>> = [.Some(2u64), .Some(5u64)]\n    assert flatten_options(all) == [2u64, 5u64]\n    let missing: Vec<Option<u64>> = [.None, .None]\n    assert flatten_options(missing).len() == 0u64\n    let empty: Vec<Option<u64>> = []\n    assert flatten_options(empty).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "pallet_count",
+  "title": "Pallets needed for a warehouse shipment",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "warehouse",
+    "ceil"
+  ],
+  "prompt": "Write `pallets_needed(units: u64, per_layer: u64, layers: u64) -> u64` that returns the number of pallets needed to ship `units` boxes, where one full pallet holds `per_layer * layers` boxes and the last pallet may be partial. Return 0 when `units` is zero or either dimension is zero. Call it from `main` and test exact multiples, one extra box, partial pallets and zero dimensions.",
+  "body": "pub fn pallets_needed(units: u64, per_layer: u64, layers: u64) -> u64 {\n    if units == 0u64 || per_layer == 0u64 || layers == 0u64 {\n        return 0u64\n    }\n    let per_pallet = per_layer * layers\n    (units + per_pallet - 1u64) / per_pallet\n}\n\npub fn main() -> u8 {\n    if pallets_needed(100u64, 10u64, 5u64) == 2u64 && pallets_needed(50u64, 10u64, 5u64) == 1u64 && pallets_needed(0u64, 10u64, 5u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"exact full pallets need no rounding up\" {\n    assert pallets_needed(50u64, 10u64, 5u64) == 1u64\n    assert pallets_needed(150u64, 10u64, 5u64) == 3u64\n    assert pallets_needed(1u64, 1u64, 1u64) == 1u64\n}\n\ntest \"one extra box starts another pallet\" {\n    assert pallets_needed(51u64, 10u64, 5u64) == 2u64\n    assert pallets_needed(101u64, 10u64, 5u64) == 3u64\n    assert pallets_needed(99u64, 10u64, 5u64) == 2u64\n}\n\ntest \"zero inputs need no pallets\" {\n    assert pallets_needed(0u64, 10u64, 5u64) == 0u64\n    assert pallets_needed(40u64, 0u64, 5u64) == 0u64\n    assert pallets_needed(40u64, 10u64, 0u64) == 0u64\n    assert pallets_needed(0u64, 0u64, 0u64) == 0u64\n}\n"
+}

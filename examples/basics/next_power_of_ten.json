@@ -1,0 +1,9 @@
+{
+  "category": "basics",
+  "slug": "next_power_of_ten",
+  "title": "Smallest power of ten at least n",
+  "difficulty": "beginner",
+  "tags": ["basics", "loops", "integers"],
+  "prompt": "Write `next_power_of_ten(n: u64) -> u64` that multiplies `1` by ten until it is at least `n`. Call it from `main` and test values already at a power of ten, values between powers and zero or one.",
+  "body": "pub fn next_power_of_ten(n: u64) -> u64 {\n    let p = 1u64\n    while p < n {\n        p *= 10u64\n    }\n    p\n}\n\npub fn main() -> u8 {\n    if next_power_of_ten(1u64) == 1u64 && next_power_of_ten(101u64) == 1000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"values at a power of ten stay unchanged\" {\n    assert next_power_of_ten(10u64) == 10u64\n    assert next_power_of_ten(100u64) == 100u64\n    assert next_power_of_ten(1000u64) == 1000u64\n}\n\ntest \"values between powers round up\" {\n    assert next_power_of_ten(2u64) == 10u64\n    assert next_power_of_ten(11u64) == 100u64\n    assert next_power_of_ten(101u64) == 1000u64\n    assert next_power_of_ten(9999u64) == 10000u64\n}\n\ntest \"small inputs return one\" {\n    assert next_power_of_ten(0u64) == 1u64\n    assert next_power_of_ten(1u64) == 1u64\n}\n"
+}

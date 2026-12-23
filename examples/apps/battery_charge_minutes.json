@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "battery_charge_minutes",
+  "title": "Minutes to charge a battery to a target percent",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "battery",
+    "options"
+  ],
+  "prompt": "Write `charge_minutes(percent: u64, target: u64, percent_per_minute: u64) -> Option<u64>` that returns the number of whole minutes needed to go from `percent` to `target` when charging at a constant `percent_per_minute`, rounding up. Return `Some(0)` when `target` is already reached, and `None` when any percent is above 100 or the rate is zero. Call it from `main` and test already-charged, exact division, rounding up and invalid inputs.",
+  "body": "pub fn charge_minutes(percent: u64, target: u64, percent_per_minute: u64) -> Option<u64> {\n    if percent > 100u64 || target > 100u64 || percent_per_minute == 0u64 {\n        return Option.None\n    }\n    if target <= percent {\n        return Option.Some(0u64)\n    }\n    let missing = target - percent\n    Option.Some((missing + percent_per_minute - 1u64) / percent_per_minute)\n}\n\npub fn main() -> u8 {\n    if charge_minutes(20u64, 80u64, 10u64) == .Some(6u64) && charge_minutes(90u64, 80u64, 10u64) == .Some(0u64) && charge_minutes(20u64, 80u64, 0u64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"reaching or passing the target needs no time\" {\n    assert charge_minutes(50u64, 50u64, 25u64) == .Some(0u64)\n    assert charge_minutes(90u64, 80u64, 10u64) == .Some(0u64)\n    assert charge_minutes(0u64, 0u64, 5u64) == .Some(0u64)\n}\n\ntest \"partial minutes round up to whole minutes\" {\n    assert charge_minutes(20u64, 80u64, 10u64) == .Some(6u64)\n    assert charge_minutes(21u64, 80u64, 10u64) == .Some(6u64)\n    assert charge_minutes(20u64, 80u64, 30u64) == .Some(2u64)\n    assert charge_minutes(0u64, 100u64, 7u64) == .Some(15u64)\n}\n\ntest \"invalid percents and rates return none\" {\n    assert charge_minutes(101u64, 80u64, 10u64) is .None\n    assert charge_minutes(20u64, 101u64, 10u64) is .None\n    assert charge_minutes(20u64, 80u64, 0u64) is .None\n    assert charge_minutes(101u64, 101u64, 0u64) is .None\n}\n"
+}

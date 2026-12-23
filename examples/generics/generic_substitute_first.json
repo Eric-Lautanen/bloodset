@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_substitute_first",
+  "title": "Replace only the first matching element in a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "equality",
+    "transform"
+  ],
+  "prompt": "Write `substitute_first<T: std.Eq + std.Clone>(xs: Vec<T>, from: T, to: T) -> (Vec<T>, bool)` that returns a new vector where only the first element equal to `from` is replaced by `to`, plus whether a replacement happened. Call it from `main` and test repeated values, no match, strings and empty input.",
+  "body": "pub fn substitute_first<T: std.Eq + std.Clone>(xs: Vec<T>, from: T, to: T) -> (Vec<T>, bool) {\n    let out: Vec<T> = []\n    let changed = false\n    for x in xs {\n        if !changed && x.clone() == from.clone() {\n            out.push(to.clone())\n            changed = true\n        } else {\n            out.push(x.clone())\n        }\n    }\n    (out, changed)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 1u64]\n    let (out, changed) = substitute_first(xs, 1u64, 9u64)\n    let ok = changed && out == [9u64, 2u64, 1u64]\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"only the first occurrence changes\" {\n    let xs: Vec<u64> = [5u64, 3u64, 5u64, 5u64]\n    let (out, changed) = substitute_first(xs, 5u64, 0u64)\n    assert changed\n    assert out == [0u64, 3u64, 5u64, 5u64]\n}\n\ntest \"a missing value leaves the vector unchanged\" {\n    let xs: Vec<bool> = [true, false]\n    let (out, changed) = substitute_first(xs, false, true)\n    assert changed\n    assert out == [true, true]\n    let (same, hit) = substitute_first(out, false, false)\n    assert !hit\n    assert same == [true, true]\n}\n\ntest \"strings work and empty input never changes\" {\n    let words: Vec<str> = [\"a\", \"b\", \"a\"]\n    let (out, changed) = substitute_first(words, \"a\", \"z\")\n    assert changed\n    assert out == [\"z\", \"b\", \"a\"]\n    let none: Vec<str> = []\n    let (empty, hit) = substitute_first(none, \"a\", \"b\")\n    assert !hit\n    assert empty.len() == 0u64\n}\n"
+}

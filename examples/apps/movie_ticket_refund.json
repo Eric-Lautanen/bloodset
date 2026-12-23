@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "movie_ticket_refund",
+  "title": "Movie ticket refund policy by hours before show",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "policy",
+    "rounding"
+  ],
+  "prompt": "Write `refund_percent(minutes_before: u64) -> u64` that returns 100 for at least 120 minutes before the show, 50 for at least 30 minutes, and 0 otherwise. Write `refund_cents(price_cents: u64, minutes_before: u64) -> u64` that applies the percent with integer division. Call both from `main` and test each boundary, rounding down, and a free ticket.",
+  "body": "pub fn refund_percent(minutes_before: u64) -> u64 {\n    if minutes_before >= 120u64 {\n        100u64\n    } else if minutes_before >= 30u64 {\n        50u64\n    } else {\n        0u64\n    }\n}\n\npub fn refund_cents(price_cents: u64, minutes_before: u64) -> u64 {\n    price_cents * refund_percent(minutes_before) / 100u64\n}\n\npub fn main() -> u8 {\n    if refund_cents(1200u64, 120u64) == 1200u64 && refund_cents(1200u64, 45u64) == 600u64 && refund_cents(1200u64, 10u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"full refund starts at two hours before the show\" {\n    assert refund_cents(1200u64, 120u64) == 1200u64\n    assert refund_cents(1200u64, 119u64) == 600u64\n    assert refund_cents(1200u64, 240u64) == 1200u64\n}\n\ntest \"half refund starts at thirty minutes before the show\" {\n    assert refund_cents(1200u64, 30u64) == 600u64\n    assert refund_cents(1200u64, 29u64) == 0u64\n    assert refund_cents(1200u64, 0u64) == 0u64\n}\n\ntest \"half refunds round down and free tickets stay zero\" {\n    assert refund_cents(1250u64, 60u64) == 625u64\n    assert refund_cents(1251u64, 60u64) == 625u64\n    assert refund_cents(1u64, 60u64) == 0u64\n    assert refund_cents(0u64, 200u64) == 0u64\n}\n"
+}

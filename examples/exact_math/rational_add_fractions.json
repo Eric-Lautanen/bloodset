@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "rational_add_fractions",
+  "title": "Exact fraction arithmetic with Rational",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "rational",
+    "pkg/rational",
+    "fractions"
+  ],
+  "prompt": "Using `pkg/rational`, write `add_fractions(an, ad, bn, bd)` that builds `Rational.from_ratio(an, ad)` and `from_ratio(bn, bd)`, adds them with `.add`, and returns `to_ratio_i64()` as `(i64, u64)` (falling back to `(0, 1)` on a zero denominator or overflow). Write `fraction_text(an, ad)` using `.to_str()`. Test reduction, negative numerators and exact sums.",
+  "body": "pub fn add_fractions(an: i64, ad: i64, bn: i64, bd: i64) -> (i64, u64) {\n    let zero = rational.Rational.zero()\n    let x = rational.Rational.from_ratio(an, ad) ?? zero\n    let y = rational.Rational.from_ratio(bn, bd) ?? zero\n    let s = x.add(y)\n    s.to_ratio_i64() ?? (0i64, 1u64)\n}\n\npub fn fraction_text(an: i64, ad: i64) -> str {\n    let zero = rational.Rational.zero()\n    let x = rational.Rational.from_ratio(an, ad) ?? zero\n    x.to_str()\n}\n\npub fn main() -> u8 {\n    let (n, d) = add_fractions(1i64, 3i64, 1i64, 6i64)\n    if n == 1i64 && d == 2u64 && fraction_text(2i64, 4i64) == \"1/2\" { 0u8 } else { 1u8 }\n}\n\ntest \"fractions normalize and add exactly\" {\n    let (n, d) = add_fractions(1i64, 3i64, 1i64, 6i64)\n    assert n == 1i64 && d == 2u64\n    let (n2, d2) = add_fractions(1i64, 3i64, 1i64, 3i64)\n    assert n2 == 2i64 && d2 == 3u64\n    let (n3, d3) = add_fractions(1i64, 2i64, -1i64, 2i64)\n    assert n3 == 0i64 && d3 == 1u64\n}\n\ntest \"fractions reduce to lowest terms\" {\n    assert fraction_text(2i64, 4i64) == \"1/2\"\n    assert fraction_text(-6i64, 8i64) == \"-3/4\"\n    assert fraction_text(5i64, 5i64) == \"1\"\n}\n",
+  "manifest": "deps: [Dep { name: \"rational\", source: .Blood }]"
+}

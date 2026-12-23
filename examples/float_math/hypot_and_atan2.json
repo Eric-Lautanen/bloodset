@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "hypot_and_atan2",
+  "title": "Euclidean distance and angles with std.f64",
+  "difficulty": "beginner",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "geometry"
+  ],
+  "prompt": "Write `distance(x1, y1, x2, y2)` using `std.f64.hypot`, `bearing(y, x)` using `std.f64.atan2`, and `with_sign(mag, sign_source)` using `std.f64.copysign`. Call them from `main` and test a 3-4-5 triangle, zero distance, a right-angle bearing and sign copying.",
+  "body": "pub fn distance(x1: f64, y1: f64, x2: f64, y2: f64) -> f64 {\n    std.f64.hypot(x2 - x1, y2 - y1)\n}\n\npub fn bearing(y: f64, x: f64) -> f64 {\n    std.f64.atan2(y, x)\n}\n\npub fn with_sign(mag: f64, sign_source: f64) -> f64 {\n    std.f64.copysign(mag, sign_source)\n}\n\npub fn main() -> u8 {\n    if distance(0.0, 0.0, 3.0, 4.0) == 5.0 && bearing(1.0, 0.0) > 1.57 && with_sign(2.0, -1.0) == -2.0 { 0u8 } else { 1u8 }\n}\n\ntest \"hypot gives euclidean distance\" {\n    assert distance(0.0, 0.0, 3.0, 4.0) == 5.0\n    assert distance(1.0, 1.0, 1.0, 1.0) == 0.0\n    assert distance(0.0, 0.0, 5.0, 12.0) == 13.0\n}\n\ntest \"atan2 returns the angle and copysign copies the sign\" {\n    assert bearing(0.0, 1.0) == 0.0\n    let quarter = bearing(1.0, 0.0)\n    assert quarter > 1.57 && quarter < 1.58\n    assert with_sign(2.0, -1.0) == -2.0\n    assert with_sign(-2.0, 1.0) == 2.0\n}\n"
+}

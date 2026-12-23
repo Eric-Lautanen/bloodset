@@ -1,0 +1,10 @@
+{
+  "category": "text_data",
+  "slug": "text_strip_bullets",
+  "title": "Strip leading list markers from lines",
+  "difficulty": "beginner",
+  "tags": ["text_data", "lines", "markdown"],
+  "prompt": "Write `strip_bullets(text: str) -> str` that removes a leading `- `, `* ` or `+ ` list marker from each line while keeping any indentation before the marker and leaving other lines unchanged. Join the lines back with newlines. Call it from `main` and test mixed markers, indented markers, plain text, hyphenated words without a space and empty input.",
+  "body": "priv fn strip_marker(line: str) -> str {\n    let i = 0u64\n    while i < line.len() && (line.byte(i) == ' ' || line.byte(i) == '\\t') {\n        i += 1u64\n    }\n    let rest = line[i..line.len()]\n    if rest.starts_with(\"- \") || rest.starts_with(\"* \") || rest.starts_with(\"+ \") {\n        return \"${line[0u64..i]}${rest[2u64..rest.len()]}\"\n    }\n    line.clone()\n}\n\npub fn strip_bullets(text: str) -> str {\n    let lines: Vec<str> = []\n    for line in text.split(\"\\n\") {\n        lines.push(strip_marker(line))\n    }\n    let out = \"\"\n    let i = 0u64\n    while i < lines.len() {\n        if i > 0u64 {\n            out.push(\"\\n\")\n        }\n        out.push(lines[i])\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    if strip_bullets(\"- one\\n* two\\nplain\") == \"one\\ntwo\\nplain\" { 0u8 } else { 1u8 }\n}\n\ntest \"strip_bullets removes each marker kind\" {\n    assert strip_bullets(\"- a\\n* b\\n+ c\") == \"a\\nb\\nc\"\n    assert strip_bullets(\"  - indented\\n\\t* tabbed\") == \"  indented\\n\\ttabbed\"\n}\n\ntest \"strip_bullets keeps other lines unchanged\" {\n    assert strip_bullets(\"plain\\nwell-known word\\n- still removed\") == \"plain\\nwell-known word\\nstill removed\"\n    assert strip_bullets(\"-\") == \"-\"\n    assert strip_bullets(\"-\") == \"-\"\n}\n\ntest \"strip_bullets handles empty input\" {\n    assert strip_bullets(\"\") == \"\"\n}\n",
+  "engine": "vm"
+}

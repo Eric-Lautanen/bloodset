@@ -1,0 +1,9 @@
+{
+  "category": "sync",
+  "slug": "mutex_prefix_count",
+  "title": "Count strings with a prefix behind a mutex",
+  "difficulty": "beginner",
+  "tags": ["sync", "mutex", "strings"],
+  "prompt": "Write `add_tag(m, tag)` for a `Mutex<Vec<str>>` that appends an owned copy under the lock, and `count_prefix(m, prefix) -> u64` that counts stored strings starting with `prefix` under the lock. Call both from `main` and test matching and non-matching tags, an empty prefix and an empty vector.",
+  "body": "pub fn add_tag(m: Mutex<Vec<str>>, tag: str) {\n    m.with { mut tags => tags.push(tag.clone()) }\n}\n\npub fn count_prefix(m: Mutex<Vec<str>>, prefix: str) -> u64 {\n    m.with { tags => {\n        let count = 0u64\n        for t in tags {\n            if t.starts_with(prefix) {\n                count += 1u64\n            }\n        }\n        count\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<str>> = Mutex.new(Vec.new())\n    add_tag(m, \"web-1\")\n    add_tag(m, \"db-1\")\n    add_tag(m, \"web-2\")\n    let hits = count_prefix(m, \"web-\")\n    let _ = Mutex.into_inner(move m)\n    if hits == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count_prefix matches only starting text\" {\n    let m: Mutex<Vec<str>> = Mutex.new(Vec.new())\n    add_tag(m, \"alpha\")\n    add_tag(m, \"alpine\")\n    add_tag(m, \"beta-alpha\")\n    assert count_prefix(m, \"al\") == 2u64\n    assert count_prefix(m, \"alpha\") == 1u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"an empty prefix matches every tag\" {\n    let m: Mutex<Vec<str>> = Mutex.new(Vec.new())\n    add_tag(m, \"one\")\n    add_tag(m, \"two\")\n    assert count_prefix(m, \"\") == 2u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"an empty vector has no matches\" {\n    let m: Mutex<Vec<str>> = Mutex.new(Vec.new())\n    assert count_prefix(m, \"any\") == 0u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

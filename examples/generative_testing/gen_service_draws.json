@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "gen_service_draws",
+  "title": "Draw values through std.Gen.Memory",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "generative_testing",
+    "std.Gen",
+    "property"
+  ],
+  "prompt": "Write `draw_below(n, seed)` and `pick_from(xs, seed)` that open a `std.Gen.Memory` layer around `std.gen.open(std.gen.State { tape: std.tape.fresh(seed), events: [] })`, draw with `std.Gen.below` and `std.Gen.one_of`, and close the handle. Test that `draw_below(10, ...)` is below 10, that the same seed repeats, and that `pick_from` returns an element of the slice.",
+  "body": "pub fn draw_below(n: u64, seed: u64) -> u64 {\n    let t: std.Tape = std.tape.fresh(seed)\n    let h = std.gen.open(std.gen.State { tape: move t, events: [] })\n    let picked = 0u64\n    provide { std.Gen.Memory(h) } {\n        picked = std.Gen.below(n)\n    }\n    let _ = std.gen.close(move h)\n    picked\n}\n\npub fn pick_from(xs: [u64], seed: u64) -> u64 {\n    let t: std.Tape = std.tape.fresh(seed)\n    let h = std.gen.open(std.gen.State { tape: move t, events: [] })\n    let picked = 0u64\n    provide { std.Gen.Memory(h) } {\n        picked = std.Gen.one_of(xs).to_owned()\n    }\n    let _ = std.gen.close(move h)\n    picked\n}\n\npub fn main() -> u8 {\n    let xs: [u64] = [10u64, 20u64, 30u64]\n    if draw_below(10u64, 3u64) < 10u64 && pick_from(xs, 4u64) == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"below draws stay under the bound and replay by seed\" {\n    assert draw_below(1u64, 1u64) == 0u64\n    let a = draw_below(100u64, 42u64)\n    assert a < 100u64\n    assert draw_below(100u64, 42u64) == a\n    assert draw_below(10u64, 3u64) == 3u64\n}\n\ntest \"one_of picks an element of the slice\" {\n    let xs: [u64] = [10u64, 20u64, 30u64]\n    let picked = pick_from(xs, 4u64)\n    assert picked == 10u64 || picked == 20u64 || picked == 30u64\n    assert pick_from(xs, 4u64) == picked\n}\n"
+}

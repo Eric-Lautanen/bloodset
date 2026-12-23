@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "msgpack_writer_reader",
+  "title": "MessagePack map write and read",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "msgpack",
+    "pkg/msgpack",
+    "wire"
+  ],
+  "prompt": "Using `pkg/msgpack`, write `encode_ping(id, label)` with `msgpack.Writer.with_capacity(64)` using `write_map_len`, `write_str`, `write_uint64` and `finish()`, and `decode_ping(bytes)` with `msgpack.Reader.new(bytes)?` that reads the map length, loops keys with `read_str`, reads `id` / `label`, and calls `expect_end()?`. Test the round-trip, the wire size and header byte, and that a wrong key order still works.",
+  "body": "pub fn encode_ping(id: u64, label: str) -> Vec<u8> fails { msgpack.Error } {\n    let w: msgpack.Writer = msgpack.Writer.with_capacity(64u64)\n    w.write_map_len(2u32)\n    w.write_str(\"id\")?\n    w.write_uint64(id)\n    w.write_str(\"label\")?\n    w.write_str(label)?\n    w.finish()\n}\n\npub fn decode_ping(bytes: [u8]) -> (u64, str) fails { msgpack.Error } {\n    let r: msgpack.Reader = msgpack.Reader.new(bytes)?\n    let fields = r.read_map_len()?\n    let id = 0u64\n    let label: str = \"\"\n    let i = 0u32\n    while i < fields {\n        let key = r.read_str()?\n        if key == \"id\" {\n            id = r.read_uint64()?\n        } else if key == \"label\" {\n            label = r.read_str()?\n        } else {\n            let _ = r.read_raw_value()?\n        }\n        i += 1u32\n    }\n    r.expect_end()?\n    (id, label)\n}\n\npub fn main() -> u8 {\n    let packed = encode_ping(42u64, \"pong\") ?? []\n    let (id, label) = decode_ping(packed.view_of()) ?? (0u64, \"\")\n    if id == 42u64 && label == \"pong\" { 0u8 } else { 1u8 }\n}\n\ntest \"writer and reader round-trip a map\" {\n    let packed = encode_ping(42u64, \"pong\")?\n    assert packed.len() == 16u64\n    assert packed[0] == 0x82u8\n    let (id, label) = decode_ping(packed.view_of())?\n    assert id == 42u64 && label == \"pong\"\n}\n\ntest \"decode handles a different key order\" {\n    let w: msgpack.Writer = msgpack.Writer.new()\n    w.write_map_len(2u32)\n    w.write_str(\"label\")?\n    w.write_str(\"ping\")?\n    w.write_str(\"id\")?\n    w.write_uint64(7u64)\n    let packed = w.finish()\n    let (id, label) = decode_ping(packed.view_of())?\n    assert id == 7u64 && label == \"ping\"\n}\n",
+  "manifest": "deps: [Dep { name: \"msgpack\", source: .Blood }]"
+}
