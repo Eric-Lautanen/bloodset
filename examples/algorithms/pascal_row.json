@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "pascal_row",
+  "title": "Build a row of Pascal's triangle",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "vec",
+    "math"
+  ],
+  "prompt": "Write `pascal_row(n: u64) -> Vec<u64>` returning the zero-based nth row of Pascal's triangle, starting from `[1]` and adding adjacent entries for each step. Call it from `main` and test rows 0, 1, 4 and 6.",
+  "body": "pub fn pascal_row(n: u64) -> Vec<u64> {\n    let row: Vec<u64> = [1u64]\n    let step: u64 = 0\n    while step < n {\n        let next: Vec<u64> = []\n        next.push(1u64)\n        let i: u64 = 1\n        while i < row.len() {\n            next.push(row[i - 1u64] + row[i])\n            i += 1u64\n        }\n        next.push(1u64)\n        row = next\n        step += 1u64\n    }\n    row\n}\n\npub fn main() -> u8 {\n    let row = pascal_row(4u64)\n    if row.len() == 5u64 && row[2] == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"pascal rows match known coefficients\" {\n    let r0 = pascal_row(0u64)\n    assert r0.len() == 1u64 && r0[0] == 1u64\n    let r1 = pascal_row(1u64)\n    assert r1.len() == 2u64 && r1[0] == 1u64 && r1[1] == 1u64\n    let r4 = pascal_row(4u64)\n    assert r4.len() == 5u64\n    assert r4[0] == 1u64 && r4[1] == 4u64 && r4[2] == 6u64 && r4[3] == 4u64 && r4[4] == 1u64\n}\n\ntest \"larger rows have symmetric ends\" {\n    let r6 = pascal_row(6u64)\n    assert r6.len() == 7u64\n    assert r6[0] == 1u64 && r6[6] == 1u64\n    assert r6[1] == 6u64 && r6[3] == 20u64 && r6[5] == 6u64\n}\n"
+}

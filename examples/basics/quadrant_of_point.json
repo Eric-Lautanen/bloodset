@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "quadrant_of_point",
+  "title": "Classify a point by quadrant and axis",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "geometry"
+  ],
+  "prompt": "Write `quadrant(x: i64, y: i64) -> str` that returns `\"origin\"` for (0, 0), `\"x-axis\"` when y is 0, `\"y-axis\"` when x is 0, and otherwise `\"first\"`, `\"second\"`, `\"third\"` or `\"fourth\"` by sign. Call it from `main` and test all four quadrants and both axes.",
+  "body": "pub fn quadrant(x: i64, y: i64) -> str {\n    if x == 0i64 && y == 0i64 {\n        \"origin\"\n    } else if y == 0i64 {\n        \"x-axis\"\n    } else if x == 0i64 {\n        \"y-axis\"\n    } else if x > 0i64 && y > 0i64 {\n        \"first\"\n    } else if x < 0i64 && y > 0i64 {\n        \"second\"\n    } else if x < 0i64 && y < 0i64 {\n        \"third\"\n    } else {\n        \"fourth\"\n    }\n}\n\npub fn main() -> u8 {\n    let ok = quadrant(1i64, 1i64) == \"first\" && quadrant(-1i64, -1i64) == \"third\" && quadrant(0i64, 0i64) == \"origin\"\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"all four quadrants are classified\" {\n    assert quadrant(3i64, 4i64) == \"first\"\n    assert quadrant(-3i64, 4i64) == \"second\"\n    assert quadrant(-3i64, -4i64) == \"third\"\n    assert quadrant(3i64, -4i64) == \"fourth\"\n}\n\ntest \"points on the axes and origin\" {\n    assert quadrant(0i64, 0i64) == \"origin\"\n    assert quadrant(5i64, 0i64) == \"x-axis\"\n    assert quadrant(-5i64, 0i64) == \"x-axis\"\n    assert quadrant(0i64, 5i64) == \"y-axis\"\n    assert quadrant(0i64, -5i64) == \"y-axis\"\n}\n"
+}

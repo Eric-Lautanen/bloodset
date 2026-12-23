@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "channel_fill_drain",
+  "title": "Fill a bounded channel and drain it with try_recv",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "channels",
+    "nonblocking"
+  ],
+  "prompt": "Write `fill(ch: std.sync.Channel<u64>, xs: Vec<u64>) -> u64` that sends as many values as `try_send` accepts and returns the accepted count, and `drain_sum(ch) -> u64` that reads values with `try_recv` until the channel is empty, adding them up. Release channels with `std.sync.Channel.release` and test overflow, draining twice and an empty channel.",
+  "body": "pub fn fill(ch: std.sync.Channel<u64>, xs: Vec<u64>) -> u64 {\n    let accepted = 0u64\n    for x in xs {\n        let ok = match ch.try_send(x) {\n            .Ok(()) => true,\n            .Err(.Full { .. }) => false,\n            .Err(.Closed { .. }) => false,\n        }\n        if ok {\n            accepted += 1u64\n        }\n    }\n    accepted\n}\n\npub fn drain_sum(ch: std.sync.Channel<u64>) -> u64 {\n    let total = 0u64\n    let done = false\n    while !done {\n        let next: Option<u64> = match ch.try_recv() {\n            .Ok(v) => .Some(v),\n            .Err(.Empty) => .None,\n            .Err(.Closed) => .None,\n        }\n        match next {\n            .Some(v) => { total += v }\n            .None => { done = true }\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ch = std.sync.Channel.new<u64>(2)\n    let xs: Vec<u64> = [3u64, 4u64, 5u64]\n    let accepted = fill(ch, xs)\n    let sum = drain_sum(ch)\n    let left = drain_sum(ch)\n    std.sync.Channel.release(move ch)\n    if accepted == 2u64 && sum == 7u64 && left == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fill stops when the channel is full and drain_sum empties it\" {\n    let ch = std.sync.Channel.new<u64>(2)\n    let xs: Vec<u64> = [10u64, 20u64, 30u64, 40u64]\n    assert fill(ch, xs) == 2u64\n    assert drain_sum(ch) == 30u64\n    assert drain_sum(ch) == 0u64\n    std.sync.Channel.release(move ch)\n}\n\ntest \"fill returns zero on an empty list\" {\n    let ch = std.sync.Channel.new<u64>(1)\n    let none: Vec<u64> = []\n    assert fill(ch, none) == 0u64\n    assert drain_sum(ch) == 0u64\n    std.sync.Channel.release(move ch)\n}\n"
+}

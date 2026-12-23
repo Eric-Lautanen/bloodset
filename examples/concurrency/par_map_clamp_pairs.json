@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_clamp_pairs",
+  "title": "Clamp values to bounds in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "tuples"
+  ],
+  "prompt": "Write `clamped(triples: Vec<(i64, i64, i64)>) -> Vec<i64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to clamp each `(value, low, high)` triple into its bounds. Call it from `main` under `provide { std.tasks.Tasks.Deterministic }` and test values below, inside and above their bounds, plus an empty input.",
+  "body": "pub fn clamped(triples: Vec<(i64, i64, i64)>) -> Vec<i64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(triples, |t: (i64, i64, i64)| -> i64 {\n        if t.0 < t.1 {\n            t.1\n        } else if t.0 > t.2 {\n            t.2\n        } else {\n            t.0\n        }\n    })\n}\n\npub fn main() -> u8 {\n    let triples: Vec<(i64, i64, i64)> = [(-5i64, 0i64, 10i64), (4i64, 0i64, 10i64), (20i64, 0i64, 10i64)]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let out = clamped(triples)\n        out.len() == 3u64 && out[0] == 0i64 && out[1] == 4i64 && out[2] == 10i64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"clamped keeps order and applies each bound\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<(i64, i64, i64)> = [(7i64, -2i64, 5i64), (3i64, -2i64, 5i64), (-9i64, -2i64, 5i64)]\n        let out = clamped(xs)\n        assert out.len() == 3u64\n        assert out[0] == 5i64\n        assert out[1] == 3i64\n        assert out[2] == -2i64\n    }\n}\n\ntest \"clamped handles empty input\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<(i64, i64, i64)> = []\n        assert clamped(none).len() == 0u64\n    }\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_popcounts",
+  "title": "Count set bits in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "bits"
+  ],
+  "prompt": "Write `popcounts(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` with `std.u64.popcount` on each value, and `total_popcount(xs) -> u64` that sums the results. Call both from `main` under `provide { std.tasks.Tasks.Deterministic }` and test zero, sparse and all-ones words plus empty input.",
+  "body": "pub fn popcounts(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs, |x: u64| -> u64 { std.u64.popcount(x) })\n}\n\npub fn total_popcount(xs: Vec<u64>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for count in popcounts(xs) {\n        total += count\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [0u64, 7u64, std.u64.MAX]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        total_popcount(xs) == 67u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"popcounts keeps per-value bit counts in order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [0u64, 1u64, 7u64, 255u64]\n        let out = popcounts(xs)\n        assert out.len() == 4u64\n        assert out[0] == 0u64 && out[1] == 1u64\n        assert out[2] == 3u64 && out[3] == 8u64\n    }\n}\n\ntest \"empty input has a zero popcount total\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert popcounts(none).len() == 0u64\n        let none2: Vec<u64> = []\n        assert total_popcount(none2) == 0u64\n    }\n}\n"
+}

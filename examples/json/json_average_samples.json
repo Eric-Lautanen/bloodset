@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_average_samples",
+  "title": "Average a JSON sample run",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "derive",
+    "aggregation"
+  ],
+  "prompt": "Define `SampleRun { samples: Vec<u64> }` with `@derive(std.Json)` and write `average_sample(text: str) -> Option<u64>` that decodes the run and returns the integer average of its samples, or `None` when the JSON is bad or the list is empty. Call it from `main` and test exact averages, truncating averages, an empty list and malformed JSON.",
+  "body": "@derive(std.Json)\npub struct SampleRun {\n    pub samples: Vec<u64>,\n}\n\npub fn average_sample(text: str) -> Option<u64> {\n    try {\n        let run: SampleRun = std.json.decode<SampleRun>(text)?\n        let n = run.samples.len()\n        if n == 0u64 {\n            return Option.None\n        }\n        let total = 0u64\n        for s in run.samples {\n            total += s\n        }\n        Option.Some(total / n)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match average_sample(\"{\\\"samples\\\":[2,4,6]}\") {\n        .Some(avg) => if avg == 4u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"average_sample divides the total by the count\" {\n    assert average_sample(\"{\\\"samples\\\":[10,20,30,40]}\") is .Some(25)\n}\n\ntest \"average_sample truncates a non-exact average\" {\n    assert average_sample(\"{\\\"samples\\\":[1,2]}\") is .Some(1)\n    assert average_sample(\"{\\\"samples\\\":[5]}\") is .Some(5)\n}\n\ntest \"average_sample rejects an empty list and bad JSON\" {\n    assert average_sample(\"{\\\"samples\\\":[]}\") is .None\n    assert average_sample(\"{\\\"samples\\\":\\\"1,2\\\"}\") is .None\n    assert average_sample(\"{\") is .None\n}\n",
+  "engine": "vm"
+}

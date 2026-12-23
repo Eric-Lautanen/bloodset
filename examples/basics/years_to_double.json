@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "years_to_double",
+  "title": "Years for a balance to double at a fixed rate",
+  "difficulty": "intermediate",
+  "tags": [
+    "basics",
+    "loops",
+    "finance"
+  ],
+  "prompt": "Write `years_to_double(principal: u64, rate_percent: u64) -> u64` that compounds an integer balance yearly by `balance * rate_percent / 100` until it reaches twice its start, returning 0 when principal or rate is zero. Call it from `main` and test 100% growth, a slow rate and zero inputs.",
+  "body": "pub fn years_to_double(principal: u64, rate_percent: u64) -> u64 {\n    if principal == 0u64 || rate_percent == 0u64 {\n        return 0u64\n    }\n    let target = principal * 2u64\n    let balance = principal\n    let years: u64 = 0\n    while balance < target {\n        let gain = (balance * rate_percent) / 100u64\n        if gain == 0u64 {\n            return 0u64\n        }\n        balance += gain\n        years += 1u64\n    }\n    years\n}\n\npub fn main() -> u8 {\n    if years_to_double(100u64, 100u64) == 1u64 && years_to_double(1000u64, 10u64) == 8u64 { 0u8 } else { 1u8 }\n}\n\ntest \"doubling time grows as the rate falls\" {\n    assert years_to_double(100u64, 100u64) == 1u64\n    assert years_to_double(500u64, 50u64) == 2u64\n    assert years_to_double(1000u64, 10u64) == 8u64\n}\n\ntest \"zero inputs return zero years\" {\n    assert years_to_double(0u64, 10u64) == 0u64\n    assert years_to_double(1000u64, 0u64) == 0u64\n}\n"
+}

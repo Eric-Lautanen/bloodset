@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "format_phone_digits",
+  "title": "Format ten digits as a phone number",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "formatting"
+  ],
+  "prompt": "Write `format_phone(raw: str) -> str` that extracts the digits from the input and, when there are exactly ten, formats them as `(123) 456-7890`; otherwise it returns the input unchanged. Call it from `main` and test plain digits, punctuation and wrong lengths.",
+  "body": "pub fn format_phone(raw: str) -> str {\n    let digits = std.bytes.Bytes.new()\n    let i: u64 = 0\n    while i < raw.len() {\n        let b = raw.byte(i)\n        if b >= '0' && b <= '9' {\n            digits.push_byte(b)\n        }\n        i += 1u64\n    }\n    let s = digits.to_str() ?? \"\"\n    if s.len() != 10u64 {\n        return raw.clone()\n    }\n    let area = s[0..3]\n    let middle = s[3..6]\n    let last = s[6..10]\n    \"(${area}) ${middle}-${last}\"\n}\n\npub fn main() -> u8 {\n    if format_phone(\"4155552671\") == \"(415) 555-2671\" { 0u8 } else { 1u8 }\n}\n\ntest \"ten digits become a formatted number\" {\n    assert format_phone(\"4155552671\") == \"(415) 555-2671\"\n    assert format_phone(\"415-555-2671\") == \"(415) 555-2671\"\n    assert format_phone(\" (415) 555 2671 \") == \"(415) 555-2671\"\n}\n\ntest \"wrong digit counts pass through unchanged\" {\n    assert format_phone(\"555-2671\") == \"555-2671\"\n    assert format_phone(\"12345678901\") == \"12345678901\"\n    assert format_phone(\"no digits\") == \"no digits\"\n}\n"
+}

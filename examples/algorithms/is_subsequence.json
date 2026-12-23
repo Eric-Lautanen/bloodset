@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "is_subsequence",
+  "title": "Check whether one string is a subsequence of another",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "strings",
+    "two-pointers"
+  ],
+  "prompt": "Write `is_subsequence(short: str, long: str) -> bool` using two indices that walk the long string and advance through the short one when bytes match. Call it from `main` and test a match, a non-match, the empty string and a longer needle.",
+  "body": "pub fn is_subsequence(short: str, long: str) -> bool {\n    let j: u64 = 0\n    let i: u64 = 0\n    while j < short.len() && i < long.len() {\n        if short.byte(j) == long.byte(i) {\n            j += 1u64\n        }\n        i += 1u64\n    }\n    j == short.len()\n}\n\npub fn main() -> u8 {\n    if is_subsequence(\"abc\", \"aXbYcZ\") && !is_subsequence(\"acb\", \"aXbYcZ\") { 0u8 } else { 1u8 }\n}\n\ntest \"ordered matches are subsequences\" {\n    assert is_subsequence(\"abc\", \"aXbYcZ\")\n    assert is_subsequence(\"blood\", \"bloood\")\n    assert is_subsequence(\"test\", \"test\")\n}\n\ntest \"order, length and empty cases\" {\n    assert !is_subsequence(\"acb\", \"aXbYcZ\")\n    assert !is_subsequence(\"abcd\", \"abc\")\n    assert is_subsequence(\"\", \"anything\")\n    assert is_subsequence(\"\", \"\")\n    assert !is_subsequence(\"a\", \"\")\n}\n"
+}

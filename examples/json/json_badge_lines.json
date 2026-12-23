@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_badge_lines",
+  "title": "Format JSON badge counts into label lines",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "derive",
+    "formatting"
+  ],
+  "prompt": "Define `Badge { label: str, count: u64 }` with `@derive(std.Json)` and write `badge_lines(text: str) -> Option<Vec<str>>` that decodes a badge array and returns `\"label: count\"` lines for badges with a positive count, preserving order; return `None` on bad JSON. Call it from `main` and test mixed counts, zero counts, an empty array and malformed input.",
+  "body": "@derive(std.Json)\npub struct Badge {\n    pub label: str,\n    pub count: u64,\n}\n\npub fn badge_lines(text: str) -> Option<Vec<str>> {\n    try {\n        let badges: Vec<Badge> = std.json.decode<Vec<Badge>>(text)?\n        let out: Vec<str> = []\n        for b in badges {\n            if b.count > 0u64 {\n                out.push(\"${b.label}: ${b.count}\")\n            }\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"[{\\\"label\\\":\\\"tests\\\",\\\"count\\\":3},{\\\"label\\\":\\\"lint\\\",\\\"count\\\":0}]\"\n    match badge_lines(text) {\n        .Some(lines) => if lines.len() == 1u64 && lines[0] == \"tests: 3\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"badge_lines keeps only positive counts\" {\n    let text = \"[{\\\"label\\\":\\\"a\\\",\\\"count\\\":1},{\\\"label\\\":\\\"b\\\",\\\"count\\\":0},{\\\"label\\\":\\\"c\\\",\\\"count\\\":12}]\"\n    match badge_lines(text) {\n        .Some(lines) => {\n            assert lines.len() == 2u64\n            assert lines[0] == \"a: 1\"\n            assert lines[1] == \"c: 12\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"badge_lines handles an all-zero list\" {\n    match badge_lines(\"[{\\\"label\\\":\\\"x\\\",\\\"count\\\":0}]\") {\n        .Some(lines) => assert lines.len() == 0u64,\n        .None => assert false,\n    }\n}\n\ntest \"badge_lines rejects malformed JSON\" {\n    assert badge_lines(\"[{\\\"label\\\":\\\"x\\\"}]\") is .None\n    assert badge_lines(\"not json\") is .None\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_connection_target",
+  "title": "Build a connection target from TOML settings",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "config"
+  ],
+  "prompt": "Use the `toml` package's `parse`, `get_str` and `get_int` to write `target(text: str) -> Option<str>` that reads `host` (required string), `port` (required integer in 1..=65535) and optional `user` (string), returning `user@host:port` when `user` is present and `host:port` otherwise. Return `None` on invalid TOML, missing required keys, a wrong type or an out-of-range port. Call it from `main` and test user and non-user targets, table-scoped keys, bad ports and invalid input.",
+  "body": "pub fn target(text: str) -> Option<str> {\n    try {\n        let doc = toml.parse(text)?\n        let host = doc.get_str(\"host\")?\n        let port = doc.get_int(\"port\")?\n        if port < 1i64 || port > 65535i64 {\n            return Option.None\n        }\n        match doc.get_str(\"user\") {\n            .Some(user) => Option.Some(\"${user}@${host}:${port}\"),\n            .None => Option.Some(\"${host}:${port}\"),\n        }\n    } catch {\n        toml.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match target(\"host = \\\"db\\\"\\nport = 5432\\nuser = \\\"app\\\"\\n\") {\n        .Some(t) => if t == \"app@db:5432\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"target includes the user when present\" {\n    assert target(\"host = \\\"db\\\"\\nport = 5432\\nuser = \\\"app\\\"\\n\") == .Some(\"app@db:5432\")\n}\n\ntest \"target omits the user when absent\" {\n    assert target(\"host = \\\"cache\\\"\\nport = 6379\\n\") == .Some(\"cache:6379\")\n}\n\ntest \"target reads keys inside the root table only\" {\n    let text = \"host = \\\"api\\\"\\nport = 8080\\n[extra]\\nnote = \\\"x\\\"\\n\"\n    assert target(text) == .Some(\"api:8080\")\n    assert target(\"[server]\\nhost = \\\"api\\\"\\nport = 8080\\n\") is .None\n}\n\ntest \"target rejects bad ports, missing keys and invalid TOML\" {\n    assert target(\"host = \\\"db\\\"\\nport = 0\\n\") is .None\n    assert target(\"host = \\\"db\\\"\\nport = 70000\\n\") is .None\n    assert target(\"host = \\\"db\\\"\\nport = \\\"5432\\\"\\n\") is .None\n    assert target(\"host = \\\"db\\\"\\n\") is .None\n    assert target(\"host = \\\"db\\\"\\nport = \\\"\\n\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

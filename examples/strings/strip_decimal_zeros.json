@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "strip_decimal_zeros",
+  "title": "Remove trailing zeros from a decimal string",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "slices",
+    "numbers"
+  ],
+  "prompt": "Write `strip_decimal_zeros(num: str) -> str` that removes trailing zeros after the decimal point and also removes the point when no fraction digits remain; inputs without a point are returned unchanged. Call it from `main` and test padded decimals, whole numbers written with a point and plain integers.",
+  "body": "pub fn strip_decimal_zeros(num: str) -> str {\n    let n = num.len()\n    let dot: Option<u64> = .None\n    let i: u64 = 0\n    while i < n {\n        if num.byte(i) == '.' {\n            dot = .Some(i)\n            break\n        }\n        i += 1u64\n    }\n    if dot is .None {\n        return num.clone()\n    }\n    let point = dot ?? 0u64\n    let end = n\n    while end > point + 1u64 && num[end - 1u64..end] == \"0\" {\n        end -= 1u64\n    }\n    if end == point + 1u64 {\n        num[0..point].clone()\n    } else {\n        num[0..end].clone()\n    }\n}\n\npub fn main() -> u8 {\n    if strip_decimal_zeros(\"12.3400\") == \"12.34\" && strip_decimal_zeros(\"5.000\") == \"5\" { 0u8 } else { 1u8 }\n}\n\ntest \"trailing fraction zeros are dropped\" {\n    assert strip_decimal_zeros(\"12.3400\") == \"12.34\"\n    assert strip_decimal_zeros(\"0.10\") == \"0.1\"\n    assert strip_decimal_zeros(\"3.000001\") == \"3.000001\"\n}\n\ntest \"whole decimals lose the point and integers stay\" {\n    assert strip_decimal_zeros(\"5.000\") == \"5\"\n    assert strip_decimal_zeros(\"1.\") == \"1\"\n    assert strip_decimal_zeros(\"42\") == \"42\"\n    assert strip_decimal_zeros(\"0.0\") == \"0\"\n}\n"
+}

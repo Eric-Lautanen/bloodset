@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "parking_session",
+  "title": "Price a parking session with a struct",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "pricing"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct ParkingSession { start_min: u64, end_min: u64 }`. Write `ParkingSession.parked_minutes(s) -> u64`, `ParkingSession.billable_units(s) -> u64` where the first 30 minutes are free and each started 30-minute block after that is one unit, and `ParkingSession.fee_cents(s) -> u64` charging 100 cents per unit with a 2000-cent daily cap. Call all three from `main` and test free time, rounding up, the cap and reversed ranges.\"",
+  "body": "@derive(Copy, Eq)\npub struct ParkingSession {\n    pub start_min: u64,\n    pub end_min: u64,\n}\n\npub fn ParkingSession.parked_minutes(s: ParkingSession) -> u64 {\n    if s.end_min > s.start_min { s.end_min - s.start_min } else { 0u64 }\n}\n\npub fn ParkingSession.billable_units(s: ParkingSession) -> u64 {\n    let minutes = s.parked_minutes()\n    if minutes <= 30u64 {\n        0u64\n    } else {\n        (minutes - 30u64 + 29u64) / 30u64\n    }\n}\n\npub fn ParkingSession.fee_cents(s: ParkingSession) -> u64 {\n    let fee = s.billable_units() * 100u64\n    if fee > 2000u64 { 2000u64 } else { fee }\n}\n\npub fn main() -> u8 {\n    let short = ParkingSession { start_min: 0u64, end_min: 30u64 }\n    let long = ParkingSession { start_min: 0u64, end_min: 900u64 }\n    if short.fee_cents() == 0u64 && long.parked_minutes() == 900u64 && long.fee_cents() == 2000u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"first thirty minutes are free\" {\n    let s = ParkingSession { start_min: 10u64, end_min: 40u64 }\n    assert s.parked_minutes() == 30u64\n    assert s.billable_units() == 0u64\n    assert s.fee_cents() == 0u64\n}\n\ntest \"each started block bills one unit\" {\n    let s = ParkingSession { start_min: 0u64, end_min: 61u64 }\n    assert s.billable_units() == 2u64\n    assert s.fee_cents() == 200u64\n    let exact = ParkingSession { start_min: 0u64, end_min: 90u64 }\n    assert exact.billable_units() == 2u64\n}\n\ntest \"fee is capped at twenty units\" {\n    let day = ParkingSession { start_min: 0u64, end_min: 1500u64 }\n    assert day.billable_units() == 49u64\n    assert day.fee_cents() == 2000u64\n}\n\ntest \"reversed ranges cost nothing\" {\n    let bad = ParkingSession { start_min: 100u64, end_min: 50u64 }\n    assert bad.parked_minutes() == 0u64\n    assert bad.billable_units() == 0u64\n    assert bad.fee_cents() == 0u64\n}\n"
+}

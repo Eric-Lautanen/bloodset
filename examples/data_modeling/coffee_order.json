@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "coffee_order",
+  "title": "Modeling a coffee drink with enum and struct methods",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "methods"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum Size { Small, Medium, Large }` and `@derive(Copy, Eq) struct Drink { size: Size, iced: bool }`. Write `size_base_cents(size: Size) -> u64` returning 250, 350 and 450, `Drink.price_cents(d: Drink) -> u64` that adds 50 cents when iced, and `Drink.label(d: Drink) -> str` returning `<size> <hot|iced>` like `medium iced`. Call everything from `main` and test sizes, icing and labels.\"",
+  "body": "@derive(Copy, Eq)\npub enum Size {\n    Small,\n    Medium,\n    Large,\n}\n\n@derive(Copy, Eq)\npub struct Drink {\n    pub size: Size,\n    pub iced: bool,\n}\n\npub fn size_base_cents(size: Size) -> u64 {\n    match size {\n        .Small => 250u64,\n        .Medium => 350u64,\n        .Large => 450u64,\n    }\n}\n\npub fn Drink.price_cents(d: Drink) -> u64 {\n    let base = size_base_cents(d.size)\n    if d.iced { base + 50u64 } else { base }\n}\n\npub fn Drink.label(d: Drink) -> str {\n    let temp = if d.iced { \"iced\" } else { \"hot\" }\n    let name = match d.size {\n        .Small => \"small\",\n        .Medium => \"medium\",\n        .Large => \"large\",\n    }\n    \"${name} ${temp}\"\n}\n\npub fn main() -> u8 {\n    let medium_iced = Drink { size: .Medium, iced: true }\n    let small_hot = Drink { size: .Small, iced: false }\n    if medium_iced.price_cents() == 400u64 && small_hot.price_cents() == 250u64 && medium_iced.label() == \"medium iced\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"base price follows size\" {\n    assert size_base_cents(.Small) == 250u64\n    assert size_base_cents(.Medium) == 350u64\n    assert size_base_cents(.Large) == 450u64\n}\n\ntest \"icing adds fifty cents\" {\n    let hot = Drink { size: .Large, iced: false }\n    let iced = Drink { size: .Large, iced: true }\n    assert hot.price_cents() == 450u64\n    assert iced.price_cents() == 500u64\n}\n\ntest \"label combines size and temperature\" {\n    let small = Drink { size: .Small, iced: true }\n    let large = Drink { size: .Large, iced: false }\n    assert small.label() == \"small iced\"\n    assert large.label() == \"large hot\"\n}\n"
+}

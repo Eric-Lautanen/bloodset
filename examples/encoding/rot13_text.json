@@ -1,0 +1,9 @@
+{
+  "category": "encoding",
+  "slug": "rot13_text",
+  "title": "ROT13 letter rotation",
+  "difficulty": "beginner",
+  "tags": ["encoding", "cipher", "ascii"],
+  "prompt": "Write `rot13(text: str) -> str` that rotates ASCII letters by 13 places, keeping case, digits, spaces and punctuation unchanged. Call it from `main` and test a full sentence, that applying it twice restores the input, non-ASCII bytes pass through, and empty input.",
+  "body": "pub fn rot13(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 65u8 && b <= 90u8 {\n            out.push_byte(((b - 65u8 + 13u8) % 26u8) + 65u8)\n        } else if b >= 97u8 && b <= 122u8 {\n            out.push_byte(((b - 97u8 + 13u8) % 26u8) + 97u8)\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if rot13(\"Hello, World!\") == \"Uryyb, Jbeyq!\" && rot13(rot13(\"Blood 2026\")) == \"Blood 2026\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"rot13 encodes a mixed sentence\" {\n    assert rot13(\"Hello, World!\") == \"Uryyb, Jbeyq!\"\n    assert rot13(\"ABC xyz\") == \"NOP klm\"\n    assert rot13(\"Nn Gg\") == \"Aa Tt\"\n}\n\ntest \"rot13 is its own inverse\" {\n    let original = \"The quick brown fox jumps over 13 lazy dogs.\"\n    let once = rot13(original)\n    assert once != original\n    assert rot13(once) == original\n}\n\ntest \"digits, spaces, punctuation and empty input are preserved\" {\n    assert rot13(\"1234 !?.-_\") == \"1234 !?.-_\"\n    assert rot13(\"\") == \"\"\n    assert rot13(\"a\") == \"n\"\n    assert rot13(\"Z\") == \"M\"\n}\n"
+}

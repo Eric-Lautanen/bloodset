@@ -1,0 +1,9 @@
+{
+  "category": "text_data",
+  "slug": "format_host_port",
+  "title": "Format host and optional port with IPv6 brackets",
+  "difficulty": "beginner",
+  "tags": ["text_data", "url", "ipv6"],
+  "prompt": "Write `format_host_port(host: str, port: Option<u64>) -> str` that wraps a host containing `:` in square brackets, appends `:<port>` when a port exists and leaves plain hosts and missing ports untouched. Call it from `main` and test hostnames, IPv4, IPv6 with and without a port, and empty hosts.",
+  "body": "pub fn format_host_port(host: str, port: Option<u64>) -> str {\n    let has_colon = (host.find(\":\") ?? host.len()) < host.len()\n    let base: str = if has_colon { \"[${host}]\" } else { host.clone() }\n    match port {\n        .Some(p) => \"${base}:${p}\",\n        .None => base,\n    }\n}\n\npub fn main() -> u8 {\n    let a = format_host_port(\"example.com\", .Some(8080u64))\n    let b = format_host_port(\"2001:db8::1\", .None)\n    if a == \"example.com:8080\" && b == \"[2001:db8::1]\" { 0u8 } else { 1u8 }\n}\n\ntest \"hostnames and IPv4 addresses are not bracketed\" {\n    assert format_host_port(\"example.com\", .Some(443u64)) == \"example.com:443\"\n    assert format_host_port(\"example.com\", .None) == \"example.com\"\n    assert format_host_port(\"127.0.0.1\", .Some(80u64)) == \"127.0.0.1:80\"\n    assert format_host_port(\"127.0.0.1\", .None) == \"127.0.0.1\"\n}\n\ntest \"IPv6 hosts are bracketed\" {\n    assert format_host_port(\"2001:db8::1\", .Some(443u64)) == \"[2001:db8::1]:443\"\n    assert format_host_port(\"2001:db8::1\", .None) == \"[2001:db8::1]\"\n    assert format_host_port(\"::1\", .Some(8080u64)) == \"[::1]:8080\"\n    assert format_host_port(\"fe80::1\", .None) == \"[fe80::1]\"\n}\n\ntest \"empty hosts and port zero still format\" {\n    assert format_host_port(\"\", .None) == \"\"\n    assert format_host_port(\"\", .Some(0u64)) == \":0\"\n    assert format_host_port(\"host\", .Some(0u64)) == \"host:0\"\n}\n"
+}

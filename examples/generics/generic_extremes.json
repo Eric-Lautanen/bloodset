@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_extremes",
+  "title": "Return generic min and max in one pass",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "options"
+  ],
+  "prompt": "Write `extremes<T: std.Copy>(xs: Vec<T>, less: |T, T| -> bool) -> Option<(T, T)>` that returns `(minimum, maximum)` in one pass using `less`, or `None` for an empty vector. Call it from `main` with numbers and test values, a single element, the empty list and a reversed comparator.\"",
+  "body": "pub fn extremes<T: std.Copy>(xs: Vec<T>, less: |T, T| -> bool) -> Option<(T, T)> {\n    if xs.len() == 0u64 {\n        return .None\n    }\n    let lo = 0u64\n    let hi = 0u64\n    let i = 1u64\n    while i < xs.len() {\n        if less(xs[i], xs[lo]) {\n            lo = i\n        }\n        if less(xs[hi], xs[i]) {\n            hi = i\n        }\n        i += 1u64\n    }\n    .Some((xs[lo].clone(), xs[hi].clone()))\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [6u64, 2u64, 9u64, 4u64]\n    let span = extremes(xs, |a: u64, b: u64| -> bool { a < b })\n    if span == .Some((2u64, 9u64)) { 0u8 } else { 1u8 }\n}\n\ntest \"extremes returns min and max\" {\n    let xs: Vec<u64> = [4u64, 1u64, 8u64, 3u64]\n    assert extremes(xs, |a: u64, b: u64| -> bool { a < b }) == .Some((1u64, 8u64))\n}\n\ntest \"extremes handles single and empty vectors\" {\n    let one: Vec<u64> = [5u64]\n    assert extremes(one, |a: u64, b: u64| -> bool { a < b }) == .Some((5u64, 5u64))\n    let empty: Vec<u64> = []\n    assert extremes(empty, |a: u64, b: u64| -> bool { a < b }) is .None\n}\n\ntest \"extremes accepts a descending comparator\" {\n    let xs: Vec<u64> = [4u64, 1u64, 8u64, 3u64]\n    assert extremes(xs, |a: u64, b: u64| -> bool { a > b }) == .Some((8u64, 1u64))\n}\n"
+}

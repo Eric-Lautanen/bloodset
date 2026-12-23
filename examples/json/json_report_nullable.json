@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_report_nullable",
+  "title": "Encode and read nullable report summaries",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "derive",
+    "option"
+  ],
+  "prompt": "Define `Report { title: str, summary: Option<str>, passed: u64 }` with `@derive(std.Json)`, plus `encode_report(r: Report) -> str` using `std.json.encode` and `summary_length(text: str) -> Option<u64>` that decodes a report and returns the summary length (0 when the summary is null or missing), or `None` on bad JSON. Call both from `main` and test null and present summaries, missing fields and malformed input.",
+  "body": "@derive(std.Json)\npub struct Report {\n    pub title: str,\n    pub summary: Option<str>,\n    pub passed: u64,\n}\n\npub fn encode_report(r: Report) -> str {\n    std.json.encode(r)\n}\n\npub fn summary_length(text: str) -> Option<u64> {\n    try {\n        let r: Report = std.json.decode<Report>(text)?\n        match r.summary {\n            .Some(s) => Option.Some(s.len()),\n            .None => Option.Some(0u64),\n        }\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let none_text = encode_report(Report { title: \"t\", summary: .None, passed: 1u64 })\n    let some_text = encode_report(Report { title: \"t\", summary: .Some(\"ok\"), passed: 2u64 })\n    if none_text.contains(\"\\\"summary\\\":null\") && summary_length(some_text) is .Some(2) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"encode_report writes null for a missing summary\" {\n    let text = encode_report(Report { title: \"build\", summary: .None, passed: 3u64 })\n    assert text.contains(\"\\\"title\\\":\\\"build\\\"\")\n    assert text.contains(\"\\\"summary\\\":null\")\n    assert text.contains(\"\\\"passed\\\":3\")\n}\n\ntest \"encode_report writes present summaries as strings\" {\n    let text = encode_report(Report { title: \"build\", summary: .Some(\"all good\"), passed: 0u64 })\n    assert text.contains(\"\\\"summary\\\":\\\"all good\\\"\")\n}\n\ntest \"summary_length handles null, missing and malformed reports\" {\n    assert summary_length(\"{\\\"title\\\":\\\"a\\\",\\\"summary\\\":null,\\\"passed\\\":1}\") is .Some(0)\n    assert summary_length(\"{\\\"title\\\":\\\"a\\\",\\\"summary\\\":\\\"good\\\",\\\"passed\\\":1}\") is .Some(4)\n    assert summary_length(\"{\\\"title\\\":\\\"a\\\",\\\"passed\\\":1}\") is .Some(0)\n    assert summary_length(\"{\\\"title\\\":\\\"a\\\",\\\"summary\\\":5,\\\"passed\\\":1}\") is .None\n    assert summary_length(\"nope\") is .None\n}\n",
+  "engine": "vm"
+}

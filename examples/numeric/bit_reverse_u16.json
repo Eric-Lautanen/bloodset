@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "bit_reverse_u16",
+  "title": "Reverse the 16 bits of a value",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "bits",
+    "shift"
+  ],
+  "prompt": "Write `reverse16(x: u16) -> u16` that reverses the bit order by shifting bits one at a time into the result. Call it from `main` and test zero, all ones, single-bit values, a mixed pattern and that reversing twice restores the input.",
+  "body": "pub fn reverse16(x: u16) -> u16 {\n    let out = 0u16\n    let v = x\n    let i = 0u16\n    while i < 16u16 {\n        out = (out << 1u16) | (v & 1u16)\n        v >>= 1u16\n        i += 1u16\n    }\n    out\n}\n\npub fn main() -> u8 {\n    if reverse16(0x0001u16) == 0x8000u16 && reverse16(0x1234u16) == 0x2c48u16 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"reverse16 swaps the ends of the word\" {\n    assert reverse16(0x0000u16) == 0x0000u16\n    assert reverse16(0xffffu16) == 0xffffu16\n    assert reverse16(0x0001u16) == 0x8000u16\n    assert reverse16(0x8000u16) == 0x0001u16\n}\n\ntest \"reverse16 reverses mixed patterns\" {\n    assert reverse16(0x1234u16) == 0x2c48u16\n    assert reverse16(0x00ffu16) == 0xff00u16\n}\n\ntest \"reverse16 is an involution\" {\n    assert reverse16(reverse16(0x1234u16)) == 0x1234u16\n    assert reverse16(reverse16(0x8001u16)) == 0x8001u16\n    assert reverse16(reverse16(0xbeefu16)) == 0xbeefu16\n}\n",
+  "engine": "vm"
+}

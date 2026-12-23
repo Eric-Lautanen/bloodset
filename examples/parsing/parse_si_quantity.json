@@ -1,0 +1,14 @@
+{
+  "category": "parsing",
+  "slug": "parse_si_quantity",
+  "title": "Parse integer quantities with k, M and G suffixes",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "numbers",
+    "units"
+  ],
+  "prompt": "Write `parse_quantity(text: str) -> Option<u64>` that trims the input, accepts an unsigned integer with an optional suffix `k`/`K` (thousand), `M` (million) or `G` (billion), and returns the scaled value. Return `None` for empty input, a bare suffix, decimals, unknown suffixes or overflow. Call it from `main` and test each suffix, plain numbers, spaces, bad forms and overflow.",
+  "body": "pub fn parse_quantity(text: str) -> Option<u64> {\n    let t = text.trim()\n    if t.len() == 0u64 {\n        return Option.None\n    }\n    let last = t.byte(t.len() - 1u64)\n    let has_suffix = last == 'k' || last == 'K' || last == 'M' || last == 'G'\n    let digits: str = if has_suffix { t[0u64..t.len() - 1u64].clone() } else { t.clone() }\n    if digits.len() == 0u64 {\n        return Option.None\n    }\n    let mult = if last == 'k' || last == 'K' {\n        1_000u64\n    } else if last == 'M' {\n        1_000_000u64\n    } else if last == 'G' {\n        1_000_000_000u64\n    } else {\n        1u64\n    }\n    try {\n        let base = std.text.parse_u64(digits)?\n        Option.Some(base.checked_mul(mult)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match parse_quantity(\"12k\") {\n        .Some(n) => if n == 12_000u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_quantity scales each suffix\" {\n    assert parse_quantity(\"12k\") == .Some(12_000)\n    assert parse_quantity(\"5M\") == .Some(5_000_000)\n    assert parse_quantity(\"2G\") == .Some(2_000_000_000)\n    assert parse_quantity(\"42\") == .Some(42)\n}\n\ntest \"parse_quantity trims spaces and accepts uppercase K\" {\n    assert parse_quantity(\"  7K  \") == .Some(7_000)\n    assert parse_quantity(\"0k\") == .Some(0)\n}\n\ntest \"parse_quantity rejects bad forms and overflow\" {\n    assert parse_quantity(\"\") is .None\n    assert parse_quantity(\"   \") is .None\n    assert parse_quantity(\"k\") is .None\n    assert parse_quantity(\"12.5k\") is .None\n    assert parse_quantity(\"12T\") is .None\n    assert parse_quantity(\"-4k\") is .None\n    assert parse_quantity(\"99999999999999999999G\") is .None\n}\n",
+  "engine": "vm"
+}

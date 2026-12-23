@@ -1,0 +1,14 @@
+{
+  "category": "parsing",
+  "slug": "parse_time_range",
+  "title": "Parse HH:MM time ranges into minutes",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "time",
+    "validation"
+  ],
+  "prompt": "Write `parse_range(text: str) -> Option<(u64, u64)>` that parses ranges like `09:30-11:15` into `(start, end)` minutes after midnight. Accept optional spaces around the dash, require two-digit hours and minutes within a 24-hour clock, and reject ranges where the end is before the start. Use a private `parse_hhmm(text: str) -> Option<u64>` helper and test valid ranges, equal bounds, reversed ranges and malformed input.",
+  "body": "priv fn parse_hhmm(text: str) -> Option<u64> {\n    let parts = text.split(\":\")\n    if parts.len() != 2u64 || parts[0].len() != 2u64 || parts[1].len() != 2u64 {\n        return Option.None\n    }\n    try {\n        let h = std.text.parse_u64(parts[0])?\n        let m = std.text.parse_u64(parts[1])?\n        if h > 23u64 || m > 59u64 {\n            return Option.None\n        }\n        Option.Some(h * 60u64 + m)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn parse_range(text: str) -> Option<(u64, u64)> {\n    let parts = text.split(\"-\")\n    if parts.len() != 2u64 {\n        return Option.None\n    }\n    match parse_hhmm(parts[0].trim()) {\n        .Some(start) => match parse_hhmm(parts[1].trim()) {\n            .Some(end) => {\n                if end < start {\n                    return Option.None\n                }\n                Option.Some((start, end))\n            },\n            .None => Option.None,\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match parse_range(\"09:30-11:15\") {\n        .Some(span) => if span.0 == 570u64 && span.1 == 675u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_range converts both ends to minutes\" {\n    assert parse_range(\"00:00-01:00\") == .Some((0, 60))\n    assert parse_range(\"23:45-23:59\") == .Some((1425, 1439))\n}\n\ntest \"parse_range accepts spaces and equal bounds\" {\n    assert parse_range(\" 08:00 - 08:00 \") == .Some((480, 480))\n}\n\ntest \"parse_range rejects reversed and malformed ranges\" {\n    assert parse_range(\"11:00-09:00\") is .None\n    assert parse_range(\"9:00-10:00\") is .None\n    assert parse_range(\"24:00-24:30\") is .None\n    assert parse_range(\"09:60-10:00\") is .None\n    assert parse_range(\"09:00\") is .None\n    assert parse_range(\"09:00-10:00-11:00\") is .None\n    assert parse_range(\"aa:bb-cc:dd\") is .None\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "most_frequent_value",
+  "title": "Find the most frequent value in a vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vec",
+    "map"
+  ],
+  "prompt": "Write `most_frequent(xs: Vec<u64>) -> Option<u64>` that returns the value with the highest count, breaking ties by first appearance, and `None` for an empty vector. Call it from `main` and test a clear winner, a tie and empty input.",
+  "body": "pub fn most_frequent(xs: Vec<u64>) -> Option<u64> {\n    if xs.len() == 0u64 {\n        return .None\n    }\n    let counts: Map<u64, u64> = Map.new()\n    for x in xs {\n        let next = (counts.lookup(x) ?? 0u64) + 1u64\n        counts.insert(x, next)\n    }\n    let best = xs[0]\n    let best_count = counts.lookup(best) ?? 0u64\n    for x in xs {\n        let c = counts.lookup(x) ?? 0u64\n        if c > best_count {\n            best = x\n            best_count = c\n        }\n    }\n    .Some(best)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4, 1, 4, 2, 4, 1]\n    if most_frequent(xs) == .Some(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"the value with the highest count wins\" {\n    let xs: Vec<u64> = [4, 1, 4, 2, 4, 1]\n    assert most_frequent(xs) == .Some(4u64)\n    let ys: Vec<u64> = [7]\n    assert most_frequent(ys) == .Some(7u64)\n}\n\ntest \"ties keep first appearance and empty is None\" {\n    let tie: Vec<u64> = [2, 2, 5, 5, 9]\n    assert most_frequent(tie) == .Some(2u64)\n    let empty: Vec<u64> = []\n    assert most_frequent(empty) is .None\n}\n"
+}

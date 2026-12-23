@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "duplicate_content_files",
+  "title": "Report files whose bytes match an earlier file",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "walk",
+    "duplicates"
+  ],
+  "prompt": "Write `duplicate_content_files(root: str) -> Vec<str>` that walks a tree with `std.fs_ops.walk_dir`, reads each non-directory file in sorted path order, and returns the paths of files whose contents equal a file seen earlier. Call it from `main` and test identical files, files that only share names, and an empty tree.",
+  "body": "pub fn duplicate_content_files(root: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let entries = std.fs_ops.walk_dir(root)?\n    let paths: Vec<str> = []\n    for e in entries {\n        if !e.is_dir {\n            paths.push(e.path.clone())\n        }\n    }\n    paths.sort()\n    let seen: Map<str, bool> = Map.new()\n    let dups: Vec<str> = []\n    for p in paths {\n        let body = std.sys.Fs.read_text(p)?\n        if seen.lookup(body) ?? false {\n            dups.push(p.clone())\n        } else {\n            seen.insert(body, true)\n        }\n    }\n    dups\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.Fs.make_dir_all(\"/dir\")?\n            std.sys.write_text(\"/dir/a.txt\", \"same\")?\n            std.sys.write_text(\"/dir/b.txt\", \"same\")?\n            duplicate_content_files(\"/dir\")?.len() == 1u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"duplicate_content_files returns later copies only\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/t\")?\n        std.sys.write_text(\"/t/a.txt\", \"same\")?\n        std.sys.write_text(\"/t/b.txt\", \"different\")?\n        std.sys.write_text(\"/t/c.txt\", \"same\")?\n        std.sys.write_text(\"/t/d.txt\", \"same\")?\n        let dups = duplicate_content_files(\"/t\")?\n        assert dups.len() == 2u64\n        assert dups[0].ends_with(\"c.txt\")\n        assert dups[1].ends_with(\"d.txt\")\n    }\n}\n\ntest \"same names with different contents are not duplicates\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/u\")?\n        std.sys.write_text(\"/u/one.txt\", \"1\")?\n        std.sys.write_text(\"/u/two.txt\", \"2\")?\n        assert duplicate_content_files(\"/u\")?.len() == 0u64\n    }\n}\n\ntest \"an empty tree has no duplicates\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/none\")?\n        assert duplicate_content_files(\"/none\")?.len() == 0u64\n    }\n}\n"
+}

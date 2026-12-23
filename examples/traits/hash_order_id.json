@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "hash_order_id",
+  "title": "Custom Hash for an order id used as a Map key",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "hash",
+    "eq",
+    "custom-impl",
+    "map"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct OrderId { zone: u64, id: u64 }` and implement `std.Hash` by folding both fields with the FNV-1a prime using wrapping multiplication. Write `bucket_of(oid: OrderId, buckets: u64) -> u64` returning the hash modulo the bucket count, `count_ids(ids: Vec<OrderId>) -> Map<OrderId, u64>` and `count_of(counts: Map<OrderId, u64>, oid: OrderId) -> u64`. Call all of them from `main` and test hash consistency, bucket range and Map round-trips.\"",
+  "body": "@derive(Copy, Eq)\npub struct OrderId {\n    pub zone: u64,\n    pub id: u64,\n}\n\nimpl std.Hash for OrderId {\n    fn hash(v: Self) -> u64 {\n        let h = 14695981039346656037u64\n        h = (h ^ v.zone).wrapping_mul(1099511628211u64)\n        h = (h ^ v.id).wrapping_mul(1099511628211u64)\n        h\n    }\n}\n\npub fn bucket_of(oid: OrderId, buckets: u64) -> u64 {\n    if buckets == 0u64 { 0u64 } else { std.Hash.hash(oid) % buckets }\n}\n\npub fn count_ids(ids: Vec<OrderId>) -> Map<OrderId, u64> {\n    let counts: Map<OrderId, u64> = Map.new()\n    for oid in ids {\n        let key = OrderId { zone: oid.zone, id: oid.id }\n        let next = (counts.lookup(key) ?? 0u64) + 1u64\n        counts.insert(key, next)\n    }\n    counts\n}\n\npub fn count_of(counts: Map<OrderId, u64>, oid: OrderId) -> u64 {\n    counts.lookup(oid) ?? 0u64\n}\n\npub fn main() -> u8 {\n    let a = OrderId { zone: 1u64, id: 100u64 }\n    let ids: Vec<OrderId> = [a, OrderId { zone: 1u64, id: 200u64 }, a]\n    let counts = count_ids(ids)\n    if count_of(counts, a) == 2u64 && bucket_of(a, 16u64) == bucket_of(a, 16u64) && bucket_of(a, 16u64) < 16u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"equal ids hash identically\" {\n    let a = OrderId { zone: 7u64, id: 42u64 }\n    let b = OrderId { zone: 7u64, id: 42u64 }\n    assert a == b\n    assert std.Hash.hash(a) == std.Hash.hash(b)\n    assert bucket_of(a, 32u64) == bucket_of(b, 32u64)\n}\n\ntest \"zone and id both affect the hash\" {\n    let base = OrderId { zone: 1u64, id: 2u64 }\n    let swapped = OrderId { zone: 2u64, id: 1u64 }\n    assert std.Hash.hash(base) != std.Hash.hash(swapped)\n}\n\ntest \"buckets stay in range and handle zero\" {\n    let oid = OrderId { zone: 5u64, id: 99u64 }\n    assert bucket_of(oid, 8u64) < 8u64\n    assert bucket_of(oid, 1u64) == 0u64\n    assert bucket_of(oid, 0u64) == 0u64\n}\n\ntest \"custom Hash and Eq keys work in a Map\" {\n    let a = OrderId { zone: 3u64, id: 11u64 }\n    let b = OrderId { zone: 3u64, id: 12u64 }\n    let ids: Vec<OrderId> = [a, b, a, a]\n    let counts = count_ids(ids)\n    assert counts.len() == 2u64\n    assert count_of(counts, a) == 3u64\n    assert count_of(counts, b) == 1u64\n    assert count_of(counts, OrderId { zone: 9u64, id: 9u64 }) == 0u64\n}\n"
+}

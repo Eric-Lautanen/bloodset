@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "workout_sets",
+  "title": "Track workout sets and total volume",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "vec"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct WorkSet { reps: u64, weight_g: u64, done: bool }`. Write `WorkSet.volume(s) -> u64` returning `reps * weight_g` only for finished sets, `finish_set(mut s: WorkSet)` that marks a set done, and `total_volume(sets: Vec<WorkSet>) -> u64`. Call all of them from `main` and test unfinished sets, finished sets and the empty list.\"",
+  "body": "@derive(Copy, Eq)\npub struct WorkSet {\n    pub reps: u64,\n    pub weight_g: u64,\n    pub done: bool,\n}\n\npub fn WorkSet.volume(s: WorkSet) -> u64 {\n    if s.done { s.reps * s.weight_g } else { 0u64 }\n}\n\npub fn finish_set(mut s: WorkSet) {\n    s.done = true\n}\n\npub fn total_volume(sets: Vec<WorkSet>) -> u64 {\n    let total = 0u64\n    for s in sets {\n        total += s.volume()\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let bench = WorkSet { reps: 5u64, weight_g: 80_000u64, done: false }\n    let row = WorkSet { reps: 8u64, weight_g: 60_000u64, done: true }\n    finish_set(mut bench)\n    let sets: Vec<WorkSet> = [bench, row]\n    if bench.volume() == 400_000u64 && total_volume(sets) == 880_000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"volume counts only finished sets\" {\n    let planned = WorkSet { reps: 10u64, weight_g: 20_000u64, done: false }\n    let logged = WorkSet { reps: 10u64, weight_g: 20_000u64, done: true }\n    assert planned.volume() == 0u64\n    assert logged.volume() == 200_000u64\n}\n\ntest \"finish_set marks a set done in place\" {\n    let warmup = WorkSet { reps: 3u64, weight_g: 150_000u64, done: false }\n    finish_set(mut warmup)\n    assert warmup.done\n    assert warmup.volume() == 450_000u64\n}\n\ntest \"total_volume sums logged sets and ignores rest\" {\n    let sets: Vec<WorkSet> = [\n        WorkSet { reps: 5u64, weight_g: 10_000u64, done: true },\n        WorkSet { reps: 5u64, weight_g: 10_000u64, done: false },\n        WorkSet { reps: 2u64, weight_g: 25_000u64, done: true },\n    ]\n    assert total_volume(sets) == 100_000u64\n    let empty: Vec<WorkSet> = []\n    assert total_volume(empty) == 0u64\n}\n"
+}

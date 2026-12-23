@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_min_index",
+  "title": "Find the minimum index with a comparator closure",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "options",
+    "searching"
+  ],
+  "prompt": "Write `min_index<T: std.Copy>(xs: Vec<T>, less: |T, T| -> bool) -> Option<u64>` that returns the index of the smallest element under `less`, keeping the first index on ties and returning `None` for empty input. Call it from `main` for numbers and reverse order and test ties, single elements and empty input.\"",
+  "body": "pub fn min_index<T: std.Copy>(xs: Vec<T>, less: |T, T| -> bool) -> Option<u64> {\n    if xs.len() == 0u64 {\n        return .None\n    }\n    let best = 0u64\n    let i = 1u64\n    while i < xs.len() {\n        if less(xs[i], xs[best]) {\n            best = i\n        }\n        i += 1u64\n    }\n    .Some(best)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [9u64, 3u64, 7u64, 3u64]\n    let first = min_index(xs, |a: u64, b: u64| -> bool { a < b })\n    let largest = min_index(xs, |a: u64, b: u64| -> bool { a > b })\n    if first == .Some(1u64) && largest == .Some(0u64) { 0u8 } else { 1u8 }\n}\n\ntest \"min_index finds the smallest value index\" {\n    let xs: Vec<u64> = [8u64, 2u64, 5u64, 1u64]\n    assert min_index(xs, |a: u64, b: u64| -> bool { a < b }) == .Some(3u64)\n}\n\ntest \"min_index keeps the first index on ties\" {\n    let xs: Vec<u64> = [4u64, 2u64, 9u64, 2u64]\n    assert min_index(xs, |a: u64, b: u64| -> bool { a < b }) == .Some(1u64)\n    let empty: Vec<u64> = []\n    assert min_index(empty, |a: u64, b: u64| -> bool { a < b }) is .None\n}\n\ntest \"min_index works with a custom comparator\" {\n    let xs: Vec<i64> = [-5i64, 3i64, -2i64]\n    let by_abs = min_index(xs, |a: i64, b: i64| -> bool { abs(a) < abs(b) })\n    assert by_abs == .Some(2u64)\n}\n\npriv fn abs(x: i64) -> i64 {\n    if x < 0i64 { 0i64 - x } else { x }\n}\n"
+}

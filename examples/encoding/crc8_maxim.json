@@ -1,0 +1,9 @@
+{
+  "category": "encoding",
+  "slug": "crc8_maxim",
+  "title": "CRC-8/MAXIM checksum over bytes",
+  "difficulty": "intermediate",
+  "tags": ["encoding", "checksum", "crc"],
+  "prompt": "Implement `crc8(data: [u8]) -> u8` for CRC-8/MAXIM (reflected polynomial 0x8C, initial value 0x00, no final xor) and `crc8_text(text: str) -> u8` over UTF-8 bytes. Call them from `main` and test the standard check value 0xA1 for ASCII `123456789`, empty input, a single zero byte, and that changing one byte changes the checksum.",
+  "body": "pub fn crc8(data: [u8]) -> u8 {\n    let crc = 0u8\n    for b in data {\n        crc = crc ^ b\n        let i = 0u64\n        while i < 8u64 {\n            if (crc & 1u8) != 0u8 {\n                crc = (crc >> 1u8) ^ 0x8Cu8\n            } else {\n                crc = crc >> 1u8\n            }\n            i += 1u64\n        }\n    }\n    crc\n}\n\npub fn crc8_text(text: str) -> u8 {\n    crc8(std.bytes.of_str(text))\n}\n\npub fn main() -> u8 {\n    if crc8_text(\"123456789\") == 0xA1u8 && crc8_text(\"\") == 0u8 { 0u8 } else { 1u8 }\n}\n\ntest \"crc8 matches the MAXIM check value\" {\n    assert crc8_text(\"123456789\") == 0xA1u8\n    let bytes: [u8] = [49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8]\n    assert crc8(bytes) == 0xA1u8\n}\n\ntest \"empty and single byte inputs\" {\n    let none: [u8] = []\n    assert crc8(none) == 0u8\n    let zero: [u8] = [0u8]\n    assert crc8(zero) == 0u8\n    let one: [u8] = [1u8]\n    assert crc8(one) != 0u8\n}\n\ntest \"checksum is stable and sensitive to changes\" {\n    assert crc8_text(\"blood\") == crc8_text(\"blood\")\n    assert crc8_text(\"blood\") != crc8_text(\"blooD\")\n    assert crc8_text(\"blood\") != crc8_text(\"blood \")\n}\n"
+}

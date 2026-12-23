@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_triangle_kinds",
+  "title": "Classify triangle sides in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "classification"
+  ],
+  "prompt": "Define a private `kind(a: u64, b: u64, c: u64) -> u8` returning 0 for an invalid triangle, 3 for equilateral, 2 for isosceles and 1 for scalene. Write `kinds(sides: Vec<(u64, u64, u64)>) -> Vec<u8> needs { std.tasks.Tasks }` using `std.tasks.par_map`. Call it from `main` and test valid and invalid triples and empty input under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn kind(a: u64, b: u64, c: u64) -> u8 {\n    if a + b <= c || a + c <= b || b + c <= a {\n        0u8\n    } else if a == b && b == c {\n        3u8\n    } else if a == b || b == c || a == c {\n        2u8\n    } else {\n        1u8\n    }\n}\n\npub fn kinds(sides: Vec<(u64, u64, u64)>) -> Vec<u8> needs { std.tasks.Tasks } {\n    std.tasks.par_map(sides, |s: (u64, u64, u64)| -> u8 { kind(s.0, s.1, s.2) })\n}\n\npub fn main() -> u8 {\n    let sides: Vec<(u64, u64, u64)> = [(3u64, 3u64, 3u64), (3u64, 3u64, 4u64), (3u64, 4u64, 5u64)]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let out = kinds(sides)\n        out.len() == 3u64 && out[0] == 3u8 && out[1] == 2u8 && out[2] == 1u8\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"kinds classifies valid and invalid triangles\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let sides: Vec<(u64, u64, u64)> = [\n            (1u64, 1u64, 2u64),\n            (6u64, 6u64, 6u64),\n            (5u64, 5u64, 8u64),\n            (5u64, 6u64, 7u64),\n        ]\n        let out = kinds(sides)\n        assert out[0] == 0u8\n        assert out[1] == 3u8\n        assert out[2] == 2u8\n        assert out[3] == 1u8\n    }\n}\n\ntest \"kinds on empty input is empty\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<(u64, u64, u64)> = []\n        assert kinds(none).len() == 0u64\n    }\n}\n"
+}

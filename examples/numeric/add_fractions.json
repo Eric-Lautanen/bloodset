@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "add_fractions",
+  "title": "Add fractions and reduce the result",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "gcd",
+    "overflow"
+  ],
+  "prompt": "Write `add_fractions(n1: u64, d1: u64, n2: u64, d2: u64) -> Option<(u64, u64)>` that adds two non-negative fractions, reduces the result by their greatest common divisor and returns `(numerator, denominator)`. Return `None` for a zero denominator or overflow, use a private `gcd` helper, call it from `main` and test cancellation, zero numerators and failure cases.",
+  "body": "priv fn gcd(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    if x == 0u64 { 1u64 } else { x }\n}\n\npub fn add_fractions(n1: u64, d1: u64, n2: u64, d2: u64) -> Option<(u64, u64)> {\n    if d1 == 0u64 || d2 == 0u64 {\n        return Option.None\n    }\n    try {\n        let left = n1.checked_mul(d2)?\n        let right = n2.checked_mul(d1)?\n        let num = left.checked_add(right)?\n        let den = d1.checked_mul(d2)?\n        let g = gcd(num, den)\n        Option.Some((num / g, den / g))\n    } catch {\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match add_fractions(1u64, 2u64, 1u64, 3u64) {\n        .Some(sum) => if sum == (5u64, 6u64) { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"add_fractions reduces the sum\" {\n    assert add_fractions(1u64, 2u64, 1u64, 3u64) == .Some((5, 6))\n    assert add_fractions(1u64, 4u64, 1u64, 4u64) == .Some((1, 2))\n    assert add_fractions(2u64, 4u64, 1u64, 4u64) == .Some((3, 4))\n}\n\ntest \"add_fractions handles whole results and zero numerators\" {\n    assert add_fractions(1u64, 2u64, 1u64, 2u64) == .Some((1, 1))\n    assert add_fractions(0u64, 3u64, 0u64, 5u64) == .Some((0, 1))\n    assert add_fractions(0u64, 3u64, 2u64, 6u64) == .Some((1, 3))\n}\n\ntest \"add_fractions rejects zero denominators and overflow\" {\n    assert add_fractions(1u64, 0u64, 1u64, 2u64) is .None\n    assert add_fractions(1u64, 2u64, 1u64, 0u64) is .None\n    assert add_fractions(std.u64.MAX, 1u64, 1u64, 1u64) is .None\n    assert add_fractions(1u64, std.u64.MAX, 1u64, std.u64.MAX) is .None\n}\n",
+  "engine": "vm"
+}

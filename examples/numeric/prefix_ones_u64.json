@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "prefix_ones_u64",
+  "title": "Count leading and longest runs of one bits",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bits",
+    "bit-intrinsics"
+  ],
+  "prompt": "Write `leading_ones(x: u64) -> u64` using `std.u64.leading_zeros` on the inverted bits, and `longest_one_run(x: u64) -> u64` that repeatedly folds `n & (n >> 1)` and counts iterations. Call both from `main` and test zero, all ones, single-bit values and mixed patterns.",
+  "body": "pub fn leading_ones(x: u64) -> u64 {\n    std.u64.leading_zeros(std.u64.MAX ^ x)\n}\n\npub fn longest_one_run(x: u64) -> u64 {\n    let n = x\n    let count = 0u64\n    while n != 0u64 {\n        n &= n >> 1u64\n        count += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if leading_ones(0xE000_0000_0000_0000u64) == 3u64 && longest_one_run(0b10111u64) == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"leading_ones counts the top run of ones\" {\n    assert leading_ones(0u64) == 0u64\n    assert leading_ones(1u64) == 0u64\n    assert leading_ones(0x8000_0000_0000_0000u64) == 1u64\n    assert leading_ones(0xE000_0000_0000_0000u64) == 3u64\n    assert leading_ones(std.u64.MAX) == 64u64\n    assert leading_ones(std.u64.MAX - 1u64) == 63u64\n}\n\ntest \"longest_one_run finds the widest run anywhere\" {\n    assert longest_one_run(0u64) == 0u64\n    assert longest_one_run(1u64) == 1u64\n    assert longest_one_run(0b10111u64) == 3u64\n    assert longest_one_run(0b111_0000u64) == 3u64\n    assert longest_one_run(0b1101_1110u64) == 4u64\n    assert longest_one_run(std.u64.MAX) == 64u64\n}\n",
+  "engine": "vm"
+}

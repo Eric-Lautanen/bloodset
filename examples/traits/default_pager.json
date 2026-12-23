@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "default_pager",
+  "title": "Default pager config with an enum field",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "custom-impl",
+    "enums"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum SortOrder { NewestFirst, OldestFirst }` and `@derive(Copy, Eq) struct Pager { page_size: u64, order: SortOrder }`. Implement `std.Default` returning page size 20 with `NewestFirst`. Write `Pager.with_page_size`, `Pager.toggled` that flips the sort order, and `Pager.page_count(p, total) -> u64` rounding up and returning 0 for no items. Call all of them from `main` and test defaults, builders, counts and the empty list.\"",
+  "body": "@derive(Copy, Eq)\npub enum SortOrder {\n    NewestFirst,\n    OldestFirst,\n}\n\n@derive(Copy, Eq)\npub struct Pager {\n    pub page_size: u64,\n    pub order: SortOrder,\n}\n\nimpl std.Default for Pager {\n    fn default() -> Self {\n        Pager { page_size: 20u64, order: SortOrder.NewestFirst }\n    }\n}\n\npub fn Pager.with_page_size(p: Pager, page_size: u64) -> Pager {\n    Pager { page_size, ..p }\n}\n\npub fn Pager.toggled(p: Pager) -> Pager {\n    let order = match p.order {\n        .NewestFirst => SortOrder.OldestFirst,\n        .OldestFirst => SortOrder.NewestFirst,\n    }\n    Pager { order, ..p }\n}\n\npub fn Pager.page_count(p: Pager, total: u64) -> u64 {\n    if total == 0u64 || p.page_size == 0u64 {\n        0u64\n    } else {\n        (total + p.page_size - 1u64) / p.page_size\n    }\n}\n\npub fn main() -> u8 {\n    let base: Pager = std.Default.default()\n    let small = base.with_page_size(10u64).toggled()\n    if base.page_size == 20u64 && base.order == .NewestFirst && small.order == .OldestFirst && small.page_count(25u64) == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"default pager has twenty items and newest first\" {\n    let p: Pager = std.Default.default()\n    assert p.page_size == 20u64\n    assert p.order == .NewestFirst\n}\n\ntest \"builders update one field each\" {\n    let base: Pager = std.Default.default()\n    let wide = base.with_page_size(50u64)\n    assert wide.page_size == 50u64 && wide.order == .NewestFirst\n    let flipped = base.toggled()\n    assert flipped.page_size == 20u64 && flipped.order == .OldestFirst\n    assert flipped.toggled().order == .NewestFirst\n    assert base.page_size == 20u64\n}\n\ntest \"page_count rounds up and handles zero\" {\n    let p: Pager = std.Default.default()\n    assert p.page_count(0u64) == 0u64\n    assert p.page_count(1u64) == 1u64\n    assert p.page_count(20u64) == 1u64\n    assert p.page_count(21u64) == 2u64\n    assert p.page_count(100u64) == 5u64\n    let zero = Pager { page_size: 0u64, order: SortOrder.NewestFirst }\n    assert zero.page_count(10u64) == 0u64\n}\n"
+}

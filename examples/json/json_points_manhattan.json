@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "json_points_manhattan",
+  "title": "Sum Manhattan path length from a JSON point list",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "derive",
+    "signed",
+    "geometry"
+  ],
+  "prompt": "Define `Point { x: i64, y: i64 }` with `@derive(Copy, std.Json)` and write `path_length(text: str) -> Option<i64>` that decodes a JSON array of points and returns the total Manhattan distance between consecutive points, or `None` on bad JSON. Call it from `main` and test a multi-point path, a single point, an empty array, negative coordinates and malformed input.",
+  "body": "@derive(Copy, std.Json)\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}\n\npub fn path_length(text: str) -> Option<i64> {\n    try {\n        let pts: Vec<Point> = std.json.decode<Vec<Point>>(text)?\n        let total = 0i64\n        let i = 1u64\n        while i < pts.len() {\n            let dx = pts[i].x - pts[i - 1u64].x\n            let dy = pts[i].y - pts[i - 1u64].y\n            let ax = if dx < 0i64 { 0i64 - dx } else { dx }\n            let ay = if dy < 0i64 { 0i64 - dy } else { dy }\n            total += ax + ay\n            i += 1u64\n        }\n        Option.Some(total)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match path_length(\"[{\\\"x\\\":0,\\\"y\\\":0},{\\\"x\\\":3,\\\"y\\\":4}]\") {\n        .Some(d) => if d == 7i64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"path_length sums Manhattan steps between points\" {\n    let text = \"[{\\\"x\\\":0,\\\"y\\\":0},{\\\"x\\\":3,\\\"y\\\":4},{\\\"x\\\":3,\\\"y\\\":1}]\"\n    assert path_length(text) is .Some(10)\n}\n\ntest \"path_length handles negative coordinates\" {\n    let text = \"[{\\\"x\\\":-2,\\\"y\\\":-3},{\\\"x\\\":1,\\\"y\\\":1}]\"\n    assert path_length(text) is .Some(7)\n}\n\ntest \"path_length returns zero for short or empty lists\" {\n    assert path_length(\"[]\") is .Some(0)\n    assert path_length(\"[{\\\"x\\\":5,\\\"y\\\":-5}]\") is .Some(0)\n}\n\ntest \"path_length rejects malformed and wrongly typed JSON\" {\n    assert path_length(\"not json\") is .None\n    assert path_length(\"[{\\\"x\\\":1}]\") is .None\n    assert path_length(\"[{\\\"x\\\":1,\\\"y\\\":\\\"2\\\"}]\") is .None\n}\n",
+  "engine": "vm"
+}

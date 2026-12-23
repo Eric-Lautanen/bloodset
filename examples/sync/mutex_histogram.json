@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "mutex_histogram",
+  "title": "Build a numeric histogram behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "maps",
+    "histogram"
+  ],
+  "prompt": "Write `bump(m: Mutex<Map<u64, u64>>, bucket: u64)` that increments the count for one bucket under `m.with { mut counts => ... }`, `bump_all(m, buckets: Vec<u64>)` that bumps each bucket, and `count_of(m, bucket) -> u64` that reads one count with a zero default. Test repeated buckets, missing buckets and an empty input list.",
+  "body": "pub fn bump(m: Mutex<Map<u64, u64>>, bucket: u64) {\n    m.with { mut counts => {\n        let next = (counts.lookup(bucket) ?? 0u64) + 1u64\n        counts.insert(bucket, next)\n    } }\n}\n\npub fn bump_all(m: Mutex<Map<u64, u64>>, buckets: Vec<u64>) {\n    for b in buckets {\n        bump(m, b)\n    }\n}\n\npub fn count_of(m: Mutex<Map<u64, u64>>, bucket: u64) -> u64 {\n    m.with { counts => counts.lookup(bucket) ?? 0u64 }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Map<u64, u64>> = Mutex.new(Map.new())\n    let buckets: Vec<u64> = [1u64, 2u64, 1u64]\n    bump_all(m, buckets)\n    let one = count_of(m, 1u64)\n    let _ = Mutex.into_inner(move m)\n    if one == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bump_all records every bucket under the lock\" {\n    let m: Mutex<Map<u64, u64>> = Mutex.new(Map.new())\n    let buckets: Vec<u64> = [10u64, 20u64, 10u64, 10u64, 30u64]\n    bump_all(m, buckets)\n    assert count_of(m, 10u64) == 3u64\n    assert count_of(m, 20u64) == 1u64\n    assert count_of(m, 30u64) == 1u64\n    assert count_of(m, 99u64) == 0u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"an empty input leaves the histogram untouched\" {\n    let m: Mutex<Map<u64, u64>> = Mutex.new(Map.new())\n    let none: Vec<u64> = []\n    bump_all(m, none)\n    assert count_of(m, 0u64) == 0u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

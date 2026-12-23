@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "matrix_boundary_sum",
+  "title": "Sum the border cells of a matrix",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "matrix",
+    "vec"
+  ],
+  "prompt": "Write `boundary_sum(grid: Vec<Vec<u64>>) -> u64` that adds every cell on the outer border of a rectangular matrix, counting corner cells once. Call it from `main` and test a 3x3 grid, a single row, a single column and an empty matrix.",
+  "body": "pub fn boundary_sum(grid: Vec<Vec<u64>>) -> u64 {\n    let rows = grid.len()\n    if rows == 0u64 {\n        return 0u64\n    }\n    let cols = grid[0].len()\n    if cols == 0u64 {\n        return 0u64\n    }\n    let total: u64 = 0\n    let r: u64 = 0\n    while r < rows {\n        let c: u64 = 0\n        while c < cols {\n            if r == 0u64 || r == rows - 1u64 || c == 0u64 || c == cols - 1u64 {\n                total += grid[r][c]\n            }\n            c += 1u64\n        }\n        r += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let a: Vec<u64> = [1, 2, 3]\n    let b: Vec<u64> = [4, 5, 6]\n    let c: Vec<u64> = [7, 8, 9]\n    let g: Vec<Vec<u64>> = [a, b, c]\n    if boundary_sum(g) == 40u64 { 0u8 } else { 1u8 }\n}\n\ntest \"border cells of a square grid are summed\" {\n    let a: Vec<u64> = [1, 2, 3]\n    let b: Vec<u64> = [4, 5, 6]\n    let c: Vec<u64> = [7, 8, 9]\n    let g: Vec<Vec<u64>> = [a, b, c]\n    assert boundary_sum(g) == 40u64\n}\n\ntest \"single row, single column and empty grid\" {\n    let row: Vec<u64> = [2, 4, 6, 8]\n    let single_row: Vec<Vec<u64>> = [row]\n    assert boundary_sum(single_row) == 20u64\n    let r1: Vec<u64> = [5]\n    let r2: Vec<u64> = [7]\n    let col: Vec<Vec<u64>> = [r1, r2]\n    assert boundary_sum(col) == 12u64\n    let empty: Vec<Vec<u64>> = []\n    assert boundary_sum(empty) == 0u64\n}\n"
+}

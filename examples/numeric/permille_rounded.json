@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "permille_rounded",
+  "title": "Compute rounded per-mille ratios with overflow checks",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "rounding",
+    "overflow"
+  ],
+  "prompt": "Write `permille_rounded(part: u64, whole: u64) -> Option<u64>` that returns `part / whole` in per-mille rounded half-up, using `checked_mul` and `checked_add` and returning `None` when `whole` is zero or the arithmetic overflows. Call it from `main` and test exact ratios, rounding up and down, ratios above one and edge cases.",
+  "body": "pub fn permille_rounded(part: u64, whole: u64) -> Option<u64> {\n    if whole == 0u64 {\n        return Option.None\n    }\n    try {\n        let scaled = part.checked_mul(1000u64)?\n        let rounded = scaled.checked_add(whole / 2u64)?\n        Option.Some(rounded / whole)\n    } catch {\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match permille_rounded(1u64, 4u64) {\n        .Some(v) => if v == 250u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"permille_rounded handles exact ratios\" {\n    assert permille_rounded(1u64, 4u64) == .Some(250)\n    assert permille_rounded(1u64, 2u64) == .Some(500)\n    assert permille_rounded(0u64, 7u64) == .Some(0)\n    assert permille_rounded(5u64, 5u64) == .Some(1000)\n}\n\ntest \"permille_rounded rounds to the nearest unit\" {\n    assert permille_rounded(1u64, 3u64) == .Some(333)\n    assert permille_rounded(2u64, 3u64) == .Some(667)\n}\n\ntest \"permille_rounded allows ratios above one\" {\n    assert permille_rounded(3u64, 2u64) == .Some(1500)\n}\n\ntest \"permille_rounded rejects zero denominators and overflow\" {\n    assert permille_rounded(1u64, 0u64) is .None\n    assert permille_rounded(std.u64.MAX, 1u64) is .None\n}\n",
+  "engine": "vm"
+}

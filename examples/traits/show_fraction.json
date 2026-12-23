@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "show_fraction",
+  "title": "Render reduced fractions with a custom std.Show impl",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl",
+    "math"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct Fraction { num: u64, den: u64 }` and implement `std.Show` to reduce the fraction by its greatest common divisor, print whole numbers without a denominator, print `0` for zero numerators and `n/a` for a zero denominator. Write `show_fraction(num: u64, den: u64) -> str` calling `std.text.show`. Call it from `main` and test reduction, whole numbers, zero and interpolation.\"",
+  "body": "@derive(Copy, Eq)\npub struct Fraction {\n    pub num: u64,\n    pub den: u64,\n}\n\npriv fn gcd(a0: u64, b0: u64) -> u64 {\n    let a = a0\n    let b = b0\n    while b != 0u64 {\n        let next = a % b\n        a = b\n        b = next\n    }\n    a\n}\n\nimpl std.Show for Fraction {\n    fn show(x: Self, mut s: str) {\n        if x.den == 0u64 {\n            s.push(\"n/a\")\n        } else if x.num == 0u64 {\n            s.push(\"0\")\n        } else {\n            let g = gcd(x.num, x.den)\n            let n = x.num / g\n            let d = x.den / g\n            s.push_u64(n)\n            if d != 1u64 {\n                s.push(\"/\")\n                s.push_u64(d)\n            }\n        }\n    }\n}\n\npub fn show_fraction(num: u64, den: u64) -> str {\n    std.text.show(Fraction { num, den })\n}\n\npub fn main() -> u8 {\n    let half = Fraction { num: 2u64, den: 4u64 }\n    if show_fraction(2u64, 4u64) == \"1/2\" && show_fraction(6u64, 3u64) == \"2\" && \"${half}\" == \"1/2\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"show reduces fractions by the gcd\" {\n    assert show_fraction(6u64, 8u64) == \"3/4\"\n    assert show_fraction(10u64, 15u64) == \"2/3\"\n    assert show_fraction(7u64, 7u64) == \"1\"\n}\n\ntest \"show prints whole numbers without a denominator\" {\n    assert show_fraction(8u64, 2u64) == \"4\"\n    assert show_fraction(1u64, 1u64) == \"1\"\n    assert show_fraction(0u64, 5u64) == \"0\"\n}\n\ntest \"zero denominators are not a number\" {\n    assert show_fraction(5u64, 0u64) == \"n/a\"\n    assert show_fraction(0u64, 0u64) == \"n/a\"\n}\n\ntest \"custom Show works with std.text.show and interpolation\" {\n    let f = Fraction { num: 9u64, den: 12u64 }\n    assert std.text.show(f) == \"3/4\"\n    assert \"ratio $f\" == \"ratio 3/4\"\n}\n"
+}

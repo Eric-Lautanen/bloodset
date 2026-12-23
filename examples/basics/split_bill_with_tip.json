@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "split_bill_with_tip",
+  "title": "Split a bill with tip among people",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "money"
+  ],
+  "prompt": "Write `split_bill(total: u64, tip_percent: u64, people: u64) -> u64` that adds an integer-percent tip, divides by the number of people and returns 0 when there are no people. Call it from `main` and test tipping, zero tip and a zero group size.",
+  "body": "pub fn split_bill(total: u64, tip_percent: u64, people: u64) -> u64 {\n    if people == 0u64 {\n        return 0u64\n    }\n    let tip = (total * tip_percent) / 100u64\n    let grand = total + tip\n    grand / people\n}\n\npub fn main() -> u8 {\n    if split_bill(100u64, 20u64, 4u64) == 30u64 { 0u8 } else { 1u8 }\n}\n\ntest \"tip is added before splitting\" {\n    assert split_bill(100u64, 20u64, 4u64) == 30u64\n    assert split_bill(50u64, 10u64, 1u64) == 55u64\n    assert split_bill(80u64, 0u64, 2u64) == 40u64\n}\n\ntest \"empty groups cost nothing\" {\n    assert split_bill(120u64, 15u64, 0u64) == 0u64\n    assert split_bill(0u64, 20u64, 3u64) == 0u64\n}\n"
+}

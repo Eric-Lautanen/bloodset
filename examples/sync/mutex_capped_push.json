@@ -1,0 +1,14 @@
+{
+  "category": "sync",
+  "slug": "mutex_capped_push",
+  "title": "Push into a capped vector behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "vec",
+    "capacity"
+  ],
+  "prompt": "Write `try_push(m: Mutex<Vec<u64>>, cap: u64, v: u64) -> bool` that appends only while the vector holds fewer than `cap` items and returns whether it appended, and `reset(m: Mutex<Vec<u64>>) -> u64` that clears the vector with `std.mem.replace` and returns how many items were dropped. Test filling to capacity, refusing extra pushes, resetting to make room again and resetting an empty vector.",
+  "body": "pub fn try_push(m: Mutex<Vec<u64>>, cap: u64, v: u64) -> bool {\n    m.with { mut items => {\n        if items.len() < cap {\n            items.push(v)\n            true\n        } else {\n            false\n        }\n    } }\n}\n\npub fn reset(m: Mutex<Vec<u64>>) -> u64 {\n    m.with { mut items => {\n        let empty: Vec<u64> = []\n        let old = std.mem.replace(mut items, empty)\n        old.len()\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    let first = try_push(m, 2u64, 10u64)\n    let second = try_push(m, 2u64, 20u64)\n    let third = try_push(m, 2u64, 30u64)\n    let dropped = reset(m)\n    let again = try_push(m, 2u64, 40u64)\n    let _ = Mutex.into_inner(move m)\n    if first && second && !third && dropped == 2u64 && again { 0u8 } else { 1u8 }\n}\n\ntest \"try_push stops at capacity and reset frees the slots\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    assert try_push(m, 2u64, 1u64)\n    assert try_push(m, 2u64, 2u64)\n    assert !try_push(m, 2u64, 3u64)\n    assert m.with { items => items.len() } == 2u64\n    assert reset(m) == 2u64\n    assert m.with { items => items.len() } == 0u64\n    assert try_push(m, 2u64, 4u64)\n    assert m.with { items => items.len() } == 1u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"reset on an empty vector drops nothing\" {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    assert reset(m) == 0u64\n    assert !try_push(m, 0u64, 5u64)\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

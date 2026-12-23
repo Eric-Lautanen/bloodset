@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "luhn_check",
+  "title": "Luhn checksum validation for card-like numbers",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "strings",
+    "checksum"
+  ],
+  "prompt": "Write `luhn_valid(number: str) -> bool` that checks a string of decimal digits with the Luhn checksum: double every second digit from the right and subtract 9 when the doubled value exceeds 9, then require the total to be divisible by 10. Return false for empty input or non-digit characters. Call it from `main` and test valid and invalid numbers.",
+  "body": "pub fn luhn_valid(number: str) -> bool {\n    if number.len() == 0u64 {\n        return false\n    }\n    let sum: u64 = 0\n    let from_right: u64 = 0\n    let pos = number.len()\n    while pos > 0u64 {\n        let b = number.byte(pos - 1u64)\n        if b < '0' || b > '9' {\n            return false\n        }\n        let digit = (b - '0').to_u64()\n        if from_right % 2u64 == 1u64 {\n            let doubled = digit * 2u64\n            if doubled > 9u64 {\n                sum += doubled - 9u64\n            } else {\n                sum += doubled\n            }\n        } else {\n            sum += digit\n        }\n        from_right += 1u64\n        pos -= 1u64\n    }\n    sum % 10u64 == 0u64\n}\n\npub fn main() -> u8 {\n    if luhn_valid(\"79927398713\") && !luhn_valid(\"79927398710\") { 0u8 } else { 1u8 }\n}\n\ntest \"known Luhn numbers validate\" {\n    assert luhn_valid(\"79927398713\")\n    assert luhn_valid(\"0000000000\")\n    assert luhn_valid(\"17893729974\")\n}\n\ntest \"wrong check digit and bad input fail\" {\n    assert !luhn_valid(\"79927398710\")\n    assert !luhn_valid(\"79927398714\")\n    assert !luhn_valid(\"\")\n    assert !luhn_valid(\"7992-7398-713\")\n    assert !luhn_valid(\"abc\")\n}\n"
+}

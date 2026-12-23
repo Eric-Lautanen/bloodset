@@ -1,0 +1,14 @@
+{
+  "category": "io_files",
+  "slug": "dedupe_file_lines",
+  "title": "Remove duplicate lines from a file in order",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines",
+    "sets"
+  ],
+  "prompt": "Write `dedupe_lines(path: str, out_path: str) -> u64` that reads a MemFs file, keeps the first occurrence of each non-empty line in input order, writes the remaining lines joined by newlines to `out_path`, and returns the number of kept lines. Call it from `main` and test duplicates, empty lines and a file with no duplicates.",
+  "body": "pub fn dedupe_lines(path: str, out_path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    let seen: Map<str, bool> = Map.new()\n    let kept: Vec<str> = []\n    for line in text.split(\"\\n\") {\n        if line.len() > 0u64 && !(seen.lookup(line) ?? false) {\n            seen.insert(line.clone(), true)\n            kept.push(line.clone())\n        }\n    }\n    let count = kept.len()\n    std.sys.write_text(out_path, std.text.join(kept, \"\\n\"))?\n    count\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/in.txt\", \"red\\nblue\\nred\\ngreen\\nblue\")?\n            dedupe_lines(\"/in.txt\", \"/out.txt\")? == 3u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"dedupe_lines keeps first occurrences in order\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/dup.txt\", \"b\\na\\nb\\nc\\na\")?\n        assert dedupe_lines(\"/dup.txt\", \"/clean.txt\")? == 3u64\n        assert std.sys.Fs.read_text(\"/clean.txt\")? == \"b\\na\\nc\"\n    }\n}\n\ntest \"dedupe_lines drops blank lines\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/spaced.txt\", \"x\\n\\nx\\n\\ny\")?\n        assert dedupe_lines(\"/spaced.txt\", \"/out.txt\")? == 2u64\n        assert std.sys.Fs.read_text(\"/out.txt\")? == \"x\\ny\"\n    }\n}\n\ntest \"a file without duplicates is copied as is\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/uniq.txt\", \"one\\ntwo\\nthree\")?\n        assert dedupe_lines(\"/uniq.txt\", \"/copy.txt\")? == 3u64\n        assert std.sys.Fs.read_text(\"/copy.txt\")? == \"one\\ntwo\\nthree\"\n    }\n}\n"
+}

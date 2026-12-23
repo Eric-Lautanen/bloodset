@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_checklist_items",
+  "title": "Parse Markdown task list checkboxes",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "parsing"
+  ],
+  "prompt": "Write `checklist(markdown: str) -> Vec<(bool, str)>` that scans lines after trimming and returns `(checked, text)` for each task item written as `- [ ] text` or `- [x] text` (accept `[X]` too), ignoring other lines. Call it from `main` and test open and done items, uppercase `X`, indented items, plain bullets and headings.",
+  "body": "pub fn checklist(markdown: str) -> Vec<(bool, str)> {\n    let out: Vec<(bool, str)> = []\n    for line in markdown.split(\"\\n\") {\n        let t = line.trim()\n        if t.starts_with(\"- [ ] \") {\n            out.push((false, t[6u64..t.len()].clone()))\n        } else if t.starts_with(\"- [x] \") || t.starts_with(\"- [X] \") {\n            out.push((true, t[6u64..t.len()].clone()))\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let doc = \"- [x] build\\n- [ ] test\\n\"\n    let items = checklist(doc)\n    if items.len() == 2u64 && items[0].0 && items[0].1 == \"build\" && !items[1].0 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"checklist reads done and open items\" {\n    let items = checklist(\"- [x] done\\n- [ ] todo\\n\")\n    assert items.len() == 2u64\n    assert items[0].0 == true && items[0].1 == \"done\"\n    assert items[1].0 == false && items[1].1 == \"todo\"\n}\n\ntest \"checklist accepts uppercase X and indentation\" {\n    let items = checklist(\"  - [X] indented\\n\")\n    assert items.len() == 1u64\n    assert items[0].0 == true && items[0].1 == \"indented\"\n}\n\ntest \"checklist ignores other markdown lines\" {\n    let doc = \"# Title\\n- plain bullet\\n* [ ] star\\n- [ ]no space\\n- [ ] real\\n\"\n    let items = checklist(doc)\n    assert items.len() == 1u64\n    assert items[0].0 == false && items[0].1 == \"real\"\n}\n",
+  "engine": "vm"
+}

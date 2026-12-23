@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "dir_tree_lines",
+  "title": "Render a directory walk as an indented outline",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "walk",
+    "formatting"
+  ],
+  "prompt": "Write `tree_lines(root: str) -> Vec<str>` that walks a tree with `std.fs_ops.walk_dir` and produces one line per entry: two spaces of indentation per nesting level below the first, the entry's file name (splitting on both `/` and `\\`), and a trailing `/` for directories. Sort the lines and call the function from `main`; test a nested tree, a flat directory and an empty directory.",
+  "body": "priv fn leaf(path: str) -> str {\n    let start = 0u64\n    let i = 0u64\n    while i < path.len() {\n        let ch = path[i..i + 1u64]\n        if ch == \"/\" || ch == \"\\\\\" {\n            start = i + 1u64\n        }\n        i += 1u64\n    }\n    \"${path[start..]}\"\n}\n\npub fn tree_lines(root: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {\n    let entries = std.fs_ops.walk_dir(root)?\n    let lines: Vec<str> = []\n    for e in entries {\n        let name = leaf(e.path)\n        let indent = \"\"\n        let d = 1u32\n        while d < e.depth {\n            indent = \"${indent}  \"\n            d += 1u32\n        }\n        let suffix = if e.is_dir { \"/\" } else { \"\" }\n        lines.push(\"${indent}${name}${suffix}\")\n    }\n    lines.sort()\n    lines\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.Fs.make_dir_all(\"/p/sub\")?\n            std.sys.write_text(\"/p/readme.txt\", \"r\")?\n            std.sys.write_text(\"/p/sub/lib.blood\", \"l\")?\n            let lines = tree_lines(\"/p\")?\n            lines.len() == 3u64\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"tree_lines indents nested entries and marks directories\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/p/src\")?\n        std.sys.write_text(\"/p/main.blood\", \"m\")?\n        std.sys.write_text(\"/p/src/lib.blood\", \"l\")?\n        let lines = tree_lines(\"/p\")?\n        assert lines.len() == 3u64\n        assert lines[0] == \"  lib.blood\"\n        assert lines[1] == \"main.blood\"\n        assert lines[2] == \"src/\"\n    }\n}\n\ntest \"tree_lines on flat and empty trees\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/flat\")?\n        std.sys.write_text(\"/flat/a.txt\", \"a\")?\n        let lines = tree_lines(\"/flat\")?\n        assert lines.len() == 1u64 && lines[0] == \"a.txt\"\n        std.sys.Fs.make_dir_all(\"/empty\")?\n        assert tree_lines(\"/empty\")?.len() == 0u64\n    }\n}\n"
+}

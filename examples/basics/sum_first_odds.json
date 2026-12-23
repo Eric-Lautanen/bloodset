@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "sum_first_odds",
+  "title": "Sum the first n odd numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "math"
+  ],
+  "prompt": "Write `sum_first_odds(n: u64) -> u64` that adds the first `n` odd numbers (1, 3, 5, ...) with a while loop. Call it from `main` and test zero, one, five and ten terms.",
+  "body": "pub fn sum_first_odds(n: u64) -> u64 {\n    let total: u64 = 0\n    let k: u64 = 1\n    while k <= n {\n        total += 2u64 * k - 1u64\n        k += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if sum_first_odds(5u64) == 25u64 { 0u8 } else { 1u8 }\n}\n\ntest \"first odd numbers add up to squares\" {\n    assert sum_first_odds(0u64) == 0u64\n    assert sum_first_odds(1u64) == 1u64\n    assert sum_first_odds(3u64) == 9u64\n    assert sum_first_odds(5u64) == 25u64\n    assert sum_first_odds(10u64) == 100u64\n}\n"
+}

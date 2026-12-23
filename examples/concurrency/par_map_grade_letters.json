@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_grade_letters",
+  "title": "Convert numeric scores to letter grades in parallel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "strings"
+  ],
+  "prompt": "Define a private `grade(score: u64) -> str` mapping 90+ to `\"A\"`, 80+ to `\"B\"`, 70+ to `\"C\"`, 60+ to `\"D\"` and lower to `\"F\"`. Write `grades(scores: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks }` using `std.tasks.par_map`, call it from `main` and test boundary scores, mixed scores and empty input under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn grade(score: u64) -> str {\n    if score >= 90u64 {\n        \"A\"\n    } else if score >= 80u64 {\n        \"B\"\n    } else if score >= 70u64 {\n        \"C\"\n    } else if score >= 60u64 {\n        \"D\"\n    } else {\n        \"F\"\n    }\n}\n\npub fn grades(scores: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(scores, |s: u64| -> str { grade(s) })\n}\n\npub fn main() -> u8 {\n    let scores: Vec<u64> = [95u64, 82u64, 71u64]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let out = grades(scores)\n        out.len() == 3u64 && out[0] == \"A\" && out[1] == \"B\" && out[2] == \"C\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"grades maps boundary scores to the right letters\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let scores: Vec<u64> = [100u64, 90u64, 89u64, 80u64, 79u64, 70u64, 69u64, 60u64, 59u64]\n        let out = grades(scores)\n        assert out[0] == \"A\" && out[1] == \"A\" && out[2] == \"B\"\n        assert out[3] == \"B\" && out[4] == \"C\" && out[5] == \"C\"\n        assert out[6] == \"D\" && out[7] == \"D\" && out[8] == \"F\"\n    }\n}\n\ntest \"grades handles empty input\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert grades(none).len() == 0u64\n    }\n}\n"
+}

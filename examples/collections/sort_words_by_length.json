@@ -1,0 +1,14 @@
+{
+  "category": "collections",
+  "slug": "sort_words_by_length",
+  "title": "Stable sort of words by length",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "strings",
+    "sorting"
+  ],
+  "prompt": "Write `sort_by_length(mut words: Vec<str>)` that sorts words shortest first with `Vec.sort_by_key`, keeping input order for words of equal length. Call it from `main` and test mixed lengths, ties and empty input.",
+  "body": "pub fn sort_by_length(mut words: Vec<str>) {\n    words.sort_by_key(|w: str| -> u64 { w.len() })\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"pear\", \"fig\", \"apple\", \"kiwi\"]\n    sort_by_length(mut words)\n    if words[0] == \"fig\" && words[3] == \"apple\" { 0u8 } else { 1u8 }\n}\n\ntest \"words are ordered shortest first\" {\n    let words: Vec<str> = [\"pear\", \"fig\", \"apple\", \"kiwi\", \"a\"]\n    sort_by_length(mut words)\n    assert words[0] == \"a\"\n    assert words[1] == \"fig\"\n    assert words[2] == \"pear\" && words[3] == \"kiwi\"\n    assert words[4] == \"apple\"\n}\n\ntest \"equal lengths keep input order\" {\n    let words: Vec<str> = [\"cat\", \"dog\", \"bee\", \"ant\"]\n    sort_by_length(mut words)\n    assert words[0] == \"cat\" && words[1] == \"dog\" && words[2] == \"bee\" && words[3] == \"ant\"\n}\n\ntest \"empty and single vectors stay valid\" {\n    let empty: Vec<str> = []\n    sort_by_length(mut empty)\n    assert empty.len() == 0u64\n    let one: Vec<str> = [\"solo\"]\n    sort_by_length(mut one)\n    assert one[0] == \"solo\"\n}\n"
+}

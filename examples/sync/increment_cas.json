@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "increment_cas",
+  "title": "Increment with an Atomic compare-exchange loop",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomics",
+    "compare-exchange"
+  ],
+  "prompt": "Write `increment_cas(a: Atomic<u64>) -> u64` that loops on `load` and `compare_exchange` until it installs `cur + 1`, then returns the new value. Call it from `main` and test repeated increments returning 1 then 2 then 3, plus a counter that starts above zero.",
+  "body": "pub fn increment_cas(a: Atomic<u64>) -> u64 {\n    let done = false\n    let result = 0u64\n    while !done {\n        let cur = a.load(.SeqCst)\n        let next = cur + 1u64\n        let (_seen, ok) = a.compare_exchange(cur, next, .SeqCst, .SeqCst)\n        if ok {\n            result = next\n            done = true\n        }\n    }\n    result\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(0u64)\n    let first = increment_cas(a)\n    let second = increment_cas(a)\n    if first == 1u64 && second == 2u64 && a.load(.SeqCst) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"increment_cas returns each new value in order\" {\n    let a = std.sync.Atomic.new(0u64)\n    assert increment_cas(a) == 1u64\n    assert increment_cas(a) == 2u64\n    assert increment_cas(a) == 3u64\n    assert a.load(.SeqCst) == 3u64\n}\n\ntest \"increment_cas continues from a nonzero start\" {\n    let a = std.sync.Atomic.new(41u64)\n    assert increment_cas(a) == 42u64\n    assert increment_cas(a) == 43u64\n    assert a.load(.SeqCst) == 43u64\n}\n"
+}

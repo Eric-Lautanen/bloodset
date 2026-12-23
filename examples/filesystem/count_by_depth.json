@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "count_by_depth",
+  "title": "Count directory entries per depth level",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "walk",
+    "maps"
+  ],
+  "prompt": "Write `count_by_depth(root: str) -> Map<u32, u64>` that walks a tree with `std.fs_ops.walk_dir` and counts how many entries sit at each depth. Call it from `main` and test a nested tree, a flat directory and an empty directory.",
+  "body": "pub fn count_by_depth(root: str) -> Map<u32, u64> needs { std.sys.Fs } fails { std.sys.IoError } {\n    let entries = std.fs_ops.walk_dir(root)?\n    let counts: Map<u32, u64> = Map.new()\n    for e in entries {\n        let next = (counts.lookup(e.depth) ?? 0u64) + 1u64\n        counts.insert(e.depth, next)\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.Fs.make_dir_all(\"/t/a/b\")?\n            std.sys.write_text(\"/t/a/b/c.txt\", \"x\")?\n            let counts = count_by_depth(\"/t\")?\n            counts.len() == 3u64\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"count_by_depth groups entries by their nesting level\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/m/sub\")?\n        std.sys.write_text(\"/m/top.txt\", \"1\")?\n        std.sys.write_text(\"/m/sub/nested.txt\", \"2\")?\n        let counts = count_by_depth(\"/m\")?\n        assert (counts.lookup(1u32) ?? 0u64) == 2u64\n        assert (counts.lookup(2u32) ?? 0u64) == 1u64\n        assert (counts.lookup(3u32) ?? 0u64) == 0u64\n    }\n}\n\ntest \"a flat directory has only depth one entries\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/flat\")?\n        std.sys.write_text(\"/flat/a.txt\", \"a\")?\n        std.sys.write_text(\"/flat/b.txt\", \"b\")?\n        let counts = count_by_depth(\"/flat\")?\n        assert counts.len() == 1u64\n        assert (counts.lookup(1u32) ?? 0u64) == 2u64\n    }\n}\n\ntest \"an empty directory has no depth counts\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/none\")?\n        let counts = count_by_depth(\"/none\")?\n        assert counts.len() == 0u64\n    }\n}\n"
+}

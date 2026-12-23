@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_next_slot",
+  "title": "Hand out round-robin slot numbers with a compare-exchange loop",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomics",
+    "round-robin"
+  ],
+  "prompt": "Write `next_slot(a: Atomic<u64>, n: u64) -> u64` that returns the current slot number and advances the atomic to `(cur + 1) % n` with a `compare_exchange` loop; return 0 without changing the atomic when `n` is zero. Call it from `main` and test cycling through three slots, a single slot and zero slots.",
+  "body": "pub fn next_slot(a: Atomic<u64>, n: u64) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let done = false\n    let slot = 0u64\n    while !done {\n        let cur = a.load(.SeqCst)\n        let next = (cur + 1u64) % n\n        let (_seen, ok) = a.compare_exchange(cur, next, .SeqCst, .SeqCst)\n        if ok {\n            slot = cur % n\n            done = true\n        }\n    }\n    slot\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(0u64)\n    let first = next_slot(a, 3u64)\n    let second = next_slot(a, 3u64)\n    let third = next_slot(a, 3u64)\n    let fourth = next_slot(a, 3u64)\n    if first == 0u64 && second == 1u64 && third == 2u64 && fourth == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"next_slot cycles through the available slots\" {\n    let a = std.sync.Atomic.new(0u64)\n    assert next_slot(a, 2u64) == 0u64\n    assert next_slot(a, 2u64) == 1u64\n    assert next_slot(a, 2u64) == 0u64\n    assert a.load(.SeqCst) == 1u64\n}\n\ntest \"next_slot handles a single slot and zero slots\" {\n    let a = std.sync.Atomic.new(5u64)\n    assert next_slot(a, 1u64) == 0u64\n    assert a.load(.SeqCst) == 0u64\n    assert next_slot(a, 0u64) == 0u64\n    assert a.load(.SeqCst) == 0u64\n}\n"
+}

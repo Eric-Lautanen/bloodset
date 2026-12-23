@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "digits_in_base",
+  "title": "Count digits in a chosen base",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "radix",
+    "loops"
+  ],
+  "prompt": "Write `digit_count(n: u64, base: u64) -> Option<u64>` that returns how many digits `n` needs in the given base, with `0` needing one digit, and returns `None` when the base is outside 2..=36. Call it from `main` and test base 2, 10, 16 and 36, powers of the base, zero and invalid bases.",
+  "body": "pub fn digit_count(n: u64, base: u64) -> Option<u64> {\n    if base < 2u64 || base > 36u64 {\n        return Option.None\n    }\n    if n == 0u64 {\n        return Option.Some(1u64)\n    }\n    let count = 0u64\n    let x = n\n    while x > 0u64 {\n        count += 1u64\n        x /= base\n    }\n    Option.Some(count)\n}\n\npub fn main() -> u8 {\n    match digit_count(255u64, 16u64) {\n        .Some(c) => if c == 2u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"digit_count counts decimal digits\" {\n    assert digit_count(0u64, 10u64) == .Some(1)\n    assert digit_count(9u64, 10u64) == .Some(1)\n    assert digit_count(10u64, 10u64) == .Some(2)\n    assert digit_count(999u64, 10u64) == .Some(3)\n    assert digit_count(1000u64, 10u64) == .Some(4)\n}\n\ntest \"digit_count works in binary and hex\" {\n    assert digit_count(255u64, 2u64) == .Some(8)\n    assert digit_count(256u64, 2u64) == .Some(9)\n    assert digit_count(255u64, 16u64) == .Some(2)\n    assert digit_count(65536u64, 16u64) == .Some(5)\n}\n\ntest \"digit_count works at the base limit\" {\n    assert digit_count(35u64, 36u64) == .Some(1)\n    assert digit_count(36u64, 36u64) == .Some(2)\n}\n\ntest \"digit_count rejects out-of-range bases\" {\n    assert digit_count(10u64, 0u64) is .None\n    assert digit_count(10u64, 1u64) is .None\n    assert digit_count(10u64, 37u64) is .None\n}\n",
+  "engine": "vm"
+}

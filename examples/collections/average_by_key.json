@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "average_by_key",
+  "title": "Average numeric readings grouped by label",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "pairs"
+  ],
+  "prompt": "Write `average_by_key(rows: Vec<(str, u64)>) -> Map<str, u64>` that sums and counts readings per label and stores the integer average for each label. Call it from `main` and test several labels, a single row and an empty vector.",
+  "body": "pub fn average_by_key(rows: Vec<(str, u64)>) -> Map<str, u64> {\n    let sums: Map<str, u64> = Map.new()\n    let counts: Map<str, u64> = Map.new()\n    let i: u64 = 0\n    while i < rows.len() {\n        let row = rows[i]\n        let key = row.0.clone()\n        let next_sum = (sums.lookup(key) ?? 0u64) + row.1\n        sums.insert(key.clone(), next_sum)\n        let next_count = (counts.lookup(key) ?? 0u64) + 1u64\n        counts.insert(key, next_count)\n        i += 1u64\n    }\n    let averages: Map<str, u64> = Map.new()\n    for key in sums.keys() {\n        let sum = sums.lookup(key.clone()) ?? 0u64\n        let count = counts.lookup(key.clone()) ?? 1u64\n        averages.insert(key.clone(), sum / count)\n    }\n    averages\n}\n\npub fn main() -> u8 {\n    let rows: Vec<(str, u64)> = [(\"cpu\", 40u64), (\"mem\", 10u64), (\"cpu\", 60u64)]\n    let avg = average_by_key(rows)\n    if avg.lookup(\"cpu\") == .Some(50u64) && avg.lookup(\"mem\") == .Some(10u64) { 0u8 } else { 1u8 }\n}\n\ntest \"averages are computed per label\" {\n    let rows: Vec<(str, u64)> = [(\"cpu\", 40u64), (\"mem\", 10u64), (\"cpu\", 60u64)]\n    let avg = average_by_key(rows)\n    assert avg.len() == 2u64\n    assert avg.lookup(\"cpu\") == .Some(50u64)\n    assert avg.lookup(\"mem\") == .Some(10u64)\n}\n\ntest \"single rows and empty input\" {\n    let rows: Vec<(str, u64)> = [(\"disk\", 9u64)]\n    let avg = average_by_key(rows)\n    assert avg.lookup(\"disk\") == .Some(9u64)\n    let empty: Vec<(str, u64)> = []\n    assert average_by_key(empty).len() == 0u64\n}\n"
+}

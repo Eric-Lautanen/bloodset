@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "show_memory_size",
+  "title": "Format byte sizes with a custom std.Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl",
+    "formatting"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) struct MemorySize { bytes: u64 }` and implement `std.Show` to render whole units: `B` under 1024, `KiB` under 1 MiB and `MiB` above (whole numbers, no decimals). Write `human_bytes(bytes: u64) -> str` that calls `std.text.show`. Call it from `main` and test bytes, kibibytes, mebibytes and interpolation.\"",
+  "body": "@derive(Copy, Eq)\npub struct MemorySize {\n    pub bytes: u64,\n}\n\nimpl std.Show for MemorySize {\n    fn show(x: Self, mut s: str) {\n        if x.bytes >= 1_048_576u64 {\n            s.push_u64(x.bytes / 1_048_576u64)\n            s.push(\" MiB\")\n        } else if x.bytes >= 1024u64 {\n            s.push_u64(x.bytes / 1024u64)\n            s.push(\" KiB\")\n        } else {\n            s.push_u64(x.bytes)\n            s.push(\" B\")\n        }\n    }\n}\n\npub fn human_bytes(bytes: u64) -> str {\n    std.text.show(MemorySize { bytes })\n}\n\npub fn main() -> u8 {\n    let page = MemorySize { bytes: 4096u64 }\n    if human_bytes(512u64) == \"512 B\" && human_bytes(4096u64) == \"4 KiB\" && \"page ${page}\" == \"page 4 KiB\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"sizes below one kibibyte show bytes\" {\n    assert human_bytes(0u64) == \"0 B\"\n    assert human_bytes(1u64) == \"1 B\"\n    assert human_bytes(1023u64) == \"1023 B\"\n}\n\ntest \"kibibytes and mebibytes round down to whole units\" {\n    assert human_bytes(1024u64) == \"1 KiB\"\n    assert human_bytes(2048u64) == \"2 KiB\"\n    assert human_bytes(1_048_576u64) == \"1 MiB\"\n    assert human_bytes(3_145_728u64) == \"3 MiB\"\n    assert human_bytes(1_500_000u64) == \"1 MiB\"\n}\n\ntest \"custom Show is used by std.text.show and interpolation\" {\n    let size = MemorySize { bytes: 8192u64 }\n    assert std.text.show(size) == \"8 KiB\"\n    assert \"limit=$size\" == \"limit=8 KiB\"\n}\n"
+}

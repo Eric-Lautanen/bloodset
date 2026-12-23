@@ -1,0 +1,14 @@
+{
+  "category": "parsing",
+  "slug": "parse_hex_bytes",
+  "title": "Parse space-separated hex byte pairs",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "hex",
+    "bytes"
+  ],
+  "prompt": "Write `parse_bytes(text: str) -> Option<Vec<u8>>` that trims the input and parses tokens like `de ad be ef` into a byte list, accepting upper or lower case hex. Return `Some([])` for blank input and `None` for odd-length tokens, non-hex characters, empty tokens from doubled spaces or wrong separators. Call it from `main` and test lowercase, uppercase, mixed case, blank input and malformed tokens.",
+  "body": "priv fn hex_val(c: u8) -> Option<u8> {\n    if c >= '0' && c <= '9' {\n        Option.Some(c - '0')\n    } else if c >= 'a' && c <= 'f' {\n        Option.Some(c - 'a' + 10u8)\n    } else if c >= 'A' && c <= 'F' {\n        Option.Some(c - 'A' + 10u8)\n    } else {\n        Option.None\n    }\n}\n\npub fn parse_bytes(text: str) -> Option<Vec<u8>> {\n    let t = text.trim()\n    let out: Vec<u8> = []\n    if t.len() == 0u64 {\n        return Option.Some(out)\n    }\n    for token in t.split(\" \") {\n        if token.len() != 2u64 {\n            return Option.None\n        }\n        match hex_val(token.byte(0u64)) {\n            .Some(hi) => match hex_val(token.byte(1u64)) {\n                .Some(lo) => out.push(hi * 16u8 + lo),\n                .None => return Option.None,\n            },\n            .None => return Option.None,\n        }\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    match parse_bytes(\"de ad be ef\") {\n        .Some(bytes) => if bytes.len() == 4u64 && bytes[0] == 222u8 && bytes[3] == 239u8 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_bytes decodes lowercase pairs\" {\n    match parse_bytes(\"00 0a ff\") {\n        .Some(bytes) => {\n            assert bytes.len() == 3u64\n            assert bytes[0] == 0u8 && bytes[1] == 10u8 && bytes[2] == 255u8\n        },\n        .None => assert false,\n    }\n}\n\ntest \"parse_bytes accepts mixed case and padding spaces\" {\n    match parse_bytes(\"  A1 bC  \") {\n        .Some(bytes) => assert bytes.len() == 2u64 && bytes[0] == 161u8 && bytes[1] == 188u8,\n        .None => assert false,\n    }\n}\n\ntest \"parse_bytes handles blank input and rejects bad tokens\" {\n    match parse_bytes(\"   \") {\n        .Some(bytes) => assert bytes.len() == 0u64,\n        .None => assert false,\n    }\n    assert parse_bytes(\"dea\") is .None\n    assert parse_bytes(\"de  ad\") is .None\n    assert parse_bytes(\"zz\") is .None\n    assert parse_bytes(\"de,ad\") is .None\n}\n",
+  "engine": "vm"
+}

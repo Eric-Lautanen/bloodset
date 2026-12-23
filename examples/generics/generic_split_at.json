@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_split_at",
+  "title": "Split a vector at an index generically",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "clone"
+  ],
+  "prompt": "Write `split_at<T: std.Clone>(xs: Vec<T>, at: u64) -> (Vec<T>, Vec<T>)` that puts elements before index `at` in the first vector and the rest in the second, clamping `at` past the end to the length. Call it from `main` on numbers and strings and test the middle, both edges and past-the-end splits.\"",
+  "body": "pub fn split_at<T: std.Clone>(xs: Vec<T>, at: u64) -> (Vec<T>, Vec<T>) {\n    let left: Vec<T> = []\n    let right: Vec<T> = []\n    let i = 0u64\n    while i < xs.len() {\n        if i < at {\n            left.push(xs[i].clone())\n        } else {\n            right.push(xs[i].clone())\n        }\n        i += 1u64\n    }\n    (left, right)\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let (a, b) = split_at(nums, 2u64)\n    let words: Vec<str> = [\"cat\", \"dog\", \"fox\"]\n    let (c, d) = split_at(words, 1u64)\n    if a == [1u64, 2u64] && b == [3u64, 4u64] && c == [\"cat\"] && d == [\"dog\", \"fox\"] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"split_at divides in the middle\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64, 40u64]\n    let (left, right) = split_at(xs, 2u64)\n    assert left == [10u64, 20u64]\n    assert right == [30u64, 40u64]\n}\n\ntest \"split_at clamps at both edges\" {\n    let xs: Vec<str> = [\"a\", \"b\", \"c\"]\n    let (none, all) = split_at(xs, 0u64)\n    assert none.len() == 0u64\n    assert all == [\"a\", \"b\", \"c\"]\n    let xs2: Vec<str> = [\"a\", \"b\", \"c\"]\n    let (all2, none2) = split_at(xs2, 99u64)\n    assert all2.len() == 3u64\n    assert none2.len() == 0u64\n}\n\ntest \"split_at handles an empty vector\" {\n    let empty: Vec<u64> = []\n    let (left, right) = split_at(empty, 3u64)\n    assert left.len() == 0u64 && right.len() == 0u64\n}\n"
+}

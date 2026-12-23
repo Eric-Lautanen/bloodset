@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "shipping_cost_by_weight",
+  "title": "Tiered shipping cost from parcel weight",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "pricing"
+  ],
+  "prompt": "Write `shipping_cost(weight_g: u64) -> u64` with tiers: 0 for a zero weight, 5 up to 500 g, 8 up to 2 kg, 15 up to 10 kg, and 15 plus 2 per started kilogram above 10 kg. Call it from `main` and test each tier and a heavy parcel.",
+  "body": "pub fn shipping_cost(weight_g: u64) -> u64 {\n    if weight_g == 0u64 {\n        0u64\n    } else if weight_g <= 500u64 {\n        5u64\n    } else if weight_g <= 2000u64 {\n        8u64\n    } else if weight_g <= 10000u64 {\n        15u64\n    } else {\n        let over = weight_g - 10000u64\n        let extra_kg = (over + 999u64) / 1000u64\n        15u64 + extra_kg * 2u64\n    }\n}\n\npub fn main() -> u8 {\n    if shipping_cost(250u64) == 5u64 && shipping_cost(12000u64) == 19u64 { 0u8 } else { 1u8 }\n}\n\ntest \"each weight tier has a fixed price\" {\n    assert shipping_cost(0u64) == 0u64\n    assert shipping_cost(1u64) == 5u64\n    assert shipping_cost(500u64) == 5u64\n    assert shipping_cost(501u64) == 8u64\n    assert shipping_cost(2000u64) == 8u64\n    assert shipping_cost(2001u64) == 15u64\n    assert shipping_cost(10000u64) == 15u64\n}\n\ntest \"heavier parcels pay per started kilogram\" {\n    assert shipping_cost(10001u64) == 17u64\n    assert shipping_cost(11000u64) == 17u64\n    assert shipping_cost(11001u64) == 19u64\n    assert shipping_cost(15000u64) == 25u64\n}\n"
+}

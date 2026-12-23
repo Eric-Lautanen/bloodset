@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_top_scorer",
+  "title": "Pick the top scorer from a JSON player list",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "derive",
+    "searching"
+  ],
+  "prompt": "Define `Player { name: str, score: u64 }` with `@derive(std.Json)` and write `top_scorer(text: str) -> Option<str>` that decodes a player array and returns the name of the highest scorer, keeping the first player on a tie; return `None` for an empty list or bad JSON. Call it from `main` and test unsorted scores, ties, a single player, an empty array and malformed input.",
+  "body": "@derive(std.Json)\npub struct Player {\n    pub name: str,\n    pub score: u64,\n}\n\npub fn top_scorer(text: str) -> Option<str> {\n    try {\n        let players: Vec<Player> = std.json.decode<Vec<Player>>(text)?\n        if players.len() == 0u64 {\n            return Option.None\n        }\n        let best = 0u64\n        let i = 1u64\n        while i < players.len() {\n            if players[i].score > players[best].score {\n                best = i\n            }\n            i += 1u64\n        }\n        Option.Some(players[best].name.clone())\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"[{\\\"name\\\":\\\"ada\\\",\\\"score\\\":7},{\\\"name\\\":\\\"bo\\\",\\\"score\\\":12}]\"\n    match top_scorer(text) {\n        .Some(name) => if name == \"bo\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"top_scorer finds the highest score regardless of order\" {\n    let text = \"[{\\\"name\\\":\\\"ada\\\",\\\"score\\\":7},{\\\"name\\\":\\\"bo\\\",\\\"score\\\":12},{\\\"name\\\":\\\"cy\\\",\\\"score\\\":9}]\"\n    assert top_scorer(text) == .Some(\"bo\")\n}\n\ntest \"top_scorer keeps the first player on a tie\" {\n    let text = \"[{\\\"name\\\":\\\"ada\\\",\\\"score\\\":9},{\\\"name\\\":\\\"bo\\\",\\\"score\\\":9}]\"\n    assert top_scorer(text) == .Some(\"ada\")\n}\n\ntest \"top_scorer handles a single player and rejects empty or bad input\" {\n    assert top_scorer(\"[{\\\"name\\\":\\\"solo\\\",\\\"score\\\":0}]\") == .Some(\"solo\")\n    assert top_scorer(\"[]\") is .None\n    assert top_scorer(\"[{\\\"name\\\":\\\"ada\\\"}]\") is .None\n    assert top_scorer(\"oops\") is .None\n}\n",
+  "engine": "vm"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_default_options",
+  "title": "Resolve optional values with defaults in parallel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "options"
+  ],
+  "prompt": "Write `resolved(pairs: Vec<(Option<u64>, u64)>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to return the wrapped value when present and the fallback otherwise. Call it from `main` and test present values, missing values and an empty list under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn resolved(pairs: Vec<(Option<u64>, u64)>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(pairs, |p: (Option<u64>, u64)| -> u64 { p.0 ?? p.1 })\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(Option<u64>, u64)> = [(.Some(5u64), 0u64), (.None, 9u64)]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let out = resolved(pairs)\n        out.len() == 2u64 && out[0] == 5u64 && out[1] == 9u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"resolved prefers present values and falls back otherwise\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let pairs: Vec<(Option<u64>, u64)> = [(.None, 7u64), (.Some(0u64), 7u64), (.Some(3u64), 7u64)]\n        let out = resolved(pairs)\n        assert out.len() == 3u64\n        assert out[0] == 7u64 && out[1] == 0u64 && out[2] == 3u64\n    }\n}\n\ntest \"resolved on empty pairs is empty\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<(Option<u64>, u64)> = []\n        assert resolved(none).len() == 0u64\n    }\n}\n"
+}
