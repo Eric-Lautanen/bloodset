@@ -1,6 +1,6 @@
 namespace dataset_pipeline
 
-pub const VERSION: str = "0.3.0"
+pub const VERSION: str = "0.4.0"
 
 /// A pipeline error carried up to `main`, which prints it and exits 1.
 pub struct Failure {

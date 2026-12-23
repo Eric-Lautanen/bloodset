@@ -76,13 +76,16 @@ Nothing is ever validated after it is written. A failed draft is never appended.
 
 **Concurrency is safe by default.** Multiple agents can run `add` / `validate` at the
 same time against the same `dataset/` and the same `--work` root: every invocation uses
-its own run directory, each manifest cache is guarded by an advisory file lock, and each
+its own run directory, each manifest cache is guarded by an advisory file lock (a run
+that queues behind another prints `waiting: <lock> is held by another run`), and each
 category file is read-checked-appended under an exclusive lock (`dataset/.locks/`,
-git-ignored), so rows are never lost or interleaved.
+git-ignored), so rows are never lost or interleaved. Each validation group runs one
+`blood lint` (which compiles first, so it also covers the `check` gate) and one
+`blood test`; dedupe tokenization happens before the append lock is taken.
 
 ## Coverage
 
-31 categories, 2288 rows and growing — language core, collections, strings, data
+31 categories, 2308 rows and growing — language core, collections, strings, data
 modeling, generics, errors, JSON, concurrency, algorithms, IO/filesystem, CLI, config and
 data formats (TOML, CSV, regex, semver, markdown), logging/tracing, text/URL/UUID/MIME,
 crypto, numeric/bigint, randomness, binary encoding, headless UI and TUI.

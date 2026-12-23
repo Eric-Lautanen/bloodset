@@ -55,7 +55,7 @@ pub struct AppendOutcome {
 /// its package name (`snip_<category>_<slug>`, which prefixes every file name,
 /// definition name and test name in Blood's JSON reports). Only anomalies fall
 /// back to an isolated single-draft test run.
-pub fn check_drafts(drafts: Vec<Draft>, opts: Options, tc: Toolchain, work_root: str) -> Vec<Built> needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Clock } fails { Failure } {
+pub fn check_drafts(drafts: Vec<Draft>, opts: Options, tc: Toolchain, work_root: str) -> Vec<Built> needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Clock, std.sys.Stdio } fails { Failure } {
     // Every invocation gets its own run directory (pid + nonce), so concurrent
     // agents sharing one `--work` root never wipe or read each other's scratch.
     let seed = std.sys.Fs.temp_seed("run")
@@ -322,7 +322,9 @@ fn lock_path_for(cache_root: str, key: str) -> str needs { std.sys.Fs } fails { 
 /// descriptor that holds it. The OS releases the lock if the process dies.
 /// Opening a lock file that several agents create at the same instant can
 /// transiently fail on Windows (`ERROR_ACCESS_DENIED`), so the open is retried.
-fn lock_exclusive(path: str) -> std.os.Fd needs { std.sys.Fs, std.sys.Clock } fails { Failure } {
+/// A non-blocking probe first prints a one-line notice when another run holds
+/// the lock, so a queued run never looks hung.
+fn lock_exclusive(path: str) -> std.os.Fd needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } fails { Failure } {
     let attempt = 0u64
     while attempt < 50u64 {
         let opened: Option<std.os.Fd> = try {
@@ -332,15 +334,24 @@ fn lock_exclusive(path: str) -> std.os.Fd needs { std.sys.Fs, std.sys.Clock } fa
         }
         match move opened {
             .Some(fd) => {
-                let failed: Option<Failure> = try {
-                    std.sys.Fs.lock(fd, std.os.FlockMode.Exclusive)?
-                    Option.None
+                let busy = try {
+                    std.sys.Fs.lock(fd, std.os.FlockMode.ExclusiveNonBlocking)?
+                    false
                 } catch {
-                    std.sys.IoError { path, kind } => Option.Some(Failure { message: "cannot lock ${path}: ${kind}" }),
+                    std.sys.IoError { .. } => true,
                 }
-                if failed is .Some(f) {
-                    std.sys.Fs.close_quiet(move fd)
-                    fail f
+                if busy {
+                    say_err("waiting: ${path} is held by another run")
+                    let failed: Option<Failure> = try {
+                        std.sys.Fs.lock(fd, std.os.FlockMode.Exclusive)?
+                        Option.None
+                    } catch {
+                        std.sys.IoError { path, kind } => Option.Some(Failure { message: "cannot lock ${path}: ${kind}" }),
+                    }
+                    if failed is .Some(f) {
+                        std.sys.Fs.close_quiet(move fd)
+                        fail f
+                    }
                 }
                 return fd
             },
@@ -438,146 +449,131 @@ fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validatio
         i += 1
     }
 
-    // ---- check ----
-    let chk_cap = run_capture(tc, dir, ["--json", "check"])
-    let chk = parse_check_report(chk_cap.stdout)
-    if chk is .None {
-        let msg = "check did not emit JSON: ${last_lines(chk_cap.stderr, 2)} ${last_lines(chk_cap.stdout, 2)}"
-        let i = 0
-        while i < n {
-            let m = g.members[i]
-            validations[m].check_ok = false
-            validations[m].check_diagnostics.push(msg.clone())
-            i += 1
-        }
-        cleanup_member_files(g, preps, dir)
-        return
-    }
-    let report = chk ?? CheckReport { ok: false, diagnostics: [], error: "" }
-    let member_diags: Vec<Vec<str>> = []
-    let i = 0
-    while i < n {
-        member_diags.push([])
-        i += 1
-    }
-    let unattributed: Vec<str> = []
-    for d in report.diagnostics {
-        let matched = false
-        let k = 0
-        while k < n {
-            let m = g.members[k]
-            if d.contains("${preps[m].package}.") {
-                member_diags[k].push(d.clone())
-                matched = true
-            }
-            k += 1
-        }
-        if !matched {
-            unattributed.push(d.clone())
-        }
-    }
-    let passing: Vec<u64> = []
-    let k = 0
-    while k < n {
-        let m = g.members[k]
-        let u = 0
-        while u < unattributed.len() {
-            member_diags[k].push(unattributed[u].clone())
-            u += 1
-        }
-        if member_diags[k].len() == 0 && !report.ok && report.diagnostics.len() == 0 {
-            if report.error.len() > 0 {
-                member_diags[k].push(report.error.clone())
-            } else {
-                member_diags[k].push("check failed: ${last_lines(chk_cap.stderr, 2)} ${last_lines(chk_cap.stdout, 2)}")
-            }
-        }
-        validations[m].check_ok = member_diags[k].len() == 0
-        let d = 0
-        while d < member_diags[k].len() {
-            validations[m].check_diagnostics.push(member_diags[k][d].clone())
-            d += 1
-        }
-        if validations[m].check_ok {
-            passing.push(m)
-        }
-        k += 1
-    }
-    if passing.len() == 0 {
-        cleanup_member_files(g, preps, dir)
-        return
-    }
-    if passing.len() < n {
-        // drop the failing files so lint/test see a clean workspace
-        let k = 0
-        while k < n {
-            let m = g.members[k]
-            if !validations[m].check_ok {
-                let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
-            }
-            k += 1
-        }
-    }
-
-    // ---- lint ----
-    // `lint` compiles the group before linting, so a draft that compiles in `check`
-    // but fails in the lint build arrives as a check report instead of lint JSON.
-    // Blame those drafts, drop their files, and lint the rest once more.
+    // ---- lint (compiles first; a compile failure arrives as a check report) ----
+    // Blood 0.0.19's `lint` compiles the package before linting, so its output is
+    // either a lint report (compilation succeeded, so the check gate passes) or the
+    // same check report `blood check` emits (compilation failed). Running lint
+    // alone therefore covers both gates with one toolchain invocation, which cuts
+    // the per-group cost and the time the group lock is held against other agents.
     let compiled: Vec<u64> = []
-    for m in passing {
-        compiled.push(m)
+    let remaining: Vec<u64> = []
+    let mi = 0
+    while mi < n {
+        remaining.push(g.members[mi])
+        mi += 1
     }
-    let lint_cap = run_capture(tc, dir, ["--json", "lint"])
-    let lint_rep = parse_lint_report(lint_cap.stdout)
-    if lint_rep is .None {
-        let crep = parse_check_report(lint_cap.stdout)
-        let blamed: Vec<u64> = []
-        if crep is .Some(report) {
+    let round: u64 = 0
+    while remaining.len() > 0 && round < 3u64 {
+        round += 1u64
+        let lint_cap = run_capture(tc, dir, ["--json", "lint"])
+        let lint_rep = parse_lint_report(lint_cap.stdout)
+        if lint_rep is .Some(report) {
+            let k = 0
+            while k < remaining.len() {
+                let m = remaining[k]
+                validations[m].check_ok = true
+                compiled.push(m)
+                k += 1
+            }
+            apply_lint_report(report, remaining, preps, mut validations, opts)
+            remaining = []
+        } else if parse_check_report(lint_cap.stdout) is .Some(report) {
+            let member_diags: Vec<Vec<str>> = []
+            let k = 0
+            while k < remaining.len() {
+                member_diags.push([])
+                k += 1
+            }
+            let unattributed: Vec<str> = []
             for d in report.diagnostics {
-                for m in compiled {
+                let matched = false
+                let k2 = 0
+                while k2 < remaining.len() {
+                    let m = remaining[k2]
                     if d.contains("${preps[m].package}.") {
-                        validations[m].lint_ok = false
-                        validations[m].lint_findings.push(d.clone())
-                        if !member_in(blamed, m) {
-                            blamed.push(m)
-                        }
+                        member_diags[k2].push(d.clone())
+                        matched = true
                     }
+                    k2 += 1
+                }
+                if !matched {
+                    unattributed.push(d.clone())
                 }
             }
-        }
-        if blamed.len() > 0 {
-            let clean: Vec<u64> = []
-            for m in compiled {
-                if member_in(blamed, m) {
+            let blamed: Vec<u64> = []
+            let next: Vec<u64> = []
+            let k = 0
+            while k < remaining.len() {
+                let m = remaining[k]
+                let u = 0
+                while u < unattributed.len() {
+                    member_diags[k].push(unattributed[u].clone())
+                    u += 1
+                }
+                if member_diags[k].len() == 0 && !report.ok && report.diagnostics.len() == 0 {
+                    if report.error.len() > 0 {
+                        member_diags[k].push(report.error.clone())
+                    } else {
+                        member_diags[k].push("check failed: ${last_lines(lint_cap.stderr, 2)} ${last_lines(lint_cap.stdout, 2)}")
+                    }
+                }
+                if member_diags[k].len() > 0 {
+                    validations[m].check_ok = false
+                    let d2 = 0
+                    while d2 < member_diags[k].len() {
+                        validations[m].check_diagnostics.push(member_diags[k][d2].clone())
+                        d2 += 1
+                    }
+                    blamed.push(m)
                     let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
+                } else if report.ok {
+                    // compiled with no diagnostics: nothing to lint either
+                    validations[m].check_ok = true
+                    validations[m].lint_ok = true
+                    compiled.push(m)
                 } else {
-                    clean.push(m)
+                    next.push(m)
                 }
+                k += 1
             }
-            compiled = move clean
-            if compiled.len() > 0 {
-                let cap2 = run_capture(tc, dir, ["--json", "lint"])
-                let rep2 = parse_lint_report(cap2.stdout)
-                if rep2 is .Some(lr2) {
-                    apply_lint_report(lr2, compiled, preps, mut validations, opts)
-                } else {
-                    let msg = "lint did not emit JSON: ${last_lines(cap2.stderr, 2)} ${last_lines(cap2.stdout, 2)}"
-                    for m in compiled {
-                        validations[m].lint_ok = false
-                        validations[m].lint_findings.push(msg.clone())
+            if blamed.len() == 0 {
+                if !report.ok {
+                    // failed without any attributable diagnostic: blame everyone left
+                    let msg = "check failed: ${last_lines(lint_cap.stderr, 2)} ${last_lines(lint_cap.stdout, 2)}"
+                    let k3 = 0
+                    while k3 < next.len() {
+                        let m = next[k3]
+                        validations[m].check_ok = false
+                        validations[m].check_diagnostics.push(msg.clone())
+                        k3 += 1
                     }
                 }
+                remaining = []
+            } else {
+                // re-lint only the drafts that still compiled
+                remaining = next
             }
         } else {
             let msg = "lint did not emit JSON: ${last_lines(lint_cap.stderr, 2)} ${last_lines(lint_cap.stdout, 2)}"
-            for m in compiled {
-                validations[m].lint_ok = false
-                validations[m].lint_findings.push(msg.clone())
+            let k = 0
+            while k < remaining.len() {
+                let m = remaining[k]
+                validations[m].check_ok = false
+                validations[m].check_diagnostics.push(msg.clone())
+                k += 1
             }
+            remaining = []
         }
-    } else {
-        let lr = lint_rep ?? LintReport { count: 0, warnings: 0, advice: 0, findings: [] }
-        apply_lint_report(lr, compiled, preps, mut validations, opts)
+    }
+    if remaining.len() > 0 {
+        let msg = "lint did not settle after ${round} rounds"
+        let k = 0
+        while k < remaining.len() {
+            let m = remaining[k]
+            validations[m].check_ok = false
+            validations[m].check_diagnostics.push(msg.clone())
+            k += 1
+        }
     }
 
     // ---- tests ----
@@ -668,16 +664,6 @@ fn cleanup_member_files(g: Group, preps: Vec<Prepared>, dir: str) needs { std.sy
         let _ = remove_file_quiet(std.path.join(dir, "${preps[m].package}.blood"))
         i += 1
     }
-}
-
-/// Whether `m` appears in `xs`.
-fn member_in(xs: Vec<u64>, m: u64) -> bool {
-    let i = 0
-    while i < xs.len() {
-        if xs[i] == m { return true }
-        i += 1
-    }
-    false
 }
 
 /// Apply one lint report to `members`, counting warnings and advice per package
@@ -820,30 +806,21 @@ pub fn package_name(category: str, slug: str) -> str {
     out.to_str() ?? "snip_invalid"
 }
 
-fn ids_contain(ids: Vec<str>, id: str) -> bool {
-    for x in ids {
-        if x == id {
-            return true
-        }
-    }
-    false
-}
-
 struct ExistingRow {
     id: str,
     tokens: Vec<u64>,
 }
 
 struct CategoryRows {
-    ids: Vec<str>,
+    ids: Map<str, u64>,
     rows: Vec<ExistingRow>,
 }
 
-/// Lowercased identifier/number tokens of Blood code, hashed with FNV-1a and
-/// returned sorted and unique. Used by the near-duplicate gate.
+/// Lowercased identifier/number tokens of Blood code, hashed with 32-bit FNV-1a
+/// inline (no per-token allocation) and returned sorted and unique. Used by the
+/// near-duplicate gate.
 fn code_tokens(code: str) -> Vec<u64> {
     let seen: Map<u64, u64> = Map.new()
-    let cur = std.bytes.Bytes.new()
     let i = 0
     let n = code.len()
     // Skip the pipeline-generated `namespace snip_<cat>_<slug>` line so the
@@ -853,6 +830,8 @@ fn code_tokens(code: str) -> Vec<u64> {
             i += 1
         }
     }
+    let h: u64 = 2166136261u64
+    let has = false
     while i <= n {
         let word = false
         if i < n {
@@ -860,16 +839,14 @@ fn code_tokens(code: str) -> Vec<u64> {
             word = (b >= 48u8 && b <= 57u8) || (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || b == 95u8
             if word {
                 let lower = if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
-                cur.push_byte(lower)
+                h = ((h ^ lower.to_u64()) * 16777619u64) % 4294967296u64
+                has = true
             }
         }
-        if !word && cur.len() > 0u64 {
-            let tok = cur.to_str() ?? ""
-            if tok.len() > 0 {
-                let h = std.hash.fnv1a(std.bytes.of_str(tok))
-                seen.insert(h, 1u64)
-            }
-            cur.clear()
+        if !word && has {
+            seen.insert(h, 1u64)
+            h = 2166136261u64
+            has = false
         }
         i += 1
     }
@@ -909,13 +886,21 @@ fn find_duplicate(tokens: Vec<u64>, rows: Vec<ExistingRow>, threshold: f64) -> s
     if threshold <= 0.0 || tokens.len() == 0 {
         return ""
     }
+    let tn = tokens.len()
     let i = 0
     while i < rows.len() {
-        let sim = jaccard(tokens.clone(), rows[i].tokens.clone())
-        if sim >= threshold {
-            let shown = std.f64.round(sim * 1000.0) / 1000.0
-            let limit = std.f64.round(threshold * 1000.0) / 1000.0
-            return "near-duplicate of ${rows[i].id} (code similarity ${shown} >= ${limit})"
+        let rn = rows[i].tokens.len()
+        // Jaccard(a, b) <= min(|a|, |b|) / max(|a|, |b|), so token sets of very
+        // different sizes can never reach the threshold: skip them cheaply.
+        let lo = if tn < rn { tn } else { rn }
+        let hi = if tn > rn { tn } else { rn }
+        if hi > 0u64 && lo.to_f64() >= (threshold - 0.001) * hi.to_f64() {
+            let sim = jaccard(tokens, rows[i].tokens)
+            if sim >= threshold {
+                let shown = std.f64.round(sim * 1000.0) / 1000.0
+                let limit = std.f64.round(threshold * 1000.0) / 1000.0
+                return "near-duplicate of ${rows[i].id} (code similarity ${shown} >= ${limit})"
+            }
         }
         i += 1
     }
@@ -925,7 +910,7 @@ fn find_duplicate(tokens: Vec<u64>, rows: Vec<ExistingRow>, threshold: f64) -> s
 /// Read every row of a category file once, collecting ids and (when the
 /// similarity gate is enabled) the code token sets for dedupe.
 fn collect_rows(existing: str, threshold: f64) -> CategoryRows {
-    let ids: Vec<str> = []
+    let ids: Map<str, u64> = Map.new()
     let rows: Vec<ExistingRow> = []
     for line in existing.split("\n") {
         let t = line.trim()
@@ -948,7 +933,7 @@ fn collect_rows(existing: str, threshold: f64) -> CategoryRows {
                         toks = code_tokens(c.clone())
                     }
                 }
-                ids.push(v.clone())
+                ids.insert(v.clone(), 1u64)
                 rows.push(ExistingRow { id: v.clone(), tokens: toks })
             }
         }
@@ -962,7 +947,7 @@ fn collect_rows(existing: str, threshold: f64) -> CategoryRows {
 /// refused; outcomes are returned aligned with `records`. Each category file
 /// is read, checked and rewritten under an exclusive advisory lock, so
 /// concurrent agents appending to the same category never lose rows.
-pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec<AppendOutcome> needs { std.sys.Fs, std.sys.Clock } fails { Failure } {
+pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec<AppendOutcome> needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } fails { Failure } {
     ensure_dir(out_dir)?
     let locks_dir = std.path.join(out_dir, ".locks")
     ensure_dir(locks_dir)?
@@ -991,6 +976,18 @@ pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec
         }
         i += 1
     }
+    // Tokenize the incoming code before taking any lock: this is the expensive
+    // part of the similarity gate and must not lengthen the critical section.
+    let rec_tokens: Vec<Vec<u64>> = []
+    let i = 0
+    while i < records.len() {
+        if threshold > 0.0 {
+            rec_tokens.push(code_tokens(records[i].code.clone()))
+        } else {
+            rec_tokens.push([])
+        }
+        i += 1
+    }
     let k = 0
     while k < cats.len() {
         let path = std.path.join(out_dir, "${cats[k]}.jsonl")
@@ -998,23 +995,23 @@ pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec
         defer unlock_fd(move lock_fd)
         let existing = if path_exists(path) { read_text_file(path)? } else { "" }
         let known = collect_rows(existing, threshold)
-        let added: Vec<str> = []
+        let added: Map<str, u64> = Map.new()
         let extra = ""
         let gi = 0
         while gi < groups[k].len() {
             let ri = groups[k][gi]
             let id = records[ri].id.clone()
             let cat = records[ri].category.clone()
-            if ids_contain(known.ids, id.clone()) || ids_contain(added, id.clone()) {
+            if known.ids.contains_str(id.clone()) || added.contains_str(id.clone()) {
                 outcomes[ri] = AppendOutcome { id: id.clone(), category: cat, appended: false, message: "duplicate id ${id} already in ${path}" }
             } else {
-                let tokens: Vec<u64> = if threshold > 0.0 { code_tokens(records[ri].code.clone()) } else { [] }
+                let tokens: Vec<u64> = rec_tokens[ri].clone()
                 let dup = find_duplicate(tokens.clone(), known.rows, threshold)
                 if dup.len() > 0 {
                     outcomes[ri] = AppendOutcome { id: id.clone(), category: cat, appended: false, message: dup.clone() }
                 } else {
                     let line = std.json.encode(records[ri])
-                    added.push(id.clone())
+                    added.insert(id.clone(), 1u64)
                     known.rows.push(ExistingRow { id: id.clone(), tokens })
                     extra = "${extra}${line}\n"
                     outcomes[ri] = AppendOutcome { id, category: cat, appended: true, message: "" }

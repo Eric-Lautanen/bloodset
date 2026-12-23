@@ -32,15 +32,18 @@ Output per draft:
 Exit code `0` = all rows valid (and appended for `add`); `1` = at least one failed
 (duplicate ids count as failed). A failed row is never appended.
 
-**Batch aggressively.** One invocation with 20–100 drafts is ~1 s/row because
+**Batch aggressively.** One invocation with 20–100 drafts is ~0.5–1 s/row because
 drafts are grouped by `(engine, manifest)` and each group gets a single
-`blood check` + `blood lint` + `blood test` run. One draft per invocation is
-~10 s. Malformed JSON in one file does not block the rest of the batch.
+`blood lint` + `blood test` run (`blood lint` compiles the package first, so it
+covers the `check` gate too and its compile diagnostics are reported as `check:`
+failures). One draft per invocation is ~4–10 s. Malformed JSON in one file does
+not block the rest of the batch.
 
 **Safe under concurrency.** Several agents can run `add`/`validate` at the same time
 against the same `dataset/` and the same default `--work` root. Every invocation uses
 its own run directory (`<work>/runs/run-<pid>-<nonce>`), each manifest cache directory
-is guarded by an advisory lock (`<work>/cache/.locks/`), and each category file is
+is guarded by an advisory lock (`<work>/cache/.locks/`; a run that has to queue prints
+`waiting: <lock> is held by another run` on stderr), and each category file is
 read-checked-appended under an exclusive lock (`dataset/.locks/`, git-ignored). You do
 not need a private `--work`; a duplicate id or near-duplicate row that another agent
 appended a moment earlier is reported as a normal failure, never as a lost update.
@@ -248,7 +251,7 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31, 2288 rows)
+## 5. Categories (31, 2308 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -259,20 +262,20 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
 | `generics` | generic structs/fns, higher-order functions, closures | 74 |
 | `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 76 |
 | `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 73 |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 74 |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 72 |
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 79 |
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 76 |
 | `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 83 |
 | `io_files` | MemFs round-trips, dir listing, path join | 76 |
 | `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 84 |
 | `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 73 |
 | `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 71 |
 | `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 71 |
-| `sync` | `Mutex`, `Atomic`, `Channel` | 74 |
+| `sync` | `Mutex`, `Atomic`, `Channel` | 79 |
 | `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 75 |
 | `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 70 |
 | `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 71 |
 | `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 74 |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 69 |
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 75 |
 | `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 71 |
 | `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 66 |
 | `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 66 |
