@@ -7,7 +7,7 @@ style, tests). Nothing is validated after it is written.
 ## 1. The loop
 
 ```sh
-# from C:/github/blood/dataset-pipeline
+# from C:/github/bloodset
 ./out/dataset-pipeline.exe add my_draft.json              # validate + append
 ./out/dataset-pipeline.exe add drafts/*.json              # batch: one blood run per group
 ./out/dataset-pipeline.exe validate my_draft.json         # check only, nothing written
@@ -264,56 +264,153 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
+## 4b. App patterns from real Blood programs (verified on 0.0.19)
+
+Patterns taken from working apps built with Blood 0.0.19 (`blood-samples`, `blood-transfusion`, `senn-waybar`, `bloom`). Use them when a row needs to look like real application code, not only a small exercise.
+
+**Bundles and service seams.** Group repeated `needs` in a `pub bundle`, and define your own `service` with `layer` implementations when the same code must run for two environments (person vs JSON program, live vs replay). Pick the layer at the root.
+
+```blood
+pub bundle Online = { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random }
+pub service Voice { fn json() -> bool; }
+pub layer Voice.Person: Voice { fn json() -> bool { false } }
+pub layer Voice.Program: Voice { fn json() -> bool { true } }
+pub bundle Console = { std.sys.Stdio, std.sys.Env, Voice }
+// helper: pub fn tell(line: str) needs { Console } { if !Voice.json() { ... } ... }
+// main:    provide { Voice.Program } { finish(command) }
+// test:    provide { Voice.Person } { ... }
+```
+
+**CLI apps.** `@derive(cli.Command)` on an enum gives subcommands; a struct field `common: Common` flattens a shared option struct. Field attributes: `positional: true`, `short: "o"`, `long: "name"`, `default: "2"`, `env: "APP_MAILBOX"`, `value_name: "URL"`, `hidden: true`, `help: "..."`. Enum/header attributes: `name`, `about`, `after_help`, `version`.
+
+```blood
+@derive(cli.Command)
+@cli.Command(name: "transfuse", after_help: "More help.")
+pub enum Command {
+    @cli.Command(help: "Send files")
+    Send {
+        @cli.Command(positional: true, help: "Files to send")
+        paths: Vec<str>,
+        @cli.Command(help: "Mailbox server", env: "TRANSFUSE_MAILBOX", value_name: "URL")
+        mailbox: Option<str>,
+        common: Common,
+    },
+}
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    cli.run_as<Command>("transfuse", "transfuse $VERSION") { command => finish(command) }
+}
+```
+
+`cli.run_as` parses argv + env, handles `--help`, `--version` and usage through `cli.report`, and needs only `Env` + `Stdio` (`cli.run` also uses `Process`; `cli.try_parse_env_as<T>(name, version)` returns the parsed value or `cli.Usage`). Use one domain failure type (`Stop { cause, message }`) with `Cause.exit_code(cause) -> u8`; turn system errors into it at the boundary and catch once in `main`. Keep stdout for data and stderr for people (or emit JSON-line events when a `Voice.Program` layer is provided).
+
+**E2E tests as a workspace member.** Put slow integration tests in their own package with its own `main` and CLI task (often a hidden `One` subcommand), and run each case as a child process so a crash, hang or leak is one failure. `std.sys.command(program)` builds a command (`.args`, `.cwd`, `.timeout_ns`); `std.sys.Process.self_path()?` and `std.sys.Fs.resolve(path)?` give absolute paths; `std.sys.run_batch(commands, width)? -> Vec<std.sys.Output>` runs them with bounded parallelism, and each `Output` has `status`, `stdout`, `stderr`, `timed_out`, `elapsed_ms`. Root `workspace.blood`: `Workspace { members: [".", "e2e"] grants: [Grant { via: ["http", "schedule"], caps: [.Clock] }] }`; the member uses `Dep { name: "transfusion", source: .Path { path: ".." }, caps: [...] }`. Good e2e cases: private test servers in Blood, hostile input, network restart, resume, reference vectors, and a documented exit-code table.
+
+**UI apps.** Keep the model (`State`, `Msg`, `update`, formatting helpers) free of `pkg/ui` and test it with plain unit tests. `draw` takes the model and `mut v: ui.View<Msg>`. A real window uses `ui.app.Runner.open<ui.app.Main, Msg>()`, `defer r.close()`, and `r.next(mut state, setup, draw, update)`; `setup` calls `sh.window_with(ui.app.MAIN, title, spec)`, `sh.on_change({ info => ... })`, `sh.every("frame", std.time.Duration { ns: FRAME_NS }, .Tick)`; `update` gets `mut cmds` and calls `cmds.quit()`. `main` wraps it in `provide { std.sys.Host, std.tasks.PoolTasks, ui.WindowHost }`. Manifest: `deps: [Dep { name: "ui", source: .Blood, allow_ffi: true }, Dep { name: "ui.app", source: .Blood, allow_ffi: true }]`.
+
+Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui.FakeShell {}`, a small `struct Host { p: Model }` with `impl ui.App<Msg> for Host { fn draw ...; fn on ... }`, then `w.input(mut h, .Down { x, y })`, `.Up { x, y }`, `.Tick { now_ns: ... }`; settle animation with a loop of `w.invalidate()` + `w.step(h, mut sh, ui.OutlineText {})`. Find a node's box with `ui.key("root").child("mode").child("custom")` and `w.rect_of(id)`. Canvas leaves: `v.canvas("paint", ui.Size { w, h }) { mut c, t => ... }`; animation values: `v.spring(name, target, ui.motion.MORPH)`.
+
+**WASM and host-owned memory (e.g. a game engine).** A single `@repr(C)` struct holds all state (buffer, pixels, audio, input data) so the host can allocate one zeroed block and call one export; no allocator is needed. `@repr(C)` only on host-shared data; small value structs use `@derive(Copy)`. Export: `@export("tick") pub fn tick(mut g: G, keys: u32, turn: f32)` with manifest `ffi: .Some { value: Ffi { symbols: ["tick"] } }` (or `ffi: Ffi { symbols: ["tick"] }`). Build: `blood build doom.tick --target wasm32-unknown-unknown --emit cdylib --opt z --symbols -o raw.wasm`, with `BLOOD_WASM_LD=/path/to/wasm-ld` and `BLOOD_CPU=-mno-simd128`; post-process with Binaryen (`wasm-opt -Oz`). Useful primitives: `@overflow(wrap)` on wrapping index/PRNG arithmetic, `@inline(never)`/`@inline(always)`, `b"PLAY"` byte-string literals, `'d'` char literals in integer context, `~` bitwise NOT, numeric `_` separators, `std.num.min/max`, `std.f32.*`. Hot tables beat per-entity code: keep monsters, weapons and doors as data tables.
+
+**Vendoring a package as a last resort.** Fetched packages build with inline assembly disabled; when a `.Blood` package cannot build as fetched (for example `pkg/ui` on Linux uses inline asm), copy the package into the repo `pkg/` and add `workspace.blood`: `Workspace { members: [".", "pkg/**"] }`. Dependencies then resolve to the local members by name. Document why the copy exists and when to delete it (`blood-transfusion` / `senn-waybar` style). Do not use this for ordinary pure-Blood packages.
+
+**Other verified 0.0.19 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
+
 ## 5. Categories (46, 2555 rows)
 
 | category | focus | rows |
 |---|---|---|
-| `basics` | variables, functions, if/else, loops, match, tuples | 88 |
-| `collections` | `Vec`, `Map`, `Set`, transforms | 88 |
-| `strings` | chars/bytes, parsing, split/join, string ops | 90 |
-| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 98 |
-| `generics` | generic structs/fns, higher-order functions, closures | 84 |
-| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 86 |
-| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 83 |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 89 |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 76 |
-| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 92 |
-| `io_files` | MemFs round-trips, dir listing, path join | 86 |
-| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 94 |
-| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 83 |
-| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 81 |
-| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 71 |
-| `sync` | `Mutex`, `Atomic`, `Channel` | 89 |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 85 |
-| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 70 |
-| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 71 |
-| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 84 |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 75 |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 71 |
-| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 66 |
-| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 66 |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 69 |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 83 |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 69 |
-| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 84 |
-| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 82 |
-| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 85 |
-| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 67 |
-| `compression` | `std.compress.{gzip,deflate,zstd}` round trips, bounded decode, error enums | 4 |
-| `simd` | `std.simd` `u8x16`/`u16x16`/`f32x8` chunks, masks, dot product, reduce | 4 |
-| `generative_testing` | `std.Tape` replay, `std.gen.open` service, `sometimes` events, `check_exact` | 4 |
-| `performance` | `std.perf` heap counters, `Span` deltas, `Bencher` fixed batches, `ratio_ci_95` | 4 |
-| `float_math` | `std.f64` hypot/atan2, lerp/smoothstep/clamp, exp/log/pow, rounding/bits | 4 |
-| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 4 |
-| `ffi` | `std.ffi` CStr, `StringPool`, `CSize`, null ptrs, `@export` C ABI fns | 4 |
-| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 5 |
-| `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 8 |
-| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 9 |
-| `text_search` | STUB (0 rows) — `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 0 |
-| `graph_algorithms` | STUB (0 rows) — `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 0 |
-| `routing` | STUB (0 rows) — `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 0 |
-| `sketches` | STUB (0 rows) — `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 0 |
-| `token_signing` | STUB (0 rows) — `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 0 |
+| `basics` | variables, functions, if/else, loops, match, tuples | 88
+ |
+| `collections` | `Vec`, `Map`, `Set`, transforms | 88
+ |
+| `strings` | chars/bytes, parsing, split/join, string ops | 90
+ |
+| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 98
+ |
+| `generics` | generic structs/fns, higher-order functions, closures | 84
+ |
+| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 86
+ |
+| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 83
+ |
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 89
+ |
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 76
+ |
+| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 92
+ |
+| `io_files` | MemFs round-trips, dir listing, path join | 86
+ |
+| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 94
+ |
+| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 83
+ |
+| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 81
+ |
+| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 71
+ |
+| `sync` | `Mutex`, `Atomic`, `Channel` | 89
+ |
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 85
+ |
+| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 70
+ |
+| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 71
+ |
+| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 84
+ |
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 75
+ |
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 71
+ |
+| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 66
+ |
+| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 66
+ |
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 69
+ |
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 83
+ |
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 69
+ |
+| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 84
+ |
+| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 82
+ |
+| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 85
+ |
+| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 67
+ |
+| `compression` | `std.compress.{gzip,deflate,zstd}` round trips, bounded decode, error enums | 4
+ |
+| `simd` | `std.simd` `u8x16`/`u16x16`/`f32x8` chunks, masks, dot product, reduce | 4
+ |
+| `generative_testing` | `std.Tape` replay, `std.gen.open` service, `sometimes` events, `check_exact` | 4
+ |
+| `performance` | `std.perf` heap counters, `Span` deltas, `Bencher` fixed batches, `ratio_ci_95` | 4
+ |
+| `float_math` | `std.f64` hypot/atan2, lerp/smoothstep/clamp, exp/log/pow, rounding/bits | 4
+ |
+| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 4
+ |
+| `ffi` | `std.ffi` CStr, `StringPool`, `CSize`, null ptrs, `@export` C ABI fns | 4
+ |
+| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 5
+ |
+| `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 8
+ |
+| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 9
+ |
+| `text_search` | STUB (0 rows) — `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 0
+ |
+| `graph_algorithms` | STUB (0 rows) — `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 0
+ |
+| `routing` | STUB (0 rows) — `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 0
+ |
+| `sketches` | STUB (0 rows) — `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 0
+ |
+| `token_signing` | STUB (0 rows) — `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 0
+ |
 
 ### API cheat sheet (verified on Blood 0.0.19)
 
@@ -322,8 +419,31 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `@cli.Command(positional: true, short: "n", default: "1", help: "...")`; enum variants are
   subcommands with struct payloads. `std.io.StdinLineReader.new(std.io.Options.default())`,
   `.next_line()? -> Option<str>` (needs `std.sys.Stdio`, fails `IoError | Malformed | TooLong`);
-  `std.sys.Stdio.Capture.feed_text("...")` in tests. `std.sys.Process.run_status(cmd)` needs
+  `std.sys.Stdio.Capture.feed_text("...")` in tests.   `std.sys.Process.run_status(cmd)` needs
   `std.sys.Process` + `ffi: Ffi {}`, returns `Output { status, stdout, stderr, timed_out, elapsed_ms }`.
+  `cli.run_as<T>(name, version) { command => ... } -> u8 needs { std.sys.Env, std.sys.Stdio }`
+  parses argv + env and reports `--help`/`--version`/usage; `cli.run<T>(body)` also needs
+  `std.sys.Process`; `cli.try_parse_env_as<T>(name, version) -> T needs { Env } fails { cli.Usage }`;
+  `cli.report(usage) -> u8` prints help/usage. `@cli.Command` field attrs: `positional`, `short`,
+  `long`, `default`, `env`, `value_name`, `hidden`, `help`; on the enum/header: `name`, `about`,
+  `after_help`, `version`. A field typed as another `@derive(cli.Command)` struct flattens that
+  struct's options (shared `Common` struct pattern).
+- **process/workspace:** `std.sys.command(program)` makes a `Command` with fields `args`, `cwd`,
+  `env`, `stdout`, `stderr`, `timeout_ns`; `std.sys.run_batch(cmds, width)? -> Vec<std.sys.Output>`
+  runs children with bounded width (`Output` fields: `status`, `stdout`, `stderr`, `timed_out`,
+  `elapsed_ms`); `std.sys.Process.self_path()? -> str`, `std.sys.Fs.resolve(path)? -> str`.
+  Needs `std.sys.Process` on the native engine (add `ffi: Ffi {}` to the draft
+  manifest when the pipeline reports a host-effect or FFI refusal). `workspace.blood`:
+  `Workspace { members: [".", "e2e"] grants: [Grant { via: ["http"], caps: [.Clock] }] }`;
+  workspace member dep: `Dep { name: "x", source: .Path { path: ".." }, caps: [...] }`.
+- **effects (bundles/services):** `pub bundle Online = { std.sys.Net, std.sys.Dns, std.sys.Clock }`;
+  helpers write `needs { Online }`. Custom seam: `pub service Voice { fn json() -> bool; }`,
+  `pub layer Voice.Person: Voice { fn json() -> bool { false } }`; root picks
+  `provide { Voice.Program } { ... }` in `main`, tests pick their own layer. `provide` takes bare
+  layers (`provide { S.Layer }`); `provide { S = L }` only to disambiguate two services.
+- **sync/channels:** `std.sync.Channel.unbounded<T>()` (also bounded via `Channel.new<T>(cap)`),
+  `fork { ... }` inside `scope { ... }`, `Task.join_ok(move t)` for infallible forks (fallible
+  tasks use `Task.join` and a match), `Channel.release(move ch)` after the channel is dropped.
 - **toml:** `toml.parse(text) -> Value fails { toml.Error }`, `doc.get_str/get_int/get_bool -> Option`,
   `toml.set_value(text, path, raw) fails { toml.EditError }` (`.Parse | .NotFound | .Conflict`),
   `toml.format(text) fails { toml.Error }`.
