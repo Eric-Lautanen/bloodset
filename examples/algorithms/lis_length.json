@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "lis_length",
+  "title": "Length of the longest strictly increasing subsequence",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "vec"
+  ],
+  "prompt": "Write `lis_length(xs: Vec<u64>) -> u64` that returns the length of the longest strictly increasing subsequence using the quadratic dynamic programming method. Call it from `main` and test a mixed sequence, sorted input, reversed input, repeated values and empty input.",
+  "body": "pub fn lis_length(xs: Vec<u64>) -> u64 {\n    if xs.len() == 0u64 {\n        return 0u64\n    }\n    let vals: Vec<u64> = []\n    let lens: Vec<u64> = []\n    let i = 0u64\n    while i < xs.len() {\n        let x = xs[i]\n        let len = 1u64\n        let j = 0u64\n        while j < vals.len() {\n            if vals[j] < x && lens[j] + 1u64 > len {\n                len = lens[j] + 1u64\n            }\n            j += 1u64\n        }\n        vals.push(x)\n        lens.push(len)\n        i += 1u64\n    }\n    let best = 0u64\n    for l in lens {\n        if l > best {\n            best = l\n        }\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [10, 9, 2, 5, 3, 7, 101, 18]\n    if lis_length(xs) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"lis_length finds the longest increasing subsequence\" {\n    let mixed: Vec<u64> = [10, 9, 2, 5, 3, 7, 101, 18]\n    assert lis_length(mixed) == 4u64\n    let sorted: Vec<u64> = [1, 2, 3, 4]\n    assert lis_length(sorted) == 4u64\n}\n\ntest \"lis_length handles decreasing and repeated values\" {\n    let falling: Vec<u64> = [5, 4, 3]\n    assert lis_length(falling) == 1u64\n    let repeated: Vec<u64> = [2, 2, 2]\n    assert lis_length(repeated) == 1u64\n    let empty: Vec<u64> = []\n    assert lis_length(empty) == 0u64\n}\n"
+}

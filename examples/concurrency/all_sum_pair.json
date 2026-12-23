@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "all_sum_pair",
+  "title": "Join two numeric series with all",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "all"
+  ],
+  "prompt": "Write `triangular(n: u64) -> u64` returning `n * (n + 1) / 2`, `square_sum(n: u64) -> u64` returning the sum of squares `1..=n`, and `all_sum_pair(n: u64) -> (u64, u64) needs { std.tasks.Tasks }` that computes both inside one `all { ... }` block. Call it from `main` under `provide { std.tasks.Tasks.Deterministic }` and test small and larger inputs.",
+  "body": "pub fn triangular(n: u64) -> u64 {\n    n * (n + 1u64) / 2u64\n}\n\npub fn square_sum(n: u64) -> u64 {\n    n * (n + 1u64) * (2u64 * n + 1u64) / 6u64\n}\n\npub fn all_sum_pair(n: u64) -> (u64, u64) needs { std.tasks.Tasks } {\n    all { triangular(n), square_sum(n) }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let (tri, sq) = all_sum_pair(4u64)\n        tri == 10u64 && sq == 30u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"all_sum_pair returns both series values\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (tri, sq) = all_sum_pair(5u64)\n        assert tri == 15u64\n        assert sq == 55u64\n    }\n}\n\ntest \"all_sum_pair handles zero and one\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (t0, s0) = all_sum_pair(0u64)\n        assert t0 == 0u64 && s0 == 0u64\n        let (t1, s1) = all_sum_pair(1u64)\n        assert t1 == 1u64 && s1 == 1u64\n    }\n}\n"
+}

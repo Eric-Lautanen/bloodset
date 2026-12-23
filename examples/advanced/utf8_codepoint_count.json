@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "utf8_codepoint_count",
+  "title": "Count UTF-8 code points by scanning bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "utf8",
+    "strings"
+  ],
+  "prompt": "Write `codepoint_count(text: str) -> u64` that counts UTF-8 code points without decoding them: scan every byte and count only bytes where `(byte & 0xC0) != 0x80` (continuation bytes are skipped). Also write `is_ascii(text: str) -> bool` that checks every byte is below 128. Call both from `main` and test ASCII, accented letters, CJK text and empty input.",
+  "body": "pub fn codepoint_count(text: str) -> u64 {\n    let count = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if (b & 0xC0u8) != 0x80u8 {\n            count += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn is_ascii(text: str) -> bool {\n    let i = 0u64\n    while i < text.len() {\n        if text.byte(i) >= 128u8 {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if codepoint_count(\"h\u00e9llo\") == 5u64 && is_ascii(\"hello\") && !is_ascii(\"h\u00e9llo\") { 0u8 } else { 1u8 }\n}\n\ntest \"ascii text has one code point per byte\" {\n    assert codepoint_count(\"\") == 0u64\n    assert codepoint_count(\"blood\") == 5u64\n    assert is_ascii(\"blood 2024\")\n    assert is_ascii(\"\")\n}\n\ntest \"multi-byte characters count once\" {\n    assert codepoint_count(\"h\u00e9llo\") == 5u64\n    assert codepoint_count(\"na\u00efve\") == 5u64\n    assert codepoint_count(\"\u65e5\u672c\u8a9e\") == 3u64\n    assert codepoint_count(\"\u00b5\") == 1u64\n}\n\ntest \"non-ascii bytes fail the ascii check\" {\n    assert !is_ascii(\"h\u00e9llo\")\n    assert !is_ascii(\"\u65e5\u672c\u8a9e\")\n    assert is_ascii(\"plain text\")\n}\n"
+}

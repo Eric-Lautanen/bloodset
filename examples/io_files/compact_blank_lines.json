@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "compact_blank_lines",
+  "title": "Remove blank lines from a file in place",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "memfs",
+    "transform"
+  ],
+  "prompt": "Write `compact_blank_lines(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads a MemFs file, removes lines whose trimmed text is empty, writes the remaining lines back joined with newlines, and returns the number of removed lines. Call it from `main` and test mixed blanks, whitespace-only lines and a file with no blank lines.",
+  "body": "pub fn compact_blank_lines(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    let kept: Vec<str> = []\n    let removed = 0u64\n    for line in text.split(\"\\n\") {\n        if line.trim().len() == 0u64 {\n            removed += 1u64\n        } else {\n            kept.push(line.clone())\n        }\n    }\n    std.sys.write_text(path, std.text.join(kept, \"\\n\"))?\n    removed\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/messy.txt\", \"a\\n\\nb\\n\\n\")?\n            compact_blank_lines(\"/messy.txt\")? == 3u64 && std.sys.Fs.read_text(\"/messy.txt\")? == \"a\\nb\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"compact_blank_lines drops empty and whitespace-only lines\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/text.txt\", \"one\\n\\n  \\ntwo\\nthree\\n\")?\n        let removed = compact_blank_lines(\"/text.txt\")?\n        assert removed == 3u64\n        assert std.sys.Fs.read_text(\"/text.txt\")? == \"one\\ntwo\\nthree\"\n    }\n}\n\ntest \"compact_blank_lines leaves clean files intact\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/clean.txt\", \"a\\nb\")?\n        assert compact_blank_lines(\"/clean.txt\")? == 0u64\n        assert std.sys.Fs.read_text(\"/clean.txt\")? == \"a\\nb\"\n    }\n}\n"
+}

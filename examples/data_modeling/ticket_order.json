@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "ticket_order",
+  "title": "Train ticket prices with an enum kind",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "structs",
+    "methods"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` enum `Ticket { Child, Adult, Senior }` with a method `Ticket.base_cents(t) -> u64` returning 500, 1200 and 800 respectively. Define a `@derive(Copy, Eq)` struct `Order { kind: Ticket, seats: u64, railcard: bool }` with a method `Order.total_cents(o) -> u64` that multiplies the base price by seats and takes one third off when `railcard` is true (integer division). Call both from `main` and test each ticket kind, the railcard discount and zero seats.",
+  "body": "@derive(Copy, Eq)\npub enum Ticket {\n    Child,\n    Adult,\n    Senior,\n}\n\n@derive(Copy, Eq)\npub struct Order {\n    pub kind: Ticket,\n    pub seats: u64,\n    pub railcard: bool,\n}\n\npub fn Ticket.base_cents(t: Ticket) -> u64 {\n    match t {\n        .Child => 500u64,\n        .Adult => 1200u64,\n        .Senior => 800u64,\n    }\n}\n\npub fn Order.total_cents(o: Order) -> u64 {\n    let full = o.kind.base_cents() * o.seats\n    if o.railcard {\n        full * 2u64 / 3u64\n    } else {\n        full\n    }\n}\n\npub fn main() -> u8 {\n    let adult = Order { kind: .Adult, seats: 2u64, railcard: false }\n    let child = Order { kind: .Child, seats: 2u64, railcard: true }\n    let ok = adult.total_cents() == 2400u64 && child.total_cents() == 666u64 && Ticket.Senior.base_cents() == 800u64\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"base_cents prices each ticket kind\" {\n    assert Ticket.Child.base_cents() == 500u64\n    assert Ticket.Adult.base_cents() == 1200u64\n    assert Ticket.Senior.base_cents() == 800u64\n}\n\ntest \"total_cents multiplies by seats and applies the railcard\" {\n    let one = Order { kind: .Senior, seats: 1u64, railcard: false }\n    assert one.total_cents() == 800u64\n    let discounted = Order { kind: .Adult, seats: 3u64, railcard: true }\n    assert discounted.total_cents() == 2400u64\n    let empty = Order { kind: .Child, seats: 0u64, railcard: true }\n    assert empty.total_cents() == 0u64\n}\n\ntest \"orders with equal fields compare equal\" {\n    let a = Order { kind: .Adult, seats: 2u64, railcard: false }\n    let b = Order { kind: .Adult, seats: 2u64, railcard: false }\n    let c = Order { kind: .Adult, seats: 2u64, railcard: true }\n    assert a == b\n    assert a != c\n    assert Ticket.Child != Ticket.Adult\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_hex_dump",
+  "title": "Format bytes as hex rows with a fixed width",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "hex"
+  ],
+  "prompt": "Write `hex_rows(bytes: [u8], width: u64) -> Vec<str>` that renders the bytes as lowercase two-digit hex values separated by single spaces, with `width` bytes per row and a shorter final row. Return no rows when `width` is zero or the input is empty. Call it from `main` and test wraparound, a partial last row, single bytes and zero width.",
+  "body": "priv fn hex_digit(n: u8) -> u8 {\n    if n < 10u8 {\n        48u8 + n\n    } else {\n        87u8 + n\n    }\n}\n\npub fn hex_rows(bytes: [u8], width: u64) -> Vec<str> {\n    let rows: Vec<str> = []\n    if width == 0u64 {\n        return rows\n    }\n    let i = 0u64\n    while i < bytes.len() {\n        let out = std.bytes.Bytes.new()\n        let col = 0u64\n        while col < width && i + col < bytes.len() {\n            if col > 0u64 {\n                out.push_byte(32u8)\n            }\n            let b = bytes[i + col]\n            out.push_byte(hex_digit(b >> 4u8))\n            out.push_byte(hex_digit(b & 15u8))\n            col += 1u64\n        }\n        rows.push(out.to_str() ?? \"\")\n        i += width\n    }\n    rows\n}\n\npub fn main() -> u8 {\n    let bs: [u8] = [10u8, 255u8, 0u8]\n    let rows = hex_rows(bs, 2u64)\n    if rows.len() == 2u64 && rows[0] == \"0a ff\" && rows[1] == \"00\" { 0u8 } else { 1u8 }\n}\n\ntest \"rows split bytes at the given width\" {\n    let bs: [u8] = [0u8, 1u8, 15u8, 16u8, 171u8, 205u8, 239u8]\n    let rows = hex_rows(bs, 3u64)\n    assert rows.len() == 3u64\n    assert rows[0] == \"00 01 0f\"\n    assert rows[1] == \"10 ab cd\"\n    assert rows[2] == \"ef\"\n}\n\ntest \"a single byte and exact-width input work\" {\n    let one: [u8] = [0u8]\n    assert hex_rows(one, 4u64)[0] == \"00\"\n    let four: [u8] = [1u8, 2u8, 3u8, 4u8]\n    let rows = hex_rows(four, 2u64)\n    assert rows.len() == 2u64 && rows[0] == \"01 02\" && rows[1] == \"03 04\"\n}\n\ntest \"empty input and zero width produce no rows\" {\n    let none: [u8] = []\n    assert hex_rows(none, 4u64).len() == 0u64\n    let bs: [u8] = [1u8, 2u8]\n    assert hex_rows(bs, 0u64).len() == 0u64\n}\n"
+}

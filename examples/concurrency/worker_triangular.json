@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "worker_triangular",
+  "title": "Worker-indexed triangular numbers with run_workers",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "workers",
+    "tasks"
+  ],
+  "prompt": "Write `worker_triangular(workers: u64) -> Vec<u64> needs { std.tasks.Tasks }` using `std.tasks.run_workers<u64>(workers, ...)` that returns `w * (w + 1) / 2` for each worker index, and `worker_total(workers)` that sums the results. Call them from `main` and test zero, one and four workers under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn worker_triangular(workers: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.run_workers<u64>(workers, |w: u64| -> u64 { w * (w + 1u64) / 2u64 })\n}\n\npub fn worker_total(workers: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in worker_triangular(workers) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { worker_total(4u64) == 20u64 }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"worker_triangular keeps worker order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = worker_triangular(5u64)\n        assert xs.len() == 5u64\n        assert xs[0] == 0u64 && xs[1] == 1u64 && xs[2] == 3u64 && xs[3] == 6u64 && xs[4] == 10u64\n    }\n}\n\ntest \"worker_triangular handles zero and one worker\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert worker_triangular(0u64).len() == 0u64\n        assert worker_total(0u64) == 0u64\n        assert worker_total(1u64) == 0u64\n        assert worker_total(2u64) == 1u64\n    }\n}\n"
+}

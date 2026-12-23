@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_stack",
+  "title": "A generic stack with top and length",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "structs",
+    "vec",
+    "methods"
+  ],
+  "prompt": "Define a generic `Stack<T> { items: Vec<T> }` with methods `Stack.new<T>() -> Stack<T>`, `Stack.push<T>(mut s: Stack<T>, move value: T)`, `Stack.len<T>(s: Stack<T>) -> u64`, `Stack.is_empty<T>(s: Stack<T>) -> bool`, and `Stack.top<T: std.Copy>(s: Stack<T>) -> Option<T>` returning the most recently pushed value without removing it. Call the methods from `main` and test push order, top on empty and non-empty stacks, and an owned string stack.",
+  "body": "pub struct Stack<T> {\n    pub items: Vec<T>,\n}\n\npub fn Stack.new<T>() -> Stack<T> {\n    Stack { items: [] }\n}\n\npub fn Stack.push<T>(mut s: Stack<T>, move value: T) {\n    s.items.push(move value)\n}\n\npub fn Stack.len<T>(s: Stack<T>) -> u64 {\n    s.items.len()\n}\n\npub fn Stack.is_empty<T>(s: Stack<T>) -> bool {\n    s.items.len() == 0u64\n}\n\npub fn Stack.top<T: std.Copy>(s: Stack<T>) -> Option<T> {\n    if s.items.len() == 0u64 {\n        return Option.None\n    }\n    Option.Some(s.items[s.items.len() - 1u64])\n}\n\npub fn main() -> u8 {\n    let nums = Stack.new<u64>()\n    nums.push(10u64)\n    nums.push(20u64)\n    let words = Stack.new<str>()\n    words.push(\"alpha\")\n    let ok = nums.top() == Option.Some(20u64) && nums.len() == 2u64 && !nums.is_empty() && words.len() == 1u64 && !words.is_empty()\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"top returns the last pushed value\" {\n    let s = Stack.new<u64>()\n    assert s.is_empty()\n    assert s.len() == 0u64\n    assert s.top() is .None\n    s.push(1u64)\n    assert s.top() == .Some(1u64)\n    s.push(2u64)\n    s.push(3u64)\n    assert s.top() == .Some(3u64)\n    assert s.len() == 3u64\n}\n\ntest \"top does not remove the value\" {\n    let s = Stack.new<u64>()\n    s.push(7u64)\n    assert s.top() == .Some(7u64)\n    assert s.top() == .Some(7u64)\n    assert s.len() == 1u64\n}\n\ntest \"string stacks track length without copying\" {\n    let s = Stack.new<str>()\n    assert s.is_empty()\n    s.push(\"one\")\n    s.push(\"two\")\n    assert s.len() == 2u64\n    assert !s.is_empty()\n}\n"
+}

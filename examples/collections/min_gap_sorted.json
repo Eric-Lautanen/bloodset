@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "min_gap_sorted",
+  "title": "Smallest gap between sorted numbers",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vec",
+    "sort"
+  ],
+  "prompt": "Write `min_gap_sorted(mut xs: Vec<u64>) -> Option<u64>` that sorts the vector and returns the smallest difference between neighboring values, or `None` when there are fewer than two values. Call it from `main` and test unsorted input, duplicates, a single value and empty input.",
+  "body": "pub fn min_gap_sorted(mut xs: Vec<u64>) -> Option<u64> {\n    if xs.len() < 2u64 {\n        return Option.None\n    }\n    xs.sort()\n    let best = xs[1] - xs[0]\n    let i = 2u64\n    while i < xs.len() {\n        let gap = xs[i] - xs[i - 1u64]\n        if gap < best {\n            best = gap\n        }\n        i += 1u64\n    }\n    Option.Some(best)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [10, 4, 8]\n    if min_gap_sorted(mut xs) == .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"min_gap_sorted sorts before measuring gaps\" {\n    let xs: Vec<u64> = [10, 4, 8]\n    assert min_gap_sorted(mut xs) == .Some(2u64)\n    let second: Vec<u64> = [1, 9, 5, 13]\n    assert min_gap_sorted(mut second) == .Some(4u64)\n}\n\ntest \"min_gap_sorted reports zero for duplicates\" {\n    let xs: Vec<u64> = [3, 1, 4, 1, 5]\n    assert min_gap_sorted(mut xs) == .Some(0u64)\n}\n\ntest \"min_gap_sorted returns none for short input\" {\n    let one: Vec<u64> = [5]\n    assert min_gap_sorted(mut one) is .None\n    let empty: Vec<u64> = []\n    assert min_gap_sorted(mut empty) is .None\n}\n"
+}

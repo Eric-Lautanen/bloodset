@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_argmax_by",
+  "title": "Generic argmax with key and comparison functions",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "functions",
+    "option"
+  ],
+  "prompt": "Write `argmax_by<T: std.Copy, K: std.Copy>(xs: Vec<T>, key: fn(T) -> K, less: fn(K, K) -> bool) -> Option<u64>` that returns the index of the element whose key is largest under `less`, keeping the earliest index on ties and returning `None` for an empty vector. Add helpers for the last decimal digit as the key and for ascending and descending comparisons, call `argmax_by` from `main`, and test the key-based index, descending comparison, ties and empty input.",
+  "body": "pub fn argmax_by<T: std.Copy, K: std.Copy>(xs: Vec<T>, key: fn(T) -> K, less: fn(K, K) -> bool) -> Option<u64> {\n    if xs.len() == 0u64 {\n        return Option.None\n    }\n    let best = 0u64\n    let best_key = key(xs[0])\n    let i = 1u64\n    while i < xs.len() {\n        let candidate = key(xs[i])\n        if less(best_key, candidate) {\n            best = i\n            best_key = candidate\n        }\n        i += 1u64\n    }\n    Option.Some(best)\n}\n\npriv fn last_digit(x: u64) -> u64 {\n    x % 10u64\n}\n\npriv fn less_u64(a: u64, b: u64) -> bool {\n    a < b\n}\n\npriv fn greater_u64(a: u64, b: u64) -> bool {\n    a > b\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [12u64, 47u64, 30u64, 99u64]\n    let ok = argmax_by(xs, last_digit, less_u64) == Option.Some(3u64) && argmax_by(xs, last_digit, greater_u64) == Option.Some(2u64)\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"argmax_by picks the index with the largest key\" {\n    let xs: Vec<u64> = [12u64, 47u64, 30u64, 99u64]\n    assert argmax_by(xs, last_digit, less_u64) == .Some(3u64)\n    let values: Vec<u64> = [4u64, 9u64, 2u64, 7u64]\n    assert argmax_by(values, last_digit, less_u64) == .Some(1u64)\n}\n\ntest \"argmax_by supports descending comparisons and keeps the first tie\" {\n    let xs: Vec<u64> = [12u64, 47u64, 30u64, 99u64]\n    assert argmax_by(xs, last_digit, greater_u64) == .Some(2u64)\n    let ties: Vec<u64> = [5u64, 25u64, 15u64]\n    assert argmax_by(ties, last_digit, less_u64) == .Some(0u64)\n    let descending_ties: Vec<u64> = [1u64, 21u64, 11u64]\n    assert argmax_by(descending_ties, last_digit, greater_u64) == .Some(0u64)\n}\n\ntest \"argmax_by handles empty and single-element vectors\" {\n    let empty: Vec<u64> = []\n    assert argmax_by(empty, last_digit, less_u64) is .None\n    let single: Vec<u64> = [42u64]\n    assert argmax_by(single, last_digit, less_u64) == .Some(0u64)\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "slice_view_sorted_copy",
+  "title": "Sort an owned copy of a read-only slice view",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "views",
+    "vec",
+    "sorting"
+  ],
+  "prompt": "Write `sorted_copy(xs: [u64]) -> Vec<u64>` that copies a slice view into an owned `Vec<u64>` and sorts the copy with an in-place selection sort, and `sum_view(xs: [u64]) -> u64` that sums a view without allocating. Call both from `main` and test that the source vector is unchanged and that duplicates and an empty view work.",
+  "body": "pub fn sorted_copy(xs: [u64]) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x)\n    }\n    let i = 0u64\n    while i < out.len() {\n        let j = i + 1u64\n        while j < out.len() {\n            if out[j] < out[i] {\n                let tmp = out[i]\n                out[i] = out[j]\n                out[j] = tmp\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn sum_view(xs: [u64]) -> u64 {\n    let total = 0u64\n    for x in xs {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 1, 2]\n    let sorted = sorted_copy(xs)\n    if sorted[0] == 1u64 && xs[0] == 3u64 && sum_view(xs) == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sorting a view copy leaves the source vector unchanged\" {\n    let xs: Vec<u64> = [5, 2, 9, 1]\n    let sorted = sorted_copy(xs)\n    let want: Vec<u64> = [1, 2, 5, 9]\n    assert sorted == want\n    assert xs[0] == 5u64 && xs[3] == 1u64\n}\n\ntest \"duplicates and a single element sort correctly\" {\n    let xs: Vec<u64> = [4, 2, 4, 2, 3]\n    let sorted = sorted_copy(xs)\n    let want: Vec<u64> = [2, 2, 3, 4, 4]\n    assert sorted == want\n    let one: Vec<u64> = [7]\n    assert sorted_copy(one)[0] == 7u64\n}\n\ntest \"empty views allocate nothing and sum to zero\" {\n    let none: Vec<u64> = []\n    assert sorted_copy(none).len() == 0u64\n    assert sum_view(none) == 0u64\n    let xs: Vec<u64> = [10, 20, 30]\n    assert sum_view(xs) == 60u64\n}\n"
+}

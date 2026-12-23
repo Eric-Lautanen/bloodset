@@ -1,0 +1,9 @@
+{
+  "category": "crypto",
+  "slug": "shake256_prf",
+  "title": "SHAKE256 variable-length output",
+  "difficulty": "beginner",
+  "tags": ["crypto", "shake", "xof"],
+  "prompt": "Write `shake_hex(seed: str, out_len: u64) -> str` that derives `out_len` bytes with `std.crypto.shake256` from the UTF-8 bytes of `seed` and returns lowercase hex. Call it from `main` and test the output length in hex characters, the prefix property (a shorter output is a prefix of a longer output for the same seed), that different seeds produce different outputs, zero length and empty seeds.",
+  "body": "pub fn shake_hex(seed: str, out_len: u64) -> str {\n    let out = std.crypto.shake256(std.bytes.of_str(seed), out_len)\n    std.enc.hex_str(out.view_of())\n}\n\npub fn main() -> u8 {\n    let short = shake_hex(\"seed\", 8u64)\n    let long = shake_hex(\"seed\", 32u64)\n    if short.len() == 16u64 && long.len() == 64u64 && long.starts_with(short) { 0u8 } else { 1u8 }\n}\n\ntest \"shake_hex returns the requested number of hex characters\" {\n    assert shake_hex(\"abc\", 0u64) == \"\"\n    assert shake_hex(\"abc\", 1u64).len() == 2u64\n    assert shake_hex(\"abc\", 16u64).len() == 32u64\n    assert shake_hex(\"abc\", 64u64).len() == 128u64\n}\n\ntest \"shorter outputs extend to longer outputs\" {\n    let a = shake_hex(\"context-a\", 8u64)\n    let b = shake_hex(\"context-a\", 40u64)\n    assert b.starts_with(a)\n    assert b != shake_hex(\"context-b\", 40u64)\n    assert a != shake_hex(\"context-b\", 8u64)\n}\n\ntest \"shake_hex is deterministic and handles empty seeds\" {\n    assert shake_hex(\"abc\", 24u64) == shake_hex(\"abc\", 24u64)\n    let empty = shake_hex(\"\", 16u64)\n    assert empty.len() == 32u64\n    assert empty == shake_hex(\"\", 16u64)\n    assert empty != shake_hex(\"a\", 16u64)\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "all_with_deadline",
+  "title": "Run an all join under a timeout",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "timeout",
+    "all"
+  ],
+  "prompt": "Write `all_with_deadline(delay_ms: i64, limit_ms: i64) -> Option<u64> needs { std.tasks.Tasks }` that sleeps for `delay_ms` inside `with_timeout(std.time.millis(limit_ms))`, then joins two values with `all { 10, 20 }` and returns `Some(sum)`, or `None` when the timeout or cancellation fires. Call it from `main` and test fast work and late work under `std.tasks.Tasks.Deterministic`.",
+  "body": "pub fn all_with_deadline(delay_ms: i64, limit_ms: i64) -> Option<u64> needs { std.tasks.Tasks } {\n    try {\n        let (a, b) = with_timeout(std.time.millis(limit_ms)) {\n            std.tasks.sleep(std.time.millis(delay_ms))?\n            all { 10u64, 20u64 }\n        }\n        Option.Some(a + b)\n    } catch {\n        std.tasks.Timeout {} => Option.None,\n        std.tasks.Cancelled {} => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks = std.tasks.Tasks.Deterministic } {\n        all_with_deadline(0i64, 500i64) == Option.Some(30u64)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"all_with_deadline returns the joined sum when fast enough\" {\n    let result: Option<u64> = provide { std.tasks.Tasks = std.tasks.Tasks.Deterministic } {\n        all_with_deadline(0i64, 500i64)\n    }\n    assert result == Option.Some(30u64)\n}\n\ntest \"all_with_deadline returns none when the deadline passes\" {\n    let result: Option<u64> = provide { std.tasks.Tasks = std.tasks.Tasks.Deterministic } {\n        all_with_deadline(200i64, 20i64)\n    }\n    assert result is .None\n}\n"
+}

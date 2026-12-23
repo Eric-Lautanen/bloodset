@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "fib_terms_at_most",
+  "title": "Count Fibonacci terms up to a limit",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "fibonacci"
+  ],
+  "prompt": "Write `fib_terms_at_most(limit: u64) -> u64` that returns how many Fibonacci terms starting `1, 1, 2, 3, 5, ...` are less than or equal to `limit`. Call it from `main` and test zero, the repeated ones, a limit between terms and a larger limit.",
+  "body": "pub fn fib_terms_at_most(limit: u64) -> u64 {\n    if limit == 0u64 {\n        return 0u64\n    }\n    let a = 1u64\n    let b = 1u64\n    let count = 0u64\n    while a <= limit {\n        count += 1u64\n        let next = a + b\n        a = b\n        b = next\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if fib_terms_at_most(10u64) == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fib_terms_at_most counts the sequence starting at one\" {\n    assert fib_terms_at_most(0u64) == 0u64\n    assert fib_terms_at_most(1u64) == 2u64\n    assert fib_terms_at_most(2u64) == 3u64\n    assert fib_terms_at_most(8u64) == 6u64\n}\n\ntest \"fib_terms_at_most stops before the next term\" {\n    assert fib_terms_at_most(10u64) == 6u64\n    assert fib_terms_at_most(89u64) == 11u64\n    assert fib_terms_at_most(100u64) == 11u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "round_to_ten",
+  "title": "Round values to the nearest multiple of ten",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "rounding"
+  ],
+  "prompt": "Write `round_to_ten(n: u64) -> u64` that rounds `n` to the nearest multiple of ten, with halves rounding up. Call it from `main` and test ties, values just below and above a tie, and large inputs.",
+  "body": "pub fn round_to_ten(n: u64) -> u64 {\n    ((n + 5u64) / 10u64) * 10u64\n}\n\npub fn main() -> u8 {\n    if round_to_ten(14u64) == 10u64 && round_to_ten(15u64) == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"round_to_ten rounds to the nearest multiple of ten\" {\n    assert round_to_ten(0u64) == 0u64\n    assert round_to_ten(4u64) == 0u64\n    assert round_to_ten(5u64) == 10u64\n    assert round_to_ten(14u64) == 10u64\n    assert round_to_ten(99u64) == 100u64\n}\n\ntest \"round_to_ten handles large values\" {\n    assert round_to_ten(12345u64) == 12350u64\n    assert round_to_ten(12344u64) == 12340u64\n}\n"
+}

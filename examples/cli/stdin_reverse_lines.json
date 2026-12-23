@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "stdin_reverse_lines",
+  "title": "Reverse the order of stdin lines",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "stdin",
+    "lines"
+  ],
+  "prompt": "Write `reversed_lines() -> Vec<str>` that reads stdin lines with `std.io.StdinLineReader`, trims each line and returns the trimmed lines in reverse order. Call it from `main` and test several lines and empty stdin with `std.sys.Stdio.Capture`.",
+  "body": "pub fn reversed_lines() -> Vec<str> needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let lines: Vec<str> = []\n    while reader.next_line()? is .Some(line) {\n        lines.push(line.trim().clone())\n    }\n    let out: Vec<str> = []\n    let i = lines.len()\n    while i > 0u64 {\n        i -= 1u64\n        out.push(lines[i].clone())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = provide { std.sys.Stdio.Capture } {\n        try {\n            reversed_lines()?\n        } catch {\n            std.sys.IoError { .. } => Vec.new<str>(),\n            std.Malformed { .. } => Vec.new<str>(),\n            std.io.TooLong { .. } => Vec.new<str>(),\n        }\n    }\n    if lines.len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"lines come back in reverse order and trimmed\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  first \\nsecond\\n third\\n\")\n        let lines = reversed_lines()?\n        assert lines.len() == 3u64\n        assert lines[0] == \"third\"\n        assert lines[1] == \"second\"\n        assert lines[2] == \"first\"\n    }\n}\n\ntest \"empty stdin produces no lines\" {\n    provide { std.sys.Stdio.Capture } {\n        let lines = reversed_lines()?\n        assert lines.len() == 0u64\n    }\n}\n\ntest \"a single line stays the only line\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"only\\n\")\n        let lines = reversed_lines()?\n        assert lines.len() == 1u64 && lines[0] == \"only\"\n    }\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "bicycle_gear",
+  "title": "Bicycle gear ratio and development",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "arithmetic"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Gear { front: u64, rear: u64 }` with methods `Gear.ratio_milli(g) -> u64` returning the front/rear ratio times 1000 (0 when `rear` is 0), `Gear.development_mm(g, wheel_mm: u64) -> u64` returning `front * wheel_mm / rear` (0 when `rear` is 0), and `Gear.easier_than(a, b) -> bool` that is true when `a` needs fewer front turns per rear turn than `b`. Wire all methods from `main` and test ratios, development distances, easier-vs-harder comparisons and a zero rear sprocket.",
+  "body": "@derive(Copy, Eq)\npub struct Gear {\n    pub front: u64,\n    pub rear: u64,\n}\n\npub fn Gear.ratio_milli(g: Gear) -> u64 {\n    if g.rear == 0u64 {\n        return 0u64\n    }\n    g.front * 1000u64 / g.rear\n}\n\npub fn Gear.development_mm(g: Gear, wheel_mm: u64) -> u64 {\n    if g.rear == 0u64 {\n        return 0u64\n    }\n    g.front * wheel_mm / g.rear\n}\n\npub fn Gear.easier_than(a: Gear, b: Gear) -> bool {\n    if a.rear == 0u64 || b.rear == 0u64 {\n        return false\n    }\n    a.front * b.rear < b.front * a.rear\n}\n\npub fn main() -> u8 {\n    let granny = Gear { front: 34u64, rear: 28u64 }\n    let sprinter = Gear { front: 50u64, rear: 11u64 }\n    let ok = granny.ratio_milli() == 1214u64 && granny.development_mm(680u64) == 825u64 && granny.easier_than(sprinter) && !sprinter.easier_than(granny)\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"ratio_milli scales the gear ratio by one thousand\" {\n    assert Gear { front: 50u64, rear: 11u64 }.ratio_milli() == 4545u64\n    assert Gear { front: 34u64, rear: 34u64 }.ratio_milli() == 1000u64\n    assert Gear { front: 34u64, rear: 0u64 }.ratio_milli() == 0u64\n}\n\ntest \"development_mm scales the wheel by the ratio\" {\n    assert Gear { front: 34u64, rear: 28u64 }.development_mm(680u64) == 825u64\n    assert Gear { front: 50u64, rear: 25u64 }.development_mm(700u64) == 1400u64\n    assert Gear { front: 50u64, rear: 0u64 }.development_mm(700u64) == 0u64\n}\n\ntest \"easier_than compares effective ratios\" {\n    let low = Gear { front: 34u64, rear: 28u64 }\n    let mid = Gear { front: 34u64, rear: 14u64 }\n    let high = Gear { front: 50u64, rear: 11u64 }\n    assert low.easier_than(mid)\n    assert mid.easier_than(high)\n    assert !high.easier_than(low)\n    assert !low.easier_than(low)\n    assert !low.easier_than(Gear { front: 34u64, rear: 0u64 })\n}\n"
+}

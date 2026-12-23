@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "first_nonempty_line",
+  "title": "Find the first non-blank line in a file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines"
+  ],
+  "prompt": "Write `first_nonempty_line(path: str) -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads a MemFs file and returns the trimmed first line that has non-whitespace text, or `None` when every line is blank. Call it from `main` and test leading blank lines, surrounding spaces, an all-blank file and an empty file.",
+  "body": "pub fn first_nonempty_line(path: str) -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    for line in text.split(\"\\n\") {\n        let trimmed = line.trim()\n        if trimmed.len() > 0u64 {\n            return Option.Some(trimmed.clone())\n        }\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/a.txt\", \"\\n  first real line\\nsecond\\n\")?\n            match first_nonempty_line(\"/a.txt\")? {\n                .Some(v) => v == \"first real line\",\n                .None => false,\n            }\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"first_nonempty_line skips leading blank lines and trims\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/b.txt\", \"\\n   \\n  alpha  \\nbeta\\n\")?\n        let found = first_nonempty_line(\"/b.txt\")?\n        assert found is .Some(\"alpha\")\n    }\n}\n\ntest \"first_nonempty_line returns none for blank and empty files\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/blank.txt\", \"  \\n\\n  \\n\")?\n        let blank = first_nonempty_line(\"/blank.txt\")?\n        assert blank is .None\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        let empty = first_nonempty_line(\"/empty.txt\")?\n        assert empty is .None\n    }\n}\n"
+}

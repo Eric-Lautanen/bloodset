@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "matrix_multiply",
+  "title": "Multiply two matrices of numbers",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "matrix",
+    "nested-vec"
+  ],
+  "prompt": "Write `multiply(a: Vec<Vec<u64>>, b: Vec<Vec<u64>>) -> Vec<Vec<u64>>` that returns the matrix product, or an empty vector when either input is empty or their inner dimensions do not match. Call it from `main` and test square matrices, rectangular matrices, incompatible shapes and empty input.",
+  "body": "pub fn multiply(a: Vec<Vec<u64>>, b: Vec<Vec<u64>>) -> Vec<Vec<u64>> {\n    let out: Vec<Vec<u64>> = []\n    if a.len() == 0u64 || b.len() == 0u64 || a[0].len() != b.len() {\n        return out\n    }\n    let cols = b[0].len()\n    for row in a {\n        let new_row: Vec<u64> = []\n        let c = 0u64\n        while c < cols {\n            let sum = 0u64\n            let k = 0u64\n            while k < row.len() {\n                sum += row[k] * b[k][c]\n                k += 1u64\n            }\n            new_row.push(sum)\n            c += 1u64\n        }\n        out.push(new_row)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let a: Vec<Vec<u64>> = [[1, 2], [3, 4]]\n    let b: Vec<Vec<u64>> = [[5, 6], [7, 8]]\n    let c = multiply(a, b)\n    if c.len() == 2u64 && c[0][0] == 19u64 && c[1][1] == 50u64 { 0u8 } else { 1u8 }\n}\n\ntest \"multiply computes a square matrix product\" {\n    let a: Vec<Vec<u64>> = [[1, 2], [3, 4]]\n    let b: Vec<Vec<u64>> = [[5, 6], [7, 8]]\n    let c = multiply(a, b)\n    assert c.len() == 2u64 && c[0].len() == 2u64\n    assert c[0][0] == 19u64 && c[0][1] == 22u64\n    assert c[1][0] == 43u64 && c[1][1] == 50u64\n}\n\ntest \"multiply computes a rectangular matrix product\" {\n    let a: Vec<Vec<u64>> = [[1, 2, 3], [4, 5, 6]]\n    let b: Vec<Vec<u64>> = [[7, 8], [9, 10], [11, 12]]\n    let c = multiply(a, b)\n    assert c.len() == 2u64 && c[0].len() == 2u64\n    assert c[0][0] == 58u64 && c[0][1] == 64u64\n    assert c[1][0] == 139u64 && c[1][1] == 154u64\n}\n\ntest \"multiply rejects incompatible shapes and empty input\" {\n    let a: Vec<Vec<u64>> = [[1, 2, 3]]\n    let b: Vec<Vec<u64>> = [[1, 2]]\n    assert multiply(a, b).len() == 0u64\n    let empty: Vec<Vec<u64>> = []\n    let other: Vec<Vec<u64>> = [[1]]\n    assert multiply(empty, other).len() == 0u64\n}\n"
+}

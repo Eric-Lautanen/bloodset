@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "sum_every_nth",
+  "title": "Sum elements at a fixed stride",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "stride"
+  ],
+  "prompt": "Write `sum_every_nth(xs: Vec<u64>, step: u64) -> u64` that adds elements at indexes `0, step, 2 * step, ...`. A `step` of zero returns 0. Call it from `main` and test stride 1, stride 2, a stride longer than the vector and zero stride.",
+  "body": "pub fn sum_every_nth(xs: Vec<u64>, step: u64) -> u64 {\n    if step == 0u64 {\n        return 0u64\n    }\n    let total = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        total += xs[i]\n        i += step\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]\n    if sum_every_nth(xs, 2u64) == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sum_every_nth takes every step-th element\" {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]\n    assert sum_every_nth(xs, 1u64) == 21u64\n    let again: Vec<u64> = [1, 2, 3, 4, 5, 6]\n    assert sum_every_nth(again, 2u64) == 9u64\n}\n\ntest \"sum_every_nth handles large and zero strides\" {\n    let xs: Vec<u64> = [4, 5, 6]\n    assert sum_every_nth(xs, 10u64) == 4u64\n    let other: Vec<u64> = [1, 2, 3]\n    assert sum_every_nth(other, 0u64) == 0u64\n    let empty: Vec<u64> = []\n    assert sum_every_nth(empty, 3u64) == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "count_increases",
+  "title": "Count places where the next value is larger",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "walk"
+  ],
+  "prompt": "Write `count_increases(xs: Vec<u64>) -> u64` that counts indexes `i > 0` where `xs[i] > xs[i - 1]`. Equal neighbors do not count. Call it from `main` and test mixed rises and falls, equal values, a single value and empty input.",
+  "body": "pub fn count_increases(xs: Vec<u64>) -> u64 {\n    if xs.len() < 2u64 {\n        return 0u64\n    }\n    let count = 0u64\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] > xs[i - 1u64] {\n            count += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 2, 4]\n    if count_increases(xs) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count_increases counts strict rises\" {\n    let xs: Vec<u64> = [1, 2, 3, 2, 4]\n    assert count_increases(xs) == 3u64\n    let falling: Vec<u64> = [5, 4, 3]\n    assert count_increases(falling) == 0u64\n}\n\ntest \"count_increases ignores equal neighbors\" {\n    let xs: Vec<u64> = [1, 1, 2, 2, 3]\n    assert count_increases(xs) == 2u64\n}\n\ntest \"count_increases on small inputs\" {\n    let one: Vec<u64> = [7]\n    assert count_increases(one) == 0u64\n    let empty: Vec<u64> = []\n    assert count_increases(empty) == 0u64\n}\n"
+}

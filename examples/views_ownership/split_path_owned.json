@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "split_path_owned",
+  "title": "Split a path into owned directory and name strings",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "strings",
+    "slices"
+  ],
+  "prompt": "Write `split_path_owned(path: str) -> (str, str)` that scans for the last `/` and returns owned copies of the directory part and the file name. A path with no slash returns an empty directory; a trailing slash returns an empty name. Call it from `main` and test nested paths, bare names and trailing slashes.",
+  "body": "pub fn split_path_owned(path: str) -> (str, str) {\n    let at = 0u64\n    let found = false\n    let i = 0u64\n    while i < path.len() {\n        if path.byte(i) == '/' {\n            at = i\n            found = true\n        }\n        i += 1u64\n    }\n    if !found {\n        return (\"\", path.clone())\n    }\n    (path[..at].clone(), path[at + 1u64..].clone())\n}\n\npub fn main() -> u8 {\n    let (dir, name) = split_path_owned(\"src/main.blood\")\n    if dir == \"src\" && name == \"main.blood\" { 0u8 } else { 1u8 }\n}\n\ntest \"nested paths split at the last slash\" {\n    let (dir, name) = split_path_owned(\"/data/logs/app.json\")\n    assert dir == \"/data/logs\"\n    assert name == \"app.json\"\n}\n\ntest \"paths without a slash give an empty directory\" {\n    let (dir, name) = split_path_owned(\"notes.txt\")\n    assert dir == \"\"\n    assert name == \"notes.txt\"\n}\n\ntest \"trailing and leading slashes are preserved as empty parts\" {\n    let (dir, name) = split_path_owned(\"a/b/\")\n    assert dir == \"a/b\"\n    assert name == \"\"\n    let (root_dir, root_name) = split_path_owned(\"/file\")\n    assert root_dir == \"\"\n    assert root_name == \"file\"\n}\n"
+}

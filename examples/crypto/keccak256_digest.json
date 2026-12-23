@@ -1,0 +1,9 @@
+{
+  "category": "crypto",
+  "slug": "keccak256_digest",
+  "title": "Keccak-256 digests and hex text",
+  "difficulty": "beginner",
+  "tags": ["crypto", "keccak", "digest"],
+  "prompt": "Write `keccak_hex(text: str) -> str` that hashes the UTF-8 bytes of `text` with `std.crypto.keccak256` and renders lowercase hex, plus `keccak_bytes(text: str) -> [u8; 32]` returning the raw digest. Call both from `main` and test the known empty and `abc` digests, the 64-character hex length, determinism and that Keccak-256 differs from SHA3-256 for the same input.",
+  "body": "pub fn keccak_bytes(text: str) -> [u8; 32] {\n    std.crypto.keccak256(std.bytes.of_str(text))\n}\n\npub fn keccak_hex(text: str) -> str {\n    std.enc.hex_str(keccak_bytes(text))\n}\n\npub fn main() -> u8 {\n    if keccak_hex(\"\") == \"c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470\" { 0u8 } else { 1u8 }\n}\n\ntest \"keccak256 matches known vectors\" {\n    assert keccak_hex(\"\") == \"c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470\"\n    assert keccak_hex(\"abc\") == \"4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45\"\n}\n\ntest \"keccak_hex is stable and dimensioned\" {\n    let first = keccak_hex(\"bloodset\")\n    assert first.len() == 64u64\n    assert first == keccak_hex(\"bloodset\")\n    assert first != keccak_hex(\"bloodset!\")\n    let raw = keccak_bytes(\"abc\")\n    assert raw.len() == 32u64\n    assert raw[0] == 0x4Eu8\n}\n\ntest \"keccak256 differs from sha3_256\" {\n    let keccak = keccak_hex(\"\")\n    let sha3 = std.enc.hex_str(std.crypto.sha3_256(std.bytes.of_str(\"\")))\n    assert keccak != sha3\n    assert keccak_hex(\"abc\") != std.enc.hex_str(std.crypto.sha3_256(std.bytes.of_str(\"abc\")))\n}\n"
+}

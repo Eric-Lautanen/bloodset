@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "email_domain",
+  "title": "Extract the domain from an email address",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "slices",
+    "email"
+  ],
+  "prompt": "Write `email_domain(text: str) -> str` that returns the part after the first `@`, or an empty string when there is no `@`, the local part is empty, or the domain is empty. Call it from `main` and test a normal address, missing parts and extra `@` characters.",
+  "body": "pub fn email_domain(text: str) -> str {\n    if text.len() == 0u64 {\n        return \"\"\n    }\n    let at = text.find(\"@\") ?? text.len()\n    if at == 0u64 || at + 1u64 >= text.len() {\n        return \"\"\n    }\n    text[at + 1u64..text.len()].clone()\n}\n\npub fn main() -> u8 {\n    if email_domain(\"ada@example.com\") == \"example.com\" { 0u8 } else { 1u8 }\n}\n\ntest \"email_domain returns the text after the at sign\" {\n    assert email_domain(\"ada@example.com\") == \"example.com\"\n    assert email_domain(\"a@b\") == \"b\"\n    assert email_domain(\"user@sub@example.com\") == \"sub@example.com\"\n}\n\ntest \"email_domain returns empty for missing parts\" {\n    assert email_domain(\"no-at-sign\") == \"\"\n    assert email_domain(\"@example.com\") == \"\"\n    assert email_domain(\"user@\") == \"\"\n    assert email_domain(\"\") == \"\"\n}\n"
+}

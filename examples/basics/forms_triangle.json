@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "forms_triangle",
+  "title": "Check the triangle inequality",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "booleans",
+    "geometry"
+  ],
+  "prompt": "Write `forms_triangle(a: u64, b: u64, c: u64) -> bool` that returns true when three side lengths form a non-degenerate triangle: all sides are positive and the sum of any two sides is greater than the third. Call it from `main` and test valid triangles, degenerate sums and zero sides.",
+  "body": "pub fn forms_triangle(a: u64, b: u64, c: u64) -> bool {\n    if a == 0u64 || b == 0u64 || c == 0u64 {\n        return false\n    }\n    a + b > c && a + c > b && b + c > a\n}\n\npub fn main() -> u8 {\n    if forms_triangle(3u64, 4u64, 5u64) && !forms_triangle(1u64, 2u64, 3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"forms_triangle accepts real triangles\" {\n    assert forms_triangle(3u64, 4u64, 5u64)\n    assert forms_triangle(2u64, 2u64, 3u64)\n    assert forms_triangle(10u64, 10u64, 10u64)\n}\n\ntest \"forms_triangle rejects degenerate and zero sides\" {\n    assert !forms_triangle(1u64, 2u64, 3u64)\n    assert !forms_triangle(1u64, 1u64, 3u64)\n    assert !forms_triangle(0u64, 5u64, 5u64)\n    assert !forms_triangle(5u64, 0u64, 5u64)\n}\n"
+}

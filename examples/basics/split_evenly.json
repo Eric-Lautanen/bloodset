@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "split_evenly",
+  "title": "Split a total into equal parts and a remainder",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "tuples",
+    "division"
+  ],
+  "prompt": "Write `split_evenly(total: u64, parts: u64) -> (u64, u64)` that returns the size of each part and the leftover remainder. When `parts` is zero, return `(0, total)`. Call it from `main` and test exact division, a remainder, more parts than items and zero parts.",
+  "body": "pub fn split_evenly(total: u64, parts: u64) -> (u64, u64) {\n    if parts == 0u64 {\n        return (0u64, total)\n    }\n    (total / parts, total % parts)\n}\n\npub fn main() -> u8 {\n    let (each, rest) = split_evenly(10u64, 3u64)\n    if each == 3u64 && rest == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"split_evenly divides and reports the remainder\" {\n    let (a, r1) = split_evenly(10u64, 3u64)\n    assert a == 3u64 && r1 == 1u64\n    let (b, r2) = split_evenly(9u64, 3u64)\n    assert b == 3u64 && r2 == 0u64\n}\n\ntest \"split_evenly handles small totals and zero parts\" {\n    let (a, r1) = split_evenly(5u64, 7u64)\n    assert a == 0u64 && r1 == 5u64\n    let (b, r2) = split_evenly(7u64, 0u64)\n    assert b == 0u64 && r2 == 7u64\n}\n"
+}

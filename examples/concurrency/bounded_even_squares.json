@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_even_squares",
+  "title": "Bounded parallel table mixing squares and indices",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "bounded"
+  ],
+  "prompt": "Write `mixed_table(n: u64) -> Vec<u64> needs { std.tasks.Tasks }` using `std.tasks.for_n_bounded<u64>(n, 2u64, ...)` that returns `i * i` for even `i` and `i` for odd `i`, plus `mixed_sum(n)` that adds the table. Call it from `main` and test ordering, small inputs and zero under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn mixed_table(n: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.for_n_bounded<u64>(n, 2u64, |i: u64| -> u64 {\n        if i % 2u64 == 0u64 {\n            i * i\n        } else {\n            i\n        }\n    })\n}\n\npub fn mixed_sum(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in mixed_table(n) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        mixed_sum(5u64) == 24u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"mixed_table keeps index order and transforms by parity\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = mixed_table(6u64)\n        assert xs.len() == 6u64\n        assert xs[0] == 0u64 && xs[1] == 1u64 && xs[2] == 4u64\n        assert xs[3] == 3u64 && xs[4] == 16u64 && xs[5] == 5u64\n    }\n}\n\ntest \"mixed_table of zero is empty\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert mixed_table(0u64).len() == 0u64\n        assert mixed_sum(0u64) == 0u64\n        assert mixed_sum(2u64) == 1u64\n    }\n}\n"
+}

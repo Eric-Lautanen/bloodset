@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "bounds_observe",
+  "title": "Track minimum and maximum behind a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "ranges"
+  ],
+  "prompt": "Define a `@derive(Copy)` struct `Bounds { pub lo: u64, pub hi: u64 }`. Write `observe(m: Mutex<Bounds>, x: u64)` that widens the bounds inside `m.with { mut b => ... }`, and `span(m: Mutex<Bounds>) -> u64` returning `hi - lo` under the lock. Call them from `main` and test widening in both directions, a single value and reading the final struct with `Mutex.into_inner`.",
+  "body": "@derive(Copy)\npub struct Bounds {\n    pub lo: u64,\n    pub hi: u64,\n}\n\npub fn observe(m: Mutex<Bounds>, x: u64) {\n    m.with { mut b => {\n        if x < b.lo {\n            b.lo = x\n        }\n        if x > b.hi {\n            b.hi = x\n        }\n    } }\n}\n\npub fn span(m: Mutex<Bounds>) -> u64 {\n    m.with { b => b.hi - b.lo }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Bounds> = Mutex.new(Bounds { lo: std.u64.MAX, hi: 0u64 })\n    observe(m, 5u64)\n    observe(m, 2u64)\n    observe(m, 9u64)\n    let width = span(m)\n    let _ = Mutex.into_inner(move m)\n    if width == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"observe widens the bounds in both directions\" {\n    let m: Mutex<Bounds> = Mutex.new(Bounds { lo: std.u64.MAX, hi: 0u64 })\n    observe(m, 10u64)\n    assert span(m) == 0u64\n    observe(m, 4u64)\n    observe(m, 15u64)\n    let final = Mutex.into_inner(move m)\n    assert final.lo == 4u64 && final.hi == 15u64\n}\n\ntest \"span after one observation is zero\" {\n    let m: Mutex<Bounds> = Mutex.new(Bounds { lo: std.u64.MAX, hi: 0u64 })\n    observe(m, 42u64)\n    assert span(m) == 0u64\n    let final = Mutex.into_inner(move m)\n    assert final.lo == 42u64 && final.hi == 42u64\n}\n"
+}

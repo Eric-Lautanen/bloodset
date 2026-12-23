@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "normalize_newlines",
+  "title": "Normalize line endings to LF",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "text"
+  ],
+  "prompt": "Write `normalize_newlines(text: str) -> str` that converts CRLF (`\\r\\n`) and lone CR (`\\r`) line endings to LF (`\\n`) and leaves LF unchanged. Call it from `main` and test mixed endings, consecutive line breaks and empty input.",
+  "body": "pub fn normalize_newlines(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 13u8 {\n            out.push_byte(10u8)\n            if i + 1u64 < text.len() && text.byte(i + 1u64) == 10u8 {\n                i += 2u64\n            } else {\n                i += 1u64\n            }\n        } else {\n            out.push_byte(b)\n            i += 1u64\n        }\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if normalize_newlines(\"a\\r\\nb\") == \"a\\nb\" { 0u8 } else { 1u8 }\n}\n\ntest \"normalize_newlines converts both CR forms\" {\n    assert normalize_newlines(\"a\\r\\nb\") == \"a\\nb\"\n    assert normalize_newlines(\"a\\rb\") == \"a\\nb\"\n    assert normalize_newlines(\"a\\r\\r\\nb\") == \"a\\n\\nb\"\n}\n\ntest \"normalize_newlines keeps LF and empty text intact\" {\n    assert normalize_newlines(\"a\\nb\") == \"a\\nb\"\n    assert normalize_newlines(\"one line\") == \"one line\"\n    assert normalize_newlines(\"\") == \"\"\n}\n"
+}

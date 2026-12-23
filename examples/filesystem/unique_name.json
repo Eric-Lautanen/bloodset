@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "unique_name",
+  "title": "Pick a unique file name by adding numeric suffixes",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "names",
+    "collisions"
+  ],
+  "prompt": "Write `unique_name(existing: Vec<str>, wanted: str) -> str` that returns `wanted` when it is not in `existing`, otherwise appends `_1`, `_2`, ... until the name is unused. Call it from `main` and test a fresh name, a single collision, repeated collisions and a name that collides with an existing suffix.",
+  "body": "priv fn used(existing: Vec<str>, name: str) -> bool {\n    for item in existing {\n        if item == name {\n            return true\n        }\n    }\n    false\n}\n\npub fn unique_name(existing: Vec<str>, wanted: str) -> str {\n    if !used(existing, wanted) {\n        return wanted.clone()\n    }\n    let n = 1u64\n    let candidate = \"${wanted}_${n}\"\n    while used(existing, candidate) {\n        n += 1u64\n        candidate = \"${wanted}_${n}\"\n    }\n    candidate\n}\n\npub fn main() -> u8 {\n    let existing: Vec<str> = [\"notes.txt\", \"notes.txt_1\"]\n    let picked = unique_name(existing, \"notes.txt\")\n    if picked == \"notes.txt_2\" { 0u8 } else { 1u8 }\n}\n\ntest \"unique_name keeps a free name unchanged\" {\n    let existing: Vec<str> = [\"a.txt\", \"b.txt\"]\n    assert unique_name(existing, \"c.txt\") == \"c.txt\"\n    let empty: Vec<str> = []\n    assert unique_name(empty, \"first.txt\") == \"first.txt\"\n}\n\ntest \"unique_name finds the next free suffix\" {\n    let existing: Vec<str> = [\"report.txt\"]\n    assert unique_name(existing, \"report.txt\") == \"report.txt_1\"\n    let two: Vec<str> = [\"report.txt\", \"report.txt_1\"]\n    assert unique_name(two, \"report.txt\") == \"report.txt_2\"\n    let skipped: Vec<str> = [\"x\", \"x_1\", \"x_3\"]\n    assert unique_name(skipped, \"x\") == \"x_2\"\n}\n"
+}

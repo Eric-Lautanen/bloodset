@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "take_config_name",
+  "title": "Take an owned name out of a struct field",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "structs",
+    "option",
+    "mem"
+  ],
+  "prompt": "Define `Config { name: Option<str>, retries: u64 }` and write `take_config_name(mut cfg: Config) -> str` that moves the name out of the struct field with `std.mem.take`, returning `\"unnamed\"` when the field is empty and leaving the field `None` and `retries` unchanged. Call it from `main` and test a present name, taking twice and the default name.",
+  "body": "pub struct Config {\n    pub name: Option<str>,\n    pub retries: u64,\n}\n\npub fn take_config_name(mut cfg: Config) -> str {\n    match std.mem.take(mut cfg.name) {\n        .Some(name) => name,\n        .None => \"unnamed\",\n    }\n}\n\npub fn main() -> u8 {\n    let cfg = Config { name: .Some(\"worker\"), retries: 3u64 }\n    let first = take_config_name(mut cfg)\n    let second = take_config_name(mut cfg)\n    if first == \"worker\" && second == \"unnamed\" && cfg.retries == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a present name is moved out and the field empties\" {\n    let cfg = Config { name: .Some(\"api\"), retries: 5u64 }\n    let name = take_config_name(mut cfg)\n    assert name == \"api\"\n    assert cfg.name is .None\n    assert cfg.retries == 5u64\n}\n\ntest \"taking twice returns the default the second time\" {\n    let cfg = Config { name: .Some(\"db\"), retries: 1u64 }\n    assert take_config_name(mut cfg) == \"db\"\n    assert take_config_name(mut cfg) == \"unnamed\"\n}\n\ntest \"an empty field returns the default immediately\" {\n    let cfg = Config { name: .None, retries: 0u64 }\n    assert take_config_name(mut cfg) == \"unnamed\"\n    assert cfg.name is .None\n}\n"
+}

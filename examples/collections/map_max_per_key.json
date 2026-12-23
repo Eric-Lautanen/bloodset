@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "map_max_per_key",
+  "title": "Keep the largest value for each key",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "pairs"
+  ],
+  "prompt": "Write `max_per_key(pairs: Vec<(str, u64)>) -> Map<str, u64>` that folds key/value pairs into a map, keeping the largest value seen for each key (including zero values). Call it from `main` and test repeated keys, zero values, all-distinct keys and empty input.",
+  "body": "pub fn max_per_key(pairs: Vec<(str, u64)>) -> Map<str, u64> {\n    let out: Map<str, u64> = Map.new()\n    for p in pairs {\n        let (key, value) = p\n        let current = out.lookup(key) ?? 0u64\n        if out.lookup(key) is .None || value > current {\n            out.insert(key.clone(), value)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(str, u64)> = [(\"a\", 2u64), (\"b\", 5u64), (\"a\", 7u64)]\n    let m = max_per_key(pairs)\n    if (m.lookup(\"a\") ?? 0u64) == 7u64 && (m.lookup(\"b\") ?? 0u64) == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"max_per_key keeps the largest value per key\" {\n    let pairs: Vec<(str, u64)> = [(\"a\", 2u64), (\"b\", 5u64), (\"a\", 7u64), (\"b\", 1u64)]\n    let m = max_per_key(pairs)\n    assert m.len() == 2u64\n    assert (m.lookup(\"a\") ?? 0u64) == 7u64\n    assert (m.lookup(\"b\") ?? 0u64) == 5u64\n}\n\ntest \"max_per_key stores zero values\" {\n    let pairs: Vec<(str, u64)> = [(\"x\", 0u64)]\n    let m = max_per_key(pairs)\n    assert m.len() == 1u64\n    assert m.lookup(\"x\") is .Some(0u64)\n}\n\ntest \"max_per_key on empty input\" {\n    let pairs: Vec<(str, u64)> = []\n    assert max_per_key(pairs).len() == 0u64\n}\n"
+}

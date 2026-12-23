@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "perfect_number",
+  "title": "Check whether a number is perfect",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "divisors",
+    "numbers"
+  ],
+  "prompt": "Write `perfect_number(n: u64) -> bool` that returns true when `n` equals the sum of its proper divisors (1 included, `n` excluded). Call it from `main` and test known perfect numbers, deficient and abundant numbers, one and zero.",
+  "body": "pub fn perfect_number(n: u64) -> bool {\n    if n < 2u64 {\n        return false\n    }\n    let sum = 1u64\n    let d = 2u64\n    while d * d <= n {\n        if n % d == 0u64 {\n            sum += d\n            let other = n / d\n            if other != d {\n                sum += other\n            }\n        }\n        d += 1u64\n    }\n    sum == n\n}\n\npub fn main() -> u8 {\n    if perfect_number(6u64) && perfect_number(28u64) && !perfect_number(12u64) { 0u8 } else { 1u8 }\n}\n\ntest \"perfect_number accepts known perfect numbers\" {\n    assert perfect_number(6u64)\n    assert perfect_number(28u64)\n    assert perfect_number(496u64)\n}\n\ntest \"perfect_number rejects other numbers\" {\n    assert !perfect_number(0u64)\n    assert !perfect_number(1u64)\n    assert !perfect_number(2u64)\n    assert !perfect_number(12u64)\n    assert !perfect_number(27u64)\n}\n"
+}

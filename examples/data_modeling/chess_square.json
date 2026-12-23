@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "chess_square",
+  "title": "Chess board square coordinates",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "coordinates"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Square { file: u64, rank: u64 }` where both are 0-based (0..7). Add methods `Square.shifted(s, files_right: u64, ranks_up: u64) -> Option<Square>` returning `None` when the target leaves the board, `Square.color(s) -> str` returning `\"dark\"` or `\"light\"` by `(file + rank) % 2`, and `Square.name(s) -> str` producing algebraic names like `e4` (file 4, rank 3). Call all three from `main` and test names, colors, valid shifts and off-board shifts.",
+  "body": "@derive(Copy, Eq)\npub struct Square {\n    pub file: u64,\n    pub rank: u64,\n}\n\npub fn Square.shifted(s: Square, files_right: u64, ranks_up: u64) -> Option<Square> {\n    let f = s.file + files_right\n    let r = s.rank + ranks_up\n    if f > 7u64 || r > 7u64 {\n        return Option.None\n    }\n    Option.Some(Square { file: f, rank: r })\n}\n\npub fn Square.color(s: Square) -> str {\n    if (s.file + s.rank) % 2u64 == 0u64 {\n        \"dark\"\n    } else {\n        \"light\"\n    }\n}\n\npub fn Square.name(s: Square) -> str {\n    let letter = match s.file {\n        0u64 => \"a\",\n        1u64 => \"b\",\n        2u64 => \"c\",\n        3u64 => \"d\",\n        4u64 => \"e\",\n        5u64 => \"f\",\n        6u64 => \"g\",\n        7u64 => \"h\",\n        _ => \"?\",\n    }\n    let rank = s.rank + 1u64\n    \"${letter}${rank}\"\n}\n\npub fn main() -> u8 {\n    let e4 = Square { file: 4u64, rank: 3u64 }\n    if e4.name() == \"e4\" && e4.color() == \"light\" && e4.shifted(2u64, 2u64) == Option.Some(Square { file: 6u64, rank: 5u64 }) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"square names map files to letters and ranks from one\" {\n    assert Square { file: 0u64, rank: 0u64 }.name() == \"a1\"\n    assert Square { file: 7u64, rank: 7u64 }.name() == \"h8\"\n    assert Square { file: 2u64, rank: 4u64 }.name() == \"c5\"\n}\n\ntest \"square colors alternate by coordinate parity\" {\n    assert Square { file: 0u64, rank: 0u64 }.color() == \"dark\"\n    assert Square { file: 1u64, rank: 0u64 }.color() == \"light\"\n    assert Square { file: 7u64, rank: 7u64 }.color() == \"dark\"\n    assert Square { file: 0u64, rank: 7u64 }.color() == \"light\"\n}\n\ntest \"shifted stays on the board or returns none\" {\n    let a1 = Square { file: 0u64, rank: 0u64 }\n    assert a1.shifted(0u64, 0u64) == Option.Some(a1)\n    assert a1.shifted(7u64, 7u64) == Option.Some(Square { file: 7u64, rank: 7u64 })\n    assert a1.shifted(8u64, 0u64) is .None\n    assert a1.shifted(0u64, 8u64) is .None\n    let h8 = Square { file: 7u64, rank: 7u64 }\n    assert h8.shifted(1u64, 0u64) is .None\n    assert h8.shifted(0u64, 1u64) is .None\n}\n"
+}

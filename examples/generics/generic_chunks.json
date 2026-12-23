@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_chunks",
+  "title": "Split generic vectors into fixed-size chunks",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "vec",
+    "cloning",
+    "chunks"
+  ],
+  "prompt": "Write `chunks<T: std.Clone>(xs: Vec<T>, size: u64) -> Vec<Vec<T>>` that splits `xs` into consecutive groups of at most `size` elements, returning an empty vector when `size` is 0 or `xs` is empty. Call it from `main` and test exact groups, a shorter final group, a chunk size larger than the input, zero size and a vector of strings.",
+  "body": "pub fn chunks<T: std.Clone>(xs: Vec<T>, size: u64) -> Vec<Vec<T>> {\n    let out: Vec<Vec<T>> = []\n    if size == 0u64 {\n        return out\n    }\n    let i = 0u64\n    while i < xs.len() {\n        let end = if i + size > xs.len() { xs.len() } else { i + size }\n        let group: Vec<T> = []\n        let j = i\n        while j < end {\n            let value = xs[j].clone()\n            group.push(value)\n            j += 1u64\n        }\n        out.push(group)\n        i = end\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    let groups = chunks(xs, 2u64)\n    let ok = groups.len() == 3u64 && groups[0].len() == 2u64 && groups[2].len() == 1u64 && groups[2][0] == 5u64\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"chunks splits evenly when the length divides\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let groups = chunks(xs, 2u64)\n    assert groups.len() == 2u64\n    assert groups[0].len() == 2u64 && groups[0][0] == 1u64 && groups[0][1] == 2u64\n    assert groups[1][0] == 3u64 && groups[1][1] == 4u64\n}\n\ntest \"chunks keeps a shorter final group\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64, 40u64, 50u64]\n    let groups = chunks(xs, 2u64)\n    assert groups.len() == 3u64\n    assert groups[2].len() == 1u64\n    assert groups[2][0] == 50u64\n    let all = chunks(xs, 9u64)\n    assert all.len() == 1u64 && all[0].len() == 5u64\n}\n\ntest \"chunks handles empty input, zero size and strings\" {\n    let empty: Vec<u64> = []\n    assert chunks(empty, 3u64).len() == 0u64\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    assert chunks(xs, 0u64).len() == 0u64\n    let words: Vec<str> = [\"red\", \"green\", \"blue\"]\n    let groups = chunks(words, 2u64)\n    assert groups.len() == 2u64\n    assert groups[0][0] == \"red\" && groups[0][1] == \"green\"\n    assert groups[1][0] == \"blue\"\n}\n"
+}

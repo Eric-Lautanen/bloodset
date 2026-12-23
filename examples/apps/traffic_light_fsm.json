@@ -1,0 +1,9 @@
+{
+  "category": "apps",
+  "slug": "traffic_light_fsm",
+  "title": "Traffic light state machine",
+  "difficulty": "beginner",
+  "tags": ["apps", "state-machine", "enum"],
+  "prompt": "Model a traffic light with `Light { Red, Green, Yellow }`. Write `next_light(l: Light) -> Light` for the cycle Red -> Green -> Yellow -> Red, `advance(start: Light, steps: u64) -> Light` that applies the cycle `steps` times, and `hold_seconds(l: Light) -> u64` returning 30 for Red, 25 for Green and 5 for Yellow. Call them from `main` and test the cycle, wrapping, zero steps, large step counts and the hold times.",
+  "body": "@derive(Copy, Eq)\npub enum Light {\n    Red,\n    Green,\n    Yellow,\n}\n\npub fn next_light(l: Light) -> Light {\n    match l {\n        .Red => .Green,\n        .Green => .Yellow,\n        .Yellow => .Red,\n    }\n}\n\npub fn advance(start: Light, steps: u64) -> Light {\n    let current = start\n    let i = 0u64\n    while i < steps {\n        current = next_light(current)\n        i += 1u64\n    }\n    current\n}\n\npub fn hold_seconds(l: Light) -> u64 {\n    match l {\n        .Red => 30u64,\n        .Green => 25u64,\n        .Yellow => 5u64,\n    }\n}\n\npub fn main() -> u8 {\n    let end = advance(.Red, 2u64)\n    if end is .Yellow && hold_seconds(end) == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"lights cycle red green yellow\" {\n    assert next_light(.Red) is .Green\n    assert next_light(.Green) is .Yellow\n    assert next_light(.Yellow) is .Red\n}\n\ntest \"advance counts steps around the cycle\" {\n    assert advance(.Red, 0u64) is .Red\n    assert advance(.Red, 1u64) is .Green\n    assert advance(.Red, 2u64) is .Yellow\n    assert advance(.Red, 3u64) is .Red\n    assert advance(.Yellow, 300u64) is .Yellow\n}\n\ntest \"hold times match the light\" {\n    assert hold_seconds(.Red) == 30u64\n    assert hold_seconds(.Green) == 25u64\n    assert hold_seconds(.Yellow) == 5u64\n}\n"
+}

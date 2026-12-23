@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_permutations",
+  "title": "Generate all permutations recursively",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "vec"
+  ],
+  "prompt": "Write `permutations(xs: Vec<u64>) -> Vec<Vec<u64>>` that returns every permutation of `xs` recursively: for each element, remove it, permute the rest and prepend it; the empty input has one empty permutation. Call it from `main` and test count, order, an empty input and a single element.",
+  "body": "pub fn permutations(xs: Vec<u64>) -> Vec<Vec<u64>> {\n    let out: Vec<Vec<u64>> = []\n    if xs.len() == 0u64 {\n        let empty: Vec<u64> = []\n        out.push(empty)\n        return out\n    }\n    let i = 0u64\n    while i < xs.len() {\n        let rest: Vec<u64> = []\n        let j = 0u64\n        while j < xs.len() {\n            if j != i {\n                rest.push(xs[j])\n            }\n            j += 1u64\n        }\n        let tails = permutations(rest)\n        for tail in tails {\n            let row: Vec<u64> = [xs[i]]\n            for v in tail {\n                row.push(v)\n            }\n            out.push(row)\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2]\n    let all = permutations(xs)\n    if all.len() == 2u64 && all[0][0] == 1u64 && all[1][0] == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"three elements produce six permutations in order\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let all = permutations(xs)\n    assert all.len() == 6u64\n    let first: Vec<u64> = [1, 2, 3]\n    let last: Vec<u64> = [3, 2, 1]\n    assert all[0] == first\n    assert all[5] == last\n}\n\ntest \"each permutation contains every input element once\" {\n    let xs: Vec<u64> = [4, 5, 6]\n    let all = permutations(xs)\n    for row in all {\n        let total = 0u64\n        for v in row {\n            total += v\n        }\n        assert total == 15u64\n        assert row.len() == 3u64\n    }\n}\n\ntest \"empty and single-element inputs have one permutation\" {\n    let none: Vec<u64> = []\n    let empty = permutations(none)\n    assert empty.len() == 1u64\n    assert empty[0].len() == 0u64\n    let one: Vec<u64> = [9]\n    let single = permutations(one)\n    assert single.len() == 1u64\n    assert single[0][0] == 9u64\n}\n"
+}

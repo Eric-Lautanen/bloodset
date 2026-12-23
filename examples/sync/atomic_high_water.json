@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_high_water",
+  "title": "Raise an atomic high-water mark with compare-exchange",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomic",
+    "compare-exchange"
+  ],
+  "prompt": "Write `raise(a: std.sync.Atomic<u64>, v: u64) -> u64` that loads the current mark and, when `v` is larger, swaps it in with `compare_exchange`, retrying on contention; it returns the resulting maximum. Call it from `main` and test raising, lowering and keeping the mark unchanged across several calls.",
+  "body": "pub fn raise(a: std.sync.Atomic<u64>, v: u64) -> u64 {\n    let answer = v\n    let done = false\n    while !done {\n        let cur = a.load(.SeqCst)\n        if v <= cur {\n            answer = cur\n            done = true\n        } else {\n            let (_, ok) = a.compare_exchange(cur, v, .SeqCst, .SeqCst)\n            if ok {\n                answer = v\n                done = true\n            }\n        }\n    }\n    answer\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(0u64)\n    let first = raise(a, 5u64)\n    let second = raise(a, 12u64)\n    let third = raise(a, 3u64)\n    if first == 5u64 && second == 12u64 && third == 12u64 && a.load(.SeqCst) == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"raise keeps the largest value seen\" {\n    let a = std.sync.Atomic.new(0u64)\n    assert raise(a, 4u64) == 4u64\n    assert raise(a, 9u64) == 9u64\n    assert raise(a, 2u64) == 9u64\n    assert a.load(.SeqCst) == 9u64\n}\n\ntest \"raise on an untouched atomic accepts the first value\" {\n    let a = std.sync.Atomic.new(7u64)\n    assert raise(a, 7u64) == 7u64\n    assert raise(a, 3u64) == 7u64\n    assert a.load(.SeqCst) == 7u64\n}\n"
+}

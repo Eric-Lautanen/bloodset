@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "max_non_adjacent",
+  "title": "Maximum sum without picking neighboring values",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "vec"
+  ],
+  "prompt": "Write `max_non_adjacent(xs: Vec<u64>) -> u64` that returns the largest sum of a subset with no two chosen indexes next to each other. Call it from `main` and test a classic mixed list, alternating high values, a single value and empty input.",
+  "body": "pub fn max_non_adjacent(xs: Vec<u64>) -> u64 {\n    let prev = 0u64\n    let curr = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        let take = prev + xs[i]\n        let next = if take > curr { take } else { curr }\n        prev = curr\n        curr = next\n        i += 1u64\n    }\n    curr\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2, 7, 9, 3, 1]\n    if max_non_adjacent(xs) == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"max_non_adjacent picks the best non-neighbor subset\" {\n    let classic: Vec<u64> = [2, 7, 9, 3, 1]\n    assert max_non_adjacent(classic) == 12u64\n    let alternating: Vec<u64> = [5, 1, 1, 5]\n    assert max_non_adjacent(alternating) == 10u64\n}\n\ntest \"max_non_adjacent handles increasing and tiny inputs\" {\n    let rising: Vec<u64> = [3, 2, 5, 7]\n    assert max_non_adjacent(rising) == 10u64\n    let one: Vec<u64> = [4]\n    assert max_non_adjacent(one) == 4u64\n    let empty: Vec<u64> = []\n    assert max_non_adjacent(empty) == 0u64\n}\n"
+}

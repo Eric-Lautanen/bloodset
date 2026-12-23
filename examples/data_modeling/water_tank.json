@@ -1,0 +1,14 @@
+{
+  "category": "data_modeling",
+  "slug": "water_tank",
+  "title": "Immutable water tank updates",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "methods",
+    "saturation"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Tank { liters: u64, capacity: u64 }`. Add methods `Tank.filled(liters, capacity) -> Tank` that clamps the starting amount to the capacity, `Tank.add(t, amount) -> Tank` that caps at capacity, `Tank.drain(t, amount) -> Tank` that stops at zero, and `Tank.percent(t) -> u64` returning the fill percentage (0 when capacity is 0). Call every method from `main` and test clamping, cap behaviour, draining and percentages.",
+  "body": "@derive(Copy, Eq)\npub struct Tank {\n    pub liters: u64,\n    pub capacity: u64,\n}\n\npub fn Tank.filled(liters: u64, capacity: u64) -> Tank {\n    let amount = if liters > capacity { capacity } else { liters }\n    Tank { liters: amount, capacity }\n}\n\npub fn Tank.add(t: Tank, amount: u64) -> Tank {\n    let next = t.liters + amount\n    let capped = if next > t.capacity { t.capacity } else { next }\n    Tank { liters: capped, capacity: t.capacity }\n}\n\npub fn Tank.drain(t: Tank, amount: u64) -> Tank {\n    let next = if amount > t.liters { 0u64 } else { t.liters - amount }\n    Tank { liters: next, capacity: t.capacity }\n}\n\npub fn Tank.percent(t: Tank) -> u64 {\n    if t.capacity == 0u64 {\n        return 0u64\n    }\n    t.liters * 100u64 / t.capacity\n}\n\npub fn main() -> u8 {\n    let t = Tank.filled(30u64, 100u64)\n    let added = t.add(40u64)\n    let drained = added.drain(25u64)\n    if t.liters == 30u64 && added.liters == 70u64 && drained.liters == 45u64 && drained.percent() == 45u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"filled clamps the starting amount to capacity\" {\n    assert Tank.filled(40u64, 100u64) == Tank { liters: 40u64, capacity: 100u64 }\n    assert Tank.filled(150u64, 100u64) == Tank { liters: 100u64, capacity: 100u64 }\n    assert Tank.filled(0u64, 0u64) == Tank { liters: 0u64, capacity: 0u64 }\n}\n\ntest \"add caps at capacity and drain stops at zero\" {\n    let t = Tank { liters: 90u64, capacity: 100u64 }\n    assert t.add(5u64) == Tank { liters: 95u64, capacity: 100u64 }\n    assert t.add(25u64) == Tank { liters: 100u64, capacity: 100u64 }\n    assert t.drain(10u64) == Tank { liters: 80u64, capacity: 100u64 }\n    assert t.drain(200u64) == Tank { liters: 0u64, capacity: 100u64 }\n}\n\ntest \"percent reports rounded-down fill levels\" {\n    assert Tank { liters: 50u64, capacity: 200u64 }.percent() == 25u64\n    assert Tank { liters: 1u64, capacity: 3u64 }.percent() == 33u64\n    assert Tank { liters: 5u64, capacity: 0u64 }.percent() == 0u64\n    assert Tank { liters: 0u64, capacity: 10u64 }.percent() == 0u64\n}\n"
+}

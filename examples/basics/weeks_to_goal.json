@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "weeks_to_goal",
+  "title": "Weeks needed to reach a savings goal",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "rounding"
+  ],
+  "prompt": "Write `weeks_to_goal(target: u64, start: u64, weekly: u64) -> u64` that returns how many whole weeks are needed to reach `target` from `start` when adding `weekly` each week, rounding up. Return 0 when the goal is already met or when `weekly` is 0. Call it from `main` and test exact hits, partial weeks, already reached and no savings rate.",
+  "body": "pub fn weeks_to_goal(target: u64, start: u64, weekly: u64) -> u64 {\n    if target <= start || weekly == 0u64 {\n        return 0u64\n    }\n    let gap = target - start\n    (gap + weekly - 1u64) / weekly\n}\n\npub fn main() -> u8 {\n    if weeks_to_goal(100u64, 20u64, 25u64) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"weeks_to_goal rounds up to whole weeks\" {\n    assert weeks_to_goal(100u64, 0u64, 25u64) == 4u64\n    assert weeks_to_goal(100u64, 90u64, 5u64) == 2u64\n    assert weeks_to_goal(50u64, 0u64, 10u64) == 5u64\n}\n\ntest \"weeks_to_goal returns zero when nothing is needed\" {\n    assert weeks_to_goal(100u64, 100u64, 10u64) == 0u64\n    assert weeks_to_goal(100u64, 150u64, 10u64) == 0u64\n    assert weeks_to_goal(100u64, 20u64, 0u64) == 0u64\n}\n"
+}

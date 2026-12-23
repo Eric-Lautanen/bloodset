@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_once_slot",
+  "title": "Fill a single Option slot once behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "options"
+  ],
+  "prompt": "Use `Mutex<Option<u64>>`: write `put_first(m: Mutex<Option<u64>>, value: u64) -> bool` that stores `value` only when the slot is empty and reports whether it stored, and `take_value(m: Mutex<Option<u64>>) -> Option<u64>` that empties the slot with `std.mem.take` and returns the old value. Call both from `main` and test first fill, rejected second fill, taking and taking again.",
+  "body": "pub fn put_first(m: Mutex<Option<u64>>, value: u64) -> bool {\n    let stored = false\n    m.with { mut slot => {\n        if slot is .None {\n            slot = .Some(value)\n            stored = true\n        }\n    } }\n    stored\n}\n\npub fn take_value(m: Mutex<Option<u64>>) -> Option<u64> {\n    m.with { mut slot => std.mem.take(mut slot) }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Option<u64>> = Mutex.new(Option.None)\n    let first = put_first(m, 7u64)\n    let second = put_first(m, 9u64)\n    let taken = take_value(m)\n    let _ = Mutex.into_inner(move m)\n    if first && !second && taken == Option.Some(7u64) { 0u8 } else { 1u8 }\n}\n\ntest \"put_first stores only the first value\" {\n    let m: Mutex<Option<u64>> = Mutex.new(Option.None)\n    assert put_first(m, 4u64)\n    assert !put_first(m, 5u64)\n    let final = Mutex.into_inner(move m)\n    assert final == Option.Some(4u64)\n}\n\ntest \"take_value empties the slot\" {\n    let m: Mutex<Option<u64>> = Mutex.new(Option.Some(11u64))\n    assert take_value(m) == Option.Some(11u64)\n    assert take_value(m) == Option.None\n    assert put_first(m, 3u64)\n    let final = Mutex.into_inner(move m)\n    assert final == Option.Some(3u64)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "ascii_sum",
+  "title": "Sum the byte values of a string",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "loops"
+  ],
+  "prompt": "Write `ascii_sum(text: str) -> u64` that adds up the numeric byte value of every byte in `text`. Call it from `main` and test letters, a space, a single character and empty text.",
+  "body": "pub fn ascii_sum(text: str) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < text.len() {\n        total += text.byte(i).to_u64()\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if ascii_sum(\"abc\") == 294u64 { 0u8 } else { 1u8 }\n}\n\ntest \"ascii_sum adds each byte value\" {\n    assert ascii_sum(\"abc\") == 294u64\n    assert ascii_sum(\"A\") == 65u64\n    assert ascii_sum(\" \") == 32u64\n}\n\ntest \"ascii_sum of empty text is zero\" {\n    assert ascii_sum(\"\") == 0u64\n}\n"
+}
