@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "radix_remove_prefix",
+  "title": "Prune route subtrees by prefix",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "pruning"
+  ],
+  "prompt": "Using `pkg/trie`, write `remove_and_count(prefix)` over a radix map of docs routes. It removes every key with that prefix with `remove_prefix` and returns the removed count and remaining key count. Test removing a subtree, removing a single route, and removing an unknown prefix.",
+  "body": "priv fn routes() -> trie.RadixMap<u64> {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"/\", 0u64)\n    m.insert_str(\"/docs\", 1u64)\n    m.insert_str(\"/docs/intro\", 2u64)\n    m.insert_str(\"/blog\", 3u64)\n    m.insert_str(\"/blog/2026\", 4u64)\n    m\n}\n\npub fn remove_and_count(prefix: str) -> (u64, u64) {\n    let m = routes()\n    let removed = m.remove_prefix(prefix)\n    (removed, m.len())\n}\n\npub fn main() -> u8 {\n    let docs = remove_and_count(\"/docs\")\n    let missing = remove_and_count(\"/missing\")\n    if docs == (2u64, 3u64) && missing == (0u64, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"removing a prefix drops the whole subtree\" {\n    assert remove_and_count(\"/docs\") == (2u64, 3u64)\n    assert remove_and_count(\"/blog/2026\") == (1u64, 4u64)\n}\n\ntest \"unknown prefixes leave the map untouched\" {\n    assert remove_and_count(\"/missing\") == (0u64, 5u64)\n    assert remove_and_count(\"\") == (5u64, 0u64)\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_proof_roundtrip",
+  "title": "Verify and encode Merkle inclusion proofs",
+  "difficulty": "advanced",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "proof"
+  ],
+  "prompt": "Using `pkg/merkle`, write `verify_leaf(leaves, index)`, `reject_leaf(leaves, index, bad_leaf)`, and `codec_roundtrip(leaves, index)` around `Tree.from_strs`, `Tree.proof`, `Proof.verify`, and `Proof.encode`/`decode`. Test every leaf in a four-leaf tree, tampered leaf rejection, and proof serialization.",
+  "body": "pub fn verify_leaf(leaves: [str], index: u64) -> bool fails { merkle.Error } {\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    let proof = tree.proof(index)?\n    let head = tree.head()\n    proof.verify(head, leaves[index])?\n    true\n}\n\npriv fn check_leaf(leaves: [str], index: u64, leaf: str) -> Result<bool, merkle.Error> {\n    let outcome: Result<bool, merkle.Error> = try {\n        let tree = merkle.Tree.from_strs(.Sha256, leaves)\n        let proof = tree.proof(index)?\n        proof.verify(tree.head(), leaf)?\n        Result.Ok(true)\n    } catch {\n        e => Result.Err(e)\n    }\n    outcome\n}\n\npub fn reject_leaf(leaves: [str], index: u64, bad_leaf: str) -> bool {\n    match check_leaf(leaves, index, bad_leaf) {\n        .Err(merkle.Error.RootMismatch) => true,\n        _ => false,\n    }\n}\n\npub fn codec_roundtrip(leaves: [str], index: u64) -> bool fails { merkle.Error } {\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    let proof = tree.proof(index)?\n    let encoded = merkle.Proof.encode(proof)?\n    let decoded = merkle.Proof.decode(encoded.view_of())?\n    decoded.verify(tree.head(), leaves[index])?\n    true\n}\n\npub fn main() -> u8 {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n    let ok = verify_leaf(leaves, 2u64) ?? false\n    let bad = reject_leaf(leaves, 2u64, \"tampered\")\n    let codec = codec_roundtrip(leaves, 2u64) ?? false\n    if ok && bad && codec { 0u8 } else { 1u8 }\n}\n\ntest \"every leaf proof verifies\" {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n    assert leaves.len() == 4u64\n    let i = 0u64\n    while i < leaves.len() {\n        assert verify_leaf(leaves, i)?\n        i += 1u64\n    }\n}\n\ntest \"tampered leaf data is rejected\" {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n    assert reject_leaf(leaves, 2u64, \"tampered\")\n    assert reject_leaf(leaves, 0u64, \"alpha!\")\n}\n\ntest \"proof codec preserves verification\" {\n    let leaves: Vec<str> = [\"one\", \"two\", \"three\"]\n    assert codec_roundtrip(leaves, 1u64)?\n    assert codec_roundtrip(leaves, 0u64)?\n}\n",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "bloom_serialize_probe",
+  "title": "Save and reload a Bloom filter",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "bloom"
+  ],
+  "prompt": "Using `pkg/sketch`, write `roundtrip_filter(keys, probes)` that builds a `Bloom.with_fpr` filter, inserts keys, saves it with `to_bytes`, loads it with `from_bytes`, and returns probe membership plus memory bytes. Test that inserted keys always hit, a missing key misses, and an empty filter round-trips.",
+  "body": "pub fn roundtrip_filter(keys: [str], probes: [str]) -> (Vec<bool>, u64) fails { sketch.Error } {\n    let bloom = sketch.Bloom.with_fpr(1000u64, 0.01, 42u64)?\n    for key in keys {\n        bloom.insert_bytes(key)\n    }\n    let saved = bloom.to_bytes()\n    let loaded = sketch.Bloom.from_bytes(saved.view_of())?\n    let out: Vec<bool> = []\n    for probe in probes {\n        out.push(loaded.contains_bytes(probe))\n    }\n    (out, loaded.memory_bytes())\n}\n\npub fn main() -> u8 {\n    let keys: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    let probes: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta-missing\"]\n    let report: (Vec<bool>, u64) = roundtrip_filter(keys, probes) ?? (Vec.new<bool>(), 0u64)\n    let hits = report.0\n    if hits.len() == 4u64 && hits[0u64] && hits[1u64] && hits[2u64] && !hits[3u64] && report.1 > 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"inserted keys survive serialization\" {\n    let keys: Vec<str> = [\"red\", \"green\", \"blue\"]\n    let probes: Vec<str> = [\"red\", \"green\", \"blue\"]\n    let (hits, bytes) = roundtrip_filter(keys, probes)?\n    assert hits == [true, true, true]\n    assert bytes > 0u64\n}\n\ntest \"missing key is not reported\" {\n    let keys: Vec<str> = [\"red\", \"green\"]\n    let probes: Vec<str> = [\"purple-missing\"]\n    let (hits, _bytes) = roundtrip_filter(keys, probes)?\n    assert !hits[0u64]\n}\n\ntest \"empty filter round-trips as empty\" {\n    let empty = sketch.Bloom.with_fpr(100u64, 0.01, 1u64)?\n    let raw = empty.to_bytes()\n    let copy = sketch.Bloom.from_bytes(raw.view_of())?\n    assert copy.is_empty()\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

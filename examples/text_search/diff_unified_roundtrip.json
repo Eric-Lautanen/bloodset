@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "diff_unified_roundtrip",
+  "title": "Create and apply a unified diff",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "patch"
+  ],
+  "prompt": "Using `pkg/diff`, write `make_patch(old, new)` returning the unified patch text (or an empty string when equal), `apply_change(old, new)` that applies the generated patch back to `old`, and `change_counts(old, new)` returning added and deleted line totals from `diff_lines` and `diff.stats`. Test patch headers, round trips, identical inputs, and counts.",
+  "body": "pub fn make_patch(old: str, new: str) -> str {\n    let patch = diff.format_unified(old, new, \"old\", \"new\", 3u64)\n    if patch.len() == 0u64 {\n        return \"\"\n    }\n    patch.to_str() ?? \"\"\n}\n\npub fn apply_change(old: str, new: str) -> str {\n    let patch = diff.format_unified(old, new, \"old\", \"new\", 3u64)\n    if patch.len() == 0u64 {\n        return old.clone()\n    }\n    let rebuilt = diff.apply_unified(old, patch.view_of()) ?? std.bytes.Bytes.new()\n    rebuilt.to_str() ?? \"\"\n}\n\npub fn change_counts(old: str, new: str) -> (u64, u64) {\n    let edits = diff.diff_lines(old, new)\n    let s = diff.stats(edits.view_of())\n    (s.added, s.deleted)\n}\n\npub fn main() -> u8 {\n    let before = \"port = 8000\\nmode = dev\\n\"\n    let after = \"port = 8080\\nmode = prod\\nextra = 1\\n\"\n    let patch = make_patch(before, after)\n    let ok_patch = patch.contains(\"--- old\") && patch.contains(\"+++ new\") && patch.contains(\"@@\")\n    let ok_apply = apply_change(before, after) == after && apply_change(before, before) == before\n    let (added, deleted) = change_counts(before, after)\n    if ok_patch && ok_apply && added == 3u64 && deleted == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"unified patch applies back to the new text\" {\n    let before = \"a\\nb\\nc\\n\"\n    let after = \"a\\nB\\nc\\nd\\n\"\n    let patch = make_patch(before, after)\n    assert patch.contains(\"--- old\\n+++ new\\n\")\n    assert patch.contains(\"-b\\n+B\\n\")\n    assert apply_change(before, after) == after\n    assert apply_change(before, before) == before\n}\n\ntest \"change counts separate added and deleted lines\" {\n    let (added, deleted) = change_counts(\"one\\ntwo\\n\", \"one\\nthree\\nfour\\n\")\n    assert added == 2u64\n    assert deleted == 1u64\n}\n",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

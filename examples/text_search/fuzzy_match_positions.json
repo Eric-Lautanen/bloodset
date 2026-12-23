@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_match_positions",
+  "title": "Find matched byte positions with a fuzzy matcher",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "positions"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `match_positions(needle, hay)` that returns the matched byte positions from `Matcher.match_indices` (or an empty vector on a miss) and `score_only(needle, hay)` that exposes the optional score. Test increasing positions that spell the needle, smart-case folding, and misses.",
+  "body": "pub fn match_positions(needle: str, hay: str) -> Vec<u64> {\n    let matcher = fuzzy.Matcher.new(fuzzy.CaseMode.Smart)\n    match matcher.match_indices(needle, hay) {\n        .Some(found) => found.positions,\n        .None => Vec.new<u64>(),\n    }\n}\n\npub fn score_only(needle: str, hay: str) -> Option<i64> {\n    let matcher = fuzzy.Matcher.new(fuzzy.CaseMode.Smart)\n    matcher.score_only(needle, hay)\n}\n\npub fn main() -> u8 {\n    let positions = match_positions(\"fzy\", \"src/fuzzy/fuzzy.blood\")\n    let missing = match_positions(\"qqq\", \"src/fuzzy/fuzzy.blood\")\n    let scored = score_only(\"fzy\", \"src/fuzzy/fuzzy.blood\")\n    if positions.len() == 3u64 && missing.len() == 0u64 && scored is .Some(_) { 0u8 } else { 1u8 }\n}\n\ntest \"positions are increasing and spell the needle\" {\n    let hay = \"src/fuzzy/fuzzy.blood\"\n    let needle = \"fzy\"\n    let pos = match_positions(needle, hay)\n    assert pos.len() == 3u64\n    let k = 0u64\n    while k < pos.len() {\n        if k > 0u64 { assert pos[k] > pos[k - 1u64] }\n        assert pos[k] < hay.len()\n        assert hay.byte(pos[k]) == needle.byte(k)\n        k += 1u64\n    }\n}\n\ntest \"smart case folds lowercase needles but not uppercase ones\" {\n    assert match_positions(\"test\", \"the TEST case\").len() == 4u64\n    assert match_positions(\"TEST\", \"the test case\").len() == 0u64\n}\n\ntest \"score_only reports misses as none\" {\n    assert score_only(\"fzy\", \"src/fuzzy/fuzzy.blood\") is .Some(_)\n    assert score_only(\"qqq\", \"src/fuzzy/fuzzy.blood\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

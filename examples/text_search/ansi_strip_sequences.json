@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "ansi_strip_sequences",
+  "title": "Strip ANSI control sequences from log lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "ansi",
+    "pkg/ansi",
+    "terminal"
+  ],
+  "prompt": "Using `pkg/ansi`, write `strip_ansi(text)` that strips control sequences with `ansi.strip_into` in `Strip.All` mode, and `has_control(text)` using `ansi.find_control`. Test SGR colors, an OSC title sequence, plain text, and an empty string.",
+  "body": "pub fn strip_ansi(text: str) -> str {\n    let dst = std.bytes.Bytes.new()\n    let pending = ansi.Pending.None\n    ansi.strip_into(text, mut pending, ansi.Strip.All, mut dst)\n    dst.to_str() ?? \"\"\n}\n\npub fn has_control(text: str) -> bool {\n    let at = ansi.find_control(text, 0u64, text.len())\n    at < text.len()\n}\n\npub fn main() -> u8 {\n    let raw = \"a\\x1b[31mred\\x1b[0mz\"\n    if strip_ansi(raw) == \"aredz\" && has_control(raw) && !has_control(\"plain\") { 0u8 } else { 1u8 }\n}\n\ntest \"CSI colors are stripped\" {\n    let raw = \"a\\x1b[31mred\\x1b[0mz\"\n    assert strip_ansi(raw) == \"aredz\"\n    assert has_control(raw)\n}\n\ntest \"OSC title sequences are stripped\" {\n    let raw = \"x\\x1b]0;title\\x07y\"\n    assert strip_ansi(raw) == \"xy\"\n    assert has_control(raw)\n}\n\ntest \"plain text passes through unchanged\" {\n    assert strip_ansi(\"plain text\") == \"plain text\"\n    assert !has_control(\"plain text\")\n    assert strip_ansi(\"\") == \"\"\n    assert !has_control(\"\")\n}\n",
+  "manifest": "deps: [Dep { name: \"ansi\", source: .Blood }]"
+}

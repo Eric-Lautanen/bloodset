@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "dense_bitmap_range_rank",
+  "title": "Dense bitmap ranges, ranking, and selection",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "bitmap",
+    "pkg/bitmap",
+    "dense"
+  ],
+  "prompt": "Using `pkg/bitmap`, write `insert_report()` that inserts bits 2, 4, 4, and 6 into a `bitmap.Dense` and returns fresh insert count, membership of 6, and rank of 4, plus `range_summary(start, end)` using `from_range` and returning length, min, max, and `select(2)`. Test duplicate inserts, ranges, and selection.",
+  "body": "pub fn insert_report() -> (u64, bool, u64) {\n    let d = bitmap.Dense.new()\n    let fresh = 0u64\n    let bits: Vec<u64> = [2, 4, 4, 6]\n    for bit in bits {\n        if d.insert(bit) {\n            fresh += 1u64\n        }\n    }\n    (fresh, d.contains(6u64), d.rank(4u64))\n}\n\npub fn range_summary(start: u64, end: u64) -> (u64, Option<u64>, Option<u64>, Option<u64>) fails { bitmap.Error } {\n    let d = bitmap.Dense.from_range(start, end)?\n    (d.len(), d.min(), d.max(), d.select(2u64))\n}\n\npub fn main() -> u8 {\n    let report = insert_report()\n    let summary: (u64, Option<u64>, Option<u64>, Option<u64>) = range_summary(10u64, 15u64) ?? (0u64, Option.None, Option.None, Option.None)\n    if report == (3u64, true, 2u64)\n        && summary.0 == 5u64\n        && summary.1 == Option.Some(10u64)\n        && summary.2 == Option.Some(14u64)\n        && summary.3 == Option.Some(12u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"duplicate inserts do not change cardinality\" {\n    let (fresh, contains_six, rank_four) = insert_report()\n    assert fresh == 3u64\n    assert contains_six\n    assert rank_four == 2u64\n}\n\ntest \"range bitmap has expected bounds and selection\" {\n    let (len, lo, hi, middle) = range_summary(10u64, 15u64)?\n    assert len == 5u64\n    assert lo == Option.Some(10u64)\n    assert hi == Option.Some(14u64)\n    assert middle == Option.Some(12u64)\n}\n\ntest \"single-element range selects its only bit\" {\n    let (len, lo, hi, only) = range_summary(3u64, 4u64)?\n    assert len == 1u64\n    assert lo == Option.Some(3u64)\n    assert hi == Option.Some(3u64)\n    assert only is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}

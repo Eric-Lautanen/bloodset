@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_toposort_scc",
+  "title": "Topological order and strongly connected components",
+  "difficulty": "advanced",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "pkg/graph",
+    "tarjan"
+  ],
+  "prompt": "Using `pkg/graph`, write `topo_order()` returning the topological node indexes of a four-node DAG, and `scc_summary()` returning the SCC count and whether nodes 0 and 1 share a component on a cyclic graph. Test ordering constraints, cycle detection, and component merging.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn dag() -> graph.DiGraph<(), ()> fails { graph.Error } {\n    let g: graph.DiGraph<(), ()> = graph.DiGraph.with_capacity<(), ()>(4u64, 4u64)\n    let i = 0u64\n    while i < 4u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), ())?\n    let _ = g.add_edge(nid(0u64), nid(2u64), ())?\n    let _ = g.add_edge(nid(1u64), nid(3u64), ())?\n    let _ = g.add_edge(nid(2u64), nid(3u64), ())?\n    g\n}\n\npriv fn cyclic() -> graph.DiGraph<(), ()> fails { graph.Error } {\n    let g: graph.DiGraph<(), ()> = graph.DiGraph.with_capacity<(), ()>(4u64, 5u64)\n    let i = 0u64\n    while i < 4u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), ())?\n    let _ = g.add_edge(nid(1u64), nid(0u64), ())?\n    let _ = g.add_edge(nid(1u64), nid(2u64), ())?\n    let _ = g.add_edge(nid(2u64), nid(3u64), ())?\n    let _ = g.add_edge(nid(3u64), nid(2u64), ())?\n    g\n}\n\npub fn topo_order() -> Vec<u64> fails { graph.Error } {\n    let g = dag()?\n    let order = g.toposort()?\n    let out: Vec<u64> = []\n    for id in order {\n        out.push(graph.NodeId.index(id))\n    }\n    out\n}\n\npub fn scc_summary() -> (u64, bool) fails { graph.Error } {\n    let g = cyclic()?\n    let comps = g.tarjan_scc()\n    let same = comps.same_component(nid(0u64), nid(1u64))?\n    (comps.len(), same)\n}\n\npub fn main() -> u8 {\n    let order: Vec<u64> = topo_order() ?? Vec.new<u64>()\n    let summary: (u64, bool) = scc_summary() ?? (0u64, false)\n    if order.len() == 4u64 && summary.0 == 2u64 && summary.1 { 0u8 } else { 1u8 }\n}\n\ntest \"topological order respects every edge\" {\n    let order = topo_order()?\n    assert order.len() == 4u64\n    let pos = [0u64, 0u64, 0u64, 0u64]\n    let i = 0u64\n    while i < order.len() {\n        pos[order[i]] = i\n        i += 1u64\n    }\n    assert pos[0u64] < pos[1u64]\n    assert pos[0u64] < pos[2u64]\n    assert pos[1u64] < pos[3u64]\n    assert pos[2u64] < pos[3u64]\n}\n\ntest \"cycles are reported and SCCs merge mutually reachable nodes\" {\n    let g = cyclic()?\n    assert !g.is_acyclic()\n    assert g.is_cyclic()\n    let (count, same) = scc_summary()?\n    assert count == 2u64\n    assert same\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

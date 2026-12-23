@@ -1,0 +1,15 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_root_hasher_parity",
+  "title": "Stream Merkle roots and compare with tree roots",
+  "difficulty": "intermediate",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "root"
+  ],
+  "prompt": "Using `pkg/merkle`, write `hasher_root(leaves)`, `tree_root(leaves)`, and `streaming_matches_tree(leaves)` using `RootHasher`, `Tree.from_strs`, and `root_from_strs` with SHA-256. Test empty leaves, one leaf, repeated leaves, and a reset hasher.",
+  "body": "pub fn hasher_root(leaves: [str]) -> str {\n    let hasher = merkle.RootHasher.new(.Sha256)\n    for leaf in leaves {\n        hasher.push_leaf(leaf)\n    }\n    merkle.Digest.to_hex(hasher.root())\n}\n\npub fn tree_root(leaves: [str]) -> str {\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    merkle.Digest.to_hex(tree.root())\n}\n\npub fn streaming_matches_tree(leaves: [str]) -> bool {\n    hasher_root(leaves) == tree_root(leaves)\n}\n\npub fn main() -> u8 {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    if streaming_matches_tree(leaves) && hasher_root(leaves).len() == 64u64 { 0u8 } else { 1u8 }\n}\n\ntest \"streaming root matches tree root\" {\n    let leaves: Vec<str> = [\"a\", \"b\", \"c\", \"d\"]\n    assert streaming_matches_tree(leaves)\n    assert streaming_matches_tree([])\n    assert streaming_matches_tree([\"only\"])\n    assert streaming_matches_tree([\"dup\", \"dup\", \"dup\"])\n}\n\ntest \"root_from_strs agrees with both builders\" {\n    let leaves: Vec<str> = [\"x\", \"y\", \"z\"]\n    let direct = merkle.Digest.to_hex(merkle.root_from_strs(.Sha256, leaves))\n    assert direct == hasher_root(leaves)\n    assert direct == tree_root(leaves)\n}\n\ntest \"reset clears a streaming hasher\" {\n    let hasher = merkle.RootHasher.new(.Sha256)\n    hasher.push_leaf(\"stale\")\n    hasher.reset()\n    let empty: Vec<str> = []\n    assert merkle.Digest.to_hex(hasher.root()) == tree_root(empty)\n}\n",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

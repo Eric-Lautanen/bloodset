@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "cuckoo_remove_key",
+  "title": "Delete keys from a Cuckoo filter",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "cuckoo"
+  ],
+  "prompt": "Using `pkg/sketch`, write `remove_key(keys, target)` that inserts keys into a `Cuckoo.with_fpr` filter, removes `target`, and returns the remaining length, whether removal succeeded, and whether the target is still present. Test deletion, repeated deletion, and surviving keys.",
+  "body": "pub fn remove_key(keys: [u64], target: u64) -> (u64, bool, bool) fails { sketch.Error } {\n    let filter = sketch.Cuckoo.with_fpr(128u64, 0.01, 7u64)?\n    for key in keys {\n        filter.insert_u64(key)?\n    }\n    let removed = filter.remove_u64(target)\n    let still = filter.contains_u64(target)\n    (filter.len(), removed, still)\n}\n\npub fn main() -> u8 {\n    let keys: Vec<u64> = [1, 2, 3, 4]\n    let report: (u64, bool, bool) = remove_key(keys, 2u64) ?? (0u64, false, true)\n    if report.0 == 3u64 && report.1 && !report.2 { 0u8 } else { 1u8 }\n}\n\ntest \"removing a key deletes it once\" {\n    let keys: Vec<u64> = [1, 2, 3, 4]\n    let (len, removed, still) = remove_key(keys, 2u64)?\n    assert len == 3u64\n    assert removed\n    assert !still\n}\n\ntest \"surviving keys stay present after deletion\" {\n    let filter = sketch.Cuckoo.with_fpr(128u64, 0.01, 7u64)?\n    filter.insert_u64(10u64)?\n    filter.insert_u64(20u64)?\n    filter.insert_u64(30u64)?\n    assert filter.contains_u64(20u64)\n    assert filter.remove_u64(20u64)\n    assert !filter.remove_u64(20u64)\n    assert !filter.contains_u64(20u64)\n    assert filter.contains_u64(10u64) && filter.contains_u64(30u64)\n    assert filter.len() == 2u64\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "hll_distinct_estimate",
+  "title": "Estimate distinct values with HyperLogLog",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "hyperloglog"
+  ],
+  "prompt": "Using `pkg/sketch`, write `estimate_distinct(values)` that feeds values into `HyperLogLog.new(10, 99)` and returns `estimate()`. Test accuracy on a 2000-value stream within 12 percent, duplicate handling, and an empty sketch.",
+  "body": "pub fn estimate_distinct(values: [u64]) -> f64 fails { sketch.Error } {\n    let h = sketch.HyperLogLog.new(10u8, 99u64)?\n    for value in values {\n        h.add_u64(value)\n    }\n    h.estimate()\n}\n\npub fn main() -> u8 {\n    let values: Vec<u64> = []\n    let i = 0u64\n    while i < 2000u64 {\n        values.push(i)\n        i += 1u64\n    }\n    let est: f64 = estimate_distinct(values) ?? 0.0\n    let rel = (est - 2000.0).abs() / 2000.0\n    if rel < 0.12 { 0u8 } else { 1u8 }\n}\n\ntest \"estimate stays close to the true cardinality\" {\n    let values: Vec<u64> = []\n    let i = 0u64\n    while i < 2000u64 {\n        values.push(i)\n        i += 1u64\n    }\n    let est = estimate_distinct(values)?\n    let rel = (est - 2000.0).abs() / 2000.0\n    assert rel < 0.12\n}\n\ntest \"repeated values do not inflate the estimate\" {\n    let dup: Vec<u64> = []\n    let i = 0u64\n    while i < 100u64 {\n        dup.push(7u64)\n        i += 1u64\n    }\n    let est = estimate_distinct(dup)?\n    assert est > 0.0 && est < 20.0\n}\n\ntest \"empty sketch reports empty\" {\n    let h = sketch.HyperLogLog.new(10u8, 1u64)?\n    assert h.is_empty()\n    assert h.estimate() == 0.0\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

@@ -93,7 +93,7 @@ tokenization happens before the append lock is taken. The idea gate reads every 
 
 ## Coverage
 
-46 category files (41 active, 5 stubbed) and 2500+ rows and growing — language core,
+46 active category files and 2500+ rows and growing — language core,
 collections, strings, data modeling, generics, errors, JSON, concurrency, algorithms,
 IO/filesystem, CLI, config and data formats (TOML, CSV, regex, semver, markdown, plus
 YAML, XML, CBOR and MessagePack), logging/tracing, text/URL/UUID/MIME, crypto, numeric/bigint,
@@ -109,11 +109,11 @@ randomness, binary encoding, headless UI and TUI, and the deeper 0.0.20 surface:
 - **low_level** — `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet`
 - **data_formats** — `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack`
 - **exact_math** — `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256
-
-**Stubbed (0 rows, ready to fill):** `text_search` (`pkg/fuzzy`, `pkg/diff`, `pkg/ansi`),
-`graph_algorithms` (`pkg/graph`), `routing` (`pkg/trie`), `sketches` (`pkg/sketch`,
-`pkg/bitmap`), `token_signing` (`pkg/merkle`, `pkg/jwt`). Verified API notes for each of
-these packages are already in `AGENTS.md` §5, so drafts can go straight to `validate`.
+- **text_search** — `pkg/fuzzy` ranking/positions, `pkg/diff` patches, `pkg/ansi` stripping
+- **graph_algorithms** — `pkg/graph` BFS/DFS, Dijkstra, toposort, Tarjan SCC
+- **routing** — `pkg/trie` radix maps and IP/CIDR longest-prefix tables
+- **sketches** — `pkg/sketch` Bloom/Cuckoo/HLL, `pkg/bitmap` dense bitmaps
+- **token_signing** — `pkg/merkle` proofs/root hashing, `pkg/jwt` HS256 sign/verify/expiry
 
 Counts by category:
 
