@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_geometric_trials",
+  "title": "Trials until first success with a seeded RNG",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "simulation"
+  ],
+  "prompt": "Write `trials_until_success(seed: u64, success_percent: u64, limit: u64) -> u64` that draws `rng.below(100)` from `std.rand.seeded(seed)` and counts trials up to and including the first draw below `success_percent`, stopping at `limit` trials. Call it from `main` and test the deterministic extremes, repeatability and seed sensitivity.",
+  "body": "pub fn trials_until_success(seed: u64, success_percent: u64, limit: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let count = 0u64\n    let done = false\n    while count < limit && !done {\n        count += 1u64\n        if rng.below(100u64) < success_percent {\n            done = true\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if trials_until_success(7u64, 100u64, 50u64) == 1u64 && trials_until_success(7u64, 0u64, 50u64) == 50u64 && trials_until_success(7u64, 50u64, 50u64) == trials_until_success(7u64, 50u64, 50u64) { 0u8 } else { 1u8 }\n}\n\ntest \"certain success finishes on the first trial\" {\n    assert trials_until_success(1u64, 100u64, 40u64) == 1u64\n    assert trials_until_success(99u64, 150u64, 40u64) == 1u64\n}\n\ntest \"impossible success runs to the limit\" {\n    assert trials_until_success(1u64, 0u64, 25u64) == 25u64\n    assert trials_until_success(1u64, 50u64, 0u64) == 0u64\n}\n\ntest \"the same seed repeats the same count\" {\n    let a = trials_until_success(42u64, 50u64, 100u64)\n    let b = trials_until_success(42u64, 50u64, 100u64)\n    assert a == b\n    assert a >= 1u64\n    assert a <= 100u64\n}\n\ntest \"different seeds can give different counts\" {\n    let a = trials_until_success(1u64, 20u64, 100u64)\n    let b = trials_until_success(2u64, 20u64, 100u64)\n    assert a <= 100u64 && b <= 100u64\n    let c = trials_until_success(3u64, 20u64, 100u64)\n    assert a != b || b != c\n}\n"
+}

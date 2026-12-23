@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "bool_field_mask",
+  "title": "Pack boolean log fields into a bit mask",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "fields",
+    "bitmask"
+  ],
+  "prompt": "Write `bool_field_mask(fields: Vec<std.log.Field>) -> u8` that walks the fields and sets bit `i` when the field at position `i` is a `Bool` field with value `true`, considering only the first eight fields. Non-boolean fields leave their bit clear. Call it from `main`, log the fields under `std.Log.Null`, and test all kinds, more than eight fields and an empty list.",
+  "body": "pub fn bool_field_mask(fields: Vec<std.log.Field>) -> u8 {\n    let mask = 0u8\n    let bit = 1u8\n    let i = 0u64\n    for f in fields {\n        if i < 8u64 {\n            match f {\n                .Bool(_, v) => {\n                    if v {\n                        mask += bit\n                    }\n                },\n                .Str(_, _) => {},\n                .Int(_, _) => {},\n                .Uint(_, _) => {},\n                .Float(_, _) => {},\n            }\n            if i < 7u64 {\n                bit = bit * 2u8\n            }\n        }\n        i += 1u64\n    }\n    mask\n}\n\npub fn main() -> u8 {\n    provide { std.Log.Null } {\n        let fields: Vec<std.log.Field> = [\n            .Bool(\"ok\", true),\n            .Str(\"user\", \"ada\"),\n            .Bool(\"cached\", true),\n        ]\n        std.Log.log(.Info, \"mask\", \"fields\", fields)\n        if bool_field_mask(fields) == 5u8 { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"true booleans set their positional bit\" {\n    let fields: Vec<std.log.Field> = [.Bool(\"a\", true), .Bool(\"b\", false), .Bool(\"c\", true)]\n    assert bool_field_mask(fields) == 5u8\n}\n\ntest \"non-boolean fields leave bits clear\" {\n    let fields: Vec<std.log.Field> = [.Str(\"s\", \"x\"), .Int(\"i\", -1i64), .Uint(\"u\", 2u64), .Float(\"f\", 0.5f64)]\n    assert bool_field_mask(fields) == 0u8\n}\n\ntest \"only the first eight fields are considered\" {\n    let fields: Vec<std.log.Field> = [\n        .Bool(\"a\", true), .Bool(\"b\", true), .Bool(\"c\", true), .Bool(\"d\", true),\n        .Bool(\"e\", true), .Bool(\"f\", true), .Bool(\"g\", true), .Bool(\"h\", true),\n        .Bool(\"i\", true),\n    ]\n    assert bool_field_mask(fields) == 255u8\n}\n\ntest \"an empty field list gives a zero mask\" {\n    let none: Vec<std.log.Field> = []\n    assert bool_field_mask(none) == 0u8\n}\n"
+}

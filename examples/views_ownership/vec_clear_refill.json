@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "vec_clear_refill",
+  "title": "Clear a mutable vector and refill it with a range",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "mutation"
+  ],
+  "prompt": "Write `refill(mut xs: Vec<u64>, start: u64, count: u64) -> u64` that clears the caller's vector in place, pushes `count` consecutive values beginning at `start` and returns the new length. Call it from `main` and test replacing old contents, refilling with zero items, refilling an empty vector and growing past the old length.",
+  "body": "pub fn refill(mut xs: Vec<u64>, start: u64, count: u64) -> u64 {\n    xs.clear()\n    let i = 0u64\n    while i < count {\n        xs.push(start + i)\n        i += 1u64\n    }\n    xs.len()\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [9u64, 9u64, 9u64, 9u64]\n    let len = refill(mut xs, 5u64, 3u64)\n    if len == 3u64 && xs == [5u64, 6u64, 7u64] { 0u8 } else { 1u8 }\n}\n\ntest \"old contents are replaced, not appended\" {\n    let xs: Vec<u64> = [100u64, 200u64]\n    assert refill(mut xs, 1u64, 2u64) == 2u64\n    assert xs == [1u64, 2u64]\n}\n\ntest \"a count of zero leaves the vector empty\" {\n    let xs: Vec<u64> = [7u64, 8u64]\n    assert refill(mut xs, 10u64, 0u64) == 0u64\n    assert xs.len() == 0u64\n}\n\ntest \"an empty vector can be filled\" {\n    let xs: Vec<u64> = []\n    assert refill(mut xs, 3u64, 4u64) == 4u64\n    assert xs == [3u64, 4u64, 5u64, 6u64]\n}\n\ntest \"refill can grow past the previous length\" {\n    let xs: Vec<u64> = [1u64]\n    assert refill(mut xs, 10u64, 5u64) == 5u64\n    assert xs[0] == 10u64 && xs[4] == 14u64\n}\n"
+}

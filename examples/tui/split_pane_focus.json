@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "split_pane_focus",
+  "title": "Switch focus between two split panes",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "focus",
+    "panes"
+  ],
+  "prompt": "Build a terminal UI with two panes and a single focus flag: `Msg { Toggle }`, `State { right_focused: bool }`, an `update` that flips focus, a `focus_label` returning `Focus: left pane` or `Focus: right pane`, and a `draw` showing the label and a Switch pane button. Test the reducer and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub right_focused: bool }\n\npriv fn focus_label(s: State) -> str {\n    if s.right_focused {\n        \"Focus: right pane\"\n    } else {\n        \"Focus: left pane\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(focus_label(s), .{ bold: true })\n        v.button(\"toggle\", \"Switch pane\", .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.right_focused = !s.right_focused,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"toggling moves focus between the two panes\" {\n    let state = State { right_focused: false }\n    update(mut state, .Toggle)\n    assert state.right_focused\n    assert focus_label(state) == \"Focus: right pane\"\n    update(mut state, .Toggle)\n    assert !state.right_focused\n    assert focus_label(state) == \"Focus: left pane\"\n}\n\ntest \"the split view renders and the button switches focus\" {\n    let state = State { right_focused: false }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Focus: left pane\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Focus: right pane\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

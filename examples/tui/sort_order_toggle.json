@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "sort_order_toggle",
+  "title": "Toggle list sort order in a terminal UI",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "toggle",
+    "sorting"
+  ],
+  "prompt": "Build a terminal UI sort order toggle with `Msg { Toggle }`, `State { descending: bool }`, an `update` that flips the flag, a `order_label` returning `Sort: ascending` or `Sort: descending`, and a `draw` showing the label with a button. Test flipping both ways and rendering with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub descending: bool }\n\npriv fn order_label(s: State) -> str {\n    if s.descending {\n        \"Sort: descending\"\n    } else {\n        \"Sort: ascending\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(order_label(s), .{ bold: true })\n        v.button(\"toggle\", \"Flip order\", .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.descending = !s.descending,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"toggle flips the sort order both ways\" {\n    let state = State { descending: false }\n    update(mut state, .Toggle)\n    assert state.descending\n    assert order_label(state) == \"Sort: descending\"\n    update(mut state, .Toggle)\n    assert !state.descending\n    assert order_label(state) == \"Sort: ascending\"\n}\n\ntest \"the view renders and the button flips order\" {\n    let state = State { descending: false }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Sort: ascending\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Sort: descending\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

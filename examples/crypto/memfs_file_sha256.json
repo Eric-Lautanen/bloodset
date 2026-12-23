@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "memfs_file_sha256",
+  "title": "SHA-256 digest of a file in the memory filesystem",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "sha256",
+    "filesystem"
+  ],
+  "prompt": "Write `file_sha256(path: str) -> str` that reads a text file with `std.sys.Fs.read_text`, hashes its bytes with `std.crypto.sha256` and returns the lowercase hex digest. Exercise it in `main` and in tests with `std.sys.MemFs`, checking known digests for `abc` and the empty file, differing contents and a missing file io error.",
+  "body": "pub fn file_sha256(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    std.enc.hex_str(std.crypto.sha256(std.bytes.of_str(text)))\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/abc.txt\", \"abc\")?\n            file_sha256(\"/abc.txt\")? == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"known file contents hash to expected digests\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/abc.txt\", \"abc\")?\n        assert file_sha256(\"/abc.txt\")? == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        assert file_sha256(\"/empty.txt\")? == \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n    }\n}\n\ntest \"different contents give different digests\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/a.txt\", \"one\")?\n        std.sys.write_text(\"/b.txt\", \"two\")?\n        let a = file_sha256(\"/a.txt\")?\n        let b = file_sha256(\"/b.txt\")?\n        assert a != b\n        assert a.len() == 64u64\n    }\n}\n\ntest \"missing files fail with an io error\" {\n    provide { std.sys.MemFs } {\n        let missing = try {\n            let _ = file_sha256(\"/nope.txt\")?\n            false\n        } catch {\n            std.sys.IoError { .. } => true,\n            std.Malformed { .. } => false,\n        }\n        assert missing\n    }\n}\n"
+}

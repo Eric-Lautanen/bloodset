@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "bool_array_true_count",
+  "title": "Count true values in a JSON boolean array",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "arrays",
+    "booleans"
+  ],
+  "prompt": "Write `count_true(text: str) -> Option<u64>` that parses a JSON document with `std.json.Doc.parse`, requires the root to be an array, and counts elements that are JSON booleans equal to true. Return `Option.None` for non-arrays, malformed JSON or non-boolean elements. Call it from `main` and test valid arrays, empties and rejects.",
+  "body": "pub fn count_true(text: str) -> Option<u64> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        let result: Option<u64> = Option.None\n        if root.is_array() {\n            let n = 0u64\n            let i = 0u64\n            while i < root.len() {\n                let item = root.at(i)?\n                let v = item.as_bool()?\n                if v {\n                    n += 1u64\n                }\n                i += 1u64\n            }\n            result = Option.Some(n)\n        }\n        result\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if count_true(\"[true,false,true]\") == .Some(2u64) && count_true(\"[]\") == .Some(0u64) && count_true(\"{}\") is .None && count_true(\"[true,1]\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"true values are counted in mixed arrays\" {\n    assert count_true(\"[true,false,true,false]\") == .Some(2u64)\n    assert count_true(\"[true]\") == .Some(1u64)\n    assert count_true(\"[false,false]\") == .Some(0u64)\n    assert count_true(\"[true,true,true]\") == .Some(3u64)\n}\n\ntest \"non-array roots return None\" {\n    assert count_true(\"{}\") is .None\n    assert count_true(\"{\\\"a\\\":true}\") is .None\n    assert count_true(\"true\") is .None\n    assert count_true(\"42\") is .None\n}\n\ntest \"non-boolean elements and malformed text return None\" {\n    assert count_true(\"[true,1]\") is .None\n    assert count_true(\"[\\\"true\\\"]\") is .None\n    assert count_true(\"[true,null]\") is .None\n    assert count_true(\"[true\") is .None\n    assert count_true(\"\") is .None\n}\n"
+}

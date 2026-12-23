@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "notification_counter",
+  "title": "Unread notification counter with capped increment",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "notifications",
+    "counter"
+  ],
+  "prompt": "Build an unread notification counter UI: `Msg { Arrive, Clear }`, `State { unread }`, `apply` incrementing up to 99 or clearing to 0, and `badge_label` returning `No unread notifications`, `1 unread notification` or `N unread notifications`. Draw the label with two buttons, call the helpers from `main`, and test the reducer, labels and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Arrive, Clear }\n\n@derive(Copy)\npub struct State { pub unread: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Arrive => {\n            if s.unread < 99u64 {\n                s.unread += 1u64\n            }\n        },\n        .Clear => s.unread = 0u64,\n    }\n}\n\npub fn badge_label(s: State) -> str {\n    if s.unread == 0u64 {\n        \"No unread notifications\"\n    } else if s.unread == 1u64 {\n        \"1 unread notification\"\n    } else {\n        \"${s.unread} unread notifications\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"badge\", badge_label(s), ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"arrive\", \"New notification\", .Arrive)\n            v.button(\"clear\", \"Mark all read\", .Clear)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { unread: 0u64 }\n    apply(mut s, .Arrive)\n    let one = badge_label(s)\n    apply(mut s, .Arrive)\n    let two = badge_label(s)\n    apply(mut s, .Clear)\n    if one == \"1 unread notification\" && two == \"2 unread notifications\" && badge_label(s) == \"No unread notifications\" { 0u8 } else { 1u8 }\n}\n\ntest \"labels cover zero, one and many\" {\n    assert badge_label(State { unread: 0u64 }) == \"No unread notifications\"\n    assert badge_label(State { unread: 1u64 }) == \"1 unread notification\"\n    assert badge_label(State { unread: 5u64 }) == \"5 unread notifications\"\n}\n\ntest \"arrivals cap at ninety nine and clear resets\" {\n    let s = State { unread: 98u64 }\n    apply(mut s, .Arrive)\n    apply(mut s, .Arrive)\n    assert s.unread == 99u64\n    apply(mut s, .Clear)\n    assert s.unread == 0u64\n}\n\ntest \"the counter renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { unread: 3u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

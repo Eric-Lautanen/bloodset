@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "restaurant_bill",
+  "title": "Restaurant bill totals from subtotal and percentages",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "struct",
+    "money"
+  ],
+  "prompt": "Define a `Bill` struct with `subtotal_cents`, `tip_percent` and `tax_percent`, then write `tip_cents`, `tax_cents`, `total_cents` and `bill_summary` using integer percentage math (truncating division by 100). Call the helpers from `main` and test typical bills, zero percentages and rounding truncation.",
+  "body": "@derive(Copy)\npub struct Bill {\n    pub subtotal_cents: u64,\n    pub tip_percent: u64,\n    pub tax_percent: u64,\n}\n\npub fn tip_cents(b: Bill) -> u64 {\n    b.subtotal_cents * b.tip_percent / 100u64\n}\n\npub fn tax_cents(b: Bill) -> u64 {\n    b.subtotal_cents * b.tax_percent / 100u64\n}\n\npub fn total_cents(b: Bill) -> u64 {\n    b.subtotal_cents + tip_cents(b) + tax_cents(b)\n}\n\npub fn bill_summary(b: Bill) -> str {\n    \"subtotal=${b.subtotal_cents} tip=${tip_cents(b)} tax=${tax_cents(b)} total=${total_cents(b)}\"\n}\n\npub fn main() -> u8 {\n    let b = Bill { subtotal_cents: 5000u64, tip_percent: 20u64, tax_percent: 8u64 }\n    if tip_cents(b) == 1000u64 && tax_cents(b) == 400u64 && total_cents(b) == 6400u64 && bill_summary(b) == \"subtotal=5000 tip=1000 tax=400 total=6400\" { 0u8 } else { 1u8 }\n}\n\ntest \"tip and tax are percentages of the subtotal\" {\n    let b = Bill { subtotal_cents: 2500u64, tip_percent: 15u64, tax_percent: 10u64 }\n    assert tip_cents(b) == 375u64\n    assert tax_cents(b) == 250u64\n    assert total_cents(b) == 3125u64\n}\n\ntest \"zero percentages leave the subtotal alone\" {\n    let b = Bill { subtotal_cents: 1800u64, tip_percent: 0u64, tax_percent: 0u64 }\n    assert tip_cents(b) == 0u64\n    assert tax_cents(b) == 0u64\n    assert total_cents(b) == 1800u64\n}\n\ntest \"fractional cents are truncated\" {\n    let b = Bill { subtotal_cents: 999u64, tip_percent: 15u64, tax_percent: 7u64 }\n    assert tip_cents(b) == 149u64\n    assert tax_cents(b) == 69u64\n    assert total_cents(b) == 1217u64\n}\n\ntest \"summary includes every amount\" {\n    let b = Bill { subtotal_cents: 5000u64, tip_percent: 20u64, tax_percent: 8u64 }\n    assert bill_summary(b) == \"subtotal=5000 tip=1000 tax=400 total=6400\"\n}\n"
+}

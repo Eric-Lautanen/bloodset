@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_rle_encode",
+  "title": "Table-driven tests for run length encoding",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "table-driven",
+    "encoding"
+  ],
+  "prompt": "Write `rle_encode(text: str) -> str` that encodes runs of identical bytes as the byte followed by the run length (for example `aaabbc` becomes `a3b2c1`), returning an empty string for empty input. Test it with a table of inputs and expected outputs in a loop, and call it from `main`.",
+  "body": "pub fn rle_encode(text: str) -> str {\n    if text.len() == 0u64 {\n        return \"\"\n    }\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let run = 1u64\n        let j = i + 1u64\n        let scanning = true\n        while j < text.len() && scanning {\n            if text.byte(j) == b {\n                run += 1u64\n                j += 1u64\n            } else {\n                scanning = false\n            }\n        }\n        out.push_byte(b)\n        out.push_str(\"${run}\")\n        i = j\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if rle_encode(\"aaabbc\") == \"a3b2c1\" && rle_encode(\"\") == \"\" && rle_encode(\"xyz\") == \"x1y1z1\" { 0u8 } else { 1u8 }\n}\n\ntest \"run length encoding matches a table of cases\" {\n    let inputs: Vec<str> = [\"\", \"a\", \"aaabbc\", \"abcd\", \"aaaa\", \"aabbaa\"]\n    let want: Vec<str> = [\"\", \"a1\", \"a3b2c1\", \"a1b1c1d1\", \"a4\", \"a2b2a2\"]\n    assert inputs.len() == want.len()\n    let i = 0u64\n    while i < inputs.len() {\n        assert rle_encode(inputs[i]) == want[i]\n        i += 1u64\n    }\n    assert i == 6u64\n}\n\ntest \"every encoded run starts with its byte\" {\n    assert rle_encode(\"zzzzzz\") == \"z6\"\n    assert rle_encode(\"aab\") == \"a2b1\"\n    assert rle_encode(\"abbbbc\") == \"a1b4c1\"\n}\n\ntest \"runs of the same byte do not merge across other bytes\" {\n    assert rle_encode(\"aaabaa\") == \"a3b1a2\"\n    assert rle_encode(\"abab\") == \"a1b1a1b1\"\n}\n"
+}

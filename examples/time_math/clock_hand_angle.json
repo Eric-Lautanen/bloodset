@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "clock_hand_angle",
+  "title": "Angle between analog clock hands",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "clock",
+    "angles"
+  ],
+  "prompt": "Write `hand_angle(hour: u64, minute: u64) -> f64` returning the smaller angle in degrees between the hour and minute hands, using the minute hand at 6 degrees per minute and the hour hand at 30 degrees per hour plus 0.5 degrees per minute. Hours wrap modulo 12 and the result is at most 180. Call it from `main` and test exact times including half hours and 24-hour inputs.",
+  "body": "pub fn hand_angle(hour: u64, minute: u64) -> f64 {\n    let h = (hour % 12u64).to_f64()\n    let m = (minute % 60u64).to_f64()\n    let minute_angle = 6.0 * m\n    let hour_angle = 30.0 * h + 0.5 * m\n    let raw = minute_angle - hour_angle\n    let diff = if raw < 0.0 {\n        -raw\n    } else {\n        raw\n    }\n    if diff > 180.0 {\n        360.0 - diff\n    } else {\n        diff\n    }\n}\n\npub fn main() -> u8 {\n    if hand_angle(3u64, 0u64) == 90.0 && hand_angle(3u64, 30u64) == 75.0 && hand_angle(12u64, 0u64) == 0.0 { 0u8 } else { 1u8 }\n}\n\ntest \"whole hours give multiples of thirty degrees\" {\n    assert hand_angle(1u64, 0u64) == 30.0\n    assert hand_angle(6u64, 0u64) == 180.0\n    assert hand_angle(9u64, 0u64) == 90.0\n}\n\ntest \"half hours move the hour hand fifteen degrees\" {\n    assert hand_angle(3u64, 30u64) == 75.0\n    assert hand_angle(0u64, 30u64) == 165.0\n    assert hand_angle(6u64, 30u64) == 15.0\n}\n\ntest \"the result never exceeds one hundred eighty\" {\n    assert hand_angle(9u64, 15u64) == 172.5\n    assert hand_angle(1u64, 5u64) == 2.5\n    assert hand_angle(23u64, 59u64) == 5.5\n}\n\ntest \"afternoon hours match morning hours\" {\n    assert hand_angle(18u64, 0u64) == hand_angle(6u64, 0u64)\n    assert hand_angle(15u64, 30u64) == hand_angle(3u64, 30u64)\n}\n"
+}

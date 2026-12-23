@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "semver_strip_build",
+  "title": "Reduce a semantic version to major.minor.patch",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "semver",
+    "versioning"
+  ],
+  "prompt": "Using `pkg/semver`, write `core_version(text: str) -> Option<str>` that parses a version with `semver.Version.parse` and returns only `major.minor.patch`, dropping any prerelease or build metadata. Return `Option.None` for invalid input. Call it from `main` and test plain versions, metadata, prereleases and rejects.",
+  "body": "pub fn core_version(text: str) -> Option<str> {\n    try {\n        let v = semver.Version.parse(text)?\n        Option.Some(semver.Version.new(v.major, v.minor, v.patch).to_str())\n    } catch {\n        semver.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if core_version(\"1.2.3-beta+exp.sha\") == .Some(\"1.2.3\") && core_version(\"0.1.0\") == .Some(\"0.1.0\") && core_version(\"1.2\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"build metadata is dropped\" {\n    assert core_version(\"1.2.3+build.5\") == .Some(\"1.2.3\")\n    assert core_version(\"10.20.30+2024-01-01\") == .Some(\"10.20.30\")\n}\n\ntest \"prerelease tags are dropped too\" {\n    assert core_version(\"2.0.0-rc.1\") == .Some(\"2.0.0\")\n    assert core_version(\"2.0.0-alpha.1+sha.abc\") == .Some(\"2.0.0\")\n}\n\ntest \"plain versions are unchanged\" {\n    assert core_version(\"0.0.0\") == .Some(\"0.0.0\")\n    assert core_version(\"3.14.159\") == .Some(\"3.14.159\")\n}\n\ntest \"invalid versions return None\" {\n    assert core_version(\"1.2\") is .None\n    assert core_version(\"v1.2.3\") is .None\n    assert core_version(\"1.2.3.4\") is .None\n    assert core_version(\"\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}

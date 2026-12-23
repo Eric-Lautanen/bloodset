@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_csv_tokens",
+  "title": "Split one CSV line honoring double quotes",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "csv",
+    "quotes"
+  ],
+  "prompt": "Write `split_csv(line: str) -> Vec<str>` that splits a single CSV record on commas, honoring double-quoted fields: commas inside quotes stay in the field and doubled quotes `\"\"` become a single quote. Always return at least one field, so an empty line yields one empty string. Call it from `main` and test plain, quoted, escaped and empty fields.",
+  "body": "pub fn split_csv(line: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let cur = std.bytes.Bytes.new()\n    let in_quotes = false\n    let bs: [u8] = line\n    let i = 0u64\n    while i < bs.len {\n        let b = bs[i]\n        if in_quotes {\n            if b == '\"' {\n                if i + 1u64 < bs.len && bs[i + 1u64] == '\"' {\n                    cur.push_byte('\"')\n                    i += 1u64\n                } else {\n                    in_quotes = false\n                }\n            } else {\n                cur.push_byte(b)\n            }\n        } else {\n            if b == '\"' {\n                in_quotes = true\n            } else if b == ',' {\n                out.push(cur.to_str() ?? \"\")\n                cur = std.bytes.Bytes.new()\n            } else {\n                cur.push_byte(b)\n            }\n        }\n        i += 1u64\n    }\n    out.push(cur.to_str() ?? \"\")\n    out\n}\n\npub fn main() -> u8 {\n    if split_csv(\"\\\"a,b\\\",c\") == [\"a,b\", \"c\"] && split_csv(\"x,y,z\") == [\"x\", \"y\", \"z\"] { 0u8 } else { 1u8 }\n}\n\ntest \"plain fields split on commas\" {\n    assert split_csv(\"a,b,c\") == [\"a\", \"b\", \"c\"]\n    assert split_csv(\"solo\") == [\"solo\"]\n}\n\ntest \"quoted fields keep commas\" {\n    assert split_csv(\"\\\"hello, world\\\",b\") == [\"hello, world\", \"b\"]\n    assert split_csv(\"\\\"one,two\\\",\\\"three,four\\\"\") == [\"one,two\", \"three,four\"]\n}\n\ntest \"doubled quotes become one quote\" {\n    assert split_csv(\"\\\"say \\\"\\\"hi\\\"\\\"\\\",x\") == [\"say \\\"hi\\\"\", \"x\"]\n    assert split_csv(\"\\\"\\\"\\\"\\\"\") == [\"\\\"\"]\n}\n\ntest \"empty fields and empty lines\" {\n    assert split_csv(\"a,,c\") == [\"a\", \"\", \"c\"]\n    assert split_csv(\"a,\") == [\"a\", \"\"]\n    assert split_csv(\"\") == [\"\"]\n}\n"
+}

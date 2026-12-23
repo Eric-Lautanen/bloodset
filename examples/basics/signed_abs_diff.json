@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "signed_abs_diff",
+  "title": "Absolute difference of two signed integers",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "integers",
+    "signed"
+  ],
+  "prompt": "Write `abs_diff(a: i64, b: i64) -> u64` returning the non-negative distance between two signed 64-bit integers, without using an abs helper. Call it from `main` and test positive, negative, mixed-sign and equal inputs.",
+  "body": "pub fn abs_diff(a: i64, b: i64) -> u64 {\n    if a >= b {\n        (a - b).to_u64()\n    } else {\n        (b - a).to_u64()\n    }\n}\n\npub fn main() -> u8 {\n    if abs_diff(3i64, 10i64) == 7u64 && abs_diff(10i64, 3i64) == 7u64 && abs_diff(-5i64, 5i64) == 10u64 && abs_diff(4i64, 4i64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the difference is symmetric\" {\n    assert abs_diff(1i64, 9i64) == 8u64\n    assert abs_diff(9i64, 1i64) == 8u64\n}\n\ntest \"mixed signs add their magnitudes\" {\n    assert abs_diff(-5i64, 5i64) == 10u64\n    assert abs_diff(5i64, -5i64) == 10u64\n    assert abs_diff(-12i64, -2i64) == 10u64\n}\n\ntest \"equal values give zero\" {\n    assert abs_diff(0i64, 0i64) == 0u64\n    assert abs_diff(-7i64, -7i64) == 0u64\n    assert abs_diff(42i64, 42i64) == 0u64\n}\n\ntest \"zero behaves like any other value\" {\n    assert abs_diff(0i64, 6i64) == 6u64\n    assert abs_diff(-6i64, 0i64) == 6u64\n}\n"
+}

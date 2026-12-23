@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "ticket_dispenser",
+  "title": "Queue ticket dispenser with issue and reset",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "counter",
+    "buttons"
+  ],
+  "prompt": "Build a terminal UI ticket dispenser with `Msg { Issue, Reset }`, `State { next_number }` starting at 1, an `update` where Issue increments the counter and Reset sets it back to 1, a `ticket_label` returning `Next ticket: N`, and a `draw` with the label and both buttons. Test the reducer and a button press with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Issue, Reset }\n\n@derive(Copy)\npub struct State { pub next_number: u64 }\n\npriv fn ticket_label(s: State) -> str {\n    \"Next ticket: ${s.next_number}\"\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(ticket_label(s), .{ bold: true })\n        v.button(\"issue\", \"Issue ticket\", .Issue)\n        v.button(\"reset\", \"Reset counter\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Issue => s.next_number += 1u64,\n        .Reset => s.next_number = 1u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"issuing advances the number and reset restores one\" {\n    let state = State { next_number: 1u64 }\n    update(mut state, .Issue)\n    update(mut state, .Issue)\n    assert state.next_number == 3u64\n    assert ticket_label(state) == \"Next ticket: 3\"\n    update(mut state, .Reset)\n    assert state.next_number == 1u64\n    assert ticket_label(state) == \"Next ticket: 1\"\n}\n\ntest \"the dispenser renders and the issue button advances it\" {\n    let state = State { next_number: 1u64 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Next ticket: 1\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Next ticket: 2\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

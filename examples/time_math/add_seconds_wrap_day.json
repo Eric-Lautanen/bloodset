@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "add_seconds_wrap_day",
+  "title": "Add seconds to a clock time wrapping at midnight",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "clock",
+    "modulo"
+  ],
+  "prompt": "Write `add_seconds(hour, minute, second, delta) -> (u64, u64, u64)` that adds `delta` seconds to a wall clock time and wraps modulo 86400, plus `clock_text(h, m, s) -> str` formatting `HH:MM:SS` with two-digit zero padding and `add_to_clock(...) -> str` combining them. Call them from `main` and test midnight wrap, full-day deltas and formatting.",
+  "body": "pub fn add_seconds(hour: u64, minute: u64, second: u64, delta: u64) -> (u64, u64, u64) {\n    let total = (hour * 3600u64 + minute * 60u64 + second + delta) % 86400u64\n    (total / 3600u64, (total % 3600u64) / 60u64, total % 60u64)\n}\n\npriv fn two_digits(n: u64) -> str {\n    if n < 10u64 {\n        \"0${n}\"\n    } else {\n        \"${n}\"\n    }\n}\n\npub fn clock_text(hour: u64, minute: u64, second: u64) -> str {\n    \"${two_digits(hour)}:${two_digits(minute)}:${two_digits(second)}\"\n}\n\npub fn add_to_clock(hour: u64, minute: u64, second: u64, delta: u64) -> str {\n    let (h, m, s) = add_seconds(hour, minute, second, delta)\n    clock_text(h, m, s)\n}\n\npub fn main() -> u8 {\n    let (h, m, s) = add_seconds(23u64, 59u64, 50u64, 20u64)\n    if h == 0u64 && m == 0u64 && s == 10u64 && add_to_clock(23u64, 59u64, 50u64, 20u64) == \"00:00:10\" { 0u8 } else { 1u8 }\n}\n\ntest \"adding seconds crosses minute and hour boundaries\" {\n    assert add_seconds(1u64, 2u64, 3u64, 3661u64) == (2u64, 3u64, 4u64)\n    assert add_seconds(10u64, 59u64, 59u64, 1u64) == (11u64, 0u64, 0u64)\n}\n\ntest \"midnight wrap and full day deltas\" {\n    assert add_seconds(23u64, 59u64, 50u64, 20u64) == (0u64, 0u64, 10u64)\n    assert add_seconds(12u64, 0u64, 0u64, 86400u64) == (12u64, 0u64, 0u64)\n    assert add_seconds(0u64, 0u64, 0u64, 90061u64) == (1u64, 1u64, 1u64)\n}\n\ntest \"clock text is zero padded\" {\n    assert clock_text(1u64, 2u64, 3u64) == \"01:02:03\"\n    assert clock_text(23u64, 59u64, 59u64) == \"23:59:59\"\n    assert clock_text(0u64, 0u64, 0u64) == \"00:00:00\"\n}\n\ntest \"add_to_clock wraps across midnight\" {\n    assert add_to_clock(22u64, 30u64, 0u64, 5400u64) == \"00:00:00\"\n    assert add_to_clock(8u64, 0u64, 0u64, 90u64) == \"08:01:30\"\n}\n"
+}

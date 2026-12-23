@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "field_lookup_by_key",
+  "title": "Look up a log field value by key",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "fields",
+    "lookup"
+  ],
+  "prompt": "Write `lookup_text(fields: Vec<std.log.Field>, key: str) -> Option<str>` that returns the value of the first field whose `key()` matches, rendered as text (integers and floats as decimal, booleans as `true` or `false`), or `Option.None` when the key is absent. Call it from `main` and test every field kind, duplicate keys and missing keys.",
+  "body": "pub fn lookup_text(fields: Vec<std.log.Field>, key: str) -> Option<str> {\n    let found: Option<str> = Option.None\n    for f in fields {\n        if found is .None && f.key() == key {\n            found = match f {\n                .Str(_, v) => Option.Some(\"${v}\"),\n                .Int(_, v) => Option.Some(\"${v}\"),\n                .Uint(_, v) => Option.Some(\"${v}\"),\n                .Float(_, v) => Option.Some(\"${v}\"),\n                .Bool(_, v) => {\n                    if v {\n                        Option.Some(\"true\")\n                    } else {\n                        Option.Some(\"false\")\n                    }\n                },\n            }\n        }\n    }\n    found\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"user\", \"ada\"),\n        .Uint(\"status\", 200u64),\n        .Bool(\"ok\", true),\n    ]\n    if lookup_text(fields, \"user\") == .Some(\"ada\") && lookup_text(fields, \"status\") == .Some(\"200\") && lookup_text(fields, \"missing\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"each field kind renders as text\" {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"user\", \"ada\"),\n        .Int(\"delta\", -3i64),\n        .Uint(\"count\", 12u64),\n        .Float(\"ratio\", 0.5f64),\n        .Bool(\"ok\", false),\n    ]\n    assert lookup_text(fields, \"user\") == .Some(\"ada\")\n    assert lookup_text(fields, \"delta\") == .Some(\"-3\")\n    assert lookup_text(fields, \"count\") == .Some(\"12\")\n    assert lookup_text(fields, \"ratio\") == .Some(\"0.5\")\n    assert lookup_text(fields, \"ok\") == .Some(\"false\")\n}\n\ntest \"the first matching key wins\" {\n    let fields: Vec<std.log.Field> = [.Str(\"k\", \"first\"), .Str(\"k\", \"second\")]\n    assert lookup_text(fields, \"k\") == .Some(\"first\")\n}\n\ntest \"missing keys and empty lists return None\" {\n    let fields: Vec<std.log.Field> = [.Str(\"a\", \"x\")]\n    assert lookup_text(fields, \"b\") is .None\n    let none: Vec<std.log.Field> = []\n    assert lookup_text(none, \"a\") is .None\n}\n"
+}

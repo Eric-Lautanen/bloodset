@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_parity_flags",
+  "title": "Parallel map producing parity flags",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "booleans"
+  ],
+  "prompt": "Write `parity_flags(nums: Vec<u64>) -> Vec<bool>` that uses `std.tasks.par_map` to return true for even numbers, and `even_count(nums: Vec<u64>) -> u64` that counts those flags. Exercise both in `main` and in tests under `std.tasks.Tasks.Deterministic`, checking order preservation, empty input and all-odd input.",
+  "body": "pub fn parity_flags(nums: Vec<u64>) -> Vec<bool> needs { std.tasks.Tasks } {\n    std.tasks.par_map(nums) { n => n % 2u64 == 0u64 }\n}\n\npub fn even_count(nums: Vec<u64>) -> u64 needs { std.tasks.Tasks } {\n    let flags = parity_flags(nums)\n    let c = 0u64\n    let i = 0u64\n    while i < flags.len() {\n        if flags[i] {\n            c += 1u64\n        }\n        i += 1u64\n    }\n    c\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n        let flags = parity_flags(nums)\n        let more: Vec<u64> = [2u64, 4u64, 6u64]\n        flags == [false, true, false, true] && even_count(more) == 3u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"flags keep the input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [0u64, 7u64, 8u64, 11u64]\n        let flags = parity_flags(nums)\n        assert flags.len() == 4u64\n        assert flags[0] && !flags[1] && flags[2] && !flags[3]\n    }\n}\n\ntest \"all odd input gives no even values\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [1u64, 3u64, 5u64]\n        assert even_count(nums) == 0u64\n        let flags = parity_flags(nums)\n        assert !flags[0] && !flags[1] && !flags[2]\n    }\n}\n\ntest \"empty input maps to an empty flag vector\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert parity_flags(none).len() == 0u64\n        let empty: Vec<u64> = []\n        assert even_count(empty) == 0u64\n    }\n}\n"
+}

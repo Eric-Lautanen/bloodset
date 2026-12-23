@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "prefix_products",
+  "title": "Running products of a numeric vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "prefix",
+    "products"
+  ],
+  "prompt": "Write `prefix_products(xs: Vec<u64>) -> Vec<u64>` returning a vector of the same length where element `i` is the product of the first `i + 1` inputs, using `1` as the running start. Call it from `main` and test empty input, single elements, zeros and ones.",
+  "body": "pub fn prefix_products(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let running = 1u64\n    for x in xs {\n        running = running * x\n        out.push(running)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2u64, 3u64, 4u64]\n    if prefix_products(xs) == [2u64, 6u64, 24u64] { 0u8 } else { 1u8 }\n}\n\ntest \"prefix products accumulate left to right\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert prefix_products(xs) == [1u64, 2u64, 6u64, 24u64]\n}\n\ntest \"empty and single element inputs\" {\n    let none: Vec<u64> = []\n    assert prefix_products(none).len() == 0u64\n    let one: Vec<u64> = [7u64]\n    assert prefix_products(one) == [7u64]\n}\n\ntest \"a zero makes every following product zero\" {\n    let xs: Vec<u64> = [5u64, 0u64, 9u64, 2u64]\n    assert prefix_products(xs) == [5u64, 0u64, 0u64, 0u64]\n}\n\ntest \"ones leave the product unchanged\" {\n    let xs: Vec<u64> = [1u64, 1u64, 1u64]\n    assert prefix_products(xs) == [1u64, 1u64, 1u64]\n}\n"
+}
