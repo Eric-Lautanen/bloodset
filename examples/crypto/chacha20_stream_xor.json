@@ -1,0 +1,15 @@
+{
+  "category": "crypto",
+  "slug": "chacha20_stream_xor",
+  "title": "Transform payloads with raw ChaCha20 XOR",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "chacha20",
+    "stream_cipher"
+  ],
+  "prompt": "Use `std.crypto.chacha20_xor` to write `stream_xor(key, counter, nonce, data)` returning transformed bytes. Test symmetric recovery over a multi-block payload, sensitivity to counter, nonce, and key, and empty input handling.",
+  "body": "pub fn stream_xor(key: [u8; 32], counter: u32, nonce: [u8; 12], data: [u8]) -> Vec<u8> fails { std.crypto.AeadError } {\n    let out = std.bytes.Bytes.new()\n    std.crypto.chacha20_xor(key, counter, nonce, data, mut out)?\n    out.into_vec()\n}\n\npub fn main() -> u8 {\n    let key: [u8; 32] = [5u8; 32]\n    let nonce: [u8; 12] = [2u8; 12]\n    let plain: [u8] = \"hello blood\"\n    let cipher = stream_xor(key, 7u32, nonce, plain) ?? []\n    let back = stream_xor(key, 7u32, nonce, cipher.view_of()) ?? []\n    if cipher.len() == plain.len() && !std.bytes.eq(cipher.view_of(), plain) && std.bytes.eq(back.view_of(), plain) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"multi-block payload recovers after applying the same stream twice\" {\n    let key: [u8; 32] = [9u8; 32]\n    let nonce: [u8; 12] = [4u8; 12]\n    let data: Vec<u8> = []\n    let i = 0u64\n    while i < 140u64 {\n        data.push(((i * 13u64 + 7u64) & 0xffu64).to_u8())\n        i += 1u64\n    }\n    let cipher = stream_xor(key, 0u32, nonce, data.view_of())?\n    assert cipher.len() == data.len()\n    assert !std.bytes.eq(cipher.view_of(), data.view_of())\n    let back = stream_xor(key, 0u32, nonce, cipher.view_of())?\n    assert std.bytes.eq(back.view_of(), data.view_of())\n}\n\ntest \"counter nonce and key each change the ciphertext\" {\n    let key: [u8; 32] = [5u8; 32]\n    let nonce: [u8; 12] = [2u8; 12]\n    let plain: [u8] = \"same payload bytes\"\n    let base = stream_xor(key, 3u32, nonce, plain)?\n    let other_counter = stream_xor(key, 4u32, nonce, plain)?\n    let other_nonce = stream_xor(key, 3u32, [3u8; 12], plain)?\n    let other_key = stream_xor([6u8; 32], 3u32, nonce, plain)?\n    assert !std.bytes.eq(base.view_of(), other_counter.view_of())\n    assert !std.bytes.eq(base.view_of(), other_nonce.view_of())\n    assert !std.bytes.eq(base.view_of(), other_key.view_of())\n}\n\ntest \"empty payload produces empty output\" {\n    let key: [u8; 32] = [1u8; 32]\n    let nonce: [u8; 12] = [1u8; 12]\n    let empty: [u8] = \"\"\n    let out = stream_xor(key, 0u32, nonce, empty)?\n    assert out.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

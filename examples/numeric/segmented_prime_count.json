@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "segmented_prime_count",
+  "title": "Count primes inside a bounded interval",
+  "difficulty": "advanced",
+  "tags": [
+    "numeric",
+    "math",
+    "primes",
+    "sieve"
+  ],
+  "prompt": "Write `primes_in_range(lo, hi) -> u64` using a segmented sieve: build base primes up to `isqrt(hi - 1)` with a simple sieve, mark multiples in `[lo, hi)`, and count unmarked values at least 2. Test empty ranges, small ranges, and a range around 100 to 200.",
+  "body": "pub fn primes_in_range(lo: u64, hi: u64) -> u64 {\n    if hi <= lo || hi <= 2u64 { return 0u64 }\n    let root = std.u64.isqrt(hi - 1u64)\n    let base: Vec<bool> = Vec.filled<bool>(root + 1u64, true)\n    base[0] = false\n    if root >= 1u64 { base[1] = false }\n    let p = 2u64\n    while p <= root / p {\n        if base[p] {\n            let m = p * p\n            while m <= root {\n                base[m] = false\n                m += p\n            }\n        }\n        p += 1u64\n    }\n    let span = hi - lo\n    let seg: Vec<bool> = Vec.filled<bool>(span, true)\n    let q = 2u64\n    while q <= root {\n        if base[q] {\n            let sq = q * q\n            let start = if sq >= lo { sq } else { ((lo + q - 1u64) / q) * q }\n            let v = start\n            while v < hi {\n                seg[v - lo] = false\n                v += q\n            }\n        }\n        q += 1u64\n    }\n    let count = 0u64\n    let v = lo\n    while v < hi {\n        if v >= 2u64 && seg[v - lo] { count += 1u64 }\n        v += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if primes_in_range(100u64, 200u64) == 21u64 && primes_in_range(0u64, 10u64) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small ranges include 2 and skip 0 and 1\" {\n    assert primes_in_range(0u64, 10u64) == 4u64\n    assert primes_in_range(2u64, 3u64) == 1u64\n    assert primes_in_range(14u64, 16u64) == 0u64\n}\n\ntest \"range from 100 to 200 has twenty-one primes\" {\n    assert primes_in_range(100u64, 200u64) == 21u64\n    assert primes_in_range(200u64, 210u64) == 0u64\n}\n\ntest \"empty and reversed ranges count zero\" {\n    assert primes_in_range(50u64, 50u64) == 0u64\n    assert primes_in_range(80u64, 20u64) == 0u64\n    assert primes_in_range(0u64, 2u64) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

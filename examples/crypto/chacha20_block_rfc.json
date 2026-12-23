@@ -1,0 +1,15 @@
+{
+  "category": "crypto",
+  "slug": "chacha20_block_rfc",
+  "title": "Generate a ChaCha20 keystream block",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "chacha20",
+    "rfc8439"
+  ],
+  "prompt": "Use `std.crypto.chacha20_block` to write `block_hex(key, counter, nonce)` returning 64 keystream bytes as lowercase hex. Test the RFC 8439 section 2.3.2 vector, determinism, and that changing the key, counter, or nonce changes the block.",
+  "body": "priv fn rfc_key() -> [u8; 32] {\n    let key: [u8; 32] = [0u8; 32]\n    let i = 0u64\n    while i < 32u64 {\n        key[i] = i.to_u8()\n        i += 1u64\n    }\n    key\n}\n\npriv fn rfc_nonce() -> [u8; 12] {\n    let nonce: [u8; 12] = [0u8; 12]\n    nonce[3] = 9u8\n    nonce[7] = 0x4au8\n    nonce\n}\n\npub fn block_hex(key: [u8; 32], counter: u32, nonce: [u8; 12]) -> str {\n    let buf: Vec<u8> = Vec.filled(64u64, 0u8)\n    let dst: [u8] = Vec.slice_mut<u8>(mut buf, 0u64, 64u64)\n    std.crypto.chacha20_block(key, counter, nonce, mut dst)\n    std.enc.hex_str(buf.view_of())\n}\n\npub fn main() -> u8 {\n    let got = block_hex(rfc_key(), 1u32, rfc_nonce())\n    if got == \"10f1e7e4d13b5915500fdd1fa32071c4c7d1f4c733c068030422aa9ac3d46c4ed2826446079faa0914c2d705d98b02a2b5129cd1de164eb9cbd083e8a2503c4e\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"RFC 8439 section 2.3.2 block matches\" {\n    let got = block_hex(rfc_key(), 1u32, rfc_nonce())\n    assert got.len() == 128u64\n    assert got == \"10f1e7e4d13b5915500fdd1fa32071c4c7d1f4c733c068030422aa9ac3d46c4ed2826446079faa0914c2d705d98b02a2b5129cd1de164eb9cbd083e8a2503c4e\"\n}\n\ntest \"counter and nonce both select a different keystream block\" {\n    let key = rfc_key()\n    let nonce = rfc_nonce()\n    let base = block_hex(key, 1u32, nonce)\n    assert base == block_hex(key, 1u32, nonce)\n    assert base != block_hex(key, 2u32, nonce)\n    let zero_nonce: [u8; 12] = [0u8; 12]\n    assert base != block_hex(key, 1u32, zero_nonce)\n}\n\ntest \"a different key changes every block\" {\n    let base = block_hex(rfc_key(), 1u32, rfc_nonce())\n    let other: [u8; 32] = [1u8; 32]\n    assert base != block_hex(other, 1u32, rfc_nonce())\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

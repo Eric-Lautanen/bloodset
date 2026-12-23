@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "trimmed_view_len",
+  "title": "Measure trimmed text from a borrowed view",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "views",
+    "text",
+    "budget"
+  ],
+  "prompt": "Write `trimmed_len(s)` that obtains `std.text.trim_view(s)` as a `view str` and returns its length without allocating, with `@budget(max_heap_allocs: 0)` on the helper. Test strings with surrounding spaces, tabs, newlines, empty text, and interior spaces.",
+  "body": "@budget(max_heap_allocs: 0)\npub fn trimmed_len(s: str) -> u64 {\n    let trimmed: view str = std.text.trim_view(s)\n    trimmed.len()\n}\n\npub fn main() -> u8 {\n    if trimmed_len(\"  blood \\t\\n\") == 5u64 && trimmed_len(\"\") == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"trimming measures a borrowed view without allocating\" {\n    assert trimmed_len(\"  hello \\t\\n\") == 5u64\n    assert trimmed_len(\"\") == 0u64\n    assert trimmed_len(\" \\r\\n \") == 0u64\n}\n\ntest \"interior spaces survive trimming\" {\n    assert trimmed_len(\"  two words  \") == 9u64\n    assert trimmed_len(\"x\") == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

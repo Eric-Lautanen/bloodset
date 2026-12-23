@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "writer_raw_fragment",
+  "title": "Embed validated raw JSON fragments with Writer",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "writer",
+    "raw",
+    "std.json"
+  ],
+  "prompt": "Using `std.json.Writer`, write `raw_writer_output()` that builds an object with `Writer.field_raw` around a raw array fragment and a normal `field_u64`, returning the finished text. Test exact output and that an invalid raw fragment fails with `std.json.Bad` without changing the writer output.",
+  "body": "pub fn raw_writer_output() -> str fails { std.json.Bad } {\n    let w = std.json.Writer.new()\n    w.begin_object()\n    w.field_raw(\"data\", \" [1, 2, 3] \")?\n    w.field_u64(\"count\", 3)\n    w.end_object()\n    w.finish()\n}\n\npub fn main() -> u8 {\n    let got = raw_writer_output() ?? \"\"\n    if got == \"{\\\"data\\\": [1, 2, 3] ,\\\"count\\\":3}\" { 0u8 } else { 1u8 }\n}\n\ntest \"raw fragment keeps its source spacing\" {\n    assert raw_writer_output()? == \"{\\\"data\\\": [1, 2, 3] ,\\\"count\\\":3}\"\n}\n\ntest \"invalid raw fragment is rejected and leaves writer usable\" {\n    let w = std.json.Writer.new()\n    w.begin_object()\n    w.field_u64(\"ok\", 1)\n    let bad: bool = try {\n        w.field_raw(\"evil\", \"1,\\\"x\\\":true\")?\n        false\n    } catch {\n        std.json.Bad { .. } => true,\n    }\n    assert bad\n    w.field_u64(\"after\", 2)\n    w.end_object()\n    assert w.finish() == \"{\\\"ok\\\":1,\\\"after\\\":2}\"\n}\n\ntest \"raw array element can contain an object\" {\n    let w = std.json.Writer.new()\n    w.begin_array()\n    w.raw(\"{\\\"k\\\":1}\")?\n    w.i64(2)\n    w.end_array()\n    assert w.finish() == \"[{\\\"k\\\":1},2]\"\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "text_identifier_case_style",
+  "title": "Convert PascalCase names to kebab and snake text",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "std.text",
+    "case"
+  ],
+  "prompt": "Using `std.text.camel_case`, write `kebab_name(name)` and `snake_name(name)` to convert identifier names to separator forms. Test acronym runs, mixed-case names, existing separators, and empty input.",
+  "body": "pub fn kebab_name(name: str) -> str {\n    std.text.camel_case(name, '-')\n}\n\npub fn snake_name(name: str) -> str {\n    std.text.camel_case(name, '_')\n}\n\npub fn main() -> u8 {\n    if kebab_name(\"HTTPServer\") == \"h-t-t-p-server\" && snake_name(\"userName\") == \"user_name\" { 0u8 } else { 1u8 }\n}\n\ntest \"acronym runs become separated lowercase pieces\" {\n    assert kebab_name(\"HTTPServer\") == \"h-t-t-p-server\"\n    assert snake_name(\"HTTPServer\") == \"h_t_t_p_server\"\n}\n\ntest \"mixed case names split before capitals\" {\n    assert snake_name(\"userName\") == \"user_name\"\n    assert kebab_name(\"userName\") == \"user-name\"\n}\n\ntest \"existing separators map to the requested separator\" {\n    assert snake_name(\"user_name\") == \"user_name\"\n    assert kebab_name(\"user_name\") == \"user-name\"\n    assert kebab_name(\"\") == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

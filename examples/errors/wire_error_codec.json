@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "wire_error_codec",
+  "title": "Map numeric wire errors to typed variants",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "enums",
+    "codec",
+    "wire"
+  ],
+  "prompt": "Write `WireError` with `BadVersion`, `Truncated`, `Checksum`, and `Unsupported { code }`. Add `from_code(code) -> Option<WireError>` and `to_code(error) -> u64` so known codes round-trip and codes 16 and up become `Unsupported`. Test known, unknown, and unsupported codes.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum WireError {\n    BadVersion\n    Truncated\n    Checksum\n    Unsupported { code: u64 }\n}\n\npub fn from_code(code: u64) -> Option<WireError> {\n    match code {\n        1u64 => Option.Some(.BadVersion),\n        2u64 => Option.Some(.Truncated),\n        3u64 => Option.Some(.Checksum),\n        raw if raw >= 16u64 && raw <= 255u64 => Option.Some(.Unsupported { code: raw }),\n        _ => Option.None,\n    }\n}\n\npub fn to_code(error: WireError) -> u64 {\n    match error {\n        .BadVersion => 1u64,\n        .Truncated => 2u64,\n        .Checksum => 3u64,\n        .Unsupported { code } => code,\n    }\n}\n\npub fn main() -> u8 {\n    let high = from_code(42u64)\n    if high == Option.Some(WireError.Unsupported { code: 42u64 })\n        && to_code(WireError.Unsupported { code: 42u64 }) == 42u64\n        && from_code(9u64) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"known error codes round-trip\" {\n    assert from_code(1u64) == Option.Some(.BadVersion)\n    assert from_code(2u64) == Option.Some(.Truncated)\n    assert from_code(3u64) == Option.Some(.Checksum)\n    assert to_code(.BadVersion) == 1u64\n    assert to_code(.Truncated) == 2u64\n    assert to_code(.Checksum) == 3u64\n}\n\ntest \"high codes become unsupported failures\" {\n    assert from_code(16u64) == Option.Some(WireError.Unsupported { code: 16u64 })\n    assert from_code(255u64) == Option.Some(WireError.Unsupported { code: 255u64 })\n    assert to_code(WireError.Unsupported { code: 77u64 }) == 77u64\n}\n\ntest \"unused and out-of-range codes return none\" {\n    assert from_code(0u64) is .None\n    assert from_code(9u64) is .None\n    assert from_code(256u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

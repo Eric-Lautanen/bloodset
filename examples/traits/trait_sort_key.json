@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "trait_sort_key",
+  "title": "Sort records through a SortKey trait",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "sorting"
+  ],
+  "prompt": "Define a custom `SortKey` trait with `key(x: Self) -> u64`. Implement it for `Task` (priority) and `Job` (start time), then write `sort_records<T: SortKey + std.Copy + std.Eq>(items: Vec<T>) -> Vec<T>` with a stable insertion sort. Test both record types, ties, empty input, and no mutation of the input.",
+  "body": "pub trait SortKey {\n    fn key(x: Self) -> u64\n}\n\n@derive(Copy, Eq)\npub struct Task {\n    pub id: u64,\n    pub priority: u64,\n}\n\n@derive(Copy, Eq)\npub struct Job {\n    pub code: u64,\n    pub start: u64,\n}\n\nimpl SortKey for Task {\n    fn key(t: Self) -> u64 {\n        t.priority\n    }\n}\n\nimpl SortKey for Job {\n    fn key(j: Self) -> u64 {\n        j.start\n    }\n}\n\npub fn sort_records<T: SortKey + std.Copy + std.Eq>(items: Vec<T>) -> Vec<T> {\n    let out: Vec<T> = []\n    for item in items {\n        out.push(item.clone())\n    }\n    let i = 1u64\n    while i < out.len() {\n        let j = i\n        while j > 0u64 && SortKey.key(out[j - 1u64]) > SortKey.key(out[j]) {\n            let tmp = out[j - 1u64].clone()\n            let right = out[j].clone()\n            out[j - 1u64] = right\n            out[j] = tmp\n            j -= 1u64\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let tasks: Vec<Task> = [\n        Task { id: 1u64, priority: 3u64 },\n        Task { id: 2u64, priority: 1u64 },\n        Task { id: 3u64, priority: 2u64 },\n    ]\n    let sorted = sort_records(tasks)\n    if sorted.len() == 3u64 && sorted[0u64].id == 2u64 && sorted[1u64].id == 3u64 && sorted[2u64].id == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"tasks sort by priority and keep ties stable\" {\n    let tasks: Vec<Task> = [\n        Task { id: 10u64, priority: 2u64 },\n        Task { id: 20u64, priority: 1u64 },\n        Task { id: 30u64, priority: 2u64 },\n    ]\n    let sorted = sort_records(tasks)\n    assert sorted[0u64].id == 20u64\n    assert sorted[1u64].id == 10u64\n    assert sorted[2u64].id == 30u64\n}\n\ntest \"jobs sort by start time\" {\n    let jobs: Vec<Job> = [\n        Job { code: 1u64, start: 50u64 },\n        Job { code: 2u64, start: 10u64 },\n        Job { code: 3u64, start: 30u64 },\n    ]\n    let sorted = sort_records(jobs)\n    assert sorted[0u64].code == 2u64\n    assert sorted[1u64].code == 3u64\n    assert sorted[2u64].code == 1u64\n}\n\ntest \"sort_records copies into a new vector and handles empty input\" {\n    let tasks: Vec<Task> = [Task { id: 7u64, priority: 4u64 }]\n    let sorted = sort_records(tasks)\n    assert tasks[0u64].id == 7u64\n    assert sorted[0u64].id == 7u64\n    let empty: Vec<Job> = []\n    assert sort_records(empty).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

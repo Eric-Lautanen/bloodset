@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "map_values_mut_add",
+  "title": "Add a delta through mutable map value views",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "map",
+    "values_view_mut",
+    "borrow"
+  ],
+  "prompt": "Write `add_to_values(mut m, delta)` that gets `m.values_view_mut()`, adds `delta` to every value in place, and returns the new total via `m.for_each`. Test mutating values, returning the sum, an empty map, and unchanged keys.",
+  "body": "pub fn add_to_values(mut m: Map<str, u64>, delta: u64) -> u64 {\n    let values: [u64] = m.values_view_mut()\n    for value in mut values {\n        value += delta\n    }\n    let total = 0u64\n    m.for_each(|_key: str, value: u64| -> () {\n        total += value\n    })\n    total\n}\n\npub fn main() -> u8 {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"a\", 1u64)\n    m.insert(\"b\", 4u64)\n    let total = add_to_values(mut m, 3u64)\n    let entries = m.into_entries()\n    if total == 11u64\n        && entries.len() == 2u64\n        && entries[0].0 == \"a\" && entries[0].1 == 4u64\n        && entries[1].0 == \"b\" && entries[1].1 == 7u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"delta shifts every value and total reflects it\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"x\", 2u64)\n    m.insert(\"y\", 5u64)\n    let total = add_to_values(mut m, 10u64)\n    assert total == 27u64\n    assert (m.get(\"x\") ?? 0u64) == 12u64\n    assert (m.get(\"y\") ?? 0u64) == 15u64\n}\n\ntest \"keys keep insertion order after value edits\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"first\", 1u64)\n    m.insert(\"second\", 2u64)\n    let total = add_to_values(mut m, 1u64)\n    assert total == 5u64\n    let entries = m.into_entries()\n    assert entries[0].0 == \"first\" && entries[1].0 == \"second\"\n}\n\ntest \"empty map stays empty with zero total\" {\n    let m: Map<str, u64> = Map.new()\n    assert add_to_values(mut m, 5u64) == 0u64\n    assert m.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "result_transpose_option",
+  "title": "Transpose nested Option and Result values",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "option",
+    "result",
+    "transpose"
+  ],
+  "prompt": "Write `transpose_result_option(Result<Option<u64>, MissingCode>) -> Option<Result<u64, MissingCode>>` and its reverse `transpose_option_result(Option<Result<u64, MissingCode>>) -> Result<Option<u64>, MissingCode>`. Test `Some`/`None` and `Ok`/`Err` in both directions.",
+  "body": "@derive(Copy, Eq, std.Show)\npub struct MissingCode {\n    pub code: u64\n}\n\npub fn transpose_result_option(value: Result<Option<u64>, MissingCode>) -> Option<Result<u64, MissingCode>> {\n    match value {\n        .Ok(.Some(number)) => Option.Some(Result.Ok(number)),\n        .Ok(.None) => Option.None,\n        .Err(error) => Option.Some(Result.Err(error)),\n    }\n}\n\npub fn transpose_option_result(value: Option<Result<u64, MissingCode>>) -> Result<Option<u64>, MissingCode> {\n    match value {\n        .Some(.Ok(number)) => Result.Ok(Option.Some(number)),\n        .Some(.Err(error)) => Result.Err(error),\n        .None => Result.Ok(Option.None),\n    }\n}\n\npub fn main() -> u8 {\n    let first = transpose_result_option(Result.Ok(Option.Some(12u64)))\n    let second = transpose_option_result(Option.Some(Result.Err(MissingCode { code: 4u64 })))\n    if first == Option.Some(Result.Ok(12u64))\n        && second == Result.Err(MissingCode { code: 4u64 }) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"Ok(Some) becomes Some(Ok)\" {\n    assert transpose_result_option(Result.Ok(Option.Some(5u64))) == Option.Some(Result.Ok(5u64))\n    assert transpose_option_result(Option.Some(Result.Ok(5u64))) == Result.Ok(Option.Some(5u64))\n}\n\ntest \"Ok(None) becomes None and back\" {\n    let none: Option<u64> = Option.None\n    assert transpose_result_option(Result.Ok(none)) == Option.None\n    assert transpose_option_result(Option.None) == Result.Ok(Option.None)\n}\n\ntest \"Err passes through both directions\" {\n    let missing = MissingCode { code: 9u64 }\n    assert transpose_result_option(Result.Err(missing)) == Option.Some(Result.Err(missing))\n    assert transpose_option_result(Option.Some(Result.Err(missing))) == Result.Err(missing)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

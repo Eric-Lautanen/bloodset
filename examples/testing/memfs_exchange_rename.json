@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "memfs_exchange_rename",
+  "title": "Swap and rename files with MemFs methods",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "memfs",
+    "rename"
+  ],
+  "prompt": "Using `std.r#test.MemFs` directly, write `swap_summary()` that exchanges two files, renames one file, and reads a file into a `Bytes` buffer, returning the swapped texts and the read byte count. Test the swap, the rename, and the byte count.",
+  "body": "pub fn swap_summary() -> (str, str, u64) fails { std.sys.IoError, std.Malformed } {\n    let fs = std.r#test.MemFs.new()\n    fs.write(\"/a.txt\", std.bytes.of_str(\"alpha\"))?\n    fs.write(\"/b.txt\", std.bytes.of_str(\"bravo\"))?\n    fs.exchange(\"/a.txt\", \"/b.txt\")?\n    let a = fs.read_text(\"/a.txt\")?\n    let b = fs.read_text(\"/b.txt\")?\n    fs.rename(\"/a.txt\", \"/c.txt\")?\n    let buf = std.bytes.Bytes.new()\n    fs.read_into(\"/b.txt\", mut buf)?\n    (a, b, buf.len())\n}\n\npub fn main() -> u8 {\n    let got: (str, str, u64) = try { swap_summary()? } catch {\n        std.sys.IoError { .. } => (\"\", \"\", 0u64),\n        std.Malformed { .. } => (\"\", \"\", 0u64),\n    }\n    if got == (\"bravo\", \"alpha\", 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"exchange swaps both files atomically in memory\" {\n    let fs = std.r#test.MemFs.new()\n    fs.write(\"/a.txt\", std.bytes.of_str(\"one\"))?\n    fs.write(\"/b.txt\", std.bytes.of_str(\"two\"))?\n    fs.exchange(\"/a.txt\", \"/b.txt\")?\n    assert fs.read_text(\"/a.txt\")? == \"two\"\n    assert fs.read_text(\"/b.txt\")? == \"one\"\n}\n\ntest \"rename moves a file and read_into reports its byte count\" {\n    let fs = std.r#test.MemFs.new()\n    fs.write(\"/old.txt\", std.bytes.of_str(\"abcdef\"))?\n    fs.rename(\"/old.txt\", \"/new.txt\")?\n    assert !fs.exists(\"/old.txt\")?\n    assert fs.stat(\"/new.txt\")?.len == 6u64\n    let buf = std.bytes.Bytes.new()\n    fs.read_into(\"/new.txt\", mut buf)?\n    assert buf.len() == 6u64\n    assert std.bytes.eq(buf.view_of(), b\"abcdef\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

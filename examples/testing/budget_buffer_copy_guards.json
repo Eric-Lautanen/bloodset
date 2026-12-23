@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "budget_buffer_copy_guards",
+  "title": "Check zero buffer-copy budget on slice scans",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "budget",
+    "slices"
+  ],
+  "prompt": "Annotate `count_matches` and `last_marker` with `@budget(max_heap_allocs: 0, max_buffer_copies: 0)` so tests fail if they allocate or copy a buffer. Test empty slices, repeated markers, and the final byte.",
+  "body": "@budget(max_heap_allocs: 0, max_buffer_copies: 0)\npub fn count_matches(bytes: [u8], target: u8) -> u64 {\n    let count = 0u64\n    for b in bytes {\n        if b == target {\n            count += 1u64\n        }\n    }\n    count\n}\n\n@budget(max_heap_allocs: 0, max_buffer_copies: 0)\npub fn last_marker(bytes: [u8], target: u8) -> Option<u64> {\n    let i = bytes.len()\n    while i > 0u64 {\n        i -= 1u64\n        if bytes[i] == target {\n            return Option.Some(i)\n        }\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let data: [u8; 6] = [1u8, 0u8, 2u8, 0u8, 3u8, 4u8]\n    if count_matches(data, 0u8) == 2u64 && last_marker(data, 0u8) == Option.Some(3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"counts and finds markers without copying input bytes\" {\n    let data: [u8; 4] = [7u8, 7u8, 2u8, 7u8]\n    assert count_matches(data, 7u8) == 3u64\n    assert last_marker(data, 7u8) == Option.Some(3u64)\n    assert last_marker(data, 2u8) == Option.Some(2u64)\n}\n\ntest \"empty and missing marker cases stay in bounds\" {\n    let empty: [u8; 0] = []\n    assert count_matches(empty, 1u8) == 0u64\n    assert last_marker(empty, 1u8) is .None\n    let data: [u8; 3] = [1u8, 2u8, 3u8]\n    assert last_marker(data, 9u8) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

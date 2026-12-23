@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "retry_after_budget",
+  "title": "Cap retry delays from API failures",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "match",
+    "guards",
+    "retry"
+  ],
+  "prompt": "Write `ApiFailure` and `retry_wait(e) -> Option<u64>` that returns a capped wait for rate limits, 2 seconds for 5xx server failures via a match guard, and `None` for permanent failures. Test the 60-second cap, server guard, and non-retryable cases.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum ApiFailure {\n    RateLimited { retry_after: u64 }\n    Server { status: u16 }\n    BadRequest { code: u16 }\n    Offline\n}\n\npub fn retry_wait(failure: ApiFailure) -> Option<u64> {\n    match failure {\n        .RateLimited { retry_after } => {\n            if retry_after > 60u64 {\n                Option.Some(60u64)\n            } else {\n                Option.Some(retry_after)\n            }\n        },\n        .Server { status } if status >= 500u16 => Option.Some(2u64),\n        _ => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if retry_wait(ApiFailure.RateLimited { retry_after: 120u64 }) == Option.Some(60u64)\n        && retry_wait(ApiFailure.Server { status: 503u16 }) == Option.Some(2u64)\n        && retry_wait(ApiFailure.BadRequest { code: 400u16 }) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"rate limit wait is capped at sixty seconds\" {\n    assert retry_wait(ApiFailure.RateLimited { retry_after: 15u64 }) == Option.Some(15u64)\n    assert retry_wait(ApiFailure.RateLimited { retry_after: 60u64 }) == Option.Some(60u64)\n    assert retry_wait(ApiFailure.RateLimited { retry_after: 61u64 }) == Option.Some(60u64)\n    assert retry_wait(ApiFailure.RateLimited { retry_after: 999u64 }) == Option.Some(60u64)\n}\n\ntest \"server guard retries 5xx only\" {\n    assert retry_wait(ApiFailure.Server { status: 500u16 }) == Option.Some(2u64)\n    assert retry_wait(ApiFailure.Server { status: 599u16 }) == Option.Some(2u64)\n    assert retry_wait(ApiFailure.Server { status: 404u16 }) is .None\n}\n\ntest \"offline and bad requests have no automatic wait\" {\n    assert retry_wait(ApiFailure.BadRequest { code: 400u16 }) is .None\n    assert retry_wait(ApiFailure.Offline) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

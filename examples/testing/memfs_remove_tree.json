@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "memfs_remove_tree",
+  "title": "Prune a directory tree in MemFs",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "memfs",
+    "cleanup"
+  ],
+  "prompt": "Using `std.r#test.MemFs` directly, write `prune_report()` that creates a nested directory with a text file, reads the text, removes the directory with `remove_tree`, and returns whether `/work` remains, whether `/` remains, and the text length. Test the cleanup, keeping a sibling file, and removing a missing path.",
+  "body": "pub fn prune_report() -> (bool, bool, u64) fails { std.sys.IoError, std.Malformed } {\n    let fs = std.r#test.MemFs.new()\n    fs.make_dir_all(\"/work/nested\")?\n    fs.write(\"/work/nested/a.txt\", std.bytes.of_str(\"alpha\"))?\n    let before = fs.read_text(\"/work/nested/a.txt\")?\n    fs.remove_tree(\"/work\")?\n    (fs.exists(\"/work\")?, fs.exists(\"/\")?, before.len())\n}\n\npub fn main() -> u8 {\n    let got: (bool, bool, u64) = try { prune_report()? } catch {\n        std.sys.IoError { .. } => (true, false, 0u64),\n        std.Malformed { .. } => (true, false, 0u64),\n    }\n    if !got.0 && got.1 && got.2 == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"remove_tree deletes nested files and keeps the root\" {\n    let fs = std.r#test.MemFs.new()\n    fs.make_dir_all(\"/work/sub\")?\n    fs.write(\"/work/sub/a.txt\", std.bytes.of_str(\"data\"))?\n    fs.write(\"/keep.txt\", std.bytes.of_str(\"stay\"))?\n    fs.remove_tree(\"/work\")?\n    assert !fs.exists(\"/work\")?\n    assert fs.exists(\"/\")?\n    assert fs.read_text(\"/keep.txt\")? == \"stay\"\n}\n\ntest \"removing an absent tree keeps existing files\" {\n    let fs = std.r#test.MemFs.new()\n    fs.make_dir_all(\"/work\")?\n    fs.write(\"/work/a.txt\", std.bytes.of_str(\"stay\"))?\n    fs.remove_tree(\"/absent\")?\n    assert fs.exists(\"/\")?\n    assert fs.read_text(\"/work/a.txt\")? == \"stay\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

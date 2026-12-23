@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "bigint_bitwise_ops",
+  "title": "Apply bitwise masks to big integers",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bigint",
+    "bitwise",
+    "math"
+  ],
+  "prompt": "Using `std.bigint.BigInt.bit_and`, `bit_or`, `bit_xor`, and `bit_len`, write `bitwise_pair(a, b)` for u64 inputs and `wide_mask_len()` for a bit at position 100. Test 16-bit patterns, wide values beyond 64 bits, and zero operands.",
+  "body": "pub fn bitwise_pair(a: u64, b: u64) -> (u64, u64, u64) {\n    let x = std.bigint.BigInt.from_u64(a)\n    let y = std.bigint.BigInt.from_u64(b)\n    (x.bit_and(y).to_u64_wrapping(), x.bit_or(y).to_u64_wrapping(), x.bit_xor(y).to_u64_wrapping())\n}\n\npub fn wide_mask_len() -> u64 {\n    let high = std.bigint.BigInt.from_u64(1u64).shl(100u64)\n    let mask = std.bigint.BigInt.from_u64(0xffu64)\n    high.bit_or(mask).bit_len()\n}\n\npub fn main() -> u8 {\n    let got = bitwise_pair(0xf0f0u64, 0x0ff0u64)\n    if got == (240u64, 65520u64, 65280u64) && wide_mask_len() == 101u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bitwise identities on sixteen-bit patterns\" {\n    assert bitwise_pair(0xf0f0u64, 0x0ff0u64) == (240u64, 65520u64, 65280u64)\n    assert bitwise_pair(0xaaaau64, 0x5555u64) == (0u64, 0xffffu64, 0xffffu64)\n}\n\ntest \"big integer bitwise operations work past sixty-four bits\" {\n    let high = std.bigint.BigInt.from_u64(1u64).shl(100u64)\n    let mask = std.bigint.BigInt.from_u64(0xffu64)\n    assert high.bit_or(mask).bit_and(mask) == mask\n    assert high.bit_and(mask).is_zero()\n    assert wide_mask_len() == 101u64\n}\n\ntest \"zero operands and low bits behave as expected\" {\n    assert bitwise_pair(0u64, 0u64) == (0u64, 0u64, 0u64)\n    assert bitwise_pair(7u64, 0u64) == (0u64, 7u64, 7u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

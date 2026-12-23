@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "value_canonical_roundtrip",
+  "title": "Canonicalize JSON text through Value parse and encode",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "value",
+    "std.json"
+  ],
+  "prompt": "Using `std.json.Value.parse_bytes` and `Value.encode`, write `canonical_json(text)` that parses a JSON value and returns compact encoded JSON, or `None` on malformed input. Test whitespace removal, mixed scalar and container values, field order, and invalid JSON.",
+  "body": "pub fn canonical_json(text: str) -> Option<str> {\n    let raw = std.bytes.of_str(text)\n    let parsed: Result<std.json.Value, std.json.Bad> = try std.json.Value.parse_bytes(raw.view_of())\n    match parsed {\n        .Ok(v) => Option.Some(std.json.Value.encode(v)),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let got = canonical_json(\" { \\\"b\\\" : [ 1 , true , null ] , \\\"a\\\" : 2 } \") ?? \"\"\n    if got == \"{\\\"b\\\":[1,true,null],\\\"a\\\":2}\" { 0u8 } else { 1u8 }\n}\n\ntest \"whitespace is removed and object order is preserved\" {\n    assert canonical_json(\" { \\\"b\\\" : [ 1 , true , null ] , \\\"a\\\" : 2 } \") == Option.Some(\"{\\\"b\\\":[1,true,null],\\\"a\\\":2}\")\n    assert canonical_json(\"[\\n  \\\"x\\\",\\n  false,\\n  -7\\n]\") == Option.Some(\"[\\\"x\\\",false,-7]\")\n}\n\ntest \"scalars canonicalize on their own\" {\n    assert canonical_json(\" 42 \") == Option.Some(\"42\")\n    assert canonical_json(\" true \") == Option.Some(\"true\")\n    assert canonical_json(\" null \") == Option.Some(\"null\")\n}\n\ntest \"malformed values return none\" {\n    assert canonical_json(\"{broken\") is .None\n    assert canonical_json(\"\") is .None\n}\n",
+  "manifest": ""
+}

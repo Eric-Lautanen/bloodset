@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "append_move_merge",
+  "title": "Move two word lists into one vector",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "append_move",
+    "move"
+  ],
+  "prompt": "Write `combine_words(move first, move second)` that moves `second` onto the end of `first` with `Vec.append_move` and returns the combined vector. Test order with two non-empty lists, empty tails, and long owned strings.",
+  "body": "pub fn combine_words(move first: Vec<str>, move second: Vec<str>) -> Vec<str> {\n    let out: Vec<str> = first\n    out.append_move(move second)\n    out\n}\n\npub fn main() -> u8 {\n    let left: Vec<str> = [\"red\", \"green\"]\n    let right: Vec<str> = [\"blue\", \"amber\"]\n    let got = combine_words(move left, move right)\n    if got.len() == 4u64\n        && got[0] == \"red\"\n        && got[1] == \"green\"\n        && got[2] == \"blue\"\n        && got[3] == \"amber\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"second list appends after the first in order\" {\n    let left: Vec<str> = [\"a\", \"b\"]\n    let right: Vec<str> = [\"c\", \"d\", \"e\"]\n    let got = combine_words(move left, move right)\n    assert got == [\"a\", \"b\", \"c\", \"d\", \"e\"]\n}\n\ntest \"empty tail keeps the first list intact\" {\n    let left: Vec<str> = [\"only\"]\n    let empty: Vec<str> = []\n    assert combine_words(move left, move empty) == [\"only\"]\n    let empty_head: Vec<str> = []\n    let right: Vec<str> = [\"tail\"]\n    assert combine_words(move empty_head, move right) == [\"tail\"]\n}\n\ntest \"long owned strings move without changing text\" {\n    let left: Vec<str> = [\"a string just over twenty-three bytes\"]\n    let right: Vec<str> = [\"another long string for the merge\"]\n    let got = combine_words(move left, move right)\n    assert got.len() == 2u64\n    assert got[0].ends_with(\"bytes\")\n    assert got[1].starts_with(\"another\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

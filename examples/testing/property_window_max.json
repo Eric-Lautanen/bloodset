@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "property_window_max",
+  "title": "Property test sliding-window maximum against brute force",
+  "difficulty": "advanced",
+  "tags": [
+    "testing",
+    "property",
+    "verify"
+  ],
+  "prompt": "Using `pkg/verify`, write `window_max(xs, width)` and `brute_window_max(xs, width)` returning the largest value in each full window, or `None` for an empty/oversized width. Test fixed windows, and run `verify.property` on tape-drawn lists and widths to compare both implementations.",
+  "body": "pub fn window_max(xs: Vec<u64>, width: u64) -> Option<u64> {\n    if width == 0u64 || width > xs.len() {\n        return Option.None\n    }\n    let best = 0u64\n    let i = width - 1u64\n    while i < xs.len() {\n        let start = i + 1u64 - width\n        let local = xs[start]\n        let j = start + 1u64\n        while j <= i {\n            if xs[j] > local {\n                local = xs[j]\n            }\n            j += 1u64\n        }\n        if i == width - 1u64 || local > best {\n            best = local\n        }\n        i += 1u64\n    }\n    Option.Some(best)\n}\n\npub fn brute_window_max(xs: Vec<u64>, width: u64) -> Option<u64> {\n    if width == 0u64 || width > xs.len() {\n        return Option.None\n    }\n    let best: Option<u64> = .None\n    let start = 0u64\n    while start + width <= xs.len() {\n        let local = xs[start]\n        let j = start + 1u64\n        while j < start + width {\n            if xs[j] > local {\n                local = xs[j]\n            }\n            j += 1u64\n        }\n        best = match best {\n            .Some(prev) => if local > prev { Option.Some(local) } else { Option.Some(prev) },\n            .None => Option.Some(local),\n        }\n        start += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3u64, 1u64, 4u64, 1u64, 5u64, 9u64, 2u64]\n    if window_max(xs, 3u64) == brute_window_max(xs, 3u64) && window_max(xs, 3u64) == Option.Some(9u64) { 0u8 } else { 1u8 }\n}\n\ntest \"fixed windows match known maxima and invalid widths return none\" {\n    let xs: Vec<u64> = [3u64, 1u64, 4u64, 1u64, 5u64, 9u64, 2u64]\n    assert window_max(xs, 1u64) == Option.Some(9u64)\n    assert window_max(xs, 3u64) == Option.Some(9u64)\n    assert window_max(xs, 7u64) == Option.Some(9u64)\n    assert window_max(xs, 0u64) is .None\n    assert window_max(xs, 8u64) is .None\n}\n\ntest \"window maximum agrees with brute force on tape draws\" {\n    verify.property(.{ name: \"window_max_twin\", seed: 31u64, trials: 60u64 }, |mut t: std.Tape| -> bool {\n        let n = t.uint_span(0u64, 8u64)\n        let xs: Vec<u64> = []\n        let i = 0u64\n        while i < n {\n            xs.push(t.uint_span(0u64, 50u64))\n            i += 1u64\n        }\n        let width = t.uint_span(0u64, 6u64)\n        window_max(xs, width) == brute_window_max(xs, width)\n    })\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"verify\", source: .Blood }]"
+}

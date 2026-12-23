@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "stdio_clear_stderr_bytes",
+  "title": "Clear and inspect captured stderr bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "capture"
+  ],
+  "prompt": "Using `std.sys.Stdio.Capture`, write `warn(label)` that writes to stderr. Test `stderr_text`, `clear_stderr`, `stdout_bytes`, and leftover `stdin_left` after feeding input; wire a warning from `main`.",
+  "body": "pub fn warn(label: str) needs { std.sys.Stdio } {\n    std.sys.Stdio.eprintln(label)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        warn(\"first\")\n        let before: str = try { std.sys.Stdio.Capture.stderr_text()? } catch { std.Malformed { .. } => \"decode-error\" }\n        std.sys.Stdio.Capture.clear_stderr()\n        warn(\"second\")\n        let after: str = try { std.sys.Stdio.Capture.stderr_text()? } catch { std.Malformed { .. } => \"decode-error\" }\n        before == \"first\\n\" && after == \"second\\n\" && std.sys.Stdio.Capture.stdout_bytes().is_empty()\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"clear_stderr drops earlier stderr output\" {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        warn(\"one\")\n        warn(\"two\")\n        let before = std.sys.Stdio.Capture.stderr_text()?\n        std.sys.Stdio.Capture.clear_stderr()\n        let empty = std.sys.Stdio.Capture.stderr_text()?\n        before == \"one\\ntwo\\n\" && empty == \"\"\n    }\n    assert ok\n}\n\ntest \"stderr capture keeps stdout and stdin separate\" {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"leftover\")\n        warn(\"problem\")\n        let err = std.sys.Stdio.Capture.stderr_text()?\n        err == \"problem\\n\" && std.sys.Stdio.Capture.stdout_bytes().is_empty() && std.sys.Stdio.Capture.stdin_left() == 8u64\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

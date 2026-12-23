@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "u16_limb_chain",
+  "title": "Chain 16-bit carry and borrow across two limbs",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "limbs",
+    "carry",
+    "wrapping"
+  ],
+  "prompt": "Using `std.u16.carrying_add`, `std.u16.borrowing_sub`, and `std.u16.wrapping_neg`, write `add_pair`, `sub_pair`, and `neg16` for two-limb values. Test carry propagation, full-width overflow, borrow propagation, underflow, and wrapping negation.",
+  "body": "pub fn add_pair(a_hi: u16, a_lo: u16, b_hi: u16, b_lo: u16) -> (u16, u16, bool) {\n    let (lo, carry) = std.u16.carrying_add(a_lo, b_lo, false)\n    let (hi, overflow) = std.u16.carrying_add(a_hi, b_hi, carry)\n    (hi, lo, overflow)\n}\n\npub fn sub_pair(a_hi: u16, a_lo: u16, b_hi: u16, b_lo: u16) -> (u16, u16, bool) {\n    let (lo, borrow) = std.u16.borrowing_sub(a_lo, b_lo, false)\n    let (hi, underflow) = std.u16.borrowing_sub(a_hi, b_hi, borrow)\n    (hi, lo, underflow)\n}\n\npub fn neg16(x: u16) -> u16 {\n    std.u16.wrapping_neg(x)\n}\n\npub fn main() -> u8 {\n    let sum = add_pair(0x1234u16, 0xffffu16, 0x0001u16, 0x0001u16)\n    let diff = sub_pair(0x0001u16, 0x0000u16, 0x0000u16, 0x0001u16)\n    if sum == (0x1236u16, 0x0000u16, false) && diff == (0x0000u16, 0xffffu16, false) && neg16(1u16) == 0xffffu16 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"carry moves from low limb to high limb\" {\n    assert add_pair(0x1234u16, 0xffffu16, 0x0001u16, 0x0001u16) == (0x1236u16, 0x0000u16, false)\n    assert add_pair(0x0000u16, 0xffffu16, 0x0000u16, 0x0001u16) == (0x0001u16, 0x0000u16, false)\n}\n\ntest \"overflow beyond the high limb is reported\" {\n    assert add_pair(0xffffu16, 0xffffu16, 0x0000u16, 0x0001u16) == (0x0000u16, 0x0000u16, true)\n}\n\ntest \"borrow moves from low limb to high limb and reports underflow\" {\n    assert sub_pair(0x0001u16, 0x0000u16, 0x0000u16, 0x0001u16) == (0x0000u16, 0xffffu16, false)\n    assert sub_pair(0x0000u16, 0x0000u16, 0x0000u16, 0x0001u16) == (0xffffu16, 0xffffu16, true)\n}\n\ntest \"wrapping negation covers zero midpoint and one\" {\n    assert neg16(0u16) == 0u16\n    assert neg16(1u16) == 0xffffu16\n    assert neg16(0x8000u16) == 0x8000u16\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

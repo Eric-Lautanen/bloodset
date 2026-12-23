@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "map_shift_remove_order",
+  "title": "Remove a map entry while keeping insertion order",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "map",
+    "shift_remove",
+    "order"
+  ],
+  "prompt": "Write `drop_middle()` that inserts four string keys into a `Map`, removes the second key with `shift_remove`, and returns the removed value plus owned entries. Test the surviving order, returned payload, and a missing-key removal.",
+  "body": "pub fn drop_middle() -> (Option<u64>, Vec<(str, u64)>) {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"alpha\", 1u64)\n    m.insert(\"beta\", 2u64)\n    m.insert(\"gamma\", 3u64)\n    m.insert(\"delta\", 4u64)\n    let removed = m.shift_remove(\"beta\")\n    let entries = m.into_entries()\n    (removed, entries)\n}\n\npub fn main() -> u8 {\n    let (removed, entries) = drop_middle()\n    if removed == Option.Some(2u64)\n        && entries.len() == 3u64\n        && entries[0].0 == \"alpha\"\n        && entries[1].0 == \"gamma\"\n        && entries[2].0 == \"delta\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"shift_remove preserves the order of surviving keys\" {\n    let (removed, entries) = drop_middle()\n    assert removed == Option.Some(2u64)\n    assert entries[0] == (\"alpha\", 1u64)\n    assert entries[1] == (\"gamma\", 3u64)\n    assert entries[2] == (\"delta\", 4u64)\n}\n\ntest \"removing a missing key leaves the table unchanged\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"one\", 10u64)\n    m.insert(\"two\", 20u64)\n    assert m.shift_remove(\"three\") is .None\n    let entries = m.into_entries()\n    assert entries.len() == 2u64\n    assert entries[0].0 == \"one\" && entries[1].0 == \"two\"\n}\n\ntest \"removing the first key keeps later order\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"a\", 1u64)\n    m.insert(\"b\", 2u64)\n    m.insert(\"c\", 3u64)\n    assert m.shift_remove(\"a\") == Option.Some(1u64)\n    let entries = m.into_entries()\n    assert entries[0].0 == \"b\" && entries[1].0 == \"c\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

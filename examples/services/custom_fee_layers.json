@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "custom_fee_layers",
+  "title": "Choose flat or percentage fee layers",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "layers",
+    "fees"
+  ],
+  "prompt": "Define a `Fee` service with `fn total(amount: u64) -> u64`. Add `Fee.Flat(fee)` and `Fee.Rate(percent)` layers, write `charged(amount)` needing `Fee`, and test both layers plus zero-amount behavior. Wire the flat layer from `main`.",
+  "body": "pub service Fee {\n    fn total(amount: u64) -> u64\n}\n\npub layer Fee.Flat(fee: u64): Fee {\n    fn total(amount: u64) -> u64 {\n        amount + fee\n    }\n}\n\npub layer Fee.Rate(percent: u64): Fee {\n    fn total(amount: u64) -> u64 {\n        amount + amount * percent / 100u64\n    }\n}\n\npub fn charged(amount: u64) -> u64 needs { Fee } {\n    Fee.total(amount)\n}\n\npub fn main() -> u8 {\n    let flat = provide { Fee.Flat(5u64) } { charged(100u64) }\n    let rate = provide { Fee.Rate(10u64) } { charged(100u64) }\n    if flat == 105u64 && rate == 110u64 { 0u8 } else { 1u8 }\n}\n\ntest \"flat fee adds the same amount to every price\" {\n    let small = provide { Fee.Flat(3u64) } { charged(10u64) }\n    let zero = provide { Fee.Flat(3u64) } { charged(0u64) }\n    assert small == 13u64 && zero == 3u64\n}\n\ntest \"percentage rate adds a proportional fee\" {\n    let ten = provide { Fee.Rate(10u64) } { charged(200u64) }\n    let quarter = provide { Fee.Rate(25u64) } { charged(80u64) }\n    assert ten == 220u64 && quarter == 100u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

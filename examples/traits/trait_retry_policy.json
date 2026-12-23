@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "trait_retry_policy",
+  "title": "Choose retry counts through a policy trait",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "retry"
+  ],
+  "prompt": "Define a custom `RetryPolicy` trait with `should_retry(x: Self, attempt: u64) -> bool`. Implement `FixedRetries { max_attempts }` and `EveryOther { cap }` (retry attempts 0, 2, 4, ... below cap). Write `retries_for<T: RetryPolicy>(policy: T, limit: u64) -> u64` and test both policies and limit boundaries.",
+  "body": "pub trait RetryPolicy {\n    fn should_retry(x: Self, attempt: u64) -> bool\n}\n\n@derive(Copy, Eq)\npub struct FixedRetries {\n    pub max_attempts: u64,\n}\n\n@derive(Copy, Eq)\npub struct EveryOther {\n    pub cap: u64,\n}\n\nimpl RetryPolicy for FixedRetries {\n    fn should_retry(r: Self, attempt: u64) -> bool {\n        attempt < r.max_attempts\n    }\n}\n\nimpl RetryPolicy for EveryOther {\n    fn should_retry(r: Self, attempt: u64) -> bool {\n        attempt < r.cap && attempt % 2u64 == 0u64\n    }\n}\n\npub fn retries_for<T: RetryPolicy>(policy: T, limit: u64) -> u64 {\n    let count = 0u64\n    while count < limit && RetryPolicy.should_retry(policy, count) {\n        count += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let fixed = retries_for(FixedRetries { max_attempts: 3u64 }, 10u64)\n    let every = retries_for(EveryOther { cap: 4u64 }, 10u64)\n    if fixed == 3u64 && every == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"fixed retries stop at max attempt count\" {\n    assert retries_for(FixedRetries { max_attempts: 0u64 }, 5u64) == 0u64\n    assert retries_for(FixedRetries { max_attempts: 2u64 }, 5u64) == 2u64\n    assert retries_for(FixedRetries { max_attempts: 8u64 }, 4u64) == 4u64\n}\n\ntest \"every-other policy allows attempts zero and two\" {\n    assert retries_for(EveryOther { cap: 1u64 }, 5u64) == 1u64\n    assert retries_for(EveryOther { cap: 3u64 }, 5u64) == 1u64\n    assert retries_for(EveryOther { cap: 5u64 }, 2u64) == 1u64\n}\n\ntest \"limit smaller than polled attempts caps the count\" {\n    let policy = EveryOther { cap: 100u64 }\n    assert retries_for(policy, 0u64) == 0u64\n    assert retries_for(policy, 1u64) == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

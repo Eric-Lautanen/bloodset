@@ -1,0 +1,15 @@
+{
+  "category": "crypto",
+  "slug": "sha3_streaming_chunks",
+  "title": "Stream SHA3-256 chunks into reusable output",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "sha3",
+    "streaming"
+  ],
+  "prompt": "Use `std.crypto.Sha3_256.new`, `update`, `finish_into`, `finish_into_wipe`, and `is_wiped`. Write `sha3_chunks_hex(chunks)` hashing string chunks, and `sha3_wipes_after_finish(text)` checking that non-destructive finish and wiping finish agree. Test known SHA3-256 vectors and chunk-order parity.",
+  "body": "pub fn sha3_chunks_hex(chunks: [str]) -> str {\n    let h = std.crypto.Sha3_256.new()\n    for chunk in chunks {\n        h.update(std.bytes.of_str(chunk))\n    }\n    let out: [u8; 32] = [0u8; 32]\n    h.finish_into(mut out)\n    std.enc.hex_str(out)\n}\n\npub fn sha3_wipes_after_finish(text: str) -> bool {\n    let h = std.crypto.Sha3_256.new()\n    h.update(std.bytes.of_str(text))\n    let first: [u8; 32] = [0u8; 32]\n    h.finish_into(mut first)\n    assert !h.is_wiped()\n    let second: [u8; 32] = [0u8; 32]\n    h.finish_into_wipe(mut second)\n    h.is_wiped() && std.enc.hex_str(first) == std.enc.hex_str(second)\n}\n\npub fn main() -> u8 {\n    let abc = \"3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532\"\n    let parts: Vec<str> = [\"a\", \"b\", \"c\"]\n    if sha3_chunks_hex(parts) == abc && sha3_wipes_after_finish(\"abc\") { 0u8 } else { 1u8 }\n}\n\ntest \"empty and abc SHA3-256 vectors match\" {\n    let empty: Vec<str> = []\n    assert sha3_chunks_hex(empty) == \"a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a\"\n    let abc: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert sha3_chunks_hex(abc) == \"3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532\"\n}\n\ntest \"chunk boundaries do not change the digest\" {\n    let whole: Vec<str> = [\"hello blood\"]\n    let split: Vec<str> = [\"he\", \"llo \", \"bl\", \"ood\"]\n    let padded: Vec<str> = [\"\", \"hello\", \" blood\", \"\"]\n    let want = sha3_chunks_hex(whole)\n    assert sha3_chunks_hex(split) == want\n    assert sha3_chunks_hex(padded) == want\n    assert want == std.enc.hex_str(std.crypto.sha3_256(std.bytes.of_str(\"hello blood\")))\n}\n\ntest \"non-destructive and wiping finishes agree\" {\n    assert sha3_wipes_after_finish(\"\")\n    assert sha3_wipes_after_finish(\"hello blood\")\n    let h = std.crypto.Sha3_256.new()\n    h.update(\"abc\")\n    let first: [u8; 32] = [0u8; 32]\n    h.finish_into(mut first)\n    assert !h.is_wiped()\n    let second: [u8; 32] = [0u8; 32]\n    h.finish_into_wipe(mut second)\n    assert h.is_wiped()\n    assert first == second\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

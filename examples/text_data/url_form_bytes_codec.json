@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "url_form_bytes_codec",
+  "title": "Encode form fields and arbitrary bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "std.url",
+    "form"
+  ],
+  "prompt": "Using `std.url.encode_form`, `std.url.encode_form_bytes`, and `std.url.decode_component`, write `form_roundtrip(text)` and `form_encode_bytes(bytes)`. Test space-to-plus encoding with escaped `&`, `=` and `+`, decoding back to the original text, and raw non-UTF-8 bytes.",
+  "body": "priv fn form_encode_bytes(bytes: [u8]) -> str {\n    let out: str = \"\"\n    std.url.encode_form_bytes(mut out, bytes)\n    out\n}\n\npub fn form_roundtrip(text: str) -> (str, str) fails { std.Malformed } {\n    let encoded: str = \"\"\n    std.url.encode_form(mut encoded, text)\n    let spaced = encoded.replace(\"+\", \" \")\n    let decoded: str = \"\"\n    std.url.decode_component(spaced, mut decoded)?\n    (encoded, decoded)\n}\n\npub fn main() -> u8 {\n    let got: (str, str) = form_roundtrip(\"a b&c=d\") ?? (\"\", \"\")\n    if got.0 == \"a+b%26c%3Dd\" && got.1 == \"a b&c=d\" { 0u8 } else { 1u8 }\n}\n\ntest \"spaces use plus and reserved characters use uppercase escapes\" {\n    let got = form_roundtrip(\"new year&a=b\")?\n    assert got.0 == \"new+year%26a%3Db\"\n    assert got.1 == \"new year&a=b\"\n}\n\ntest \"literal plus is escaped and asterisk stays readable\" {\n    let got = form_roundtrip(\"a+b*c\")?\n    assert got.0 == \"a%2Bb*c\"\n    assert got.1 == \"a+b*c\"\n}\n\ntest \"arbitrary bytes become uppercase form escapes\" {\n    let raw: Vec<u8> = [0x61u8, 0x20u8, 0xffu8, 0x0au8]\n    assert form_encode_bytes(raw.view_of()) == \"a+%FF%0A\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

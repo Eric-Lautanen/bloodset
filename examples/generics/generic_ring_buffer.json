@@ -1,0 +1,15 @@
+{
+  "category": "generics",
+  "slug": "generic_ring_buffer",
+  "title": "Overwrite a generic ring buffer",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "ring_buffer",
+    "collections"
+  ],
+  "prompt": "Implement a generic `Ring<T>` with `Ring.new(cap)`, `push`, `len`, and `to_vec` for `T: std.Clone`. Once full, `push` overwrites the oldest item without growing. Test filling to capacity, oldest-first ordering after overwrites, a zero-capacity ring, and typed values.",
+  "body": "pub struct Ring<T> {\n    priv items: Vec<T>,\n    priv cap: u64,\n    priv head: u64,\n}\n\npub fn Ring.new<T>(cap: u64) -> Ring<T> {\n    Ring { items: [], cap, head: 0u64 }\n}\n\npub fn Ring.push<T>(mut r: Ring<T>, move value: T) {\n    if r.cap == 0u64 {\n        return\n    }\n    if r.items.len() < r.cap {\n        r.items.push(move value)\n        return\n    }\n    r.items[r.head] = move value\n    r.head = (r.head + 1u64) % r.cap\n}\n\npub fn Ring.len<T>(r: Ring<T>) -> u64 {\n    r.items.len()\n}\n\npub fn Ring.to_vec<T: std.Clone>(r: Ring<T>) -> Vec<T> {\n    let out: Vec<T> = []\n    if r.items.len() < r.cap || r.cap == 0u64 {\n        for item in r.items {\n            out.push(item.clone())\n        }\n        return out\n    }\n    let i = 0u64\n    while i < r.items.len() {\n        let at = (r.head + i) % r.cap\n        out.push(r.items[at].clone())\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let ring: Ring<u64> = Ring.new<u64>(3u64)\n    ring.push(1u64)\n    ring.push(2u64)\n    ring.push(3u64)\n    ring.push(4u64)\n    let got = ring.to_vec()\n    if ring.len() == 3u64 && got == [2u64, 3u64, 4u64] { 0u8 } else { 1u8 }\n}\n\ntest \"ring keeps oldest-first order after overwrite\" {\n    let ring: Ring<u64> = Ring.new<u64>(3u64)\n    ring.push(10u64)\n    ring.push(20u64)\n    ring.push(30u64)\n    ring.push(40u64)\n    ring.push(50u64)\n    assert ring.len() == 3u64\n    assert ring.to_vec() == [30u64, 40u64, 50u64]\n}\n\ntest \"ring handles capacity zero and partial fills\" {\n    let zero: Ring<u64> = Ring.new<u64>(0u64)\n    zero.push(9u64)\n    assert zero.len() == 0u64\n    let small: Ring<str> = Ring.new<str>(4u64)\n    small.push(\"a\")\n    small.push(\"b\")\n    assert small.len() == 2u64\n    assert small.to_vec() == [\"a\", \"b\"]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "trait_gate_step",
+  "title": "Advance a gate state through a Step trait",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "state_machine"
+  ],
+  "prompt": "Define a custom `Step` trait with `advance(state: Self, event: u8) -> Self`. Implement it for a `Gate` record where event 1 opens, event 2 closes and counts an entry when open or an alert when closed, and other events change nothing. Write generic `run_events<T: Step + std.Copy>` and test each transition.",
+  "body": "pub trait Step {\n    fn advance(state: Self, event: u8) -> Self\n}\n\n@derive(Copy, Eq)\npub struct Gate {\n    pub open: bool,\n    pub entries: u64,\n    pub alerts: u64,\n}\n\nimpl Step for Gate {\n    fn advance(g: Self, event: u8) -> Self {\n        match event {\n            1u8 => Gate { open: true, ..g },\n            2u8 => if g.open {\n                Gate { open: false, entries: g.entries + 1u64, ..g }\n            } else {\n                Gate { alerts: g.alerts + 1u64, ..g }\n            },\n            _ => g,\n        }\n    }\n}\n\npub fn run_events<T: Step + std.Copy>(start: T, events: Vec<u8>) -> T {\n    let state = start.clone()\n    for event in events {\n        state = Step.advance(state, event)\n    }\n    state\n}\n\npub fn main() -> u8 {\n    let start = Gate { open: false, entries: 0u64, alerts: 0u64 }\n    let done = run_events(start, [2u8, 1u8, 2u8, 2u8, 9u8])\n    if !done.open && done.entries == 1u64 && done.alerts == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"opening then closing counts one entry\" {\n    let start = Gate { open: false, entries: 0u64, alerts: 0u64 }\n    let done = run_events(start, [1u8, 2u8])\n    assert !done.open\n    assert done.entries == 1u64\n    assert done.alerts == 0u64\n}\n\ntest \"closing an already closed gate records an alert\" {\n    let start = Gate { open: false, entries: 0u64, alerts: 0u64 }\n    let done = run_events(start, [2u8, 2u8])\n    assert done.entries == 0u64\n    assert done.alerts == 2u64\n}\n\ntest \"unknown events leave the gate unchanged\" {\n    let start = Gate { open: true, entries: 3u64, alerts: 1u64 }\n    let done = run_events(start, [0u8, 7u8, 255u8])\n    assert done.open\n    assert done.entries == 3u64\n    assert done.alerts == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

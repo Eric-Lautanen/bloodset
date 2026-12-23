@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "config_error_accumulation",
+  "title": "Accumulate config errors without echoing invalid values",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "config",
+    "errors",
+    "security"
+  ],
+  "prompt": "Using `pkg/config`, define a `@derive(config.Config)` struct with required `host`, defaulted `port`, and required redacted `token`. Write `decode_issue_report(pairs)` using `Snapshot.from_pairs` and `Snapshot.decode` that returns the issue count and shown error text. Test multiple issues accumulate and an invalid secret value never appears in the report.",
+  "body": "@derive(config.Config)\npriv struct ConnectionSettings {\n    priv host: str,\n    priv port: u16 = 8080u16,\n    priv token: std.Redacted<str>,\n}\n\npub fn decode_issue_report(move pairs: Vec<(str, str)>) -> (u64, str) {\n    let snap = config.Snapshot.from_pairs(move pairs, \"inline\")\n    let outcome: Result<ConnectionSettings, config.Error> = try snap.decode<ConnectionSettings>()\n    match outcome {\n        .Ok(_) => (0u64, \"\"),\n        .Err(err) => {\n            let count = err.len()\n            let report = std.text.show(err)\n            (count, report)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let bad: Vec<(str, str)> = [(\"port\", \"s3cr3t-port\")]\n    let (issues, report) = decode_issue_report(move bad)\n    let good: Vec<(str, str)> = [(\"host\", \"db\"), (\"port\", \"9000\"), (\"token\", \"tok\")]\n    let (ok_issues, _) = decode_issue_report(move good)\n    if issues == 3u64 && report.contains(\"<REDACTED>\") && !report.contains(\"s3cr3t-port\") && ok_issues == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"missing fields and invalid values accumulate together\" {\n    let pairs: Vec<(str, str)> = [(\"port\", \"s3cr3t-port\")]\n    let (issues, report) = decode_issue_report(move pairs)\n    assert issues == 3u64\n    assert report.contains(\"host\") && report.contains(\"port\") && report.contains(\"token\")\n    assert report.contains(\"<REDACTED>\")\n    assert !report.contains(\"s3cr3t-port\")\n}\n\ntest \"valid values decode with no issues\" {\n    let pairs: Vec<(str, str)> = [(\"host\", \"db\"), (\"port\", \"9000\"), (\"token\", \"tok\")]\n    let (issues, report) = decode_issue_report(move pairs)\n    assert issues == 0u64\n    assert report == \"\"\n}\n\ntest \"a single missing field reports one issue\" {\n    let pairs: Vec<(str, str)> = [(\"port\", \"9000\"), (\"token\", \"tok\")]\n    let (issues, report) = decode_issue_report(move pairs)\n    assert issues == 1u64\n    assert report.contains(\"host\")\n}\n",
+  "manifest": "deps: [Dep { name: \"config\", source: .Blood, caps: [.Env, .Fs] }]"
+}

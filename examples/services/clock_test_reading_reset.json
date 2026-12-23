@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "clock_test_reading_reset",
+  "title": "Read and reset the test clock controls",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "clock",
+    "testing"
+  ],
+  "prompt": "Using `std.sys.Clock.Test`, write `read_sequence()` returning two consecutive `Clock.now()` reads. Test `set_step`, `reading`, `advance`, `reset`, and deterministic stepping, and wire the sequence from `main`.",
+  "body": "pub fn read_sequence() -> (u64, u64) needs { std.sys.Clock } {\n    (std.sys.Clock.now(), std.sys.Clock.now())\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.set_step(std.time.nanos(5u64))\n        let before = std.sys.Clock.Test.reading()\n        let seq = read_sequence()\n        let after = std.sys.Clock.Test.reading()\n        std.sys.Clock.Test.advance(std.time.nanos(100u64))\n        let advanced = std.sys.Clock.Test.reading()\n        std.sys.Clock.Test.reset()\n        let reset = std.sys.Clock.Test.reading() == 0u64\n        seq.1 > seq.0 && after >= before && advanced >= after + 100u64 && reset\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"step and advance move the test clock reading forward\" {\n    let ok: bool = provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.set_step(std.time.nanos(7u64))\n        let seq = read_sequence()\n        let after = std.sys.Clock.Test.reading()\n        std.sys.Clock.Test.advance(std.time.nanos(50u64))\n        let moved = std.sys.Clock.Test.reading()\n        seq == (0u64, 7u64) && after == 14u64 && moved == 64u64\n    }\n    assert ok\n}\n\ntest \"reset zeroes the test clock reading and step\" {\n    let ok: bool = provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.nanos(30u64))\n        assert std.sys.Clock.Test.reading() == 30u64\n        std.sys.Clock.Test.reset()\n        assert std.sys.Clock.Test.reading() == 0u64\n        let seq = read_sequence()\n        seq == (0u64, 0u64)\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

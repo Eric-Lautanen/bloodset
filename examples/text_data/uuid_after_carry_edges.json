@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "uuid_after_carry_edges",
+  "title": "Carry UUID v7 increments across rand fields",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "uuid",
+    "std.Uuid",
+    "ordering"
+  ],
+  "prompt": "Use `std.Uuid.v7_from` and `std.Uuid.after` to write `next_after(ms, rand_a, rand_b)` that returns the next v7 id. Test a simple increment, a carry from `rand_b` into `rand_a`, a carry from `rand_a` into milliseconds, and the zero field value.",
+  "body": "pub fn next_after(ms: u64, rand_a: u64, rand_b: u64) -> std.Uuid {\n    std.Uuid.v7_from(ms, rand_a, rand_b).after()\n}\n\npub fn main() -> u8 {\n    let out = next_after(7u64, 3u64, std.uuid.LOW_BITS)\n    if out == std.Uuid.v7_from(7u64, 4u64, 0u64) { 0u8 } else { 1u8 }\n}\n\ntest \"ordinary rand_b increment stays in the same millisecond\" {\n    assert next_after(1000u64, 5u64, 41u64) == std.Uuid.v7_from(1000u64, 5u64, 42u64)\n}\n\ntest \"rand_b overflow carries into rand_a\" {\n    assert next_after(1000u64, 3u64, std.uuid.LOW_BITS) == std.Uuid.v7_from(1000u64, 4u64, 0u64)\n}\n\ntest \"rand_a overflow carries into milliseconds\" {\n    assert next_after(1000u64, 0xfffu64, std.uuid.LOW_BITS) == std.Uuid.v7_from(1001u64, 0u64, 0u64)\n}\n\ntest \"zero fields produce the next single step\" {\n    assert next_after(0u64, 0u64, 0u64) == std.Uuid.v7_from(0u64, 0u64, 1u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

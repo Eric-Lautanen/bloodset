@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "move_to_front_transform",
+  "title": "Transform bytes with move-to-front coding",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "move_to_front",
+    "transform"
+  ],
+  "prompt": "Implement the move-to-front transform over bytes: start with symbols 0 through 255 in order, emit each symbol's current index, then move that symbol to the front. Write `mtf_encode(data)` and `mtf_decode(indices)` and test repeated symbols, mixed text, and empty input.",
+  "body": "priv fn mtf_table() -> [u8; 256] {\n    let table: [u8; 256] = [0u8; 256]\n    let i = 0u64\n    while i < 256u64 {\n        table[i] = i.to_u8()\n        i += 1u64\n    }\n    table\n}\n\npriv fn same_bytes(a: [u8], b: [u8]) -> bool {\n    if a.len != b.len { return false }\n    let i = 0u64\n    while i < a.len {\n        if a[i] != b[i] { return false }\n        i += 1u64\n    }\n    true\n}\n\npub fn mtf_encode(data: [u8]) -> Vec<u8> {\n    let table = mtf_table()\n    let out: Vec<u8> = []\n    for byte in data {\n        let pos = 0u64\n        while table[pos] != byte { pos += 1u64 }\n        out.push(pos.to_u8())\n        let k = pos\n        while k > 0u64 {\n            table[k] = table[k - 1u64]\n            k -= 1u64\n        }\n        table[0] = byte\n    }\n    out\n}\n\npub fn mtf_decode(indices: [u8]) -> Vec<u8> {\n    let table = mtf_table()\n    let out: Vec<u8> = []\n    for index in indices {\n        let pos = index.to_u64()\n        let byte = table[pos]\n        out.push(byte)\n        let k = pos\n        while k > 0u64 {\n            table[k] = table[k - 1u64]\n            k -= 1u64\n        }\n        table[0] = byte\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let data: [u8] = \"banana\"\n    let encoded = mtf_encode(data)\n    let decoded = mtf_decode(encoded.view_of())\n    let text = std.bytes.to_str(decoded.view_of()) ?? \"\"\n    if encoded.len() == 6u64 && text == \"banana\" { 0u8 } else { 1u8 }\n}\n\ntest \"repeated symbols become zero indexes\" {\n    let data: [u8; 3] = [5u8, 5u8, 5u8]\n    let encoded = mtf_encode(data)\n    assert encoded.len() == 3u64\n    assert encoded[0] == 5u8 && encoded[1] == 0u8 && encoded[2] == 0u8\n    let back = mtf_decode(encoded.view_of())\n    assert same_bytes(back.view_of(), data)\n}\n\ntest \"mixed text round-trips through the transform\" {\n    let data: [u8] = \"abracadabra\"\n    let encoded = mtf_encode(data)\n    let back = mtf_decode(encoded.view_of())\n    assert same_bytes(back.view_of(), data)\n    assert encoded[0] == 97u8 && encoded[1] == 98u8\n    let second: [u8] = \"ba\"\n    let encoded_ba = mtf_encode(second)\n    assert encoded_ba[0] == 98u8 && encoded_ba[1] == 98u8\n}\n\ntest \"empty input stays empty\" {\n    let empty: [u8] = \"\"\n    assert mtf_encode(empty).len() == 0u64\n    assert mtf_decode(empty).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

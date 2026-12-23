@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "percent_lossy_decode",
+  "title": "Lossily repair percent-encoded labels",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "percent",
+    "display"
+  ],
+  "prompt": "Use `std.enc.push_percent_decode_lossy` and `push_percent_decode_form_lossy` to decode tolerant display labels. Write `decode_display(text)` and `decode_form_with_prefix(prefix, text)`. Test stray `%` escapes, invalid UTF-8 replacement, plus signs, valid multibyte text, and empty input.",
+  "body": "pub fn decode_display(text: str) -> str {\n    let out = \"\"\n    std.enc.push_percent_decode_lossy(mut out, text)\n    out\n}\n\npub fn decode_form_with_prefix(prefix: str, text: str) -> str {\n    let out = prefix.clone()\n    std.enc.push_percent_decode_form_lossy(mut out, text)\n    out\n}\n\npub fn main() -> u8 {\n    let a = decode_display(\"a+b%2Bc%zz%FF%a%\")\n    let b = decode_form_with_prefix(\"pre:\", \"a+b%2Bc%zz%FF%e2%82%AC%%41%\")\n    if a == \"a+b+c%zz\\u{fffd}%a%\" && b == \"pre:a b+c%zz\\u{fffd}€%A%\" && decode_display(\"%20\") == \" \" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"display decoding preserves plus and stray escapes\" {\n    assert decode_display(\"a+b%2Bc%zz%FF%a%\") == \"a+b+c%zz\\u{fffd}%a%\"\n    assert decode_display(\"x%2\") == \"x%2\"\n    assert decode_display(\"%\") == \"%\"\n}\n\ntest \"form decoding turns plus into space and keeps the prefix\" {\n    assert decode_form_with_prefix(\"q:\", \"one+two%2Bthree\") == \"q:one two+three\"\n    assert decode_form_with_prefix(\"keep\", \"\") == \"keep\"\n    assert decode_display(\"東京%20ok\") == \"東京 ok\"\n}\n\ntest \"percent escapes decode to multibyte text bytes\" {\n    assert decode_display(\"caf%C3%A9\") == \"café\"\n    assert decode_form_with_prefix(\"\", \"%E2%82%AC+5\") == \"€ 5\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

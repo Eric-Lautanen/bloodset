@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "text_split_once_pairs",
+  "title": "Split text at the first and last separator",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "std.text",
+    "split"
+  ],
+  "prompt": "Using `std.text.split_once` and `std.text.rsplit_once`, write `split_pair(text, sep)` and `rsplit_pair(text, sep)` returning the before and after strings. Test repeated separators, multi-character separators, missing separators, and leading or trailing separators.",
+  "body": "pub fn split_pair(text: str, sep: str) -> (str, str) fails { NotFound } {\n    let std.text.Pair { before, after } = std.text.split_once(text, sep)?\n    (before, after)\n}\n\npub fn rsplit_pair(text: str, sep: str) -> (str, str) fails { NotFound } {\n    let std.text.Pair { before, after } = std.text.rsplit_once(text, sep)?\n    (before, after)\n}\n\npub fn main() -> u8 {\n    let first: (str, str) = split_pair(\"key=value=tail\", \"=\") ?? (\"\", \"\")\n    let last: (str, str) = rsplit_pair(\"key=value=tail\", \"=\") ?? (\"\", \"\")\n    if first.0 == \"key\" && first.1 == \"value=tail\" && last.0 == \"key=value\" && last.1 == \"tail\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"first separator captures the remainder\" {\n    let got = split_pair(\"a::b::c\", \"::\")?\n    assert got.0 == \"a\"\n    assert got.1 == \"b::c\"\n}\n\ntest \"last separator splits from the right\" {\n    let got = rsplit_pair(\"a::b::c\", \"::\")?\n    assert got.0 == \"a::b\"\n    assert got.1 == \"c\"\n}\n\ntest \"edge separators keep empty pieces\" {\n    assert split_pair(\"=rest\", \"=\")? == (\"\", \"rest\")\n    assert split_pair(\"left=\", \"=\")? == (\"left\", \"\")\n    assert rsplit_pair(\"=rest\", \"=\")? == (\"\", \"rest\")\n    assert rsplit_pair(\"left=\", \"=\")? == (\"left\", \"\")\n}\n\ntest \"missing separator raises NotFound\" {\n    let missing = try { let _ = split_pair(\"plain\", \"=\")?; false } catch { NotFound { .. } => true }\n    assert missing\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

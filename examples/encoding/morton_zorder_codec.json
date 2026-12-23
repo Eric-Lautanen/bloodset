@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "morton_zorder_codec",
+  "title": "Interleave 2D coordinates with Morton codes",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "morton",
+    "z-order"
+  ],
+  "prompt": "Implement Morton Z-order encoding for two 32-bit coordinates: write `morton_encode(x, y)` interleaving x bits in even positions and y bits in odd positions, and `morton_decode(code)` splitting them back. Test axis ordering, round trips across boundary values, and full-width coordinates.",
+  "body": "pub fn morton_encode(x: u32, y: u32) -> u64 {\n    let code = 0u64\n    let i = 0u64\n    while i < 32u64 {\n        let xb = (x.to_u64() >> i) & 1u64\n        let yb = (y.to_u64() >> i) & 1u64\n        code |= xb << (2u64 * i)\n        code |= yb << (2u64 * i + 1u64)\n        i += 1u64\n    }\n    code\n}\n\npub fn morton_decode(code: u64) -> (u32, u32) {\n    let x = 0u32\n    let y = 0u32\n    let i = 0u64\n    while i < 32u64 {\n        let xb = ((code >> (2u64 * i)) & 1u64).to_u32()\n        let yb = ((code >> (2u64 * i + 1u64)) & 1u64).to_u32()\n        x |= xb << i.to_u32()\n        y |= yb << i.to_u32()\n        i += 1u64\n    }\n    (x, y)\n}\n\npub fn main() -> u8 {\n    let code = morton_encode(3u32, 2u32)\n    let (x, y) = morton_decode(code)\n    if code == 13u64 && x == 3u32 && y == 2u32 { 0u8 } else { 1u8 }\n}\n\ntest \"low coordinate bits interleave in x then y order\" {\n    assert morton_encode(0u32, 0u32) == 0u64\n    assert morton_encode(1u32, 0u32) == 1u64\n    assert morton_encode(0u32, 1u32) == 2u64\n    assert morton_encode(2u32, 0u32) == 4u64\n    assert morton_encode(0u32, 2u32) == 8u64\n    assert morton_encode(3u32, 2u32) == 13u64\n}\n\ntest \"coordinate pairs round-trip across boundaries\" {\n    let pairs: [(u32, u32); 4] = [(3u32, 2u32), (0u32, 0u32), (0xffffu32, 0x1234u32), (0xffff_ffffu32, 0u32)]\n    for pair in pairs {\n        let (x, y) = morton_decode(morton_encode(pair.0, pair.1))\n        assert x == pair.0 && y == pair.1\n    }\n}\n\ntest \"full-width axes occupy alternating bits\" {\n    assert morton_encode(0xffff_ffffu32, 0u32) == 0x5555_5555_5555_5555u64\n    assert morton_encode(0u32, 0xffff_ffffu32) == 0xaaaa_aaaa_aaaa_aaaau64\n    let (x, y) = morton_decode(0xffff_ffff_ffff_ffffu64)\n    assert x == 0xffff_ffffu32 && y == 0xffff_ffffu32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

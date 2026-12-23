@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "text_builder_range_ops",
+  "title": "Build labels with ranged appends and truncation",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "text",
+    "std.text.Builder",
+    "builder"
+  ],
+  "prompt": "Using `std.text.Builder`, write `clamp_label(prefix, raw)` that appends `prefix` and three bytes of `raw` after its first byte, snapshots the current text, then truncates to four bytes and finishes. Test ASCII input, a multi-byte UTF-8 scalar boundary, and truncation no-op cases.",
+  "body": "pub fn clamp_label(prefix: str, raw: str) -> (str, str) {\n    let b: std.text.Builder = std.text.Builder.with_capacity(32u64)\n    b.push_str(prefix)\n    b.push_str_range(raw, 1u64, 3u64)\n    let before: str = b.to_str()\n    b.truncate(4u64)\n    let after: str = b.finish()\n    (before, after)\n}\n\npub fn main() -> u8 {\n    let got = clamp_label(\"pre\", \"xabcdef\")\n    if got.0 == \"preabc\" && got.1 == \"prea\" { 0u8 } else { 1u8 }\n}\n\ntest \"range append copies only the requested bytes\" {\n    let got = clamp_label(\"tag:\", \"x123456\")\n    assert got.0 == \"tag:123\"\n    assert got.1 == \"tag:\"\n}\n\ntest \"range append works on UTF-8 scalar boundaries\" {\n    let got = clamp_label(\"pre\", \"x1é2\")\n    assert got.0 == \"pre1é\"\n    assert got.1 == \"pre1\"\n}\n\ntest \"truncate keeps text when length is already smaller\" {\n    let b: std.text.Builder = std.text.Builder.from_str(\"hi\")\n    b.truncate(10u64)\n    assert b.finish() == \"hi\"\n    let empty: std.text.Builder = std.text.Builder.new()\n    assert empty.finish() == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

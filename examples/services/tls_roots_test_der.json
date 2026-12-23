@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "tls_roots_test_der",
+  "title": "Serve DER roots and errors with TlsRoots.Test",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "tls",
+    "testing"
+  ],
+  "prompt": "Using `std.sys.TlsRoots.Test`, write `root_count()` that calls `TlsRoots.system_roots()` and counts DER certificates or PEM bytes. Test `TlsRoots.Test.set_der`, `set_pem`, and `set_error` producing an `IoError`, and wire the DER path from `main`.",
+  "body": "pub fn root_count() -> u64 needs { std.sys.TlsRoots } fails { std.sys.IoError } {\n    match std.sys.TlsRoots.system_roots()? {\n        .Der { certs, .. } => certs.len(),\n        .Pem { bytes } => bytes.len(),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.TlsRoots.Test } {\n        std.sys.TlsRoots.Test.set_der([[1u8, 2u8], [3u8]])\n        let count: u64 = try { root_count()? } catch { std.sys.IoError { .. } => 99u64 }\n        std.sys.TlsRoots.Test.set_error(std.sys.IoKind.Invalid, \"/roots\")\n        let failed: bool = try { let _ = root_count()?; false } catch { std.sys.IoError { .. } => true }\n        count == 2u64 && failed\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"DER roots report the certificate count\" {\n    let ok: bool = provide { std.sys.TlsRoots.Test } {\n        std.sys.TlsRoots.Test.set_der([[10u8, 20u8], [30u8, 40u8], [50u8]])\n        let got: u64 = try { root_count()? } catch { std.sys.IoError { .. } => 0u64 }\n        got == 3u64\n    }\n    assert ok\n}\n\ntest \"PEM roots report byte length and set_error raises IoError\" {\n    let ok: bool = provide { std.sys.TlsRoots.Test } {\n        std.sys.TlsRoots.Test.set_pem(b\"pem\")\n        let pem_ok: bool = try { root_count()? == 3u64 } catch { std.sys.IoError { .. } => false }\n        std.sys.TlsRoots.Test.set_error(std.sys.IoKind.Denied, \"/etc/roots\")\n        let failed: bool = try { let _ = root_count()?; false } catch { std.sys.IoError { .. } => true }\n        pem_ok && failed\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

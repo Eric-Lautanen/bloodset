@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_batch_edit_ops",
+  "title": "Apply batched TOML edit operations at once",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "edit"
+  ],
+  "prompt": "Using `pkg/toml`, write `apply_edits(text)` that applies several `toml.EditOp` operations in one `toml.edit` call: set a string, update an integer, and delete an array element. Test that all edits apply, comments survive, parsed values match, and invalid TOML returns `None`.",
+  "body": "pub fn apply_edits(text: str) -> Option<str> {\n    let ops: Vec<toml.EditOp> = [\n        toml.EditOp.Set { path: \"server.host\", raw_value: \"new.example\", as_string: true },\n        toml.EditOp.Set { path: \"server.port\", raw_value: \"9000\", as_string: false },\n        toml.EditOp.Del { path: \"server.tags[0]\", if_exists: true },\n    ]\n    let result: Result<str, toml.EditError> = try toml.edit(text, ops)\n    match result {\n        .Ok(value) => Option.Some(value),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let source = \"# cfg\\n[server]\\nhost = 'old.example' # keep\\nport = 8080\\ntags = ['a', 'b']\\n\"\n    let edited = apply_edits(source) ?? \"\"\n    if edited.contains(\"# keep\") && edited.contains(\"new.example\") && edited.contains(\"9000\") { 0u8 } else { 1u8 }\n}\n\ntest \"batched edits update host and port and delete an array item\" {\n    let source = \"# cfg\\n[server]\\nhost = 'old.example' # keep\\nport = 8080\\ntags = ['a', 'b']\\n\"\n    let edited = apply_edits(source) ?? \"\"\n    assert edited.contains(\"# keep\")\n    let doc = toml.parse(edited)?\n    let server = doc.get_table(\"server\") ?? doc\n    assert server.get_str(\"host\") == Option.Some(\"new.example\")\n    assert server.get_int(\"port\") == Option.Some(9000i64)\n    let tags = server.get_array(\"tags\") ?? []\n    assert tags.len() == 1u64\n}\n\ntest \"invalid source returns none\" {\n    assert apply_edits(\"server = = broken\") is .None\n}\n\ntest \"edit operations work when the table has no comments\" {\n    let edited = apply_edits(\"[server]\\nhost = 'a'\\nport = 1\\ntags = ['x']\\n\") ?? \"\"\n    let doc = toml.parse(edited)?\n    let server = doc.get_table(\"server\") ?? doc\n    assert server.get_str(\"host\") == Option.Some(\"new.example\")\n    assert server.get_int(\"port\") == Option.Some(9000i64)\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

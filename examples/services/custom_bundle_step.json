@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "custom_bundle_step",
+  "title": "Group a custom transform with Env in a bundle",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "bundle",
+    "layers"
+  ],
+  "prompt": "Define a `Step` service with `fn next(n: u64) -> u64`, layers `Step.Double` and `Step.Increment`, and `pub bundle Pipeline = { std.sys.Env, Step }`. Write `label_step(n)` needing `Pipeline`; test both layers and the missing-env fallback, and wire the double layer from `main`.",
+  "body": "pub service Step {\n    fn next(n: u64) -> u64\n}\n\npub layer Step.Double: Step {\n    fn next(n: u64) -> u64 {\n        n * 2u64\n    }\n}\n\npub layer Step.Increment: Step {\n    fn next(n: u64) -> u64 {\n        n + 1u64\n    }\n}\n\npub bundle Pipeline = { std.sys.Env, Step }\n\npub fn label_step(n: u64) -> (str, u64) needs { Pipeline } {\n    let label = std.sys.Env.var(\"PIPE_LABEL\") ?? \"none\"\n    (label.clone(), Step.next(n))\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test, Step.Double } {\n        std.sys.Env.Test.set(\"PIPE_LABEL\", \"build\")\n        let got = label_step(21u64)\n        got == (\"build\", 42u64)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"bundle reads env and the double layer together\" {\n    let ok: bool = provide { std.sys.Env.Test, Step.Double } {\n        std.sys.Env.Test.set(\"PIPE_LABEL\", \"ship\")\n        label_step(5u64) == (\"ship\", 10u64)\n    }\n    assert ok\n}\n\ntest \"increment layer and missing env fallback work\" {\n    let missing = provide { std.sys.Env.Empty, Step.Increment } { label_step(9u64) }\n    assert missing == (\"none\", 10u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

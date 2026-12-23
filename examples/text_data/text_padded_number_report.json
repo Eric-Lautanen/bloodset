@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "text_padded_number_report",
+  "title": "Align names and zero-padded numbers in columns",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "std.text",
+    "padding"
+  ],
+  "prompt": "Using `std.text.push_pad_end`, `std.text.push_u64_pad_start`, and `std.text.push_pad_start`, write `format_report(name, amount)` for a 12-column left name, a bar, and an 8-digit zero-padded amount. Test short and long names, zero, and custom fill characters.",
+  "body": "pub fn format_report(name: str, amount: u64) -> str {\n    let out: str = \"\"\n    out.push_pad_end(name, 12u64, std.text.Char(32u32))\n    out.push_byte('|')\n    out.push_u64_pad_start(amount, 8u64, std.text.Char(48u32))\n    out\n}\n\npub fn main() -> u8 {\n    if format_report(\"coffee\", 42u64) == \"coffee      |00000042\" { 0u8 } else { 1u8 }\n}\n\ntest \"short and long names align around the bar\" {\n    assert format_report(\"tea\", 0u64) == \"tea         |00000000\"\n    assert format_report(\"verylongname\", 9u64) == \"verylongname|00000009\"\n}\n\ntest \"custom fill characters pad names on the left\" {\n    let out: str = \"\"\n    out.push_pad_start(\"42\", 5u64, std.text.Char(46u32))\n    out.push_byte('|')\n    out.push_pad_end(\"id\", 4u64, std.text.Char(45u32))\n    assert out == \"...42|id--\"\n}\n\ntest \"already wide text is unchanged\" {\n    assert format_report(\"averylongername\", 123u64) == \"averylongername|00000123\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

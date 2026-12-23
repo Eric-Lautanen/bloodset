@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "csv_prefix_complete_rows",
+  "title": "Count complete CSV records before a partial tail",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "csv",
+    "prefix"
+  ],
+  "prompt": "Using `csv.count_rows_prefix`, write `complete_prefix(text)` returning a `(rows, consumed)` pair before any partial trailing record, and `complete_all(text)` counting with end-of-input enabled. Test that partial tails stay unconsumed, quoted newlines count as one record, final rows complete at EOF, and malformed input returns `None`.",
+  "body": "pub fn complete_prefix(text: str) -> Option<(u64, u64)> {\n    let data = std.bytes.of_str(text)\n    let result: Result<csv.CountResult, csv.Error> = try csv.count_rows_prefix(data.view_of(), 0u64, 1u64, csv.Options.rfc4180(), false)\n    match result {\n        .Ok(r) => Option.Some((r.rows, r.consumed)),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn complete_all(text: str) -> Option<u64> {\n    let data = std.bytes.of_str(text)\n    let result: Result<csv.CountResult, csv.Error> = try csv.count_rows_prefix(data.view_of(), 0u64, 1u64, csv.Options.rfc4180(), true)\n    match result {\n        .Ok(r) => Option.Some(r.rows),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let partial = complete_prefix(\"a,b\\n1,2\\n\\\"cut\") ?? (0u64, 0u64)\n    let all = complete_all(\"a,b\\n1,2\\n3,4\\n\") ?? 0u64\n    if partial == (2u64, 8u64) && all == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"partial trailing record stays unconsumed\" {\n    assert complete_prefix(\"a,b\\n1,2\\n\\\"unfinished\") == Option.Some((2u64, 8u64))\n}\n\ntest \"quoted newlines stay inside one consumed record\" {\n    let text = \"id,note\\n1,\\\"line1\\nline2\\\"\\n2,plain\\n\"\n    let (rows, consumed) = complete_prefix(text) ?? (0u64, 0u64)\n    assert rows == 3u64\n    assert consumed == text.len()\n}\n\ntest \"eof finishes a final row and rejects malformed input\" {\n    assert complete_all(\"a,b\\n1,2\") == Option.Some(2u64)\n    assert complete_all(\"\") == Option.Some(0u64)\n    assert complete_all(\"a,b\\n\\\"bad\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"csv\", source: .Blood }]"
+}

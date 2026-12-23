@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "storage_error_nested_cause",
+  "title": "Explain storage failures with nested parse causes",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "nested",
+    "enums",
+    "messages"
+  ],
+  "prompt": "Write `ParseFault { BadTag { at }, Truncated }` and `StoreError { Io { code }, Parse { fault, path_id }, Empty }`. Add `explain(e)` that walks the nested cause and returns a sentence. Test each outer failure and both nested parse faults.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum ParseFault {\n    BadTag { at: u64 }\n    Truncated\n}\n\n@derive(Copy, Eq, std.Show)\npub enum StoreError {\n    Io { code: u16 }\n    Parse { fault: ParseFault, path_id: u64 }\n    Empty\n}\n\npriv fn fault_text(fault: ParseFault) -> str {\n    match fault {\n        .BadTag { at } => \"bad tag at byte ${at}\",\n        .Truncated => \"truncated content\",\n    }\n}\n\npub fn explain(error: StoreError) -> str {\n    match error {\n        .Io { code } => \"storage I/O error ${code}\",\n        .Parse { fault, path_id } => \"record ${path_id}: ${fault_text(fault)}\",\n        .Empty => \"storage is empty\",\n    }\n}\n\npub fn main() -> u8 {\n    if explain(StoreError.Parse { fault: ParseFault.BadTag { at: 12u64 }, path_id: 3u64 }) == \"record 3: bad tag at byte 12\"\n        && explain(StoreError.Io { code: 5u16 }) == \"storage I/O error 5\"\n        && explain(StoreError.Empty) == \"storage is empty\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"nested parse faults include the record id\" {\n    assert explain(StoreError.Parse { fault: ParseFault.BadTag { at: 0u64 }, path_id: 1u64 }) == \"record 1: bad tag at byte 0\"\n    assert explain(StoreError.Parse { fault: ParseFault.Truncated, path_id: 9u64 }) == \"record 9: truncated content\"\n}\n\ntest \"direct storage failures explain themselves\" {\n    assert explain(StoreError.Io { code: 28u16 }) == \"storage I/O error 28\"\n    assert explain(StoreError.Empty) == \"storage is empty\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

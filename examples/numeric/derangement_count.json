@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "derangement_count",
+  "title": "Count derangements with the subfactorial recurrence",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "math",
+    "combinatorics",
+    "derangements"
+  ],
+  "prompt": "Write `derangements(n) -> u64` using the recurrence `D(n) = (n - 1) * (D(n - 1) + D(n - 2))` with `D(0) = 1` and `D(1) = 0`. Test small values, ten elements, and the largest value that fits in `u64` without overflow.",
+  "body": "pub fn derangements(n: u64) -> u64 {\n    if n == 0u64 { return 1u64 }\n    if n == 1u64 { return 0u64 }\n    let prev2 = 1u64\n    let prev1 = 0u64\n    let i = 2u64\n    while i <= n {\n        let cur = (i - 1u64) * (prev1 + prev2)\n        prev2 = prev1\n        prev1 = cur\n        i += 1u64\n    }\n    prev1\n}\n\npub fn main() -> u8 {\n    if derangements(4u64) == 9u64 && derangements(10u64) == 1334961u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small derangement counts match known values\" {\n    assert derangements(0u64) == 1u64\n    assert derangements(1u64) == 0u64\n    assert derangements(2u64) == 1u64\n    assert derangements(3u64) == 2u64\n    assert derangements(5u64) == 44u64\n}\n\ntest \"ten and twenty elements stay in u64\" {\n    assert derangements(10u64) == 1334961u64\n    assert derangements(20u64) == 895014631192902121u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

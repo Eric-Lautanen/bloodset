@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "writer_nested_report",
+  "title": "Build nested JSON with Writer callbacks",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "writer",
+    "std.json"
+  ],
+  "prompt": "Using `std.json.Writer`, write `writer_report()` that builds an object with `field_str`, `field_u64`, a nested `field_array`, and a nested `field_object`, then finishes to text. Test the exact output, a newline-separated Writer reuse sequence, and `Writer.clear` reuse.",
+  "body": "pub fn writer_report() -> str {\n    let w = std.json.Writer.with_capacity(256u64)\n    w.object(|mut w| {\n        w.field_str(\"service\", \"checkout\")\n        w.field_u64(\"attempt\", 2)\n        w.field_array(\"tags\", |mut w| {\n            w.str(\"alpha\")\n            w.str(\"beta\")\n        })\n        w.field_object(\"meta\", |mut w| {\n            w.field_bool(\"cached\", true)\n            w.field_null(\"note\")\n        })\n    })\n    w.finish()\n}\n\npub fn main() -> u8 {\n    if writer_report() == \"{\\\"service\\\":\\\"checkout\\\",\\\"attempt\\\":2,\\\"tags\\\":[\\\"alpha\\\",\\\"beta\\\"],\\\"meta\\\":{\\\"cached\\\":true,\\\"note\\\":null}}\" { 0u8 } else { 1u8 }\n}\n\ntest \"writer builds nested object with exact key order\" {\n    assert writer_report() == \"{\\\"service\\\":\\\"checkout\\\",\\\"attempt\\\":2,\\\"tags\\\":[\\\"alpha\\\",\\\"beta\\\"],\\\"meta\\\":{\\\"cached\\\":true,\\\"note\\\":null}}\"\n}\n\ntest \"writer newline sequence and clear reuse share one buffer\" {\n    let w = std.json.Writer.with_capacity(64u64)\n    w.object(|mut w| { w.field_u64(\"id\", 1) })\n    w.newline()\n    w.object(|mut w| { w.field_u64(\"id\", 2) })\n    assert std.bytes.to_str(w.view_of())? == \"{\\\"id\\\":1}\\n{\\\"id\\\":2}\"\n    w.clear()\n    assert w.is_empty() && w.depth() == 0u64\n    w.str(\"reused\")\n    assert w.finish() == \"\\\"reused\\\"\"\n}\n",
+  "manifest": ""
+}

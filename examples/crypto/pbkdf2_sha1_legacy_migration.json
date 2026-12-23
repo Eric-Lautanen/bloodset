@@ -1,0 +1,16 @@
+{
+  "category": "crypto",
+  "slug": "pbkdf2_sha1_legacy_migration",
+  "title": "Derive legacy PBKDF2-HMAC-SHA1 migration tags",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "pbkdf2",
+    "sha1",
+    "legacy"
+  ],
+  "prompt": "Use `std.crypto.pbkdf2_hmac_sha1_into` to verify old password migration vectors. Write `legacy_tag(password, salt, rounds)` returning 20-byte tags as hex. Test RFC 6070 vectors for one and two rounds, salt and round sensitivity, and rejection of zero rounds; note new passwords should use Argon2id or PBKDF2-SHA-256.",
+  "body": "pub fn legacy_tag(password: str, salt: str, rounds: u32) -> str fails { std.crypto.Pbkdf2Error } {\n    let out: Vec<u8> = Vec.filled(20u64, 0u8)\n    let dst: [u8] = Vec.slice_mut<u8>(mut out, 0u64, 20u64)\n    std.crypto.pbkdf2_hmac_sha1_into(std.bytes.of_str(password), std.bytes.of_str(salt), rounds, mut dst)?\n    std.enc.hex_str(out.view_of())\n}\n\npub fn main() -> u8 {\n    let got = legacy_tag(\"password\", \"salt\", 1u32) ?? \"\"\n    if got == \"0c60c80f961f0e71f3a9b524af6012062fe037a6\" { 0u8 } else { 1u8 }\n}\n\ntest \"RFC 6070 one and two round vectors match\" {\n    assert legacy_tag(\"password\", \"salt\", 1u32)? == \"0c60c80f961f0e71f3a9b524af6012062fe037a6\"\n    assert legacy_tag(\"password\", \"salt\", 2u32)? == \"ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957\"\n}\n\ntest \"password salt and rounds change the legacy tag\" {\n    let base = legacy_tag(\"password\", \"salt\", 2u32)?\n    assert legacy_tag(\"password2\", \"salt\", 2u32)? != base\n    assert legacy_tag(\"password\", \"salt2\", 2u32)? != base\n    assert legacy_tag(\"password\", \"salt\", 3u32)? != base\n    assert base.len() == 40u64\n}\n\ntest \"zero rounds are rejected\" {\n    let checked: Result<bool, std.crypto.Pbkdf2Error> = try {\n        let _ = legacy_tag(\"password\", \"salt\", 0u32)?\n        true\n    }\n    assert checked is Result.Err(std.crypto.Pbkdf2Error.InvalidIterations)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

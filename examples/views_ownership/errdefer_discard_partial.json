@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "errdefer_discard_partial",
+  "title": "Discard partial appends on a validation failure",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "errdefer",
+    "vec",
+    "validation"
+  ],
+  "prompt": "Write `WordError { Empty }` and `append_words(mut out, words)` that records `out.len()`, registers an `errdefer` to truncate back on failure, and appends words unless one is empty. Test success, failure after partial pushes, and empty input unchanged.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum WordError {\n    Empty\n}\n\npriv fn trim_to(mut xs: Vec<str>, len: u64) {\n    xs.truncate(len)\n}\n\npub fn append_words(mut out: Vec<str>, words: [str]) -> u64 fails { WordError } {\n    let before = out.len()\n    errdefer trim_to(mut out, before)\n    for word in words {\n        if word.is_empty() {\n            fail .Empty\n        }\n        out.push(word.clone())\n    }\n    out.len()\n}\n\npub fn main() -> u8 {\n    let out: Vec<str> = [\"seed\"]\n    let added = append_words(mut out, [\"a\", \"b\"]) ?? 0u64\n    let failed: Result<u64, WordError> = try { append_words(mut out, [\"c\", \"\"])? }\n    if added == 3u64\n        && failed == Result.Err(.Empty)\n        && out.len() == 3u64\n        && out[2] == \"b\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"successful append keeps every new word\" {\n    let out: Vec<str> = [\"seed\"]\n    assert append_words(mut out, [\"a\", \"b\"])? == 3u64\n    assert out == [\"seed\", \"a\", \"b\"]\n}\n\ntest \"failure removes partial new words but keeps old ones\" {\n    let out: Vec<str> = [\"old\"]\n    assert append_words(mut out, [\"kept\"])? == 2u64\n    let outcome: Result<u64, WordError> = try { append_words(mut out, [\"new\", \"\"])? }\n    assert outcome == Result.Err(.Empty)\n    assert out == [\"old\", \"kept\"]\n}\n\ntest \"failure on the first word leaves an empty vector empty\" {\n    let out: Vec<str> = []\n    let outcome: Result<u64, WordError> = try { append_words(mut out, [\"\"])? }\n    assert outcome == Result.Err(.Empty)\n    assert out.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "idna_relaxed_options",
+  "title": "Relax IDNA length and hyphen checks",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "std.url",
+    "idna"
+  ],
+  "prompt": "Using `std.url.domain_to_ascii_with` and `std.url.IdnaOptions`, write `relaxed_ascii(domain)` with DNS length, STD3 ASCII rules, and hyphen checks disabled. Test a label over 63 bytes (default rejects it), Unicode label conversion, and a leading hyphen label.",
+  "body": "priv fn relaxed_options() -> std.url.IdnaOptions {\n    std.url.IdnaOptions { verify_dns_length: false, use_std3_ascii_rules: false, check_hyphens: false }\n}\n\npub fn relaxed_ascii(domain: str) -> str fails { std.Malformed } {\n    std.url.domain_to_ascii_with(domain, relaxed_options())?\n}\n\npub fn main() -> u8 {\n    let label = std.text.repeat(\"a\", 64u64)\n    let domain = \"${label}.example\"\n    let out = relaxed_ascii(domain) ?? \"\"\n    if out == domain { 0u8 } else { 1u8 }\n}\n\ntest \"relaxed options accept a label longer than 63 bytes\" {\n    let label = std.text.repeat(\"a\", 64u64)\n    let domain = \"${label}.example\"\n    assert relaxed_ascii(domain)? == domain\n    let strict: Result<str, std.Malformed> = try { std.url.domain_to_ascii(domain)? }\n    assert strict is .Err(_)\n}\n\ntest \"relaxed options still convert Unicode labels\" {\n    assert relaxed_ascii(\"bücher.example\")? == \"xn--bcher-kva.example\"\n}\n\ntest \"relaxed options allow a leading hyphen label\" {\n    assert relaxed_ascii(\"-dash.example\")? == \"-dash.example\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

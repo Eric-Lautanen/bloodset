@@ -1,0 +1,15 @@
+{
+  "category": "generics",
+  "slug": "generic_weighted_pick",
+  "title": "Pick a generic item by cumulative weight",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "weights",
+    "selection"
+  ],
+  "prompt": "Write `weighted_pick<T: std.Copy>(items: Vec<T>, weights: Vec<u64>, target: u64) -> Option<T>` that walks cumulative weights and returns the first item whose cumulative sum is greater than `target`. Test boundaries, zero weights, an out-of-range target, empty input, and mismatched lengths.",
+  "body": "pub fn weighted_pick<T: std.Copy>(items: Vec<T>, weights: Vec<u64>, target: u64) -> Option<T> {\n    let total = 0u64\n    let i = 0u64\n    while i < items.len() && i < weights.len() {\n        total += weights[i]\n        if target < total {\n            return Option.Some(items[i])\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let items: Vec<u64> = [10, 20, 30]\n    let weights: Vec<u64> = [2, 3, 5]\n    let low = weighted_pick(items, weights, 1u64)\n    let mid = weighted_pick(items, weights, 4u64)\n    let high = weighted_pick(items, weights, 9u64)\n    if low == Option.Some(10u64) && mid == Option.Some(20u64) && high == Option.Some(30u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"weight boundaries select the expected item\" {\n    let items: Vec<u64> = [10, 20, 30]\n    let weights: Vec<u64> = [3, 1, 2]\n    assert weighted_pick(items, weights, 0u64) == Option.Some(10u64)\n    assert weighted_pick(items, weights, 2u64) == Option.Some(10u64)\n    assert weighted_pick(items, weights, 3u64) == Option.Some(20u64)\n    assert weighted_pick(items, weights, 4u64) == Option.Some(30u64)\n    assert weighted_pick(items, weights, 5u64) == Option.Some(30u64)\n    assert weighted_pick(items, weights, 6u64) is .None\n}\n\ntest \"zero weights are skipped\" {\n    let items: Vec<u64> = [1, 2, 3]\n    let weights: Vec<u64> = [0, 4, 0]\n    assert weighted_pick(items, weights, 0u64) == Option.Some(2u64)\n    assert weighted_pick(items, weights, 3u64) == Option.Some(2u64)\n    assert weighted_pick(items, weights, 4u64) is .None\n}\n\ntest \"empty and mismatched inputs stop at the shorter length\" {\n    let empty_items: Vec<u64> = []\n    let empty_weights: Vec<u64> = []\n    assert weighted_pick(empty_items, empty_weights, 0u64) is .None\n    let items: Vec<u64> = [5, 6]\n    let weights: Vec<u64> = [1]\n    assert weighted_pick(items, weights, 0u64) == Option.Some(5u64)\n    assert weighted_pick(items, weights, 1u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

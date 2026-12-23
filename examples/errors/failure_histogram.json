@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "failure_histogram",
+  "title": "Count failure kinds from a job log",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "enums",
+    "counts",
+    "report"
+  ],
+  "prompt": "Write `JobErrorKind` with four variants and an `ErrorCounts` record with zero-default fields. Add `count_failures(errors)` that tallies each kind in a loop. Test an empty log, mixed failures, and repeated failure kinds.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum JobErrorKind {\n    Timeout\n    Rejected\n    BadInput\n    Busy\n}\n\n@derive(Copy, Eq, std.Show)\npub struct ErrorCounts {\n    pub timeout: u64 = 0\n    pub rejected: u64 = 0\n    pub bad_input: u64 = 0\n    pub busy: u64 = 0\n}\n\npub fn count_failures(errors: [JobErrorKind]) -> ErrorCounts {\n    let counts = ErrorCounts {}\n    for error in errors {\n        match error {\n            .Timeout => counts.timeout += 1u64,\n            .Rejected => counts.rejected += 1u64,\n            .BadInput => counts.bad_input += 1u64,\n            .Busy => counts.busy += 1u64,\n        }\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let errors: Vec<JobErrorKind> = [.Timeout, .Timeout, .BadInput, .Busy]\n    let got = count_failures(errors)\n    if got.timeout == 2u64\n        && got.rejected == 0u64\n        && got.bad_input == 1u64\n        && got.busy == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"empty error log has all zeros\" {\n    let empty: Vec<JobErrorKind> = []\n    let got = count_failures(empty)\n    assert got == ErrorCounts {}\n}\n\ntest \"mixed failures count each variant once\" {\n    let errors: Vec<JobErrorKind> = [.Timeout, .Rejected, .BadInput, .Busy]\n    let got = count_failures(errors)\n    assert got.timeout == 1u64\n    assert got.rejected == 1u64\n    assert got.bad_input == 1u64\n    assert got.busy == 1u64\n}\n\ntest \"repeated failures accumulate by kind\" {\n    let errors: Vec<JobErrorKind> = [.Rejected, .Rejected, .Timeout, .Timeout, .Rejected]\n    let got = count_failures(errors)\n    assert got.rejected == 3u64\n    assert got.timeout == 2u64\n    assert got.bad_input == 0u64\n    assert got.busy == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "catch_guard_classify",
+  "title": "Classify RPC failures with guarded catch arms",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "catch",
+    "guards",
+    "rpc"
+  ],
+  "prompt": "Write a fallible `call(code)` raising `RpcError` variants, and `status_label(code)` using `try`/`catch` with a guarded `Unavailable` arm for 503 and a fallback arm for other 5xx codes. Test retry, error, denied, missing, and success labels.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum RpcError {\n    Unavailable { code: u16 }\n    Denied { code: u16 }\n    Missing\n}\n\npriv fn call(code: u64) -> u64 fails { RpcError } {\n    if code == 404u64 {\n        fail .Missing\n    }\n    if code == 403u64 {\n        fail .Denied { code: 403u16 }\n    }\n    if code == 503u64 {\n        fail .Unavailable { code: 503u16 }\n    }\n    if code == 500u64 {\n        fail .Unavailable { code: 500u16 }\n    }\n    code\n}\n\npub fn status_label(status_code: u64) -> str {\n    try {\n        let value = call(status_code)?\n        \"ok ${value}\"\n    } catch {\n        RpcError.Unavailable { code } if code == 503u16 => \"retry\",\n        RpcError.Unavailable { .. } => \"error\",\n        RpcError.Denied { .. } => \"denied\",\n        RpcError.Missing => \"missing\",\n    }\n}\n\npub fn main() -> u8 {\n    if status_label(503u64) == \"retry\"\n        && status_label(500u64) == \"error\"\n        && status_label(403u64) == \"denied\"\n        && status_label(404u64) == \"missing\"\n        && status_label(200u64) == \"ok 200\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"503 is retryable while 500 is a plain error\" {\n    assert status_label(503u64) == \"retry\"\n    assert status_label(500u64) == \"error\"\n}\n\ntest \"denied and missing map to stable labels\" {\n    assert status_label(403u64) == \"denied\"\n    assert status_label(404u64) == \"missing\"\n}\n\ntest \"successful calls report their code\" {\n    assert status_label(200u64) == \"ok 200\"\n    assert status_label(204u64) == \"ok 204\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

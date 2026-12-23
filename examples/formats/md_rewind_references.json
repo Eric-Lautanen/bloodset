@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_rewind_references",
+  "title": "Render forward Markdown references with Renderer rewind",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "markdown",
+    "streaming"
+  ],
+  "prompt": "Using `pkg/md` `Renderer.html`, `Out`, `begin_index`, and `rewind`, write `render_rewound(src, cut)` that feeds the prefix, takes a bookmark, feeds the rest, rewinds, replays, and finishes to HTML. Test every split point of a forward reference document against `to_html_with`, GFM tables with references, and empty input.",
+  "body": "pub fn render_rewound(src: str, cut: u64) -> str {\n    let data = std.bytes.of_str(src)\n    let bytes = data.view_of()\n    let at: u64 = if cut > bytes.len { bytes.len } else { cut }\n    let r = md.Renderer.html(md.Options.gfm())\n    let out = md.Out.new(512u64)\n    r.feed(bytes[0..at], mut out)\n    let point = md.begin_index(mut r)\n    r.feed(bytes[at..bytes.len], mut out)\n    md.rewind(mut r, move point)\n    r.feed(bytes[at..bytes.len], mut out)\n    r.finish_into(mut out)\n    out.finish()\n}\n\npub fn main() -> u8 {\n    let src = \"# Top\\n\\n[go][dst]\\n\\n[dst]: /target\\n\"\n    let expected = md.to_html_with(src, md.Options.gfm())\n    let got = render_rewound(src, 8u64)\n    if got == expected && got.contains(\"href=\\\"/target\\\"\") { 0u8 } else { 1u8 }\n}\n\ntest \"every byte split matches direct HTML rendering\" {\n    let src = \"# Top\\n\\n[go][dst]\\n\\n[dst]: /target\\n\"\n    let expected = md.to_html_with(src, md.Options.gfm())\n    assert src.len() > 0u64\n    assert render_rewound(src, 8u64) == expected\n    let cut = 0u64\n    while cut <= src.len() {\n        assert render_rewound(src, cut) == expected\n        cut += 1u64\n    }\n}\n\ntest \"gfm table and reference survive a mid-document rewind\" {\n    let src = \"| a | b |\\n| - | - |\\n| [x][id] | y |\\n\\n[id]: /ref\\n\"\n    let expected = md.to_html_with(src, md.Options.gfm())\n    let got = render_rewound(src, 12u64)\n    assert got == expected\n    assert got.contains(\"<table>\") && got.contains(\"href=\\\"/ref\\\"\")\n}\n\ntest \"empty input stays empty\" {\n    assert render_rewound(\"\", 0u64) == \"\"\n    assert render_rewound(\"\", 9u64) == \"\"\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

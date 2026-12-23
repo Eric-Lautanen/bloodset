@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_pcre_features",
+  "title": "Match lookaround passwords and backreferences with PCRE",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "regex",
+    "pcre"
+  ],
+  "prompt": "Using `pkg/regex`, write `pcre_accepts(pattern, text)` with `compile_pcre` and `is_match`, `strong_password(text)` using lookaheads for lower, upper, digit, and length, and `repeated_phrase(hay)` using a backreference pattern. Test strong and weak passwords, repeated phrases, named backreferences, and malformed patterns returning false or `None`.",
+  "body": "pub fn pcre_accepts(pattern: str, text: str) -> bool {\n    let compiled: Result<regex.PcreMatcher, regex.Refused> = try regex.compile_pcre(pattern)\n    match compiled {\n        .Ok(m) => m.is_match(std.bytes.of_str(text).view_of()),\n        .Err(_) => false,\n    }\n}\n\npub fn strong_password(text: str) -> bool {\n    pcre_accepts(\"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\\\d).{8,}$\", text)\n}\n\npub fn repeated_phrase(hay: str) -> Option<str> {\n    let compiled: Result<regex.PcreMatcher, regex.Refused> = try regex.compile_pcre(\"\\\\b(\\\\w+)\\\\s+\\\\1\\\\b\")\n    match compiled {\n        .Ok(m) => {\n            let bytes = std.bytes.of_str(hay)\n            match m.find(bytes.view_of()) {\n                .Some(span) => Option.Some(std.text.from_utf8_lossy(bytes.view_of()[span.lo..span.hi])),\n                .None => Option.None,\n            }\n        }\n        .Err(_) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let phrase = repeated_phrase(\"go now now please\") ?? \"\"\n    if strong_password(\"Passw0rd!\") && !strong_password(\"password\") && phrase == \"now now\" { 0u8 } else { 1u8 }\n}\n\ntest \"password lookaheads require lower, upper, digit, and length\" {\n    assert strong_password(\"Passw0rd!\")\n    assert strong_password(\"Abcdefg1\")\n    assert !strong_password(\"password1\")\n    assert !strong_password(\"PASSWORD1\")\n    assert !strong_password(\"Password\")\n    assert !strong_password(\"Aa1!\")\n}\n\ntest \"backreference finds an adjacent repeated phrase\" {\n    assert repeated_phrase(\"go now now please\") == Option.Some(\"now now\")\n    assert repeated_phrase(\"the cat sat\") is .None\n}\n\ntest \"named backreference works and malformed pcre returns false\" {\n    assert pcre_accepts(\"(?<tag>[a-z]+)=\\\\k<tag>\", \"ab=ab\")\n    assert !pcre_accepts(\"(?<tag>[a-z]+)=\\\\k<tag>\", \"ab=cd\")\n    assert !pcre_accepts(\"(\", \"anything\")\n    assert repeated_phrase(\"anything\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "try_result_pipeline",
+  "title": "Return a pipeline Result without catch",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "try",
+    "result",
+    "digits"
+  ],
+  "prompt": "Write `parse_bounded(text, limit) -> Result<u64, StepError>` using a `try` block with `?` and no `catch`. Return `Empty`, `BadDigit`, or `TooBig { max }` failures. Test a valid number, exact limit, empty text, a bad character, and a value over the limit.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum StepError {\n    Empty\n    BadDigit\n    TooBig { max: u64 }\n}\n\npriv fn digit_value(byte: u8) -> u64 fails { StepError } {\n    if byte < '0' || byte > '9' {\n        fail .BadDigit\n    }\n    (byte - '0').to_u64()\n}\n\npub fn parse_bounded(text: str, limit: u64) -> Result<u64, StepError> {\n    try {\n        if text.is_empty() {\n            fail StepError.Empty\n        }\n        let value = 0u64\n        for i in 0..text.len() {\n            let digit = digit_value(text.byte(i))?\n            value = value * 10u64 + digit\n            if value > limit {\n                fail StepError.TooBig { max: limit }\n            }\n        }\n        value\n    }\n}\n\npub fn main() -> u8 {\n    if parse_bounded(\"123\", 500u64) == Result.Ok(123u64)\n        && parse_bounded(\"501\", 500u64) == Result.Err(.TooBig { max: 500u64 })\n        && parse_bounded(\"\", 10u64) == Result.Err(.Empty) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"valid digits produce Ok\" {\n    assert parse_bounded(\"0\", 10u64) == Result.Ok(0u64)\n    assert parse_bounded(\"500\", 500u64) == Result.Ok(500u64)\n    assert parse_bounded(\"42\", 100u64) == Result.Ok(42u64)\n}\n\ntest \"empty and non-digit inputs fail with typed errors\" {\n    assert parse_bounded(\"\", 10u64) == Result.Err(.Empty)\n    assert parse_bounded(\"12x\", 99u64) == Result.Err(.BadDigit)\n    assert parse_bounded(\"x\", 99u64) == Result.Err(.BadDigit)\n}\n\ntest \"overflow over the limit carries the maximum\" {\n    assert parse_bounded(\"501\", 500u64) == Result.Err(.TooBig { max: 500u64 })\n    assert parse_bounded(\"1000\", 999u64) == Result.Err(.TooBig { max: 999u64 })\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "lucas_number_pair",
+  "title": "Generate Lucas numbers with a two-term loop",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "math",
+    "recurrence",
+    "lucas"
+  ],
+  "prompt": "Write `lucas_pair(n) -> (u64, u64)` that returns `(L(n), L(n + 1))` starting from `(2, 1)` and applying `L(k + 1) = L(k) + L(k - 1)`. Test zero, small values, ten, and twenty elements and check the recurrence.",
+  "body": "pub fn lucas_pair(n: u64) -> (u64, u64) {\n    let a = 2u64\n    let b = 1u64\n    let i = 0u64\n    while i < n {\n        let next = a + b\n        a = b\n        b = next\n        i += 1u64\n    }\n    (a, b)\n}\n\npub fn main() -> u8 {\n    let got = lucas_pair(10u64)\n    if got.0 == 123u64 && got.1 == 199u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero and one give the seed pair\" {\n    assert lucas_pair(0u64) == (2u64, 1u64)\n    assert lucas_pair(1u64) == (1u64, 3u64)\n    assert lucas_pair(2u64) == (3u64, 4u64)\n}\n\ntest \"ten and twenty match known Lucas values\" {\n    assert lucas_pair(10u64) == (123u64, 199u64)\n    assert lucas_pair(20u64) == (15127u64, 24476u64)\n}\n\ntest \"consecutive pairs satisfy the recurrence\" {\n    let (a, b) = lucas_pair(15u64)\n    let next = lucas_pair(16u64)\n    assert next.0 == b\n    assert next.1 == a + b\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

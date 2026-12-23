@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "url_userinfo_accessors",
+  "title": "Read URL username and password parts",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "url",
+    "std.url",
+    "userinfo"
+  ],
+  "prompt": "Using `std.url.parse` and the `Url.username`, `Url.password`, and `Url.origin` methods, write `userinfo_parts(raw)` that returns the username, password, and origin. Test percent-encoded credentials, URLs without credentials, and a username without a password.",
+  "body": "pub fn userinfo_parts(raw: str) -> (str, str, str) fails { std.Malformed } {\n    let url = std.url.parse(raw)?\n    let user: str = url.username().to_owned()\n    let pass: str = url.password().to_owned()\n    (user, pass, url.origin())\n}\n\npub fn main() -> u8 {\n    let got: (str, str, str) = userinfo_parts(\"https://alice:s%40cret@example.com:8443/a?x=1\") ?? (\"\", \"\", \"\")\n    if got.0 == \"alice\" && got.1 == \"s%40cret\" && got.2 == \"https://example.com:8443\" { 0u8 } else { 1u8 }\n}\n\ntest \"username and password are percent-encoded pieces\" {\n    let got = userinfo_parts(\"http://a:b%40c%3Ad@example.com/\")?\n    assert got.0 == \"a\"\n    assert got.1 == \"b%40c%3Ad\"\n    assert got.2 == \"http://example.com\"\n}\n\ntest \"missing credentials give empty parts and a clean origin\" {\n    let got = userinfo_parts(\"https://example.com/path?q=1\")?\n    assert got.0 == \"\"\n    assert got.1 == \"\"\n    assert got.2 == \"https://example.com\"\n}\n\ntest \"username alone leaves password empty\" {\n    let got = userinfo_parts(\"http://user@example.com/\")?\n    assert got.0 == \"user\"\n    assert got.1 == \"\"\n    assert got.2 == \"http://example.com\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "memfs_fs_contract",
+  "title": "Run the shared atomic write contract on MemFs",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "memfs",
+    "contract"
+  ],
+  "prompt": "Using `std.r#test.verify_write_atomic_contract`, write `atomic_contract_holds(root)` that returns true after the shared contract passes under `provide { std.sys.MemFs }`. Test the contract on a fresh in-memory filesystem and after a second run in the same filesystem.",
+  "body": "priv fn atomic_contract_holds(root: str) -> bool needs { std.sys.Fs, std.test.Asserts } fails { std.sys.IoError, std.Malformed } {\n    std.r#test.verify_write_atomic_contract(root)?\n    true\n}\n\npub fn main() -> u8 {\n    0u8\n}\n\ntest \"MemFs pass the shared atomic write contract\" {\n    let ok: bool = provide { std.sys.MemFs } {\n        let passed: bool = try { atomic_contract_holds(\"/\")? } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        passed\n    }\n    assert ok\n}\n\ntest \"the contract is reusable after a previous run\" {\n    let ok: bool = provide { std.sys.MemFs } {\n        let first: bool = try { atomic_contract_holds(\"/\")? } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        let second: bool = try { atomic_contract_holds(\"/\")? } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        first && second\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

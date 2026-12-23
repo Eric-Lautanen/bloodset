@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "with_temp_dir_scoped",
+  "title": "Clean fixture paths with with_temp_dir callbacks",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "tempdir",
+    "fixtures"
+  ],
+  "prompt": "Using `std.r#test.with_temp_dir` with the system filesystem, write `scoped_fixture()` that captures the fixture path inside the callback and returns the path, its length, and whether the path is gone after return. Test cleanup, distinct paths for two calls, and wiring from `main`.",
+  "body": "pub fn scoped_fixture() -> (str, u64, bool) needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } {\n    let seen: str = \"\"\n    let count: u64 = std.r#test.with_temp_dir(\"case\", |p: str| -> u64 {\n        seen = p.clone()\n        p.len()\n    })?\n    (seen.clone(), count, !std.sys.Fs.exists(seen)?)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let got: (str, u64, bool) = try { scoped_fixture()? } catch {\n            std.sys.IoError { .. } => (\"\", 0u64, false),\n        }\n        got.1 == got.0.len() && got.2\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"with_temp_dir removes its fixture after the callback\" {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let got = scoped_fixture()?\n        got.1 == got.0.len() && got.2 && !got.0.is_empty()\n    }\n    assert ok\n}\n\ntest \"two scoped fixtures use different paths\" {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let a = scoped_fixture()?\n        let b = scoped_fixture()?\n        a.0 != b.0 && a.2 && b.2\n    }\n    assert ok\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

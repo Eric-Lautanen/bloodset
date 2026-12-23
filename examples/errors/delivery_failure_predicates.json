@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "delivery_failure_predicates",
+  "title": "Classify delivery failures for retry",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "enums",
+    "retry",
+    "predicates"
+  ],
+  "prompt": "Write a `DeliveryError` enum with `BadAddress { code }`, `Busy { retry_after }`, `Rejected { status }`, and `Lost { id }`. Add `message(e)` and `transient(e)` helpers. Test sentences for each kind and classify busy, 429, 5xx, and permanent failures for retry.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum DeliveryError {\n    BadAddress { code: u64 }\n    Busy { retry_after: u64 }\n    Rejected { status: u16 }\n    Lost { id: u64 }\n}\n\npub fn message(e: DeliveryError) -> str {\n    match e {\n        .BadAddress { code } => \"bad destination address ${code}\",\n        .Busy { retry_after } => \"receiver busy; retry after ${retry_after}s\",\n        .Rejected { status } => \"receiver rejected the message with status ${status}\",\n        .Lost { id } => \"message ${id} was lost in transit\",\n    }\n}\n\npub fn transient(e: DeliveryError) -> bool {\n    match e {\n        .Busy { .. } => true,\n        .Rejected { status } => status == 429u16 || status >= 500u16,\n        _ => false,\n    }\n}\n\npub fn main() -> u8 {\n    let busy = DeliveryError.Busy { retry_after: 4u64 }\n    let rejected = DeliveryError.Rejected { status: 503u16 }\n    let lost = DeliveryError.Lost { id: 9u64 }\n    if transient(busy)\n        && transient(rejected)\n        && !transient(lost)\n        && message(lost) == \"message 9 was lost in transit\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"message names the failure context\" {\n    assert message(DeliveryError.BadAddress { code: 12u64 }) == \"bad destination address 12\"\n    assert message(DeliveryError.Busy { retry_after: 3u64 }) == \"receiver busy; retry after 3s\"\n    assert message(DeliveryError.Rejected { status: 400u16 }) == \"receiver rejected the message with status 400\"\n    assert message(DeliveryError.Lost { id: 7u64 }) == \"message 7 was lost in transit\"\n}\n\ntest \"transient retries busy, rate limit, and server failures\" {\n    assert transient(DeliveryError.Busy { retry_after: 30u64 })\n    assert transient(DeliveryError.Rejected { status: 429u16 })\n    assert transient(DeliveryError.Rejected { status: 500u16 })\n    assert transient(DeliveryError.Rejected { status: 599u16 })\n}\n\ntest \"permanent delivery failures are not retried\" {\n    assert !transient(DeliveryError.BadAddress { code: 1u64 })\n    assert !transient(DeliveryError.Rejected { status: 400u16 })\n    assert !transient(DeliveryError.Rejected { status: 404u16 })\n    assert !transient(DeliveryError.Lost { id: 2u64 })\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

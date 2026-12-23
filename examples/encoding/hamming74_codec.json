@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "hamming74_codec",
+  "title": "Correct single-bit errors with Hamming(7,4)",
+  "difficulty": "advanced",
+  "tags": [
+    "encoding",
+    "hamming",
+    "ecc"
+  ],
+  "prompt": "Implement Hamming(7,4) encoding and single-error correction: write `hamming_encode(nibble)` mapping 4 data bits into positions 3, 5, 6, and 7, and `hamming_decode(code)` returning the corrected nibble or `None` for values above 127. Test all 16 symbols and every single-bit flip.",
+  "body": "pub fn hamming_encode(nibble: u8) -> u8 {\n    let n = nibble & 15u8\n    let d0 = n & 1u8\n    let d1 = (n >> 1u8) & 1u8\n    let d2 = (n >> 2u8) & 1u8\n    let d3 = (n >> 3u8) & 1u8\n    let p1 = d0 ^ d1 ^ d3\n    let p2 = d0 ^ d2 ^ d3\n    let p4 = d1 ^ d2 ^ d3\n    p1 | (p2 << 1u8) | (d0 << 2u8) | (p4 << 3u8) | (d1 << 4u8) | (d2 << 5u8) | (d3 << 6u8)\n}\n\npub fn hamming_decode(code: u8) -> Option<u8> {\n    if code > 127u8 { return Option.None }\n    let b0 = code & 1u8\n    let b1 = (code >> 1u8) & 1u8\n    let b2 = (code >> 2u8) & 1u8\n    let b3 = (code >> 3u8) & 1u8\n    let b4 = (code >> 4u8) & 1u8\n    let b5 = (code >> 5u8) & 1u8\n    let b6 = (code >> 6u8) & 1u8\n    let s1 = b0 ^ b2 ^ b4 ^ b6\n    let s2 = b1 ^ b2 ^ b5 ^ b6\n    let s4 = b3 ^ b4 ^ b5 ^ b6\n    let syndrome = s1 | (s2 << 1u8) | (s4 << 2u8)\n    let fixed = if syndrome == 0u8 { code } else { code ^ (1u8 << (syndrome - 1u8)) }\n    let d0 = (fixed >> 2u8) & 1u8\n    let d1 = (fixed >> 4u8) & 1u8\n    let d2 = (fixed >> 5u8) & 1u8\n    let d3 = (fixed >> 6u8) & 1u8\n    Option.Some(d0 | (d1 << 1u8) | (d2 << 2u8) | (d3 << 3u8))\n}\n\npub fn main() -> u8 {\n    let code = hamming_encode(0xbu8)\n    let decoded = hamming_decode(code ^ 0x10u8) ?? 0xffu8\n    if decoded == 0xbu8 && hamming_decode(code) == Option.Some(0xbu8) { 0u8 } else { 1u8 }\n}\n\ntest \"every nibble round-trips through Hamming(7,4)\" {\n    let i = 0u64\n    while i < 16u64 {\n        let nibble = i.to_u8()\n        let code = hamming_encode(nibble)\n        assert code <= 127u8\n        assert hamming_decode(code) == Option.Some(nibble)\n        i += 1u64\n    }\n}\n\ntest \"every single-bit flip is corrected\" {\n    let i = 0u64\n    while i < 16u64 {\n        let nibble = i.to_u8()\n        let code = hamming_encode(nibble)\n        let bit = 0u64\n        while bit < 7u64 {\n            let flipped = code ^ (1u8 << bit.to_u8())\n            assert hamming_decode(flipped) == Option.Some(nibble)\n            bit += 1u64\n        }\n        i += 1u64\n    }\n}\n\ntest \"bits above the seven-bit codeword are rejected\" {\n    assert hamming_decode(0x80u8) is .None\n    assert hamming_decode(0xffu8) is .None\n    assert hamming_decode(0x00u8) == Option.Some(0u8)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

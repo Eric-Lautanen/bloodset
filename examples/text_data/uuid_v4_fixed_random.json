@@ -1,0 +1,16 @@
+{
+  "category": "text_data",
+  "slug": "uuid_v4_fixed_random",
+  "title": "Generate deterministic UUID v4 values with fixed randomness",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "uuid",
+    "std.Uuid",
+    "random"
+  ],
+  "prompt": "Use `std.Uuid.v4()` under `provide { std.sys.Random.Fixed }` to build `v4_shape(id)` that returns the version and variant check. Test that fixed randomness yields a version-4 UUID with the RFC variant bits, the same value on repeated calls, and a text round-trip.",
+  "body": "pub fn v4_shape(id: std.Uuid) -> (u8, bool) {\n    (id.version(), (id.lo >> 62) == 2u64)\n}\n\npub fn main() -> u8 {\n    let id: std.Uuid = provide { std.sys.Random.Fixed } { std.Uuid.v4() ?? std.Uuid.nil() }\n    let shape = v4_shape(id)\n    if shape.0 == 4u8 && shape.1 { 0u8 } else { 1u8 }\n}\n\ntest \"fixed random v4 has version and variant bits\" {\n    let id: std.Uuid = provide { std.sys.Random.Fixed } { std.Uuid.v4()? }\n    let shape = v4_shape(id)\n    assert shape.0 == 4u8\n    assert shape.1\n}\n\ntest \"fixed random v4 repeats the same value\" {\n    let first: std.Uuid = provide { std.sys.Random.Fixed } { std.Uuid.v4()? }\n    let second: std.Uuid = provide { std.sys.Random.Fixed } { std.Uuid.v4()? }\n    assert first == second\n    assert std.Uuid.parse(first.text())? == first\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

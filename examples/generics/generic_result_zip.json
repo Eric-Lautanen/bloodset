@@ -1,0 +1,15 @@
+{
+  "category": "generics",
+  "slug": "generic_result_zip",
+  "title": "Zip two Results into a pair of successes",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "result",
+    "errors"
+  ],
+  "prompt": "Write `zip_results<A: std.Clone, B: std.Clone, E: std.Clone>(left: Result<A, E>, right: Result<B, E>) -> Result<(A, B), E>` that returns both values on success and keeps the left error when both fail. Test success, left failure, right failure, and failure priority.",
+  "body": "pub fn zip_results<A: std.Clone, B: std.Clone, E: std.Clone>(left: Result<A, E>, right: Result<B, E>) -> Result<(A, B), E> {\n    match left {\n        .Ok { value: a } => match right {\n            .Ok { value: b } => Result.Ok { value: (a.clone(), b.clone()) },\n            .Err { error } => Result.Err { error: error.clone() },\n        },\n        .Err { error } => Result.Err { error: error.clone() },\n    }\n}\n\npub fn main() -> u8 {\n    let good_left: Result<u64, u64> = Result.Ok { value: 4u64 }\n    let good_right: Result<bool, u64> = Result.Ok { value: true }\n    let good = zip_results(good_left, good_right)\n    let ok = good == Result.Ok { value: (4u64, true) }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"both successes become one pair\" {\n    let left: Result<u64, str> = Result.Ok { value: 7u64 }\n    let right: Result<u64, str> = Result.Ok { value: 9u64 }\n    assert zip_results(left, right) == Result.Ok { value: (7u64, 9u64) }\n}\n\ntest \"left error wins over right error\" {\n    let left: Result<u64, u64> = Result.Err { error: 11u64 }\n    let right: Result<u64, u64> = Result.Err { error: 22u64 }\n    assert zip_results(left, right) == Result.Err { error: 11u64 }\n}\n\ntest \"right error is kept when left succeeds\" {\n    let left: Result<u64, u64> = Result.Ok { value: 1u64 }\n    let right: Result<u64, u64> = Result.Err { error: 33u64 }\n    assert zip_results(left, right) == Result.Err { error: 33u64 }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

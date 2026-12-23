@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "trait_scale_convert",
+  "title": "Convert distances through a Scale trait",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "units"
+  ],
+  "prompt": "Define a custom `Scale` trait with `factor(x: Self) -> u64` and `unit(x: Self) -> str`. Implement `Kilometres` (1000 metres) and `Miles` (1609 metres). Write generic `to_metres<T: Scale>(value: u64, scale: T) -> (u64, str)` and test conversion factors, zero distance, and both units through one helper.",
+  "body": "pub trait Scale {\n    fn factor(x: Self) -> u64\n    fn unit(x: Self) -> str\n}\n\n@derive(Copy, Eq)\npub struct Kilometres {}\n\n@derive(Copy, Eq)\npub struct Miles {}\n\nimpl Scale for Kilometres {\n    fn factor(_x: Self) -> u64 {\n        1000u64\n    }\n\n    fn unit(_x: Self) -> str {\n        \"m\"\n    }\n}\n\nimpl Scale for Miles {\n    fn factor(_x: Self) -> u64 {\n        1609u64\n    }\n\n    fn unit(_x: Self) -> str {\n        \"m\"\n    }\n}\n\npub fn to_metres<T: Scale>(value: u64, scale: T) -> (u64, str) {\n    (value * Scale.factor(scale), Scale.unit(scale))\n}\n\npub fn main() -> u8 {\n    let (km, km_unit) = to_metres(3u64, Kilometres {})\n    let (mi, mi_unit) = to_metres(2u64, Miles {})\n    if km == 3000u64 && km_unit == \"m\" && mi == 3218u64 && mi_unit == \"m\" { 0u8 } else { 1u8 }\n}\n\ntest \"kilometres scale by one thousand\" {\n    assert to_metres(1u64, Kilometres {}) == (1000u64, \"m\")\n    assert to_metres(0u64, Kilometres {}) == (0u64, \"m\")\n    assert to_metres(7u64, Kilometres {}) == (7000u64, \"m\")\n}\n\ntest \"miles scale by 1609 metres\" {\n    assert to_metres(1u64, Miles {}) == (1609u64, \"m\")\n    assert to_metres(3u64, Miles {}) == (4827u64, \"m\")\n}\n\ntest \"scale factors and units can be read directly\" {\n    assert Scale.factor(Kilometres {}) == 1000u64\n    assert Scale.factor(Miles {}) == 1609u64\n    assert Scale.unit(Kilometres {}) == \"m\"\n    assert Scale.unit(Miles {}) == \"m\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

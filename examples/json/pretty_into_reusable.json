@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "pretty_into_reusable",
+  "title": "Write pretty JSON into a reusable Bytes buffer",
+  "difficulty": "advanced",
+  "tags": [
+    "json",
+    "pretty",
+    "std.json"
+  ],
+  "prompt": "Using `std.json.encode_pretty_into` and `format_pretty_into`, write `pretty_into_pair()` that renders two structs into one cleared `std.bytes.Bytes` with `PrettyOptions { indent: 2, max_output: 0 }`, returning both texts. Test both decoded values, buffer clearing, indentation, and an invalid raw value failing `std.json.Bad`.",
+  "body": "@derive(Copy, Eq, std.Json)\npriv struct Point {\n    x: u64,\n    y: u64,\n}\n\npub fn pretty_into_pair() -> (str, str) {\n    let buf = std.bytes.Bytes.new()\n    let opts = std.json.PrettyOptions { indent: 2u64, max_output: 0u64 }\n    std.json.encode_pretty_into(Point { x: 1, y: 2 }, opts, mut buf)\n    let first = std.bytes.to_str(buf.view_of()) ?? \"\"\n    buf.clear()\n    std.json.encode_pretty_into(Point { x: 3, y: 4 }, opts, mut buf)\n    let second = std.bytes.to_str(buf.view_of()) ?? \"\"\n    (first, second)\n}\n\npub fn main() -> u8 {\n    let pair = pretty_into_pair()\n    let first = pair.0\n    let second = pair.1\n    let p: Point = std.json.decode<Point>(first) ?? Point { x: 0, y: 0 }\n    if p.x == 1u64 && p.y == 2u64 && first.contains(\"\\\"x\\\": 1\") && second.contains(\"\\\"x\\\": 3\") && !second.contains(\"\\\"x\\\": 1\") { 0u8 } else { 1u8 }\n}\n\ntest \"pretty pretty_into clears the buffer between values\" {\n    let pair = pretty_into_pair()\n    let first = pair.0\n    let second = pair.1\n    let p1: Point = std.json.decode<Point>(first)?\n    let p2: Point = std.json.decode<Point>(second)?\n    assert p1 == Point { x: 1, y: 2 } && p2 == Point { x: 3, y: 4 }\n    assert first.contains(\"\\n  \\\"x\\\": 1\")\n    assert second.contains(\"\\\"x\\\": 3\") && !second.contains(\"\\\"x\\\": 1\")\n}\n\ntest \"format_pretty_into formats raw JSON and rejects invalid raw\" {\n    let out = std.bytes.Bytes.new()\n    let raw = std.bytes.of_str(\"[1,2]\")\n    std.json.format_pretty_into(raw.view_of(), std.json.PrettyOptions { indent: 2u64, max_output: 0u64 }, mut out)?\n    assert out.len() > 0u64\n    let bad: bool = try {\n        let bad_out = std.bytes.Bytes.new()\n        let broken = std.bytes.of_str(\"{bad\")\n        std.json.format_pretty_into(broken.view_of(), std.json.PrettyOptions { indent: 2u64, max_output: 0u64 }, mut bad_out)?\n        false\n    } catch {\n        std.json.Bad { .. } => true,\n    }\n    assert bad\n}\n",
+  "manifest": ""
+}

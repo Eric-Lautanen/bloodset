@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "cursor_raw_nested_value",
+  "title": "Extract a raw JSON field with Cursor",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "cursor",
+    "std.json"
+  ],
+  "prompt": "Using `std.json.Cursor`, write `raw_field(text, key)` that uses `opt_field`, `raw`, and `std.bytes.to_str` to return the exact source text of a field, preserving inner whitespace and escapes. Test nested object and array raw text, missing fields, and malformed JSON returning `None`.",
+  "body": "pub fn raw_field(text: str, key: str) -> Option<str> {\n    try {\n        let bytes = std.bytes.of_str(text)\n        let c = std.json.Cursor.new(bytes.view_of())\n        let found = c.opt_field(key)?\n        match found {\n            .Some(child) => {\n                let raw = child.raw()?\n                Option.Some(std.bytes.to_str(raw)?)\n            }\n            .None => Option.None,\n        }\n    } catch {\n        std.json.Bad { .. } => Option.None,\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"{\\\"meta\\\": { \\\"a\\\" : [1, 2], \\\"b\\\": \\\"x\\\\ny\\\" }, \\\"tail\\\": 3}\"\n    let meta = raw_field(text, \"meta\") ?? \"\"\n    if meta == \"{ \\\"a\\\" : [1, 2], \\\"b\\\": \\\"x\\\\ny\\\" }\" { 0u8 } else { 1u8 }\n}\n\ntest \"raw field keeps inner spacing and escapes\" {\n    let text = \"{\\\"meta\\\": { \\\"a\\\" : [1, 2], \\\"b\\\": \\\"x\\\\ny\\\" }, \\\"tail\\\": 3}\"\n    let meta = raw_field(text, \"meta\") ?? \"\"\n    assert meta == \"{ \\\"a\\\" : [1, 2], \\\"b\\\": \\\"x\\\\ny\\\" }\"\n    assert (raw_field(text, \"tail\") ?? \"\") == \"3\"\n}\n\ntest \"raw array field preserves nested object text\" {\n    let text = \"{\\\"list\\\": [1, {\\\"k\\\": 2}], \\\"empty\\\": []}\"\n    assert (raw_field(text, \"list\") ?? \"\") == \"[1, {\\\"k\\\": 2}]\"\n    assert (raw_field(text, \"empty\") ?? \"\") == \"[]\"\n}\n\ntest \"missing and malformed fields return none\" {\n    let missing: Option<str> = raw_field(\"{\\\"a\\\":1}\", \"b\")\n    let broken: Option<str> = raw_field(\"{broken\", \"a\")\n    assert missing is .None\n    assert broken is .None\n}\n",
+  "manifest": ""
+}

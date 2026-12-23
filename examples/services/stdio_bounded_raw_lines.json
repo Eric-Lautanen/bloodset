@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "stdio_bounded_raw_lines",
+  "title": "Read bounded raw stdin lines and line numbers",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "stdio",
+    "stdin"
+  ],
+  "prompt": "Using `std.io.Options.bounded` and `std.io.StdinLineReader.next_line_bytes`, write `raw_lines(max)` under `Stdio.Capture`. Test raw line bytes, the `line()` counter, and rejection of an overlong line with `std.io.TooLong`; wire a simple read from `main`.",
+  "body": "pub fn raw_lines(max_line_bytes: u64) -> (Vec<Vec<u8>>, u64) needs { std.sys.Stdio } fails { std.sys.IoError, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.bounded(max_line_bytes))\n    let lines: Vec<Vec<u8>> = []\n    while reader.next_line_bytes()? is .Some(line) {\n        lines.push(line)\n    }\n    (lines, reader.line())\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"ab\\ncd\\n\")\n        let got: (Vec<Vec<u8>>, u64) = try { raw_lines(8u64)? } catch {\n            std.sys.IoError { .. } => (Vec.new<Vec<u8>>(), 0u64),\n            std.io.TooLong { .. } => (Vec.new<Vec<u8>>(), 0u64),\n        }\n        got.0.len() == 2u64 && got.1 == 3u64 && std.bytes.eq(got.0[0u64].view_of(), b\"ab\")\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"raw lines preserve bytes and count completed lines\" {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed([0xffu8, '\\n', 65u8, '\\n'])\n        let got = raw_lines(8u64)?\n        got.0.len() == 2u64 && got.1 == 3u64 && got.0[0u64].len() == 1u64 && got.0[0u64][0u64] == 0xffu8 && got.0[1u64][0u64] == 65u8\n    }\n    assert ok\n}\n\ntest \"overlong lines fail with TooLong\" {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"abcd\\n\")\n        let failed: bool = try { let _ = raw_lines(3u64)?; false } catch {\n            std.io.TooLong { .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        failed\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "map_push_entry_groups",
+  "title": "Group owned words with Map.push_entry",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "map",
+    "push_entry",
+    "move"
+  ],
+  "prompt": "Write `group_by_len(move words)` that moves each owned word into `Map<u64, Vec<str>>` buckets using `Map.push_entry`, keyed by byte length. Test single and repeated lengths, empty words, and that group order matches input order.",
+  "body": "pub fn group_by_len(move words: Vec<str>) -> Map<u64, Vec<str>> {\n    let grouped: Map<u64, Vec<str>> = Map.new()\n    for word in move words {\n        let length = word.len()\n        grouped.push_entry(length, move word)\n    }\n    grouped\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"a\", \"bb\", \"cc\", \"ddd\"]\n    let grouped = group_by_len(move words)\n    let ones = grouped.get_cloned(1u64) ?? []\n    let twos = grouped.get_cloned(2u64) ?? []\n    let threes = grouped.get_cloned(3u64) ?? []\n    if grouped.len() == 3u64\n        && ones.len() == 1u64 && ones[0] == \"a\"\n        && twos.len() == 2u64 && twos[0] == \"bb\" && twos[1] == \"cc\"\n        && threes.len() == 1u64 && threes[0] == \"ddd\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"words group by byte length in input order\" {\n    let grouped = group_by_len([\"bb\", \"a\", \"cc\", \"ddd\"])\n    let twos = grouped.get_cloned(2u64) ?? []\n    assert twos.len() == 2u64\n    assert twos[0] == \"bb\" && twos[1] == \"cc\"\n    assert (grouped.get_cloned(1u64) ?? []) == [\"a\"]\n    assert (grouped.get_cloned(3u64) ?? []) == [\"ddd\"]\n}\n\ntest \"empty words form their own zero-length group\" {\n    let grouped = group_by_len([\"\", \"x\", \"\"])\n    let empties = grouped.get_cloned(0u64) ?? []\n    assert empties.len() == 2u64\n    assert empties[0].is_empty() && empties[1].is_empty()\n    assert (grouped.get_cloned(1u64) ?? []) == [\"x\"]\n}\n\ntest \"missing length has no bucket\" {\n    let grouped = group_by_len([\"only\"])\n    assert grouped.get_cloned(9u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

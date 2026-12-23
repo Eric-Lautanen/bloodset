@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "mobius_squarefree",
+  "title": "Compute the Mobius function by trial division",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "math",
+    "mobius",
+    "squarefree"
+  ],
+  "prompt": "Write `mobius(n) -> i64` that factors `n` by trial division and returns 0 for non-square-free inputs, -1 for an odd number of distinct primes, and 1 for an even number. Test 0, 1, primes, square-free composites, and square factors.",
+  "body": "pub fn mobius(n: u64) -> i64 {\n    if n == 0u64 { return 0i64 }\n    let x = n\n    let factors = 0u64\n    let p = 2u64\n    while p <= x / p {\n        let exp = 0u64\n        while x % p == 0u64 {\n            x /= p\n            exp += 1u64\n        }\n        if exp > 0u64 {\n            if exp > 1u64 { return 0i64 }\n            factors += 1u64\n        }\n        p += 1u64\n    }\n    if x > 1u64 { factors += 1u64 }\n    if factors % 2u64 == 0u64 { 1i64 } else { -1i64 }\n}\n\npub fn main() -> u8 {\n    if mobius(1u64) == 1i64 && mobius(2u64) == -1i64 && mobius(4u64) == 0i64 && mobius(30u64) == -1i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"primes and square-free composites change sign by factor count\" {\n    assert mobius(2u64) == -1i64\n    assert mobius(6u64) == 1i64\n    assert mobius(30u64) == -1i64\n    assert mobius(210u64) == 1i64\n}\n\ntest \"repeated prime factors give zero and edge values hold\" {\n    assert mobius(4u64) == 0i64\n    assert mobius(12u64) == 0i64\n    assert mobius(18u64) == 0i64\n    assert mobius(0u64) == 0i64\n    assert mobius(1u64) == 1i64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

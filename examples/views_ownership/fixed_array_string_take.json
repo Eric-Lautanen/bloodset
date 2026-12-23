@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "fixed_array_string_take",
+  "title": "Take and replace strings in a fixed array",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "array",
+    "take",
+    "replace"
+  ],
+  "prompt": "Write `rotate_strings()` over a `[str; 3]` fixed array: take the first string with `std.mem.take` and replace the last with `std.mem.replace`, returning the taken string, displaced string, and updated slots. Test emptied slots, replaced text, and untouched middle slots.",
+  "body": "pub fn rotate_strings() -> (str, str, [str; 3]) {\n    let slots: [str; 3] = [\"red\", \"green\", \"blue\"]\n    let first = std.mem.take(mut slots[0])\n    let old = std.mem.replace(mut slots[2], \"cyan\")\n    (first, old, slots)\n}\n\npub fn main() -> u8 {\n    let (first, old, slots) = rotate_strings()\n    if first == \"red\"\n        && old == \"blue\"\n        && slots[0].is_empty()\n        && slots[1] == \"green\"\n        && slots[2] == \"cyan\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"taking empties the slot and returns the owned string\" {\n    let slots: [str; 3] = [\"one\", \"two\", \"three\"]\n    let taken = std.mem.take(mut slots[0])\n    assert taken == \"one\"\n    assert slots[0].is_empty()\n    assert slots[1] == \"two\" && slots[2] == \"three\"\n}\n\ntest \"replacing returns the previous string and stores the new one\" {\n    let slots: [str; 3] = [\"a\", \"b\", \"c\"]\n    let old = std.mem.replace(mut slots[1], \"middle-now\")\n    assert old == \"b\"\n    assert slots[1] == \"middle-now\"\n    assert slots[0] == \"a\" && slots[2] == \"c\"\n}\n\ntest \"successive operations leave neighbours untouched\" {\n    let (first, old, slots) = rotate_strings()\n    assert first == \"red\" && old == \"blue\"\n    assert slots[1] == \"green\"\n    assert slots[2].len() == 4u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

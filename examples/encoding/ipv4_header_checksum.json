@@ -1,0 +1,15 @@
+{
+  "category": "encoding",
+  "slug": "ipv4_header_checksum",
+  "title": "Compute the IPv4 header checksum",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "checksum",
+    "ipv4"
+  ],
+  "prompt": "Implement the RFC 1071 ones-complement checksum as `checksum16(data)` for 16-bit big-endian words, and write `stamp_header(header)` and `header_valid(header)` for IPv4 headers with the checksum field zeroed first. Test the standard 4500 header, odd-length input, and invalid header lengths.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum HeaderError {\n    TooShort,\n    OddLength,\n}\n\npub fn checksum16(data: [u8]) -> u16 {\n    let sum = 0u64\n    let i = 0u64\n    while i + 1u64 < data.len() {\n        sum += (data[i].to_u64() << 8u64) | data[i + 1u64].to_u64()\n        i += 2u64\n    }\n    if i < data.len() {\n        sum += data[i].to_u64() << 8u64\n    }\n    while (sum >> 16u64) != 0u64 {\n        sum = (sum & 0xffffu64) + (sum >> 16u64)\n    }\n    (sum ^ 0xffffu64).to_u16()\n}\n\npub fn stamp_header(header: [u8]) -> Vec<u8> fails { HeaderError } {\n    if header.len < 12u64 { fail HeaderError.TooShort }\n    if header.len % 2u64 != 0u64 { fail HeaderError.OddLength }\n    let out: Vec<u8> = std.slice.to_vec(header)\n    out[10] = 0u8\n    out[11] = 0u8\n    let sum = checksum16(out.view_of())\n    out[10] = (sum >> 8u16).to_u8()\n    out[11] = sum.to_u8()\n    out\n}\n\npub fn header_valid(header: [u8]) -> bool {\n    checksum16(header) == 0u16\n}\n\npub fn main() -> u8 {\n    let header: [u8; 20] = [\n        0x45u8, 0x00u8, 0x00u8, 0x73u8, 0x00u8, 0x00u8, 0x40u8, 0x00u8, 0x40u8, 0x11u8,\n        0x00u8, 0x00u8, 0xc0u8, 0xa8u8, 0x00u8, 0x01u8, 0xc0u8, 0xa8u8, 0x00u8, 0xc7u8,\n    ]\n    let stamped = stamp_header(header) ?? []\n    if stamped.len() == 20u64 && stamped[10] == 0xb8u8 && stamped[11] == 0x61u8 && header_valid(stamped.view_of()) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"the reference IPv4 header checksum is b861\" {\n    let header: [u8; 20] = [\n        0x45u8, 0x00u8, 0x00u8, 0x73u8, 0x00u8, 0x00u8, 0x40u8, 0x00u8, 0x40u8, 0x11u8,\n        0x00u8, 0x00u8, 0xc0u8, 0xa8u8, 0x00u8, 0x01u8, 0xc0u8, 0xa8u8, 0x00u8, 0xc7u8,\n    ]\n    let stamped = stamp_header(header)?\n    assert stamped[10] == 0xb8u8 && stamped[11] == 0x61u8\n    assert header_valid(stamped.view_of())\n    assert !header_valid(header)\n}\n\ntest \"odd-length data pads the final byte with zeros\" {\n    let odd: [u8; 3] = [0x01u8, 0x02u8, 0x03u8]\n    assert checksum16(odd) == 0xfbfdu16\n}\n\ntest \"short and odd headers are rejected\" {\n    let short: [u8; 8] = [0u8; 8]\n    let too_short = try {\n        let _ = stamp_header(short)?\n        false\n    } catch {\n        HeaderError.TooShort => true,\n        HeaderError.OddLength => false,\n    }\n    assert too_short\n    let odd: [u8; 13] = [0u8; 13]\n    let odd_out = try {\n        let _ = stamp_header(odd)?\n        false\n    } catch {\n        HeaderError.TooShort => false,\n        HeaderError.OddLength => true,\n    }\n    assert odd_out\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

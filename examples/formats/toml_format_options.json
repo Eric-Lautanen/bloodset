@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_format_options",
+  "title": "Format TOML with sorted keys and four-space indentation",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "format"
+  ],
+  "prompt": "Using `pkg/toml`, write `formatted_sorted(text)` with `toml.format_with` and `FmtOptions { indent: 4, sort_keys: true, spec: .V1_1 }`, and `sorted_idempotent(text)` that checks `formatted_sorted` twice. Test sorted keys, comment preservation, nested tables, idempotence, and invalid TOML returning `None`.",
+  "body": "pub fn formatted_sorted(text: str) -> Option<str> {\n    let opts = toml.FmtOptions { indent: 4u64, sort_keys: true, spec: .V1_1 }\n    let result: Result<str, toml.Error> = try toml.format_with(text, opts)\n    match result {\n        .Ok(value) => Option.Some(value),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn sorted_idempotent(text: str) -> bool {\n    let once = match formatted_sorted(text) {\n        .Some(value) => value,\n        .None => return false,\n    }\n    let twice = match formatted_sorted(once) {\n        .Some(value) => value,\n        .None => return false,\n    }\n    twice == once\n}\n\npub fn main() -> u8 {\n    let out = formatted_sorted(\"b=2 # keep\\na=1\\n\") ?? \"\"\n    if out.contains(\"# keep\") && sorted_idempotent(\"b=2 # keep\\na=1\\n\") { 0u8 } else { 1u8 }\n}\n\ntest \"sorted keys keep comments and put a before b\" {\n    let out = formatted_sorted(\"b=2 # keep\\na=1\\n\") ?? \"\"\n    assert out.contains(\"# keep\")\n    let a_pos = out.find(\"a = 1\") ?? 1000u64\n    let b_pos = out.find(\"b = 2\") ?? 1000u64\n    assert a_pos < b_pos\n}\n\ntest \"nested tables format and stay idempotent\" {\n    let text = \"[t]\\nz=26\\na=1\\n\"\n    let out = formatted_sorted(text) ?? \"\"\n    assert out.contains(\"[t]\")\n    assert out.contains(\"a = 1\")\n    assert sorted_idempotent(text)\n}\n\ntest \"invalid TOML returns none and is not idempotent\" {\n    assert formatted_sorted(\"x = = 1\") is .None\n    assert !sorted_idempotent(\"x = = 1\")\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

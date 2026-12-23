@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "trait_rule_filter",
+  "title": "Filter numbers through a custom Rule trait",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "predicates"
+  ],
+  "prompt": "Define a custom `Rule` trait with `allows(x: Self, n: u64) -> bool`. Implement `AtLeast { floor }` and `NotMultiple { divisor }` rules, then write generic `count_allowed<T: Rule>(rule: T, values: Vec<u64>) -> u64`. Test boundaries, zero divisor handling, and both rule types through the generic helper.",
+  "body": "pub trait Rule {\n    fn allows(x: Self, n: u64) -> bool\n}\n\n@derive(Copy, Eq)\npub struct AtLeast {\n    pub floor: u64,\n}\n\n@derive(Copy, Eq)\npub struct NotMultiple {\n    pub divisor: u64,\n}\n\nimpl Rule for AtLeast {\n    fn allows(r: Self, n: u64) -> bool {\n        n >= r.floor\n    }\n}\n\nimpl Rule for NotMultiple {\n    fn allows(r: Self, n: u64) -> bool {\n        r.divisor == 0u64 || n % r.divisor != 0u64\n    }\n}\n\npub fn count_allowed<T: Rule>(rule: T, values: Vec<u64>) -> u64 {\n    let count = 0u64\n    for n in values {\n        if Rule.allows(rule, n) {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let values: Vec<u64> = [1, 2, 3, 4, 5, 6]\n    let high = count_allowed(AtLeast { floor: 4u64 }, values)\n    let odd = count_allowed(NotMultiple { divisor: 2u64 }, values)\n    if high == 3u64 && odd == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"at-least rule includes the boundary\" {\n    let values: Vec<u64> = [2, 3, 4]\n    assert count_allowed(AtLeast { floor: 3u64 }, values) == 2u64\n    let empty: Vec<u64> = []\n    assert count_allowed(AtLeast { floor: 0u64 }, empty) == 0u64\n}\n\ntest \"not-multiple excludes divisible values\" {\n    let values: Vec<u64> = [3, 4, 6, 7, 9, 10]\n    assert count_allowed(NotMultiple { divisor: 3u64 }, values) == 3u64\n}\n\ntest \"zero divisor accepts every value\" {\n    let values: Vec<u64> = [0, 5, 10]\n    assert count_allowed(NotMultiple { divisor: 0u64 }, values) == 3u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "verify_compare_oracle",
+  "title": "Run a differential property check on two sum implementations",
+  "difficulty": "advanced",
+  "tags": [
+    "testing",
+    "verify",
+    "differential"
+  ],
+  "prompt": "Using `pkg/verify`, compare `sum_loop` and `sum_pairs` with `verify.compare` on lists drawn from a `std.Tape`. Test both implementations on empty and small lists, and assert the loop and pair sums agree for many tape trials. Include the verify package dependency in the manifest.",
+  "body": "pub fn sum_loop(xs: Vec<u64>) -> u64 {\n    let total = 0u64\n    for x in xs {\n        total += x\n    }\n    total\n}\n\npub fn sum_pairs(xs: Vec<u64>) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i + 1u64 < xs.len() {\n        total += xs[i] + xs[i + 1u64]\n        i += 2u64\n    }\n    if i < xs.len() {\n        total += xs[i]\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let empty: Vec<u64> = []\n    let small: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    if sum_loop(empty) == 0u64 && sum_pairs(empty) == 0u64 && sum_loop(small) == 15u64 && sum_pairs(small) == 15u64 { 0u8 } else { 1u8 }\n}\n\ntest \"both sum implementations agree on short lists\" {\n    let empty: Vec<u64> = []\n    let one: Vec<u64> = [9u64]\n    let pairs: Vec<u64> = [2u64, 8u64, 3u64, 7u64]\n    assert sum_loop(empty) == sum_pairs(empty)\n    assert sum_loop(one) == sum_pairs(one)\n    assert sum_loop(pairs) == sum_pairs(pairs)\n}\n\ntest \"differential check agrees over tape-drawn lists\" {\n    verify.compare<Vec<u64>, u64>(\n        .{ name: \"sum_twins\", seed: 13u64, trials: 80u64, shrink_replays: 256u64 },\n        |mut t: std.Tape| -> Vec<u64> {\n            let n = t.uint_span(0u64, 8u64)\n            let out: Vec<u64> = []\n            let i = 0u64\n            while i < n {\n                out.push(t.uint_span(0u64, 100u64))\n                i += 1u64\n            }\n            out\n        },\n        |xs: Vec<u64>| -> u64 { sum_loop(xs) },\n        |xs: Vec<u64>| -> u64 { sum_pairs(xs) },\n    )\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"verify\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "numeric",
+  "slug": "luhn_check_digit",
+  "title": "Validate and compute Luhn check digits",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "checksum",
+    "luhn",
+    "digits"
+  ],
+  "prompt": "Write `luhn_digit(body)` for the check digit of a digit body and `luhn_valid(number)` for a full number, ignoring spaces and hyphens. Test known card numbers, a wrong final digit, formatting punctuation, and empty input.",
+  "body": "priv fn digits_of(text: str) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for i in 0..text.len() {\n        let b = text.byte(i)\n        if b >= 48u8 && b <= 57u8 { out.push((b - 48u8).to_u64()) }\n    }\n    out\n}\n\npub fn luhn_digit(body: str) -> u64 {\n    let digits = digits_of(body)\n    let sum = 0u64\n    let i = 0u64\n    while i < digits.len() {\n        let raw = digits[digits.len() - 1u64 - i]\n        let weighted = if i % 2u64 == 0u64 {\n            let doubled = raw * 2u64\n            if doubled > 9u64 { doubled - 9u64 } else { doubled }\n        } else { raw }\n        sum += weighted\n        i += 1u64\n    }\n    (10u64 - sum % 10u64) % 10u64\n}\n\npub fn luhn_valid(number: str) -> bool {\n    let digits = digits_of(number)\n    if digits.is_empty() { return false }\n    let sum = 0u64\n    let i = 0u64\n    while i < digits.len() {\n        let raw = digits[digits.len() - 1u64 - i]\n        let weighted = if i % 2u64 == 1u64 {\n            let doubled = raw * 2u64\n            if doubled > 9u64 { doubled - 9u64 } else { doubled }\n        } else { raw }\n        sum += weighted\n        i += 1u64\n    }\n    sum % 10u64 == 0u64\n}\n\npub fn main() -> u8 {\n    if luhn_digit(\"7992739871\") == 3u64 && luhn_valid(\"79927398713\") && luhn_valid(\"4539148803436467\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"known bodies produce the right check digit\" {\n    assert luhn_digit(\"7992739871\") == 3u64\n    assert luhn_digit(\"453914880343646\") == 7u64\n    assert luhn_digit(\"0\") == 0u64\n    assert luhn_digit(\"\") == 0u64\n}\n\ntest \"valid numbers pass and a changed digit fails\" {\n    assert luhn_valid(\"79927398713\")\n    assert luhn_valid(\"4539148803436467\")\n    assert !luhn_valid(\"79927398714\")\n    assert !luhn_valid(\"4539148803436468\")\n}\n\ntest \"spaces and hyphens are ignored and empty input is invalid\" {\n    assert luhn_valid(\"7992 7398 713\")\n    assert luhn_valid(\"4539-1488-0343-6467\")\n    assert !luhn_valid(\"\")\n    assert !luhn_valid(\"- -\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

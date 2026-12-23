@@ -1,0 +1,16 @@
+{
+  "category": "generics",
+  "slug": "generic_group_by_key",
+  "title": "Group generic values by a key function",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "grouping",
+    "map",
+    "closures"
+  ],
+  "prompt": "Write `group_by_key<T: std.Copy, K: std.Copy + std.Eq + std.Hash>(move items: Vec<T>, key: |T| -> K) -> Map<K, Vec<T>>` that groups copied values under keys returned by `key`. Keep insertion order within each group. Test multiple groups, repeated keys, empty input, and typed key values.",
+  "body": "pub fn group_by_key<T: std.Copy, K: std.Copy + std.Eq + std.Hash>(move items: Vec<T>, key: |T| -> K) -> Map<K, Vec<T>> {\n    let groups: Map<K, Vec<T>> = Map.new()\n    for item in move items {\n        let bucket = key(item)\n        let current: Vec<T> = match groups.remove(bucket) {\n            .Some(values) => values,\n            .None => [],\n        }\n        current.push(item)\n        groups.insert(move bucket, move current)\n    }\n    groups\n}\n\npub fn main() -> u8 {\n    let values: Vec<u64> = [1, 2, 3, 4, 5, 6]\n    let groups = group_by_key(move values, |n: u64| -> u64 { n % 2u64 })\n    let even = groups.lookup(0u64) ?? []\n    let odd = groups.lookup(1u64) ?? []\n    if groups.len() == 2u64 && even == [2u64, 4u64, 6u64] && odd == [1u64, 3u64, 5u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"group_by_key collects values in source order\" {\n    let values: Vec<u64> = [12, 7, 22, 35, 8]\n    let groups = group_by_key(move values, |n: u64| -> u64 { n % 10u64 })\n    assert groups.get(2u64)? == [12u64, 22u64]\n    assert groups.get(7u64)? == [7u64]\n    assert groups.get(5u64)? == [35u64]\n    assert groups.get(8u64)? == [8u64]\n}\n\ntest \"group_by_key returns no group for missing key\" {\n    let values: Vec<u64> = [2, 4, 6]\n    let groups = group_by_key(move values, |n: u64| -> u64 { n % 2u64 })\n    assert groups.lookup(1u64) is .None\n    let empty: Vec<u64> = []\n    let none = group_by_key(move empty, |n: u64| -> u64 { n })\n    assert none.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "doc_depth_surrogate_guard",
+  "title": "Enforce Doc depth and surrogate limits",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "doc",
+    "limits",
+    "std.json"
+  ],
+  "prompt": "Using `std.json.Doc.parse_with` and `ParseOptions`, write `doc_fits(text, max_depth)` that accepts valid JSON within the depth limit and rejects lone surrogate escapes with `Surrogates.Reject`. Test shallow nesting, depth overflow, lone surrogate rejection, a valid surrogate pair, depth zero scalars, and malformed input.",
+  "body": "pub fn doc_fits(text: str, max_depth: u64) -> bool {\n    let opts = std.json.ParseOptions { max_depth: max_depth, surrogates: .Reject }\n    let result: Result<std.json.Doc, std.json.Bad> = try std.json.Doc.parse_with(text, opts)\n    match result {\n        .Ok(_) => true,\n        .Err(_) => false,\n    }\n}\n\npub fn main() -> u8 {\n    if doc_fits(\"[1, {\\\"k\\\": [2]}]\", 4u64)\n        && !doc_fits(\"[[[1]]]\", 2u64)\n        && !doc_fits(\"\\\"\\\\ud800\\\"\", 4u64)\n        && doc_fits(\"\\\"\\\\ud83d\\\\ude00\\\"\", 4u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"shallow containers fit and deep nesting is rejected\" {\n    assert doc_fits(\"[1, [2]]\", 3u64)\n    assert !doc_fits(\"[[[1]]]\", 2u64)\n    assert doc_fits(\"{\\\"a\\\":{\\\"b\\\":{\\\"c\\\":1}}}\", 3u64)\n    assert !doc_fits(\"{\\\"a\\\":{\\\"b\\\":{\\\"c\\\":1}}}\", 2u64)\n}\n\ntest \"lone surrogate is rejected while a valid pair is accepted\" {\n    assert !doc_fits(\"\\\"\\\\ud800\\\"\", 4u64)\n    assert !doc_fits(\"\\\"x\\\\udfffy\\\"\", 4u64)\n    assert doc_fits(\"\\\"\\\\ud83d\\\\ude00\\\"\", 4u64)\n}\n\ntest \"scalars fit at depth zero and malformed text is false\" {\n    assert doc_fits(\"42\", 0u64)\n    assert doc_fits(\"\\\"plain\\\"\", 0u64)\n    assert !doc_fits(\"{bad\", 4u64)\n}\n",
+  "manifest": ""
+}

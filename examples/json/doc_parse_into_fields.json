@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "doc_parse_into_fields",
+  "title": "Reuse a Doc buffer and iterate object fields",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "doc",
+    "std.json"
+  ],
+  "prompt": "Using `std.json.Doc`, write `field_names_reused(first, second)` that creates one `Doc`, parses `first` with `Doc.parse_into`, then parses `second` into the same `Doc`, and collects root field names with `DocFields` and `DocField.key_str`. Test buffer reuse, escaped keys, nested values, and malformed input returning an empty list.",
+  "body": "pub fn field_names_reused(first: str, second: str) -> Vec<str> fails { std.json.Bad } {\n    let doc = std.json.Doc.new()\n    std.json.Doc.parse_into(mut doc, first)?\n    std.json.Doc.parse_into(mut doc, second)?\n    let root = doc.root()\n    let names: Vec<str> = []\n    let fields: std.json.DocFields = root.fields()\n    while fields.next(root) is .Some(field) {\n        names.push(field.key_str())\n    }\n    names\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = field_names_reused(\"{\\\"old\\\":true}\", \"{\\\"id\\\":7,\\\"name\\\":\\\"ada\\\",\\\"nested\\\":[1,2]}\") ?? []\n    if names.len() == 3u64 && names[0u64] == \"id\" && names[1u64] == \"name\" && names[2u64] == \"nested\" { 0u8 } else { 1u8 }\n}\n\ntest \"second parse replaces the first document\" {\n    let names = field_names_reused(\"{\\\"old\\\":1}\", \"{\\\"id\\\":1,\\\"name\\\":\\\"ada\\\",\\\"nested\\\":{\\\"x\\\":2}}\")?\n    assert names.len() == 3u64\n    assert names[0u64] == \"id\" && names[1u64] == \"name\" && names[2u64] == \"nested\"\n}\n\ntest \"escaped keys decode while nested arrays stay root fields\" {\n    let names = field_names_reused(\"{}\", \"{\\\"caf\\\\u00e9\\\":true,\\\"items\\\":[{\\\"x\\\":1}]}\")?\n    assert names.len() == 2u64\n    assert names[0u64] == \"café\"\n    assert names[1u64] == \"items\"\n}\n\ntest \"malformed second document yields an empty list\" {\n    let names: Vec<str> = field_names_reused(\"{\\\"a\\\":1}\", \"{broken\") ?? []\n    assert names.len() == 0u64\n}\n",
+  "manifest": ""
+}

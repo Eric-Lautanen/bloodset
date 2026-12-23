@@ -1,0 +1,15 @@
+{
+  "category": "traits",
+  "slug": "trait_monoid_fold",
+  "title": "Fold values with a custom Monoid trait",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "fold"
+  ],
+  "prompt": "Define a custom `Monoid` trait with `identity(x: Self) -> u64` and `combine(x: Self, a: u64, b: u64) -> u64`. Implement `SumOp` and `MaxOp`, then write generic `fold_values<T: Monoid>(values: Vec<u64>, op: T) -> u64`. Test sum, max, empty input, and why identity differs.",
+  "body": "pub trait Monoid {\n    fn identity(x: Self) -> u64\n    fn combine(x: Self, a: u64, b: u64) -> u64\n}\n\n@derive(Copy, Eq)\npub struct SumOp {}\n\n@derive(Copy, Eq)\npub struct MaxOp {\n    pub floor: u64,\n}\n\nimpl Monoid for SumOp {\n    fn identity(_x: Self) -> u64 {\n        0u64\n    }\n\n    fn combine(_x: Self, a: u64, b: u64) -> u64 {\n        a + b\n    }\n}\n\nimpl Monoid for MaxOp {\n    fn identity(x: Self) -> u64 {\n        x.floor\n    }\n\n    fn combine(_x: Self, a: u64, b: u64) -> u64 {\n        if a > b { a } else { b }\n    }\n}\n\npub fn fold_values<T: Monoid>(values: Vec<u64>, op: T) -> u64 {\n    let acc = Monoid.identity(op)\n    for value in values {\n        acc = Monoid.combine(op, acc, value)\n    }\n    acc\n}\n\npub fn main() -> u8 {\n    let values: Vec<u64> = [4, 9, 2, 7]\n    let sum = fold_values(values, SumOp {})\n    let high = fold_values(values, MaxOp { floor: 0u64 })\n    if sum == 22u64 && high == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sum monoid folds values and uses zero identity\" {\n    let values: Vec<u64> = [3, 5, 8]\n    assert fold_values(values, SumOp {}) == 16u64\n    let empty: Vec<u64> = []\n    assert fold_values(empty, SumOp {}) == 0u64\n}\n\ntest \"max monoid uses its floor as identity\" {\n    let values: Vec<u64> = [4, 12, 6]\n    assert fold_values(values, MaxOp { floor: 0u64 }) == 12u64\n    let empty: Vec<u64> = []\n    assert fold_values(empty, MaxOp { floor: 5u64 }) == 5u64\n    assert fold_values([2u64], MaxOp { floor: 10u64 }) == 10u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

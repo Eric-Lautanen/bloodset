@@ -1,0 +1,15 @@
+{
+  "category": "json",
+  "slug": "pull_stream_numbers",
+  "title": "Sum concatenated JSON numbers with Pull",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "pull",
+    "streaming",
+    "std.json"
+  ],
+  "prompt": "Using `std.json.Pull`, write `sum_pull_stream(text)` that reads concatenated top-level numbers with `next_doc` and `read_i64` and returns their sum. Test whitespace-separated signed numbers, empty input returning zero, and non-number or malformed tokens returning `None`.",
+  "body": "priv fn sum_numbers(text: str) -> i64 fails { std.json.Bad } {\n    let data = std.bytes.of_str(text)\n    let p = std.json.Pull.new(data.view_of())\n    let sum = 0i64\n    loop {\n        match p.next_doc()? {\n            .Some(_kind) => sum += p.read_i64()?,\n            .None => break,\n        }\n    }\n    sum\n}\n\npub fn sum_pull_stream(text: str) -> Option<i64> {\n    let result: Result<i64, std.json.Bad> = try sum_numbers(text)\n    match result {\n        .Ok(value) => Option.Some(value),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let total = sum_pull_stream(\" 4 -2 9 \") ?? 0i64\n    if total == 11i64 { 0u8 } else { 1u8 }\n}\n\ntest \"concatenated signed numbers add across whitespace\" {\n    assert sum_pull_stream(\"10 -3 5\") == Option.Some(12i64)\n    assert sum_pull_stream(\"\\n1\\t2\\r\\n-5 \") == Option.Some(-2i64)\n}\n\ntest \"empty input sums to zero\" {\n    assert sum_pull_stream(\"   \\n\\t\") == Option.Some(0i64)\n}\n\ntest \"non-number and malformed tokens return none\" {\n    assert sum_pull_stream(\"1 \\\"x\\\" 2\") is .None\n    assert sum_pull_stream(\"1 2.5\") is .None\n    assert sum_pull_stream(\"1 nope\") is .None\n}\n",
+  "manifest": ""
+}

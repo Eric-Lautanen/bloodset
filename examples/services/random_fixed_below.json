@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "random_fixed_below",
+  "title": "Provide fixed random bytes for bounded draws",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "random",
+    "testing"
+  ],
+  "prompt": "Using `std.sys.Random` with `std.sys.Random.Fixed`, write `die_roll()` that calls `std.rand.below(6u64)`. Test that draws stay in range, repeat deterministically under the fixed layer, and expose four bytes from `Random.bytes(4)`; wire the roll from `main`.",
+  "body": "pub fn die_roll() -> u64 needs { std.sys.Random } fails { std.os.Errno } {\n    std.rand.below(6u64)?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Random.Fixed } {\n        let first: u64 = try { die_roll()? } catch { std.os.Errno { .. } => 99u64 }\n        let second: u64 = try { die_roll()? } catch { std.os.Errno { .. } => 99u64 }\n        let bytes: Vec<u8> = try { std.sys.Random.bytes(4u64)? } catch { std.os.Errno { .. } => [] }\n        first < 6u64 && second == first && bytes.len() == 4u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"fixed random layer returns deterministic rolls in range\" {\n    let ok: bool = provide { std.sys.Random.Fixed } {\n        let first: u64 = try { die_roll()? } catch { std.os.Errno { .. } => 7u64 }\n        let second: u64 = try { die_roll()? } catch { std.os.Errno { .. } => 8u64 }\n        first < 6u64 && second < 6u64 && first == second\n    }\n    assert ok\n}\n\ntest \"random service bytes report the requested length\" {\n    let ok: bool = provide { std.sys.Random.Fixed } {\n        let empty: Vec<u8> = try { std.sys.Random.bytes(0u64)? } catch { std.os.Errno { .. } => [1u8] }\n        let four: Vec<u8> = try { std.sys.Random.bytes(4u64)? } catch { std.os.Errno { .. } => [] }\n        empty.is_empty() && four.len() == 4u64\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

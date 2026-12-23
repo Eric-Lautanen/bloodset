@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "bytes_slice_uppercase",
+  "title": "Uppercase a byte window in place",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "bytes",
+    "slice_mut",
+    "in_place"
+  ],
+  "prompt": "Write `upper_middle(s)` that builds `std.bytes.Bytes` from `s`, gets a mutable window with `slice_mut(2, 7)`, uppercases lowercase ASCII bytes in place, and returns owned text. Test edits stay inside the window and non-letters are unchanged.",
+  "body": "pub fn upper_middle(s: str) -> str fails { std.Malformed } {\n    let bytes = std.bytes.Bytes.new()\n    bytes.push_str(s)\n    let middle = bytes.slice_mut(2u64, 7u64)\n    for byte in mut middle {\n        if byte >= 'a' && byte <= 'z' {\n            byte = byte - 32u8\n        }\n    }\n    bytes.to_str()?\n}\n\npub fn main() -> u8 {\n    let got = upper_middle(\"hello world\") ?? \"\"\n    if got == \"heLLO World\" { 0u8 } else { 1u8 }\n}\n\ntest \"only the middle window is uppercased\" {\n    assert upper_middle(\"abcdefg\")? == \"abCDEFG\"\n    assert upper_middle(\"HELLO WORLD\")? == \"HELLO WORLD\"\n}\n\ntest \"mixed case inside the window is normalized\" {\n    assert upper_middle(\"aBcDeFg\")? == \"aBCDEFG\"\n    assert upper_middle(\"12-34-56\")? == \"12-34-56\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

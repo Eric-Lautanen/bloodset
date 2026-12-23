@@ -1,0 +1,15 @@
+{
+  "category": "services",
+  "slug": "env_test_hostname_args",
+  "title": "Control test hostname, arguments, and variable count",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "testing"
+  ],
+  "prompt": "Using `std.sys.Env` and the `Env.Test` controls, write `host_summary()` returning the hostname and first argument. Test `Env.Test.set_hostname`, `push_arg`, `clear_args`, `unset`, and `var_count`, including fallback when no argument is pressed.",
+  "body": "pub fn host_summary() -> (str, Option<str>) needs { std.sys.Env } fails { std.sys.IoError } {\n    (std.sys.Env.hostname()?, std.sys.Env.arg(0u64))\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set_hostname(\"build-box\")\n        std.sys.Env.Test.push_arg(\"--check\")\n        std.sys.Env.Test.set(\"MODE\", \"fast\")\n        let got: (str, Option<str>) = try { host_summary()? } catch {\n            std.sys.IoError { .. } => (\"\", Option.None),\n        }\n        let first = got.0 == \"build-box\" && got.1 == Option.Some(\"--check\")\n        std.sys.Env.Test.clear_args()\n        let cleared: (str, Option<str>) = try { host_summary()? } catch {\n            std.sys.IoError { .. } => (\"\", Option.Some(\"error\")),\n        }\n        let second = cleared.1 is .None && std.sys.Env.Test.var_count() == 1u64\n        std.sys.Env.Test.unset(\"MODE\")\n        first && second && std.sys.Env.Test.var_count() == 0u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"test hostname and pushed argument appear in the summary\" {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set_hostname(\"node-a\")\n        std.sys.Env.Test.push_arg(\"alpha\")\n        std.sys.Env.Test.push_arg(\"beta\")\n        let got: (str, Option<str>) = try { host_summary()? } catch {\n            std.sys.IoError { .. } => (\"\", Option.None),\n        }\n        got == (\"node-a\", Option.Some(\"alpha\"))\n    }\n    assert ok\n}\n\ntest \"clearing arguments and unsetting variables updates the controls\" {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set_hostname(\"node-b\")\n        std.sys.Env.Test.push_arg(\"one\")\n        std.sys.Env.Test.set(\"A\", \"1\")\n        std.sys.Env.Test.set(\"B\", \"2\")\n        let before = std.sys.Env.Test.var_count()\n        std.sys.Env.Test.clear_args()\n        std.sys.Env.Test.unset(\"A\")\n        let got: (str, Option<str>) = try { host_summary()? } catch {\n            std.sys.IoError { .. } => (\"\", Option.Some(\"error\")),\n        }\n        before == 2u64 && got.0 == \"node-b\" && got.1 is .None && std.sys.Env.Test.var_count() == 1u64\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

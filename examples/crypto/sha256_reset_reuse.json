@@ -1,0 +1,15 @@
+{
+  "category": "crypto",
+  "slug": "sha256_reset_reuse",
+  "title": "Reuse a SHA-256 hasher after reset or wipe",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "sha256",
+    "streaming"
+  ],
+  "prompt": "Use `std.crypto.Sha256.new`, `update`, `finish`, `reset`, `wipe`, and `is_wiped` to write `hash_two(first, second)` that reuses one hasher after finish and reset, and `hash_after_wipe(msg)` that wipes, resets, and hashes again. Test against known SHA-256 vectors and check reset restores fresh behavior.",
+  "body": "pub fn hash_two(first: str, second: str) -> (str, str) {\n    let h = std.crypto.Sha256.new()\n    h.update(std.bytes.of_str(first))\n    let a = h.finish()\n    h.reset()\n    h.update(std.bytes.of_str(second))\n    let b = h.finish()\n    (std.enc.hex_str(a), std.enc.hex_str(b))\n}\n\npub fn hash_after_wipe(msg: str) -> str {\n    let h = std.crypto.Sha256.new()\n    h.update(\"discard me\")\n    h.wipe()\n    h.reset()\n    h.update(std.bytes.of_str(msg))\n    std.enc.hex_str(h.finish())\n}\n\npub fn main() -> u8 {\n    let pair = hash_two(\"abc\", \"abc\")\n    let abc = \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n    if pair.0 == abc && pair.1 == abc && hash_after_wipe(\"abc\") == abc {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"finish and reset hash a second message from a clean state\" {\n    let pair = hash_two(\"a\", \"abc\")\n    assert pair.0 == \"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb\"\n    assert pair.1 == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n    let fresh = std.crypto.Sha256.new()\n    fresh.update(\"abc\")\n    assert pair.1 == std.enc.hex_str(fresh.finish())\n}\n\ntest \"reset after wipe restores empty and abc vectors\" {\n    assert hash_after_wipe(\"\") == \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n    assert hash_after_wipe(\"abc\") == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n}\n\ntest \"wipe marks state wiped and reset clears the flag\" {\n    let h = std.crypto.Sha256.new()\n    h.update(\"payload\")\n    h.wipe()\n    assert h.is_wiped()\n    h.reset()\n    assert !h.is_wiped()\n    h.update(\"abc\")\n    assert std.enc.hex_str(h.finish()) == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

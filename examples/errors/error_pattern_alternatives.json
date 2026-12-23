@@ -1,0 +1,16 @@
+{
+  "category": "errors",
+  "slug": "error_pattern_alternatives",
+  "title": "Report missing and invalid fields with one catch arm",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "catch",
+    "patterns",
+    "fields"
+  ],
+  "prompt": "Write `FieldIssue` with `Missing { field }`, `Invalid { field, expected }`, and `Unknown { field }`. Add `report(code)` using `try` and a `catch` arm that joins `Missing` and `Invalid` with `|`. Test both joined failures, the unknown failure, and a successful code.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum FieldIssue {\n    Missing { field: u64 }\n    Invalid { field: u64, expected: u64 }\n    Unknown { field: u64 }\n}\n\npriv fn check_code(code: u64) -> u64 fails { FieldIssue } {\n    if code == 1u64 {\n        fail .Missing { field: 7u64 }\n    }\n    if code == 2u64 {\n        fail .Invalid { field: 8u64, expected: 10u64 }\n    }\n    if code == 3u64 {\n        fail .Unknown { field: 9u64 }\n    }\n    code * 2u64\n}\n\npub fn report(code: u64) -> str {\n    try {\n        let value = check_code(code)?\n        \"accepted ${value}\"\n    } catch {\n        FieldIssue.Missing { field } | FieldIssue.Invalid { field, .. } => \"field ${field} needs a value\",\n        FieldIssue.Unknown { field } => \"unknown field ${field}\",\n    }\n}\n\npub fn main() -> u8 {\n    if report(1u64) == \"field 7 needs a value\"\n        && report(2u64) == \"field 8 needs a value\"\n        && report(3u64) == \"unknown field 9\"\n        && report(4u64) == \"accepted 8\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"missing and invalid fields share one report\" {\n    assert report(1u64) == \"field 7 needs a value\"\n    assert report(2u64) == \"field 8 needs a value\"\n}\n\ntest \"unknown field keeps its own message\" {\n    assert report(3u64) == \"unknown field 9\"\n}\n\ntest \"successful validation reports the scaled value\" {\n    assert report(4u64) == \"accepted 8\"\n    assert report(6u64) == \"accepted 12\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

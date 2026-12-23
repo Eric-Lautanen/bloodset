@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "memfs_symlink_readlink",
+  "title": "Follow a symlink through the in-memory test filesystem",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "memfs",
+    "symlink"
+  ],
+  "prompt": "Using `std.r#test.MemFs` directly, write `symlink_summary()` that writes a target file, makes a link directory, creates a symlink, and returns its `read_link` target, resolved path, and text read through the link. Test target text, resolved path, and a missing symlink error.",
+  "body": "pub fn symlink_summary() -> (str, str, str) fails { std.sys.IoError, std.Malformed } {\n    let fs = std.r#test.MemFs.new()\n    fs.write(\"/target.txt\", std.bytes.of_str(\"hello\"))?\n    fs.make_dir_all(\"/links\")?\n    fs.symlink(\"/links/current\", \"/target.txt\")?\n    let link = fs.read_link(\"/links/current\")?\n    let resolved = fs.resolve(\"/links/current\")?\n    let text = fs.read_text(\"/links/current\")?\n    (link, resolved, text)\n}\n\npub fn main() -> u8 {\n    let got: (str, str, str) = try { symlink_summary()? } catch {\n        std.sys.IoError { .. } => (\"\", \"\", \"\"),\n        std.Malformed { .. } => (\"\", \"\", \"\"),\n    }\n    if got == (\"/target.txt\", \"/target.txt\", \"hello\") { 0u8 } else { 1u8 }\n}\n\ntest \"symlink keeps its target text and resolves to the target\" {\n    let fs = std.r#test.MemFs.new()\n    fs.write(\"/target.txt\", std.bytes.of_str(\"payload\"))?\n    fs.make_dir_all(\"/links\")?\n    fs.symlink(\"/links/current\", \"/target.txt\")?\n    assert fs.read_link(\"/links/current\")? == \"/target.txt\"\n    assert fs.resolve(\"/links/current\")? == \"/target.txt\"\n    assert fs.read_text(\"/links/current\")? == \"payload\"\n}\n\ntest \"reading a dangling symlink fails with a named io error\" {\n    let fs = std.r#test.MemFs.new()\n    fs.make_dir_all(\"/links\")?\n    fs.symlink(\"/links/dangling\", \"/missing.txt\")?\n    let failed = try { let _ = fs.read_text(\"/links/dangling\")?; false } catch { std.sys.IoError { .. } => true, std.Malformed { .. } => false }\n    assert failed\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

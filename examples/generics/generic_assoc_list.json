@@ -1,0 +1,15 @@
+{
+  "category": "generics",
+  "slug": "generic_assoc_list",
+  "title": "Store generic key-value pairs in an association list",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "map",
+    "containers"
+  ],
+  "prompt": "Implement a generic `Assoc<K, V>` association list with `new`, `set` (replace an existing key or append), `get`, `remove`, and `len` for `K: Eq + Copy` and `V: Copy`. Test insertion, overwrite, missing lookup, removal, and typed entries.",
+  "body": "pub struct Assoc<K, V> {\n    priv entries: Vec<(K, V)>,\n}\n\npub fn Assoc.new<K, V>() -> Assoc<K, V> {\n    Assoc { entries: [] }\n}\n\npub fn Assoc.len<K, V>(a: Assoc<K, V>) -> u64 {\n    a.entries.len()\n}\n\npub fn Assoc.set<K: std.Eq + std.Copy, V: std.Copy>(mut a: Assoc<K, V>, key: K, value: V) {\n    let i = 0u64\n    while i < a.entries.len() {\n        if a.entries[i].0 == key {\n            a.entries[i].1 = value.clone()\n            return\n        }\n        i += 1u64\n    }\n    a.entries.push((key.clone(), value.clone()))\n}\n\npub fn Assoc.get<K: std.Eq + std.Copy, V: std.Copy>(a: Assoc<K, V>, key: K) -> Option<V> {\n    let i = 0u64\n    while i < a.entries.len() {\n        if a.entries[i].0 == key {\n            return Option.Some(a.entries[i].1.clone())\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn Assoc.remove<K: std.Eq + std.Copy, V: std.Copy>(mut a: Assoc<K, V>, key: K) -> Option<V> {\n    let i = 0u64\n    while i < a.entries.len() {\n        if a.entries[i].0 == key {\n            let value = a.entries[i].1.clone()\n            let last = a.entries.len() - 1u64\n            let last_pair = a.entries[last].clone()\n            a.entries[i] = last_pair\n            a.entries.truncate(last)\n            return Option.Some(value)\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let a: Assoc<u64, u64> = Assoc.new<u64, u64>()\n    a.set(1u64, 10u64)\n    a.set(2u64, 20u64)\n    a.set(1u64, 11u64)\n    let first = a.get(1u64)\n    let removed = a.remove(2u64)\n    if a.len() == 1u64 && first == Option.Some(11u64) && removed == Option.Some(20u64) && a.get(2u64) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"set overwrites an existing key without growing\" {\n    let a: Assoc<u64, u64> = Assoc.new<u64, u64>()\n    a.set(5u64, 10u64)\n    a.set(6u64, 20u64)\n    a.set(5u64, 30u64)\n    assert a.len() == 2u64\n    assert a.get(5u64) == Option.Some(30u64)\n    assert a.get(6u64) == Option.Some(20u64)\n}\n\ntest \"remove reports present and absent keys\" {\n    let a: Assoc<u64, bool> = Assoc.new<u64, bool>()\n    a.set(1u64, true)\n    a.set(2u64, false)\n    assert a.remove(1u64) == Option.Some(true)\n    assert a.len() == 1u64\n    assert a.remove(1u64) is .None\n    assert a.get(2u64) == Option.Some(false)\n}\n\ntest \"empty association list has no entries\" {\n    let a: Assoc<u64, u64> = Assoc.new<u64, u64>()\n    assert a.len() == 0u64\n    assert a.get(0u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

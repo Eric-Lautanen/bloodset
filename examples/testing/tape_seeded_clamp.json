@@ -1,0 +1,15 @@
+{
+  "category": "testing",
+  "slug": "tape_seeded_clamp",
+  "title": "Seeded test draws tape values for index clamping",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "seeded",
+    "tape"
+  ],
+  "prompt": "Write `clamp_index(value, len)` that returns `0` for an empty length and `value % len` otherwise. Add a seeded test `(seed: u64)` that creates `std.tape.fresh(seed)`, draws lengths and values with `uint_span`, and asserts every result stays inside the length. Add fixed checks for multiples and zero length.",
+  "body": "pub fn clamp_index(value: u64, len: u64) -> u64 {\n    if len == 0u64 {\n        return 0u64\n    }\n    value % len\n}\n\npub fn main() -> u8 {\n    if clamp_index(7u64, 4u64) == 3u64 && clamp_index(5u64, 0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"clamp index draws stay inside the chosen length\" (seed: u64) {\n    let t = std.tape.fresh(seed)\n    let i = 0u64\n    while i < 25u64 {\n        let len = t.uint_span(1u64, 64u64)\n        let value = t.uint_span(0u64, 10_000u64)\n        assert clamp_index(value, len) < len\n        i += 1u64\n    }\n}\n\ntest \"clamp index handles zero length and exact multiples\" {\n    assert clamp_index(99u64, 0u64) == 0u64\n    assert clamp_index(8u64, 4u64) == 0u64\n    assert clamp_index(11u64, 4u64) == 3u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
