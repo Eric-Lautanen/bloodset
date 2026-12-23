@@ -211,6 +211,10 @@ pub struct Options {
     pub strict_advice: bool,
     pub keep_work: bool,
     pub quiet: bool,
+    /// Content-similarity gate for `add`: a draft whose code token set has
+    /// Jaccard similarity >= this value with an existing row (or an earlier
+    /// row in the same batch) of its category is refused. 0 disables it.
+    pub dedupe_threshold: f64,
 }
 
 pub fn Options.defaults() -> Options {
@@ -224,6 +228,7 @@ pub fn Options.defaults() -> Options {
         strict_advice: false,
         keep_work: false,
         quiet: false,
+        dedupe_threshold: 0.90,
     }
 }
 

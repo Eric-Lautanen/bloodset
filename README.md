@@ -48,14 +48,16 @@ the same code in a ` ```blood ` fence.
 Requires Blood 0.0.19 (`blood` on `PATH`) and clang for native tests (`BLOOD_CC`).
 
 ```sh
-blood build -o out/dataset-pipeline.exe    # build the pipeline
+BLOOD_CC="C:/Program Files/LLVM/bin/clang.exe" blood build -o out/dataset-pipeline.exe
 ./out/dataset-pipeline.exe help            # usage, schema and gates
 ./out/dataset-pipeline.exe validate examples/basics/add_numbers.json
 ./out/dataset-pipeline.exe add examples/basics/add_numbers.json   # validate + append
 ```
 
 The binary discovers `blood.exe` and clang on Windows automatically; elsewhere set
-`BLOOD_BIN` / `BLOOD_CC` or pass `--blood` / `--cc`.
+`BLOOD_BIN` / `BLOOD_CC` or pass `--blood` / `--cc`. When building the pipeline itself,
+set `BLOOD_CC` to the LLVM clang if another clang (for example MSYS2's) comes first on
+`PATH` — it cannot link against the MSVC toolchain.
 
 ## Adding rows
 
@@ -65,12 +67,22 @@ The binary discovers `blood.exe` and clang on Windows automatically; elsewhere s
 3. The row is appended to `dataset/<category>.jsonl` only if **all five gates pass**:
    input, `blood check`, `blood lint`, deterministic style, and `blood test`
    (at least one test, zero failures, zero refusals).
+4. `add` also refuses duplicate ids and near-duplicate code: a draft whose code token
+   set has Jaccard similarity `>= 0.90` with a row already in its category (or earlier
+   in the same batch) is rejected. Tune with `--dedupe-threshold F` (0 disables the
+   similarity gate; 1.0 only rejects identical token sets).
 
 Nothing is ever validated after it is written. A failed draft is never appended.
 
+**Concurrency is safe by default.** Multiple agents can run `add` / `validate` at the
+same time against the same `dataset/` and the same `--work` root: every invocation uses
+its own run directory, each manifest cache is guarded by an advisory file lock, and each
+category file is read-checked-appended under an exclusive lock (`dataset/.locks/`,
+git-ignored), so rows are never lost or interleaved.
+
 ## Coverage
 
-31 categories, 753 rows and growing — language core, collections, strings, data
+31 categories, 1003 rows and growing — language core, collections, strings, data
 modeling, generics, errors, JSON, concurrency, algorithms, IO/filesystem, CLI, config and
 data formats (TOML, CSV, regex, semver, markdown), logging/tracing, text/URL/UUID/MIME,
 crypto, numeric/bigint, randomness, binary encoding, headless UI and TUI.
@@ -85,7 +97,7 @@ for f in dataset/*.jsonl; do printf '%-18s %s\n' "$(basename "$f" .jsonl)" "$(wc
 
 - Keep `examples/` and `dataset/` in sync: one example JSON per appended row, same
   `category`/`slug`.
-- Never commit `out/`, `.blood/`, probe packages or scratch directories.
+- Never commit `out/`, `.blood/`, `dataset/.locks/`, probe packages or scratch directories.
 - Re-validate a random sample of newly added rows (`validate` on their example JSONs) and
   read a few codes end-to-end before committing.
 - Keep this README and `AGENTS.md` accurate when categories or gates change.

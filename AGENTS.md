@@ -37,6 +37,14 @@ drafts are grouped by `(engine, manifest)` and each group gets a single
 `blood check` + `blood lint` + `blood test` run. One draft per invocation is
 ~10 s. Malformed JSON in one file does not block the rest of the batch.
 
+**Safe under concurrency.** Several agents can run `add`/`validate` at the same time
+against the same `dataset/` and the same default `--work` root. Every invocation uses
+its own run directory (`<work>/runs/run-<pid>-<nonce>`), each manifest cache directory
+is guarded by an advisory lock (`<work>/cache/.locks/`), and each category file is
+read-checked-appended under an exclusive lock (`dataset/.locks/`, git-ignored). You do
+not need a private `--work`; a duplicate id or near-duplicate row that another agent
+appended a moment earlier is reported as a normal failure, never as a lost update.
+
 ## 2. Draft JSON schema
 
 ```json
@@ -240,41 +248,41 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31, 753 rows)
+## 5. Categories (31, 1003 rows)
 
 | category | focus | rows |
 |---|---|---|
-| `basics` | variables, functions, if/else, loops, match, tuples | 31 |
-| `collections` | `Vec`, `Map`, `Set`, transforms | 27 |
-| `strings` | chars/bytes, parsing, split/join, string ops | 33 |
-| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 32 |
-| `generics` | generic structs/fns, higher-order functions, closures | 26 |
-| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 32 |
-| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 23 |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 22 |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 22 |
-| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 30 |
-| `io_files` | MemFs round-trips, dir listing, path join | 24 |
-| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 23 |
-| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 22 |
-| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 23 |
+| `basics` | variables, functions, if/else, loops, match, tuples | 41 |
+| `collections` | `Vec`, `Map`, `Set`, transforms | 37 |
+| `strings` | chars/bytes, parsing, split/join, string ops | 43 |
+| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 43 |
+| `generics` | generic structs/fns, higher-order functions, closures | 36 |
+| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 42 |
+| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 34 |
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 33 |
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 25 |
+| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 40 |
+| `io_files` | MemFs round-trips, dir listing, path join | 34 |
+| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 40 |
+| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 34 |
+| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 35 |
 | `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 24 |
-| `sync` | `Mutex`, `Atomic`, `Channel` | 21 |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 23 |
-| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 18 |
-| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 26 |
-| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 23 |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 26 |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 26 |
+| `sync` | `Mutex`, `Atomic`, `Channel` | 32 |
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 35 |
+| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 23 |
+| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 28 |
+| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 34 |
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 27 |
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 27 |
 | `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 27 |
 | `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 26 |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 23 |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 23 |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 21 |
-| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 19 |
-| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 21 |
-| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 20 |
-| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 16 |
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 24 |
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 35 |
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 23 |
+| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 33 |
+| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 33 |
+| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 33 |
+| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 22 |
 
 ### API cheat sheet (verified on Blood 0.0.19)
 
@@ -348,7 +356,10 @@ Every agent that adds rows owns the cleanliness of its batch:
    are the tests meaningful (assert real behaviour, not `assert true`), is the difficulty
    label honest? Fix or drop anything weak.
 4. **Duplicate check.** New `slug`s must not collide with existing ids in that category,
-   and new examples should not duplicate the idea of an existing row.
+   and new examples should not duplicate the idea of an existing row. `add` enforces this
+   mechanically: besides exact ids it refuses a draft whose code token set has Jaccard
+   similarity `>= 0.90` with a row already in that category (or earlier in the batch).
+   Tune with `--dedupe-threshold F` (0 disables the similarity gate).
 5. **Commit hygiene.** Commit in slices of ~100 new rows. `git status` must show only
    intended changes (`examples/`, `dataset/`, docs). Message format:
    `data: add N rows (<categories>) -> total M rows`. Push after each commit.
@@ -360,10 +371,11 @@ Every agent that adds rows owns the cleanliness of its batch:
 | flag | effect |
 |---|---|
 | `--out DIR` | dataset directory (default `dataset`) |
-| `--work DIR` | scratch + cache root (default `<TEMP>/blood-dataset-pipeline`). Pass a private `--work` when running concurrent batches. `cache/` holds locked deps and build caches and can be deleted at any time to reclaim disk. |
+| `--work DIR` | scratch + cache root (default `<TEMP>/blood-dataset-pipeline`). Safe to share between concurrent agents: each run gets its own `runs/run-<pid>-<nonce>/`, and `cache/` (locked deps, warm build store, `.locks/`) is guarded by advisory locks. `cache/` can be deleted at any time to reclaim disk. |
+| `--dedupe-threshold F` | near-duplicate gate for `add`: refuse when code token-set Jaccard similarity with an existing row of the category is `>= F` (default `0.90`; `0` disables the similarity gate; `1.0` rejects identical token sets). |
 | `--no-tests` | do not require a test block |
 | `--strict-advice` | also fail on lint advice |
-| `--keep-work` | keep the scratch `run/` directory |
+| `--keep-work` | keep this invocation's `runs/run-<pid>-<nonce>/` scratch directory |
 | `--quiet` | suppress per-row output (summary still printed) |
 | `--blood PATH`, `--cc PATH` | override toolchain discovery |
 
@@ -373,6 +385,7 @@ Every agent that adds rows owns the cleanliness of its batch:
 |---|---|
 | `not a valid draft JSON` | missing required field or malformed JSON — the rest of the batch still runs |
 | `duplicate id <cat>/<slug> already in dataset/<cat>.jsonl` | pick a new slug or remove the old row |
+| `near-duplicate of <cat>/<slug> (code similarity X >= 0.9)` | the draft repeats an existing row's code; write a genuinely different example or, for a deliberate variant, raise the limit with `--dedupe-threshold` |
 | `no test blocks found` | add `test "..." { ... }` |
 | `test '...' Failed: assertion_failed: 4 != 5` | fix the assertion or the code |
 | `test '...' refused: ... host effects require native execution` | add `"engine": "native"` (auto-retried once already) |

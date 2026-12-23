@@ -55,12 +55,15 @@ pub struct AppendOutcome {
 /// its package name (`snip_<category>_<slug>`, which prefixes every file name,
 /// definition name and test name in Blood's JSON reports). Only anomalies fall
 /// back to an isolated single-draft test run.
-pub fn check_drafts(drafts: Vec<Draft>, opts: Options, tc: Toolchain, work_root: str) -> Vec<Built> needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Failure } {
-    let run_dir = std.path.join(work_root, "run")
+pub fn check_drafts(drafts: Vec<Draft>, opts: Options, tc: Toolchain, work_root: str) -> Vec<Built> needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Clock } fails { Failure } {
+    // Every invocation gets its own run directory (pid + nonce), so concurrent
+    // agents sharing one `--work` root never wipe or read each other's scratch.
+    let seed = std.sys.Fs.temp_seed("run")
+    let run_dir = std.path.join(std.path.join(work_root, "runs"), "run-${seed.0}-${seed.1}")
     let cache_root = std.path.join(work_root, "cache")
     let _ = remove_tree_quiet(run_dir)
     make_dir_all(run_dir)?
-    make_dir_all(cache_root)?
+    ensure_dir(cache_root)?
 
     let preps: Vec<Prepared> = []
     let i = 0
@@ -110,8 +113,14 @@ pub fn check_drafts(drafts: Vec<Draft>, opts: Options, tc: Toolchain, work_root:
         i += 1
     }
 
+    // A cache directory holds a manifest's locked deps, warm build store and
+    // the snippet files of the group being validated. Two agents adding rows
+    // at the same time must not interleave snippet files in the same package,
+    // so each group key is guarded by an advisory lock on `cache/.locks/<key>.lock`.
     let gi = 0
     while gi < groups.len() {
+        let lock_fd = lock_exclusive(lock_path_for(cache_root, group_lock_key(groups[gi]))?)?
+        defer unlock_fd(move lock_fd)
         validate_group(groups[gi], preps, mut validations, opts, tc, gi, run_dir, cache_root)?
         gi += 1
     }
@@ -278,6 +287,97 @@ fn hash_hex(s: str) -> str {
     out.to_str() ?? "00000000"
 }
 
+/// Cache key shared by the group lock and the persistent group directory.
+fn group_lock_key(g: Group) -> str {
+    if g.manifest.len() == 0 {
+        "core_${g.engine}"
+    } else {
+        hash_hex(g.manifest)
+    }
+}
+
+/// Create `p` when missing, tolerating a concurrent creator winning the race.
+fn ensure_dir(p: str) needs { std.sys.Fs } fails { Failure } {
+    if path_exists(p) {
+        return
+    }
+    let made = try {
+        std.sys.Fs.make_dir_all(p)?
+        true
+    } catch {
+        std.sys.IoError { .. } => false,
+    }
+    if !made && !path_exists(p) {
+        fail Failure { message: "cannot create directory ${p}" }
+    }
+}
+
+fn lock_path_for(cache_root: str, key: str) -> str needs { std.sys.Fs } fails { Failure } {
+    let locks_dir = std.path.join(cache_root, ".locks")
+    ensure_dir(locks_dir)?
+    std.path.join(locks_dir, "${key}.lock")
+}
+
+/// Block until an exclusive advisory lock on `path` is held; returns the open
+/// descriptor that holds it. The OS releases the lock if the process dies.
+/// Opening a lock file that several agents create at the same instant can
+/// transiently fail on Windows (`ERROR_ACCESS_DENIED`), so the open is retried.
+fn lock_exclusive(path: str) -> std.os.Fd needs { std.sys.Fs, std.sys.Clock } fails { Failure } {
+    let attempt = 0u64
+    while attempt < 50u64 {
+        let opened: Option<std.os.Fd> = try {
+            Option.Some(std.sys.Fs.open(path, std.sys.OpenHow.ReadWriteCreate)?)
+        } catch {
+            std.sys.IoError { .. } => Option.None,
+        }
+        match move opened {
+            .Some(fd) => {
+                let failed: Option<Failure> = try {
+                    std.sys.Fs.lock(fd, std.os.FlockMode.Exclusive)?
+                    Option.None
+                } catch {
+                    std.sys.IoError { path, kind } => Option.Some(Failure { message: "cannot lock ${path}: ${kind}" }),
+                }
+                if failed is .Some(f) {
+                    std.sys.Fs.close_quiet(move fd)
+                    fail f
+                }
+                return fd
+            },
+            .None => {},
+        }
+        attempt += 1u64
+        if attempt < 50u64 {
+            std.time.sleep(std.time.millis(20i64))
+        }
+    }
+    fail Failure { message: "cannot open lock file ${path}: gave up after 50 attempts" }
+}
+
+fn unlock_fd(move fd: std.os.Fd) needs { std.sys.Fs } {
+    let _ = try {
+        std.sys.Fs.lock(fd, std.os.FlockMode.Unlock)?
+    } catch {
+        std.sys.IoError { .. } => (),
+    }
+    std.sys.Fs.close_quiet(move fd)
+}
+
+/// Remove leftover `snip_*.blood` files from a shared cache directory so stale
+/// drafts never leak into `blood check`, `lint` or `test`.
+fn sweep_stale_snippets(dir: str) needs { std.sys.Fs } {
+    let entries: Vec<std.sys.DirEntry> = try {
+        std.sys.Fs.list(dir)?
+    } catch {
+        std.sys.IoError { .. } => [],
+    }
+    for e in entries {
+        if e.kind is std.sys.FileKind.File && e.name.starts_with("snip_") && e.name.ends_with(".blood") {
+            let _ = remove_file_quiet(std.path.join(dir, e.name.clone()))
+        }
+    }
+}
+
 /// Resolve the package directory for a group. Manifest groups share a persistent
 /// cache directory keyed by the manifest hash, so `blood pkg lock` (which copies
 /// ~90 MB of dependency sources) runs once instead of on every invocation.
@@ -328,6 +428,8 @@ fn prepare_group_dir(g: Group, group_id: u64, run_dir: str, cache_root: str, tc:
 fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validation>, opts: Options, tc: Toolchain, group_id: u64, run_dir: str, cache_root: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Failure } {
     let pair = prepare_group_dir(g, group_id, run_dir, cache_root, tc)?
     let dir = pair.0.clone()
+    // Drop snippet files an interrupted earlier run may have left behind.
+    sweep_stale_snippets(dir.clone())
     let n = g.members.len()
     let i = 0
     while i < n {
@@ -727,8 +829,104 @@ fn ids_contain(ids: Vec<str>, id: str) -> bool {
     false
 }
 
-fn collect_ids(existing: str) -> Vec<str> {
+struct ExistingRow {
+    id: str,
+    tokens: Vec<u64>,
+}
+
+struct CategoryRows {
+    ids: Vec<str>,
+    rows: Vec<ExistingRow>,
+}
+
+/// Lowercased identifier/number tokens of Blood code, hashed with FNV-1a and
+/// returned sorted and unique. Used by the near-duplicate gate.
+fn code_tokens(code: str) -> Vec<u64> {
+    let seen: Map<u64, u64> = Map.new()
+    let cur = std.bytes.Bytes.new()
+    let i = 0
+    let n = code.len()
+    // Skip the pipeline-generated `namespace snip_<cat>_<slug>` line so the
+    // slug itself does not make identical bodies look different.
+    if code.starts_with("namespace ") {
+        while i < n && code.byte(i) != 10u8 {
+            i += 1
+        }
+    }
+    while i <= n {
+        let word = false
+        if i < n {
+            let b = code.byte(i)
+            word = (b >= 48u8 && b <= 57u8) || (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || b == 95u8
+            if word {
+                let lower = if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
+                cur.push_byte(lower)
+            }
+        }
+        if !word && cur.len() > 0u64 {
+            let tok = cur.to_str() ?? ""
+            if tok.len() > 0 {
+                let h = std.hash.fnv1a(std.bytes.of_str(tok))
+                seen.insert(h, 1u64)
+            }
+            cur.clear()
+        }
+        i += 1
+    }
+    let out = seen.keys()
+    out.sort()
+    out
+}
+
+/// Jaccard similarity of two sorted token-hash sets.
+fn jaccard(a: Vec<u64>, b: Vec<u64>) -> f64 {
+    let i = 0
+    let j = 0
+    let inter = 0u64
+    while i < a.len() && j < b.len() {
+        let x = a[i]
+        let y = b[j]
+        if x == y {
+            inter += 1u64
+            i += 1
+            j += 1
+        } else if x < y {
+            i += 1
+        } else {
+            j += 1
+        }
+    }
+    let union = a.len() + b.len() - inter
+    if union == 0u64 {
+        return 0.0
+    }
+    inter.to_f64() / union.to_f64()
+}
+
+/// Returns a refusal message when `tokens` is at least `threshold` similar to
+/// an existing row of the category (or an earlier row of this batch), else "".
+fn find_duplicate(tokens: Vec<u64>, rows: Vec<ExistingRow>, threshold: f64) -> str {
+    if threshold <= 0.0 || tokens.len() == 0 {
+        return ""
+    }
+    let i = 0
+    while i < rows.len() {
+        let sim = jaccard(tokens.clone(), rows[i].tokens.clone())
+        if sim >= threshold {
+            let shown = std.f64.round(sim * 1000.0) / 1000.0
+            let limit = std.f64.round(threshold * 1000.0) / 1000.0
+            return "near-duplicate of ${rows[i].id} (code similarity ${shown} >= ${limit})"
+        }
+        i += 1
+    }
+    ""
+}
+
+/// Read every row of a category file once, collecting ids and (when the
+/// similarity gate is enabled) the code token sets for dedupe.
+fn collect_rows(existing: str, threshold: f64) -> CategoryRows {
     let ids: Vec<str> = []
+    let rows: Vec<ExistingRow> = []
     for line in existing.split("\n") {
         let t = line.trim()
         if t.len() > 0 {
@@ -739,18 +937,35 @@ fn collect_ids(existing: str) -> Vec<str> {
                 std.json.Bad { .. } => .None,
             }
             if id is .Some(v) {
+                let toks: Vec<u64> = []
+                if threshold > 0.0 {
+                    let code: Option<str> = try {
+                        cur.opt_str("code")?
+                    } catch {
+                        std.json.Bad { .. } => .None,
+                    }
+                    if code is .Some(c) {
+                        toks = code_tokens(c.clone())
+                    }
+                }
                 ids.push(v.clone())
+                rows.push(ExistingRow { id: v.clone(), tokens: toks })
             }
         }
     }
-    ids
+    CategoryRows { ids, rows }
 }
 
 /// Append valid records to `<out_dir>/<category>.jsonl` in one pass per
 /// category. Duplicate ids (already in the file or repeated within the batch)
-/// are refused; outcomes are returned aligned with `records`.
-pub fn append_records(out_dir: str, records: Vec<Record>) -> Vec<AppendOutcome> needs { std.sys.Fs } fails { Failure } {
-    make_dir_all(out_dir)?
+/// and near-duplicate code (Jaccard similarity >= `threshold`, 0 disables) are
+/// refused; outcomes are returned aligned with `records`. Each category file
+/// is read, checked and rewritten under an exclusive advisory lock, so
+/// concurrent agents appending to the same category never lose rows.
+pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64) -> Vec<AppendOutcome> needs { std.sys.Fs, std.sys.Clock } fails { Failure } {
+    ensure_dir(out_dir)?
+    let locks_dir = std.path.join(out_dir, ".locks")
+    ensure_dir(locks_dir)?
     let outcomes: Vec<AppendOutcome> = []
     let i = 0
     while i < records.len() {
@@ -779,8 +994,10 @@ pub fn append_records(out_dir: str, records: Vec<Record>) -> Vec<AppendOutcome> 
     let k = 0
     while k < cats.len() {
         let path = std.path.join(out_dir, "${cats[k]}.jsonl")
+        let lock_fd = lock_exclusive(std.path.join(locks_dir, "${cats[k]}.lock"))?
+        defer unlock_fd(move lock_fd)
         let existing = if path_exists(path) { read_text_file(path)? } else { "" }
-        let known = collect_ids(existing)
+        let known = collect_rows(existing, threshold)
         let added: Vec<str> = []
         let extra = ""
         let gi = 0
@@ -788,13 +1005,20 @@ pub fn append_records(out_dir: str, records: Vec<Record>) -> Vec<AppendOutcome> 
             let ri = groups[k][gi]
             let id = records[ri].id.clone()
             let cat = records[ri].category.clone()
-            if ids_contain(known, id) || ids_contain(added, id) {
+            if ids_contain(known.ids, id.clone()) || ids_contain(added, id.clone()) {
                 outcomes[ri] = AppendOutcome { id: id.clone(), category: cat, appended: false, message: "duplicate id ${id} already in ${path}" }
             } else {
-                let line = std.json.encode(records[ri])
-                added.push(id.clone())
-                extra = "${extra}${line}\n"
-                outcomes[ri] = AppendOutcome { id, category: cat, appended: true, message: "" }
+                let tokens: Vec<u64> = if threshold > 0.0 { code_tokens(records[ri].code.clone()) } else { [] }
+                let dup = find_duplicate(tokens.clone(), known.rows, threshold)
+                if dup.len() > 0 {
+                    outcomes[ri] = AppendOutcome { id: id.clone(), category: cat, appended: false, message: dup.clone() }
+                } else {
+                    let line = std.json.encode(records[ri])
+                    added.push(id.clone())
+                    known.rows.push(ExistingRow { id: id.clone(), tokens })
+                    extra = "${extra}${line}\n"
+                    outcomes[ri] = AppendOutcome { id, category: cat, appended: true, message: "" }
+                }
             }
             gi += 1
         }

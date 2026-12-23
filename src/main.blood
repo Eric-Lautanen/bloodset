@@ -24,6 +24,8 @@ validation gates (all must pass before a row is appended):
 
 options:
   --out DIR          dataset directory (default: dataset)
+  --dedupe-threshold F  refuse a draft whose code token set has Jaccard similarity >= F with an
+                     existing row of its category (default 0.90; 0 disables the similarity gate)
   --blood PATH       blood executable (default: BLOOD_BIN, %LOCALAPPDATA%\\\\Programs\\\\Blood\\\\bin\\\\blood.exe, blood)
   --cc PATH          clang used for BLOOD_CC (default: BLOOD_CC, C:\\\\Program Files\\\\LLVM\\\\bin\\\\clang.exe)
   --work DIR         scratch/cache directory (default: <TEMP>/blood-dataset-pipeline)
@@ -32,7 +34,7 @@ options:
   --keep-work        keep the per-group work directory
   --quiet            less output"
 
-pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     try {
         run()?
     } catch {
@@ -57,7 +59,7 @@ fn default_work_root(opts: Options) -> str needs { std.sys.Env } {
     std.path.join(temp, "blood-dataset-pipeline")
 }
 
-pub fn run() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Failure } {
+pub fn run() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } fails { Failure } {
     let args = std.os.args()
     let parsed = parse_args(args)?
     let opts = parsed.0
@@ -114,7 +116,7 @@ pub fn run() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Std
         i += 1
     }
     let outcomes: Vec<AppendOutcome> = if opts.command == "add" {
-        append_records(opts.out, records)?
+        append_records(opts.out, records, opts.dedupe_threshold)?
     } else {
         []
     }
@@ -210,6 +212,21 @@ pub fn parse_args(args: Vec<str>) -> (Options, Vec<str>) fails { Failure } {
                 fail Failure { message: "--work needs a value" }
             }
             opts.work = args[i].clone()
+        } else if a == "--dedupe-threshold" {
+            i += 1
+            if i >= args.len() {
+                fail Failure { message: "--dedupe-threshold needs a value" }
+            }
+            let raw = args[i].clone()
+            let parsed: f64 = try {
+                std.num.parse_f64(raw)?
+            } catch {
+                std.Malformed { .. } => fail Failure { message: "--dedupe-threshold '${raw}' is not a number" },
+            }
+            if parsed < 0.0 || parsed > 1.0 {
+                fail Failure { message: "--dedupe-threshold must be between 0 and 1 (0 disables the similarity gate)" }
+            }
+            opts.dedupe_threshold = parsed
         } else if a == "--no-tests" {
             opts.require_tests = false
         } else if a == "--strict-advice" {
