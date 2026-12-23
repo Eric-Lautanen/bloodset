@@ -248,7 +248,7 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31, 1549 rows)
+## 5. Categories (31, 1547 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -260,7 +260,7 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
 | `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 57 |
 | `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 48 |
 | `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 53 |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 45 |
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 44 |
 | `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 64 |
 | `io_files` | MemFs round-trips, dir listing, path join | 53 |
 | `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 62 |
@@ -273,7 +273,7 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
 | `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 44 |
 | `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 45 |
 | `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 46 |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 41 |
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 40 |
 | `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 42 |
 | `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 40 |
 | `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 45 |
