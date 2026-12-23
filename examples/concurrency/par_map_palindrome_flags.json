@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_palindrome_flags",
+  "title": "Palindrome flags computed in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "palindrome",
+    "strings"
+  ],
+  "prompt": "Write `palindrome_flags(words: Vec<str>) -> Vec<bool> needs { std.tasks.Tasks }` using `std.tasks.par_map` to test each word for being a palindrome (byte comparison from both ends), and `palindrome_count(words: Vec<str>) -> u64` counting the true flags. Test ordering, mixed lists, empty input and call both under `Tasks.Deterministic`.",
+  "body": "priv fn is_pal_word(word: str) -> bool {\n    if word.len() <= 1u64 {\n        return true\n    }\n    let lo = 0u64\n    let hi = word.len() - 1u64\n    while lo < hi {\n        if word.byte(lo) != word.byte(hi) {\n            return false\n        }\n        lo += 1u64\n        hi -= 1u64\n    }\n    true\n}\n\npub fn palindrome_flags(words: Vec<str>) -> Vec<bool> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => is_pal_word(w) }\n}\n\npub fn palindrome_count(words: Vec<str>) -> u64 needs { std.tasks.Tasks } {\n    let n = 0u64\n    for flag in palindrome_flags(words) {\n        if flag {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"level\", \"blood\", \"noon\", \"abc\"]\n        palindrome_flags(words) == [true, false, true, false] && palindrome_count(words) == 2u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"flags preserve input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"level\", \"blood\", \"noon\", \"abc\"]\n        let flags = palindrome_flags(words)\n        assert flags.len() == 4u64\n        assert flags[0] && !flags[1] && flags[2] && !flags[3]\n    }\n}\n\ntest \"single characters and empty strings are palindromes\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"a\", \"\", \"ab\", \"aa\"]\n        let flags = palindrome_flags(words)\n        assert flags[0] && flags[1] && !flags[2] && flags[3]\n    }\n}\n\ntest \"empty input has zero palindromes\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let empty: Vec<str> = []\n        assert palindrome_flags(empty).len() == 0u64\n        assert palindrome_count(empty) == 0u64\n    }\n}\n"
+}

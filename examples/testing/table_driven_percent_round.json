@@ -1,0 +1,14 @@
+{
+  "category": "testing",
+  "slug": "table_driven_percent_round",
+  "title": "Table-driven tests for rounded percentages",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table_driven",
+    "percentage",
+    "rounding"
+  ],
+  "prompt": "Write `percent_round(part: u64, total: u64) -> u64` returning the rounded integer percentage `(part * 100 + total / 2) / total`, and 0 when `total` is 0. Test with a table of `(part, expected)` pairs for `total = 8`, plus other totals and the zero-total case. Call it from `main`.",
+  "body": "pub fn percent_round(part: u64, total: u64) -> u64 {\n    if total == 0u64 {\n        return 0u64\n    }\n    (part * 100u64 + total / 2u64) / total\n}\n\npub fn main() -> u8 {\n    if percent_round(1u64, 3u64) == 33u64 && percent_round(2u64, 3u64) == 67u64 && percent_round(5u64, 0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"table of eighths rounds half up\" {\n    let cases: Vec<(u64, u64)> = [\n        (0u64, 0u64),\n        (1u64, 13u64),\n        (2u64, 25u64),\n        (3u64, 38u64),\n        (4u64, 50u64),\n        (5u64, 63u64),\n        (6u64, 75u64),\n        (7u64, 88u64),\n        (8u64, 100u64),\n    ]\n    for c in cases {\n        assert percent_round(c.0, 8u64) == c.1\n    }\n}\n\ntest \"thirds round to thirty three and sixty seven\" {\n    assert percent_round(1u64, 3u64) == 33u64\n    assert percent_round(2u64, 3u64) == 67u64\n    assert percent_round(3u64, 3u64) == 100u64\n}\n\ntest \"zero total returns zero\" {\n    assert percent_round(0u64, 0u64) == 0u64\n    assert percent_round(7u64, 0u64) == 0u64\n}\n"
+}

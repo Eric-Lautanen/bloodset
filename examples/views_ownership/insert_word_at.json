@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "insert_word_at",
+  "title": "Insert an owned string into a mutable vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "mut",
+    "vec",
+    "insert"
+  ],
+  "prompt": "Write `insert_word(mut words: Vec<str>, index: u64, move word: str) -> bool` that inserts `word` at `index` with `Vec.insert`, returning true on success and false when the index is out of range (the failure is `std.NotFound`). Test inserting at the start, middle and end, out-of-range indexes leaving the vector unchanged, and call it from `main`.",
+  "body": "pub fn insert_word(mut words: Vec<str>, index: u64, move word: str) -> bool {\n    try {\n        words.insert(index, move word)?\n        true\n    } catch {\n        std.NotFound { .. } => false,\n    }\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"alpha\", \"gamma\"]\n    if insert_word(mut words, 1u64, \"beta\") && words == [\"alpha\", \"beta\", \"gamma\"] { 0u8 } else { 1u8 }\n}\n\ntest \"inserting at the middle keeps order\" {\n    let words: Vec<str> = [\"a\", \"c\"]\n    assert insert_word(mut words, 1u64, \"b\")\n    assert words.len() == 3u64\n    assert words[0] == \"a\" && words[1] == \"b\" && words[2] == \"c\"\n}\n\ntest \"inserting at the start and end\" {\n    let words: Vec<str> = [\"middle\"]\n    assert insert_word(mut words, 0u64, \"first\")\n    assert insert_word(mut words, 2u64, \"last\")\n    assert words == [\"first\", \"middle\", \"last\"]\n}\n\ntest \"out-of-range indexes fail without changing the vector\" {\n    let words: Vec<str> = [\"a\", \"b\"]\n    assert !insert_word(mut words, 5u64, \"x\")\n    assert words.len() == 2u64\n    assert words[0] == \"a\" && words[1] == \"b\"\n}\n\ntest \"inserting into an empty vector works at index zero\" {\n    let words: Vec<str> = []\n    assert insert_word(mut words, 0u64, \"only\")\n    assert words.len() == 1u64 && words[0] == \"only\"\n}\n"
+}

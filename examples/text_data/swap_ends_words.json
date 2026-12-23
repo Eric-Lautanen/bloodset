@@ -1,0 +1,14 @@
+{
+  "category": "text_data",
+  "slug": "swap_ends_words",
+  "title": "Swap the first and last word of a sentence",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "words",
+    "split",
+    "join"
+  ],
+  "prompt": "Write `swap_ends_words(text: str) -> str` that splits `text` on spaces, drops empty tokens, returns the single word or empty string unchanged when there are fewer than two words, and otherwise joins the words with the first and last swapped. Test two words, three words, extra spaces and empty input.",
+  "body": "pub fn swap_ends_words(text: str) -> str {\n    let words: Vec<str> = []\n    for part in text.split(\" \") {\n        let t = part.trim().clone()\n        if t.len() > 0u64 {\n            words.push(t)\n        }\n    }\n    let n = words.len()\n    if n == 0u64 {\n        return \"\"\n    }\n    if n == 1u64 {\n        return words[0].clone()\n    }\n    let out: Vec<str> = []\n    out.push(words[n - 1u64].clone())\n    let i = 1u64\n    while i + 1u64 < n {\n        out.push(words[i].clone())\n        i += 1u64\n    }\n    out.push(words[0].clone())\n    std.text.join(out, \" \")\n}\n\npub fn main() -> u8 {\n    if swap_ends_words(\"one two three\") == \"three two one\" && swap_ends_words(\"solo\") == \"solo\" && swap_ends_words(\"\") == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"first and last words trade places\" {\n    assert swap_ends_words(\"one two three\") == \"three two one\"\n    assert swap_ends_words(\"hello world\") == \"world hello\"\n    assert swap_ends_words(\"a b c d\") == \"d b c a\"\n}\n\ntest \"single words and empty input are unchanged\" {\n    assert swap_ends_words(\"solo\") == \"solo\"\n    assert swap_ends_words(\"\") == \"\"\n    assert swap_ends_words(\"   \") == \"\"\n}\n\ntest \"extra spaces are normalized to single spaces\" {\n    assert swap_ends_words(\"  red   green  blue  \") == \"blue green red\"\n}\n"
+}

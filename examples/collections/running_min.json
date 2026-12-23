@@ -1,0 +1,14 @@
+{
+  "category": "collections",
+  "slug": "running_min",
+  "title": "Prefix minima of a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "prefix",
+    "min",
+    "vec"
+  ],
+  "prompt": "Write `running_min(xs: Vec<u64>) -> Vec<u64>` returning for each position the smallest value seen so far, and an empty vector for empty input. Test decreasing, increasing, repeated and mixed sequences, and call it from `main`.",
+  "body": "pub fn running_min(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if xs.len() == 0u64 {\n        return out\n    }\n    let best = xs[0]\n    let i = 0u64\n    while i < xs.len() {\n        if xs[i] < best {\n            best = xs[i]\n        }\n        out.push(best)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    if running_min([3u64, 1u64, 2u64]) == [3u64, 1u64, 1u64] && running_min([]).len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"decreasing sequence keeps dropping\" {\n    assert running_min([5u64, 4u64, 3u64, 2u64]) == [5u64, 4u64, 3u64, 2u64]\n}\n\ntest \"increasing sequence stays at the first value\" {\n    assert running_min([1u64, 2u64, 3u64, 4u64]) == [1u64, 1u64, 1u64, 1u64]\n}\n\ntest \"mixed values and duplicates\" {\n    assert running_min([4u64, 2u64, 7u64, 1u64, 9u64]) == [4u64, 2u64, 2u64, 1u64, 1u64]\n    assert running_min([2u64, 2u64, 2u64]) == [2u64, 2u64, 2u64]\n}\n\ntest \"empty input yields empty output\" {\n    let empty: Vec<u64> = []\n    assert running_min(empty).len() == 0u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "algorithms",
+  "slug": "find_missing_number",
+  "title": "Find the missing number in 1..=n",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "missing",
+    "sum",
+    "range"
+  ],
+  "prompt": "Write `find_missing(xs: Vec<u64>, n: u64) -> Option<u64>` for a vector holding `n - 1` distinct numbers from `1..=n`, using the sum formula `n * (n + 1) / 2` to find the missing value. Return `None` when `n` is 0, the length is wrong, or the computed value is outside `1..=n`. Test missing at the start, middle and end, wrong lengths and small cases.",
+  "body": "pub fn find_missing(xs: Vec<u64>, n: u64) -> Option<u64> {\n    if n == 0u64 || xs.len() + 1u64 != n {\n        return Option.None\n    }\n    let total = n * (n + 1u64) / 2u64\n    let sum = 0u64\n    for x in xs {\n        sum += x\n    }\n    if sum >= total {\n        return Option.None\n    }\n    let missing = total - sum\n    if missing >= 1u64 && missing <= n {\n        Option.Some(missing)\n    } else {\n        Option.None\n    }\n}\n\npub fn main() -> u8 {\n    if find_missing([1u64, 2u64, 4u64, 5u64], 5u64) == .Some(3u64) && find_missing([2u64, 3u64, 4u64, 5u64], 5u64) == .Some(1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"missing value at the start, middle and end\" {\n    assert find_missing([2u64, 3u64, 4u64, 5u64], 5u64) == .Some(1u64)\n    assert find_missing([1u64, 2u64, 4u64, 5u64], 5u64) == .Some(3u64)\n    assert find_missing([1u64, 2u64, 3u64, 4u64], 5u64) == .Some(5u64)\n}\n\ntest \"single-element and small cases\" {\n    let empty: Vec<u64> = []\n    assert find_missing(empty, 1u64) == .Some(1u64)\n    assert find_missing([1u64], 2u64) == .Some(2u64)\n    assert find_missing([2u64], 2u64) == .Some(1u64)\n    assert find_missing([1u64, 3u64], 3u64) == .Some(2u64)\n}\n\ntest \"wrong lengths and zero n return None\" {\n    assert find_missing([1u64, 2u64], 5u64) is .None\n    assert find_missing([1u64, 2u64, 3u64], 5u64) is .None\n    let empty: Vec<u64> = []\n    assert find_missing(empty, 0u64) is .None\n}\n\ntest \"out-of-range sums are rejected\" {\n    assert find_missing([5u64, 5u64], 3u64) is .None\n    assert find_missing([0u64, 0u64], 3u64) is .None\n}\n"
+}

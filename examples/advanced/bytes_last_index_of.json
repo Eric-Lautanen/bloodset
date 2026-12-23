@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "bytes_last_index_of",
+  "title": "Find the last occurrence of a byte",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "search",
+    "option"
+  ],
+  "prompt": "Write `last_index_of(data: [u8], needle: u8) -> Option<u64>` scanning from the end and returning the highest index whose byte equals `needle`, plus `has_byte(data: [u8], needle: u8) -> bool`. Test repeated bytes, absent bytes, single-byte slices and empty input.",
+  "body": "pub fn last_index_of(data: [u8], needle: u8) -> Option<u64> {\n    let i = data.len()\n    while i > 0u64 {\n        i -= 1u64\n        if data[i] == needle {\n            return Option.Some(i)\n        }\n    }\n    Option.None\n}\n\npub fn has_byte(data: [u8], needle: u8) -> bool {\n    last_index_of(data, needle) is .Some(_)\n}\n\npub fn main() -> u8 {\n    let data: [u8] = \"banana\"\n    if last_index_of(data, 'a') == .Some(5u64) && last_index_of(data, 'z') is .None && has_byte(data, 'n') { 0u8 } else { 1u8 }\n}\n\ntest \"the last matching index is returned\" {\n    let data: [u8] = \"banana\"\n    assert last_index_of(data, 'a') == .Some(5u64)\n    assert last_index_of(data, 'b') == .Some(0u64)\n    assert last_index_of(data, 'n') == .Some(4u64)\n}\n\ntest \"absent bytes return None\" {\n    let data: [u8] = \"banana\"\n    assert last_index_of(data, 'z') is .None\n    assert !has_byte(data, 'z')\n}\n\ntest \"single-byte and empty slices\" {\n    let one: [u8] = \"x\"\n    assert last_index_of(one, 'x') == .Some(0u64)\n    let empty: [u8] = \"\"\n    assert last_index_of(empty, 'x') is .None\n    assert !has_byte(empty, 'x')\n}\n"
+}

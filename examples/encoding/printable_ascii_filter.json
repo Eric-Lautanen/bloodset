@@ -1,0 +1,14 @@
+{
+  "category": "encoding",
+  "slug": "printable_ascii_filter",
+  "title": "Filter text down to printable ASCII",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "ascii",
+    "filter",
+    "bytes"
+  ],
+  "prompt": "Write `printable_ascii(text: str) -> str` keeping only bytes in the range 32 through 126 inclusive, and `dropped_count(text: str) -> u64` counting the bytes removed. Test tabs and newlines, non-ASCII bytes, spaces, empty input and already-clean text.",
+  "body": "pub fn printable_ascii(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 32u8 && b <= 126u8 {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn dropped_count(text: str) -> u64 {\n    let kept = printable_ascii(text).len()\n    text.len() - kept\n}\n\npub fn main() -> u8 {\n    if printable_ascii(\"a\\tb\\nc\") == \"abc\" && dropped_count(\"a\\tb\\nc\") == 2u64 && printable_ascii(\"hi there!\") == \"hi there!\" { 0u8 } else { 1u8 }\n}\n\ntest \"tabs and newlines are dropped\" {\n    assert printable_ascii(\"a\\tb\\nc\") == \"abc\"\n    assert dropped_count(\"a\\tb\\nc\") == 2u64\n    assert printable_ascii(\"\\r\\n\") == \"\"\n}\n\ntest \"spaces and punctuation are kept\" {\n    assert printable_ascii(\"hi there!\") == \"hi there!\"\n    assert dropped_count(\"hi there!\") == 0u64\n    assert printable_ascii(\"~\") == \"~\"\n}\n\ntest \"non-ASCII bytes are dropped\" {\n    let text = \"a\\u{e9}b\"\n    assert text.len() == 4u64\n    assert printable_ascii(text) == \"ab\"\n    assert dropped_count(text) == 2u64\n}\n\ntest \"empty input keeps nothing and drops nothing\" {\n    assert printable_ascii(\"\") == \"\"\n    assert dropped_count(\"\") == 0u64\n}\n"
+}

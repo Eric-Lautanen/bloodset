@@ -1,0 +1,14 @@
+{
+  "category": "basics",
+  "slug": "duration_parts",
+  "title": "Split seconds into days, hours, minutes and seconds",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "time",
+    "division",
+    "tuple"
+  ],
+  "prompt": "Write `duration_parts(seconds: u64) -> (u64, u64, u64, u64)` returning days, hours, minutes and seconds. Test zero, values under a minute, exact boundaries, a full day plus a second and a large duration.",
+  "body": "pub fn duration_parts(seconds: u64) -> (u64, u64, u64, u64) {\n    let left = seconds\n    let days = left / 86400u64\n    left = left % 86400u64\n    let hours = left / 3600u64\n    left = left % 3600u64\n    let minutes = left / 60u64\n    let secs = left % 60u64\n    (days, hours, minutes, secs)\n}\n\npub fn main() -> u8 {\n    let (d, h, m, s) = duration_parts(90061u64)\n    if d == 1u64 && h == 1u64 && m == 1u64 && s == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero and small durations\" {\n    let (d, h, m, s) = duration_parts(0u64)\n    assert d == 0u64 && h == 0u64 && m == 0u64 && s == 0u64\n    let (d2, h2, m2, s2) = duration_parts(59u64)\n    assert d2 == 0u64 && h2 == 0u64 && m2 == 0u64 && s2 == 59u64\n}\n\ntest \"minute and hour boundaries\" {\n    let (d, h, m, s) = duration_parts(60u64)\n    assert d == 0u64 && h == 0u64 && m == 1u64 && s == 0u64\n    let (d2, h2, m2, s2) = duration_parts(3661u64)\n    assert d2 == 0u64 && h2 == 1u64 && m2 == 1u64 && s2 == 1u64\n}\n\ntest \"a day plus one second\" {\n    let (d, h, m, s) = duration_parts(86401u64)\n    assert d == 1u64 && h == 0u64 && m == 0u64 && s == 1u64\n}\n\ntest \"large durations keep all components\" {\n    let (d, h, m, s) = duration_parts(90061u64)\n    assert d == 1u64 && h == 1u64 && m == 1u64 && s == 1u64\n    let (d2, h2, m2, s2) = duration_parts(86400u64 * 10u64 + 3661u64)\n    assert d2 == 10u64 && h2 == 1u64 && m2 == 1u64 && s2 == 1u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "services",
+  "slug": "stdio_word_count",
+  "title": "Count words from stdin lines",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "capture",
+    "words"
+  ],
+  "prompt": "Read stdin lines with `std.io.StdinLineReader` under `Stdio.Capture`, count whitespace-separated words on each trimmed line, write `words=N` to stdout and return the total. Test multiple lines, blank lines, extra spaces and empty input.",
+  "body": "priv fn words_on_line(line: str) -> u64 {\n    let n = 0u64\n    for part in line.split(\" \") {\n        if part.trim().len() > 0u64 {\n            n += 1u64\n        }\n    }\n    n\n}\n\npriv fn count_words() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let total = 0u64\n    while reader.next_line()? is .Some(line) {\n        total += words_on_line(line.trim())\n    }\n    std.sys.Stdio.write_out(\"words=${total}\\n\")?\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"one two\\nthree\\n\")\n            count_words()? == 3u64 && std.sys.Stdio.Capture.stdout_text()? == \"words=3\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"words across lines are counted\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"alpha beta\\ngamma\\n\")\n        let n = count_words()?\n        assert n == 3u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"words=3\\n\"\n    }\n}\n\ntest \"blank lines and extra spaces add nothing\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"  one   two  \\n\\n   \\nthree\\n\")\n        let n = count_words()?\n        assert n == 3u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"words=3\\n\"\n    }\n}\n\ntest \"empty input reports zero words\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        let n = count_words()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"words=0\\n\"\n    }\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "bit_palindrome_check",
+  "title": "Check whether a number's bits read the same both ways",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bits",
+    "palindrome",
+    "u64"
+  ],
+  "prompt": "Write `bit_palindrome(x: u64) -> bool` checking whether the significant binary digits of `x` (no leading zeros) form a palindrome. Zero and one return true. Test small palindromes, near misses, powers of two and multi-byte values, and call it from `main`.",
+  "body": "pub fn bit_palindrome(x: u64) -> bool {\n    if x <= 1u64 {\n        return true\n    }\n    let hi = 63u64\n    while hi > 0u64 && ((x >> hi) & 1u64) == 0u64 {\n        hi -= 1u64\n    }\n    let lo = 0u64\n    let h = hi\n    while lo < h {\n        if ((x >> lo) & 1u64) != ((x >> h) & 1u64) {\n            return false\n        }\n        lo += 1u64\n        h -= 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if bit_palindrome(0u64) && bit_palindrome(5u64) && !bit_palindrome(4u64) && bit_palindrome(9u64) { 0u8 } else { 1u8 }\n}\n\ntest \"small palindromes and near misses\" {\n    assert bit_palindrome(0u64)\n    assert bit_palindrome(1u64)\n    assert bit_palindrome(3u64)\n    assert !bit_palindrome(2u64)\n    assert bit_palindrome(5u64)\n    assert !bit_palindrome(6u64)\n    assert bit_palindrome(7u64)\n    assert !bit_palindrome(8u64)\n}\n\ntest \"multi-bit palindromes\" {\n    assert bit_palindrome(9u64)\n    assert !bit_palindrome(10u64)\n    assert bit_palindrome(15u64)\n    assert !bit_palindrome(16u64)\n    assert bit_palindrome(27u64)\n    assert !bit_palindrome(29u64)\n}\n\ntest \"powers of two only pass when they are one or zero\" {\n    let p = 1u64\n    let i = 0u64\n    while i < 10u64 {\n        if p == 1u64 {\n            assert bit_palindrome(p)\n        } else {\n            assert !bit_palindrome(p)\n        }\n        p = p * 2u64\n        i += 1u64\n    }\n}\n"
+}

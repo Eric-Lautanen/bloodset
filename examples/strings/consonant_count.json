@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "consonant_count",
+  "title": "Count consonants in ASCII text",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "letters",
+    "count",
+    "ascii"
+  ],
+  "prompt": "Write `consonant_count(text: str) -> u64` counting ASCII letters that are not vowels (a, e, i, o, u in either case), treating `y` as a consonant and ignoring digits, spaces and punctuation. Test words with vowels, all-vowel text, mixed punctuation and empty input.",
+  "body": "pub fn consonant_count(text: str) -> u64 {\n    let count = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let lower = if b >= 'A' && b <= 'Z' {\n            b + 32u8\n        } else {\n            b\n        }\n        if lower >= 'a' && lower <= 'z' {\n            if lower != 'a' && lower != 'e' && lower != 'i' && lower != 'o' && lower != 'u' {\n                count += 1u64\n            }\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if consonant_count(\"hello\") == 3u64 && consonant_count(\"AEIOU\") == 0u64 && consonant_count(\"Blood\") == 3u64 && consonant_count(\"rhythm\") == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"letters that are not vowels count\" {\n    assert consonant_count(\"hello\") == 3u64\n    assert consonant_count(\"Blood\") == 3u64\n    assert consonant_count(\"xyz\") == 3u64\n}\n\ntest \"vowels and uppercase vowels are ignored\" {\n    assert consonant_count(\"AEIOU\") == 0u64\n    assert consonant_count(\"aeiou\") == 0u64\n    assert consonant_count(\"\") == 0u64\n}\n\ntest \"y counts as a consonant and non-letters are ignored\" {\n    assert consonant_count(\"rhythm\") == 6u64\n    assert consonant_count(\"abc 123 !@#\") == 2u64\n    assert consonant_count(\"a-b-c\") == 2u64\n}\n"
+}

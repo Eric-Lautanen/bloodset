@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "channel_switcher",
+  "title": "Cycle a color channel selector",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "cycle",
+    "state",
+    "button"
+  ],
+  "prompt": "Build a channel switcher: `Msg { Next }`, `State { channel }` with values 0..2, `apply` cycling 0 to 1 to 2 to 0, and `channel_name(s) -> str` returning `Red`, `Green` or `Blue`. Draw the current channel and a Next button, call the helpers from `main`, and test the cycle, labels and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Next }\n\n@derive(Copy)\npub struct State { pub channel: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => {\n            if s.channel >= 2u64 {\n                s.channel = 0u64\n            } else {\n                s.channel += 1u64\n            }\n        },\n    }\n}\n\npub fn channel_name(s: State) -> str {\n    if s.channel == 0u64 {\n        \"Red\"\n    } else if s.channel == 1u64 {\n        \"Green\"\n    } else {\n        \"Blue\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"channel\", \"Channel: ${channel_name(s)}\", ui.StyleId.none())\n        v.button(\"next\", \"Next channel\", .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { channel: 0u64 }\n    apply(mut s, .Next)\n    apply(mut s, .Next)\n    if s.channel == 2u64 && channel_name(s) == \"Blue\" { 0u8 } else { 1u8 }\n}\n\ntest \"apply cycles through all three channels\" {\n    let s = State { channel: 0u64 }\n    apply(mut s, .Next)\n    assert s.channel == 1u64 && channel_name(s) == \"Green\"\n    apply(mut s, .Next)\n    assert s.channel == 2u64 && channel_name(s) == \"Blue\"\n    apply(mut s, .Next)\n    assert s.channel == 0u64 && channel_name(s) == \"Red\"\n}\n\ntest \"out-of-range channel values clamp to Blue\" {\n    assert channel_name(State { channel: 9u64 }) == \"Blue\"\n}\n\ntest \"the switcher renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { channel: 1u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

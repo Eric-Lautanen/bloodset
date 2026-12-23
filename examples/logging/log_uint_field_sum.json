@@ -1,0 +1,14 @@
+{
+  "category": "logging",
+  "slug": "log_uint_field_sum",
+  "title": "Sum unsigned integer log fields",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "sum",
+    "match"
+  ],
+  "prompt": "Write `sum_uint_fields(fields: Vec<std.log.Field>) -> u64` that adds the values of all `.Uint` fields and ignores other field kinds. Test a mix of kinds, an empty list, only unsigned fields and zero values, and call it from `main`.",
+  "body": "pub fn sum_uint_fields(fields: Vec<std.log.Field>) -> u64 {\n    let total = 0u64\n    for f in fields {\n        let v = match f {\n            .Uint(_, n) => n,\n            .Str(_, _) => 0u64,\n            .Int(_, _) => 0u64,\n            .Float(_, _) => 0u64,\n            .Bool(_, _) => 0u64,\n        }\n        total += v\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [.Uint(\"bytes\", 120u64), .Str(\"path\", \"/tmp\"), .Uint(\"count\", 3u64)]\n    if sum_uint_fields(fields) == 123u64 { 0u8 } else { 1u8 }\n}\n\ntest \"unsigned fields are summed\" {\n    let fields: Vec<std.log.Field> = [.Uint(\"a\", 5u64), .Uint(\"b\", 7u64), .Uint(\"c\", 8u64)]\n    assert sum_uint_fields(fields) == 20u64\n}\n\ntest \"other field kinds are ignored\" {\n    let fields: Vec<std.log.Field> = [.Str(\"method\", \"GET\"), .Int(\"delta\", -4i64), .Float(\"ratio\", 0.5f64), .Bool(\"cached\", true), .Uint(\"status\", 200u64)]\n    assert sum_uint_fields(fields) == 200u64\n}\n\ntest \"empty list and zero values\" {\n    let none: Vec<std.log.Field> = []\n    assert sum_uint_fields(none) == 0u64\n    let zeros: Vec<std.log.Field> = [.Uint(\"x\", 0u64), .Uint(\"y\", 0u64)]\n    assert sum_uint_fields(zeros) == 0u64\n}\n"
+}

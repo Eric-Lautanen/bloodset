@@ -1,0 +1,14 @@
+{
+  "category": "algorithms",
+  "slug": "count_inversions",
+  "title": "Count inversions in a sequence",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "inversions",
+    "pairs",
+    "quadratic"
+  ],
+  "prompt": "Write `count_inversions(xs: Vec<u64>) -> u64` counting pairs `(i, j)` with `i < j` and `xs[i] > xs[j]` using a simple nested scan, and `is_sorted_ascending(xs: Vec<u64>) -> bool` returning whether there are no inversions. Test sorted, reversed, duplicates and short inputs, and call both from `main`.",
+  "body": "pub fn count_inversions(xs: Vec<u64>) -> u64 {\n    let count = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        let j = i + 1u64\n        while j < xs.len() {\n            if xs[i] > xs[j] {\n                count += 1u64\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn is_sorted_ascending(xs: Vec<u64>) -> bool {\n    count_inversions(xs) == 0u64\n}\n\npub fn main() -> u8 {\n    if count_inversions([3u64, 1u64, 2u64]) == 2u64 && is_sorted_ascending([1u64, 2u64, 2u64]) && !is_sorted_ascending([2u64, 1u64]) { 0u8 } else { 1u8 }\n}\n\ntest \"small inversions\" {\n    assert count_inversions([2u64, 1u64]) == 1u64\n    assert count_inversions([3u64, 1u64, 2u64]) == 2u64\n    assert count_inversions([3u64, 2u64, 1u64]) == 3u64\n}\n\ntest \"reversed sequences have every pair inverted\" {\n    assert count_inversions([4u64, 3u64, 2u64, 1u64]) == 6u64\n    assert count_inversions([5u64, 4u64, 3u64, 2u64, 1u64]) == 10u64\n}\n\ntest \"sorted and duplicate values are not inversions\" {\n    assert count_inversions([1u64, 2u64, 3u64]) == 0u64\n    assert count_inversions([1u64, 1u64, 1u64]) == 0u64\n    assert count_inversions([2u64, 1u64, 1u64]) == 2u64\n}\n\ntest \"empty and single-element inputs\" {\n    let empty: Vec<u64> = []\n    assert count_inversions(empty) == 0u64\n    assert is_sorted_ascending(empty)\n    assert count_inversions([7u64]) == 0u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "time_math",
+  "slug": "month_name",
+  "title": "Month number to lowercase name",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "calendar",
+    "month",
+    "match"
+  ],
+  "prompt": "Write `month_name(month: u64) -> str` returning the lowercase English month name for 1 through 12 and `\"invalid\"` otherwise, plus `is_quarter_start(month: u64) -> bool` for January, April, July and October. Test all twelve months, out-of-range values and the quarter starts.",
+  "body": "pub fn month_name(month: u64) -> str {\n    if month == 1u64 {\n        \"january\"\n    } else if month == 2u64 {\n        \"february\"\n    } else if month == 3u64 {\n        \"march\"\n    } else if month == 4u64 {\n        \"april\"\n    } else if month == 5u64 {\n        \"may\"\n    } else if month == 6u64 {\n        \"june\"\n    } else if month == 7u64 {\n        \"july\"\n    } else if month == 8u64 {\n        \"august\"\n    } else if month == 9u64 {\n        \"september\"\n    } else if month == 10u64 {\n        \"october\"\n    } else if month == 11u64 {\n        \"november\"\n    } else if month == 12u64 {\n        \"december\"\n    } else {\n        \"invalid\"\n    }\n}\n\npub fn is_quarter_start(month: u64) -> bool {\n    month == 1u64 || month == 4u64 || month == 7u64 || month == 10u64\n}\n\npub fn main() -> u8 {\n    if month_name(1u64) == \"january\" && month_name(12u64) == \"december\" && month_name(13u64) == \"invalid\" && is_quarter_start(4u64) && !is_quarter_start(5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"every month maps to its name\" {\n    assert month_name(1u64) == \"january\"\n    assert month_name(2u64) == \"february\"\n    assert month_name(3u64) == \"march\"\n    assert month_name(4u64) == \"april\"\n    assert month_name(5u64) == \"may\"\n    assert month_name(6u64) == \"june\"\n    assert month_name(7u64) == \"july\"\n    assert month_name(8u64) == \"august\"\n    assert month_name(9u64) == \"september\"\n    assert month_name(10u64) == \"october\"\n    assert month_name(11u64) == \"november\"\n    assert month_name(12u64) == \"december\"\n}\n\ntest \"out-of-range months are invalid\" {\n    assert month_name(0u64) == \"invalid\"\n    assert month_name(13u64) == \"invalid\"\n    assert month_name(100u64) == \"invalid\"\n}\n\ntest \"quarter starts are months one, four, seven and ten\" {\n    assert is_quarter_start(1u64)\n    assert !is_quarter_start(2u64)\n    assert is_quarter_start(4u64)\n    assert !is_quarter_start(6u64)\n    assert is_quarter_start(7u64)\n    assert is_quarter_start(10u64)\n    assert !is_quarter_start(12u64)\n}\n"
+}
