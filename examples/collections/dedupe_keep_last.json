@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "dedupe_keep_last",
+  "title": "Remove duplicates keeping the last occurrence",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "dedupe",
+    "order"
+  ],
+  "prompt": "Write `dedupe_keep_last(xs: Vec<u64>) -> Vec<u64>` returning each distinct value once at the position of its last occurrence, preserving the relative order of those last occurrences. Test repeated values, all-equal input, distinct input and empty input.",
+  "body": "pub fn dedupe_keep_last(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < xs.len() {\n        let x = xs[i]\n        let later = false\n        let j = i + 1u64\n        while j < xs.len() {\n            if xs[j] == x {\n                later = true\n            }\n            j += 1u64\n        }\n        if !later {\n            out.push(x)\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 1u64, 3u64, 2u64]\n    if dedupe_keep_last(xs) == [1u64, 3u64, 2u64] { 0u8 } else { 1u8 }\n}\n\ntest \"the last occurrence determines the position\" {\n    let xs: Vec<u64> = [1u64, 2u64, 1u64, 3u64, 2u64]\n    assert dedupe_keep_last(xs) == [1u64, 3u64, 2u64]\n}\n\ntest \"all-equal input keeps one value\" {\n    let xs: Vec<u64> = [7u64, 7u64, 7u64]\n    assert dedupe_keep_last(xs) == [7u64]\n}\n\ntest \"distinct input is unchanged\" {\n    let xs: Vec<u64> = [4u64, 3u64, 2u64, 1u64]\n    assert dedupe_keep_last(xs) == [4u64, 3u64, 2u64, 1u64]\n}\n\ntest \"empty input yields an empty vector\" {\n    let none: Vec<u64> = []\n    assert dedupe_keep_last(none).len() == 0u64\n    let one: Vec<u64> = [9u64]\n    assert dedupe_keep_last(one) == [9u64]\n}\n"
+}

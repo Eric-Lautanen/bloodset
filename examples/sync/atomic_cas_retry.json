@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_cas_retry",
+  "title": "Compare-and-swap loop for even counters",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomic",
+    "compare-exchange"
+  ],
+  "prompt": "Write `increment_if_even(a: std.sync.Atomic<u64>) -> bool` that loads the value, and only when it is even swaps it for the next odd value with `compare_exchange`, retrying on contention; return true when the swap happened. Test even and odd starting values, zero and repeated calls.",
+  "body": "pub fn increment_if_even(a: std.sync.Atomic<u64>) -> bool {\n    let done = false\n    let changed = false\n    while !done {\n        let cur = a.load(.SeqCst)\n        if cur % 2u64 != 0u64 {\n            done = true\n        } else {\n            let (_, ok) = a.compare_exchange(cur, cur + 1u64, .SeqCst, .SeqCst)\n            if ok {\n                changed = true\n                done = true\n            }\n        }\n    }\n    changed\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(4u64)\n    let first = increment_if_even(a)\n    let second = increment_if_even(a)\n    if first && !second && a.load(.SeqCst) == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"even values are incremented once\" {\n    let a = std.sync.Atomic.new(0u64)\n    assert increment_if_even(a)\n    assert a.load(.SeqCst) == 1u64\n    assert !increment_if_even(a)\n    assert a.load(.SeqCst) == 1u64\n}\n\ntest \"odd values are left alone\" {\n    let a = std.sync.Atomic.new(7u64)\n    assert !increment_if_even(a)\n    assert a.load(.SeqCst) == 7u64\n}\n\ntest \"even values keep advancing after being reset\" {\n    let a = std.sync.Atomic.new(10u64)\n    assert increment_if_even(a)\n    assert a.load(.SeqCst) == 11u64\n    a.store(12u64, .SeqCst)\n    assert increment_if_even(a)\n    assert a.load(.SeqCst) == 13u64\n}\n"
+}

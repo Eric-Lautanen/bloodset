@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_append_if_absent",
+  "title": "Append a unique value under a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "dedupe"
+  ],
+  "prompt": "Write `append_if_absent(m: Mutex<Vec<u64>>, value: u64) -> bool` that scans the guarded vector under the lock and appends `value` only when it is not already present, returning true when it was appended. Test new values, duplicates, an empty vector and consuming the mutex afterwards.",
+  "body": "pub fn append_if_absent(m: Mutex<Vec<u64>>, value: u64) -> bool {\n    m.with { mut xs => {\n        let present = false\n        let i = 0u64\n        while i < xs.len() {\n            if xs[i] == value {\n                present = true\n            }\n            i += 1u64\n        }\n        if present {\n            false\n        } else {\n            xs.push(value)\n            true\n        }\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new([1u64, 2u64])\n    let dup = append_if_absent(m, 2u64)\n    let fresh = append_if_absent(m, 3u64)\n    let xs = Mutex.into_inner(move m)\n    if !dup && fresh && xs == [1u64, 2u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"new values are appended at the end\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([4u64, 1u64])\n    assert append_if_absent(m, 9u64)\n    assert append_if_absent(m, 1u64) == false\n    let xs = Mutex.into_inner(move m)\n    assert xs == [4u64, 1u64, 9u64]\n}\n\ntest \"duplicates are rejected\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([7u64])\n    assert !append_if_absent(m, 7u64)\n    assert !append_if_absent(m, 7u64)\n    let xs = Mutex.into_inner(move m)\n    assert xs.len() == 1u64\n}\n\ntest \"an empty vector accepts the first value\" {\n    let empty: Vec<u64> = []\n    let m: Mutex<Vec<u64>> = Mutex.new(empty)\n    assert append_if_absent(m, 5u64)\n    assert !append_if_absent(m, 5u64)\n    let xs = Mutex.into_inner(move m)\n    assert xs == [5u64]\n}\n"
+}

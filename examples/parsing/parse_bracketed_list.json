@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_bracketed_list",
+  "title": "Parse a bracketed comma-separated list",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "list",
+    "brackets"
+  ],
+  "prompt": "Write `parse_bracketed_list(text: str) -> Option<Vec<str>>` that trims `text`, requires it to start with `[` and end with `]`, splits the inside on commas, trims each item and returns `None` for missing brackets or empty items. Test normal lists, empty brackets, whitespace and invalid inputs.",
+  "body": "pub fn parse_bracketed_list(text: str) -> Option<Vec<str>> {\n    let trimmed = text.trim()\n    if trimmed.len() < 2u64 || !trimmed.starts_with(\"[\") || !trimmed.ends_with(\"]\") {\n        return Option.None\n    }\n    let inner = trimmed[1u64..trimmed.len() - 1u64].trim()\n    let out: Vec<str> = []\n    if inner.len() == 0u64 {\n        return Option.Some(out)\n    }\n    for part in inner.split(\",\") {\n        let item = part.trim()\n        if item.len() == 0u64 {\n            return Option.None\n        }\n        out.push(item.clone())\n    }\n    Option.Some(out)\n}\n\npub fn item_count(text: str) -> u64 {\n    match parse_bracketed_list(text) {\n        .Some(items) => items.len(),\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    match parse_bracketed_list(\" [a, b, c] \") {\n        .Some(items) => if items.len() == 3u64 && items[1] == \"b\" && item_count(\"[]\") == 0u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"items are trimmed and keep their order\" {\n    match parse_bracketed_list(\" [a, b, c] \") {\n        .Some(items) => {\n            assert items.len() == 3u64\n            assert items[0] == \"a\" && items[1] == \"b\" && items[2] == \"c\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"empty brackets yield an empty list\" {\n    match parse_bracketed_list(\"[]\") {\n        .Some(items) => assert items.len() == 0u64,\n        .None => assert false,\n    }\n    assert item_count(\"[  ]\") == 0u64\n}\n\ntest \"missing brackets and empty items return None\" {\n    assert parse_bracketed_list(\"a, b\") is .None\n    assert parse_bracketed_list(\"[a, b\") is .None\n    assert parse_bracketed_list(\"a, b]\") is .None\n    assert parse_bracketed_list(\"[a, , b]\") is .None\n    assert parse_bracketed_list(\"\") is .None\n    assert item_count(\"[a, , b]\") == 0u64\n}\n"
+}

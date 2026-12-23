@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "first_missing_positive",
+  "title": "Smallest positive integer missing from a list",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "sorting",
+    "search"
+  ],
+  "prompt": "Write `first_missing_positive(xs: Vec<u64>) -> u64` that sorts a copy of the values and scans upward from 1 to find the smallest positive integer not present. Test gaps, duplicates, zero values, sorted and unsorted input and empty vectors.",
+  "body": "pub fn first_missing_positive(xs: Vec<u64>) -> u64 {\n    let sorted: Vec<u64> = []\n    for x in xs {\n        sorted.push(x)\n    }\n    sorted.sort()\n    let want = 1u64\n    let i = 0u64\n    while i < sorted.len() {\n        if sorted[i] == want {\n            want += 1u64\n        }\n        i += 1u64\n    }\n    want\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3u64, 4u64, 0u64]\n    if first_missing_positive(xs) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"gaps are found in unsorted input\" {\n    let xs: Vec<u64> = [3u64, 4u64, 0u64]\n    assert first_missing_positive(xs) == 1u64\n    let more: Vec<u64> = [1u64, 2u64, 4u64]\n    assert first_missing_positive(more) == 3u64\n}\n\ntest \"duplicates are skipped\" {\n    let xs: Vec<u64> = [1u64, 1u64, 2u64]\n    assert first_missing_positive(xs) == 3u64\n    let again: Vec<u64> = [2u64, 2u64, 1u64]\n    assert first_missing_positive(again) == 3u64\n}\n\ntest \"complete sequences report the next value\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    assert first_missing_positive(xs) == 4u64\n    let empty: Vec<u64> = []\n    assert first_missing_positive(empty) == 1u64\n}\n\ntest \"values starting above one\" {\n    let xs: Vec<u64> = [5u64, 6u64, 7u64]\n    assert first_missing_positive(xs) == 1u64\n    let mixed: Vec<u64> = [1u64, 3u64, 2u64, 5u64]\n    assert first_missing_positive(mixed) == 4u64\n}\n"
+}

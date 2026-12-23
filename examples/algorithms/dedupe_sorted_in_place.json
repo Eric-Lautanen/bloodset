@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "dedupe_sorted_in_place",
+  "title": "Deduplicate a sorted vector in place",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "sorting",
+    "in-place"
+  ],
+  "prompt": "Write `dedupe_sorted(mut xs: Vec<u64>) -> u64` that compacts a sorted vector in place using a write index, removes the trailing duplicates with `pop`, and returns the new length. Test repeated runs, all-equal input, already-unique input and empty vectors.",
+  "body": "pub fn dedupe_sorted(mut xs: Vec<u64>) -> u64 {\n    if xs.len() == 0u64 {\n        return 0u64\n    }\n    let write = 1u64\n    let read = 1u64\n    while read < xs.len() {\n        if xs[read] != xs[write - 1u64] {\n            xs[write] = xs[read]\n            write += 1u64\n        }\n        read += 1u64\n    }\n    while xs.len() > write {\n        let _ = xs.pop() catch {\n            std.NotFound { .. } => 0u64,\n        }\n    }\n    write\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 1u64, 2u64, 2u64, 2u64, 3u64]\n    let n = dedupe_sorted(mut xs)\n    if n == 3u64 && xs == [1u64, 2u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"runs collapse to a single value\" {\n    let xs: Vec<u64> = [1u64, 1u64, 2u64, 2u64, 2u64, 3u64]\n    let n = dedupe_sorted(mut xs)\n    assert n == 3u64\n    assert xs == [1u64, 2u64, 3u64]\n}\n\ntest \"all-equal input keeps one element\" {\n    let xs: Vec<u64> = [5u64, 5u64, 5u64, 5u64]\n    let n = dedupe_sorted(mut xs)\n    assert n == 1u64\n    assert xs == [5u64]\n}\n\ntest \"already-unique input is unchanged\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    let n = dedupe_sorted(mut xs)\n    assert n == 3u64\n    assert xs == [1u64, 2u64, 3u64]\n}\n\ntest \"empty input returns zero\" {\n    let empty: Vec<u64> = []\n    assert dedupe_sorted(mut empty) == 0u64\n    let one: Vec<u64> = [9u64]\n    assert dedupe_sorted(mut one) == 1u64\n}\n"
+}

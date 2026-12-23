@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_above_count",
+  "title": "Count values above a threshold in parallel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "threshold"
+  ],
+  "prompt": "Using `std.tasks.par_map`, write `flags_above(xs: Vec<u64>, threshold: u64) -> Vec<u64> needs { std.tasks.Tasks }` mapping each value to 1 when it is at or above `threshold` and 0 otherwise, and `count_above(xs: Vec<u64>, threshold: u64) -> u64` summing those flags. Test with `std.tasks.Tasks.Deterministic` for ordering, counts and empty input.",
+  "body": "pub fn flags_above(xs: Vec<u64>, threshold: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs) { x => if x >= threshold { 1u64 } else { 0u64 } }\n}\n\npub fn count_above(xs: Vec<u64>, threshold: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for f in flags_above(xs, threshold) {\n        total += f\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1u64, 5u64, 9u64, 12u64]\n        let out = flags_above(xs, 5u64)\n        let more: Vec<u64> = [1u64, 5u64, 9u64, 12u64]\n        out == [0u64, 1u64, 1u64, 1u64] && count_above(more, 5u64) == 3u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"flags keep input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [3u64, 8u64, 2u64, 10u64]\n        assert flags_above(xs, 8u64) == [0u64, 1u64, 0u64, 1u64]\n    }\n}\n\ntest \"count_above counts matching values\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1u64, 5u64, 9u64, 12u64]\n        assert count_above(xs, 5u64) == 3u64\n        let low: Vec<u64> = [1u64, 5u64, 9u64, 12u64]\n        assert count_above(low, 0u64) == 4u64\n    }\n}\n\ntest \"empty input yields no flags\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert flags_above(none, 3u64).len() == 0u64\n        let more: Vec<u64> = []\n        assert count_above(more, 3u64) == 0u64\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_numbered_items",
+  "title": "Parse numbered list items",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "list",
+    "numbers"
+  ],
+  "prompt": "Write `parse_numbered_items(text: str) -> Vec<str>` that scans lines, keeps those starting with one or more digits followed by a dot, and returns the trimmed text after the dot, skipping empty items. Test multi-digit numbers, tight spacing, blank lines, non-numbered lines and empty input.",
+  "body": "pub fn parse_numbered_items(text: str) -> Vec<str> {\n    let out: Vec<str> = []\n    for raw in text.split(\"\\n\") {\n        let line = raw.trim()\n        if line.len() > 0u64 {\n            let i = 0u64\n            let digits = 0u64\n            while i < line.len() && line.byte(i) >= 48u8 && line.byte(i) <= 57u8 {\n                digits += 1u64\n                i += 1u64\n            }\n            if digits > 0u64 && i < line.len() && line[i..i + 1u64] == \".\" {\n                let item = line[i + 1u64..line.len()].trim()\n                if item.len() > 0u64 {\n                    out.push(item.clone())\n                }\n            }\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let items = parse_numbered_items(\"1. first\\n2. second\\n10. tenth\\n\")\n    if items.len() == 3u64 && items[1] == \"second\" && items[2] == \"tenth\" { 0u8 } else { 1u8 }\n}\n\ntest \"numbered lines yield trimmed items\" {\n    let items = parse_numbered_items(\"1. first\\n2. second\")\n    assert items.len() == 2u64\n    assert items[0] == \"first\" && items[1] == \"second\"\n}\n\ntest \"multi-digit numbers and tight spacing work\" {\n    let items = parse_numbered_items(\"10. tenth\\n11. eleventh\")\n    assert items.len() == 2u64\n    assert items[0] == \"tenth\" && items[1] == \"eleventh\"\n    let tight = parse_numbered_items(\"1.first\\n2.second\")\n    assert tight.len() == 2u64\n    assert tight[0] == \"first\"\n}\n\ntest \"blank and unnumbered lines are skipped\" {\n    let items = parse_numbered_items(\"intro\\n\\n1. one\\n- bullet\\n2. two\\n3.\\n\")\n    assert items.len() == 2u64\n    assert items[0] == \"one\" && items[1] == \"two\"\n}\n\ntest \"empty input yields no items\" {\n    assert parse_numbered_items(\"\").len() == 0u64\n    assert parse_numbered_items(\"no list here\").len() == 0u64\n}\n"
+}

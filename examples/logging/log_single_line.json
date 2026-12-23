@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "log_single_line",
+  "title": "Escape control characters for one-line logs",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "escaping",
+    "format"
+  ],
+  "prompt": "Write `single_line(message: str) -> str` replacing newline, carriage return and tab bytes with the two-character escapes `\\n`, `\\r` and `\\t`, and `is_single_line(message: str) -> bool` reporting whether a message contains no newline or carriage return. Test all three escapes, plain text and empty input.",
+  "body": "pub fn single_line(message: str) -> str {\n    let out = \"\"\n    let i = 0u64\n    while i < message.len() {\n        let b = message.byte(i)\n        if b == 10u8 {\n            out.push(\"\\\\n\")\n        } else if b == 13u8 {\n            out.push(\"\\\\r\")\n        } else if b == 9u8 {\n            out.push(\"\\\\t\")\n        } else {\n            let c = message[i..i + 1u64].clone()\n            out.push(c)\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn is_single_line(message: str) -> bool {\n    let i = 0u64\n    while i < message.len() {\n        let b = message.byte(i)\n        if b == 10u8 || b == 13u8 {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let text = \"line1\\nline2\"\n    if single_line(text) == \"line1\\\\nline2\" && !is_single_line(text) && is_single_line(\"plain\") { 0u8 } else { 1u8 }\n}\n\ntest \"newlines, returns and tabs become escapes\" {\n    assert single_line(\"a\\nb\") == \"a\\\\nb\"\n    assert single_line(\"a\\rb\") == \"a\\\\rb\"\n    assert single_line(\"a\\tb\") == \"a\\\\tb\"\n}\n\ntest \"plain messages are unchanged\" {\n    assert single_line(\"hello world\") == \"hello world\"\n    assert single_line(\"\") == \"\"\n    assert single_line(\"tab\\there\") == \"tab\\\\there\"\n}\n\ntest \"is_single_line rejects embedded line breaks\" {\n    assert is_single_line(\"plain\")\n    assert is_single_line(\"tab\\tok\")\n    assert is_single_line(\"\")\n    assert !is_single_line(\"a\\nb\")\n    assert !is_single_line(\"a\\rb\")\n}\n"
+}

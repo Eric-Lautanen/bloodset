@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_birthday_collision",
+  "title": "Find the first repeated draw",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "collision",
+    "draws"
+  ],
+  "prompt": "Write `first_collision(seed: u64, universe: u64) -> Option<u64>` drawing values in `0..universe` from `std.rand.seeded(seed)` until a value repeats, returning the 1-based draw number of the first repeat. Return `None` for a zero universe. Test a one-value universe, determinism, bounds and zero universe.",
+  "body": "pub fn first_collision(seed: u64, universe: u64) -> Option<u64> {\n    if universe == 0u64 {\n        return Option.None\n    }\n    let rng = std.rand.seeded(seed)\n    let seen: Vec<u64> = []\n    let draw = 0u64\n    while draw <= universe {\n        draw += 1u64\n        let x = rng.below(universe)\n        let dup = false\n        let i = 0u64\n        while i < seen.len() {\n            if seen[i] == x {\n                dup = true\n            }\n            i += 1u64\n        }\n        if dup {\n            return Option.Some(draw)\n        }\n        seen.push(x)\n    }\n    Option.None\n}\n\npub fn has_collision_within(seed: u64, universe: u64, draws: u64) -> bool {\n    match first_collision(seed, universe) {\n        .Some(n) => n <= draws,\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    if first_collision(1u64, 1u64) is .Some(2) && first_collision(1u64, 0u64) is .None && has_collision_within(1u64, 1u64, 2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"a one-value universe collides on the second draw\" {\n    assert first_collision(7u64, 1u64) is .Some(2)\n}\n\ntest \"collisions happen between draw two and universe plus one\" {\n    match first_collision(5u64, 20u64) {\n        .Some(n) => {\n            assert n >= 2u64\n            assert n <= 21u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"the same seed repeats the collision draw\" {\n    assert first_collision(9u64, 50u64) == first_collision(9u64, 50u64)\n}\n\ntest \"zero universe never collides\" {\n    assert first_collision(3u64, 0u64) is .None\n    assert !has_collision_within(3u64, 0u64, 10u64)\n}\n"
+}

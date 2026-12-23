@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "truncate_middle",
+  "title": "Truncate text in the middle with an ellipsis",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "truncate",
+    "ellipsis"
+  ],
+  "prompt": "Write `truncate_middle(text: str, width: u64) -> str` returning `text` unchanged when it fits, `...` when `width <= 3`, and otherwise keeping a prefix and suffix around `...` so the result is exactly `width` characters long (the extra character goes to the suffix). Test short text, exact width, odd and even widths and tiny widths.",
+  "body": "pub fn truncate_middle(text: str, width: u64) -> str {\n    if text.len() <= width {\n        return text.clone()\n    }\n    if width <= 3u64 {\n        return \"...\"\n    }\n    let keep = width - 3u64\n    let left = keep / 2u64\n    let right = keep - left\n    let head = text[0..left].clone()\n    let tail = text[text.len() - right..text.len()].clone()\n    \"${head}...${tail}\"\n}\n\npub fn main() -> u8 {\n    if truncate_middle(\"abcdefghij\", 7u64) == \"ab...ij\" && truncate_middle(\"short\", 10u64) == \"short\" { 0u8 } else { 1u8 }\n}\n\ntest \"even and odd widths keep a balanced middle cut\" {\n    assert truncate_middle(\"abcdefghij\", 7u64) == \"ab...ij\"\n    assert truncate_middle(\"abcdefghij\", 8u64) == \"ab...hij\"\n    assert truncate_middle(\"abcdef\", 5u64) == \"a...f\"\n}\n\ntest \"text that fits is returned unchanged\" {\n    assert truncate_middle(\"short\", 10u64) == \"short\"\n    assert truncate_middle(\"exact\", 5u64) == \"exact\"\n}\n\ntest \"tiny widths return only the ellipsis\" {\n    assert truncate_middle(\"abcdef\", 3u64) == \"...\"\n    assert truncate_middle(\"abcdef\", 2u64) == \"...\"\n    assert truncate_middle(\"abcdef\", 0u64) == \"...\"\n}\n\ntest \"the result length matches the requested width\" {\n    let out = truncate_middle(\"abcdefghij\", 7u64)\n    assert out.len() == 7u64\n    let narrow = truncate_middle(\"abcdefghij\", 9u64)\n    assert narrow.len() == 9u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_replace_byte",
+  "title": "Replace and count bytes in text",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "replace"
+  ],
+  "prompt": "Write `replace_byte(text: str, from: u8, to: u8) -> str` using `std.bytes.Bytes` that copies `text` replacing every occurrence of the byte `from` with `to`, and `count_byte(text: str, target: u8) -> u64`. Test hyphen and newline replacements, absent bytes and empty input.",
+  "body": "pub fn replace_byte(text: str, from: u8, to: u8) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == from {\n            out.push_byte(to)\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn count_byte(text: str, target: u8) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < text.len() {\n        if text.byte(i) == target {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    if replace_byte(\"a-b-c\", 45u8, 95u8) == \"a_b_c\" && count_byte(\"a-b-c\", 45u8) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"hyphens are replaced with underscores\" {\n    assert replace_byte(\"a-b-c\", 45u8, 95u8) == \"a_b_c\"\n    assert replace_byte(\"---\", 45u8, 95u8) == \"___\"\n}\n\ntest \"newlines can be replaced with spaces\" {\n    assert replace_byte(\"one\\ntwo\\n\", 10u8, 32u8) == \"one two \"\n    assert count_byte(\"one\\ntwo\\n\", 10u8) == 2u64\n}\n\ntest \"text without the byte is unchanged\" {\n    assert replace_byte(\"plain\", 45u8, 95u8) == \"plain\"\n    assert count_byte(\"plain\", 45u8) == 0u64\n    assert replace_byte(\"\", 45u8, 95u8) == \"\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_hex_valid",
+  "title": "Table-driven hexadecimal string validation",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "hex"
+  ],
+  "prompt": "Write `is_valid_hex(text: str) -> bool` accepting only non-empty even-length strings made of digits and the letters a-f or A-F. Test with a table of valid and invalid cases covering case, odd lengths, prefixes, whitespace and non-hex letters.",
+  "body": "pub fn is_valid_hex(text: str) -> bool {\n    if text.len() == 0u64 || text.len() % 2u64 != 0u64 {\n        return false\n    }\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        let ok = (b >= 48u8 && b <= 57u8) || (b >= 97u8 && b <= 102u8) || (b >= 65u8 && b <= 70u8)\n        if !ok {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let cases: Vec<(str, bool)> = [\n        (\"00\", true),\n        (\"deadBEEF\", true),\n        (\"abc\", false),\n        (\"\", false),\n        (\"0g\", false),\n        (\"0x00\", false),\n        (\" 00\", false),\n    ]\n    let ok = true\n    for entry in cases {\n        if is_valid_hex(entry.0) != entry.1 {\n            ok = false\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"valid hex strings\" {\n    assert is_valid_hex(\"00\")\n    assert is_valid_hex(\"ff\")\n    assert is_valid_hex(\"deadBEEF\")\n    assert is_valid_hex(\"0123456789abcdefABCDEF\")\n}\n\ntest \"odd lengths and empty strings are invalid\" {\n    assert !is_valid_hex(\"\")\n    assert !is_valid_hex(\"a\")\n    assert !is_valid_hex(\"abc\")\n}\n\ntest \"prefixes, spaces and non-hex letters are invalid\" {\n    assert !is_valid_hex(\"0x00\")\n    assert !is_valid_hex(\" 00\")\n    assert !is_valid_hex(\"00 \")\n    assert !is_valid_hex(\"0g\")\n    assert !is_valid_hex(\"zz\")\n}\n"
+}

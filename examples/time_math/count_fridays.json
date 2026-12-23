@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "count_fridays",
+  "title": "Count Fridays in a month",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "calendar",
+    "weekday"
+  ],
+  "prompt": "Write `first_weekday(year: u64, month: u64) -> u64` returning the weekday of the first day of a month (0 = Monday through 6 = Sunday, for years from 1970) and `count_fridays(year: u64, month: u64) -> u64` counting how many Fridays the month has. Test known months and invalid months.",
+  "body": "priv fn is_leap_year(year: u64) -> bool {\n    (year % 4u64 == 0u64 && year % 100u64 != 0u64) || year % 400u64 == 0u64\n}\n\npriv fn month_length(year: u64, month: u64) -> u64 {\n    if month == 2u64 {\n        if is_leap_year(year) { 29u64 } else { 28u64 }\n    } else if month == 4u64 || month == 6u64 || month == 9u64 || month == 11u64 {\n        30u64\n    } else {\n        31u64\n    }\n}\n\npriv fn days_before_year(year: u64) -> u64 {\n    let y = 1970u64\n    let days = 0u64\n    while y < year {\n        if is_leap_year(y) {\n            days += 366u64\n        } else {\n            days += 365u64\n        }\n        y += 1u64\n    }\n    days\n}\n\npub fn first_weekday(year: u64, month: u64) -> u64 {\n    let total = days_before_year(year)\n    let m = 1u64\n    while m < month {\n        total += month_length(year, m)\n        m += 1u64\n    }\n    (total + 3u64) % 7u64\n}\n\npub fn count_fridays(year: u64, month: u64) -> u64 {\n    if year < 1970u64 || month < 1u64 || month > 12u64 {\n        return 0u64\n    }\n    let first = first_weekday(year, month)\n    let len = month_length(year, month)\n    let count = 0u64\n    let d = 1u64\n    while d <= len {\n        if (first + d - 1u64) % 7u64 == 4u64 {\n            count += 1u64\n        }\n        d += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if first_weekday(2024u64, 1u64) == 0u64 && count_fridays(2024u64, 3u64) == 5u64 && count_fridays(2024u64, 1u64) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the epoch and a known modern month start on the right weekday\" {\n    assert first_weekday(1970u64, 1u64) == 3u64\n    assert first_weekday(2024u64, 1u64) == 0u64\n    assert first_weekday(2024u64, 2u64) == 3u64\n    assert first_weekday(2024u64, 9u64) == 6u64\n}\n\ntest \"months have four or five Fridays\" {\n    assert count_fridays(2024u64, 3u64) == 5u64\n    assert count_fridays(2024u64, 1u64) == 4u64\n    assert count_fridays(2024u64, 2u64) == 4u64\n    assert count_fridays(2023u64, 2u64) == 4u64\n}\n\ntest \"invalid months and years before the epoch return zero\" {\n    assert count_fridays(2024u64, 0u64) == 0u64\n    assert count_fridays(2024u64, 13u64) == 0u64\n    assert count_fridays(1969u64, 1u64) == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "binomial_u64",
+  "title": "Binomial coefficients in u64",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "combinatorics",
+    "binomial"
+  ],
+  "prompt": "Write `binomial(n: u64, k: u64) -> u64` returning `C(n, k)` using the multiplicative formula with `k` replaced by `min(k, n - k)` and intermediate division at each step, and returning 0 when `k > n`. Test edge cases, symmetry and a known middle coefficient.",
+  "body": "pub fn binomial(n: u64, k: u64) -> u64 {\n    if k > n {\n        return 0u64\n    }\n    let kk = if k < n - k { k } else { n - k }\n    let result = 1u64\n    let i = 1u64\n    while i <= kk {\n        result = result * (n - kk + i) / i\n        i += 1u64\n    }\n    result\n}\n\npub fn main() -> u8 {\n    if binomial(5u64, 2u64) == 10u64 && binomial(10u64, 0u64) == 1u64 && binomial(5u64, 6u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small binomial coefficients\" {\n    assert binomial(5u64, 2u64) == 10u64\n    assert binomial(6u64, 3u64) == 20u64\n    assert binomial(4u64, 1u64) == 4u64\n}\n\ntest \"edge cases\" {\n    assert binomial(0u64, 0u64) == 1u64\n    assert binomial(10u64, 0u64) == 1u64\n    assert binomial(10u64, 10u64) == 1u64\n    assert binomial(3u64, 5u64) == 0u64\n}\n\ntest \"symmetry and a middle coefficient\" {\n    assert binomial(12u64, 4u64) == binomial(12u64, 8u64)\n    assert binomial(20u64, 10u64) == 184756u64\n    assert binomial(52u64, 5u64) == 2598960u64\n}\n"
+}

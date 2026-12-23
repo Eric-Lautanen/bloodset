@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "bit_reverse_byte",
+  "title": "Reverse the bits of a byte",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "bits",
+    "reverse"
+  ],
+  "prompt": "Write `reverse_byte(b: u8) -> u8` reversing the eight bits of a byte and `reverse_bytes(data: [u8]) -> Vec<u8>` applying it to each byte. Test zero, one, high bits, a mixed pattern, double reversal and a buffer.",
+  "body": "pub fn reverse_byte(b: u8) -> u8 {\n    let x = b\n    let out = 0u8\n    let i = 0u8\n    while i < 8u8 {\n        out = (out << 1u8) | (x & 1u8)\n        x = x >> 1u8\n        i += 1u8\n    }\n    out\n}\n\npub fn reverse_bytes(data: [u8]) -> Vec<u8> {\n    let out: Vec<u8> = []\n    for b in data {\n        out.push(reverse_byte(b))\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let raw: Vec<u8> = [1u8, 128u8]\n    let flipped = reverse_bytes(raw.view_of())\n    if reverse_byte(1u8) == 128u8 && reverse_byte(0b10110000u8) == 0b00001101u8 && flipped.len() == 2u64 && flipped[0] == 128u8 { 0u8 } else { 1u8 }\n}\n\ntest \"single bit patterns reverse\" {\n    assert reverse_byte(0u8) == 0u8\n    assert reverse_byte(1u8) == 128u8\n    assert reverse_byte(128u8) == 1u8\n    assert reverse_byte(255u8) == 255u8\n}\n\ntest \"mixed bit patterns reverse\" {\n    assert reverse_byte(0b10110000u8) == 0b00001101u8\n    assert reverse_byte(0b00110101u8) == 0b10101100u8\n}\n\ntest \"reversing twice restores the byte\" {\n    assert reverse_byte(reverse_byte(0b01101001u8)) == 0b01101001u8\n    assert reverse_byte(reverse_byte(42u8)) == 42u8\n}\n\ntest \"reverse_bytes maps over a buffer\" {\n    let raw: Vec<u8> = [1u8, 128u8, 0u8]\n    let out = reverse_bytes(raw.view_of())\n    assert out.len() == 3u64\n    assert out[0] == 128u8 && out[1] == 1u8 && out[2] == 0u8\n}\n"
+}

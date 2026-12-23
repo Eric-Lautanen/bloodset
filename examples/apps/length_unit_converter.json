@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "length_unit_converter",
+  "title": "Convert centimetres to feet and inches",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "units",
+    "conversion"
+  ],
+  "prompt": "Write `cm_to_inches(cm: u64) -> u64` converting centimetres to whole inches using integer arithmetic without overflow (`cm * 50 / 127` split into quotient and remainder parts) and `feet_and_inches(cm: u64) -> (u64, u64)`. Test exact conversions, rounding down, zero and a large value.",
+  "body": "pub fn cm_to_inches(cm: u64) -> u64 {\n    (cm / 127u64) * 50u64 + ((cm % 127u64) * 50u64) / 127u64\n}\n\npub fn feet_and_inches(cm: u64) -> (u64, u64) {\n    let total = cm_to_inches(cm)\n    (total / 12u64, total % 12u64)\n}\n\npub fn main() -> u8 {\n    let (feet, inches) = feet_and_inches(254u64)\n    if feet == 8u64 && inches == 4u64 && cm_to_inches(254u64) == 100u64 { 0u8 } else { 1u8 }\n}\n\ntest \"whole inch conversions\" {\n    assert cm_to_inches(0u64) == 0u64\n    assert cm_to_inches(127u64) == 50u64\n    assert cm_to_inches(254u64) == 100u64\n}\n\ntest \"partial inches round down\" {\n    assert cm_to_inches(30u64) == 11u64\n    assert cm_to_inches(100u64) == 39u64\n    assert cm_to_inches(2u64) == 0u64\n}\n\ntest \"feet and inches split the total\" {\n    let (f, i) = feet_and_inches(254u64)\n    assert f == 8u64 && i == 4u64\n    let (g, j) = feet_and_inches(30u64)\n    assert g == 0u64 && j == 11u64\n    let (h, k) = feet_and_inches(305u64)\n    assert h == 10u64 && k == 0u64\n    let (a, b) = feet_and_inches(0u64)\n    assert a == 0u64 && b == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "vec_split_first",
+  "title": "Split the first element from a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "ownership",
+    "vector"
+  ],
+  "prompt": "Write `split_first(mut xs: Vec<u64>) -> Option<(u64, Vec<u64>)>` returning the first element and an owned vector of the rest, or `None` for an empty input, plus `total_after_split(xs: Vec<u64>) -> u64` summing both parts. Test multi-element vectors, singletons and empty vectors.",
+  "body": "pub fn split_first(xs: Vec<u64>) -> Option<(u64, Vec<u64>)> {\n    if xs.len() == 0u64 {\n        return Option.None\n    }\n    let first = xs[0]\n    let rest: Vec<u64> = []\n    let i = 1u64\n    while i < xs.len() {\n        rest.push(xs[i])\n        i += 1u64\n    }\n    Option.Some((first, rest))\n}\n\npub fn total_after_split(xs: Vec<u64>) -> u64 {\n    match split_first(xs) {\n        .Some(parts) => {\n            let total = parts.0\n            for x in parts.1 {\n                total += x\n            }\n            total\n        },\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3u64, 4u64, 5u64]\n    match split_first(xs) {\n        .Some(parts) => if parts.0 == 3u64 && parts.1 == [4u64, 5u64] && total_after_split([3u64, 4u64, 5u64]) == 12u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"the first element is separated from the rest\" {\n    let xs: Vec<u64> = [3u64, 4u64, 5u64]\n    match split_first(xs) {\n        .Some(parts) => {\n            assert parts.0 == 3u64\n            assert parts.1 == [4u64, 5u64]\n        },\n        .None => assert false,\n    }\n}\n\ntest \"a single element leaves an empty rest\" {\n    let xs: Vec<u64> = [7u64]\n    match split_first(xs) {\n        .Some(parts) => {\n            assert parts.0 == 7u64\n            assert parts.1.len() == 0u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"an empty vector has nothing to split\" {\n    let empty: Vec<u64> = []\n    assert split_first(empty) is .None\n    let more: Vec<u64> = []\n    assert total_after_split(more) == 0u64\n    assert total_after_split([1u64, 2u64, 3u64]) == 6u64\n}\n"
+}
