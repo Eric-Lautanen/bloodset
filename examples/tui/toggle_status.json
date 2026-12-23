@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "toggle_status",
+  "title": "Toggling a status label in the TUI",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "toggle",
+    "state"
+  ],
+  "prompt": "Write a TUI with `State { online: bool }` and `Msg { Toggle }` that draws `Status: ONLINE` or `Status: OFFLINE` and a button. Test the state flip and the rendered frame after pressing.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Toggle,\n}\n\n@derive(Copy)\npub struct State {\n    pub online: bool,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        let text = if s.online { \"Status: ONLINE\" } else { \"Status: OFFLINE\" }\n        v.text(text, .{ bold: true })\n        v.button(\"toggle\", \"Toggle\", .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.online = !s.online,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"update flips the online flag\" {\n    let state = State { online: false }\n    update(mut state, .Toggle)\n    assert state.online\n    update(mut state, .Toggle)\n    assert !state.online\n}\n\ntest \"the frame shows the current status\" {\n    let state = State { online: true }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Status: ONLINE\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Status: OFFLINE\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

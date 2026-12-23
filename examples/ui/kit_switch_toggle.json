@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "kit_switch_toggle",
+  "title": "Toggling a ui.kit switch",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "switch"
+  ],
+  "prompt": "Write a UI with `State { enabled: bool }` and `Msg { Toggle }` drawing a `ui.kit.switch` and a status label. Test the toggle handler and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Toggle,\n}\n\n@derive(Copy)\npub struct State {\n    pub enabled: bool,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.enabled = !s.enabled,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let label = if s.enabled { \"Notifications on\" } else { \"Notifications off\" }\n    v.col(\"root\", ui.Box { gap: 10.0 }) { mut v =>\n        v.text(\"status\", label, ui.StyleId.none())\n        ui.kit.switch(mut v, \"notify\", \"Enable notifications\", s.enabled, .Toggle, .Dark)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { enabled: false }\n    apply(mut s, .Toggle)\n    if s.enabled { 0u8 } else { 1u8 }\n}\n\ntest \"toggle flips the switch state\" {\n    let s = State { enabled: false }\n    apply(mut s, .Toggle)\n    assert s.enabled\n    apply(mut s, .Toggle)\n    assert !s.enabled\n}\n\ntest \"the switch renders headless\" {\n    let w = ui.Scene.open<Msg>(40, 320.0, 140.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { enabled: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

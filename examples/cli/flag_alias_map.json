@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "flag_alias_map",
+  "title": "Manual flag parsing with aliases and --",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "argv",
+    "flags"
+  ],
+  "prompt": "Write `parse(argv) -> Parsed` with `Parsed { verbose: bool, output: str, rest: Vec<str> }` supporting `-v/--verbose`, `-o/--output <path>` and a `--` terminator. Test aliases, missing option values and arguments after `--`.",
+  "body": "pub struct Parsed {\n    pub verbose: bool,\n    pub output: str,\n    pub rest: Vec<str>,\n}\n\npub fn parse(argv: Vec<str>) -> Parsed {\n    let p = Parsed { verbose: false, output: \"\", rest: Vec.new() }\n    let i = 0u64\n    let flags_done = false\n    while i < argv.len() {\n        let a = argv[i]\n        if !flags_done && a == \"--\" {\n            flags_done = true\n        } else if !flags_done && (a == \"-v\" || a == \"--verbose\") {\n            p.verbose = true\n        } else if !flags_done && (a == \"-o\" || a == \"--output\") && i + 1u64 < argv.len() {\n            i += 1u64\n            p.output = argv[i].clone()\n        } else {\n            p.rest.push(a.clone())\n        }\n        i += 1u64\n    }\n    p\n}\n\npub fn main() -> u8 {\n    let p = parse([\"-v\", \"input.txt\"])\n    if p.verbose && p.rest.len() == 1u64 && p.rest[0] == \"input.txt\" { 0u8 } else { 1u8 }\n}\n\ntest \"short and long flags share aliases\" {\n    let a = parse([\"-v\", \"-o\", \"out.txt\", \"src\"])\n    assert a.verbose && a.output == \"out.txt\"\n    assert a.rest.len() == 1u64 && a.rest[0] == \"src\"\n    let b = parse([\"--verbose\", \"--output\", \"log.txt\"])\n    assert b.verbose && b.output == \"log.txt\" && b.rest.len() == 0u64\n}\n\ntest \"arguments after -- are positional\" {\n    let p = parse([\"-v\", \"--\", \"--verbose\", \"-o\"])\n    assert p.verbose\n    assert p.output == \"\"\n    assert p.rest.len() == 2u64\n    assert p.rest[0] == \"--verbose\" && p.rest[1] == \"-o\"\n}\n\ntest \"a trailing option without a value becomes positional\" {\n    let p = parse([\"src\", \"--output\"])\n    assert !p.verbose && p.output == \"\"\n    assert p.rest.len() == 2u64 && p.rest[1] == \"--output\"\n}\n"
+}

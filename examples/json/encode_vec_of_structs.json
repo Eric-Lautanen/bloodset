@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "encode_vec_of_structs",
+  "title": "Encoding a vector of structs as JSON",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "encode",
+    "arrays"
+  ],
+  "prompt": "Define `Task { id: u64, title: str, done: bool }` deriving `std.Json` and write `encode_tasks(tasks) -> str`. Test array brackets, field rendering, an empty list and boolean values.",
+  "body": "@derive(std.Json)\npub struct Task {\n    pub id: u64,\n    pub title: str,\n    pub done: bool,\n}\n\npub fn encode_tasks(tasks: Vec<Task>) -> str {\n    std.json.encode(tasks)\n}\n\npub fn main() -> u8 {\n    let tasks: Vec<Task> = [\n        Task { id: 1u64, title: \"write\", done: true },\n        Task { id: 2u64, title: \"test\", done: false },\n    ]\n    let text = encode_tasks(tasks)\n    if text.starts_with(\"[\") && text.contains(\"\\\"done\\\":true\") { 0u8 } else { 1u8 }\n}\n\ntest \"encode_tasks renders every element\" {\n    let tasks: Vec<Task> = [Task { id: 7u64, title: \"ship\", done: false }]\n    let text = encode_tasks(tasks)\n    assert text.contains(\"\\\"id\\\":7\")\n    assert text.contains(\"\\\"title\\\":\\\"ship\\\"\")\n    assert text.contains(\"\\\"done\\\":false\")\n}\n\ntest \"an empty task list encodes to an empty array\" {\n    let empty: Vec<Task> = []\n    assert encode_tasks(empty) == \"[]\"\n}\n"
+}

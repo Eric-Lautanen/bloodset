@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_budget_read",
+  "title": "Reading numeric limits from TOML",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "toml",
+    "config"
+  ],
+  "prompt": "Write `budget(text) -> (u64, u64)` reading `limit` and `spent` integers with `doc.get_int` and defaults, and `remaining(text) -> u64`. Test present keys, defaults and a spent amount above the limit.",
+  "body": "pub fn budget(text: str) -> (u64, u64) fails { toml.Error } {\n    let doc = toml.parse(text)?\n    let limit = (doc.get_int(\"limit\") ?? 100i64).to_u64()\n    let spent = (doc.get_int(\"spent\") ?? 0i64).to_u64()\n    (limit, spent)\n}\n\npub fn remaining(text: str) -> u64 fails { toml.Error } {\n    let (limit, spent) = budget(text)?\n    if spent >= limit { 0u64 } else { limit - spent }\n}\n\npub fn main() -> u8 {\n    let left: u64 = try {\n        remaining(\"limit = 500\\nspent = 120\\n\")?\n    } catch {\n        toml.Error { .. } => 0u64,\n    }\n    if left == 380u64 { 0u8 } else { 1u8 }\n}\n\ntest \"budget reads both integers\" {\n    let (limit, spent) = budget(\"limit = 1000\\nspent = 250\\n\")?\n    assert limit == 1000u64 && spent == 250u64\n    assert remaining(\"limit = 1000\\nspent = 250\\n\")? == 750u64\n}\n\ntest \"missing keys use defaults\" {\n    let (limit, spent) = budget(\"\")?\n    assert limit == 100u64 && spent == 0u64\n    let (limit2, spent2) = budget(\"spent = 40\\n\")?\n    assert limit2 == 100u64 && spent2 == 40u64\n}\n\ntest \"overspending clamps remaining to zero\" {\n    assert remaining(\"limit = 10\\nspent = 10\\n\")? == 0u64\n    assert remaining(\"limit = 10\\nspent = 99\\n\")? == 0u64\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

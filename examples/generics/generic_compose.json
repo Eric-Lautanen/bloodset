@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_compose",
+  "title": "Composing two closures generically",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "compose"
+  ],
+  "prompt": "Write `compose<A, B, C>(move x: A, f: |A| -> B, g: |B| -> C) -> C` and `pipe3` composing three functions. Test numeric and string pipelines.",
+  "body": "pub fn compose<A, B, C>(move x: A, f: |A| -> B, g: |B| -> C) -> C {\n    let mid = f(x)\n    g(mid)\n}\n\npub fn pipe3<A, B, C, D>(move x: A, f: |A| -> B, g: |B| -> C, h: |C| -> D) -> D {\n    let a = f(x)\n    let b = g(a)\n    h(b)\n}\n\npub fn main() -> u8 {\n    let out = compose(4u64, |x: u64| -> u64 { x * 3u64 }, |x: u64| -> str { \"v=${x}\" })\n    let p = pipe3(2u64, |x: u64| -> u64 { x + 1u64 }, |x: u64| -> u64 { x * 5u64 }, |x: u64| -> u64 { x - 3u64 })\n    if out == \"v=12\" && p == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"compose runs functions left to right\" {\n    let out = compose(\"abc\", |s: str| -> u64 { s.len() }, |n: u64| -> str { \"#${n}\" })\n    assert out == \"#3\"\n}\n\ntest \"pipe3 chains three transformations\" {\n    let out = pipe3(1u64, |x: u64| -> u64 { x + 2u64 }, |x: u64| -> u64 { x * x }, |x: u64| -> u64 { x + 1u64 })\n    assert out == 10u64\n}\n"
+}

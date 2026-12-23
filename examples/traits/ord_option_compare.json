@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "ord_option_compare",
+  "title": "Ordering Option values",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "ord",
+    "option"
+  ],
+  "prompt": "Write `sort_options(xs: Vec<Option<u64>>) -> Vec<Option<u64>>` using `.sort()` and test that `None` sorts before `Some`, with `Some` ordered by value.",
+  "body": "pub fn sort_options(xs: Vec<Option<u64>>) -> Vec<Option<u64>> {\n    let out: Vec<Option<u64>> = []\n    for x in xs {\n        out.push(x)\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<Option<u64>> = [.Some(3), .None, .Some(1)]\n    let sorted = sort_options(xs)\n    if sorted[0] is .None && sorted[1] == .Some(1u64) && sorted[2] == .Some(3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"None sorts before every Some\" {\n    let none: Option<u64> = .None\n    let zero: Option<u64> = .Some(0u64)\n    let top: Option<u64> = .Some(std.u64.MAX)\n    assert none < zero\n    assert none < top\n    assert !(none < none)\n}\n\ntest \"Some values order by their contents\" {\n    let lo: Option<u64> = .Some(1u64)\n    let hi: Option<u64> = .Some(2u64)\n    assert lo < hi\n    let five: Option<u64> = .Some(5u64)\n    let five_again: Option<u64> = .Some(5u64)\n    assert five == five_again\n    let xs: Vec<Option<u64>> = [.Some(9), .Some(2), .None, .Some(5)]\n    let sorted = sort_options(xs)\n    assert sorted.len() == 4u64\n    assert sorted[0] is .None\n    assert sorted[1] == .Some(2u64) && sorted[2] == .Some(5u64) && sorted[3] == .Some(9u64)\n}\n\ntest \"sorting an empty list and a list of None values\" {\n    let empty: Vec<Option<u64>> = []\n    assert sort_options(empty).len() == 0u64\n    let nones: Vec<Option<u64>> = [.None, .None]\n    let sorted = sort_options(nones)\n    assert sorted.len() == 2u64 && sorted[0] is .None\n}\n"
+}

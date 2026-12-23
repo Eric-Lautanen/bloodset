@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "style_panel_rows",
+  "title": "A styled panel with rounded corners",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "style",
+    "layout"
+  ],
+  "prompt": "Write a UI with `State { dark: bool }` and `Msg { Toggle }` drawing a card styled with `ui.Theme.dark()`, rounded corners, padding and a border. Test the handler and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Toggle,\n}\n\n@derive(Copy)\npub struct State {\n    pub dark: bool,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.dark = !s.dark,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let t = ui.Theme.dark()\n    let panel = v.style(ui.Style {\n        bg: .Some(t.surface),\n        pad: ui.Insets.all(12.0),\n        radius: 8.0,\n        corners: .Rounded,\n        border_w: 1.0,\n        border: .Some(t.border),\n    })\n    v.col(\"root\", ui.Box { h: .Fill, gap: 8.0 }) { mut v =>\n        v.col(\"panel\", ui.Box { style: panel, gap: 6.0 }) { mut v =>\n            let label = if s.dark { \"Theme: dark\" } else { \"Theme: light\" }\n            v.text(\"label\", label, ui.StyleId.none())\n            v.button(\"toggle\", \"Toggle theme\", .Toggle)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { dark: false }\n    apply(mut s, .Toggle)\n    if s.dark { 0u8 } else { 1u8 }\n}\n\ntest \"toggle flips the theme flag\" {\n    let s = State { dark: true }\n    apply(mut s, .Toggle)\n    assert !s.dark\n    apply(mut s, .Toggle)\n    assert s.dark\n}\n\ntest \"the styled panel renders headless\" {\n    let w = ui.Scene.open<Msg>(48, 320.0, 200.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { dark: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

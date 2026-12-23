@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "usage_builder",
+  "title": "Rendering a usage block from flag pairs",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "help",
+    "format"
+  ],
+  "prompt": "Write `usage(name, flags: Vec<(str, str)>) -> str` producing a `Usage:` header and one indented line per flag, and `has_flag(page, flag) -> bool`. Test the rendered block and lookups.",
+  "body": "pub fn usage(name: str, flags: Vec<(str, str)>) -> str {\n    let lines: Vec<str> = [\"Usage: ${name} [options]\"]\n    for f in flags {\n        lines.push(\"  ${f.0}  ${f.1}\")\n    }\n    std.text.join(lines, \"\\n\")\n}\n\npub fn has_flag(page: str, flag: str) -> bool {\n    page.contains(flag)\n}\n\npub fn main() -> u8 {\n    let flags: Vec<(str, str)> = [(\"-v, --verbose\", \"Verbose output\"), (\"-o, --output\", \"Output path\")]\n    let page = usage(\"tool\", flags)\n    if has_flag(page, \"--verbose\") && page.starts_with(\"Usage: tool\") { 0u8 } else { 1u8 }\n}\n\ntest \"usage renders a header and indented flag lines\" {\n    let flags: Vec<(str, str)> = [(\"-h, --help\", \"Show help\"), (\"-n, --count\", \"Number of runs\")]\n    let page = usage(\"runner\", flags)\n    assert page == \"Usage: runner [options]\\n  -h, --help  Show help\\n  -n, --count  Number of runs\"\n}\n\ntest \"usage handles an empty flag list\" {\n    let none: Vec<(str, str)> = []\n    let page = usage(\"solo\", none)\n    assert page == \"Usage: solo [options]\"\n    assert !has_flag(page, \"--anything\")\n}\n"
+}

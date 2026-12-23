@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "escape_roundtrip",
+  "title": "Round-tripping escaped JSON strings",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "escape",
+    "roundtrip"
+  ],
+  "prompt": "Define `Note { body: str }` deriving `std.Json` and write `roundtrip(note) -> Option<Note>` that encodes and decodes again. Test quotes, backslashes, newlines and tabs surviving the round trip.",
+  "body": "@derive(std.Json, Eq, Show)\npub struct Note {\n    pub body: str,\n}\n\npub fn roundtrip(note: Note) -> Option<Note> {\n    let text = std.json.encode(note)\n    try {\n        Option.Some(std.json.decode<Note>(text)?)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let note = Note { body: \"line1\\nline2\" }\n    if roundtrip(note) == .Some(Note { body: \"line1\\nline2\" }) { 0u8 } else { 1u8 }\n}\n\ntest \"quotes and backslashes survive encoding\" {\n    let note = Note { body: \"say \\\"hi\\\" \\\\ done\" }\n    let back = roundtrip(note)\n    assert back == .Some(Note { body: \"say \\\"hi\\\" \\\\ done\" })\n}\n\ntest \"newlines and tabs survive encoding\" {\n    let note = Note { body: \"a\\tb\\nc\" }\n    let back = roundtrip(note)\n    assert back == .Some(Note { body: \"a\\tb\\nc\" })\n}\n\ntest \"encoded text escapes control characters\" {\n    let note = Note { body: \"a\\nb\" }\n    let text = std.json.encode(note)\n    assert text.contains(\"\\\\n\")\n    assert !text.contains(\"a\\nb\")\n}\n"
+}

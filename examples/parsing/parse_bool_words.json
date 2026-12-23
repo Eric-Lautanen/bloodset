@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_bool_words",
+  "title": "Parsing boolean words",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "bool",
+    "option"
+  ],
+  "prompt": "Write `parse_bool(text) -> Option<bool>` accepting `true`, `false`, `yes`, `no`, `1`, `0` after trimming. Test every accepted word, surrounding spaces and rejected words.",
+  "body": "pub fn parse_bool(text: str) -> Option<bool> {\n    let t = text.trim()\n    if t == \"true\" || t == \"yes\" || t == \"1\" {\n        .Some(true)\n    } else if t == \"false\" || t == \"no\" || t == \"0\" {\n        .Some(false)\n    } else {\n        .None\n    }\n}\n\npub fn main() -> u8 {\n    if parse_bool(\" yes \") == .Some(true) && parse_bool(\"0\") == .Some(false) { 0u8 } else { 1u8 }\n}\n\ntest \"truthy words parse to true\" {\n    assert parse_bool(\"true\") == .Some(true)\n    assert parse_bool(\"yes\") == .Some(true)\n    assert parse_bool(\"1\") == .Some(true)\n    assert parse_bool(\"  true  \") == .Some(true)\n}\n\ntest \"falsy words parse to false\" {\n    assert parse_bool(\"false\") == .Some(false)\n    assert parse_bool(\"no\") == .Some(false)\n    assert parse_bool(\"0\") == .Some(false)\n}\n\ntest \"unknown words return None\" {\n    assert parse_bool(\"maybe\") is .None\n    assert parse_bool(\"TRUE\") is .None\n    assert parse_bool(\"\") is .None\n    assert parse_bool(\"2\") is .None\n}\n"
+}

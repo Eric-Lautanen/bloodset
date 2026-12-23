@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "seeded_upper_count",
+  "title": "Seeded property test for letter counting",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "seeded",
+    "strings"
+  ],
+  "prompt": "Write `random_letters(seed, len) -> str` building a lowercase string and `count_letter(text, ch) -> u64`. Test with a seeded property test `(seed: u64)` that the count never exceeds the length and matches a manual scan.",
+  "body": "priv fn random_letters(seed: u64, len: u64) -> str {\n    let rng = std.rand.seeded(seed)\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < len {\n        let b = (97u64 + rng.below(4u64)).to_u8()\n        out.push_byte(b)\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn count_letter(text: str, ch: u8) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < text.len() {\n        if text.byte(i) == ch {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let text = random_letters(7u64, 50u64)\n    if text.len() == 50u64 && count_letter(text, 'a') <= 50u64 { 0u8 } else { 1u8 }\n}\n\ntest \"letter counts are bounded and sum to the length\" (seed: u64) {\n    let text = random_letters(seed, 40u64)\n    assert text.len() == 40u64\n    let a = count_letter(text, 'a')\n    let b = count_letter(text, 'b')\n    let c = count_letter(text, 'c')\n    let d = count_letter(text, 'd')\n    assert a + b + c + d == 40u64\n}\n\ntest \"the same seed generates the same text\" {\n    assert random_letters(9u64, 20u64) == random_letters(9u64, 20u64)\n    assert random_letters(9u64, 20u64) != random_letters(10u64, 20u64)\n}\n\ntest \"count_letter finds known counts\" {\n    assert count_letter(\"banana\", 'a') == 3u64\n    assert count_letter(\"banana\", 'z') == 0u64\n    assert count_letter(\"\", 'a') == 0u64\n}\n"
+}

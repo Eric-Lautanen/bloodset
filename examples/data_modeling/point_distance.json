@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "point_distance",
+  "title": "Distance helpers for 2D points",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "math"
+  ],
+  "prompt": "Define `Point { x: i64, y: i64 }` deriving `Copy, Eq` and write `dist_sq(a, b) -> i64` and `manhattan(a, b) -> i64`. Test identical points, axis-aligned distances and negative coordinates.",
+  "body": "@derive(Copy, Eq)\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}\n\npub fn dist_sq(a: Point, b: Point) -> i64 {\n    let dx = a.x - b.x\n    let dy = a.y - b.y\n    dx * dx + dy * dy\n}\n\npub fn manhattan(a: Point, b: Point) -> i64 {\n    let dx = a.x - b.x\n    let dy = a.y - b.y\n    let ax = if dx < 0i64 { -dx } else { dx }\n    let ay = if dy < 0i64 { -dy } else { dy }\n    ax + ay\n}\n\npub fn main() -> u8 {\n    let a = Point { x: 0, y: 0 }\n    let b = Point { x: 3, y: 4 }\n    if dist_sq(a, b) == 25i64 && manhattan(a, b) == 7i64 { 0u8 } else { 1u8 }\n}\n\ntest \"distance to itself is zero\" {\n    let p = Point { x: 7, y: -3 }\n    assert dist_sq(p, p) == 0i64\n    assert manhattan(p, p) == 0i64\n}\n\ntest \"axis-aligned distances\" {\n    let a = Point { x: 1, y: 2 }\n    let b = Point { x: 4, y: 2 }\n    assert dist_sq(a, b) == 9i64\n    assert manhattan(a, b) == 3i64\n}\n\ntest \"negative coordinates and symmetry\" {\n    let a = Point { x: -2, y: -3 }\n    let b = Point { x: 1, y: 1 }\n    assert dist_sq(a, b) == 25i64\n    assert dist_sq(b, a) == dist_sq(a, b)\n    assert manhattan(a, b) == 7i64\n    assert manhattan(b, a) == 7i64\n}\n"
+}

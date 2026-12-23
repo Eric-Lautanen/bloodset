@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "with_span_result",
+  "title": "Wrapping optional results in a log span",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "span",
+    "option"
+  ],
+  "prompt": "Write `lookup(k: u64) -> Option<u64>` using `std.Log.with_span` to wrap an optional lookup. Test present and missing keys under `std.Log.Null`.",
+  "body": "priv fn lookup(k: u64) -> Option<u64> needs { std.Log } {\n    std.Log.with_span(\"lookup\", || -> Option<u64> {\n        if k % 2u64 == 0u64 {\n            Option.Some(k * 10u64)\n        } else {\n            Option.None\n        }\n    })\n}\n\npub fn main() -> u8 {\n    provide { std.Log.Null } {\n        if lookup(4u64) == .Some(40u64) && lookup(3u64) is .None { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"with_span returns present and missing options\" {\n    provide { std.Log.Null } {\n        assert lookup(0u64) == .Some(0u64)\n        assert lookup(6u64) == .Some(60u64)\n        assert lookup(7u64) is .None\n    }\n}\n\ntest \"nested optional spans keep their values\" {\n    provide { std.Log.Null } {\n        let outer = std.Log.with_span(\"outer\", || -> Option<u64> {\n            let inner = lookup(2u64)\n            inner\n        })\n        assert outer == .Some(20u64)\n    }\n}\n"
+}

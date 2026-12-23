@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "state_machine_enum",
+  "title": "A small state machine over an enum",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "enum",
+    "state-machine"
+  ],
+  "prompt": "Define `Machine { Idle, Running(u64), Done }` deriving `Copy, Eq` and write `start(m)`, `tick(m) -> Machine` and `is_done(m)`. Test the full transition sequence, repeated ticks and restarting.",
+  "body": "@derive(Copy, Eq)\npub enum Machine {\n    Idle,\n    Running(u64),\n    Done,\n}\n\npub fn start(m: Machine) -> Machine {\n    match m {\n        .Idle => .Running(0u64),\n        .Running(steps) => .Running(steps),\n        .Done => .Done,\n    }\n}\n\npub fn tick(m: Machine) -> Machine {\n    match m {\n        .Idle => .Idle,\n        .Running(steps) => if steps >= 2u64 {\n            .Done\n        } else {\n            .Running(steps + 1u64)\n        },\n        .Done => .Done,\n    }\n}\n\npub fn is_done(m: Machine) -> bool {\n    m == .Done\n}\n\npub fn main() -> u8 {\n    let m = start(.Idle)\n    let m = tick(m)\n    let m = tick(m)\n    let m = tick(m)\n    if is_done(m) { 0u8 } else { 1u8 }\n}\n\ntest \"the machine moves idle to running to done\" {\n    let m = start(.Idle)\n    assert m == .Running(0u64)\n    let m = tick(m)\n    assert m == .Running(1u64)\n    let m = tick(m)\n    assert m == .Running(2u64)\n    let m = tick(m)\n    assert m == .Done\n    assert is_done(m)\n}\n\ntest \"ticking idle or done changes nothing\" {\n    assert tick(.Idle) == .Idle\n    assert tick(.Done) == .Done\n    assert start(.Done) == .Done\n}\n\ntest \"starting an already running machine keeps its progress\" {\n    assert start(.Running(1u64)) == .Running(1u64)\n    assert !is_done(.Running(1u64))\n}\n"
+}

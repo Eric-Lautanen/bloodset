@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_index_sum",
+  "title": "Allocation-free vector indexing under @budget",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "budget",
+    "vec"
+  ],
+  "prompt": "Annotate `sum_even(xs: Vec<u64>) -> u64` and `max_index(xs: Vec<u64>) -> Option<u64>` with `@budget(max_heap_allocs: 0)` and test them.",
+  "body": "@budget(max_heap_allocs: 0)\npriv fn sum_even(xs: Vec<u64>) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        if xs[i] % 2u64 == 0u64 {\n            total += xs[i]\n        }\n        i += 1u64\n    }\n    total\n}\n\n@budget(max_heap_allocs: 0)\npriv fn max_index(xs: Vec<u64>) -> Option<u64> {\n    if xs.len() == 0u64 {\n        return .None\n    }\n    let best = 0u64\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] > xs[best] {\n            best = i\n        }\n        i += 1u64\n    }\n    .Some(best)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 4, 6, 3]\n    if sum_even(xs) == 10u64 && max_index(xs) == .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"sum_even scans without allocating\" {\n    let xs: Vec<u64> = [2, 3, 4, 5, 6]\n    assert sum_even(xs) == 12u64\n    let empty: Vec<u64> = []\n    assert sum_even(empty) == 0u64\n}\n\ntest \"max_index returns the first maximum\" {\n    let xs: Vec<u64> = [3, 9, 9, 1]\n    assert max_index(xs) == .Some(1u64)\n    let single: Vec<u64> = [5]\n    assert max_index(single) == .Some(0u64)\n    let empty: Vec<u64> = []\n    assert max_index(empty) is .None\n}\n"
+}

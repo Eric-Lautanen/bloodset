@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_min_tracker",
+  "title": "Tracking a minimum through a Mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "state"
+  ],
+  "prompt": "Write `offer(m: Mutex<u64>, value: u64)` that lowers the stored minimum, and `read(m) -> u64`. Test that larger values are ignored and smaller values replace the minimum.",
+  "body": "pub fn offer(m: Mutex<u64>, value: u64) {\n    m.with { mut best => if value < best {\n        best = value\n    } }\n}\n\npub fn read(m: Mutex<u64>) -> u64 {\n    m.with { best => best }\n}\n\npub fn main() -> u8 {\n    let m = Mutex.new(100u64)\n    offer(m, 42u64)\n    offer(m, 90u64)\n    let best = read(m)\n    let _ = Mutex.into_inner(move m)\n    if best == 42u64 { 0u8 } else { 1u8 }\n}\n\ntest \"offer keeps the smallest value\" {\n    let m = Mutex.new(std.u64.MAX)\n    offer(m, 50u64)\n    offer(m, 20u64)\n    offer(m, 80u64)\n    assert read(m) == 20u64\n    offer(m, 20u64)\n    assert read(m) == 20u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"an untouched tracker reports its initial value\" {\n    let m = Mutex.new(7u64)\n    assert read(m) == 7u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

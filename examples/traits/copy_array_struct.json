@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "copy_array_struct",
+  "title": "Deriving Copy for a struct with an array",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "copy",
+    "arrays"
+  ],
+  "prompt": "Define `Rgb { channels: [u64; 3] }` deriving `Copy, Eq` and write `brightness(c) -> u64` and `with_red(c, v) -> Rgb`. Test that updating a copy leaves the original unchanged.",
+  "body": "@derive(Copy, Eq)\npub struct Rgb {\n    pub channels: [u64; 3],\n}\n\npub fn brightness(c: Rgb) -> u64 {\n    c.channels[0] + c.channels[1] + c.channels[2]\n}\n\npub fn with_red(c: Rgb, v: u64) -> Rgb {\n    Rgb { channels: [v, c.channels[1], c.channels[2]] }\n}\n\npub fn main() -> u8 {\n    let base = Rgb { channels: [10, 20, 30] }\n    let changed = with_red(base, 100)\n    if brightness(base) == 60u64 && brightness(changed) == 150u64 { 0u8 } else { 1u8 }\n}\n\ntest \"brightness sums the channels\" {\n    let c = Rgb { channels: [0, 0, 0] }\n    assert brightness(c) == 0u64\n    let d = Rgb { channels: [255, 255, 255] }\n    assert brightness(d) == 765u64\n}\n\ntest \"with_red returns a modified copy\" {\n    let base = Rgb { channels: [1, 2, 3] }\n    let changed = with_red(base, 9)\n    assert changed.channels[0] == 9u64\n    assert changed.channels[1] == 2u64 && changed.channels[2] == 3u64\n    assert base.channels[0] == 1u64\n}\n\ntest \"copied structs compare by value\" {\n    let a = Rgb { channels: [4, 5, 6] }\n    let b = a\n    assert a == b\n    assert with_red(a, 4) == a\n}\n"
+}

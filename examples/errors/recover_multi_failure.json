@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "recover_multi_failure",
+  "title": "Recovering from multiple failure types",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "catch",
+    "failures"
+  ],
+  "prompt": "Write `parse_small(text) -> u64 fails { std.Malformed, std.Overflow, TooBig }` that parses a number and fails with `TooBig { limit: u64 }` above 100. Write `parse_or(text, fallback)` that catches each failure distinctly.",
+  "body": "pub struct TooBig {\n    pub limit: u64,\n}\n\npub fn parse_small(text: str) -> u64 fails { std.Malformed, std.Overflow, TooBig } {\n    let n = std.num.parse_u64(text.trim())?\n    if n > 100u64 {\n        fail TooBig { limit: 100u64 }\n    }\n    n\n}\n\npub fn parse_or(text: str, fallback: u64) -> u64 {\n    try {\n        parse_small(text)?\n    } catch {\n        std.Malformed { .. } => fallback,\n        std.Overflow { .. } => fallback,\n        TooBig { .. } => 100u64,\n    }\n}\n\npub fn main() -> u8 {\n    if parse_or(\"42\", 0u64) == 42u64 && parse_or(\"500\", 0u64) == 100u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parse_small accepts values up to the limit\" {\n    assert parse_small(\"0\")? == 0u64\n    assert parse_small(\" 100 \")? == 100u64\n}\n\ntest \"each failure kind is distinguishable\" {\n    let big = try {\n        parse_small(\"101\")?\n        false\n    } catch {\n        TooBig { limit } => limit == 100u64,\n        std.Malformed { .. } => false,\n        std.Overflow { .. } => false,\n    }\n    assert big\n    let bad = try {\n        parse_small(\"abc\")?\n        false\n    } catch {\n        TooBig { .. } => false,\n        std.Malformed { .. } => true,\n        std.Overflow { .. } => false,\n    }\n    assert bad\n    let huge = try {\n        parse_small(\"99999999999999999999999999\")?\n        false\n    } catch {\n        TooBig { .. } => false,\n        std.Malformed { .. } => false,\n        std.Overflow { .. } => true,\n    }\n    assert huge\n}\n\ntest \"parse_or maps failures to fallbacks\" {\n    assert parse_or(\"abc\", 7u64) == 7u64\n    assert parse_or(\"\", 8u64) == 8u64\n    assert parse_or(\"99999999999999999999999999\", 9u64) == 9u64\n    assert parse_or(\"1000\", 0u64) == 100u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_collapse",
+  "title": "Table-driven tests for space collapsing",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table",
+    "strings"
+  ],
+  "prompt": "Write `collapse_spaces(text) -> str` that trims and replaces runs of spaces with one space. Test it with a table of `(input, expected)` pairs and explicit edge cases.",
+  "body": "pub fn collapse_spaces(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let pending_space = false\n    let started = false\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == ' ' || b == '\\t' {\n            if started {\n                pending_space = true\n            }\n        } else {\n            if pending_space {\n                out.push_byte(' ')\n                pending_space = false\n            }\n            out.push_byte(b)\n            started = true\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if collapse_spaces(\"  a   b  \") == \"a b\" { 0u8 } else { 1u8 }\n}\n\ntest \"table of space collapsing cases\" {\n    let cases: Vec<(str, str)> = [\n        (\"\", \"\"),\n        (\"   \", \"\"),\n        (\"plain\", \"plain\"),\n        (\"  a   b  \", \"a b\"),\n        (\"one\\ttwo\", \"one two\"),\n        (\"a b c\", \"a b c\"),\n    ]\n    for c in cases {\n        assert collapse_spaces(c.0) == c.1\n    }\n}\n\ntest \"single spaces and leading spaces\" {\n    assert collapse_spaces(\"   x\") == \"x\"\n    assert collapse_spaces(\"x   \") == \"x\"\n    assert collapse_spaces(\"a  b  c\") == \"a b c\"\n}\n"
+}

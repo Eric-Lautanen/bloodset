@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "hex_dump_format",
+  "title": "Formatting bytes as space-separated hex",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hex",
+    "format"
+  ],
+  "prompt": "Write `hex_dump(bytes: [u8]) -> str` that renders each byte as two lowercase hex digits separated by single spaces, using `std.enc.hex_str_in` per byte or `std.enc.hex_str`. Test empty input, single bytes and longer runs.",
+  "body": "pub fn hex_dump(bytes: [u8]) -> str {\n    let parts: Vec<str> = []\n    for b in bytes {\n        let one: [u8] = [b]\n        parts.push(std.enc.hex_str(one))\n    }\n    std.text.join(parts, \" \")\n}\n\npub fn main() -> u8 {\n    let raw: [u8] = [0u8, 15u8, 255u8]\n    if hex_dump(raw) == \"00 0f ff\" { 0u8 } else { 1u8 }\n}\n\ntest \"hex_dump pads single nibbles\" {\n    assert hex_dump([0u8]) == \"00\"\n    assert hex_dump([1u8, 16u8, 255u8]) == \"01 10 ff\"\n}\n\ntest \"empty input renders an empty string\" {\n    let empty: [u8] = []\n    assert hex_dump(empty) == \"\"\n}\n\ntest \"ascii text dumps byte by byte\" {\n    let text: [u8] = \"hi\"\n    assert hex_dump(text) == \"68 69\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "tree_leaf_count",
+  "title": "Counting leaves in a recursive binary tree",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursive-enum",
+    "tree"
+  ],
+  "prompt": "Define `Tree { Leaf(u64), Branch(Tree, Tree) }` and write `leaf_count(t) -> u64`, `leaf_sum(t) -> u64` and `depth(t) -> u64` with recursive matching. Test single leaves, balanced trees and skewed trees.",
+  "body": "pub enum Tree {\n    Leaf(u64),\n    Branch(Tree, Tree),\n}\n\npub fn leaf_count(t: Tree) -> u64 {\n    match t {\n        .Leaf(_) => 1u64,\n        .Branch(left, right) => leaf_count(left) + leaf_count(right),\n    }\n}\n\npub fn leaf_sum(t: Tree) -> u64 {\n    match t {\n        .Leaf(v) => v,\n        .Branch(left, right) => leaf_sum(left) + leaf_sum(right),\n    }\n}\n\npub fn depth(t: Tree) -> u64 {\n    match t {\n        .Leaf(_) => 1u64,\n        .Branch(left, right) => 1u64 + {\n            let l = depth(left)\n            let r = depth(right)\n            if l > r { l } else { r }\n        },\n    }\n}\n\npub fn main() -> u8 {\n    let t = Tree.Branch(Tree.Leaf(1u64), Tree.Branch(Tree.Leaf(2u64), Tree.Leaf(3u64)))\n    if leaf_count(t) == 3u64 && leaf_sum(t) == 6u64 && depth(t) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a single leaf has count one and depth one\" {\n    let t = Tree.Leaf(9u64)\n    assert leaf_count(t) == 1u64\n    assert leaf_sum(t) == 9u64\n    assert depth(t) == 1u64\n}\n\ntest \"balanced trees have predictable counts and depth\" {\n    let t = Tree.Branch(\n        Tree.Branch(Tree.Leaf(1u64), Tree.Leaf(2u64)),\n        Tree.Branch(Tree.Leaf(3u64), Tree.Leaf(4u64)),\n    )\n    assert leaf_count(t) == 4u64\n    assert leaf_sum(t) == 10u64\n    assert depth(t) == 3u64\n}\n\ntest \"skewed trees report their height\" {\n    let t = Tree.Branch(Tree.Leaf(1u64), Tree.Branch(Tree.Leaf(2u64), Tree.Branch(Tree.Leaf(3u64), Tree.Leaf(4u64))))\n    assert leaf_count(t) == 4u64\n    assert leaf_sum(t) == 10u64\n    assert depth(t) == 4u64\n}\n"
+}

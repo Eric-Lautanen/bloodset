@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "escape_whitespace",
+  "title": "Escaping newlines and tabs as text",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "escape",
+    "text"
+  ],
+  "prompt": "Write `escape_ws(text) -> str` that replaces newlines with `\\n`, tabs with `\\t` and backslashes with `\\\\`, and `unescape_ws(text) -> str` that reverses it. Test round-trips and mixed content.",
+  "body": "pub fn escape_ws(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 10u8 {\n            out.push_str(\"\\\\n\")\n        } else if b == 9u8 {\n            out.push_str(\"\\\\t\")\n        } else if b == 92u8 {\n            out.push_str(\"\\\\\\\\\")\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn unescape_ws(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 92u8 && i + 1u64 < text.len() {\n            let next = text.byte(i + 1u64)\n            if next == 'n' {\n                out.push_byte(10u8)\n                i += 1u64\n            } else if next == 't' {\n                out.push_byte(9u8)\n                i += 1u64\n            } else if next == 92u8 {\n                out.push_byte(92u8)\n                i += 1u64\n            } else {\n                out.push_byte(b)\n            }\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if escape_ws(\"a\\nb\") == \"a\\\\nb\" && unescape_ws(\"a\\\\nb\") == \"a\\nb\" { 0u8 } else { 1u8 }\n}\n\ntest \"escape_ws replaces control characters\" {\n    assert escape_ws(\"a\\tb\") == \"a\\\\tb\"\n    assert escape_ws(\"line1\\nline2\") == \"line1\\\\nline2\"\n    assert escape_ws(\"plain\") == \"plain\"\n    assert escape_ws(\"\") == \"\"\n}\n\ntest \"backslashes are escaped and restored\" {\n    assert escape_ws(\"a\\\\b\") == \"a\\\\\\\\b\"\n    assert unescape_ws(\"a\\\\\\\\b\") == \"a\\\\b\"\n}\n\ntest \"escape and unescape round-trip mixed text\" {\n    let original = \"key\\tvalue\\npath\\\\to\\\\file\"\n    assert unescape_ws(escape_ws(original)) == original\n}\n"
+}

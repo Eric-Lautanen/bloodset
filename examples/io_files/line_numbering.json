@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "line_numbering",
+  "title": "Prefixing lines with numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "io",
+    "text",
+    "format"
+  ],
+  "prompt": "Write `number_lines(text) -> str` that prefixes each line with its 1-based number and a colon, and `numbered_file(path) -> str` reading a MemFs file first. Test multi-line text, a single line and an empty string.",
+  "body": "pub fn number_lines(text: str) -> str {\n    let out: Vec<str> = []\n    let n = 1u64\n    for line in text.split(\"\\n\") {\n        out.push(\"${n}: ${line}\")\n        n += 1u64\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn numbered_file(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    number_lines(text)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/a.txt\", \"alpha\\nbeta\")?\n            numbered_file(\"/a.txt\")? == \"1: alpha\\n2: beta\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"number_lines numbers each line from one\" {\n    assert number_lines(\"a\\nb\\nc\") == \"1: a\\n2: b\\n3: c\"\n    assert number_lines(\"solo\") == \"1: solo\"\n    assert number_lines(\"\") == \"1: \"\n}\n\ntest \"numbered_file reads and numbers MemFs content\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/list.txt\", \"x\\ny\\n\")?\n        assert numbered_file(\"/list.txt\")? == \"1: x\\n2: y\\n3: \"\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_find_index",
+  "title": "Finding the first matching index generically",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "closures",
+    "search"
+  ],
+  "prompt": "Write `find_index<T>(xs: Vec<T>, pred: |T| -> bool) -> Option<u64>` returning the index of the first element satisfying `pred`, and `count_if<T>(xs, pred) -> u64`. Test numbers, strings and no matches.",
+  "body": "pub fn find_index<T>(xs: Vec<T>, pred: |T| -> bool) -> Option<u64> {\n    let i = 0u64\n    while i < xs.len() {\n        if pred(xs[i]) {\n            return .Some(i)\n        }\n        i += 1u64\n    }\n    .None\n}\n\npub fn count_if<T>(xs: Vec<T>, pred: |T| -> bool) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < xs.len() {\n        if pred(xs[i]) {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4, 7, 9, 12]\n    if find_index(xs, |x: u64| -> bool { x > 8u64 }) == .Some(2u64) && count_if(xs, |x: u64| -> bool { x % 2u64 == 0u64 }) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"find_index works on numbers\" {\n    let xs: Vec<u64> = [4, 7, 9, 12]\n    assert find_index(xs, |x: u64| -> bool { x == 4u64 }) == .Some(0u64)\n    assert find_index(xs, |x: u64| -> bool { x == 12u64 }) == .Some(3u64)\n    assert find_index(xs, |x: u64| -> bool { x > 100u64 }) is .None\n}\n\ntest \"find_index works on strings\" {\n    let words: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    assert find_index(words, |w: str| -> bool { w.starts_with(\"b\") }) == .Some(1u64)\n    assert find_index(words, |w: str| -> bool { w.len() > 10u64 }) is .None\n}\n\ntest \"count_if counts matches and empty lists\" {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]\n    assert count_if(xs, |x: u64| -> bool { x % 2u64 == 0u64 }) == 3u64\n    let empty: Vec<u64> = []\n    assert count_if(empty, |x: u64| -> bool { x > 0u64 }) == 0u64\n    let words: Vec<str> = [\"a\", \"aa\", \"aaa\"]\n    assert count_if(words, |w: str| -> bool { w.len() >= 2u64 }) == 2u64\n}\n"
+}

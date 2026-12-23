@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "csv_quoted_fields",
+  "title": "Parsing CSV fields with quotes",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "csv",
+    "strings"
+  ],
+  "prompt": "Write `split_csv(line) -> Vec<str>` that splits on commas while keeping commas inside double quotes and unescaping doubled quotes. Test plain lines, quoted commas, escaped quotes and empty fields.",
+  "body": "pub fn split_csv(line: str) -> Vec<str> {\n    let fields: Vec<str> = []\n    let cur = std.bytes.Bytes.new()\n    let in_quotes = false\n    let i = 0u64\n    while i < line.len() {\n        let b = line.byte(i)\n        if b == '\"' {\n            if in_quotes && i + 1u64 < line.len() && line.byte(i + 1u64) == '\"' {\n                cur.push_byte('\"')\n                i += 1u64\n            } else {\n                in_quotes = !in_quotes\n            }\n        } else if b == ',' && !in_quotes {\n            fields.push(cur.to_str() ?? \"\")\n            cur.clear()\n        } else {\n            cur.push_byte(b)\n        }\n        i += 1u64\n    }\n    fields.push(cur.to_str() ?? \"\")\n    fields\n}\n\npub fn main() -> u8 {\n    let fields = split_csv(\"Ada,\\\"hello, world\\\",3\")\n    if fields.len() == 3u64 && fields[1] == \"hello, world\" { 0u8 } else { 1u8 }\n}\n\ntest \"plain lines split on every comma\" {\n    let fields = split_csv(\"a,b,c\")\n    assert fields.len() == 3u64\n    assert fields[0] == \"a\" && fields[1] == \"b\" && fields[2] == \"c\"\n}\n\ntest \"quoted commas and doubled quotes stay in the field\" {\n    let fields = split_csv(\"\\\"say \\\"\\\"hi\\\"\\\"\\\",done\")\n    assert fields.len() == 2u64\n    assert fields[0] == \"say \\\"hi\\\"\" && fields[1] == \"done\"\n}\n\ntest \"empty fields and an empty line\" {\n    let fields = split_csv(\"a,,c,\")\n    assert fields.len() == 4u64\n    assert fields[1] == \"\" && fields[3] == \"\"\n    let one = split_csv(\"\")\n    assert one.len() == 1u64 && one[0] == \"\"\n}\n"
+}

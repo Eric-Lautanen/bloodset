@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_ascii_len",
+  "title": "Allocation-free byte scanning under @budget",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "budget",
+    "strings"
+  ],
+  "prompt": "Annotate `ascii_len(text: str) -> u64` and `count_byte(text: str, target: u8) -> u64` with `@budget(max_heap_allocs: 0)` and test ASCII and multi-byte text.",
+  "body": "@budget(max_heap_allocs: 0)\npriv fn ascii_len(text: str) -> u64 {\n    let n = 0u64\n    while n < text.len() {\n        n += 1u64\n    }\n    n\n}\n\n@budget(max_heap_allocs: 0)\npriv fn count_byte(text: str, target: u8) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < text.len() {\n        if text.byte(i) == target {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    if ascii_len(\"blood\") == 5u64 && count_byte(\"banana\", 'a') == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"ascii_len scans without allocating\" {\n    assert ascii_len(\"\") == 0u64\n    assert ascii_len(\"hello\") == 5u64\n    assert ascii_len(\"a\\u{e9}\") == 3u64\n}\n\ntest \"count_byte counts occurrences\" {\n    assert count_byte(\"banana\", 'a') == 3u64\n    assert count_byte(\"banana\", 'z') == 0u64\n    assert count_byte(\"\", 'a') == 0u64\n}\n"
+}

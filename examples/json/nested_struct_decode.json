@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "nested_struct_decode",
+  "title": "Decoding nested structs with std.Json",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "decode",
+    "nested"
+  ],
+  "prompt": "Define `Address { city: str, zip: str }` and `Person { name: str, address: Address }` deriving `std.Json`, and write `city_of(text) -> Option<str>`. Test valid nested documents, missing nested fields and wrong types.",
+  "body": "@derive(std.Json)\npub struct Address {\n    pub city: str,\n    pub zip: str,\n}\n\n@derive(std.Json)\npub struct Person {\n    pub name: str,\n    pub address: Address,\n}\n\npub fn city_of(text: str) -> Option<str> {\n    try {\n        let p = std.json.decode<Person>(text)?\n        Option.Some(p.address.city)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"{\\\"name\\\":\\\"Ada\\\",\\\"address\\\":{\\\"city\\\":\\\"London\\\",\\\"zip\\\":\\\"N1\\\"}}\"\n    if city_of(text) == .Some(\"London\") { 0u8 } else { 1u8 }\n}\n\ntest \"nested structs decode field by field\" {\n    let text = \"{\\\"name\\\":\\\"Grace\\\",\\\"address\\\":{\\\"city\\\":\\\"Arlington\\\",\\\"zip\\\":\\\"22201\\\"}}\"\n    assert city_of(text) == .Some(\"Arlington\")\n}\n\ntest \"missing or mistyped nested fields return None\" {\n    assert city_of(\"{\\\"name\\\":\\\"Ada\\\"}\") is .None\n    assert city_of(\"{\\\"name\\\":\\\"Ada\\\",\\\"address\\\":{\\\"city\\\":\\\"London\\\"}}\") is .None\n    assert city_of(\"{\\\"name\\\":\\\"Ada\\\",\\\"address\\\":{\\\"city\\\":1,\\\"zip\\\":\\\"N1\\\"}}\") is .None\n    assert city_of(\"\") is .None\n}\n"
+}

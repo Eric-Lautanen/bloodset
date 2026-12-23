@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "copy_and_count_lines",
+  "title": "Copying a file and counting its lines",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "memfs",
+    "copy"
+  ],
+  "prompt": "Write `copy_and_count(from, to) -> u64` using `std.sys.Fs.copy_file` and `read_text` to copy a file and return its non-empty line count. Test copying, source independence and empty files.",
+  "body": "priv fn line_count(text: str) -> u64 {\n    let n = 0u64\n    for line in text.split(\"\\n\") {\n        if line.trim().len() > 0u64 {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn copy_and_count(from: str, to: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let _ = std.sys.Fs.copy_file(from, to)?\n    let text = std.sys.Fs.read_text(to)?\n    line_count(text)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/a.txt\", \"one\\ntwo\\n\")?\n            copy_and_count(\"/a.txt\", \"/b.txt\")? == 2u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"copy_and_count duplicates content and counts lines\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/src.txt\", \"alpha\\n\\nbeta\\ngamma\\n\")?\n        assert copy_and_count(\"/src.txt\", \"/dst.txt\")? == 3u64\n        assert std.sys.Fs.read_text(\"/dst.txt\")? == \"alpha\\n\\nbeta\\ngamma\\n\"\n    }\n}\n\ntest \"editing the source does not change the copy\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/src.txt\", \"first\\nsecond\")?\n        assert copy_and_count(\"/src.txt\", \"/dst.txt\")? == 2u64\n        std.sys.write_text(\"/src.txt\", \"changed\")?\n        assert std.sys.Fs.read_text(\"/dst.txt\")? == \"first\\nsecond\"\n    }\n}\n\ntest \"empty files copy to zero lines\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        assert copy_and_count(\"/empty.txt\", \"/copy.txt\")? == 0u64\n    }\n}\n"
+}

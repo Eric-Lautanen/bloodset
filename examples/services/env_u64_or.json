@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_u64_or",
+  "title": "Reading numeric environment variables with fallbacks",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "numbers"
+  ],
+  "prompt": "Write `env_u64(name, fallback) -> u64` that reads `std.sys.Env.var` and parses it with `std.num.parse_u64`, returning the fallback when unset or invalid. Test unset, valid, malformed and overflowing values under `Env.Test`.",
+  "body": "priv fn env_u64(name: str, fallback: u64) -> u64 needs { std.sys.Env } {\n    match std.sys.Env.var(name) {\n        .Some(raw) => try {\n            std.num.parse_u64(raw.trim())?\n        } catch {\n            std.Malformed { .. } => fallback,\n            std.Overflow { .. } => fallback,\n        },\n        .None => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"WORKERS\", \"4\")\n        if env_u64(\"WORKERS\", 1u64) == 4u64 { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"unset variables use the fallback\" {\n    provide { std.sys.Env.Test } {\n        assert env_u64(\"TIMEOUT\", 30u64) == 30u64\n    }\n}\n\ntest \"valid numbers are parsed with surrounding spaces\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"PORT\", \" 8080 \")\n        assert env_u64(\"PORT\", 80u64) == 8080u64\n        std.sys.Env.Test.set(\"PORT\", \"0\")\n        assert env_u64(\"PORT\", 80u64) == 0u64\n    }\n}\n\ntest \"malformed and overflowing values fall back\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"LIMIT\", \"many\")\n        assert env_u64(\"LIMIT\", 7u64) == 7u64\n        std.sys.Env.Test.set(\"LIMIT\", \"99999999999999999999999999\")\n        assert env_u64(\"LIMIT\", 7u64) == 7u64\n    }\n}\n"
+}

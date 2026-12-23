@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "counter_clamp_buttons",
+  "title": "Clamped counter with increment, decrement and reset",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "counter",
+    "clamp"
+  ],
+  "prompt": "Write a TUI with `State { value: i64 }` and `Msg { Inc, Dec, Reset }` that clamps the counter between 0 and 5. Test clamping and the rendered frame.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Inc,\n    Dec,\n    Reset,\n}\n\n@derive(Copy)\npub struct State {\n    pub value: i64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Value: ${s.value}\", .{ bold: true })\n        v.button(\"inc\", \"+\", .Inc)\n        v.button(\"dec\", \"-\", .Dec)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Inc => {\n            if s.value < 5i64 {\n                s.value += 1i64\n            }\n        },\n        .Dec => {\n            if s.value > 0i64 {\n                s.value -= 1i64\n            }\n        },\n        .Reset => s.value = 0i64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"update clamps between zero and five\" {\n    let state = State { value: 4 }\n    update(mut state, .Inc)\n    update(mut state, .Inc)\n    assert state.value == 5\n    update(mut state, .Dec)\n    update(mut state, .Dec)\n    update(mut state, .Dec)\n    update(mut state, .Dec)\n    update(mut state, .Dec)\n    update(mut state, .Dec)\n    assert state.value == 0\n    update(mut state, .Reset)\n    assert state.value == 0\n}\n\ntest \"the counter frame shows the value and buttons\" {\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(State { value: 3 }, mut v) }\n    assert app.contains(\"Value: 3\")\n    assert app.contains(\"Reset\")\n}\n\ntest \"pressing plus increments the state\" {\n    let state = State { value: 0 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.value == 1\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

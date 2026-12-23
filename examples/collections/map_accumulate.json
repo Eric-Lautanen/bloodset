@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "map_accumulate",
+  "title": "Accumulating counts in a Map",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "map",
+    "counts"
+  ],
+  "prompt": "Write `word_counts(words: Vec<str>) -> Map<str, u64>` that increments existing entries with `lookup` and `insert`, and `count_of(m, word) -> u64`. Test repeated words, missing keys and an empty list.",
+  "body": "pub fn word_counts(words: Vec<str>) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    for w in words {\n        let next = (counts.lookup(w) ?? 0u64) + 1u64\n        counts.insert(w.clone(), next)\n    }\n    counts\n}\n\npub fn count_of(m: Map<str, u64>, word: str) -> u64 {\n    m.lookup(word) ?? 0u64\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"red\", \"blue\", \"red\", \"red\"]\n    let counts = word_counts(words)\n    if count_of(counts, \"red\") == 3u64 && count_of(counts, \"green\") == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"word_counts tallies every word\" {\n    let words: Vec<str> = [\"a\", \"b\", \"a\", \"c\", \"a\", \"b\"]\n    let counts = word_counts(words)\n    assert counts.len() == 3u64\n    assert count_of(counts, \"a\") == 3u64\n    assert count_of(counts, \"b\") == 2u64\n    assert count_of(counts, \"c\") == 1u64\n}\n\ntest \"empty input yields an empty map\" {\n    let words: Vec<str> = []\n    let counts = word_counts(words)\n    assert counts.len() == 0u64\n    assert count_of(counts, \"anything\") == 0u64\n}\n"
+}

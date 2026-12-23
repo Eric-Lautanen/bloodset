@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "option_drain_take",
+  "title": "Draining an Option with std.mem.take",
+  "difficulty": "intermediate",
+  "tags": [
+    "ownership",
+    "option",
+    "take"
+  ],
+  "prompt": "Write `drain(slot: Option<u64>) -> Vec<u64>` that repeatedly takes from a mutable `Option<u64>` until empty, and `take_once(mut slot) -> Option<u64>`. Test draining, empty slots and repeated calls.",
+  "body": "pub fn drain(mut slot: Option<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    while true {\n        match std.mem.take(mut slot) {\n            .Some(v) => out.push(v),\n            .None => break,\n        }\n    }\n    out\n}\n\npub fn take_once(mut slot: Option<u64>) -> Option<u64> {\n    std.mem.take(mut slot)\n}\n\npub fn main() -> u8 {\n    let slot: Option<u64> = .Some(5)\n    let first = take_once(mut slot)\n    let other: Option<u64> = .Some(3)\n    let drained = drain(mut other)\n    if first == .Some(5u64) && slot is .None && take_once(mut slot) is .None && drained == [3] { 0u8 } else { 1u8 }\n}\n\ntest \"drain returns the value once and leaves None\" {\n    let slot: Option<u64> = .Some(9)\n    let got = drain(mut slot)\n    assert got.len() == 1u64 && got[0] == 9u64\n    assert slot is .None\n}\n\ntest \"draining an empty slot yields nothing\" {\n    let empty: Option<u64> = .None\n    assert drain(mut empty).len() == 0u64\n    assert take_once(mut empty) is .None\n}\n\ntest \"take_once empties a present slot\" {\n    let slot: Option<u64> = .Some(1)\n    assert take_once(mut slot) == .Some(1u64)\n    assert take_once(mut slot) is .None\n}\n"
+}

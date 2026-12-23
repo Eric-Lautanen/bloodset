@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_apply",
+  "title": "Applying a closure to a generic value",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "closures",
+    "functions"
+  ],
+  "prompt": "Write `apply<A, B>(move a: A, f: |A| -> B) -> B` and `apply_twice<T>(move x: T, f: |T| -> T) -> T`. Test with numbers and strings, including changing types.",
+  "body": "pub fn apply<A, B>(move a: A, f: |A| -> B) -> B {\n    f(a)\n}\n\npub fn apply_twice<T>(move x: T, f: |T| -> T) -> T {\n    let once = f(x)\n    f(once)\n}\n\npub fn main() -> u8 {\n    let n = apply(5u64, |x: u64| -> str { \"n=${x}\" })\n    let m = apply_twice(3u64, |x: u64| -> u64 { x * 2u64 })\n    if n == \"n=5\" && m == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"apply changes the type\" {\n    let text = apply(42u64, |x: u64| -> str { \"${x}!\" })\n    assert text == \"42!\"\n    let len = apply(\"blood\", |s: str| -> u64 { s.len() })\n    assert len == 5u64\n}\n\ntest \"apply_twice composes a function with itself\" {\n    assert apply_twice(2u64, |x: u64| -> u64 { x + 1u64 }) == 4u64\n    assert apply_twice(\"ab\", |s: str| -> str { \"${s}${s}\" }) == \"abababab\"\n}\n"
+}

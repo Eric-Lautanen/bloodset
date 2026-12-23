@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "rfc3339_shifts",
+  "title": "Shifting RFC 3339 timestamps by seconds",
+  "difficulty": "intermediate",
+  "tags": [
+    "time",
+    "rfc3339",
+    "timestamps"
+  ],
+  "prompt": "Write `shift(ts, secs: i64) -> str` using `parse_rfc3339`, `std.time.add` and `format_rfc3339`. Test forward shifts, negative shifts across midnight and month ends, and overflow handling.",
+  "body": "pub fn shift(ts: str, secs: i64) -> str fails { std.Malformed, std.Overflow } {\n    let t = std.time.parse_rfc3339(ts)?\n    let moved = std.time.add(t, std.time.seconds(secs))?\n    std.time.format_rfc3339(moved)\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        shift(\"2024-01-01T00:00:00Z\", 90i64)? == \"2024-01-01T00:01:30Z\"\n    } catch {\n        std.Malformed { .. } => false,\n        std.Overflow { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"forward shifts add seconds\" {\n    assert shift(\"2024-01-01T00:00:00Z\", 0i64)? == \"2024-01-01T00:00:00Z\"\n    assert shift(\"2024-01-01T00:00:00Z\", 3600i64)? == \"2024-01-01T01:00:00Z\"\n    assert shift(\"2024-01-01T23:59:59Z\", 1i64)? == \"2024-01-02T00:00:00Z\"\n}\n\ntest \"negative shifts move backwards\" {\n    assert shift(\"2024-01-01T00:00:00Z\", -1i64)? == \"2023-12-31T23:59:59Z\"\n    assert shift(\"2024-03-01T00:30:00Z\", -3600i64)? == \"2024-02-29T23:30:00Z\"\n}\n\ntest \"malformed timestamps fail\" {\n    let bad: bool = try {\n        let _ = shift(\"not-a-time\", 10i64)?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n        std.Overflow { .. } => false,\n    }\n    assert bad\n}\n"
+}

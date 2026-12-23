@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "prefix_clone",
+  "title": "Returning owned slices with clone",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "views",
+    "clone"
+  ],
+  "prompt": "Write `prefix(text: str, max: u64) -> str` returning an owned copy of the first `max` bytes, clamped to the length, and `first_char(text) -> str` returning the first byte or an empty string. Test short, long and empty input.",
+  "body": "pub fn prefix(text: str, max: u64) -> str {\n    let end = if max < text.len() { max } else { text.len() }\n    text[0..end].clone()\n}\n\npub fn first_char(text: str) -> str {\n    if text.len() == 0u64 {\n        return \"\"\n    }\n    text[0..1u64].clone()\n}\n\npub fn main() -> u8 {\n    if prefix(\"bloodset\", 5u64) == \"blood\" && first_char(\"hi\") == \"h\" { 0u8 } else { 1u8 }\n}\n\ntest \"prefix clamps to the text length\" {\n    assert prefix(\"hello\", 2u64) == \"he\"\n    assert prefix(\"hello\", 5u64) == \"hello\"\n    assert prefix(\"hello\", 99u64) == \"hello\"\n    assert prefix(\"hello\", 0u64) == \"\"\n}\n\ntest \"prefix on empty text\" {\n    assert prefix(\"\", 3u64) == \"\"\n    assert first_char(\"\") == \"\"\n}\n\ntest \"first_char returns one owned byte\" {\n    assert first_char(\"blood\") == \"b\"\n    assert first_char(\"z\") == \"z\"\n}\n"
+}

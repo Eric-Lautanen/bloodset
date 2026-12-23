@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "account_transfer",
+  "title": "Updating account records by value",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "option"
+  ],
+  "prompt": "Define `Account { id: str, balance: u64 }` and write `deposit(account, amount) -> Account` and `withdraw(account, amount) -> Option<Account>` returning updated copies. Test successful and refused withdrawals.",
+  "body": "pub struct Account {\n    pub id: str,\n    pub balance: u64,\n}\n\npub fn deposit(account: Account, amount: u64) -> Account {\n    Account { id: account.id.clone(), balance: account.balance + amount }\n}\n\npub fn withdraw(account: Account, amount: u64) -> Option<Account> {\n    if amount > account.balance {\n        Option.None\n    } else {\n        Option.Some(Account { id: account.id.clone(), balance: account.balance - amount })\n    }\n}\n\npub fn main() -> u8 {\n    let a = Account { id: \"acct-1\", balance: 100u64 }\n    let b = deposit(a, 50u64)\n    let c = withdraw(b, 30u64)\n    if c is .Some(acct) { if acct.balance == 120u64 { 0u8 } else { 1u8 } } else { 1u8 }\n}\n\ntest \"deposit adds to the balance\" {\n    let a = Account { id: \"a\", balance: 10u64 }\n    let b = deposit(a, 5u64)\n    assert b.balance == 15u64 && b.id == \"a\"\n}\n\ntest \"withdraw returns a new account when funds suffice\" {\n    let a = Account { id: \"a\", balance: 100u64 }\n    match withdraw(a, 40u64) {\n        .Some(next) => assert next.balance == 60u64 && next.id == \"a\",\n        .None => assert false,\n    }\n    let b = Account { id: \"a\", balance: 100u64 }\n    match withdraw(b, 100u64) {\n        .Some(next) => assert next.balance == 0u64,\n        .None => assert false,\n    }\n}\n\ntest \"withdraw refuses overdrafts\" {\n    let a = Account { id: \"a\", balance: 10u64 }\n    assert withdraw(a, 11u64) is .None\n}\n"
+}

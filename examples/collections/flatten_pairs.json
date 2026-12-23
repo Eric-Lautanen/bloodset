@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "flatten_pairs",
+  "title": "Flattening pairs into a single vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "pairs"
+  ],
+  "prompt": "Write `flatten_pairs(pairs: Vec<(u64, u64)>) -> Vec<u64>` that appends each pair's first then second value, and `pair_sums(pairs)`. Test ordering, single pairs and an empty list.",
+  "body": "pub fn flatten_pairs(pairs: Vec<(u64, u64)>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for p in pairs {\n        out.push(p.0)\n        out.push(p.1)\n    }\n    out\n}\n\npub fn pair_sums(pairs: Vec<(u64, u64)>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for p in pairs {\n        out.push(p.0 + p.1)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(u64, u64)> = [(1, 2), (3, 4)]\n    let flat = flatten_pairs(pairs)\n    if flat == [1, 2, 3, 4] && pair_sums(pairs) == [3, 7] { 0u8 } else { 1u8 }\n}\n\ntest \"flatten_pairs preserves pair order\" {\n    let pairs: Vec<(u64, u64)> = [(5, 6), (7, 8), (9, 10)]\n    let flat = flatten_pairs(pairs)\n    assert flat.len() == 6u64\n    assert flat[0] == 5u64 && flat[1] == 6u64 && flat[5] == 10u64\n}\n\ntest \"empty and single pair inputs\" {\n    let none: Vec<(u64, u64)> = []\n    assert flatten_pairs(none).len() == 0u64\n    let one: Vec<(u64, u64)> = [(2, 3)]\n    assert flatten_pairs(one) == [2, 3]\n    assert pair_sums(one) == [5]\n}\n"
+}

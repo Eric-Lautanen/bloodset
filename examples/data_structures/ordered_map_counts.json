@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "ordered_map_counts",
+  "title": "Counting words in insertion order",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-structures",
+    "ordered-map",
+    "counts"
+  ],
+  "prompt": "Write `count_words(words: Vec<str>) -> std.OrderedMap<str, u64>` that preserves first-seen order and `sorted_keys(m) -> Vec<str>`. Test repeated words, ordering and an empty list.",
+  "body": "pub fn count_words(words: Vec<str>) -> std.OrderedMap<str, u64> {\n    let counts: std.OrderedMap<str, u64> = std.OrderedMap.new<str, u64>()\n    for w in words {\n        let next = (counts.get(w) ?? 0u64) + 1u64\n        counts.insert(w.clone(), next)\n    }\n    counts\n}\n\npub fn sorted_keys(m: std.OrderedMap<str, u64>) -> Vec<str> {\n    let keys = m.keys()\n    keys.sort()\n    keys\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"b\", \"a\", \"b\", \"c\"]\n    let counts = count_words(words)\n    let keys = sorted_keys(counts)\n    if keys == [\"a\", \"b\", \"c\"] && (counts.get(\"b\") ?? 0u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count_words keeps first-seen order\" {\n    let words: Vec<str> = [\"zebra\", \"apple\", \"zebra\", \"mango\", \"apple\"]\n    let counts = count_words(words)\n    let keys = counts.keys()\n    assert keys.len() == 3u64\n    assert keys[0] == \"zebra\" && keys[1] == \"apple\" && keys[2] == \"mango\"\n    assert (counts.get(\"zebra\") ?? 0u64) == 2u64\n    assert (counts.get(\"mango\") ?? 0u64) == 1u64\n}\n\ntest \"sorted_keys returns an alphabetical copy\" {\n    let words: Vec<str> = [\"b\", \"a\", \"c\"]\n    let counts = count_words(words)\n    let keys = sorted_keys(counts)\n    assert keys[0] == \"a\" && keys[1] == \"b\" && keys[2] == \"c\"\n    assert counts.keys()[0] == \"b\"\n}\n\ntest \"empty input yields an empty map\" {\n    let words: Vec<str> = []\n    let counts = count_words(words)\n    assert counts.keys().len() == 0u64\n    assert (counts.get(\"missing\") ?? 0u64) == 0u64\n}\n"
+}

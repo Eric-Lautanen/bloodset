@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "enum_failure_parse",
+  "title": "Parsing with an enum failure type",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "failures",
+    "enum"
+  ],
+  "prompt": "Define `ParseFail { Empty, BadChar { at: u64 } }` and `parse_bits(text) -> u64 fails { ParseFail }` accepting only `0` and `1`. Test success, empty input and the failure position, plus a recovering wrapper.",
+  "body": "pub enum ParseFail {\n    Empty,\n    BadChar { at: u64 },\n}\n\npub fn parse_bits(text: str) -> u64 fails { ParseFail } {\n    if text.len() == 0u64 {\n        fail ParseFail.Empty\n    }\n    let value = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == '0' {\n            value = value * 2u64\n        } else if b == '1' {\n            value = value * 2u64 + 1u64\n        } else {\n            fail ParseFail.BadChar { at: i }\n        }\n        i += 1u64\n    }\n    value\n}\n\npub fn bits_or(text: str, fallback: u64) -> u64 {\n    try {\n        parse_bits(text)?\n    } catch {\n        ParseFail.Empty => fallback,\n        ParseFail.BadChar { .. } => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    if bits_or(\"101\", 0u64) == 5u64 && bits_or(\"1x\", 9u64) == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parse_bits converts binary text\" {\n    assert parse_bits(\"0\")? == 0u64\n    assert parse_bits(\"101\")? == 5u64\n    assert parse_bits(\"11111111\")? == 255u64\n}\n\ntest \"empty and bad input carry structured failures\" {\n    let empty = try {\n        parse_bits(\"\")?\n        false\n    } catch {\n        ParseFail.Empty => true,\n        ParseFail.BadChar { .. } => false,\n    }\n    assert empty\n    let at = try {\n        parse_bits(\"10x1\")?\n        99u64\n    } catch {\n        ParseFail.Empty => 99u64,\n        ParseFail.BadChar { at } => at,\n    }\n    assert at == 2u64\n}\n\ntest \"bits_or recovers from every failure\" {\n    assert bits_or(\"11\", 0u64) == 3u64\n    assert bits_or(\"\", 7u64) == 7u64\n    assert bits_or(\"2\", 8u64) == 8u64\n}\n"
+}

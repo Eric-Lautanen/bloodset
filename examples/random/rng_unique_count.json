@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_unique_count",
+  "title": "Counting distinct seeded draws",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "seeded",
+    "count"
+  ],
+  "prompt": "Write `distinct_draws(seed, count, bound) -> u64` that draws `count` values below `bound` and returns how many distinct values appeared. Test bounded counts, determinism and a single-value bound.",
+  "body": "pub fn distinct_draws(seed: u64, count: u64, bound: u64) -> u64 {\n    if bound == 0u64 {\n        return 0u64\n    }\n    let rng = std.rand.seeded(seed)\n    let seen: Set<u64> = Set.new()\n    let i = 0u64\n    while i < count {\n        let _ = seen.insert(rng.below(bound))\n        i += 1u64\n    }\n    seen.len()\n}\n\npub fn main() -> u8 {\n    let distinct = distinct_draws(7u64, 50u64, 10u64)\n    if distinct <= 10u64 && distinct > 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"distinct draws never exceed the bound or the count\" {\n    let d = distinct_draws(9u64, 40u64, 6u64)\n    assert d <= 6u64\n    assert d <= 40u64\n    assert distinct_draws(9u64, 0u64, 6u64) == 0u64\n}\n\ntest \"a single-value bound yields one distinct value\" {\n    assert distinct_draws(1u64, 25u64, 1u64) == 1u64\n    assert distinct_draws(1u64, 0u64, 1u64) == 0u64\n}\n\ntest \"zero bound yields zero\" {\n    assert distinct_draws(4u64, 10u64, 0u64) == 0u64\n}\n\ntest \"the same seed repeats the count\" {\n    assert distinct_draws(5u64, 30u64, 20u64) == distinct_draws(5u64, 30u64, 20u64)\n}\n"
+}

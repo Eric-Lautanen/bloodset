@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "map_keys_sum",
+  "title": "Summing map values through its keys view",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "iteration"
+  ],
+  "prompt": "Write `build_counts(pairs: Vec<(u64, u64)>) -> Map<u64, u64>` that sums values for repeated keys, and `value_total(m) -> u64` iterating `keys_view`. Test repeated keys, missing keys and an empty map.",
+  "body": "pub fn build_counts(pairs: Vec<(u64, u64)>) -> Map<u64, u64> {\n    let m: Map<u64, u64> = Map.new()\n    for p in pairs {\n        let next = (m.lookup(p.0) ?? 0u64) + p.1\n        m.insert(p.0, next)\n    }\n    m\n}\n\npub fn value_total(m: Map<u64, u64>) -> u64 {\n    let total = 0u64\n    for k in m.keys_view() {\n        total += m.lookup(k) ?? 0u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(u64, u64)> = [(1, 10), (2, 5), (1, 7)]\n    let m = build_counts(pairs)\n    if m.len() == 2u64 && value_total(m) == 22u64 && (m.lookup(1u64) ?? 0u64) == 17u64 { 0u8 } else { 1u8 }\n}\n\ntest \"repeated keys accumulate\" {\n    let pairs: Vec<(u64, u64)> = [(1, 1), (1, 2), (1, 3), (2, 9)]\n    let m = build_counts(pairs)\n    assert m.len() == 2u64\n    assert (m.lookup(1u64) ?? 0u64) == 6u64\n    assert (m.lookup(2u64) ?? 0u64) == 9u64\n    assert value_total(m) == 15u64\n}\n\ntest \"missing keys read as zero\" {\n    let pairs: Vec<(u64, u64)> = [(5, 4)]\n    let m = build_counts(pairs)\n    assert m.lookup(5u64) == .Some(4u64)\n    assert m.lookup(99u64) is .None\n    assert (m.lookup(99u64) ?? 0u64) == 0u64\n}\n\ntest \"empty input gives an empty map\" {\n    let pairs: Vec<(u64, u64)> = []\n    let m = build_counts(pairs)\n    assert m.len() == 0u64\n    assert value_total(m) == 0u64\n}\n"
+}

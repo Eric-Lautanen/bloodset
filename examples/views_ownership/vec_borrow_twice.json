@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "vec_borrow_twice",
+  "title": "Borrowing a vector across several reads",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "borrow",
+    "vec"
+  ],
+  "prompt": "Write `sum_view(xs: Vec<u64>) -> u64` and `max_view(xs: Vec<u64>) -> u64` taking read parameters, then call both on the same vector in `main`. Test that the vector is still readable afterwards.",
+  "body": "pub fn sum_view(xs: Vec<u64>) -> u64 {\n    let total = 0u64\n    for x in xs {\n        total += x\n    }\n    total\n}\n\npub fn max_view(xs: Vec<u64>) -> u64 {\n    if xs.len() == 0u64 {\n        return 0u64\n    }\n    let best = xs[0]\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] > best {\n            best = xs[i]\n        }\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 9, 4]\n    if sum_view(xs) == 16u64 && max_view(xs) == 9u64 && xs.len() == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"read parameters do not consume the vector\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    assert sum_view(xs) == 10u64\n    assert sum_view(xs) == 10u64\n    assert max_view(xs) == 4u64\n    assert xs.len() == 4u64\n}\n\ntest \"empty vectors sum and max to zero\" {\n    let empty: Vec<u64> = []\n    assert sum_view(empty) == 0u64\n    assert max_view(empty) == 0u64\n}\n"
+}

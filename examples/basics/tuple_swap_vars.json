@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "tuple_swap_vars",
+  "title": "Swapping values through a tuple",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "tuples",
+    "variables"
+  ],
+  "prompt": "Write `swap(a, b) -> (u64, u64)` and `rotate(a, b, c) -> (u64, u64, u64)` moving the first value to the end. Test equal values, zero values and repeated rotations.",
+  "body": "pub fn swap(a: u64, b: u64) -> (u64, u64) {\n    let pair = (a, b)\n    (pair.1, pair.0)\n}\n\npub fn rotate(a: u64, b: u64, c: u64) -> (u64, u64, u64) {\n    let triple = (a, b, c)\n    (triple.1, triple.2, triple.0)\n}\n\npub fn main() -> u8 {\n    let (x, y) = swap(1u64, 2u64)\n    let (a, b, c) = rotate(1u64, 2u64, 3u64)\n    if x == 2u64 && y == 1u64 && a == 2u64 && b == 3u64 && c == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"swap exchanges two values\" {\n    let (a, b) = swap(10u64, 20u64)\n    assert a == 20u64 && b == 10u64\n    let (c, d) = swap(5u64, 5u64)\n    assert c == 5u64 && d == 5u64\n    let (e, f) = swap(0u64, 9u64)\n    assert e == 9u64 && f == 0u64\n}\n\ntest \"rotate moves the first value to the end\" {\n    let (a, b, c) = rotate(1u64, 2u64, 3u64)\n    assert a == 2u64 && b == 3u64 && c == 1u64\n}\n\ntest \"rotating three times restores the order\" {\n    let (a, b, c) = rotate(1u64, 2u64, 3u64)\n    let (d, e, f) = rotate(a, b, c)\n    let (g, h, i) = rotate(d, e, f)\n    assert g == 1u64 && h == 2u64 && i == 3u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "book_record",
+  "title": "Updating a book record struct",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "strings"
+  ],
+  "prompt": "Define `Book { title: str, pages: u64, read: bool }` and write `finish(b) -> Book`, `summary(b) -> str` and `reading_time_minutes(b, per_minute) -> u64`. Test unfinished and finished books.",
+  "body": "pub struct Book {\n    pub title: str,\n    pub pages: u64,\n    pub read: bool,\n}\n\npub fn finish(b: Book) -> Book {\n    Book { title: b.title.clone(), pages: b.pages, read: true }\n}\n\npub fn summary(b: Book) -> str {\n    let state = if b.read { \"read\" } else { \"unread\" }\n    \"${b.title} (${b.pages} pages, ${state})\"\n}\n\npub fn reading_time_minutes(b: Book, pages_per_minute: u64) -> u64 {\n    if pages_per_minute == 0u64 {\n        return 0u64\n    }\n    (b.pages + pages_per_minute - 1u64) / pages_per_minute\n}\n\npub fn main() -> u8 {\n    let b = Book { title: \"Blood Guide\", pages: 250u64, read: false }\n    let done = finish(b)\n    if done.read && summary(done) == \"Blood Guide (250 pages, read)\" && reading_time_minutes(done, 50u64) == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"finish marks the book as read\" {\n    let b = Book { title: \"Dune\", pages: 412u64, read: false }\n    let done = finish(b)\n    assert done.read && done.pages == 412u64 && done.title == \"Dune\"\n}\n\ntest \"summary reports title, pages and state\" {\n    let a = Book { title: \"Dune\", pages: 412u64, read: false }\n    assert summary(a) == \"Dune (412 pages, unread)\"\n    let b = Book { title: \"Dune\", pages: 412u64, read: true }\n    assert summary(b) == \"Dune (412 pages, read)\"\n}\n\ntest \"reading time rounds up\" {\n    let a = Book { title: \"A\", pages: 100u64, read: false }\n    assert reading_time_minutes(a, 30u64) == 4u64\n    let b = Book { title: \"B\", pages: 90u64, read: false }\n    assert reading_time_minutes(b, 30u64) == 3u64\n    let c = Book { title: \"C\", pages: 10u64, read: false }\n    assert reading_time_minutes(c, 0u64) == 0u64\n}\n"
+}

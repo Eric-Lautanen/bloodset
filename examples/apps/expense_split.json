@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "expense_split",
+  "title": "Splitting a bill evenly with remainders",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "math",
+    "sharing"
+  ],
+  "prompt": "Write `split_bill(total, people) -> Vec<u64>` distributing `total` as evenly as possible with the leftover cents given to the first people. Test exact divisions, remainders and zero people.",
+  "body": "pub fn split_bill(total: u64, people: u64) -> Vec<u64> {\n    let shares: Vec<u64> = []\n    if people == 0u64 {\n        return shares\n    }\n    let base = total / people\n    let extra = total % people\n    let i = 0u64\n    while i < people {\n        if i < extra {\n            shares.push(base + 1u64)\n        } else {\n            shares.push(base)\n        }\n        i += 1u64\n    }\n    shares\n}\n\npub fn main() -> u8 {\n    let shares = split_bill(100u64, 3u64)\n    if shares == [34, 33, 33] { 0u8 } else { 1u8 }\n}\n\ntest \"exact divisions give equal shares\" {\n    assert split_bill(60u64, 4u64) == [15, 15, 15, 15]\n    assert split_bill(0u64, 3u64) == [0, 0, 0]\n}\n\ntest \"remainders go to the first people\" {\n    assert split_bill(10u64, 4u64) == [3, 3, 2, 2]\n    assert split_bill(7u64, 5u64) == [2, 2, 1, 1, 1]\n}\n\ntest \"zero people get no shares\" {\n    let none = split_bill(50u64, 0u64)\n    assert none.len() == 0u64\n}\n"
+}

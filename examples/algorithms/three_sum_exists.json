@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "three_sum_exists",
+  "title": "Detecting a triple that sums to a target",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "two-pointers",
+    "search"
+  ],
+  "prompt": "Write `has_three_sum(mut xs: Vec<u64>, target: u64) -> bool` that sorts a copy and uses two pointers to find three values summing to `target`. Test positive hits, repeated values, misses and short inputs.",
+  "body": "pub fn has_three_sum(mut xs: Vec<u64>, target: u64) -> bool {\n    let n = xs.len()\n    if n < 3u64 {\n        return false\n    }\n    xs.sort()\n    let i = 0u64\n    while i + 2u64 < n {\n        let mut_lo = i + 1u64\n        let mut_hi = n - 1u64\n        while mut_lo < mut_hi {\n            let sum = xs[i] + xs[mut_lo] + xs[mut_hi]\n            if sum == target {\n                return true\n            } else if sum < target {\n                mut_lo += 1u64\n            } else {\n                mut_hi -= 1u64\n            }\n        }\n        i += 1u64\n    }\n    false\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2, 7, 11, 15, 1]\n    if has_three_sum(mut xs, 24u64) && !has_three_sum(mut xs, 100u64) { 0u8 } else { 1u8 }\n}\n\ntest \"has_three_sum finds matching triples\" {\n    let xs: Vec<u64> = [1, 4, 6, 8, 10, 45]\n    assert has_three_sum(mut xs, 18u64)\n    assert has_three_sum(mut xs, 11u64)\n    assert has_three_sum(mut xs, 19u64)\n}\n\ntest \"repeated values count as separate elements\" {\n    let xs: Vec<u64> = [3, 3, 3]\n    assert has_three_sum(mut xs, 9u64)\n    assert !has_three_sum(mut xs, 6u64)\n}\n\ntest \"short vectors and misses return false\" {\n    let two: Vec<u64> = [1, 2]\n    assert !has_three_sum(mut two, 3u64)\n    let none: Vec<u64> = []\n    assert !has_three_sum(mut none, 0u64)\n    let xs: Vec<u64> = [1, 2, 4, 8]\n    assert !has_three_sum(mut xs, 20u64)\n}\n"
+}

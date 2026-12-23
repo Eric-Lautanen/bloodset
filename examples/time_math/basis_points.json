@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "basis_points",
+  "title": "Percentages with basis point precision",
+  "difficulty": "intermediate",
+  "tags": [
+    "time",
+    "math",
+    "percent"
+  ],
+  "prompt": "Write `basis_points(part, whole) -> u64` rounding to the nearest 1/10000 and `bp_text(part, whole) -> str` rendering two decimal places with a `%` sign. Test thirds, halves, zero wholes and rounding.",
+  "body": "pub fn basis_points(part: u64, whole: u64) -> u64 {\n    if whole == 0u64 {\n        return 0u64\n    }\n    (part * 10000u64 + whole / 2u64) / whole\n}\n\npub fn bp_text(part: u64, whole: u64) -> str {\n    let bp = basis_points(part, whole)\n    let ip = bp / 100u64\n    let frac = bp % 100u64\n    let ff = if frac < 10u64 { \"0${frac}\" } else { \"${frac}\" }\n    \"${ip}.${ff}%\"\n}\n\npub fn main() -> u8 {\n    if bp_text(1u64, 4u64) == \"25.00%\" && bp_text(1u64, 3u64) == \"33.33%\" { 0u8 } else { 1u8 }\n}\n\ntest \"basis_points rounds to the nearest basis point\" {\n    assert basis_points(1u64, 4u64) == 2500u64\n    assert basis_points(1u64, 3u64) == 3333u64\n    assert basis_points(2u64, 3u64) == 6667u64\n    assert basis_points(5u64, 5u64) == 10000u64\n}\n\ntest \"bp_text renders two decimals\" {\n    assert bp_text(1u64, 8u64) == \"12.50%\"\n    assert bp_text(1u64, 100u64) == \"1.00%\"\n    assert bp_text(0u64, 7u64) == \"0.00%\"\n}\n\ntest \"zero whole yields zero percent\" {\n    assert basis_points(5u64, 0u64) == 0u64\n    assert bp_text(5u64, 0u64) == \"0.00%\"\n}\n"
+}

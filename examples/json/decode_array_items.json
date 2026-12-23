@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "decode_array_items",
+  "title": "Decoding a JSON array of structs",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "decode",
+    "arrays"
+  ],
+  "prompt": "Define `Item { sku: str, qty: u64 }` deriving `std.Json`, then `decode_items(text) -> Option<Vec<Item>>` and `total_qty(text) -> Option<u64>`. Test arrays, an empty array and malformed input.",
+  "body": "@derive(std.Json)\npub struct Item {\n    pub sku: str,\n    pub qty: u64,\n}\n\npub fn decode_items(text: str) -> Option<Vec<Item>> {\n    try {\n        Option.Some(std.json.decode<Vec<Item>>(text)?)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn total_qty(text: str) -> Option<u64> {\n    match decode_items(text) {\n        .Some(items) => {\n            let total = 0u64\n            for item in items {\n                total += item.qty\n            }\n            Option.Some(total)\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"[{\\\"sku\\\":\\\"A1\\\",\\\"qty\\\":2},{\\\"sku\\\":\\\"B2\\\",\\\"qty\\\":5}]\"\n    if total_qty(text) == .Some(7u64) { 0u8 } else { 1u8 }\n}\n\ntest \"decode_items reads every element\" {\n    let text = \"[{\\\"sku\\\":\\\"A1\\\",\\\"qty\\\":2},{\\\"sku\\\":\\\"B2\\\",\\\"qty\\\":5}]\"\n    match decode_items(text) {\n        .Some(items) => {\n            assert items.len() == 2u64\n            assert items[0].sku == \"A1\" && items[0].qty == 2u64\n            assert items[1].sku == \"B2\" && items[1].qty == 5u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"empty arrays sum to zero and bad input yields None\" {\n    assert total_qty(\"[]\") == .Some(0u64)\n    assert total_qty(\"not json\") is .None\n    assert total_qty(\"[{\\\"sku\\\":\\\"A1\\\"}]\") is .None\n}\n"
+}

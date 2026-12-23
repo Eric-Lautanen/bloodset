@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "longest_run",
+  "title": "Length of the longest equal run",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "scan",
+    "vec"
+  ],
+  "prompt": "Write `longest_run(xs: Vec<u64>) -> u64` returning the length of the longest contiguous run of equal values. Test empty and single inputs, alternating values and a long repeated block.",
+  "body": "pub fn longest_run(xs: Vec<u64>) -> u64 {\n    if xs.len() == 0u64 {\n        return 0u64\n    }\n    let best = 1u64\n    let run = 1u64\n    let i = 1u64\n    while i < xs.len() {\n        if xs[i] == xs[i - 1u64] {\n            run += 1u64\n            if run > best {\n                best = run\n            }\n        } else {\n            run = 1u64\n        }\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 1, 2, 2, 2, 1]\n    if longest_run(xs) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"longest_run finds the longest block\" {\n    assert longest_run([1, 1, 2, 2, 2, 1]) == 3u64\n    assert longest_run([4, 4, 4, 4]) == 4u64\n    assert longest_run([1, 2, 3]) == 1u64\n}\n\ntest \"empty and single inputs\" {\n    let empty: Vec<u64> = []\n    assert longest_run(empty) == 0u64\n    assert longest_run([9]) == 1u64\n}\n\ntest \"runs at the end and start are both measured\" {\n    assert longest_run([1, 2, 2, 2, 2]) == 4u64\n    assert longest_run([5, 5, 5, 1]) == 3u64\n    assert longest_run([1, 1, 2, 3, 3, 3]) == 3u64\n}\n"
+}

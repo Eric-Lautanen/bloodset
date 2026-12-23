@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "path_extension_checks",
+  "title": "Extension helpers over std.path",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "extensions"
+  ],
+  "prompt": "Write `ext_of(path) -> str` using `std.path.extension_view` and `has_ext(path, ext) -> bool`. Test single extensions, double extensions, dotless names and hidden files.",
+  "body": "pub fn ext_of(path: str) -> str {\n    match std.path.extension_view(path) {\n        .Some(ext) => ext.to_owned(),\n        .None => \"\",\n    }\n}\n\npub fn has_ext(path: str, ext: str) -> bool {\n    ext_of(path) == ext\n}\n\npub fn main() -> u8 {\n    if ext_of(\"notes.md\") == \"md\" && has_ext(\"data.tar.gz\", \"gz\") && !has_ext(\"README\", \"txt\") { 0u8 } else { 1u8 }\n}\n\ntest \"extension_view returns the suffix after the last dot\" {\n    assert ext_of(\"notes.md\") == \"md\"\n    assert ext_of(\"archive.tar.gz\") == \"gz\"\n    assert ext_of(\"dir/file.json\") == \"json\"\n    assert ext_of(\"Makefile\") == \"\"\n    assert ext_of(\"\") == \"\"\n}\n\ntest \"has_ext compares exact extensions\" {\n    assert has_ext(\"a.txt\", \"txt\")\n    assert !has_ext(\"a.txt\", \"TXT\")\n    assert !has_ext(\"a.txt\", \"\")\n    assert has_ext(\"Makefile\", \"\")\n}\n"
+}

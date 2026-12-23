@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_inline_rendering",
+  "title": "Rendering inline markdown to HTML",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "html"
+  ],
+  "prompt": "Write `render(text) -> str` wrapping `md.to_html` and test that headings, bold text and inline code become the expected HTML tags while plain text stays intact.",
+  "body": "pub fn render(text: str) -> str {\n    md.to_html(text)\n}\n\npub fn main() -> u8 {\n    let html = render(\"# Title\\n\\nSome **bold** and `code`.\\n\")\n    if html.contains(\"<h1\") && html.contains(\"<strong>bold</strong>\") && html.contains(\"<code>code</code>\") { 0u8 } else { 1u8 }\n}\n\ntest \"headings get an id and keep their text\" {\n    let html = render(\"## Setup Guide\\n\")\n    assert html.contains(\"<h2 id=\\\"setup-guide\\\">Setup Guide</h2>\")\n}\n\ntest \"bold and inline code render as tags\" {\n    let html = render(\"Run **now** with `blood test`.\\n\")\n    assert html.contains(\"<strong>now</strong>\")\n    assert html.contains(\"<code>blood test</code>\")\n}\n\ntest \"plain paragraphs stay readable\" {\n    let html = render(\"just words\")\n    assert html.contains(\"just words\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

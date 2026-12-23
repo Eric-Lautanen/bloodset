@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "kit_counter_row",
+  "title": "Increment and decrement with kit buttons",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "kit",
+    "counter"
+  ],
+  "prompt": "Write a UI with `State { count: u64 }` and `Msg { Inc, Dec }` drawing a count label and two `ui.kit.button`s in a row. Test clamping at zero and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Inc,\n    Dec,\n}\n\n@derive(Copy)\npub struct State {\n    pub count: u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Inc => s.count += 1u64,\n        .Dec => {\n            if s.count > 0u64 {\n                s.count -= 1u64\n            }\n        },\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let style = ui.kit.ButtonStyle { kind: .Ghost, size: .Md, disabled: s.count == 0u64 }\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"count\", \"Count: ${s.count}\", ui.StyleId.none())\n        v.row(\"actions\", ui.Box { gap: 8.0 }) { mut v =>\n            ui.kit.button(mut v, \"inc\", \"Add\", ui.kit.ButtonStyle { kind: .Primary, size: .Md, disabled: false }, .Dark, .Inc)\n            ui.kit.button(mut v, \"dec\", \"Remove\", style, .Dark, .Dec)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { count: 1 }\n    apply(mut s, .Dec)\n    apply(mut s, .Dec)\n    if s.count == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"count clamps at zero and increments freely\" {\n    let s = State { count: 0 }\n    apply(mut s, .Dec)\n    assert s.count == 0u64\n    apply(mut s, .Inc)\n    apply(mut s, .Inc)\n    assert s.count == 2u64\n    apply(mut s, .Dec)\n    assert s.count == 1u64\n}\n\ntest \"the counter row renders headless\" {\n    let w = ui.Scene.open<Msg>(40, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { count: 3 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

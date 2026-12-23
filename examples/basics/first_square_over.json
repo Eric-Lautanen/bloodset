@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "first_square_over",
+  "title": "Finding the first square above a limit",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "while",
+    "search"
+  ],
+  "prompt": "Write `first_square_over(limit) -> u64` returning the smallest `n` with `n * n > limit`. Test zero, exact squares and values just below squares.",
+  "body": "pub fn first_square_over(limit: u64) -> u64 {\n    let n = 1u64\n    while n * n <= limit {\n        n += 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    if first_square_over(0u64) == 1u64 && first_square_over(10u64) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero and small limits start at one\" {\n    assert first_square_over(0u64) == 1u64\n    assert first_square_over(1u64) == 2u64\n    assert first_square_over(2u64) == 2u64\n    assert first_square_over(3u64) == 2u64\n}\n\ntest \"exact squares move to the next integer\" {\n    assert first_square_over(4u64) == 3u64\n    assert first_square_over(9u64) == 4u64\n    assert first_square_over(16u64) == 5u64\n}\n\ntest \"values below squares\" {\n    assert first_square_over(10u64) == 4u64\n    assert first_square_over(15u64) == 4u64\n    assert first_square_over(99u64) == 10u64\n    assert first_square_over(100u64) == 11u64\n}\n"
+}

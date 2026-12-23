@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "base64_url_decode",
+  "title": "Decoding URL-safe base64",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "base64",
+    "url"
+  ],
+  "prompt": "Write `encode_url(bytes)` using `base64_str(..., .Url)` and `decode_url(text) -> Option<Vec<u8>>` using `base64_decode_vec(..., .Url)`. Test bytes that need the URL alphabet and round trips.",
+  "body": "pub fn encode_url(bytes: [u8]) -> str {\n    std.enc.base64_str(bytes, .Url)\n}\n\npub fn decode_url(text: str) -> Option<Vec<u8>> {\n    try {\n        Option.Some(std.enc.base64_decode_vec(std.bytes.of_str(text), .Url)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let raw: [u8] = [0xfbu8, 0xffu8]\n    if encode_url(raw) == \"-_8=\" && decode_url(\"-_8=\") == .Some([251u8, 255u8]) { 0u8 } else { 1u8 }\n}\n\ntest \"url alphabet encodes high bytes\" {\n    let raw: [u8] = [0xfbu8, 0xffu8]\n    assert encode_url(raw) == \"-_8=\"\n}\n\ntest \"decode_url round-trips encoded bytes\" {\n    let raw: [u8] = [0u8, 1u8, 250u8, 255u8]\n    match decode_url(encode_url(raw)) {\n        .Some(bs) => assert bs == [0u8, 1u8, 250u8, 255u8],\n        .None => assert false,\n    }\n}\n\ntest \"invalid url base64 returns None\" {\n    assert decode_url(\"!!!!\") is .None\n    assert decode_url(\"a\") is .None\n}\n"
+}

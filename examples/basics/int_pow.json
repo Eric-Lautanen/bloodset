@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "int_pow",
+  "title": "Integer exponentiation by repeated multiplication",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "math"
+  ],
+  "prompt": "Write `pow_u64(base, exp) -> u64` that multiplies in a loop. Test zero exponents, base zero, base one and moderate powers.",
+  "body": "pub fn pow_u64(base: u64, exp: u64) -> u64 {\n    let result = 1u64\n    let i = 0u64\n    while i < exp {\n        result *= base\n        i += 1u64\n    }\n    result\n}\n\npub fn main() -> u8 {\n    if pow_u64(2u64, 10u64) == 1024u64 && pow_u64(7u64, 0u64) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero exponent is always one\" {\n    assert pow_u64(0u64, 0u64) == 1u64\n    assert pow_u64(5u64, 0u64) == 1u64\n    assert pow_u64(12345u64, 0u64) == 1u64\n}\n\ntest \"powers of small bases\" {\n    assert pow_u64(2u64, 1u64) == 2u64\n    assert pow_u64(2u64, 10u64) == 1024u64\n    assert pow_u64(3u64, 4u64) == 81u64\n    assert pow_u64(10u64, 6u64) == 1000000u64\n}\n\ntest \"zero and one bases\" {\n    assert pow_u64(0u64, 1u64) == 0u64\n    assert pow_u64(0u64, 5u64) == 0u64\n    assert pow_u64(1u64, 999u64) == 1u64\n}\n"
+}

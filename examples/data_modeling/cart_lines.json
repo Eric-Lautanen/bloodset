@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "cart_lines",
+  "title": "Totalling cart line items",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "vec"
+  ],
+  "prompt": "Define `Line { sku: str, qty: u64, price: u64 }` and write `line_total(line) -> u64`, `cart_total(lines) -> u64` and `skus(lines) -> Vec<str>`. Test multiple lines, zero quantities and an empty cart.",
+  "body": "pub struct Line {\n    pub sku: str,\n    pub qty: u64,\n    pub price: u64,\n}\n\npub fn line_total(line: Line) -> u64 {\n    line.qty * line.price\n}\n\npub fn cart_total(lines: Vec<Line>) -> u64 {\n    let total = 0u64\n    for line in lines {\n        total += line.qty * line.price\n    }\n    total\n}\n\npub fn skus(lines: Vec<Line>) -> Vec<str> {\n    let out: Vec<str> = []\n    for line in lines {\n        out.push(line.sku.clone())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let lines: Vec<Line> = [\n        Line { sku: \"A1\", qty: 2u64, price: 50u64 },\n        Line { sku: \"B2\", qty: 1u64, price: 300u64 },\n    ]\n    if cart_total(lines) == 400u64 && skus(lines) == [\"A1\", \"B2\"] && line_total(Line { sku: \"A1\", qty: 2u64, price: 50u64 }) == 100u64 { 0u8 } else { 1u8 }\n}\n\ntest \"line_total multiplies quantity and price\" {\n    let l = Line { sku: \"A1\", qty: 3u64, price: 25u64 }\n    assert line_total(l) == 75u64\n    let zero = Line { sku: \"Z\", qty: 0u64, price: 999u64 }\n    assert line_total(zero) == 0u64\n}\n\ntest \"cart_total sums every line\" {\n    let lines: Vec<Line> = [\n        Line { sku: \"A\", qty: 1u64, price: 10u64 },\n        Line { sku: \"B\", qty: 4u64, price: 5u64 },\n        Line { sku: \"C\", qty: 0u64, price: 100u64 },\n    ]\n    assert cart_total(lines) == 30u64\n}\n\ntest \"empty carts total zero and have no skus\" {\n    let empty: Vec<Line> = []\n    assert cart_total(empty) == 0u64\n    assert skus(empty).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "positional_numbers",
+  "title": "Summing numeric positional arguments",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "argv",
+    "parsing"
+  ],
+  "prompt": "Write `parse(argv) -> (bool, Vec<u64>)` that collects numeric positionals, ignores non-numbers and sets the flag when `--sum` appears. Test mixed arguments, overflow text and an empty list.",
+  "body": "pub fn parse(argv: Vec<str>) -> (bool, Vec<u64>) {\n    let want_sum = false\n    let nums: Vec<u64> = []\n    for a in argv {\n        if a == \"--sum\" {\n            want_sum = true\n        } else {\n            let parsed: Option<u64> = try {\n                .Some(std.num.parse_u64(a)?)\n            } catch {\n                std.Malformed { .. } => .None,\n                std.Overflow { .. } => .None,\n            }\n            if parsed is .Some(v) {\n                nums.push(v)\n            }\n        }\n    }\n    (want_sum, nums)\n}\n\npub fn main() -> u8 {\n    let (sum, nums) = parse([\"1\", \"2\", \"--sum\", \"3\"])\n    if sum && nums.len() == 3u64 && nums[2] == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parse collects numbers and flags --sum\" {\n    let (sum, nums) = parse([\"--sum\", \"10\", \"abc\", \"20\"])\n    assert sum\n    assert nums.len() == 2u64 && nums[0] == 10u64 && nums[1] == 20u64\n}\n\ntest \"parse ignores junk and reports no numbers for empty argv\" {\n    let (sum, nums) = parse([\"hello\", \"-x\", \"99999999999999999999999999\"])\n    assert !sum\n    assert nums.len() == 0u64\n    let none: Vec<str> = []\n    let (sum2, nums2) = parse(none)\n    assert !sum2 && nums2.len() == 0u64\n}\n"
+}

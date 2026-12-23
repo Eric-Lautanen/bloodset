@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "hmac_sha256_key_sizes",
+  "title": "HMAC-SHA256 with keys of different sizes",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "hmac",
+    "keys"
+  ],
+  "prompt": "Write `tag_hex(key, data)` and `verify_hex(key, data, tag)` using `hmac_sha256` and `hmac_sha256_verify`. Test short, long and empty keys, plus verification failures.",
+  "body": "pub fn tag_hex(key: str, data: str) -> str {\n    let k: [u8] = key\n    let d: [u8] = data\n    std.enc.hex_str(std.crypto.hmac_sha256(k, d))\n}\n\npub fn verify_hex(key: str, data: str, tag: str) -> bool {\n    let k: [u8] = key\n    let d: [u8] = data\n    let bytes: Option<Vec<u8>> = try {\n        Option.Some(std.text.from_hex(tag)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n    match bytes {\n        .Some(t) => std.crypto.hmac_sha256_verify(k, d, t.view_of()),\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let tag = tag_hex(\"k\", \"msg\")\n    if verify_hex(\"k\", \"msg\", tag) && !verify_hex(\"k2\", \"msg\", tag) { 0u8 } else { 1u8 }\n}\n\ntest \"keys of different sizes produce distinct tags\" {\n    let short = tag_hex(\"k\", \"data\")\n    let long = tag_hex(\"a-much-longer-secret-key-for-testing\", \"data\")\n    let empty = tag_hex(\"\", \"data\")\n    assert short.len() == 64u64\n    assert long.len() == 64u64\n    assert empty.len() == 64u64\n    assert short != long && long != empty && short != empty\n}\n\ntest \"verification accepts the matching tag only\" {\n    let tag = tag_hex(\"secret\", \"payload\")\n    assert verify_hex(\"secret\", \"payload\", tag)\n    assert !verify_hex(\"secret\", \"payload!\", tag)\n    assert !verify_hex(\"secret2\", \"payload\", tag)\n    assert !verify_hex(\"secret\", \"payload\", \"not hex\")\n}\n\ntest \"empty keys and empty data are supported\" {\n    let tag = tag_hex(\"\", \"\")\n    assert tag.len() == 64u64\n    assert verify_hex(\"\", \"\", tag)\n}\n"
+}

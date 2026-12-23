@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "count_digits",
+  "title": "Counting decimal digits with a loop",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "numbers"
+  ],
+  "prompt": "Write `digits(n: u64) -> u64` returning the number of decimal digits, with zero having one digit. Test single digits, powers of ten and large values.",
+  "body": "pub fn digits(n: u64) -> u64 {\n    if n == 0u64 {\n        return 1u64\n    }\n    let count = 0u64\n    let x = n\n    while x > 0u64 {\n        count += 1u64\n        x /= 10u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if digits(0u64) == 1u64 && digits(9u64) == 1u64 && digits(1000u64) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"single digits and zero\" {\n    assert digits(0u64) == 1u64\n    assert digits(1u64) == 1u64\n    assert digits(9u64) == 1u64\n}\n\ntest \"powers of ten add one digit\" {\n    assert digits(10u64) == 2u64\n    assert digits(99u64) == 2u64\n    assert digits(100u64) == 3u64\n    assert digits(1000000u64) == 7u64\n}\n\ntest \"large values\" {\n    assert digits(std.u64.MAX) == 20u64\n}\n"
+}

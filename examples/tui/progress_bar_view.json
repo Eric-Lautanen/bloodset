@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "progress_bar_view",
+  "title": "A percentage progress bar in the TUI",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "progress",
+    "state"
+  ],
+  "prompt": "Write a TUI with `State { pct: u64 }` and `Msg { Inc, Reset }` that renders a 10-cell bar from `#` and `.` plus a percentage label. Test clamping at 100 and the rendered frame.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Inc,\n    Reset,\n}\n\n@derive(Copy)\npub struct State {\n    pub pct: u64,\n}\n\npriv fn bar(pct: u64) -> str {\n    let filled = pct / 10u64\n    let out = \"\"\n    let i = 0u64\n    while i < 10u64 {\n        if i < filled {\n            std.text.push(mut out, \"#\")\n        } else {\n            std.text.push(mut out, \".\")\n        }\n        i += 1u64\n    }\n    out\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Progress [${bar(s.pct)}] ${s.pct}%\", .{ bold: true })\n        v.button(\"inc\", \"Advance\", .Inc)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Inc => {\n            let next = s.pct + 10u64\n            if next > 100u64 {\n                s.pct = 100u64\n            } else {\n                s.pct = next\n            }\n            .Redraw\n        },\n        .Reset => {\n            s.pct = 0\n            .Redraw\n        },\n    }\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"advance clamps at one hundred percent\" {\n    let state = State { pct: 90 }\n    update(mut state, .Inc)\n    assert state.pct == 100\n    update(mut state, .Inc)\n    assert state.pct == 100\n    update(mut state, .Reset)\n    assert state.pct == 0\n}\n\ntest \"the bar renders filled and empty cells\" {\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(State { pct: 40 }, mut v) }\n    assert app.contains(\"####......\")\n    assert app.contains(\"40%\")\n}\n\ntest \"pressing the advance button moves the bar\" {\n    let state = State { pct: 0 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.pct == 10\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"#.........\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

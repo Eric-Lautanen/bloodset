@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "seeded_dice_range",
+  "title": "Seeded dice sums stay in range",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "seeded",
+    "random"
+  ],
+  "prompt": "Write `dice_sum(seed, rolls) -> u64` summing seeded rolls of a six-sided die. Test the range bounds, the minimum and maximum possible sums and seed determinism.",
+  "body": "priv fn dice_sum(seed: u64, rolls: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let total = 0u64\n    let i = 0u64\n    while i < rolls {\n        total += rng.below(6u64) + 1u64\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let total = dice_sum(7u64, 10u64)\n    if total >= 10u64 && total <= 60u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sums stay between rolls and six times rolls\" (seed: u64) {\n    let rolls = (seed % 20u64) + 1u64\n    let total = dice_sum(seed, rolls)\n    assert total >= rolls\n    assert total <= rolls * 6u64\n}\n\ntest \"zero rolls sum to zero\" {\n    assert dice_sum(1u64, 0u64) == 0u64\n}\n\ntest \"the same seed gives the same total\" {\n    assert dice_sum(42u64, 50u64) == dice_sum(42u64, 50u64)\n    assert dice_sum(42u64, 50u64) != dice_sum(43u64, 50u64)\n}\n"
+}

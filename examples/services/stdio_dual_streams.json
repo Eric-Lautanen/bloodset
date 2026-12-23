@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_dual_streams",
+  "title": "Writing to stdout and stderr separately",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "capture"
+  ],
+  "prompt": "Write `report(lines: Vec<str>)` that writes each line to stdout with `write_out` and a warning to stderr with `eprintln`, then test both captured streams under `Stdio.Capture`.",
+  "body": "priv fn report(lines: Vec<str>) needs { std.sys.Stdio } fails { std.sys.IoError } {\n    for line in lines {\n        std.sys.Stdio.write_out(\"${line}\\n\")?\n    }\n    if lines.len() == 0u64 {\n        std.sys.Stdio.eprintln(\"empty report\")\n    } else {\n        std.sys.Stdio.eprintln(\"rows: ${lines.len()}\")\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            report([\"a\", \"b\"])?\n            std.sys.Stdio.Capture.stdout_text()? == \"a\\nb\\n\" && std.sys.Stdio.Capture.stderr_text()? == \"rows: 2\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"stdout and stderr stay separate\" {\n    provide { std.sys.Stdio.Capture } {\n        report([\"first\", \"second\"])?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"first\\nsecond\\n\"\n        assert std.sys.Stdio.Capture.stderr_text()? == \"rows: 2\\n\"\n    }\n}\n\ntest \"empty reports warn on stderr only\" {\n    provide { std.sys.Stdio.Capture } {\n        let empty: Vec<str> = []\n        report(empty)?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n        assert std.sys.Stdio.Capture.stderr_text()? == \"empty report\\n\"\n    }\n}\n"
+}

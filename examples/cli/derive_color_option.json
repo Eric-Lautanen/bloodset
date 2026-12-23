@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "derive_color_option",
+  "title": "A derived command with string options",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "derive",
+    "options"
+  ],
+  "prompt": "Annotate `Args { text: str, color: str, no_color: bool }` with `@derive(cli.Command)` and write `render(a) -> str` that picks the prefix. Test defaults, explicit options, the boolean flag and usage errors.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"paint\", about: \"Render text with a color\", version: \"0.2.0\")\npub struct Args {\n    @cli.Command(positional: true, help: \"Text to paint\")\n    text: str,\n    @cli.Command(short: \"c\", default: \"auto\", help: \"Color mode\")\n    color: str,\n    @cli.Command(help: \"Disable color\")\n    no_color: bool,\n}\n\npub fn render(a: Args) -> str {\n    let mode = if a.no_color { \"none\" } else { a.color }\n    \"${mode}:${a.text}\"\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = provide { std.sys.SystemEnv } { std.os.args() }\n    let parsed: Option<Args> = try {\n        Option.Some(cli.parse<Args>(argv)?)\n    } catch {\n        cli.Usage { .. } => Option.None,\n    }\n    match parsed {\n        .Some(a) => if render(a).len() > 0u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"render uses the default color mode\" {\n    let a: Args = cli.parse<Args>([\"hello\"])?\n    assert a.color == \"auto\" && !a.no_color\n    assert render(a) == \"auto:hello\"\n}\n\ntest \"options and boolean flags override defaults\" {\n    let a: Args = cli.parse<Args>([\"hello\", \"-c\", \"red\"])?\n    assert render(a) == \"red:hello\"\n    let b: Args = cli.parse<Args>([\"hello\", \"-c\", \"red\", \"--no-color\"])?\n    assert render(b) == \"none:hello\"\n}\n\ntest \"missing text and unknown options are usage errors\" {\n    let missing: bool = try {\n        let _ = cli.parse<Args>([])?\n        false\n    } catch {\n        cli.Usage { .. } => true,\n    }\n    assert missing\n    let unknown: bool = try {\n        let _ = cli.parse<Args>([\"hello\", \"--bogus\"])?\n        false\n    } catch {\n        cli.Usage { .. } => true,\n    }\n    assert unknown\n}\n"
+}

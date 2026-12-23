@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "weekday_after_days",
+  "title": "Weekday names after shifting a date",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "dates",
+    "weekday"
+  ],
+  "prompt": "Write `weekday_after(date, days: i64) -> str` using `parse_date`, `add_days`, `weekday` and `weekday_long`. Test zero shift, positive shifts across a week and negative shifts across a year boundary.",
+  "body": "pub fn weekday_after(date: str, days: i64) -> str fails { std.Malformed } {\n    let d = std.time.parse_date(date)?\n    let shifted = std.time.add_days(d, days)\n    std.time.weekday_long(std.time.weekday(shifted))\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        weekday_after(\"2024-01-01\", 5i64)? == \"Saturday\"\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"shifting by zero keeps the weekday\" {\n    assert weekday_after(\"2024-01-01\", 0i64)? == \"Monday\"\n    assert weekday_after(\"2024-01-07\", 0i64)? == \"Sunday\"\n}\n\ntest \"positive shifts wrap around the week\" {\n    assert weekday_after(\"2024-01-01\", 1i64)? == \"Tuesday\"\n    assert weekday_after(\"2024-01-01\", 7i64)? == \"Monday\"\n    assert weekday_after(\"2024-01-01\", 13i64)? == \"Sunday\"\n}\n\ntest \"negative shifts cross the year boundary\" {\n    assert weekday_after(\"2024-01-01\", -1i64)? == \"Sunday\"\n    assert weekday_after(\"2024-01-01\", -365i64)? == \"Sunday\"\n}\n\ntest \"malformed dates fail\" {\n    let bad: bool = try {\n        let _ = weekday_after(\"2024-13-01\", 1i64)?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

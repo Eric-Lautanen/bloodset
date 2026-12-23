@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "option_nested_flat",
+  "title": "Flattening nested Options",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "flatten"
+  ],
+  "prompt": "Write `flatten(o: Option<Option<u64>>) -> Option<u64>` and `double_flat(o)` that adds one to a flattened value. Test `Some(Some)`, `Some(None)`, `None` and nested helpers.",
+  "body": "pub fn flatten(o: Option<Option<u64>>) -> Option<u64> {\n    match o {\n        .Some(inner) => inner,\n        .None => .None,\n    }\n}\n\npub fn double_flat(o: Option<Option<u64>>) -> Option<u64> {\n    match flatten(o) {\n        .Some(v) => .Some(v * 2u64),\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    if flatten(.Some(.Some(5u64))) == .Some(5u64) && double_flat(.Some(.None)) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"Some of Some unwraps one layer\" {\n    assert flatten(.Some(.Some(0u64))) == .Some(0u64)\n    assert flatten(.Some(.Some(42u64))) == .Some(42u64)\n    assert double_flat(.Some(.Some(21u64))) == .Some(42u64)\n}\n\ntest \"Some of None and None both flatten to None\" {\n    let inner: Option<u64> = .None\n    assert flatten(.Some(inner)) is .None\n    assert flatten(.None) is .None\n    assert double_flat(.None) is .None\n}\n\ntest \"double_flat doubles only present values\" {\n    assert double_flat(.Some(.Some(1u64))) == .Some(2u64)\n    let missing: Option<Option<u64>> = .Some(.None)\n    assert double_flat(missing) is .None\n}\n"
+}

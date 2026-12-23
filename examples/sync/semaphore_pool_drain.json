@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "semaphore_pool_drain",
+  "title": "Draining and refilling semaphore permits",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "semaphore",
+    "pool"
+  ],
+  "prompt": "Write `take_all(sem, n) -> u64` that acquires one permit at a time until refused and returns how many were taken, and `return_permits(sem, n)`. Test draining a pool, refilling and zero-size pools.",
+  "body": "pub fn take_all(sem: std.sync.Semaphore, n: u64) -> u64 {\n    let taken = 0u64\n    while taken < n && sem.try_acquire_one() {\n        taken += 1u64\n    }\n    taken\n}\n\npub fn return_permits(sem: std.sync.Semaphore, n: u64) {\n    sem.release(n)\n}\n\npub fn main() -> u8 {\n    let sem = std.sync.Semaphore.new(3u64)\n    let taken = take_all(sem, 5u64)\n    return_permits(sem, taken)\n    if taken == 3u64 && sem.available_permits() == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"take_all drains every available permit\" {\n    let sem = std.sync.Semaphore.new(2u64)\n    assert take_all(sem, 5u64) == 2u64\n    assert sem.available_permits() == 0u64\n    assert take_all(sem, 5u64) == 0u64\n}\n\ntest \"returning permits restores the pool\" {\n    let sem = std.sync.Semaphore.new(2u64)\n    let taken = take_all(sem, 2u64)\n    return_permits(sem, taken)\n    assert sem.available_permits() == 2u64\n    assert take_all(sem, 1u64) == 1u64\n    assert sem.available_permits() == 1u64\n}\n\ntest \"zero-permit pools refuse everything\" {\n    let sem = std.sync.Semaphore.new(0u64)\n    assert take_all(sem, 3u64) == 0u64\n    assert sem.available_permits() == 0u64\n}\n"
+}

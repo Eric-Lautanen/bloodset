@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "selection_cursor",
+  "title": "Moving a cursor through a TUI list",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "list",
+    "selection"
+  ],
+  "prompt": "Write a TUI with `State { index: u64 }` and `Msg { Up, Down }` over the words alpha, beta and gamma, drawing `>` before the selected word. Test clamping at both ends and the rendered frame.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Up,\n    Down,\n}\n\n@derive(Copy)\npub struct State {\n    pub index: u64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let words = [\"alpha\", \"beta\", \"gamma\"]\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        let i = 0u64\n        for w in words {\n            let marker = if i == s.index { \"> \" } else { \"  \" }\n            v.text(\"${marker}${w}\", .{ bold: i == s.index })\n            i += 1u64\n        }\n        v.button(\"down\", \"Down\", .Down)\n        v.button(\"up\", \"Up\", .Up)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Up => {\n            if s.index > 0u64 {\n                s.index -= 1u64\n            }\n        },\n        .Down => {\n            if s.index < 2u64 {\n                s.index += 1u64\n            }\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"up and down clamp at the list ends\" {\n    let state = State { index: 0 }\n    update(mut state, .Up)\n    assert state.index == 0\n    update(mut state, .Down)\n    update(mut state, .Down)\n    update(mut state, .Down)\n    assert state.index == 2\n    update(mut state, .Up)\n    assert state.index == 1\n}\n\ntest \"the cursor marks the selected word\" {\n    let state = State { index: 1 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"> beta\")\n    assert app.contains(\"  alpha\")\n}\n\ntest \"pressing down moves the cursor\" {\n    let state = State { index: 0 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    assert state.index == 1\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

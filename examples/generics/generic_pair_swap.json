@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_pair_swap",
+  "title": "Swapping the sides of a generic pair",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "structs",
+    "pair"
+  ],
+  "prompt": "Define `Pair<A, B> { first: A, second: B }` with `Pair.new` and write `swap_pair<A, B>(move p: Pair<A, B>) -> Pair<B, A>` plus `map_first`. Test swapping mixed types and mapping.",
+  "body": "@derive(Copy)\npub struct Pair<A, B> {\n    pub first: A,\n    pub second: B,\n}\n\npub fn Pair.new<A, B>(move first: A, move second: B) -> Pair<A, B> {\n    Pair { first: first, second: second }\n}\n\npub fn swap_pair<A, B>(move p: Pair<A, B>) -> Pair<B, A> {\n    Pair { first: p.second, second: p.first }\n}\n\npub fn map_first<A, B, C>(move p: Pair<A, B>, f: |A| -> C) -> Pair<C, B> {\n    Pair { first: f(p.first), second: p.second }\n}\n\npub fn main() -> u8 {\n    let n = 3u64\n    let s = \"three\"\n    let p = Pair.new(move n, move s)\n    let q = swap_pair(move p)\n    let r = map_first(move q, |x: str| -> u64 { x.len() })\n    if r.first == 5u64 && r.second == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"swap_pair exchanges both sides\" {\n    let n = 1u64\n    let flag = true\n    let p = Pair.new(move n, move flag)\n    let q = swap_pair(move p)\n    assert q.first && q.second == 1u64\n}\n\ntest \"swap twice restores the original order\" {\n    let a = \"key\"\n    let b = 42u64\n    let p = Pair.new(move a, move b)\n    let q = swap_pair(move p)\n    let back = swap_pair(move q)\n    assert back.first == \"key\" && back.second == 42u64\n}\n\ntest \"map_first leaves the second side untouched\" {\n    let n = 5u64\n    let s = \"label\"\n    let p = Pair.new(move n, move s)\n    let q = map_first(move p, |x: u64| -> u64 { x * 2u64 })\n    assert q.first == 10u64 && q.second == \"label\"\n}\n"
+}

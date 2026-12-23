@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "extension_swap",
+  "title": "Replacing a file extension in a path",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "strings"
+  ],
+  "prompt": "Write `swap_extension(path, new_ext) -> str` that replaces the suffix after the last dot (or appends one if missing). Test normal files, dotless names and nested directories.",
+  "body": "pub fn swap_extension(path: str, new_ext: str) -> str {\n    std.path.with_extension(path, new_ext) ?? path\n}\n\npub fn main() -> u8 {\n    if swap_extension(\"notes.txt\", \"md\") == \"notes.md\" && swap_extension(\"Makefile\", \"bak\") == \"Makefile.bak\" { 0u8 } else { 1u8 }\n}\n\ntest \"known extensions are replaced\" {\n    assert swap_extension(\"notes.txt\", \"md\") == \"notes.md\"\n    assert swap_extension(\"archive.tar.gz\", \"xz\") == \"archive.tar.xz\"\n    assert swap_extension(\"dir/file.json\", \"yaml\") == \"dir/file.yaml\"\n}\n\ntest \"dotless names get an extension appended\" {\n    assert swap_extension(\"Makefile\", \"bak\") == \"Makefile.bak\"\n    assert swap_extension(\"dir/Makefile\", \"txt\") == \"dir/Makefile.txt\"\n}\n\ntest \"dots in directory names are not treated as extensions\" {\n    assert swap_extension(\"dir.v1/file\", \"txt\") == \"dir.v1/file.txt\"\n    assert swap_extension(\"a.b/c\", \"txt\") == \"a.b/c.txt\"\n}\n\ntest \"paths without a file name come back unchanged\" {\n    assert swap_extension(\"\", \"txt\") == \"\"\n    assert swap_extension(\"/\", \"txt\") == \"/\"\n}\n"
+}

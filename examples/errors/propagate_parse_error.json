@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "propagate_parse_error",
+  "title": "Propagating failures through helpers",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "propagate",
+    "question-mark"
+  ],
+  "prompt": "Define `BadPort { raw: str }` and write `port_from(text) -> u64 fails { BadPort }` plus `endpoint(host, port_text) -> str fails { BadPort }` that propagates with `?`. Test valid ports, failure payloads and a recovering wrapper.",
+  "body": "pub struct BadPort {\n    pub raw: str,\n}\n\npub fn port_from(text: str) -> u64 fails { BadPort } {\n    let trimmed = text.trim()\n    let parsed: Option<u64> = try {\n        Option.Some(std.num.parse_u64(trimmed)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n    match parsed {\n        .Some(p) => if p == 0u64 || p > 65535u64 {\n            fail BadPort { raw: trimmed.clone() }\n        } else {\n            p\n        },\n        .None => fail BadPort { raw: trimmed.clone() },\n    }\n}\n\npub fn endpoint(host: str, port_text: str) -> str fails { BadPort } {\n    let port = port_from(port_text)?\n    \"${host}:${port}\"\n}\n\npub fn endpoint_or(host: str, port_text: str, fallback: u64) -> str {\n    try {\n        endpoint(host, port_text)?\n    } catch {\n        BadPort { .. } => \"${host}:${fallback}\",\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        endpoint(\"localhost\", \"8080\")? == \"localhost:8080\"\n    } catch {\n        BadPort { .. } => false,\n    }\n    if ok && endpoint_or(\"db\", \"nope\", 5432u64) == \"db:5432\" { 0u8 } else { 1u8 }\n}\n\ntest \"endpoint formats valid ports\" {\n    assert endpoint(\"api.local\", \"443\")? == \"api.local:443\"\n    assert endpoint(\"api.local\", \" 1 \")? == \"api.local:1\"\n    assert endpoint(\"api.local\", \"65535\")? == \"api.local:65535\"\n}\n\ntest \"invalid ports carry the raw text\" {\n    let raw = try {\n        endpoint(\"host\", \" 70000 \")?\n        \"\"\n    } catch {\n        BadPort { raw } => raw,\n    }\n    assert raw == \"70000\"\n    let empty = try {\n        port_from(\"\")?\n        0u64\n    } catch {\n        BadPort { raw } => if raw == \"\" { 1u64 } else { 2u64 },\n    }\n    assert empty == 1u64\n}\n\ntest \"endpoint_or falls back on any bad port\" {\n    assert endpoint_or(\"cache\", \"0\", 6379u64) == \"cache:6379\"\n    assert endpoint_or(\"cache\", \"99999\", 6379u64) == \"cache:6379\"\n    assert endpoint_or(\"cache\", \"11211\", 6379u64) == \"cache:11211\"\n}\n"
+}

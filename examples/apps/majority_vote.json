@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "majority_vote",
+  "title": "Checking for a majority in tallied votes",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "voting",
+    "tally"
+  ],
+  "prompt": "Write `has_majority(results: Vec<(str, u64)>) -> Option<str>` returning the option with more than half of all votes, or `None` otherwise. Test clear majorities, exact halves and empty results.",
+  "body": "pub fn has_majority(results: Vec<(str, u64)>) -> Option<str> {\n    let total = 0u64\n    for r in results {\n        total += r.1\n    }\n    if total == 0u64 {\n        return .None\n    }\n    for r in results {\n        if r.1 * 2u64 > total {\n            return .Some(r.0.clone())\n        }\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let results: Vec<(str, u64)> = [(\"a\", 3), (\"b\", 1)]\n    if has_majority(results) == .Some(\"a\") { 0u8 } else { 1u8 }\n}\n\ntest \"more than half wins\" {\n    let results: Vec<(str, u64)> = [(\"red\", 6), (\"blue\", 4)]\n    assert has_majority(results) == .Some(\"red\")\n    let wide: Vec<(str, u64)> = [(\"x\", 1), (\"y\", 5), (\"z\", 2)]\n    assert has_majority(wide) == .Some(\"y\")\n}\n\ntest \"exact halves and ties have no majority\" {\n    let results: Vec<(str, u64)> = [(\"red\", 5), (\"blue\", 5)]\n    assert has_majority(results) is .None\n    let split: Vec<(str, u64)> = [(\"a\", 2), (\"b\", 2), (\"c\", 1)]\n    assert has_majority(split) is .None\n}\n\ntest \"empty and zero totals have no majority\" {\n    let none: Vec<(str, u64)> = []\n    assert has_majority(none) is .None\n    let zeros: Vec<(str, u64)> = [(\"a\", 0), (\"b\", 0)]\n    assert has_majority(zeros) is .None\n}\n"
+}

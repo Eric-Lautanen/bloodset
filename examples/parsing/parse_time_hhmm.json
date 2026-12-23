@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_time_hhmm",
+  "title": "Parsing HH:MM clock times",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "time",
+    "numbers"
+  ],
+  "prompt": "Write `parse_hhmm(text) -> Option<u64>` that parses a 24-hour `HH:MM` string into minutes since midnight. Test valid times, boundaries, missing zero padding and out-of-range values.",
+  "body": "priv fn two_digits(text: str, at: u64) -> Option<u64> {\n    if text.len() < at + 2u64 {\n        return .None\n    }\n    let a = text.byte(at)\n    let b = text.byte(at + 1u64)\n    if a < '0' || a > '9' || b < '0' || b > '9' {\n        return .None\n    }\n    .Some((a - '0').to_u64() * 10u64 + (b - '0').to_u64())\n}\n\npub fn parse_hhmm(text: str) -> Option<u64> {\n    if text.len() != 5u64 || text.byte(2u64) != ':' {\n        return .None\n    }\n    let h = two_digits(text, 0u64)?\n    let m = two_digits(text, 3u64)?\n    if h > 23u64 || m > 59u64 {\n        return .None\n    }\n    .Some(h * 60u64 + m)\n}\n\npub fn main() -> u8 {\n    if parse_hhmm(\"09:30\") == .Some(570u64) && parse_hhmm(\"24:00\") is .None { 0u8 } else { 1u8 }\n}\n\ntest \"valid times convert to minutes\" {\n    assert parse_hhmm(\"00:00\") == .Some(0u64)\n    assert parse_hhmm(\"00:59\") == .Some(59u64)\n    assert parse_hhmm(\"01:00\") == .Some(60u64)\n    assert parse_hhmm(\"23:59\") == .Some(1439u64)\n}\n\ntest \"bad shapes and out-of-range values return None\" {\n    assert parse_hhmm(\"9:30\") is .None\n    assert parse_hhmm(\"24:00\") is .None\n    assert parse_hhmm(\"12:60\") is .None\n    assert parse_hhmm(\"12-30\") is .None\n    assert parse_hhmm(\"ab:cd\") is .None\n    assert parse_hhmm(\"\") is .None\n}\n"
+}

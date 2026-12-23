@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "parse_ratio_text",
+  "title": "Parsing ratio strings into floats",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "parsing",
+    "option"
+  ],
+  "prompt": "Write `parse_ratio(text) -> Option<f64>` that parses `a/b` with `std.num.parse_u64` and returns `a / b` as `f64`, rejecting malformed parts and division by zero. Test halves, thirds, bad shapes and overflow text.",
+  "body": "pub fn parse_ratio(text: str) -> Option<f64> {\n    let parts = text.split(\"/\")\n    if parts.len() != 2u64 {\n        return .None\n    }\n    try {\n        let a = std.num.parse_u64(parts[0].trim())?\n        let b = std.num.parse_u64(parts[1].trim())?\n        if b == 0u64 {\n            return .None\n        }\n        Option.Some(a.to_f64() / b.to_f64())\n    } catch {\n        std.Malformed { .. } => .None,\n        std.Overflow { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    match parse_ratio(\"1/2\") {\n        .Some(v) => if v == 0.5 { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"parse_ratio divides the two sides\" {\n    assert parse_ratio(\"1/2\") == .Some(0.5)\n    assert parse_ratio(\" 3 / 4 \") == .Some(0.75)\n    assert parse_ratio(\"10/5\") == .Some(2.0)\n}\n\ntest \"zero denominators and malformed text return None\" {\n    assert parse_ratio(\"1/0\") is .None\n    assert parse_ratio(\"1\") is .None\n    assert parse_ratio(\"1/2/3\") is .None\n    assert parse_ratio(\"x/2\") is .None\n    assert parse_ratio(\"1/99999999999999999999999999\") is .None\n    assert parse_ratio(\"\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_dice_sum_range",
+  "title": "Summing seeded dice rolls into a histogram",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "dice",
+    "histogram"
+  ],
+  "prompt": "Write `roll_histogram(seed, rolls) -> Map<u64, u64>` counting sums of two six-sided dice, and `sum_range(seed, rolls) -> (u64, u64)`. Test that sums stay between 2 and 12 and counts add up.",
+  "body": "pub fn roll_histogram(seed: u64, rolls: u64) -> Map<u64, u64> {\n    let rng = std.rand.seeded(seed)\n    let counts: Map<u64, u64> = Map.new()\n    let i = 0u64\n    while i < rolls {\n        let a = rng.below(6u64) + 1u64\n        let b = rng.below(6u64) + 1u64\n        let sum = a + b\n        counts.insert(sum, (counts.lookup(sum) ?? 0u64) + 1u64)\n        i += 1u64\n    }\n    counts\n}\n\npub fn sum_range(seed: u64, rolls: u64) -> (u64, u64) {\n    let counts = roll_histogram(seed, rolls)\n    let lo = 13u64\n    let hi = 0u64\n    let i = 0u64\n    while i < rolls {\n        i += 1u64\n    }\n    let keys = counts.keys_view()\n    for k in keys {\n        if k < lo {\n            lo = k\n        }\n        if k > hi {\n            hi = k\n        }\n    }\n    if rolls == 0u64 {\n        (0u64, 0u64)\n    } else {\n        (lo, hi)\n    }\n}\n\npub fn main() -> u8 {\n    let counts = roll_histogram(5u64, 100u64)\n    let total = 0u64\n    for k in counts.keys_view() {\n        total += counts.lookup(k) ?? 0u64\n    }\n    let (lo, hi) = sum_range(5u64, 100u64)\n    if total == 100u64 && lo >= 2u64 && hi <= 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"every sum is between two and twelve\" {\n    let counts = roll_histogram(11u64, 300u64)\n    let total = 0u64\n    for k in counts.keys_view() {\n        assert k >= 2u64 && k <= 12u64\n        total += counts.lookup(k) ?? 0u64\n    }\n    assert total == 300u64\n}\n\ntest \"the same seed repeats the histogram\" {\n    let a = roll_histogram(3u64, 40u64)\n    let b = roll_histogram(3u64, 40u64)\n    for k in a.keys_view() {\n        assert (a.lookup(k) ?? 0u64) == (b.lookup(k) ?? 0u64)\n    }\n}\n\ntest \"zero rolls produce no sums\" {\n    let counts = roll_histogram(1u64, 0u64)\n    assert counts.len() == 0u64\n    let (lo, hi) = sum_range(1u64, 0u64)\n    assert lo == 0u64 && hi == 0u64\n}\n"
+}

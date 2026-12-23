@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "clock_format",
+  "title": "Formatting seconds as HH:MM:SS",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "format",
+    "duration"
+  ],
+  "prompt": "Write `clock(seconds) -> str` that formats a duration as zero-padded `HH:MM:SS`, allowing hours above 24. Test zero, minutes, hours and multi-day durations.",
+  "body": "pub fn clock(seconds: u64) -> str {\n    let h = seconds / 3600u64\n    let m = (seconds % 3600u64) / 60u64\n    let s = seconds % 60u64\n    let hh = if h < 10u64 { \"0${h}\" } else { \"${h}\" }\n    let mm = if m < 10u64 { \"0${m}\" } else { \"${m}\" }\n    let ss = if s < 10u64 { \"0${s}\" } else { \"${s}\" }\n    \"${hh}:${mm}:${ss}\"\n}\n\npub fn main() -> u8 {\n    if clock(3725u64) == \"01:02:05\" && clock(0u64) == \"00:00:00\" { 0u8 } else { 1u8 }\n}\n\ntest \"clock pads every component to two digits\" {\n    assert clock(0u64) == \"00:00:00\"\n    assert clock(9u64) == \"00:00:09\"\n    assert clock(60u64) == \"00:01:00\"\n    assert clock(3599u64) == \"00:59:59\"\n}\n\ntest \"hours keep counting past one day\" {\n    assert clock(3600u64) == \"01:00:00\"\n    assert clock(3661u64) == \"01:01:01\"\n    assert clock(90061u64) == \"25:01:01\"\n    assert clock(360000u64) == \"100:00:00\"\n}\n"
+}

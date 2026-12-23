@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "move_join_parts",
+  "title": "Consuming strings to build a key",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "move",
+    "strings"
+  ],
+  "prompt": "Write `join_move(move left: str, right: str) -> str` returning `left:right` and `consume_len(move text: str) -> u64`. Test ownership transfer and empty parts.",
+  "body": "pub fn join_move(move left: str, right: str) -> str {\n    \"${left}:${right}\"\n}\n\npub fn consume_len(move text: str) -> u64 {\n    text.len()\n}\n\npub fn main() -> u8 {\n    let a = \"user\"\n    if join_move(move a, \"42\") == \"user:42\" && consume_len(\"blood\") == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"join_move combines two owned strings\" {\n    let prefix = \"env\"\n    assert join_move(move prefix, \"prod\") == \"env:prod\"\n    let empty = \"\"\n    assert join_move(move empty, \"value\") == \":value\"\n}\n\ntest \"consume_len takes ownership and returns the byte length\" {\n    let text = \"hello\"\n    assert consume_len(move text) == 5u64\n    assert consume_len(\"\") == 0u64\n    assert consume_len(\"a\\u{e9}\") == 3u64\n}\n"
+}

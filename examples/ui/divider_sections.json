@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "divider_sections",
+  "title": "Splitting a UI into sections with dividers",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "layout",
+    "kit"
+  ],
+  "prompt": "Write a UI with `State { page: u64 }` and `Msg { Next }` that draws two text sections separated by `ui.kit.divider_h` and a Next button. Test the state transition and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Next,\n}\n\n@derive(Copy)\npub struct State {\n    pub page: u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => s.page = (s.page + 1u64) % 3u64,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 10.0 }) { mut v =>\n        v.text(\"header\", \"Page ${s.page + 1}\", ui.StyleId.none())\n        ui.kit.divider_h(mut v, \"sep\", .Dark)\n        v.text(\"body\", \"Section content\", ui.StyleId.none())\n        ui.kit.button(mut v, \"next\", \"Next\", ui.kit.ButtonStyle { kind: .Primary, size: .Md, disabled: false }, .Dark, .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { page: 2 }\n    apply(mut s, .Next)\n    if s.page == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"next cycles through three pages\" {\n    let s = State { page: 0 }\n    apply(mut s, .Next)\n    assert s.page == 1u64\n    apply(mut s, .Next)\n    assert s.page == 2u64\n    apply(mut s, .Next)\n    assert s.page == 0u64\n}\n\ntest \"sections render headless\" {\n    let w = ui.Scene.open<Msg>(32, 300.0, 180.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { page: 1 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

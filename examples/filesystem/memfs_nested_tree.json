@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "memfs_nested_tree",
+  "title": "Creating and removing nested directories in MemFs",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "memfs",
+    "dirs"
+  ],
+  "prompt": "Write `build_tree() -> bool` that creates nested directories and files under MemFs, verifies `exists`, then removes the tree with `remove_tree` and checks it is gone. Test directory presence and cleanup.",
+  "body": "priv fn build_tree() -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.Fs.make_dir_all(\"/app/data/cache\")?\n    std.sys.write_text(\"/app/config.toml\", \"name = \\\"demo\\\"\")?\n    std.sys.write_text(\"/app/data/cache/item.txt\", \"cached\")?\n    let have_dir = std.sys.Fs.exists(\"/app/data/cache\")?\n    let have_file = std.sys.Fs.exists(\"/app/data/cache/item.txt\")?\n    let before = have_dir && have_file\n    std.sys.Fs.remove_tree(\"/app\")?\n    let gone = !std.sys.Fs.exists(\"/app\")?\n    before && gone\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            build_tree()?\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"nested directories can be created and removed\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/one/two/three\")?\n        std.sys.write_text(\"/one/two/three/file.txt\", \"x\")?\n        assert std.sys.Fs.exists(\"/one/two\")?\n        assert std.sys.Fs.exists(\"/one/two/three/file.txt\")?\n        std.sys.Fs.remove_tree(\"/one\")?\n        assert !std.sys.Fs.exists(\"/one\")?\n    }\n}\n\ntest \"removing a missing tree is tolerated or reported\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/empty\")?\n        std.sys.Fs.remove_tree(\"/empty\")?\n        assert !std.sys.Fs.exists(\"/empty\")?\n        let _ = build_tree()?\n        assert !std.sys.Fs.exists(\"/app\")?\n    }\n}\n"
+}

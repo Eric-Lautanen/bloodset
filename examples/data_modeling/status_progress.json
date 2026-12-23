@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "status_progress",
+  "title": "Advancing a status enum",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enum",
+    "match"
+  ],
+  "prompt": "Define `Status { Todo, Doing, Done }` deriving `Copy, Eq, Show` and write `next(s) -> Status`, `label(s) -> str` and `is_finished(s) -> bool`. Test each transition and idempotence at the end.",
+  "body": "@derive(Copy, Eq, Show)\npub enum Status {\n    Todo,\n    Doing,\n    Done,\n}\n\npub fn next(s: Status) -> Status {\n    match s {\n        .Todo => .Doing,\n        .Doing => .Done,\n        .Done => .Done,\n    }\n}\n\npub fn label(s: Status) -> str {\n    match s {\n        .Todo => \"todo\",\n        .Doing => \"doing\",\n        .Done => \"done\",\n    }\n}\n\npub fn is_finished(s: Status) -> bool {\n    s == .Done\n}\n\npub fn main() -> u8 {\n    let s = next(.Todo)\n    if s == .Doing && next(s) == .Done && is_finished(.Done) && label(s) == \"doing\" { 0u8 } else { 1u8 }\n}\n\ntest \"next moves through the three states\" {\n    assert next(.Todo) == .Doing\n    assert next(.Doing) == .Done\n    assert next(.Done) == .Done\n}\n\ntest \"labels match each variant\" {\n    assert label(.Todo) == \"todo\"\n    assert label(.Doing) == \"doing\"\n    assert label(.Done) == \"done\"\n}\n\ntest \"only Done counts as finished\" {\n    assert !is_finished(.Todo)\n    assert !is_finished(.Doing)\n    assert is_finished(.Done)\n}\n"
+}
