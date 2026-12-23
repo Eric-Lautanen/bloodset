@@ -120,12 +120,3 @@ Counts by category:
 ```sh
 for f in dataset/*.jsonl; do printf '%-18s %s\n' "$(basename "$f" .jsonl)" "$(wc -l < "$f")"; done
 ```
-
-## Housekeeping (every agent)
-
-- Keep `examples/` and `dataset/` in sync: one example JSON per appended row, same
-  `category`/`slug`.
-- Never commit `out/`, `.blood/`, `dataset/.locks/`, probe packages or scratch directories.
-- Re-validate a random sample of newly added rows (`validate` on their example JSONs) and
-  read a few codes end-to-end before committing.
-- Keep this README and `AGENTS.md` accurate when categories or gates change.
