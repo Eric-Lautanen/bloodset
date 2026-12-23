@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_pangram",
+  "title": "Table-driven tests for pangram detection",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "strings"
+  ],
+  "prompt": "Write `is_pangram(text: str) -> bool` returning true when the text contains every ASCII letter a to z in either case, ignoring digits, spaces and punctuation. Test it with a table of sentences in a loop, and call it from `main`.",
+  "body": "pub fn is_pangram(text: str) -> bool {\n    let seen: Vec<bool> = []\n    let i = 0u64\n    while i < 26u64 {\n        seen.push(false)\n        i += 1u64\n    }\n    let j = 0u64\n    while j < text.len() {\n        let b = text.byte(j)\n        let lower = if b >= 65u8 && b <= 90u8 {\n            b + 32u8\n        } else {\n            b\n        }\n        if lower >= 97u8 && lower <= 122u8 {\n            let idx = (lower - 97u8).to_u64()\n            seen[idx] = true\n        }\n        j += 1u64\n    }\n    let k = 0u64\n    while k < 26u64 {\n        if !seen[k] {\n            return false\n        }\n        k += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if is_pangram(\"The quick brown fox jumps over the lazy dog\") && !is_pangram(\"hello world\") { 0u8 } else { 1u8 }\n}\n\ntest \"pangram checks match a table of sentences\" {\n    let inputs: Vec<str> = [\"\", \"abcdefghijklmnopqrstuvwxyz\", \"The five boxing wizards jump quickly\", \"Pack my box with five dozen liquor jugs\", \"abc def\", \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\"]\n    let want: Vec<bool> = [false, true, true, true, false, true]\n    assert inputs.len() == want.len()\n    let i = 0u64\n    while i < inputs.len() {\n        assert is_pangram(inputs[i]) == want[i]\n        i += 1u64\n    }\n    assert i == 6u64\n}\n\ntest \"case does not matter\" {\n    assert is_pangram(\"aBcDeFgHiJkLmNoPqRsTuVwXyZ\")\n    assert !is_pangram(\"aBcDeFgHiJkLmNoPqRsTuVwXy\")\n}\n\ntest \"one missing letter fails\" {\n    assert !is_pangram(\"abcdefghijklmnopqrstuvwxyz\".replace(\"q\", \"\"))\n    assert !is_pangram(\"abcdefghijklmnopqrstuvwxy\")\n}\n"
+}

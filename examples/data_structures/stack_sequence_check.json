@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "stack_sequence_check",
+  "title": "Validate a pop sequence against a push sequence",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "stack",
+    "simulation"
+  ],
+  "prompt": "Write `is_stack_permutation(pushes: Vec<u64>, pops: Vec<u64>) -> bool` that simulates pushing the values of `pushes` in order onto a stack and popping whenever the top matches the next value of `pops`, returning true when every pop is matched. Return false when the lengths differ. Call it from `main` and test valid and invalid sequences.",
+  "body": "pub fn is_stack_permutation(pushes: Vec<u64>, pops: Vec<u64>) -> bool {\n    if pushes.len() != pops.len() {\n        return false\n    }\n    let stack: Vec<u64> = []\n    let j = 0u64\n    let i = 0u64\n    while i < pushes.len() {\n        stack.push(pushes[i])\n        i += 1u64\n        let shrinking = true\n        while shrinking && stack.len() > 0u64 && j < pops.len() {\n            if stack[stack.len() - 1u64] == pops[j] {\n                let _ = stack.pop() catch {\n                    std.NotFound { .. } => 0u64,\n                }\n                j += 1u64\n            } else {\n                shrinking = false\n            }\n        }\n    }\n    j == pops.len()\n}\n\npub fn main() -> u8 {\n    let pushes: Vec<u64> = [1u64, 2u64, 3u64]\n    let good: Vec<u64> = [2u64, 1u64, 3u64]\n    let bad: Vec<u64> = [3u64, 1u64, 2u64]\n    if is_stack_permutation(pushes, good) && !is_stack_permutation(pushes, bad) { 0u8 } else { 1u8 }\n}\n\ntest \"reverse and in-order pops are valid\" {\n    let p: Vec<u64> = [1u64, 2u64, 3u64]\n    let rev: Vec<u64> = [3u64, 2u64, 1u64]\n    assert is_stack_permutation(p, rev)\n    let fwd: Vec<u64> = [1u64, 2u64, 3u64]\n    assert is_stack_permutation(p, fwd)\n}\n\ntest \"interleaved pops are validated by simulation\" {\n    let p: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let a: Vec<u64> = [2u64, 1u64, 4u64, 3u64]\n    assert is_stack_permutation(p, a)\n    let b: Vec<u64> = [2u64, 4u64, 1u64, 3u64]\n    assert !is_stack_permutation(p, b)\n}\n\ntest \"length mismatches and empty inputs\" {\n    let p: Vec<u64> = [1u64, 2u64]\n    let short: Vec<u64> = [1u64]\n    assert !is_stack_permutation(p, short)\n    let empty: Vec<u64> = []\n    let other: Vec<u64> = []\n    assert is_stack_permutation(empty, other)\n}\n\ntest \"sequences with duplicates are handled\" {\n    let p: Vec<u64> = [1u64, 1u64, 2u64]\n    let ok: Vec<u64> = [1u64, 2u64, 1u64]\n    assert is_stack_permutation(p, ok)\n    let no: Vec<u64> = [2u64, 2u64, 1u64]\n    assert !is_stack_permutation(p, no)\n}\n"
+}

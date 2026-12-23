@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "disk_usage_steps",
+  "title": "Disk usage stepper with almost-full warning",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "storage",
+    "threshold"
+  ],
+  "prompt": "Build a terminal UI disk usage indicator with `Msg { More, Less }`, `State { percent }` stepping by 10 and clamped to 0..100, an `update` for both directions, a `usage_text` returning `Disk almost full: N%` at 90 or above and `Disk used: N%` below, and a `draw` with the text and both buttons. Test clamping, the warning threshold and a button press with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { More, Less }\n\n@derive(Copy)\npub struct State { pub percent: u64 }\n\npriv fn usage_text(s: State) -> str {\n    if s.percent >= 90u64 {\n        \"Disk almost full: ${s.percent}%\"\n    } else {\n        \"Disk used: ${s.percent}%\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(usage_text(s), .{ bold: true })\n        v.button(\"more\", \"More data\", .More)\n        v.button(\"less\", \"Less data\", .Less)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .More => {\n            if s.percent < 100u64 {\n                s.percent += 10u64\n            }\n        },\n        .Less => {\n            if s.percent > 0u64 {\n                s.percent -= 10u64\n            }\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"percent clamps at zero and one hundred\" {\n    let low = State { percent: 0u64 }\n    update(mut low, .Less)\n    assert low.percent == 0u64\n    let high = State { percent: 100u64 }\n    update(mut high, .More)\n    assert high.percent == 100u64\n    update(mut high, .Less)\n    assert high.percent == 90u64\n}\n\ntest \"the warning appears from ninety percent\" {\n    assert usage_text(State { percent: 0u64 }) == \"Disk used: 0%\"\n    assert usage_text(State { percent: 80u64 }) == \"Disk used: 80%\"\n    assert usage_text(State { percent: 90u64 }) == \"Disk almost full: 90%\"\n    assert usage_text(State { percent: 100u64 }) == \"Disk almost full: 100%\"\n}\n\ntest \"the indicator renders and the more button increases usage\" {\n    let state = State { percent: 80u64 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Disk used: 80%\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Disk almost full: 90%\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

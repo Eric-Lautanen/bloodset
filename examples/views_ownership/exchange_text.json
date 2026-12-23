@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "exchange_text",
+  "title": "Swap two owned string parameters",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "str",
+    "swap"
+  ],
+  "prompt": "Write `exchange_text(mut a: str, mut b: str)` that swaps the contents of two owned string parameters using a temporary owned copy, so the caller's variables are exchanged. Call it from `main` and test swapping, swapping back, empty strings and one empty side.",
+  "body": "pub fn exchange_text(mut a: str, mut b: str) {\n    let temp = \"${a}\"\n    a = \"${b}\"\n    b = temp\n}\n\npub fn main() -> u8 {\n    let x = \"left\"\n    let y = \"right\"\n    exchange_text(mut x, mut y)\n    if x == \"right\" && y == \"left\" { 0u8 } else { 1u8 }\n}\n\ntest \"swapping twice restores the original order\" {\n    let x = \"alpha\"\n    let y = \"beta\"\n    exchange_text(mut x, mut y)\n    assert x == \"beta\" && y == \"alpha\"\n    exchange_text(mut x, mut y)\n    assert x == \"alpha\" && y == \"beta\"\n}\n\ntest \"empty strings can be swapped\" {\n    let x = \"\"\n    let y = \"full\"\n    exchange_text(mut x, mut y)\n    assert x == \"full\" && y == \"\"\n}\n\ntest \"both empty strings stay empty\" {\n    let x = \"\"\n    let y = \"\"\n    exchange_text(mut x, mut y)\n    assert x == \"\" && y == \"\"\n}\n\ntest \"longer text is swapped intact\" {\n    let x = \"the quick brown fox\"\n    let y = \"jumps\"\n    exchange_text(mut x, mut y)\n    assert x == \"jumps\"\n    assert y == \"the quick brown fox\"\n}\n"
+}

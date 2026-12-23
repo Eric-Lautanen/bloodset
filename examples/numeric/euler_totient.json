@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "euler_totient",
+  "title": "Euler totient by trial division",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "totient",
+    "primes"
+  ],
+  "prompt": "Write `totient(n: u64) -> u64` returning Euler's totient for `n`, using trial division with the `p <= x / p` guard so no product overflows, and returning 0 for 0. Call it from `main` and test primes, prime powers, composites, 1 and larger values.",
+  "body": "pub fn totient(n: u64) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let result = n\n    let x = n\n    let p = 2u64\n    while p <= x / p {\n        if x % p == 0u64 {\n            result = result - result / p\n            let dividing = true\n            while dividing {\n                if x % p == 0u64 {\n                    x = x / p\n                } else {\n                    dividing = false\n                }\n            }\n        }\n        p += 1u64\n    }\n    if x > 1u64 {\n        result = result - result / x\n    }\n    result\n}\n\npub fn main() -> u8 {\n    if totient(36u64) == 12u64 && totient(97u64) == 96u64 && totient(1u64) == 1u64 && totient(0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"primes have n minus one totatives\" {\n    assert totient(2u64) == 1u64\n    assert totient(3u64) == 2u64\n    assert totient(5u64) == 4u64\n    assert totient(97u64) == 96u64\n}\n\ntest \"prime powers lose one factor of the prime\" {\n    assert totient(4u64) == 2u64\n    assert totient(8u64) == 4u64\n    assert totient(9u64) == 6u64\n    assert totient(27u64) == 18u64\n}\n\ntest \"composites combine their prime factors\" {\n    assert totient(6u64) == 2u64\n    assert totient(10u64) == 4u64\n    assert totient(12u64) == 4u64\n    assert totient(36u64) == 12u64\n    assert totient(100u64) == 40u64\n}\n\ntest \"one and zero\" {\n    assert totient(1u64) == 1u64\n    assert totient(0u64) == 0u64\n}\n"
+}

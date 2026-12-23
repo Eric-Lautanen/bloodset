@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "span_concurrency_depth",
+  "title": "Maximum concurrently open spans in an event list",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "spans",
+    "depth"
+  ],
+  "prompt": "Write `max_concurrent_spans(events: Vec<str>) -> u64` that scans trimmed event names: `open` increases the active span count and updates the maximum, `close` decreases it without going below zero, and any other name is ignored. Call it from `main` and test nesting, sequential spans, extra closes and empty input.",
+  "body": "pub fn max_concurrent_spans(events: Vec<str>) -> u64 {\n    let open = 0u64\n    let best = 0u64\n    for e in events {\n        let ev = \"${e.trim()}\"\n        if ev == \"open\" {\n            open += 1u64\n            if open > best {\n                best = open\n            }\n        } else if ev == \"close\" {\n            if open > 0u64 {\n                open -= 1u64\n            }\n        }\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let events: Vec<str> = [\"open\", \"open\", \"close\", \"open\"]\n    if max_concurrent_spans(events) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"nested spans report the deepest overlap\" {\n    let events: Vec<str> = [\"open\", \"open\", \"open\", \"close\", \"close\", \"close\"]\n    assert max_concurrent_spans(events) == 3u64\n}\n\ntest \"sequential spans never exceed one\" {\n    let events: Vec<str> = [\"open\", \"close\", \"open\", \"close\"]\n    assert max_concurrent_spans(events) == 1u64\n}\n\ntest \"extra closes do not go below zero\" {\n    let events: Vec<str> = [\"close\", \"close\", \"open\", \"close\"]\n    assert max_concurrent_spans(events) == 1u64\n    let only_closes: Vec<str> = [\"close\", \"close\"]\n    assert max_concurrent_spans(only_closes) == 0u64\n}\n\ntest \"unknown events and empty input\" {\n    let events: Vec<str> = [\"open\", \"log\", \"close\", \"event\"]\n    assert max_concurrent_spans(events) == 1u64\n    let none: Vec<str> = []\n    assert max_concurrent_spans(none) == 0u64\n}\n"
+}

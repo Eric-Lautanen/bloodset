@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "latest_field_lines",
+  "title": "Deduplicate log fields keeping the latest value per key",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "fields",
+    "dedupe"
+  ],
+  "prompt": "Write `latest_field_lines(fields: Vec<std.log.Field>) -> Vec<str>` that renders each field as `key=value` and keeps only the last occurrence of each key, ordering the result by the first time each key appeared. Call it from `main` and test unique keys, replaced values, all field kinds and an empty list.",
+  "body": "pub fn latest_field_lines(fields: Vec<std.log.Field>) -> Vec<str> {\n    let order: Vec<str> = []\n    let values: Map<str, str> = Map.new()\n    for f in fields {\n        let key = \"${f.key()}\"\n        let line = match f {\n            .Str(_, v) => \"${key}=${v}\",\n            .Int(_, v) => \"${key}=${v}\",\n            .Uint(_, v) => \"${key}=${v}\",\n            .Float(_, v) => \"${key}=${v}\",\n            .Bool(_, v) => \"${key}=${v}\",\n        }\n        let known = values.contains_str(\"${key}\")\n        values.insert(\"${key}\", line)\n        if !known {\n            order.push(key)\n        }\n    }\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < order.len() {\n        let line = values.get_cloned_str(\"${order[i]}\") ?? \"\"\n        out.push(line)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [.Str(\"user\", \"ada\"), .Uint(\"status\", 200u64), .Str(\"user\", \"grace\")]\n    if latest_field_lines(fields) == [\"user=grace\", \"status=200\"] { 0u8 } else { 1u8 }\n}\n\ntest \"unique keys keep their original order\" {\n    let fields: Vec<std.log.Field> = [.Str(\"a\", \"1\"), .Uint(\"b\", 2u64), .Bool(\"c\", true)]\n    assert latest_field_lines(fields) == [\"a=1\", \"b=2\", \"c=true\"]\n}\n\ntest \"repeated keys keep the last value in the first position\" {\n    let fields: Vec<std.log.Field> = [.Uint(\"count\", 1u64), .Str(\"tag\", \"x\"), .Uint(\"count\", 5u64), .Uint(\"count\", 9u64)]\n    assert latest_field_lines(fields) == [\"count=9\", \"tag=x\"]\n}\n\ntest \"every field kind renders through the helper\" {\n    let fields: Vec<std.log.Field> = [.Int(\"delta\", -2i64), .Float(\"ratio\", 0.5f64), .Bool(\"ok\", false)]\n    assert latest_field_lines(fields) == [\"delta=-2\", \"ratio=0.5\", \"ok=false\"]\n}\n\ntest \"an empty field list gives an empty result\" {\n    let none: Vec<std.log.Field> = []\n    assert latest_field_lines(none).len() == 0u64\n}\n"
+}

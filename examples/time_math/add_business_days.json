@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "add_business_days",
+  "title": "Add business days skipping weekends",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "weekday",
+    "business-days"
+  ],
+  "prompt": "Write `add_business_days(weekday: u64, count: u64) -> u64` where weekday 0 is Monday through 6 for Sunday. Normalize weekend inputs to Monday, then advance `count` business days, skipping Saturday and Sunday, and return the resulting weekday. Call it from `main` and test zero days, crossing weekends, full weeks and weekend inputs.",
+  "body": "pub fn add_business_days(weekday: u64, count: u64) -> u64 {\n    let w = weekday % 7u64\n    if w >= 5u64 {\n        w = 0u64\n    }\n    let full_weeks = count / 5u64\n    let extra = count % 5u64\n    w = (w + full_weeks * 7u64) % 7u64\n    let i = 0u64\n    while i < extra {\n        w = (w + 1u64) % 7u64\n        if w >= 5u64 {\n            w = 0u64\n        }\n        i += 1u64\n    }\n    w\n}\n\npub fn main() -> u8 {\n    if add_business_days(4u64, 1u64) == 0u64 && add_business_days(0u64, 5u64) == 0u64 && add_business_days(2u64, 3u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero days keeps a weekday unchanged\" {\n    assert add_business_days(0u64, 0u64) == 0u64\n    assert add_business_days(3u64, 0u64) == 3u64\n    assert add_business_days(4u64, 0u64) == 4u64\n}\n\ntest \"adding days skips the weekend\" {\n    assert add_business_days(4u64, 1u64) == 0u64\n    assert add_business_days(4u64, 2u64) == 1u64\n    assert add_business_days(3u64, 2u64) == 0u64\n    assert add_business_days(1u64, 4u64) == 0u64\n}\n\ntest \"full weeks land on the same weekday\" {\n    assert add_business_days(0u64, 5u64) == 0u64\n    assert add_business_days(2u64, 10u64) == 2u64\n    assert add_business_days(4u64, 7u64) == 1u64\n}\n\ntest \"weekend inputs normalize to Monday\" {\n    assert add_business_days(5u64, 0u64) == 0u64\n    assert add_business_days(6u64, 0u64) == 0u64\n    assert add_business_days(5u64, 1u64) == 1u64\n    assert add_business_days(6u64, 5u64) == 0u64\n}\n"
+}

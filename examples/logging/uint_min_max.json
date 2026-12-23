@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "uint_min_max",
+  "title": "Minimum and maximum unsigned log field values",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "aggregates"
+  ],
+  "prompt": "Write `uint_min_max(fields: Vec<std.log.Field>) -> Option<(u64, u64)>` that returns the smallest and largest `Uint` field values, ignoring every other field kind, or `Option.None` when there are no unsigned fields. Call it from `main` and test mixed kinds, a single value, negative Int fields and an empty list.",
+  "body": "pub fn uint_min_max(fields: Vec<std.log.Field>) -> Option<(u64, u64)> {\n    let found = false\n    let lo = 0u64\n    let hi = 0u64\n    for f in fields {\n        match f {\n            .Uint(_, v) => {\n                if !found {\n                    lo = v\n                    hi = v\n                    found = true\n                } else {\n                    if v < lo {\n                        lo = v\n                    }\n                    if v > hi {\n                        hi = v\n                    }\n                }\n            },\n            .Str(_, _) => {},\n            .Int(_, _) => {},\n            .Float(_, _) => {},\n            .Bool(_, _) => {},\n        }\n    }\n    if found {\n        Option.Some((lo, hi))\n    } else {\n        Option.None\n    }\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [.Uint(\"a\", 5u64), .Uint(\"b\", 2u64), .Str(\"c\", \"x\")]\n    if uint_min_max(fields) == .Some((2u64, 5u64)) { 0u8 } else { 1u8 }\n}\n\ntest \"bounds span all unsigned fields\" {\n    let fields: Vec<std.log.Field> = [.Uint(\"a\", 40u64), .Uint(\"b\", 7u64), .Uint(\"c\", 19u64)]\n    assert uint_min_max(fields) == .Some((7u64, 40u64))\n}\n\ntest \"other field kinds are ignored\" {\n    let fields: Vec<std.log.Field> = [.Int(\"delta\", -100i64), .Float(\"ratio\", 0.1f64), .Bool(\"ok\", true), .Uint(\"count\", 3u64)]\n    assert uint_min_max(fields) == .Some((3u64, 3u64))\n}\n\ntest \"no unsigned fields return None\" {\n    let fields: Vec<std.log.Field> = [.Str(\"a\", \"x\"), .Int(\"b\", 4i64)]\n    assert uint_min_max(fields) is .None\n    let none: Vec<std.log.Field> = []\n    assert uint_min_max(none) is .None\n}\n"
+}

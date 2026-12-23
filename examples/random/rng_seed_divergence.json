@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_seed_divergence",
+  "title": "First draw index where two seeds diverge",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "determinism"
+  ],
+  "prompt": "Write `first_difference(seed_a: u64, seed_b: u64, n: u64) -> Option<u64>` that draws `rng.below(100)` from `std.rand.seeded(seed_a)` and `std.rand.seeded(seed_b)` in lockstep and returns the 0-based index of the first draw that differs, or `Option.None` when the first `n` draws match. Call it from `main` and test identical seeds, `n = 0`, different seeds and repeatability.",
+  "body": "pub fn first_difference(seed_a: u64, seed_b: u64, n: u64) -> Option<u64> {\n    let ra = std.rand.seeded(seed_a)\n    let rb = std.rand.seeded(seed_b)\n    let i = 0u64\n    while i < n {\n        let va = ra.below(100u64)\n        let vb = rb.below(100u64)\n        if va != vb {\n            return Option.Some(i)\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let same = first_difference(9u64, 9u64, 25u64)\n    let none = first_difference(1u64, 2u64, 0u64)\n    let diff = first_difference(1u64, 2u64, 100u64)\n    let differs = match diff {\n        .Some(i) => i < 100u64,\n        .None => false,\n    }\n    if same is .None && none is .None && differs { 0u8 } else { 1u8 }\n}\n\ntest \"identical seeds never diverge\" {\n    assert first_difference(4u64, 4u64, 0u64) is .None\n    assert first_difference(4u64, 4u64, 50u64) is .None\n}\n\ntest \"zero draws always return None\" {\n    assert first_difference(1u64, 2u64, 0u64) is .None\n    assert first_difference(99u64, 7u64, 0u64) is .None\n}\n\ntest \"different seeds diverge within the window\" {\n    let d = first_difference(1u64, 2u64, 100u64)\n    match d {\n        .Some(i) => assert i < 100u64,\n        .None => assert false,\n    }\n}\n\ntest \"the first difference is repeatable\" {\n    let a = first_difference(11u64, 22u64, 100u64)\n    let b = first_difference(11u64, 22u64, 100u64)\n    assert a == b\n}\n"
+}

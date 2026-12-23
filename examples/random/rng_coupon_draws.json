@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_coupon_draws",
+  "title": "Draws needed to see every coupon",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "coupon-collector"
+  ],
+  "prompt": "Write `coupon_draws(seed: u64, sides: u64, limit: u64) -> u64` that draws `rng.below(sides)` from `std.rand.seeded(seed)` until every side has appeared or `limit` draws have been made, returning the number of draws taken, and 0 when `sides` or `limit` is zero. Call it from `main` and test one side, small limits, the bounds `sides..=limit` and repeatability.",
+  "body": "pub fn coupon_draws(seed: u64, sides: u64, limit: u64) -> u64 {\n    if sides == 0u64 || limit == 0u64 {\n        return 0u64\n    }\n    let rng = std.rand.seeded(seed)\n    let seen: Vec<bool> = []\n    let s = 0u64\n    while s < sides {\n        seen.push(false)\n        s += 1u64\n    }\n    let distinct = 0u64\n    let draws = 0u64\n    while draws < limit && distinct < sides {\n        let d = rng.below(sides)\n        draws += 1u64\n        if !seen[d] {\n            seen[d] = true\n            distinct += 1u64\n        }\n    }\n    draws\n}\n\npub fn main() -> u8 {\n    if coupon_draws(1u64, 1u64, 100u64) == 1u64 && coupon_draws(1u64, 0u64, 100u64) == 0u64 && coupon_draws(1u64, 6u64, 500u64) == coupon_draws(1u64, 6u64, 500u64) { 0u8 } else { 1u8 }\n}\n\ntest \"a single side is seen on the first draw\" {\n    assert coupon_draws(5u64, 1u64, 50u64) == 1u64\n}\n\ntest \"small limits stop before all sides are seen\" {\n    assert coupon_draws(5u64, 6u64, 3u64) == 3u64\n    assert coupon_draws(5u64, 10u64, 0u64) == 0u64\n}\n\ntest \"draw counts stay between sides and limit\" {\n    let d = coupon_draws(7u64, 5u64, 200u64)\n    assert d >= 5u64\n    assert d <= 200u64\n}\n\ntest \"the same seed repeats the draw count\" {\n    let a = coupon_draws(42u64, 8u64, 300u64)\n    let b = coupon_draws(42u64, 8u64, 300u64)\n    assert a == b\n}\n"
+}

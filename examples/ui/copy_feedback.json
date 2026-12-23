@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "copy_feedback",
+  "title": "Copy button with transient copied feedback",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "feedback",
+    "state"
+  ],
+  "prompt": "Build a copy-link UI: `Msg { Copy, Reset }`, `State { copied: bool }`, `apply` setting or clearing the flag, a `feedback_label` returning `Link copied` or `Copy link`, and a `button_label` returning `Done` or `Copy`. Draw the feedback text and a button using `button_label`, call the helpers from `main`, and test the reducer, labels and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Copy, Reset }\n\n@derive(Copy)\npub struct State { pub copied: bool }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Copy => s.copied = true,\n        .Reset => s.copied = false,\n    }\n}\n\npub fn feedback_label(s: State) -> str {\n    if s.copied {\n        \"Link copied\"\n    } else {\n        \"Copy link\"\n    }\n}\n\npub fn button_label(s: State) -> str {\n    if s.copied {\n        \"Done\"\n    } else {\n        \"Copy\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"feedback\", feedback_label(s), ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"copy\", button_label(s), .Copy)\n            v.button(\"reset\", \"Reset\", .Reset)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { copied: false }\n    let before = feedback_label(s)\n    let before_button = button_label(s)\n    apply(mut s, .Copy)\n    let after = feedback_label(s)\n    let after_button = button_label(s)\n    apply(mut s, .Reset)\n    if before == \"Copy link\" && after == \"Link copied\" && before_button == \"Copy\" && after_button == \"Done\" && feedback_label(s) == \"Copy link\" { 0u8 } else { 1u8 }\n}\n\ntest \"copy and reset toggle the feedback state\" {\n    let s = State { copied: false }\n    assert button_label(s) == \"Copy\"\n    apply(mut s, .Copy)\n    assert s.copied\n    assert button_label(s) == \"Done\"\n    apply(mut s, .Copy)\n    assert s.copied\n    apply(mut s, .Reset)\n    assert !s.copied\n    assert button_label(s) == \"Copy\"\n}\n\ntest \"labels match the copied state\" {\n    assert feedback_label(State { copied: false }) == \"Copy link\"\n    assert feedback_label(State { copied: true }) == \"Link copied\"\n}\n\ntest \"the copy view renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { copied: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

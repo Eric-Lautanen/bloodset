@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "shipping_tier_picker",
+  "title": "Shipping tier picker with prices",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "shipping",
+    "picker"
+  ],
+  "prompt": "Build a shipping tier picker UI: `Msg { Pick(u64) }`, `State { tier }` starting at 0, `apply` accepting only tiers 0..2, and `tier_label` returning `Standard ($5)`, `Express ($15)` or `Pickup (free)`. Draw the label and three buttons, call the helpers from `main`, and test the reducer, labels and a headless render with `ui.Scene.open`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Pick(u64) }\n\n@derive(Copy)\npub struct State { pub tier: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Pick(i) => {\n            if i <= 2u64 {\n                s.tier = i\n            }\n        },\n    }\n}\n\npub fn tier_label(s: State) -> str {\n    if s.tier == 0u64 {\n        \"Standard ($5)\"\n    } else if s.tier == 1u64 {\n        \"Express ($15)\"\n    } else {\n        \"Pickup (free)\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"tier\", tier_label(s), ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"standard\", \"Standard\", .Pick(0u64))\n            v.button(\"express\", \"Express\", .Pick(1u64))\n            v.button(\"pickup\", \"Pickup\", .Pick(2u64))\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { tier: 0u64 }\n    apply(mut s, .Pick(1u64))\n    if tier_label(s) == \"Express ($15)\" { 0u8 } else { 1u8 }\n}\n\ntest \"valid picks change the tier\" {\n    let s = State { tier: 0u64 }\n    apply(mut s, .Pick(2u64))\n    assert s.tier == 2u64\n    apply(mut s, .Pick(0u64))\n    assert s.tier == 0u64\n}\n\ntest \"out of range picks are ignored\" {\n    let s = State { tier: 1u64 }\n    apply(mut s, .Pick(3u64))\n    assert s.tier == 1u64\n    assert tier_label(s) == \"Express ($15)\"\n}\n\ntest \"labels include prices for every tier\" {\n    assert tier_label(State { tier: 0u64 }) == \"Standard ($5)\"\n    assert tier_label(State { tier: 1u64 }) == \"Express ($15)\"\n    assert tier_label(State { tier: 2u64 }) == \"Pickup (free)\"\n}\n\ntest \"the picker renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { tier: 2u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_running_totals",
+  "title": "Emit a running total for each stdin number",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "running-total"
+  ],
+  "prompt": "Write a service that reads stdin line by line, parses each trimmed non-empty line with `std.num.parse_u64`, skips blanks and invalid lines, writes `<value> total=<sum>` for every valid number and returns the count of valid lines. Exercise it in `main` and in tests with `std.sys.Stdio.Capture`.",
+  "body": "priv fn emit_running_totals() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let total = 0u64\n    let lines = 0u64\n    while reader.next_line()? is .Some(line) {\n        let t = \"${line.trim()}\"\n        if t.len() > 0u64 {\n            let sentinel = 18446744073709551615u64\n            let value = try {\n                std.num.parse_u64(t)?\n            } catch {\n                std.Malformed { .. } => sentinel,\n                std.Overflow { .. } => sentinel,\n            }\n            if value != sentinel {\n                total += value\n                lines += 1u64\n                std.sys.Stdio.write_out(\"${value} total=${total}\\n\")?\n            }\n        }\n    }\n    lines\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"1\\n2\\n3\\n\")\n            emit_running_totals()? == 3u64 && std.sys.Stdio.Capture.stdout_text()? == \"1 total=1\\n2 total=3\\n3 total=6\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"invalid and blank lines are skipped\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"5\\nabc\\n\\n 7 \\n\")\n        let n = emit_running_totals()?\n        assert n == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"5 total=5\\n7 total=12\\n\"\n    }\n}\n\ntest \"zeros still produce a running total line\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"0\\n0\\n\")\n        let n = emit_running_totals()?\n        assert n == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"0 total=0\\n0 total=0\\n\"\n    }\n}\n\ntest \"empty input writes nothing\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        let n = emit_running_totals()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n"
+}

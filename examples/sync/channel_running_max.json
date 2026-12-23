@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "channel_running_max",
+  "title": "Running maximum over channel messages",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "channel",
+    "running-max"
+  ],
+  "prompt": "Write `running_max(xs: Vec<u64>) -> Vec<u64>` that sends every input through `std.sync.Channel`, drains the messages in order, releases the channel and returns a vector where each position holds the maximum value seen so far. Call it from `main` and test increasing, decreasing, mixed and empty inputs.",
+  "body": "pub fn running_max(xs: Vec<u64>) -> Vec<u64> {\n    let ch = std.sync.Channel.new<u64>(16u64)\n    for x in xs {\n        let _ = ch.try_send(x)\n    }\n    let drained: Vec<u64> = []\n    let _ = std.sync.Channel.drain(ch, mut drained)\n    std.sync.Channel.release(move ch)\n    let out: Vec<u64> = []\n    let best = 0u64\n    let i = 0u64\n    while i < drained.len() {\n        if i == 0u64 || drained[i] > best {\n            best = drained[i]\n        }\n        out.push(best)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3u64, 1u64, 4u64, 1u64, 5u64]\n    if running_max(xs) == [3u64, 3u64, 4u64, 4u64, 5u64] { 0u8 } else { 1u8 }\n}\n\ntest \"increasing values update the maximum every step\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    assert running_max(xs) == [1u64, 2u64, 3u64]\n}\n\ntest \"decreasing values keep the first maximum\" {\n    let xs: Vec<u64> = [5u64, 4u64, 3u64]\n    assert running_max(xs) == [5u64, 5u64, 5u64]\n}\n\ntest \"zeros and equal values are handled\" {\n    let xs: Vec<u64> = [0u64, 0u64, 2u64, 2u64, 1u64]\n    assert running_max(xs) == [0u64, 0u64, 2u64, 2u64, 2u64]\n}\n\ntest \"empty input gives an empty result\" {\n    let none: Vec<u64> = []\n    assert running_max(none).len() == 0u64\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "health_status_steps",
+  "title": "Health status derived from failure count",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "status",
+    "thresholds"
+  ],
+  "prompt": "Build a terminal UI health indicator with `Msg { Fail, Reset }`, `State { failures }` capped at 10, an `update` that increments or clears, a `status_text` returning `Status: Healthy` at zero, `Status: Degraded` at one or two and `Status: Unhealthy` from three, and a `draw` showing the status, the failure count and both buttons. Test the reducer, thresholds and a button press with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Fail, Reset }\n\n@derive(Copy)\npub struct State { pub failures: u64 }\n\npriv fn status_text(s: State) -> str {\n    if s.failures == 0u64 {\n        \"Status: Healthy\"\n    } else if s.failures < 3u64 {\n        \"Status: Degraded\"\n    } else {\n        \"Status: Unhealthy\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(status_text(s), .{ bold: true })\n        v.text(\"Failures: ${s.failures}\", .{})\n        v.button(\"fail\", \"Record failure\", .Fail)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Fail => {\n            if s.failures < 10u64 {\n                s.failures += 1u64\n            }\n        },\n        .Reset => s.failures = 0u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"thresholds move from healthy to degraded to unhealthy\" {\n    assert status_text(State { failures: 0u64 }) == \"Status: Healthy\"\n    assert status_text(State { failures: 1u64 }) == \"Status: Degraded\"\n    assert status_text(State { failures: 2u64 }) == \"Status: Degraded\"\n    assert status_text(State { failures: 3u64 }) == \"Status: Unhealthy\"\n}\n\ntest \"failures cap at ten and reset clears them\" {\n    let state = State { failures: 9u64 }\n    update(mut state, .Fail)\n    update(mut state, .Fail)\n    assert state.failures == 10u64\n    update(mut state, .Reset)\n    assert state.failures == 0u64\n    assert status_text(state) == \"Status: Healthy\"\n}\n\ntest \"the indicator renders and the fail button increments\" {\n    let state = State { failures: 0u64 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Status: Healthy\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Status: Degraded\")\n    assert app.contains(\"Failures: 1\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

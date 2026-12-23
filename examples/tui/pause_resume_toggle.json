@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "pause_resume_toggle",
+  "title": "Pause and resume with dynamic button labels",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "toggle",
+    "labels"
+  ],
+  "prompt": "Build a terminal UI pause/resume control with `Msg { Toggle }`, `State { paused: bool }`, an `update` that flips the flag, a `status_label` returning `Paused` or `Running`, a `button_label` returning `Resume` or `Pause`, and a `draw` that uses `button_label` for the button text. Test the reducer and a button press with `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub paused: bool }\n\npriv fn status_label(s: State) -> str {\n    if s.paused {\n        \"Paused\"\n    } else {\n        \"Running\"\n    }\n}\n\npriv fn button_label(s: State) -> str {\n    if s.paused {\n        \"Resume\"\n    } else {\n        \"Pause\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(status_label(s), .{ bold: true })\n        v.button(\"toggle\", button_label(s), .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.paused = !s.paused,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"labels flip together on toggle\" {\n    let state = State { paused: false }\n    assert status_label(state) == \"Running\"\n    assert button_label(state) == \"Pause\"\n    update(mut state, .Toggle)\n    assert status_label(state) == \"Paused\"\n    assert button_label(state) == \"Resume\"\n    update(mut state, .Toggle)\n    assert status_label(state) == \"Running\"\n    assert button_label(state) == \"Pause\"\n}\n\ntest \"the control renders and the button toggles the state\" {\n    let state = State { paused: false }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Running\")\n    assert app.contains(\"Pause\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Paused\")\n    assert app.contains(\"Resume\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}
