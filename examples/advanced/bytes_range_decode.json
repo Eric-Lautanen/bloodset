@@ -1,0 +1,16 @@
+{
+  "category": "advanced",
+  "slug": "bytes_range_decode",
+  "title": "Decode UTF-8 fields from byte-buffer ranges",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "utf8",
+    "range"
+  ],
+  "prompt": "Write `extract_field(bytes, from, to) -> Option<str>` that returns `None` for an invalid range or malformed UTF-8 and otherwise returns the field via `std.bytes.Bytes.to_str_range`. Call it from `main` and test splitting a `key:value` buffer, an empty range, out-of-range and reversed bounds, and a range inside a multibyte character.",
+  "body": "pub fn extract_field(bytes: std.bytes.Bytes, from: u64, to: u64) -> Option<str> {\n    if from > to || to > bytes.len() {\n        return Option.None\n    }\n    let outcome = try { bytes.to_str_range(from, to)? }\n    match outcome {\n        .Ok(text) => Option.Some(text),\n        .Err(std.Malformed { .. }) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let line = std.bytes.Bytes.new()\n    line.push_str(\"alpha:beta\")\n    let key = extract_field(line, 0u64, 5u64)\n    let value = extract_field(line, 6u64, 10u64)\n    if key is .Some(k) && k == \"alpha\" && value is .Some(v) && v == \"beta\" { 0u8 } else { 1u8 }\n}\n\ntest \"two field ranges decode the key and value\" {\n    let line = std.bytes.Bytes.new()\n    line.push_str(\"alpha:beta\")\n    let key = extract_field(line, 0u64, 5u64)\n    let value = extract_field(line, 6u64, 10u64)\n    if key is .Some(text) {\n        assert text == \"alpha\"\n    } else {\n        assert false\n    }\n    if value is .Some(text) {\n        assert text == \"beta\"\n    } else {\n        assert false\n    }\n}\n\ntest \"bounds and an empty range are handled explicitly\" {\n    let line = std.bytes.Bytes.new()\n    line.push_str(\"abc\")\n    let empty = extract_field(line, 1u64, 1u64)\n    assert empty is .Some(\"\")\n    assert extract_field(line, 2u64, 4u64) is .None\n    assert extract_field(line, 3u64, 2u64) is .None\n}\n\ntest \"a range inside a multibyte character returns none\" {\n    let line = std.bytes.Bytes.new()\n    line.push_str(\"café\")\n    let split = extract_field(line, 3u64, 4u64)\n    if split is .Some(text) {\n        assert text.len() == 0u64\n    } else {\n        assert split is .None\n    }\n    let whole = extract_field(line, 0u64, 5u64)\n    if whole is .Some(text) {\n        assert text == \"café\"\n    } else {\n        assert false\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,17 @@
+{
+  "category": "filesystem",
+  "slug": "ospath_raw_bytes_lexical",
+  "title": "Keep non-UTF-8 path bytes lossless with OsPath",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "path",
+    "os_path",
+    "utf8",
+    "bytes"
+  ],
+  "prompt": "Use `std.path.OsPath` for raw path bytes. Write `raw_path_summary()` that reports whether the bytes are valid UTF-8, whether strict conversion fails, the lossy text, the `display_safe` text, NUL presence, and the rewritten `.txt` extension bytes. Test lossless display escaping, literal U+FFFD versus invalid bytes, `Malformed` conversion, and NUL detection.",
+  "body": "pub fn raw_path_summary() -> (bool, bool, str, str, bool, bool) {\n    let raw: std.path.OsPath = std.path.OsPath.from_bytes([47u8, 0x80u8, 47u8, 0x90u8, 0xFFu8, 46u8, 98u8, 105u8, 110u8])\n    let valid = raw.is_valid_utf8()\n    let exact = try {\n        let _ = raw.to_str()?\n        true\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    let lossy = raw.to_str_lossy()\n    let safe = raw.display_safe()\n    let nul = raw.has_nul()\n    let replacement = raw.with_extension_str_in(std.path.PathFlavor.Posix, \"txt\")\n    let changed = match replacement {\n        .Some(next) => std.bytes.eq(next.view_of(), [47u8, 0x80u8, 47u8, 0x90u8, 0xFFu8, 46u8, 116u8, 120u8, 116u8]),\n        .None => false,\n    }\n    (valid, exact, lossy, safe, nul, changed)\n}\n\npub fn main() -> u8 {\n    let got = raw_path_summary()\n    let ok = !got.0 && !got.1 && got.2 == \"/\\u{fffd}/\\u{fffd}\\u{fffd}.bin\" && got.3 == \"/\\\\x80/\\\\x90\\\\xff.bin\" && !got.4 && got.5\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"raw path bytes stay lossless and display safely\" {\n    let raw: std.path.OsPath = std.path.OsPath.from_bytes([47u8, 0x80u8, 47u8, 0x90u8, 0xFFu8, 46u8, 98u8, 105u8, 110u8])\n    assert !raw.is_valid_utf8()\n    assert !raw.has_nul()\n    assert raw.to_str_lossy() == \"/\\u{fffd}/\\u{fffd}\\u{fffd}.bin\"\n    assert raw.display_safe() == \"/\\\\x80/\\\\x90\\\\xff.bin\"\n    assert std.path.OsPath.from_bytes([97u8, 0u8, 98u8]).has_nul()\n}\n\ntest \"strict conversion fails Malformed while extension change keeps raw bytes\" {\n    let raw: std.path.OsPath = std.path.OsPath.from_bytes([47u8, 0x80u8, 47u8, 0x90u8, 0xFFu8, 46u8, 98u8, 105u8, 110u8])\n    let strict = try {\n        let _ = raw.to_str()?\n        true\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    assert !strict\n    match raw.with_extension_str_in(std.path.PathFlavor.Posix, \"txt\") {\n        .Some(next) => {\n            assert next.to_str_lossy() == \"/\\u{fffd}/\\u{fffd}\\u{fffd}.txt\"\n            assert !next.is_valid_utf8()\n        },\n        .None => assert false,\n    }\n}\n\ntest \"display_safe separates ill-formed bytes from a literal replacement character\" {\n    let literal: std.path.OsPath = std.path.OsPath.from_str(\"photo_\\u{fffd}.png\")\n    let invalid: std.path.OsPath = std.path.OsPath.from_bytes(b\"photo_\\xff.png\")\n    assert literal.display_safe() == \"photo_\\u{fffd}.png\"\n    assert invalid.display_safe() == \"photo_\\\\xff.png\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

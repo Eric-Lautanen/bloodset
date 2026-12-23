@@ -1,0 +1,11 @@
+{
+  "category": "strings",
+  "slug": "hex_dump_rows",
+  "title": "Format offset and byte rows as hex dump text",
+  "difficulty": "beginner",
+  "tags": ["strings", "hex", "format", "stdlib"],
+  "prompt": "Use `std.text.push_hex_u64`, `std.text.fmt_hex_u64`, and `std.text.fmt_hex_u64_upper` to write `hex_row(offset, bytes) -> str` returning lowercase rows like `00000010: de ad be ef`, plus `lower_tag(value)` and `upper_tag(value, width)`. Test zero offset, empty bytes, wide values, and zero-padded widths.",
+  "body": "pub fn hex_row(offset: u64, bytes: [u8]) -> str {\n    let out = \"\"\n    out.push_hex_u64(offset, 8u64)\n    out.push(\":\")\n    for byte in bytes {\n        out.push(\" \")\n        out.push_hex_u64(byte.to_u64(), 2u64)\n    }\n    out\n}\n\npub fn lower_tag(value: u64) -> str {\n    std.text.fmt_hex_u64(value, 4u64)\n}\n\npub fn upper_tag(value: u64, width: u64) -> str {\n    std.text.fmt_hex_u64_upper(value, width)\n}\n\npub fn main() -> u8 {\n    let data: [u8; 4] = [0xdeu8, 0xadu8, 0xbeu8, 0xefu8]\n    if hex_row(0x10u64, data) == \"00000010: de ad be ef\"\n        && lower_tag(42u64) == \"002a\"\n        && upper_tag(31u64, 4u64) == \"001F\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"hex rows pad offsets and bytes in lowercase\" {\n    let data: [u8; 4] = [0xdeu8, 0xadu8, 0xbeu8, 0xefu8]\n    assert hex_row(0x10u64, data) == \"00000010: de ad be ef\"\n    let zero_bytes: [u8; 3] = [0x00u8, 0x09u8, 0xffu8]\n    assert hex_row(0u64, zero_bytes) == \"00000000: 00 09 ff\"\n}\n\ntest \"empty byte row leaves only the offset prefix\" {\n    let empty: [u8] = \"\"\n    assert hex_row(0u64, empty) == \"00000000:\"\n}\n\ntest \"tag formatters pad and expand past the requested width\" {\n    assert lower_tag(42u64) == \"002a\"\n    assert lower_tag(0x123456u64) == \"123456\"\n    assert upper_tag(31u64, 4u64) == \"001F\"\n    assert upper_tag(0u64, 3u64) == \"000\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

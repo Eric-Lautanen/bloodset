@@ -1,0 +1,16 @@
+{
+  "category": "collections",
+  "slug": "map_update_or_insert_stock",
+  "title": "Restock an inventory map with update_or_insert_str",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "update_or_insert_str",
+    "closure"
+  ],
+  "prompt": "Write `receive_stock(mut stock: Map<str, u64>, sku: str, quantity: u64) -> u64` that uses `Map.update_or_insert_str` with a borrowed SKU to add stock when present or insert quantity when absent, returning the entry index. Call it from `main`; test a new SKU, a repeated delivery, and long borrowed names.",
+  "body": "pub fn receive_stock(mut stock: Map<str, u64>, sku: str, quantity: u64) -> u64 {\n    stock.update_or_insert_str(\n        sku,\n        || -> u64 { quantity },\n        |mut current: u64| -> () {\n            current += quantity\n        },\n    )\n}\n\npub fn main() -> u8 {\n    let stock: Map<str, u64> = Map.new()\n    let _ = receive_stock(mut stock, \"bolts\", 5u64)\n    let _ = receive_stock(mut stock, \"nuts\", 2u64)\n    let _ = receive_stock(mut stock, \"bolts\", 1u64)\n    if stock.len() == 2u64 && (stock.get(\"bolts\") ?? 0u64) == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a new sku inserts its quantity\" {\n    let stock: Map<str, u64> = Map.new()\n    let index = receive_stock(mut stock, \"bolts\", 5u64)\n    assert index == 0u64\n    assert (stock.get(\"bolts\") ?? 0u64) == 5u64\n}\n\ntest \"a repeated delivery adds to the same entry\" {\n    let stock: Map<str, u64> = Map.new()\n    let first = receive_stock(mut stock, \"gasket\", 4u64)\n    let second = receive_stock(mut stock, \"gasket\", 3u64)\n    assert second == first\n    assert (stock.get(\"gasket\") ?? 0u64) == 7u64\n    assert stock.len() == 1u64\n}\n\ntest \"a long borrowed sku is stored once\" {\n    let stock: Map<str, u64> = Map.new()\n    let sku = \"industrial-gasket-kit-large\"\n    let _ = receive_stock(mut stock, sku, 2u64)\n    let _ = receive_stock(mut stock, sku, 1u64)\n    assert stock.len() == 1u64\n    assert (stock.get(sku) ?? 0u64) == 3u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "advanced",
+  "slug": "linear_batch_owned_fields",
+  "title": "Consume a linear batch with owned fields",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "linear",
+    "ownership",
+    "strings"
+  ],
+  "prompt": "Define `pub linear struct Batch { pub id: u64, pub label: str, pub values: Vec<u64> }`. Write `close_batch(move batch: Batch) -> (u64, str, u64)` that destructures the linear value, sums the values, and returns the id, the owned label, and the sum. Call it from `main` and test a normal batch, a long heap-owned label, and an empty values list.",
+  "body": "pub linear struct Batch {\n    pub id: u64,\n    pub label: str,\n    pub values: Vec<u64>,\n}\n\npub fn close_batch(move batch: Batch) -> (u64, str, u64) {\n    let Batch { id, label, values } = move batch\n    let total = 0u64\n    for value in values {\n        total += value\n    }\n    (id, label, total)\n}\n\npub fn main() -> u8 {\n    let batch = Batch { id: 3u64, label: \"nightly\", values: [4u64, 5u64] }\n    let (id, label, total) = close_batch(move batch)\n    if id == 3u64 && label == \"nightly\" && total == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"closing a linear batch returns its fields and sum\" {\n    let batch = Batch { id: 8u64, label: \"release\", values: [10u64, 20u64, 30u64] }\n    let (id, label, total) = close_batch(move batch)\n    assert id == 8u64\n    assert label == \"release\"\n    assert total == 60u64\n}\n\ntest \"a long owned label moves out intact\" {\n    let batch = Batch { id: 1u64, label: \"nightly-batch-with-a-long-owned-label\", values: [7u64] }\n    let (_, label, total) = close_batch(move batch)\n    assert label == \"nightly-batch-with-a-long-owned-label\"\n    assert total == 7u64\n}\n\ntest \"an empty values list closes with sum zero\" {\n    let empty: Vec<u64> = []\n    let batch = Batch { id: 2u64, label: \"empty\", values: empty }\n    let (id, label, total) = close_batch(move batch)\n    assert id == 2u64\n    assert label == \"empty\"\n    assert total == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

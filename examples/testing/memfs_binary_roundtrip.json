@@ -1,0 +1,16 @@
+{
+  "category": "testing",
+  "slug": "memfs_binary_roundtrip",
+  "title": "Round-trip binary bytes through MemFs",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "memfs",
+    "binary",
+    "utf8"
+  ],
+  "prompt": "Write `store_and_load(data)` that writes a byte vector to `/blob.bin` through `std.sys.Fs` and reads it back. Call it from `main` and test a payload with NUL, high bytes, and `255`, the stored byte length, and that `read_text` reports `std.Malformed` for that binary payload.",
+  "body": "pub fn store_and_load(data: Vec<u8>) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.Fs.write(\"/blob.bin\", data)?\n    std.sys.Fs.read(\"/blob.bin\")?\n}\n\npub fn main() -> u8 {\n    let payload: Vec<u8> = [0u8, 127, 128, 255]\n    let expected = payload.clone()\n    let outcome = provide { std.sys.MemFs } {\n        try { store_and_load(payload)? }\n    }\n    match outcome {\n        .Ok(loaded) => if loaded == expected { 0u8 } else { 1u8 },\n        .Err(std.sys.IoError { .. }) => 2u8,\n    }\n}\n\ntest \"binary bytes survive write and read through MemFs\" {\n    provide { std.sys.MemFs } {\n        let payload: Vec<u8> = [0u8, 127, 128, 255]\n        let expected = payload.clone()\n        let loaded = store_and_load(payload)?\n        assert loaded == expected\n        assert std.sys.Fs.stat(\"/blob.bin\")?.len == 4u64\n    }\n}\n\ntest \"read_text rejects a binary payload as malformed\" {\n    provide { std.sys.MemFs } {\n        let payload: Vec<u8> = [255u8, 0u8, 128u8]\n        let _ = store_and_load(payload)?\n        let malformed = try {\n            let _ = std.sys.Fs.read_text(\"/blob.bin\")?\n            false\n        } catch {\n            std.Malformed { .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert malformed\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

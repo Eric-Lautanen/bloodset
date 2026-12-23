@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "map_ensure_str_metric",
+  "title": "Bump a metric by borrowed key without cloning",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "map",
+    "ensure_str",
+    "views"
+  ],
+  "prompt": "Write `record_hit(mut metrics: Map<str, u64>, key: str) -> u64` that uses `Map.ensure_str` with a borrowed key and `Map.with_value_mut` to increment the value in place, returning the new count. Call it from `main`; test first and repeated hits, an absent key, and keys longer than 23 bytes.",
+  "body": "pub fn record_hit(mut metrics: Map<str, u64>, key: str) -> u64 {\n    let index = metrics.ensure_str(key, 0u64)\n    metrics.with_value_mut(index, |mut count: u64| -> () {\n        count += 1u64\n    })\n    metrics.values_view()[index]\n}\n\npub fn main() -> u8 {\n    let metrics: Map<str, u64> = Map.new()\n    let first = record_hit(mut metrics, \"jobs\")\n    let second = record_hit(mut metrics, \"jobs\")\n    if first == 1u64 && second == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"first hit inserts the key with count one\" {\n    let metrics: Map<str, u64> = Map.new()\n    assert record_hit(mut metrics, \"requests\") == 1u64\n    assert metrics.contains(\"requests\")\n}\n\ntest \"repeated hits increment in place\" {\n    let metrics: Map<str, u64> = Map.new()\n    let _ = record_hit(mut metrics, \"errors\")\n    let count = record_hit(mut metrics, \"errors\")\n    assert count == 2u64\n    assert (metrics.get(\"errors\") ?? 0u64) == 2u64\n}\n\ntest \"long borrowed keys are stored once as owned text\" {\n    let metrics: Map<str, u64> = Map.new()\n    let key = \"a metrics key longer than twenty-three bytes\"\n    let first = record_hit(mut metrics, key)\n    let second = record_hit(mut metrics, key)\n    assert first == 1u64\n    assert second == 2u64\n    assert metrics.len() == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,11 @@
+{
+  "category": "strings",
+  "slug": "utf8_lossy_preview",
+  "title": "Preview invalid UTF-8 with replacement characters",
+  "difficulty": "intermediate",
+  "tags": ["strings", "utf8", "lossy", "stdlib"],
+  "prompt": "Use `std.text.from_utf8_lossy` and `std.bytes.is_valid_utf8` to write `lossy_preview(bytes) -> (str, bool)` returning decoded text plus whether the input was valid UTF-8. Test valid multi-byte text, a lone continuation byte, an invalid lead byte, a bad middle byte, a truncated sequence, and empty input.",
+  "body": "pub fn lossy_preview(bytes: [u8]) -> (str, bool) {\n    let valid = std.bytes.is_valid_utf8(bytes)\n    (std.text.from_utf8_lossy(bytes), valid)\n}\n\npub fn main() -> u8 {\n    let bad: [u8; 1] = [0x80u8]\n    let (text, valid) = lossy_preview(bad)\n    if !valid && text == \"\\u{FFFD}\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"valid UTF-8 is returned unchanged with true\" {\n    let raw = std.bytes.of_str(\"café €\")\n    let (text, valid) = lossy_preview(raw)\n    assert valid\n    assert text == \"café €\"\n}\n\ntest \"lone continuation and invalid lead become one replacement each\" {\n    let lone: [u8; 1] = [0x80u8]\n    let (lone_text, lone_valid) = lossy_preview(lone)\n    assert !lone_valid\n    assert lone_text == \"\\u{FFFD}\"\n    let lead: [u8; 1] = [0xFFu8]\n    let (lead_text, lead_valid) = lossy_preview(lead)\n    assert !lead_valid\n    assert lead_text == \"\\u{FFFD}\"\n}\n\ntest \"valid bytes survive around an invalid middle byte\" {\n    let raw: [u8; 3] = [0x41u8, 0xFFu8, 0x42u8]\n    let (text, valid) = lossy_preview(raw)\n    assert !valid\n    assert text == \"A\\u{FFFD}B\"\n}\n\ntest \"truncated and empty inputs are handled\" {\n    let truncated: [u8; 2] = [0xE2u8, 0x82u8]\n    let (short_text, short_valid) = lossy_preview(truncated)\n    assert !short_valid\n    assert short_text == \"\\u{FFFD}\"\n    let empty: [u8] = \"\"\n    let (text, ok) = lossy_preview(empty)\n    assert ok\n    assert text == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

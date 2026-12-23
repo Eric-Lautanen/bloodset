@@ -1,0 +1,17 @@
+{
+  "category": "services",
+  "slug": "trust_roots_summary_layer",
+  "title": "Expose TLS trust anchors through an empty or test service layer",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "tls_roots",
+    "testing"
+  ],
+  "prompt": "Define a `Trust` service with `fn anchor_count() -> u64 fails { std.sys.IoError }` and a `Trust.System` layer needing `std.sys.TlsRoots` that counts DER certificates or PEM bytes from `system_roots`. Write `anchor_summary()`. Test zero anchors with `TlsRoots.Empty` and seeded DER, PEM, and error results with `TlsRoots.Test`.",
+  "body": "pub service Trust {\n    fn anchor_count() -> u64 fails { std.sys.IoError }\n}\n\npub layer Trust.System: Trust needs { std.sys.TlsRoots } {\n    fn anchor_count() -> u64 fails { std.sys.IoError } {\n        match std.sys.TlsRoots.system_roots()? {\n            .Der { certs, .. } => certs.len(),\n            .Pem { bytes } => bytes.len(),\n        }\n    }\n}\n\npub fn anchor_summary() -> Result<u64, std.sys.IoError> needs { Trust } {\n    try {\n        Result.Ok(Trust.anchor_count()?)\n    } catch {\n        e => Result.Err(e),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.TlsRoots.Empty, Trust.System } {\n        match anchor_summary() {\n            .Ok(n) => n == 0u64,\n            .Err(_) => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"empty trust roots layer reports zero anchors\" {\n    provide { std.sys.TlsRoots.Empty, Trust.System } {\n        match anchor_summary() {\n            .Ok(n) => assert n == 0u64,\n            .Err(_) => assert false,\n        }\n    }\n}\n\ntest \"test trust roots feed DER, PEM, and errors through the service\" {\n    provide { std.sys.TlsRoots.Test, Trust.System } {\n        std.sys.TlsRoots.Test.set_der([[1u8, 2u8], [3u8]])\n        match anchor_summary() {\n            .Ok(n) => assert n == 2u64,\n            .Err(_) => assert false,\n        }\n        std.sys.TlsRoots.Test.set_pem(b\"pem\")\n        match anchor_summary() {\n            .Ok(n) => assert n == 3u64,\n            .Err(_) => assert false,\n        }\n        std.sys.TlsRoots.Test.set_error(std.sys.IoKind.Denied, \"/roots\")\n        match anchor_summary() {\n            .Ok(_) => assert false,\n            .Err(e) => assert e.kind is std.sys.IoKind.Denied,\n        }\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

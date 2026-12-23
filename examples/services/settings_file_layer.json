@@ -1,0 +1,17 @@
+{
+  "category": "services",
+  "slug": "settings_file_layer",
+  "title": "Load settings through file and default service layers",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "memfs",
+    "settings"
+  ],
+  "prompt": "Define a `Settings` service with `fn load() -> Result[str, SettingsError]`, where `SettingsError` names `Missing`, `Io { kind }`, and `Malformed { at }`. Add `Settings.File(path)` needing `std.sys.Fs` and `Settings.Default(text)`. Test a MemFs file, missing and malformed files, and the default layer without I/O.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum SettingsError {\n    Missing,\n    Io { kind: std.sys.IoKind },\n    Malformed { at: u64 },\n}\n\npub service Settings {\n    fn load() -> Result<str, SettingsError>\n}\n\npub layer Settings.File(path: str): Settings needs { std.sys.Fs } {\n    fn load() -> Result<str, SettingsError> {\n        let outcome: Result<str, SettingsError> = try {\n            Result.Ok(std.sys.Fs.read_text(path)?)\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => Result.Err(SettingsError.Missing),\n            std.sys.IoError { kind, .. } => Result.Err(SettingsError.Io { kind }),\n            std.Malformed { at } => Result.Err(SettingsError.Malformed { at }),\n        }\n        outcome\n    }\n}\n\npub layer Settings.Default(text: str): Settings {\n    fn load() -> Result<str, SettingsError> {\n        Result.Ok(text.clone())\n    }\n}\n\npub fn load_setting() -> Result<str, SettingsError> needs { Settings } {\n    Settings.load()\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs, Settings.File(\"/app.conf\") } {\n        try {\n            std.sys.write_text(\"/app.conf\", \"mode=fast\")?\n            match load_setting() {\n                .Ok(text) => text == \"mode=fast\",\n                .Err(_) => false,\n            }\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"file layer loads settings from MemFs\" {\n    provide { std.sys.MemFs, Settings.File(\"/cfg.txt\") } {\n        std.sys.write_text(\"/cfg.txt\", \"port=8080\")?\n        match load_setting() {\n            .Ok(text) => assert text == \"port=8080\",\n            .Err(_) => assert false,\n        }\n    }\n}\n\ntest \"missing and malformed settings map to named errors\" {\n    provide { std.sys.MemFs, Settings.File(\"/cfg.txt\") } {\n        match load_setting() {\n            .Ok(_) => assert false,\n            .Err(e) => match e {\n                SettingsError.Missing => assert true,\n                SettingsError.Io { .. } => assert false,\n                SettingsError.Malformed { .. } => assert false,\n            },\n        }\n        let raw: Vec<u8> = [0xffu8]\n        std.sys.Fs.write(\"/cfg.txt\", raw)?\n        match load_setting() {\n            .Ok(_) => assert false,\n            .Err(e) => match e {\n                SettingsError.Malformed { at } => assert at == 0u64,\n                SettingsError.Io { .. } => assert false,\n                SettingsError.Missing => assert false,\n            },\n        }\n    }\n}\n\ntest \"default layer supplies a fallback without I/O\" {\n    let got = provide { Settings.Default(\"fallback\") } { load_setting() }\n    match got {\n        .Ok(text) => assert text == \"fallback\",\n        .Err(_) => assert false,\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

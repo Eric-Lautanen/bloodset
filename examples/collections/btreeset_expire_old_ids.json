@@ -1,0 +1,16 @@
+{
+  "category": "collections",
+  "slug": "btreeset_expire_old_ids",
+  "title": "Expire old IDs in order with BTreeSet.pop_first",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "btreeset",
+    "pop_first",
+    "expiry"
+  ],
+  "prompt": "Track live session IDs in a `BTreeSet<u64>`. Write `expire_before(mut active, cutoff) -> Vec<u64>` that repeatedly removes the smallest ID with `pop_first`, collecting IDs below `cutoff` and reinserting the first ID at or above it. Call it from `main`; test mixed old and new IDs, a cutoff below all IDs, and an empty set.",
+  "body": "pub fn expire_before(mut active: std.BTreeSet<u64>, cutoff: u64) -> Vec<u64> {\n    let expired: Vec<u64> = []\n    while active.pop_first() is .Some(id) {\n        if id >= cutoff {\n            let _ = active.insert(id)\n            break\n        }\n        expired.push(id)\n    }\n    expired\n}\n\npub fn main() -> u8 {\n    let active: std.BTreeSet<u64> = std.BTreeSet.new()\n    let _ = active.insert(20u64)\n    let _ = active.insert(10u64)\n    let _ = active.insert(30u64)\n    let expired = expire_before(mut active, 25u64)\n    if expired == [10u64, 20u64] && active.len() == 1u64 && active.contains(30u64) { 0u8 } else { 1u8 }\n}\n\ntest \"old IDs leave smallest first and newer ones stay\" {\n    let active: std.BTreeSet<u64> = std.BTreeSet.new()\n    let _ = active.insert(9u64)\n    let _ = active.insert(1u64)\n    let _ = active.insert(5u64)\n    let _ = active.insert(3u64)\n    let expired = expire_before(mut active, 4u64)\n    assert expired == [1u64, 3u64]\n    assert active.len() == 2u64\n    assert active.contains(5u64)\n    assert active.contains(9u64)\n    assert !active.contains(1u64)\n}\n\ntest \"a cutoff below every ID keeps the set unchanged\" {\n    let active: std.BTreeSet<u64> = std.BTreeSet.new()\n    let _ = active.insert(5u64)\n    let _ = active.insert(9u64)\n    let expired = expire_before(mut active, 0u64)\n    assert expired.len() == 0u64\n    assert active.len() == 2u64\n    assert active.contains(5u64)\n}\n\ntest \"an empty set expires nothing\" {\n    let active: std.BTreeSet<u64> = std.BTreeSet.new()\n    let expired = expire_before(mut active, 10u64)\n    assert expired.len() == 0u64\n    assert active.is_empty()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

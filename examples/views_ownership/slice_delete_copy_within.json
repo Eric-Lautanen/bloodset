@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "slice_delete_copy_within",
+  "title": "Delete a byte range in place with copy_within",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "slice",
+    "copy_within",
+    "bytes"
+  ],
+  "prompt": "Write `delete_bytes(mut data: [u8], from: u64, len: u64) -> u64` that removes a range from a fixed mutable byte buffer with `std.slice.copy_within` and returns the new length. Keep tail bytes unchanged and clamp ranges past the end. Call it from `main`; test a middle delete, a suffix delete, a past-end length, and an empty delete.",
+  "body": "pub fn delete_bytes(mut data: [u8], from: u64, len: u64) -> u64 {\n    if from >= data.len || len == 0u64 {\n        return data.len\n    }\n    let cut = if len > data.len - from { data.len - from } else { len }\n    let tail = data.len - from - cut\n    if tail > 0u64 {\n        std.slice.copy_within(mut data, from, from + cut, tail)\n    }\n    data.len - cut\n}\n\npub fn main() -> u8 {\n    let data: [u8; 5] = [65, 66, 67, 68, 69]\n    let new_len = delete_bytes(mut data, 1u64, 2u64)\n    if new_len == 3u64 && data[0] == 65u8 && data[1] == 68u8 && data[2] == 69u8 { 0u8 } else { 1u8 }\n}\n\ntest \"a middle delete shifts the remaining tail left\" {\n    let data: [u8; 7] = [97, 98, 99, 100, 101, 102, 103]\n    let new_len = delete_bytes(mut data, 1u64, 3u64)\n    assert new_len == 4u64\n    assert data[0] == 97u8\n    assert data[1] == 101u8\n    assert data[2] == 102u8\n    assert data[3] == 103u8\n}\n\ntest \"a suffix delete clamps past the end\" {\n    let data: [u8; 5] = [65, 66, 67, 68, 69]\n    let new_len = delete_bytes(mut data, 3u64, 99u64)\n    assert new_len == 3u64\n    assert data[0] == 65u8\n    assert data[2] == 67u8\n    assert data[4] == 69u8\n}\n\ntest \"an empty delete changes nothing\" {\n    let data: [u8; 4] = [10, 20, 30, 40]\n    let new_len = delete_bytes(mut data, 2u64, 0u64)\n    assert new_len == 4u64\n    assert data[1] == 20u8\n    assert data[3] == 40u8\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

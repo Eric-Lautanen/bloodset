@@ -1,0 +1,16 @@
+{
+  "category": "testing",
+  "slug": "tempdir_join_rejects_traversal",
+  "title": "Guard fixture child paths against traversal",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "tempdir",
+    "fixtures",
+    "path_safety"
+  ],
+  "prompt": "Use `std.r#test.TempDir.with_prefix` and `TempDir.join` in a `probe_join(rel)` helper that returns `JoinOutcome.Accepted` when the joined path keeps `rel`, `Invalid` for `std.sys.IoKind.Invalid`, and `Other` for other errors. Call it under the system filesystem from `main` and test a relative child path plus rejection of `..`, nested `..`, empty paths, and absolute paths.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum JoinOutcome {\n    Accepted,\n    Invalid,\n    Other,\n}\n\npriv fn probe_join(rel: str) -> JoinOutcome needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } {\n    let dir = std.r#test.TempDir.with_prefix(\"joinguard\")?\n    defer std.r#test.TempDir.close_quiet(move dir)\n    let joined = try {\n        let path: str = std.r#test.TempDir.join(dir, rel)?\n        if path.ends_with(rel) { JoinOutcome.Accepted } else { JoinOutcome.Other }\n    } catch {\n        std.sys.IoError { kind: std.sys.IoKind.Invalid, .. } => JoinOutcome.Invalid,\n        std.sys.IoError { .. } => JoinOutcome.Other,\n    }\n    joined\n}\n\npub fn main() -> u8 {\n    let outcome: JoinOutcome = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        try { probe_join(\"nested/file.txt\")? } catch { std.sys.IoError { .. } => JoinOutcome.Other }\n    }\n    match outcome {\n        .Accepted => 0u8,\n        .Invalid => 1u8,\n        .Other => 2u8,\n    }\n}\n\ntest \"join accepts a relative child path\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let got = probe_join(\"nested/file.txt\")?\n        assert got is .Accepted\n    }\n}\n\ntest \"join refuses parent traversal and absolute paths\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let parent = probe_join(\"../escape\")?\n        assert parent is .Invalid\n        let nested = probe_join(\"a/../b\")?\n        assert nested is .Invalid\n        let empty = probe_join(\"\")?\n        assert empty is .Invalid\n        let absolute = probe_join(\"/absolute\")?\n        assert absolute is .Invalid\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

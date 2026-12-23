@@ -1,0 +1,11 @@
+{
+  "category": "crypto",
+  "slug": "ct_masked_word_select",
+  "title": "Select and swap words with constant-time masks",
+  "difficulty": "intermediate",
+  "tags": ["crypto", "constant_time", "masking", "stdlib"],
+  "prompt": "Use `std.crypto.ct_mask_u64`, `ct_pick_u64`, `ct_select_u8`, and `ct_select_u32`. Write `choose_words(bit, a, b)` returning `(a, b)` for bit 1 and `(b, a)` for bit 0, plus `choose_u8(bit, a, b)` and `choose_u32(bit, a, b)`. Test both bit values, wide word values, and agreement with `ct_select_u64`.",
+  "body": "pub fn choose_words(bit: u64, a: u64, b: u64) -> (u64, u64) {\n    let mask = std.crypto.ct_mask_u64(bit)\n    let first = std.crypto.ct_pick_u64(mask, a, b)\n    let second = std.crypto.ct_pick_u64(mask, b, a)\n    (first, second)\n}\n\npub fn choose_u8(bit: u8, a: u8, b: u8) -> u8 {\n    std.crypto.ct_select_u8(bit, a, b)\n}\n\npub fn choose_u32(bit: u32, a: u32, b: u32) -> u32 {\n    std.crypto.ct_select_u32(bit, a, b)\n}\n\npub fn main() -> u8 {\n    let selected = choose_words(1u64, 0x1111u64, 0x2222u64)\n    let zero = choose_words(0u64, 0x1111u64, 0x2222u64)\n    if selected == (0x1111u64, 0x2222u64)\n        && zero == (0x2222u64, 0x1111u64)\n        && choose_u8(1u8, 7u8, 9u8) == 7u8\n        && choose_u32(1u32, 70u32, 90u32) == 70u32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"masked pick selects by bit and swaps order\" {\n    assert choose_words(1u64, 10u64, 20u64) == (10u64, 20u64)\n    assert choose_words(0u64, 10u64, 20u64) == (20u64, 10u64)\n    assert choose_words(1u64, std.u64.MAX, 0u64) == (std.u64.MAX, 0u64)\n}\n\ntest \"masked word choices agree with ct_select_u64\" {\n    let a = 0x0123456789abcdefu64\n    let b = 0xfedcba9876543210u64\n    assert choose_words(1u64, a, b) == (std.crypto.ct_select_u64(1u64, a, b), std.crypto.ct_select_u64(1u64, b, a))\n    assert choose_words(0u64, a, b) == (std.crypto.ct_select_u64(0u64, a, b), std.crypto.ct_select_u64(0u64, b, a))\n}\n\ntest \"narrow selects return the selected operand\" {\n    assert choose_u8(1u8, 200u8, 100u8) == 200u8\n    assert choose_u8(0u8, 200u8, 100u8) == 100u8\n    assert choose_u32(1u32, 0x12345678u32, 0x87654321u32) == 0x12345678u32\n    assert choose_u32(0u32, 0x12345678u32, 0x87654321u32) == 0x87654321u32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

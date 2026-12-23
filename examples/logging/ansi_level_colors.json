@@ -1,0 +1,11 @@
+{
+  "category": "logging",
+  "slug": "ansi_level_colors",
+  "title": "Wrap log messages in level-colored ANSI text",
+  "difficulty": "beginner",
+  "tags": ["logging", "ansi", "formatting"],
+  "prompt": "Write `paint(level: std.log.Level, message: str) -> str` that wraps the message in an ANSI SGR color for the level and ends with reset code `\\x1b[0m`: cyan for trace, blue for debug, green for info, yellow for warn, and red for error. Test every level, an empty message, and that the reset suffix is present.",
+  "body": "priv fn color_code(level: std.log.Level) -> str {\n    match level {\n        .Trace => \"36\",\n        .Debug => \"34\",\n        .Info => \"32\",\n        .Warn => \"33\",\n        .Error => \"31\",\n    }\n}\n\npub fn paint(level: std.log.Level, message: str) -> str {\n    \"\\x1b[${color_code(level)}m${message}\\x1b[0m\"\n}\n\npub fn main() -> u8 {\n    if paint(.Info, \"ok\") == \"\\x1b[32mok\\x1b[0m\" { 0u8 } else { 1u8 }\n}\n\ntest \"each level uses its own color code\" {\n    assert paint(.Trace, \"x\") == \"\\x1b[36mx\\x1b[0m\"\n    assert paint(.Debug, \"x\") == \"\\x1b[34mx\\x1b[0m\"\n    assert paint(.Info, \"x\") == \"\\x1b[32mx\\x1b[0m\"\n    assert paint(.Warn, \"x\") == \"\\x1b[33mx\\x1b[0m\"\n    assert paint(.Error, \"x\") == \"\\x1b[31mx\\x1b[0m\"\n}\n\ntest \"empty messages still carry color and reset codes\" {\n    let open = paint(.Error, \"\")\n    assert open == \"\\x1b[31m\\x1b[0m\"\n    assert open.ends_with(\"\\x1b[0m\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

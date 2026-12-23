@@ -1,0 +1,16 @@
+{
+  "category": "advanced",
+  "slug": "bytes_spare_writer_xor",
+  "title": "Build a masked frame with a spare byte writer",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "bytes",
+    "spare_writer",
+    "xor"
+  ],
+  "prompt": "Write `masked_frame(prefix, payload, mask)` that checks `payload.len == mask.len`, then uses `std.bytes.Bytes.write_spare` with `SpareWriter.push_bytes` and `SpareWriter.push_xor` to append the prefix and masked payload in one buffer. Return `MaskError.LengthMismatch { payload, mask }` for mismatched lengths. Call it from `main` and test the exact XOR bytes, an empty frame, and mismatch fields.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum MaskError {\n    LengthMismatch { payload: u64, mask: u64 },\n}\n\npub fn masked_frame(prefix: [u8], payload: [u8], mask: [u8]) -> Vec<u8> fails { MaskError } {\n    if payload.len != mask.len {\n        fail MaskError.LengthMismatch { payload: payload.len, mask: mask.len }\n    }\n    let out = std.bytes.Bytes.with_capacity(prefix.len + payload.len)\n    let _ = out.write_spare(prefix.len + payload.len, |mut w: std.bytes.SpareWriter| -> () {\n        w.push_bytes(prefix)\n        w.push_xor(payload, mask)\n    })\n    out.into_vec()\n}\n\npub fn main() -> u8 {\n    let prefix: [u8; 2] = [65u8, 66u8]\n    let payload: [u8; 3] = [1u8, 2u8, 3u8]\n    let mask: [u8; 3] = [4u8, 4u8, 4u8]\n    let outcome = try { masked_frame(prefix, payload, mask)? }\n    match outcome {\n        .Ok(frame) => if frame == [65u8, 66u8, 5u8, 6u8, 7u8] { 0u8 } else { 1u8 },\n        .Err(MaskError.LengthMismatch { .. }) => 2u8,\n    }\n}\n\ntest \"spare writer appends the prefix and XORed payload in order\" {\n    let prefix: [u8; 2] = [65u8, 66u8]\n    let payload: [u8; 3] = [1u8, 2u8, 3u8]\n    let mask: [u8; 3] = [4u8, 4u8, 4u8]\n    assert masked_frame(prefix, payload, mask)? == [65u8, 66u8, 5u8, 6u8, 7u8]\n}\n\ntest \"an empty prefix and payload produce an empty frame\" {\n    let none: [u8; 0] = []\n    let frame = masked_frame(none, none, none)?\n    assert frame.len() == 0u64\n}\n\ntest \"mismatched payload and mask report both lengths\" {\n    let prefix: [u8; 1] = [9u8]\n    let payload: [u8; 1] = [1u8]\n    let mask: [u8; 2] = [2u8, 3u8]\n    let (payload_len, mask_len) = try {\n        let _ = masked_frame(prefix, payload, mask)?\n        (0u64, 0u64)\n    } catch {\n        MaskError.LengthMismatch { payload, mask } => (payload, mask),\n    }\n    assert payload_len == 1u64\n    assert mask_len == 2u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "map_replace_route_list",
+  "title": "Swap a route's owned stop list and return the old one",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "map",
+    "replace",
+    "ownership"
+  ],
+  "prompt": "Keep bus routes in a `Map<str, Vec<str>>`. Write `replace_route(mut routes, name, move stops)` that uses `Map.replace` to store the new owned stop list and return the previous `Option<Vec<str>>`. Call it from `main`; test replacing an existing route, inserting a new route, and returning the old owned list intact.",
+  "body": "pub fn replace_route(mut routes: Map<str, Vec<str>>, name: str, move stops: Vec<str>) -> Option<Vec<str>> {\n    routes.replace(name.clone(), move stops)\n}\n\npub fn main() -> u8 {\n    let routes: Map<str, Vec<str>> = Map.new()\n    let first: Vec<str> = [\"harbor\"]\n    routes.insert(\"ferry\", move first)\n    let next: Vec<str> = [\"island\"]\n    let old = replace_route(mut routes, \"ferry\", move next)\n    if old is .Some(stops) && stops == [\"harbor\"] && routes.contains(\"ferry\") { 0u8 } else { 1u8 }\n}\n\ntest \"replacing a route returns old stops and stores new ones\" {\n    let routes: Map<str, Vec<str>> = Map.new()\n    let old: Vec<str> = [\"north\", \"park\"]\n    routes.insert(\"blue\", move old)\n    let next: Vec<str> = [\"harbor\", \"museum\"]\n    let previous = replace_route(mut routes, \"blue\", move next)\n    if previous is .Some(stops) {\n        assert stops == [\"north\", \"park\"]\n    } else {\n        assert false\n    }\n    assert routes.get(\"blue\")? == [\"harbor\", \"museum\"]\n}\n\ntest \"a new route returns none and stays stored\" {\n    let routes: Map<str, Vec<str>> = Map.new()\n    let next: Vec<str> = [\"airport\"]\n    let previous = replace_route(mut routes, \"red\", move next)\n    assert previous is .None\n    assert routes.len() == 1u64\n    assert routes.get(\"red\")? == [\"airport\"]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

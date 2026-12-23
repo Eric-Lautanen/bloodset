@@ -1,0 +1,16 @@
+{
+  "category": "testing",
+  "slug": "memfs_create_remove_errors",
+  "title": "Create and remove directories with typed errors",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "memfs",
+    "directories",
+    "errors"
+  ],
+  "prompt": "Use the MemFs filesystem layer to test `create_dir` and `remove`: create one level, reject an existing directory with `IoKind.Exists`, reject a missing parent with `IoKind.NotFound`, remove a file, reject a non-empty directory with `IoKind.NotEmpty`, remove empty directories, and reject a missing path with `IoKind.NotFound`. Keep `main` as the library entry point and put each behavior in a sentence-named test.",
+  "body": "pub fn main() -> u8 {\n    0u8\n}\n\ntest \"create_dir creates one level and rejects duplicates\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/parent\")?\n        std.sys.Fs.create_dir(\"/parent/child\")?\n        assert std.sys.Fs.exists(\"/parent/child\")?\n        let duplicate = try {\n            let _ = std.sys.Fs.create_dir(\"/parent/child\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.Exists, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert duplicate\n    }\n}\n\ntest \"create_dir rejects a missing parent\" {\n    provide { std.sys.MemFs } {\n        let missing = try {\n            let _ = std.sys.Fs.create_dir(\"/absent/child\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert missing\n    }\n}\n\ntest \"remove deletes files and empty directories only\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/tree/sub\")?\n        std.sys.Fs.write(\"/tree/file.txt\", [1u8])?\n        std.sys.Fs.remove(\"/tree/file.txt\")?\n        assert !(std.sys.Fs.exists(\"/tree/file.txt\")?)\n        let nonempty = try {\n            let _ = std.sys.Fs.remove(\"/tree\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotEmpty, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert nonempty\n        std.sys.Fs.remove(\"/tree/sub\")?\n        std.sys.Fs.remove(\"/tree\")?\n        assert !(std.sys.Fs.exists(\"/tree\")?)\n    }\n}\n\ntest \"remove reports NotFound for a missing path\" {\n    provide { std.sys.MemFs } {\n        let missing = try {\n            let _ = std.sys.Fs.remove(\"/gone.txt\")?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert missing\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

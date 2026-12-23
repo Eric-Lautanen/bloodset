@@ -1,0 +1,17 @@
+{
+  "category": "services",
+  "slug": "notice_stdio_layer",
+  "title": "Send notices through a fallible stdout service layer",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "stdio",
+    "errors"
+  ],
+  "prompt": "Define a `Notice` service with `fn send(text) -> u64 fails { NoticeError }` and a `Notice.Stdout` layer needing `std.sys.Stdio` that writes `notice: <text>` plus a newline and returns the line length. Write `announce(text)` returning a `Result`. Test capture output, a broken pipe mapped to `NoticeError`, and silent success under `Stdio.Null`.",
+  "body": "@derive(Copy, Eq, std.Show)\npub struct NoticeError {\n    pub kind: std.sys.IoKind,\n}\n\npub service Notice {\n    fn send(text: str) -> u64 fails { NoticeError }\n}\n\npub layer Notice.Stdout: Notice needs { std.sys.Stdio } {\n    fn send(text: str) -> u64 fails { NoticeError } {\n        let line = \"notice: ${text}\\n\"\n        let wrote: Result<(), NoticeError> = try {\n            Result.Ok(std.sys.Stdio.write_out(line)?)\n        } catch {\n            std.sys.IoError { kind, .. } => Result.Err(NoticeError { kind }),\n        }\n        match wrote {\n            .Ok(_) => line.len,\n            .Err(e) => fail e,\n        }\n    }\n}\n\npub fn announce(text: str) -> Result<u64, NoticeError> needs { Notice } {\n    try {\n        Result.Ok(Notice.send(text)?)\n    } catch {\n        e => Result.Err(e),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture, Notice.Stdout } {\n        match announce(\"ok\") {\n            .Ok(n) => {\n                let text = try {\n                    std.sys.Stdio.Capture.stdout_text()?\n                } catch {\n                    std.Malformed { .. } => \"decode-error\",\n                }\n                n == 11u64 && text == \"notice: ok\\n\"\n            },\n            .Err(_) => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"stdout layer records the full notice line\" {\n    provide { std.sys.Stdio.Capture, Notice.Stdout } {\n        match announce(\"hello\") {\n            .Ok(n) => {\n                assert n == 14u64\n                assert std.sys.Stdio.Capture.stdout_text()? == \"notice: hello\\n\"\n            },\n            .Err(_) => assert false,\n        }\n    }\n}\n\ntest \"broken pipe maps to a NoticeError with BrokenPipe kind\" {\n    provide { std.sys.Stdio.BrokenPipe, Notice.Stdout } {\n        match announce(\"x\") {\n            .Ok(_) => assert false,\n            .Err(e) => assert e.kind is std.sys.IoKind.BrokenPipe,\n        }\n    }\n}\n\ntest \"null stdio accepts notices silently\" {\n    provide { std.sys.Stdio.Null, Notice.Stdout } {\n        match announce(\"x\") {\n            .Ok(n) => assert n == 10u64,\n            .Err(_) => assert false,\n        }\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

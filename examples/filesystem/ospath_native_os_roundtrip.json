@@ -1,0 +1,16 @@
+{
+  "category": "filesystem",
+  "slug": "ospath_native_os_roundtrip",
+  "title": "Write, rename, and remove files through OsPath native calls",
+  "difficulty": "advanced",
+  "tags": [
+    "filesystem",
+    "native",
+    "os_path",
+    "rename"
+  ],
+  "prompt": "On the native engine (`ffi: Ffi {}` manifest), write `os_roundtrip(root, name, text)` using `std.path.OsPath` joins and the `std.sys.Fs` OS methods `write_os`, `stat_os`, `read_text_os`, `exists_os`, `rename_os`, and `remove_os`. Test reading text and length, rename leaving the old name gone, removal, and a missing-path read error.",
+  "body": "pub fn os_roundtrip(root: str, name: str, text: str) -> (str, u64, bool) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let base: std.path.OsPath = std.path.OsPath.from_str(root)\n    let first = base.join_str(name)\n    let second = base.join_str(\"moved.txt\")\n    std.sys.Fs.write_os(first, std.bytes.of_str(text))?\n    let before = std.sys.Fs.stat_os(first)?.len\n    let read = std.sys.Fs.read_text_os(first)?\n    let existed = std.sys.Fs.exists_os(first)?\n    std.sys.Fs.rename_os(first, second)?\n    let old_gone = !std.sys.Fs.exists_os(first)?\n    let new_present = std.sys.Fs.exists_os(second)?\n    std.sys.Fs.remove_os(second)?\n    let new_gone = !std.sys.Fs.exists_os(second)?\n    (read, before, existed && old_gone && new_present && new_gone)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        try {\n            let dir = std.r#test.TempDir.with_prefix(\"blood_osio9\")?\n            defer std.r#test.TempDir.close_quiet(move dir)\n            let root = std.r#test.TempDir.path(dir)\n            let got = os_roundtrip(root, \"start.txt\", \"os-path\")?\n            got.0 == \"os-path\" && got.1 == 7u64 && got.2 && std.sys.Fs.list(root)?.len() == 0u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"OsPath methods round-trip text, size, and rename\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_osio9\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let got = os_roundtrip(root, \"start.txt\", \"os-path\")?\n        assert got.0 == \"os-path\"\n        assert got.1 == 7u64\n        assert got.2\n        assert std.sys.Fs.list(root)?.len() == 0u64\n    }\n}\n\ntest \"OsPath read_text_os reports a missing file as NotFound\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_osio9\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let missing = std.path.OsPath.from_str(std.r#test.TempDir.path(dir)).join_str(\"missing.txt\")\n        let failed = try {\n            let _ = std.sys.Fs.read_text_os(missing)?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => true,\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        assert failed\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

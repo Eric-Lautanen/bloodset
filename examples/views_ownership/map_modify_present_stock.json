@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "map_modify_present_stock",
+  "title": "Restock only existing entries with Map.modify",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "map",
+    "modify",
+    "in_place"
+  ],
+  "prompt": "Write `add_stock(mut stock: Map<str, u64>, item: str, amount: u64) -> bool` that uses `Map.modify` to add `amount` only when `item` exists, returning whether it changed. Call it from `main`; test an existing item, a missing item left absent, and repeated updates.",
+  "body": "pub fn add_stock(mut stock: Map<str, u64>, item: str, amount: u64) -> bool {\n    stock.modify(item, |mut count: u64| -> () {\n        count += amount\n    })\n}\n\npub fn main() -> u8 {\n    let stock: Map<str, u64> = Map.new()\n    stock.insert(\"bolts\", 5u64)\n    let ok = add_stock(mut stock, \"bolts\", 2u64)\n    let missing = add_stock(mut stock, \"nuts\", 1u64)\n    if ok && !missing && (stock.get(\"bolts\") ?? 0u64) == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"an existing item gains stock in place\" {\n    let stock: Map<str, u64> = Map.new()\n    stock.insert(\"bolts\", 3u64)\n    assert add_stock(mut stock, \"bolts\", 4u64)\n    assert (stock.get(\"bolts\") ?? 0u64) == 7u64\n}\n\ntest \"a missing item stays absent\" {\n    let stock: Map<str, u64> = Map.new()\n    stock.insert(\"bolts\", 3u64)\n    assert !add_stock(mut stock, \"nuts\", 2u64)\n    assert !stock.contains(\"nuts\")\n    assert stock.len() == 1u64\n}\n\ntest \"repeated updates accumulate on the same entry\" {\n    let stock: Map<str, u64> = Map.new()\n    stock.insert(\"seals\", 1u64)\n    let _ = add_stock(mut stock, \"seals\", 2u64)\n    let ok = add_stock(mut stock, \"seals\", 4u64)\n    assert ok\n    assert (stock.get(\"seals\") ?? 0u64) == 7u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

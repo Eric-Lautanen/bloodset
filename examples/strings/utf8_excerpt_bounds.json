@@ -1,0 +1,11 @@
+{
+  "category": "strings",
+  "slug": "utf8_excerpt_bounds",
+  "title": "Slice UTF-8 excerpts at safe boundaries",
+  "difficulty": "intermediate",
+  "tags": ["strings", "utf8", "views", "stdlib"],
+  "prompt": "Use `std.text.get_view` and `std.text.floor_char_boundary` to write `excerpt(text, from, to, limit) -> Option<str>` that returns an owned excerpt of a valid UTF-8 range, cutting at the largest scalar boundary at or below `limit`, or `None` for invalid input boundaries. Test valid ranges, a cut before a multi-byte scalar, invalid boundaries, and a zero limit.",
+  "body": "pub fn excerpt(text: str, from: u64, to: u64, limit: u64) -> Option<str> {\n    let whole = std.text.get_view(text, from, to)?\n    if whole.len <= limit {\n        return Option.Some(whole.to_owned())\n    }\n    let cut = std.text.floor_char_boundary(whole, limit)\n    Option.Some(whole[0u64..cut].clone())\n}\n\npub fn main() -> u8 {\n    let text = \"a€b\"\n    let ok = match excerpt(text, 0u64, 5u64, 2u64) {\n        .Some(piece) => piece == \"a\"\n        .None => false\n    }\n    let bad = excerpt(text, 0u64, 3u64, 10u64) is .None\n    if ok && bad {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"valid excerpt returns the requested range\" {\n    let text = \"a€b\"\n    let ok = match excerpt(text, 1u64, 4u64, 10u64) {\n        .Some(piece) => piece == \"€\"\n        .None => false\n    }\n    assert ok\n}\n\ntest \"limit cuts before a multi-byte scalar\" {\n    let text = \"a€b\"\n    let ok = match excerpt(text, 0u64, 5u64, 2u64) {\n        .Some(piece) => piece == \"a\"\n        .None => false\n    }\n    assert ok\n}\n\ntest \"boundaries inside a scalar return none\" {\n    let text = \"a€b\"\n    assert excerpt(text, 0u64, 3u64, 10u64) is .None\n    assert excerpt(text, 2u64, 4u64, 10u64) is .None\n}\n\ntest \"zero limit returns an empty excerpt\" {\n    let text = \"a€b\"\n    let ok = match excerpt(text, 0u64, 5u64, 0u64) {\n        .Some(piece) => piece == \"\"\n        .None => false\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

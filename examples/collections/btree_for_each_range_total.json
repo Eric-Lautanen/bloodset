@@ -1,0 +1,16 @@
+{
+  "category": "collections",
+  "slug": "btree_for_each_range_total",
+  "title": "Sum a key interval without cloning map values",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "btreemap",
+    "for_each_range",
+    "bounds"
+  ],
+  "prompt": "Store readings in a `BTreeMap<u64, u64>`. Write `interval_total(m, low, high) -> u64` that sums values for keys in `[low, high)` using `BTreeMap.for_each_range` with `Included` and `Excluded` bounds, no clones. Call it from `main`; test a middle interval, an empty interval, inverted bounds, and full interval.",
+  "body": "priv fn sample_readings() -> std.BTreeMap<u64, u64> {\n    let m: std.BTreeMap<u64, u64> = std.BTreeMap.new()\n    m.insert(10u64, 1u64)\n    m.insert(20u64, 2u64)\n    m.insert(30u64, 3u64)\n    m.insert(40u64, 4u64)\n    m\n}\n\npub fn interval_total(m: std.BTreeMap<u64, u64>, low: u64, high: u64) -> u64 {\n    let total = 0u64\n    m.for_each_range(\n        std.Bound<u64>.Included(low),\n        std.Bound<u64>.Excluded(high),\n        |_key: u64, value: u64| -> () {\n            total += value\n        },\n    )\n    total\n}\n\npub fn main() -> u8 {\n    let book = sample_readings()\n    let got = interval_total(book, 20u64, 40u64)\n    if got == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a middle interval sums values with an excluded upper bound\" {\n    let book = sample_readings()\n    assert interval_total(book, 20u64, 40u64) == 5u64\n    assert interval_total(book, 20u64, 41u64) == 9u64\n}\n\ntest \"empty and inverted intervals sum to zero\" {\n    let book = sample_readings()\n    assert interval_total(book, 30u64, 30u64) == 0u64\n    assert interval_total(book, 50u64, 10u64) == 0u64\n}\n\ntest \"unbounded-style wide bounds sum every entry\" {\n    let book = sample_readings()\n    assert interval_total(book, 0u64, 100u64) == 10u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

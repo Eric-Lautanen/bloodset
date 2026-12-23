@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "slice_copy_bounded_packet",
+  "title": "Copy a bounded payload into a fixed byte packet",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "slice",
+    "copy_bytes",
+    "buffer"
+  ],
+  "prompt": "Write `pack_payload(mut out, payload) -> u64` that copies `payload` into the fixed buffer `out` with `std.slice.copy_bytes`, writes a zero terminator when room remains, and returns the payload length written. Call it from `main`; test a short payload, a full buffer, and an empty payload.",
+  "body": "pub fn pack_payload(mut out: [u8], payload: [u8]) -> u64 {\n    let wrote = std.slice.copy_bytes(mut out, payload)\n    if wrote < out.len {\n        out[wrote] = 0u8\n    }\n    wrote\n}\n\npub fn main() -> u8 {\n    let frame: [u8; 6] = [9, 9, 9, 9, 9, 9]\n    let payload: [u8; 3] = [1, 2, 3]\n    let wrote = pack_payload(mut frame, payload)\n    if wrote == 3u64 && frame[2] == 3u8 && frame[3] == 0u8 && frame[4] == 9u8 { 0u8 } else { 1u8 }\n}\n\ntest \"a short payload is copied and terminated\" {\n    let frame: [u8; 6] = [9, 9, 9, 9, 9, 9]\n    let payload: [u8; 3] = [1, 2, 3]\n    let wrote = pack_payload(mut frame, payload)\n    assert wrote == 3u64\n    assert frame[0] == 1u8\n    assert frame[2] == 3u8\n    assert frame[3] == 0u8\n    assert frame[4] == 9u8\n}\n\ntest \"a full buffer takes the whole prefix without a terminator\" {\n    let frame: [u8; 3] = [0, 0, 0]\n    let payload: [u8; 4] = [7, 8, 9, 10]\n    let wrote = pack_payload(mut frame, payload)\n    assert wrote == 3u64\n    assert frame[0] == 7u8\n    assert frame[2] == 9u8\n}\n\ntest \"an empty payload writes only the terminator\" {\n    let frame: [u8; 4] = [9, 9, 9, 9]\n    let none: [u8; 0] = []\n    let wrote = pack_payload(mut frame, none)\n    assert wrote == 0u64\n    assert frame[0] == 0u8\n    assert frame[1] == 9u8\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "filesystem",
+  "slug": "bounded_regular_read_policy",
+  "title": "Read files with byte caps and nofollow symlink checks",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "memfs",
+    "bounds",
+    "symlink"
+  ],
+  "prompt": "Under `std.sys.MemFs`, write `bounded_text(path, cap)` using `std.sys.Fs.read_regular_bounded` and `read_error(path, cap, nofollow)` that reports a `std.sys.IoError` from either bounded read. Test exact caps, empty files with a zero cap, directories failing `IsDir`, and symlinks followed by one read but refused by the nofollow read.",
+  "body": "pub fn bounded_text(path: str, cap: u64) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let raw = std.sys.Fs.read_regular_bounded(path, cap)?\n    raw.to_str()?\n}\n\npub fn read_error(path: str, cap: u64, nofollow: bool) -> Option<std.sys.IoError> needs { std.sys.Fs } {\n    let outcome: Result<std.bytes.Bytes, std.sys.IoError> = try {\n        Result.Ok(if nofollow {\n            std.sys.Fs.read_regular_bounded_nofollow(path, cap)?\n        } else {\n            std.sys.Fs.read_regular_bounded(path, cap)?\n        })\n    } catch {\n        e => Result.Err(e),\n    }\n    match outcome {\n        .Ok(_) => Option.None,\n        .Err(e) => Option.Some(e),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/data.txt\", \"abc\")?\n            bounded_text(\"/data.txt\", 3u64)? == \"abc\" && read_error(\"/data.txt\", 2u64, false) is Option.Some { value: std.sys.IoError { kind: std.sys.IoKind.Invalid, .. } }\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"bounded reads accept exact caps and reject larger files\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/data.txt\", \"abc\")?\n        assert bounded_text(\"/data.txt\", 3u64)? == \"abc\"\n        assert read_error(\"/data.txt\", 2u64, false) is Option.Some { value: std.sys.IoError { kind: std.sys.IoKind.Invalid, .. } }\n    }\n}\n\ntest \"empty files fit a zero cap while directories fail with IsDir\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        std.sys.Fs.make_dir_all(\"/folder\")?\n        assert bounded_text(\"/empty.txt\", 0u64)? == \"\"\n        assert read_error(\"/folder\", 8u64, false) is Option.Some { value: std.sys.IoError { kind: std.sys.IoKind.IsDir, .. } }\n    }\n}\n\ntest \"bounded nofollow reads reject a final symlink\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/real.txt\", \"hi\")?\n        std.sys.Fs.symlink(\"/real.txt\", \"/link.txt\")?\n        assert bounded_text(\"/link.txt\", 2u64)? == \"hi\"\n        assert read_error(\"/link.txt\", 2u64, true) is Option.Some { value: std.sys.IoError { kind: std.sys.IoKind.Invalid, .. } }\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

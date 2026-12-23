@@ -1,0 +1,16 @@
+{
+  "category": "advanced",
+  "slug": "transactional_bytes_append",
+  "title": "Roll back a partial byte append with errdefer",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "bytes",
+    "errdefer",
+    "transaction"
+  ],
+  "prompt": "Write `append_parts(mut out, parts, limit) -> u64 fails { AppendError }` that saves the current length, registers `errdefer out.truncate(saved)`, appends each string while checking the total limit, and fails with `AppendError.LimitExceeded { limit, needed }` before crossing it. Call it from `main` and test a successful append preserving a prefix, exact-limit success, and rollback that removes already-written parts while keeping the original buffer.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum AppendError {\n    LimitExceeded { limit: u64, needed: u64 },\n}\n\npub fn append_parts(mut out: std.bytes.Bytes, parts: Vec<str>, limit: u64) -> u64 fails { AppendError } {\n    let saved = out.len()\n    errdefer out.truncate(saved)\n    for part in parts {\n        let needed = out.len() + part.len()\n        if needed > limit {\n            fail AppendError.LimitExceeded { limit, needed }\n        }\n        out.push_str(part)\n    }\n    out.len() - saved\n}\n\npub fn main() -> u8 {\n    let out = std.bytes.Bytes.new()\n    out.push_str(\"head:\")\n    let parts: Vec<str> = [\"alpha\", \"-\", \"beta\"]\n    let outcome = try { append_parts(mut out, parts, 16u64)? }\n    match outcome {\n        .Ok(added) => if added == 10u64 && std.bytes.eq(out.view_of(), b\"head:alpha-beta\") { 0u8 } else { 1u8 },\n        .Err(AppendError.LimitExceeded { .. }) => 2u8,\n    }\n}\n\ntest \"append_parts keeps the prefix and returns the added byte count\" {\n    let out = std.bytes.Bytes.new()\n    out.push_str(\"head:\")\n    let parts: Vec<str> = [\"alpha\", \"-\", \"beta\"]\n    assert append_parts(mut out, parts, 16u64)? == 10u64\n    assert out.to_str()? == \"head:alpha-beta\"\n}\n\ntest \"a part that reaches the limit exactly is accepted\" {\n    let out = std.bytes.Bytes.new()\n    let parts: Vec<str> = [\"abc\", \"def\"]\n    assert append_parts(mut out, parts, 6u64)? == 6u64\n    assert out.to_str()? == \"abcdef\"\n}\n\ntest \"a failed append restores the original buffer length and bytes\" {\n    let out = std.bytes.Bytes.new()\n    out.push_str(\"base\")\n    let parts: Vec<str> = [\"-one\", \"-two-long\"]\n    let (limit, needed) = try {\n        let _ = append_parts(mut out, parts, 8u64)?\n        (0u64, 0u64)\n    } catch {\n        AppendError.LimitExceeded { limit, needed } => (limit, needed),\n    }\n    assert limit == 8u64\n    assert needed == 17u64\n    assert out.len() == 4u64\n    assert out.to_str()? == \"base\"\n}\n\ntest \"empty parts succeed without changing the buffer\" {\n    let out = std.bytes.Bytes.new()\n    out.push_str(\"keep\")\n    let parts: Vec<str> = []\n    assert append_parts(mut out, parts, 4u64)? == 0u64\n    assert out.to_str()? == \"keep\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

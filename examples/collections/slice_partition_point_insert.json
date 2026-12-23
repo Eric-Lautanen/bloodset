@@ -1,0 +1,16 @@
+{
+  "category": "collections",
+  "slug": "slice_partition_point_insert",
+  "title": "Find the sorted insertion point in a borrowed slice",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "slice",
+    "partition_point",
+    "binary_search"
+  ],
+  "prompt": "Write `insert_point(values: [u64], target: u64) -> u64` that calls `std.slice.partition_point` with a `x < target` predicate to return the index where `target` belongs in a sorted slice. Call it from `main`; test empty slices, a value before all items, a duplicate value, and a value after all items.",
+  "body": "pub fn insert_point(values: [u64], target: u64) -> u64 {\n    std.slice.partition_point(values, |x: u64| -> bool {\n        x < target\n    })\n}\n\npub fn main() -> u8 {\n    let values: Vec<u64> = [10, 20, 20, 30]\n    let at = insert_point(values.view_of(), 20u64)\n    if at == 1u64 && insert_point(values.view_of(), 25u64) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"an empty slice accepts any insertion at zero\" {\n    let empty: Vec<u64> = []\n    assert insert_point(empty.view_of(), 3u64) == 0u64\n}\n\ntest \"insertion points cover before, equal, and after values\" {\n    let values: Vec<u64> = [10, 20, 20, 30]\n    assert insert_point(values.view_of(), 5u64) == 0u64\n    assert insert_point(values.view_of(), 20u64) == 1u64\n    assert insert_point(values.view_of(), 40u64) == 4u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,17 @@
+{
+  "category": "services",
+  "slug": "log_null_sink",
+  "title": "Silence structured logs and spans with Log.Null",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "logging",
+    "log",
+    "null",
+    "span"
+  ],
+  "prompt": "Under `provide { std.Log.Null }`, write `run_job()` that emits info and warn events, opens a span with `std.Log.with_span`, returns a value, and test that every level reports disabled while logging helpers and spans still return their body value. Also open and end a `std.Log.span` handle directly to check `is_active`.",
+  "body": "pub fn run_job() -> u64 needs { std.Log } {\n    std.Log.info(\"starting\", [.Str(\"job\", \"sync\"), .Uint(\"attempt\", 1u64)])\n    let total = std.Log.with_span(\"job\", [.Str(\"job\", \"sync\")], || -> u64 {\n        std.Log.debug(\"working\")\n        41u64\n    })\n    std.Log.warn(\"done\", [.Uint(\"total\", total)])\n    total + 1u64\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.Log.Null } {\n        run_job() == 42u64 && !std.Log.enabled(.Error, \"audit\")\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"null log disables every level\" {\n    provide { std.Log.Null } {\n        assert !std.Log.enabled(.Trace, \"audit\")\n        assert !std.Log.enabled(.Debug, \"audit\")\n        assert !std.Log.enabled(.Info, \"audit\")\n        assert !std.Log.enabled(.Warn, \"audit\")\n        assert !std.Log.enabled(.Error, \"audit\")\n    }\n}\n\ntest \"logging helpers and spans remain no-ops returning the body value\" {\n    provide { std.Log.Null } {\n        assert run_job() == 42u64\n        let span = std.Log.span(\"work\")\n        assert !span.is_active()\n        span.end()\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

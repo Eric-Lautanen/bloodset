@@ -1,0 +1,17 @@
+{
+  "category": "filesystem",
+  "slug": "stat_file_id_compare",
+  "title": "Compare file identities across hard links and copies",
+  "difficulty": "advanced",
+  "tags": [
+    "filesystem",
+    "native",
+    "stat",
+    "hard_link",
+    "file_id"
+  ],
+  "prompt": "On the native engine (`ffi: Ffi {}` manifest), write `identity_report(root)` that writes a file, creates a hard link with `std.sys.Fs.link_os`, copies the file with `copy_file`, and compares `std.sys.Stat.file_id` for the original, hard link, and copy. Confirm writes through the hard link appear in the original. Test shared IDs, different copy IDs, and content updates.",
+  "body": "pub fn identity_report(root: str) -> (bool, bool, bool, bool) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let original = std.path.join(root, \"original.txt\")\n    let hard = std.path.join(root, \"hard.txt\")\n    let copy = std.path.join(root, \"copy.txt\")\n    std.sys.write_text(original, \"same bytes\")?\n    let from: std.path.OsPath = std.path.OsPath.from_str(original)\n    let to: std.path.OsPath = std.path.OsPath.from_str(hard)\n    std.sys.Fs.link_os(from, to)?\n    let copied = std.sys.Fs.copy_file(original, copy)?\n    let id_original = std.sys.Stat.file_id(std.sys.Fs.stat(original)?)\n    let id_hard = std.sys.Stat.file_id(std.sys.Fs.stat(hard)?)\n    let id_copy = std.sys.Stat.file_id(std.sys.Fs.stat(copy)?)\n    let same_link = match id_original {\n        .Some(a) => match id_hard {\n            .Some(b) => a == b,\n            .None => false,\n        },\n        .None => false,\n    }\n    let different_copy = match id_copy {\n        .Some(c) => match id_original {\n            .Some(o) => c != o,\n            .None => false,\n        },\n        .None => false,\n    }\n    let fd = std.sys.Fs.open(hard, std.sys.OpenHow.Truncate)?\n    defer std.sys.Fs.close_quiet(move fd)\n    std.sys.Fs.write_all(fd, std.bytes.of_str(\"changed\"))?\n    let shared_write = std.sys.Fs.read_text(original)? == \"changed\"\n    (same_link, different_copy, shared_write, copied == 10u64)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        try {\n            let dir = std.r#test.TempDir.with_prefix(\"blood_fileid9\")?\n            defer std.r#test.TempDir.close_quiet(move dir)\n            let got = identity_report(std.r#test.TempDir.path(dir))?\n            got.0 && got.1 && got.2 && got.3\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"hard link shares a file identity while a copy gets its own\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_fileid9\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let got = identity_report(std.r#test.TempDir.path(dir))?\n        assert got.0\n        assert got.1\n        assert got.3\n    }\n}\n\ntest \"writing through a hard link changes the original bytes\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_fileid9\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let got = identity_report(std.r#test.TempDir.path(dir))?\n        assert got.2\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

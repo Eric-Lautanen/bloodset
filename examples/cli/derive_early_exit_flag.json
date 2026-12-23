@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "derive_early_exit_flag",
+  "title": "Let an informational flag skip required arguments",
+  "difficulty": "intermediate",
+  "tags": ["cli", "derive", "early_exit"],
+  "prompt": "Using `@derive(cli.Command)`, write a `files` command with an `early_exit` `--type-list` flag and a required positional `path: str`. Write `type_list_only(args)` that matches the spec and reports whether `type_list` was hit without failing when `path` is absent. Test `--type-list` alone, an empty command line, and a path plus flag.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"files\", about: \"List supported file types\")\npub struct Args {\n    @cli.Command(long: \"type-list\", early_exit: true, help: \"List supported types\")\n    type_list: bool,\n    @cli.Command(positional: true, help: \"Path to scan\")\n    path: str,\n}\n\npriv fn type_list_only(args: Vec<str>) -> bool {\n    let spec = cli.describe<Args>(\"files\")\n    try {\n        let m = cli.matches(spec, args)?\n        cli.count_hits(m, cli.ROOT_CMD, \"type_list\") == 1u64\n    } catch {\n        cli.Usage { .. } => false,\n    }\n}\n\npub fn main() -> u8 {\n    if type_list_only([\"--type-list\"]) { 0u8 } else { 1u8 }\n}\n\ntest \"early_exit flag accepts a missing required positional\" {\n    assert type_list_only([\"--type-list\"])\n}\n\ntest \"without the flag a missing path is a usage error\" {\n    assert !type_list_only([])\n}\n\ntest \"flag and path decode together\" {\n    let a: Args = cli.parse<Args>([\"--type-list\", \"src\"])?\n    assert a.type_list\n    assert a.path == \"src\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

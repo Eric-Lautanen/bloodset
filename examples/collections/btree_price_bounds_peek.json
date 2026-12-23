@@ -1,0 +1,16 @@
+{
+  "category": "collections",
+  "slug": "btree_price_bounds_peek",
+  "title": "Read cheapest and priciest entries from a BTreeMap",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "btreemap",
+    "first_key_value_cloned",
+    "peek"
+  ],
+  "prompt": "Write `price_range(book: BTreeMap<u64, u64>) -> Option<(u64, u64)>` that returns the cheapest and priciest prices without removing entries, using `first_key_value_cloned` and `last_key_value_cloned`. Call it from `main`; test an empty map, a single entry, and several entries.",
+  "body": "pub fn price_range(book: std.BTreeMap<u64, u64>) -> Option<(u64, u64)> {\n    let first = book.first_key_value_cloned()?\n    let last = book.last_key_value_cloned()?\n    Option.Some((first.1, last.1))\n}\n\npub fn main() -> u8 {\n    let book: std.BTreeMap<u64, u64> = std.BTreeMap.new()\n    book.insert(30u64, 1200u64)\n    book.insert(10u64, 900u64)\n    book.insert(20u64, 1500u64)\n    let bounds = price_range(book)\n    if bounds == Option<(u64, u64)>.Some((900u64, 1200u64)) { 0u8 } else { 1u8 }\n}\n\ntest \"an empty book has no price range\" {\n    let book: std.BTreeMap<u64, u64> = std.BTreeMap.new()\n    assert price_range(book) is .None\n}\n\ntest \"a single entry is both the cheapest and the priciest\" {\n    let book: std.BTreeMap<u64, u64> = std.BTreeMap.new()\n    book.insert(5u64, 700u64)\n    assert price_range(book) == Option<(u64, u64)>.Some((700u64, 700u64))\n}\n\ntest \"peeking the range leaves every entry in place\" {\n    let book: std.BTreeMap<u64, u64> = std.BTreeMap.new()\n    book.insert(30u64, 1200u64)\n    book.insert(10u64, 900u64)\n    book.insert(20u64, 1500u64)\n    assert price_range(book) == Option<(u64, u64)>.Some((900u64, 1200u64))\n    assert book.len() == 3u64\n    assert book.contains(20u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

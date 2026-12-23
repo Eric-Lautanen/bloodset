@@ -1,0 +1,11 @@
+{
+  "category": "crypto",
+  "slug": "ct_fixed_tag_match",
+  "title": "Compare fixed-size tags in constant time",
+  "difficulty": "intermediate",
+  "tags": ["crypto", "constant_time", "tags", "verification"],
+  "prompt": "Use `std.crypto.ct_eq_fixed` to write `tag_matches(tag: [u8; 32], received: [u8]) -> Option<bool>` that rejects any wrong length with `None` and compares equal-length 32-byte tags with `ct_eq_fixed`. Test a real SHA-256 tag, a one-bit flip, and short or long candidates.",
+  "body": "pub fn tag_matches(tag: [u8; 32], received: [u8]) -> Option<bool> {\n    if received.len != 32u64 {\n        return Option.None\n    }\n    Option.Some(std.crypto.ct_eq_fixed(tag, received))\n}\n\npub fn main() -> u8 {\n    let tag = std.crypto.sha256(std.bytes.of_str(\"release\"))\n    let short: [u8] = \"too-short\"\n    if tag_matches(tag, tag) is .Some(true) && tag_matches(tag, short) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"matching 32-byte tags compare true\" {\n    let tag = std.crypto.sha256(std.bytes.of_str(\"payload\"))\n    assert tag_matches(tag, tag) is .Some(true)\n}\n\ntest \"one flipped bit fails the fixed compare\" {\n    let tag = std.crypto.sha256(std.bytes.of_str(\"payload\"))\n    let bad = tag\n    bad[0] = bad[0] ^ 1u8\n    assert tag_matches(tag, bad) is .Some(false)\n}\n\ntest \"wrong lengths return none\" {\n    let tag = std.crypto.sha256(std.bytes.of_str(\"payload\"))\n    let short: [u8] = \"short\"\n    let longer: [u8] = \"a candidate longer than one SHA-256 tag\"\n    assert tag_matches(tag, short) is .None\n    assert tag_matches(tag, longer) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

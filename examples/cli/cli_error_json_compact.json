@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "cli_error_json_compact",
+  "title": "Render the same CLI error as JSON or one compact line",
+  "difficulty": "intermediate",
+  "tags": ["cli", "errors", "formatting"],
+  "prompt": "Using `@derive(cli.Command)`, write a `deploy` command with a required `--target HOST` option. Write `render_error(args, style)` that catches `cli.Usage`, extracts the `cli.ParseError`, and returns `cli.render_error(spec, err, style)`. Test the `ErrorStyle.Json` object and the `ErrorStyle.Compact` line for an unknown flag.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"deploy\", about: \"Deploy a service\")\npub struct Args {\n    @cli.Command(long: \"target\", value_name: \"HOST\", help: \"Target host\")\n    target: str,\n}\n\npriv fn render_parse_error(args: Vec<str>, style: cli.ErrorStyle) -> str {\n    let spec = cli.describe<Args>(\"deploy\")\n    try {\n        let _ = cli.matches(spec.clone(), args)?\n        \"not a usage error\"\n    } catch {\n        cli.Usage { kind, .. } => match kind {\n            cli.UsageKind.Error { err } => cli.render_error(spec, err, style),\n            cli.UsageKind.Help { .. } => \"help output\",\n            cli.UsageKind.Version => \"version output\",\n            cli.UsageKind.Completion { .. } => \"completion output\",\n        },\n    }\n}\n\npub fn main() -> u8 {\n    let json = render_parse_error([\"--bogus\"], cli.ErrorStyle.Json)\n    if json.starts_with(\"{\") { 0u8 } else { 1u8 }\n}\n\ntest \"json style reports unknown flag fields\" {\n    let text = render_parse_error([\"--bogus\"], cli.ErrorStyle.Json)\n    assert text == \"{\\\"kind\\\":\\\"unknown_flag\\\",\\\"cmd\\\":\\\"deploy\\\",\\\"flag\\\":\\\"--bogus\\\"}\\n\"\n}\n\ntest \"compact style prefixes the message once\" {\n    let text = render_parse_error([\"--bogus\"], cli.ErrorStyle.Compact { prefix: \"deploy\" })\n    assert text == \"deploy: unrecognized flag '--bogus'\\n\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

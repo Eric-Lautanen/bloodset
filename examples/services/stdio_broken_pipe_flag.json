@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "stdio_broken_pipe_flag",
+  "title": "Return false instead of failing on a broken pipe",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "broken_pipe",
+    "capture"
+  ],
+  "prompt": "Write `emit_flag(text)` using `std.sys.Stdio.write_out_or_broken_pipe` to return false only for a broken pipe. Test true with captured stdout, false under `Stdio.BrokenPipe`, and true with silent output under `Stdio.Null`. Wire the broken-pipe layer from `main`.",
+  "body": "pub fn emit_flag(text: str) -> bool needs { std.sys.Stdio } fails { std.sys.IoError } {\n    std.sys.Stdio.write_out_or_broken_pipe(text)?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.BrokenPipe } {\n        try {\n            !emit_flag(\"x\")?\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"capture writes bytes and returns true\" {\n    provide { std.sys.Stdio.Capture } {\n        assert emit_flag(\"ok\")?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"ok\"\n    }\n}\n\ntest \"broken pipe returns false without failing\" {\n    provide { std.sys.Stdio.BrokenPipe } {\n        assert !emit_flag(\"discarded\")?\n    }\n}\n\ntest \"null stdio accepts writes and returns true\" {\n    provide { std.sys.Stdio.Null } {\n        assert emit_flag(\"ignored\")?\n        assert !std.sys.Stdio.is_tty(1i32)\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

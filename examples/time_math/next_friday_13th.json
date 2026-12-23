@@ -1,0 +1,11 @@
+{
+  "category": "time_math",
+  "slug": "next_friday_13th",
+  "title": "Find the next Friday the 13th on or after a date",
+  "difficulty": "beginner",
+  "tags": ["time_math", "calendar", "weekday", "dates"],
+  "prompt": "Using `std.time.parse_date`, `date`, `add_months`, `weekday`, and `format_date`, write `next_friday_13th(iso) -> Option<str>` that returns the first date on or after the input where the day is 13 and the weekday is Friday. Scan at most 24 months and return `None` for malformed dates. Call it from `main` and test the same day, the next occurrence, a year transition, and invalid input.",
+  "body": "pub fn next_friday_13th(iso: str) -> Option<str> {\n    try {\n        let start = std.time.parse_date(iso)?\n        let month_start = std.time.date(start.year, start.month, std.time.Day(1u8))?\n        let step = 0u64\n        while step < 24u64 {\n            let month = std.time.add_months(month_start, step.to_i64())\n            let candidate = std.time.date(month.year, month.month, std.time.Day(13u8))?\n            if candidate >= start && std.time.weekday(candidate) == .Fri {\n                return Option.Some(std.time.format_date(candidate))\n            }\n            step += 1u64\n        }\n        Option.None\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if next_friday_13th(\"2024-09-14\") == Option.Some(\"2024-12-13\")\n        && next_friday_13th(\"2024-02-30\") is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a Friday the thirteenth returns itself\" {\n    assert next_friday_13th(\"2024-09-13\") == Option.Some(\"2024-09-13\")\n}\n\ntest \"the next Friday the thirteenth can be months away\" {\n    assert next_friday_13th(\"2024-01-01\") == Option.Some(\"2024-09-13\")\n    assert next_friday_13th(\"2024-09-14\") == Option.Some(\"2024-12-13\")\n}\n\ntest \"search crosses into the next year\" {\n    assert next_friday_13th(\"2023-01-01\") == Option.Some(\"2023-01-13\")\n    assert next_friday_13th(\"2024-12-14\") == Option.Some(\"2025-06-13\")\n}\n\ntest \"invalid dates return none\" {\n    assert next_friday_13th(\"2024-02-30\") is .None\n    assert next_friday_13th(\"not-a-date\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "advanced",
+  "slug": "bytes_packet_header_fields",
+  "title": "Write fixed-offset packet header fields in place",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "bytes",
+    "endianness",
+    "packet"
+  ],
+  "prompt": "Use `std.bytes.Bytes.zeroed` and `put_u16_be`/`put_u32_be`/`put_u64_be` to write `write_header(target, at, version, body_len, tag) -> bool`. It writes the three big-endian fields at offsets 0, 2, and 6 from `at` only when the 14-byte header fits, and leaves the buffer unchanged otherwise. Call it from `main` and test the exact byte layout, an offset write that preserves surrounding zeros, and out-of-range refusal.",
+  "body": "pub fn write_header(mut target: std.bytes.Bytes, at: u64, version: u16, body_len: u32, tag: u64) -> bool {\n    if at > target.len() || 14u64 > target.len() - at {\n        return false\n    }\n    target.put_u16_be(at, version)\n    target.put_u32_be(at + 2u64, body_len)\n    target.put_u64_be(at + 6u64, tag)\n    true\n}\n\npub fn main() -> u8 {\n    let target = std.bytes.Bytes.zeroed(14u64)\n    let wrote = write_header(mut target, 0u64, 1u16, 0x01020304u32, 0x0102030405060708u64)\n    let want: [u8; 14] = [0u8, 1, 1, 2, 3, 4, 1, 2, 3, 4, 5, 6, 7, 8]\n    if wrote && std.bytes.eq(target.view_of(), want) { 0u8 } else { 1u8 }\n}\n\ntest \"header fields use the expected big-endian layout\" {\n    let target = std.bytes.Bytes.zeroed(14u64)\n    assert write_header(mut target, 0u64, 1u16, 0x01020304u32, 0x0102030405060708u64)\n    let want: [u8; 14] = [0u8, 1, 1, 2, 3, 4, 1, 2, 3, 4, 5, 6, 7, 8]\n    assert std.bytes.eq(target.view_of(), want)\n}\n\ntest \"an offset write preserves surrounding zero bytes\" {\n    let target = std.bytes.Bytes.zeroed(20u64)\n    assert write_header(mut target, 3u64, 7u16, 9u32, 11u64)\n    assert target.byte(0u64) == 0u8\n    assert target.byte(2u64) == 0u8\n    assert target.byte(3u64) == 0u8\n    assert target.byte(4u64) == 7u8\n    assert target.byte(16u64) == 11u8\n    assert target.byte(17u64) == 0u8\n}\n\ntest \"a header that would overflow the buffer is refused unchanged\" {\n    let target = std.bytes.Bytes.zeroed(10u64)\n    assert !write_header(mut target, 0u64, 1u16, 2u32, 3u64)\n    let zeros: [u8; 10] = [0u8; 10]\n    assert std.bytes.eq(target.view_of(), zeros)\n    assert !write_header(mut target, 11u64, 1u16, 2u32, 3u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

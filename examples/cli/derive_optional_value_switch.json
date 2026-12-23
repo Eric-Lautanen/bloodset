@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "derive_optional_value_switch",
+  "title": "Use default_missing for an optional-value option",
+  "difficulty": "intermediate",
+  "tags": ["cli", "derive", "options"],
+  "prompt": "Using `@derive(cli.Command)`, write a `check` command with an `Option<str>` option `--verify` that sets `default_missing: \"strict\"`, plus a positional file list. Test bare `--verify`, `--verify=fast`, an absent option, and that a separate word after bare `--verify` stays positional.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"check\", about: \"Check project files\")\npub struct Args {\n    @cli.Command(long: \"verify\", default_missing: \"strict\", help: \"Verification level\")\n    verify: Option<str>,\n    @cli.Command(positional: true, help: \"Files to check\")\n    files: Vec<str>,\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let a: Args = cli.parse<Args>([\"--verify\"])?\n        a.verify == .Some(\"strict\")\n    } catch {\n        cli.Usage { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"bare switch uses default_missing and inline value overrides it\" {\n    let bare: Args = cli.parse<Args>([\"--verify\"])?\n    assert bare.verify == .Some(\"strict\")\n    let fast: Args = cli.parse<Args>([\"--verify=fast\", \"src\"])?\n    assert fast.verify == .Some(\"fast\")\n    assert fast.files == [\"src\"]\n}\n\ntest \"absent option is None and a following word stays positional\" {\n    let absent: Args = cli.parse<Args>([\"src\"])?\n    assert absent.verify is .None\n    let separated: Args = cli.parse<Args>([\"--verify\", \"src\"])?\n    assert separated.verify == .Some(\"strict\")\n    assert separated.files == [\"src\"]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

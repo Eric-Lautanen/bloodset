@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "derive_negative_positionals",
+  "title": "Parse signed numeric positionals without accepting flags",
+  "difficulty": "intermediate",
+  "tags": ["cli", "derive", "positional", "negative"],
+  "prompt": "Using `@derive(cli.Command)`, write a `sum` command with a `Vec<i64>` positional named `deltas` that sets `allow_non_letter_hyphens: true`. Test negative and positive numbers, and that an unknown letter flag such as `-x` is still rejected.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"sum\", about: \"Sum signed deltas\")\npub struct Args {\n    @cli.Command(positional: true, allow_non_letter_hyphens: true, help: \"Signed deltas\")\n    deltas: Vec<i64>,\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let a: Args = cli.parse<Args>([\"-7\", \"+2\", \"-3\"])?\n        a.deltas == [-7i64, 2i64, -3i64]\n    } catch {\n        cli.Usage { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"negative numbers decode as positional values\" {\n    let a: Args = cli.parse<Args>([\"-7\", \"+2\", \"-3\"])?\n    assert a.deltas == [-7i64, 2i64, -3i64]\n}\n\ntest \"letter flags remain unknown options\" {\n    let rejected: bool = try {\n        let _ = cli.parse<Args>([\"-x\", \"1\"])?\n        false\n    } catch {\n        cli.Usage { .. } => true,\n    }\n    assert rejected\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

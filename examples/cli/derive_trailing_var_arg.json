@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "derive_trailing_var_arg",
+  "title": "Pass remaining arguments through unchanged",
+  "difficulty": "intermediate",
+  "tags": ["cli", "derive", "positional"],
+  "prompt": "Using `@derive(cli.Command)`, write a `runner` command with a `--dry-run` flag and a `trailing_var_arg` positional `Vec<str>` for the child command. Test flags before the first operand, a flag-like token after the operand, and that an option before the operand is still parsed.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"runner\", about: \"Run a command\")\npub struct Args {\n    @cli.Command(long: \"dry-run\", help: \"Print the command without running it\")\n    dry_run: bool,\n    @cli.Command(positional: true, trailing_var_arg: true, help: \"Command and arguments\")\n    command: Vec<str>,\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        let a: Args = cli.parse<Args>([\"--dry-run\", \"git\", \"commit\", \"-m\", \"msg\"])?\n        a.dry_run && a.command.len() == 4u64\n    } catch {\n        cli.Usage { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"trailing operands keep later dash words\" {\n    let a: Args = cli.parse<Args>([\"--dry-run\", \"git\", \"commit\", \"-m\", \"msg\"])?\n    assert a.dry_run\n    assert a.command == [\"git\", \"commit\", \"-m\", \"msg\"]\n}\n\ntest \"dash words after the first operand are not parsed as options\" {\n    let a: Args = cli.parse<Args>([\"git\", \"--dry-run\"])?\n    assert !a.dry_run\n    assert a.command == [\"git\", \"--dry-run\"]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

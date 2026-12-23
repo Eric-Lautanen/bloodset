@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "drop_partial_log_line",
+  "title": "Drop an incomplete log line and keep buffer capacity",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "bytes",
+    "truncate",
+    "view"
+  ],
+  "prompt": "Write `keep_complete_lines(mut log: std.bytes.Bytes) -> u64` that scans the buffer view for the last newline and truncates the incomplete tail with `Bytes.truncate`, returning bytes kept. Call it from `main`; test complete lines plus a partial tail, no newline, and an empty buffer.",
+  "body": "pub fn keep_complete_lines(mut log: std.bytes.Bytes) -> u64 {\n    let data = log.view_of()\n    let at = data.len\n    let cut = 0u64\n    while at > 0u64 {\n        at -= 1u64\n        if data[at] == '\\n' {\n            cut = at + 1u64\n            break\n        }\n    }\n    log.truncate(cut)\n    log.len()\n}\n\npub fn main() -> u8 {\n    let log = std.bytes.Bytes.new()\n    log.push_str(\"boot\\nready\\nwait\")\n    let kept = keep_complete_lines(mut log)\n    if kept == 11u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a partial tail is removed after the last newline\" {\n    let log = std.bytes.Bytes.new()\n    log.push_str(\"first\\nsecond\\npartial\")\n    let kept = keep_complete_lines(mut log)\n    assert kept == 13u64\n    assert std.bytes.to_str(log.view_of())? == \"first\\nsecond\\n\"\n}\n\ntest \"a buffer without a newline keeps nothing\" {\n    let log = std.bytes.Bytes.new()\n    log.push_str(\"partial\")\n    let kept = keep_complete_lines(mut log)\n    assert kept == 0u64\n    assert log.is_empty()\n}\n\ntest \"an empty buffer and a reused buffer behave correctly\" {\n    let log = std.bytes.Bytes.new()\n    assert keep_complete_lines(mut log) == 0u64\n    log.push_str(\"again\\n\")\n    assert keep_complete_lines(mut log) == 6u64\n    assert std.bytes.to_str(log.view_of())? == \"again\\n\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

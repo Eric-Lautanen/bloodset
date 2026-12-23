@@ -1,0 +1,16 @@
+{
+  "category": "testing",
+  "slug": "tempdir_keep_scope",
+  "title": "Keep a temp fixture open past its handle",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "tempdir",
+    "fixtures",
+    "cleanup"
+  ],
+  "prompt": "Write `keep_under(base)` that creates a `TempDir.new_in` directory, takes ownership back with `TempDir.keep(move dir)`, checks the path exists and starts under `base`, then removes it with `std.sys.Fs.remove_tree`. Call it from `main` inside `std.r#test.with_temp_dir` and test both the kept path existence and cleanup plus a missing base that reports `IoKind.NotFound`.",
+  "body": "priv fn keep_under(base: str) -> (bool, bool) needs { std.sys.Fs } fails { std.sys.IoError } {\n    let dir = std.r#test.TempDir.new_in(base, \"kept\")?\n    let path = std.r#test.TempDir.keep(move dir)\n    let existed = std.sys.Fs.exists(path)?\n    let under_base = path.starts_with(base)\n    std.sys.Fs.remove_tree(path)?\n    let gone = !(std.sys.Fs.exists(path)?)\n    (existed && gone, under_base)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let outcome = try {\n            std.r#test.with_temp_dir(\"keeproot\", |base: str| -> bool {\n                let (cleaned, under_base) = keep_under(base) catch { std.sys.IoError { .. } => (false, false) }\n                cleaned && under_base\n            })?\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n        outcome\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"a kept fixture exists under its base until remove_tree\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let ok: bool = std.r#test.with_temp_dir(\"keeproot\", |base: str| -> bool {\n            let (cleaned, under_base) = keep_under(base) catch { std.sys.IoError { .. } => (false, false) }\n            cleaned && under_base\n        })?\n        assert ok\n    }\n}\n\ntest \"new_in under a missing base reports NotFound\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let missing = try {\n            let dir = std.r#test.TempDir.new_in(\"/missing-keeproot\", \"kept\")?\n            std.r#test.TempDir.close_quiet(move dir)\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.NotFound, .. } => true,\n            std.sys.IoError { .. } => false,\n        }\n        assert missing\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

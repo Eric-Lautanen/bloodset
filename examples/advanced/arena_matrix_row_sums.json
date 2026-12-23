@@ -1,0 +1,16 @@
+{
+  "category": "advanced",
+  "slug": "arena_matrix_row_sums",
+  "title": "Fill an arena-backed matrix and sum its rows",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "arena",
+    "matrix",
+    "slices"
+  ],
+  "prompt": "Write `matrix_row_sums(rows, cols) -> Vec<u64>` that allocates a flat `[u64]` slice with `std.slice.new(rows * cols, 0)` inside `provide { std.mem.Arena }`, fills cell `(r, c)` with `(r + 1) * (c + 1)`, and returns one sum per row as an owned `Vec<u64>`. Call it from `main` and test several shapes, a single cell, and zero rows or columns.",
+  "body": "pub fn matrix_row_sums(rows: u64, cols: u64) -> Vec<u64> {\n    if rows == 0u64 || cols == 0u64 {\n        return []\n    }\n    provide { std.mem.Arena } {\n        let cells: [u64] = std.slice.new(rows * cols, 0u64)\n        let r = 0u64\n        while r < rows {\n            let c = 0u64\n            while c < cols {\n                cells[r * cols + c] = (r + 1u64) * (c + 1u64)\n                c += 1u64\n            }\n            r += 1u64\n        }\n        let sums: Vec<u64> = []\n        let i = 0u64\n        while i < rows {\n            let total = 0u64\n            let j = 0u64\n            while j < cols {\n                total += cells[i * cols + j]\n                j += 1u64\n            }\n            sums.push(total)\n            i += 1u64\n        }\n        sums\n    }\n}\n\npub fn main() -> u8 {\n    let sums = matrix_row_sums(2u64, 3u64)\n    let want: Vec<u64> = [6u64, 12u64]\n    if sums == want { 0u8 } else { 1u8 }\n}\n\ntest \"matrix row sums multiply each row index\" {\n    let sums = matrix_row_sums(3u64, 2u64)\n    let want: Vec<u64> = [3u64, 6u64, 9u64]\n    assert sums == want\n}\n\ntest \"a one by one matrix returns its single cell\" {\n    let sums = matrix_row_sums(1u64, 1u64)\n    let want: Vec<u64> = [1u64]\n    assert sums == want\n}\n\ntest \"zero rows or columns return an empty vector\" {\n    let no_rows = matrix_row_sums(0u64, 4u64)\n    assert no_rows.len() == 0u64\n    let no_cols = matrix_row_sums(4u64, 0u64)\n    assert no_cols.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

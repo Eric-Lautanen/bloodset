@@ -1,0 +1,16 @@
+{
+  "category": "collections",
+  "slug": "vecdeque_bounded_history",
+  "title": "Keep a bounded history with VecDeque",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vecdeque",
+    "history",
+    "eviction"
+  ],
+  "prompt": "Write `remember(mut history: std.VecDeque<str>, move entry: str, limit: u64) -> u64` that appends an owned entry and evicts oldest items with `pop_front` until the deque fits `limit`, returning its length. Call it from `main`; test eviction order, zero limit, and reading `front`/`back` views.",
+  "body": "pub fn remember(mut history: std.VecDeque<str>, move entry: str, limit: u64) -> u64 {\n    history.push_back(move entry)\n    while history.len() > limit {\n        if history.pop_front() is .None {\n            break\n        }\n    }\n    history.len()\n}\n\npub fn main() -> u8 {\n    let history: std.VecDeque<str> = std.VecDeque.new()\n    let _ = remember(mut history, \"boot\", 2u64)\n    let _ = remember(mut history, \"load\", 2u64)\n    let len = remember(mut history, \"ready\", 2u64)\n    if len == 2u64 && history.front().is_some() && history.back().is_some() { 0u8 } else { 1u8 }\n}\n\ntest \"oldest entries leave when the limit is reached\" {\n    let history: std.VecDeque<str> = std.VecDeque.new()\n    let _ = remember(mut history, \"one\", 3u64)\n    let _ = remember(mut history, \"two\", 3u64)\n    let _ = remember(mut history, \"three\", 3u64)\n    let len = remember(mut history, \"four\", 3u64)\n    assert len == 3u64\n    if history.front() is .Some(head) {\n        assert head == \"two\"\n    } else {\n        assert false\n    }\n    if history.back() is .Some(tail) {\n        assert tail == \"four\"\n    } else {\n        assert false\n    }\n}\n\ntest \"a zero limit keeps the deque empty\" {\n    let history: std.VecDeque<str> = std.VecDeque.new()\n    let len = remember(mut history, \"kept\", 0u64)\n    assert len == 0u64\n    assert history.is_empty()\n    assert history.front() is .None\n}\n\ntest \"raising the limit keeps the earlier survivors\" {\n    let history: std.VecDeque<str> = std.VecDeque.new()\n    let _ = remember(mut history, \"a\", 1u64)\n    let _ = remember(mut history, \"b\", 1u64)\n    let len = remember(mut history, \"c\", 2u64)\n    assert len == 2u64\n    if history.front() is .Some(head) {\n        assert head == \"b\"\n    } else {\n        assert false\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

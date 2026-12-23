@@ -1,0 +1,17 @@
+{
+  "category": "services",
+  "slug": "clock_wall_stamp_layer",
+  "title": "Build a clock-backed stamp service from wall time and zone offset",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "clock",
+    "wall",
+    "layer",
+    "service"
+  ],
+  "prompt": "Define a `Stamp` service with `fn label() -> str fails { std.sys.IoError }` and a `Stamp.Clock` layer that needs `std.sys.Clock`, formats `Clock.wall()` as RFC 3339, and appends `|` plus `zone_offset`. Write `stamp_now()` needing `Stamp`. Test `Clock.Fixed` at the epoch and `Clock.Test` after advancing one and sixty-one seconds.",
+  "body": "pub service Stamp {\n    fn label() -> str fails { std.sys.IoError }\n}\n\npub layer Stamp.Clock: Stamp needs { std.sys.Clock } {\n    fn label() -> str fails { std.sys.IoError } {\n        let wall = std.sys.Clock.wall()\n        let offset = std.sys.Clock.zone_offset(wall)?\n        \"${std.time.format_rfc3339(wall)}|${offset}\"\n    }\n}\n\npub fn stamp_now() -> Result<str, std.sys.IoError> needs { Stamp } {\n    try {\n        Result.Ok(Stamp.label()?)\n    } catch {\n        e => Result.Err(e),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Clock.Fixed, Stamp.Clock } {\n        match stamp_now() {\n            .Ok(text) => text == \"1970-01-01T00:00:00Z|0\",\n            .Err(_) => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"test clock wall stamp reflects advanced seconds\" {\n    provide { std.sys.Clock.Test, Stamp.Clock } {\n        std.sys.Clock.Test.advance(std.time.seconds(1i64))\n        match stamp_now() {\n            .Ok(text) => assert text == \"1970-01-01T00:00:01Z|0\",\n            .Err(_) => assert false,\n        }\n    }\n}\n\ntest \"fixed clock stamp stays at the epoch\" {\n    provide { std.sys.Clock.Fixed, Stamp.Clock } {\n        match stamp_now() {\n            .Ok(text) => assert text == \"1970-01-01T00:00:00Z|0\",\n            .Err(_) => assert false,\n        }\n    }\n}\n\ntest \"minutes and seconds format in the RFC 3339 label\" {\n    provide { std.sys.Clock.Test, Stamp.Clock } {\n        std.sys.Clock.Test.advance(std.time.seconds(61i64))\n        match stamp_now() {\n            .Ok(text) => assert text == \"1970-01-01T00:01:01Z|0\",\n            .Err(_) => assert false,\n        }\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

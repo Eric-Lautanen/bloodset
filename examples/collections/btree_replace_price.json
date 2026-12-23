@@ -1,0 +1,16 @@
+{
+  "category": "collections",
+  "slug": "btree_replace_price",
+  "title": "Reprice a sorted book and return the old price",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "btreemap",
+    "replace",
+    "ownership"
+  ],
+  "prompt": "Store prices in a `BTreeMap<u64, u64>` keyed by SKU. Write `reprice(mut book, sku, cents) -> Option<u64>` using `BTreeMap.replace` to store the new price and return the previous one, or `None` for a new SKU. Call it from `main`; test replacing an existing SKU, adding a new SKU, and checking sorted keys with `keys_cloned`.",
+  "body": "priv fn sample_prices() -> std.BTreeMap<u64, u64> {\n    let book: std.BTreeMap<u64, u64> = std.BTreeMap.new()\n    book.insert(30u64, 1200u64)\n    book.insert(10u64, 900u64)\n    book\n}\n\npub fn reprice(mut book: std.BTreeMap<u64, u64>, sku: u64, cents: u64) -> Option<u64> {\n    book.replace(sku, cents)\n}\n\npub fn main() -> u8 {\n    let book = sample_prices()\n    let old = reprice(mut book, 30u64, 1250u64)\n    let added = reprice(mut book, 20u64, 1000u64)\n    let want: Vec<u64> = [10u64, 20u64, 30u64]\n    if old == Option.Some(1200u64) && added is .None && book.keys_cloned() == want { 0u8 } else { 1u8 }\n}\n\ntest \"replacing an existing price returns the old one\" {\n    let book = sample_prices()\n    let old = reprice(mut book, 30u64, 1250u64)\n    assert old == Option.Some(1200u64)\n    assert book.get_cloned(30u64) == Option.Some(1250u64)\n    assert book.len() == 2u64\n}\n\ntest \"repricing a new sku inserts it in key order\" {\n    let book = sample_prices()\n    let old = reprice(mut book, 20u64, 1000u64)\n    assert old is .None\n    let want: Vec<u64> = [10u64, 20u64, 30u64]\n    assert book.keys_cloned() == want\n}\n\ntest \"repeated repricing keeps one entry per sku\" {\n    let book = sample_prices()\n    let _ = reprice(mut book, 10u64, 950u64)\n    let old = reprice(mut book, 10u64, 975u64)\n    assert old == Option.Some(950u64)\n    assert (book.get_cloned(10u64) ?? 0u64) == 975u64\n    assert book.len() == 2u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

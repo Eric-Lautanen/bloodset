@@ -1,0 +1,17 @@
+{
+  "category": "services",
+  "slug": "env_test_raw_controls",
+  "title": "Store raw environment values and argument bytes with Env.Test",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "testing",
+    "bytes",
+    "env_test"
+  ],
+  "prompt": "Using `std.sys.Env.Test`, write `raw_lengths()` returning lengths of the first two raw arguments and the `RAW` variable bytes, plus `raw_var_matches(name, expected)`. Test `set_bytes` and `push_arg_bytes` with invalid UTF-8, NUL rejection leaving prior bytes, `clear_args`, and `unset`.",
+  "body": "pub fn raw_lengths() -> (u64, u64, u64) needs { std.sys.Env } {\n    let first = match std.sys.Env.arg_bytes(0u64) {\n        .Some(bytes) => bytes.len(),\n        .None => 0u64,\n    }\n    let second = match std.sys.Env.arg_bytes(1u64) {\n        .Some(bytes) => bytes.len(),\n        .None => 0u64,\n    }\n    let value = match std.sys.Env.var_bytes(\"RAW\") {\n        .Some(bytes) => bytes.len(),\n        .None => 0u64,\n    }\n    (first, second, value)\n}\n\npub fn raw_var_matches(name: str, expected: [u8]) -> bool needs { std.sys.Env } {\n    match std.sys.Env.var_bytes(name) {\n        .Some(bytes) => std.bytes.eq(bytes.view_of(), expected),\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        let set_ok: bool = try {\n            std.sys.Env.Test.set_bytes(\"RAW\", [0x41u8, 0xFFu8, 0x42u8])?\n            true\n        } catch {\n            std.Malformed { .. } => false,\n        }\n        std.sys.Env.Test.push_arg_bytes(b\"raw_\\xff.bin\")\n        set_ok && raw_lengths() == (9u64, 0u64, 3u64) && raw_var_matches(\"RAW\", [0x41u8, 0xFFu8, 0x42u8])\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"Env.Test stores raw bytes for variables and arguments\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set_bytes(\"RAW\", [0x41u8, 0xFFu8, 0x42u8])?\n        std.sys.Env.Test.push_arg_bytes(b\"raw_\\xff.bin\")\n        std.sys.Env.Test.push_arg_bytes([0xFEu8])\n        assert raw_lengths() == (9u64, 1u64, 3u64)\n        assert raw_var_matches(\"RAW\", [0x41u8, 0xFFu8, 0x42u8])\n    }\n}\n\ntest \"Env.Test.set_bytes rejects NUL and leaves earlier bytes\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set_bytes(\"RAW\", [0x41u8, 0xFFu8, 0x42u8])?\n        let rejected = try {\n            std.sys.Env.Test.set_bytes(\"RAW\", [0x41u8, 0u8])?\n            false\n        } catch {\n            std.Malformed { .. } => true,\n        }\n        assert rejected\n        assert raw_var_matches(\"RAW\", [0x41u8, 0xFFu8, 0x42u8])\n    }\n}\n\ntest \"clear_args and unset remove raw entries\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set_bytes(\"RAW\", [0xFFu8])?\n        std.sys.Env.Test.push_arg_bytes(b\"arg\")\n        assert raw_lengths().0 == 3u64\n        std.sys.Env.Test.clear_args()\n        std.sys.Env.Test.unset(\"RAW\")\n        assert raw_lengths() == (0u64, 0u64, 0u64)\n        assert std.sys.Env.var_bytes(\"RAW\") is Option.None\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

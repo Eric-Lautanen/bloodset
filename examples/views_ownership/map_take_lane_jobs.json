@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "map_take_lane_jobs",
+  "title": "Move queued jobs out of a map lane",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "map",
+    "take_or_default",
+    "vec"
+  ],
+  "prompt": "Store job queues in a `Map<u64, Vec<str>>`. Write `drain_lane(mut lanes, id) -> Vec<str>` that removes the lane and returns its owned jobs using `Map.take_or_default`, without cloning the vectors. Call it from `main`; test an existing lane, a missing lane returning empty, and that other lanes stay intact.",
+  "body": "pub fn drain_lane(mut lanes: Map<u64, Vec<str>>, id: u64) -> Vec<str> {\n    lanes.take_or_default(id)\n}\n\npub fn main() -> u8 {\n    let lanes: Map<u64, Vec<str>> = Map.new()\n    let first: Vec<str> = [\"parse\", \"index\"]\n    let second: Vec<str> = [\"notify\"]\n    lanes.insert(1u64, move first)\n    lanes.insert(2u64, move second)\n    let jobs = drain_lane(mut lanes, 1u64)\n    if jobs == [\"parse\", \"index\"] && !lanes.contains(1u64) && lanes.contains(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"an existing lane is removed and returned whole\" {\n    let lanes: Map<u64, Vec<str>> = Map.new()\n    let jobs: Vec<str> = [\"parse\", \"index\"]\n    lanes.insert(7u64, move jobs)\n    let out = drain_lane(mut lanes, 7u64)\n    assert out == [\"parse\", \"index\"]\n    assert !lanes.contains(7u64)\n}\n\ntest \"a missing lane yields an empty vector and leaves others\" {\n    let lanes: Map<u64, Vec<str>> = Map.new()\n    let jobs: Vec<str> = [\"notify\"]\n    lanes.insert(3u64, move jobs)\n    let missing = drain_lane(mut lanes, 99u64)\n    assert missing.len() == 0u64\n    assert lanes.len() == 1u64\n    assert lanes.contains(3u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "advanced",
+  "slug": "soa_partition_rows",
+  "title": "Compact heavy rows in struct-of-arrays columns",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "soa",
+    "columns",
+    "compaction"
+  ],
+  "prompt": "Derive `std.SoA` for `pub struct Sample { pub bucket: u64, pub weight: u64 }`. Write `keep_heavy(mut samples: Sample.SoA, min_weight: u64) -> u64` that compacts rows with `weight >= min_weight` in place through `view_of_mut` and `truncate`, preserving their order, and returns the kept count. Call it from `main` and test mixed rows, keeping none, and keeping all rows.",
+  "body": "@derive(Copy, Eq, std.Show, std.SoA)\npub struct Sample {\n    pub bucket: u64,\n    pub weight: u64,\n}\n\npub fn keep_heavy(mut samples: Sample.SoA, min_weight: u64) -> u64 {\n    let total = samples.len()\n    let write = 0u64\n    let read = 0u64\n    while read < total {\n        let bucket = samples.bucket[read]\n        let weight = samples.weight[read]\n        if weight >= min_weight {\n            let view = samples.view_of_mut()\n            view.bucket[write] = bucket\n            view.weight[write] = weight\n            write += 1u64\n        }\n        read += 1u64\n    }\n    samples.truncate(write)\n    write\n}\n\npub fn main() -> u8 {\n    let samples = Sample.SoA.new()\n    samples.push(move Sample { bucket: 1u64, weight: 4u64 })\n    samples.push(move Sample { bucket: 2u64, weight: 9u64 })\n    samples.push(move Sample { bucket: 3u64, weight: 7u64 })\n    let kept = keep_heavy(mut samples, 7u64)\n    if kept == 2u64 && samples.len() == 2u64\n        && samples.bucket[0] == 2u64 && samples.weight[0] == 9u64\n        && samples.bucket[1] == 3u64 && samples.weight[1] == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"compaction keeps heavy rows in their original order\" {\n    let samples = Sample.SoA.new()\n    samples.push(move Sample { bucket: 10u64, weight: 2u64 })\n    samples.push(move Sample { bucket: 20u64, weight: 8u64 })\n    samples.push(move Sample { bucket: 30u64, weight: 1u64 })\n    samples.push(move Sample { bucket: 40u64, weight: 6u64 })\n    assert keep_heavy(mut samples, 6u64) == 2u64\n    assert samples.len() == 2u64\n    assert samples.bucket[0] == 20u64 && samples.weight[0] == 8u64\n    assert samples.bucket[1] == 40u64 && samples.weight[1] == 6u64\n}\n\ntest \"a high threshold empties the columns\" {\n    let samples = Sample.SoA.new()\n    samples.push(move Sample { bucket: 1u64, weight: 5u64 })\n    samples.push(move Sample { bucket: 2u64, weight: 6u64 })\n    assert keep_heavy(mut samples, 7u64) == 0u64\n    assert samples.is_empty()\n}\n\ntest \"a zero threshold keeps every row in place\" {\n    let samples = Sample.SoA.new()\n    samples.push(move Sample { bucket: 1u64, weight: 0u64 })\n    samples.push(move Sample { bucket: 2u64, weight: 3u64 })\n    assert keep_heavy(mut samples, 0u64) == 2u64\n    assert samples.bucket[0] == 1u64 && samples.weight[0] == 0u64\n    assert samples.bucket[1] == 2u64 && samples.weight[1] == 3u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

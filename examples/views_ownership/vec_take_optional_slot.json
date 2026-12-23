@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "vec_take_optional_slot",
+  "title": "Take a reserved slot with Vec.take",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "take",
+    "option"
+  ],
+  "prompt": "Represent spare parts as `Vec<Option<str>>`. Write `claim_part(mut slots, index) -> str fails { std.NotFound }` that uses `Vec.take` to move the part out and leave `.None` in the slot. Wire it from `main` and test taking a filled slot, an already empty slot, an out-of-range index, and refilling the slot.",
+  "body": "pub fn claim_part(mut slots: Vec<Option<str>>, index: u64) -> str fails { std.NotFound } {\n    let value = slots.take(index)?\n    match value {\n        .Some(part) => part,\n        .None => fail std.NotFound {},\n    }\n}\n\npub fn main() -> u8 {\n    let slots: Vec<Option<str>> = [.Some(\"bearing\"), .Some(\"gasket\")]\n    let first = try { claim_part(mut slots, 0u64)? } catch { std.NotFound { .. } => \"missing\" }\n    if first == \"bearing\" && slots[0].is_none() && slots[1].is_some() { 0u8 } else { 1u8 }\n}\n\ntest \"taking a filled slot returns the part and leaves none\" {\n    let slots: Vec<Option<str>> = [.Some(\"bearing\"), .Some(\"gasket\")]\n    let part = claim_part(mut slots, 0u64)?\n    assert part == \"bearing\"\n    assert slots[0].is_none()\n}\n\ntest \"empty and out-of-range slots fail not found\" {\n    let slots: Vec<Option<str>> = [.Some(\"bearing\")]\n    let _ = claim_part(mut slots, 0u64)?\n    let empty = try {\n        let _ = claim_part(mut slots, 0u64)?\n        false\n    } catch {\n        std.NotFound { .. } => true,\n    }\n    assert empty\n    let out = try {\n        let _ = claim_part(mut slots, 9u64)?\n        false\n    } catch {\n        std.NotFound { .. } => true,\n    }\n    assert out\n}\n\ntest \"a taken slot can hold a replacement part\" {\n    let slots: Vec<Option<str>> = [.Some(\"bearing\")]\n    let _ = claim_part(mut slots, 0u64)?\n    slots[0] = Option.Some(\"seal\")\n    assert claim_part(mut slots, 0u64)? == \"seal\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

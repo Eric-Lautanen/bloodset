@@ -1,0 +1,16 @@
+{
+  "category": "advanced",
+  "slug": "bytes_overlap_shift",
+  "title": "Copy overlapping byte ranges in place",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "bytes",
+    "overlap",
+    "copy_within"
+  ],
+  "prompt": "Write `overwrite_range(mut bytes, dst, src, count) -> bool` and `duplicate_tail(mut bytes, from) -> bool` using `Bytes.copy_within` for overlap-safe moves. Each returns `false` without changing the buffer for an out-of-range range or offset. Call both from `main` and test copies toward the front and back, zero counts, refused ranges, tail duplication, and empty bytes.",
+  "body": "pub fn overwrite_range(mut bytes: std.bytes.Bytes, dst: u64, src: u64, count: u64) -> bool {\n    if dst > bytes.len() || count > bytes.len() - dst || src > bytes.len() || count > bytes.len() - src {\n        return false\n    }\n    if count > 0u64 {\n        bytes.copy_within(dst, src, count)\n    }\n    true\n}\n\npub fn duplicate_tail(mut bytes: std.bytes.Bytes, from: u64) -> bool {\n    if from > bytes.len() {\n        return false\n    }\n    let tail_len = bytes.len() - from\n    if tail_len == 0u64 {\n        return true\n    }\n    let old_len = bytes.len()\n    bytes.resize(old_len + tail_len, 0u8)\n    bytes.copy_within(old_len, from, tail_len)\n    true\n}\n\npub fn main() -> u8 {\n    let bytes = std.bytes.Bytes.new()\n    bytes.push_str(\"abcdef\")\n    let copied = overwrite_range(mut bytes, 0u64, 2u64, 4u64)\n    let doubled = duplicate_tail(mut bytes, 2u64)\n    if copied && doubled && std.bytes.eq(bytes.view_of(), b\"cdefefefef\") { 0u8 } else { 1u8 }\n}\n\ntest \"copying toward the front handles overlapping source bytes\" {\n    let bytes = std.bytes.Bytes.new()\n    bytes.push_str(\"abcdef\")\n    assert overwrite_range(mut bytes, 0u64, 2u64, 4u64)\n    assert bytes.to_str()? == \"cdefef\"\n}\n\ntest \"copying toward the back handles overlapping source bytes\" {\n    let bytes = std.bytes.Bytes.new()\n    bytes.push_str(\"abcdef\")\n    assert overwrite_range(mut bytes, 2u64, 0u64, 4u64)\n    assert bytes.to_str()? == \"ababcd\"\n}\n\ntest \"bad ranges and zero counts are explicit\" {\n    let bytes = std.bytes.Bytes.new()\n    bytes.push_str(\"abc\")\n    assert !overwrite_range(mut bytes, 2u64, 0u64, 2u64)\n    assert !overwrite_range(mut bytes, 0u64, 0u64, 4u64)\n    assert overwrite_range(mut bytes, 0u64, 0u64, 0u64)\n    assert bytes.to_str()? == \"abc\"\n}\n\ntest \"duplicate_tail copies the suffix after itself\" {\n    let bytes = std.bytes.Bytes.new()\n    bytes.push_str(\"abcdef\")\n    assert duplicate_tail(mut bytes, 2u64)\n    assert bytes.to_str()? == \"abcdefcdef\"\n    assert !duplicate_tail(mut bytes, 11u64)\n    assert bytes.len() == 10u64\n}\n\ntest \"duplicate_tail at the end and on empty bytes is a no-op\" {\n    let bytes = std.bytes.Bytes.new()\n    bytes.push_str(\"xyz\")\n    assert duplicate_tail(mut bytes, 3u64)\n    assert bytes.to_str()? == \"xyz\"\n    let empty = std.bytes.Bytes.new()\n    assert duplicate_tail(mut empty, 0u64)\n    assert empty.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

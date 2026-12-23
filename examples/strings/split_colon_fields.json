@@ -1,0 +1,11 @@
+{
+  "category": "strings",
+  "slug": "split_colon_fields",
+  "title": "Parse colon-separated fields with a next_field cursor",
+  "difficulty": "beginner",
+  "tags": ["strings", "split", "cursor", "stdlib"],
+  "prompt": "Use `std.text.next_field` to write `split_colon_fields(text) -> Vec<str> fails { NotFound }` that reads colon-separated fields with a mutable cursor until exhausted, preserving empty entries and trailing fields. Test several fields, empty entries, a single field and empty text, and that `next_field` fails with `NotFound` once exhausted.",
+  "body": "pub fn split_colon_fields(text: str) -> Vec<str> fails { NotFound } {\n    let fields: Vec<str> = []\n    let at = 0u64\n    while at <= text.len {\n        fields.push(std.text.next_field(text, \":\", mut at)?)\n    }\n    fields\n}\n\npub fn main() -> u8 {\n    let ok = try {\n        let fields = split_colon_fields(\"a::b:\")?\n        fields.len() == 4u64 && fields[1].len == 0u64 && fields[3].len == 0u64\n    } catch {\n        NotFound { .. } => false\n    }\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"colon fields preserve empty entries and trailing field\" {\n    let fields = split_colon_fields(\"a::b:\")?\n    let want: Vec<str> = [\"a\", \"\", \"b\", \"\"]\n    assert fields == want\n}\n\ntest \"single field and empty text produce one entry\" {\n    let one = split_colon_fields(\"alpha\")?\n    let want: Vec<str> = [\"alpha\"]\n    assert one == want\n    let empty_fields = split_colon_fields(\"\")?\n    let want_empty: Vec<str> = [\"\"]\n    assert empty_fields == want_empty\n}\n\ntest \"next_field reports NotFound after the last field\" {\n    let at = 0u64\n    let first = std.text.next_field(\"left:right\", \":\", mut at)?\n    assert first == \"left\"\n    let second = std.text.next_field(\"left:right\", \":\", mut at)?\n    assert second == \"right\"\n    let exhausted = try {\n        let _ = std.text.next_field(\"left:right\", \":\", mut at)?\n        false\n    } catch {\n        NotFound { .. } => true\n    }\n    assert exhausted\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

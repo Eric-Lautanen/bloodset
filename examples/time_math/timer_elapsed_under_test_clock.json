@@ -1,0 +1,11 @@
+{
+  "category": "time_math",
+  "slug": "timer_elapsed_under_test_clock",
+  "title": "Measure Timer spans with a fake clock",
+  "difficulty": "intermediate",
+  "tags": ["time_math", "timer", "duration", "testing"],
+  "prompt": "Using `std.time.Timer.start`, `elapsed_ns`, `elapsed_ms`, and `std.sys.Clock.Test`, write `read_timer(t) -> (u64, u64)` that needs `std.sys.Clock` and returns the nanosecond and millisecond spans since the timer started. Call it from `main` under a test clock and test advances, sub-millisecond truncation, and a clock behind the timer.",
+  "body": "pub fn read_timer(t: std.time.Timer) -> (u64, u64) needs { std.sys.Clock } {\n    (t.elapsed_ns(), t.elapsed_ms())\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Clock.Test } {\n        let t = std.time.Timer.start()\n        std.sys.Clock.Test.advance(std.time.millis(1500))\n        read_timer(t) == (1_500_000_000u64, 1500u64)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"timer reports elapsed nanoseconds and whole milliseconds\" {\n    provide { std.sys.Clock.Test } {\n        let t = std.time.Timer.start()\n        std.sys.Clock.Test.advance(std.time.millis(1250))\n        let (ns, ms) = read_timer(t)\n        assert ns == 1_250_000_000u64\n        assert ms == 1250u64\n    }\n}\n\ntest \"sub-millisecond spans truncate milliseconds\" {\n    provide { std.sys.Clock.Test } {\n        let t = std.time.Timer.start()\n        std.sys.Clock.Test.advance(std.time.nanos(250_000u64))\n        assert read_timer(t) == (250_000u64, 0u64)\n    }\n}\n\ntest \"clock reset clamps elapsed time to zero\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.seconds(4))\n        let t = std.time.Timer.start()\n        std.sys.Clock.Test.reset()\n        assert read_timer(t) == (0u64, 0u64)\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

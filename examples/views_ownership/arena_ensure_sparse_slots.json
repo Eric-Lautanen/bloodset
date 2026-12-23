@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "arena_ensure_sparse_slots",
+  "title": "Fill sparse arena slots up to an ID",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "arena",
+    "ordinal",
+    "update_at"
+  ],
+  "prompt": "Use `std.arena.Arena` with a derived `Ordinal` id. Write `bump_block(mut slots, id) -> u64` that calls `ensure_for` to fill missing earlier slots with zero, updates the target slot in place with `update_at`, and returns its new count. Call it from `main`; test growing across gaps, incrementing an existing slot, and reading values with `values_view`.",
+  "body": "@derive(Copy, Eq, std.arena.Ordinal)\npub struct BlockId {\n    pub index: u32,\n}\n\npub fn bump_block(mut slots: std.arena.Arena<BlockId, u64>, id: BlockId) -> u64 {\n    slots.ensure_for(id, 0u64)\n    slots.update_at(id, |mut count: u64| -> () {\n        count += 1u64\n    })\n    slots.at(id)\n}\n\npub fn main() -> u8 {\n    let slots: std.arena.Arena<BlockId, u64> = std.arena.Arena.new<BlockId, u64>()\n    let first = bump_block(mut slots, BlockId { index: 2u32 })\n    if first == 1u64 && slots.len() == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"growing across a gap fills earlier slots with zero\" {\n    let slots: std.arena.Arena<BlockId, u64> = std.arena.Arena.new<BlockId, u64>()\n    let count = bump_block(mut slots, BlockId { index: 2u32 })\n    assert count == 1u64\n    assert slots.len() == 3u64\n    let values = slots.values_view()\n    assert values[0] == 0u64\n    assert values[1] == 0u64\n    assert values[2] == 1u64\n}\n\ntest \"an existing slot increments without growing\" {\n    let slots: std.arena.Arena<BlockId, u64> = std.arena.Arena.new<BlockId, u64>()\n    let _ = bump_block(mut slots, BlockId { index: 2u32 })\n    let next = bump_block(mut slots, BlockId { index: 2u32 })\n    assert next == 2u64\n    assert slots.len() == 3u64\n}\n\ntest \"a later id fills every slot up to it\" {\n    let slots: std.arena.Arena<BlockId, u64> = std.arena.Arena.new<BlockId, u64>()\n    let _ = bump_block(mut slots, BlockId { index: 1u32 })\n    let count = bump_block(mut slots, BlockId { index: 5u32 })\n    assert count == 1u64\n    assert slots.len() == 6u64\n    assert slots.at(BlockId { index: 3u32 }) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

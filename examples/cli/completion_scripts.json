@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "completion_scripts",
+  "title": "Generate shell completion scripts",
+  "difficulty": "intermediate",
+  "tags": ["cli", "completions", "derive"],
+  "prompt": "Using `@derive(cli.Command)`, define a `pkgtool` command with a positional package name, a `-o/--output` option with the values `text` and `json`, and a repeatable `-v` count flag. Build its spec with `cli.describe`, write `script(shell)` wrapping `cli.complete`, and test the generated Bash, Zsh, and Fish scripts for registration lines and value candidates.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"pkgtool\", about: \"Manage packages\")\npub struct Args {\n    @cli.Command(positional: true, help: \"Package to act on\", complete: \"alpha beta\")\n    package: str,\n    @cli.Command(short: \"o\", long: \"output\", help: \"Output format\", complete: \"text json\")\n    output: str,\n    @cli.Command(short: \"v\", count: true, help: \"Increase verbosity\")\n    verbose: u8,\n}\n\npriv fn spec() -> cli.Spec {\n    cli.describe<Args>(\"pkgtool\")\n}\n\npub fn script(shell: cli.Shell) -> str {\n    cli.complete(spec(), shell)\n}\n\npub fn main() -> u8 {\n    let bash = script(cli.Shell.Bash)\n    if bash.starts_with(\"# bash completion for pkgtool\") { 0u8 } else { 1u8 }\n}\n\ntest \"bash completion registers the command and offers value words\" {\n    let sh = script(cli.Shell.Bash)\n    assert sh.contains(\"_pkgtool_complete() {\\n\")\n    assert sh.contains(\"'text' 'json'\")\n    assert sh.contains(\"alpha\")\n}\n\ntest \"zsh and fish completion scripts use their own syntax\" {\n    let zsh = script(cli.Shell.Zsh)\n    assert zsh.starts_with(\"#compdef pkgtool\")\n    let fish = script(cli.Shell.Fish)\n    assert fish.contains(\"complete -c 'pkgtool'\")\n    assert fish.contains(\"-a 'text json'\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

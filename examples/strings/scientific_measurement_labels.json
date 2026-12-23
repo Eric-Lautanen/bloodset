@@ -1,0 +1,11 @@
+{
+  "category": "strings",
+  "slug": "scientific_measurement_labels",
+  "title": "Format measurements in scientific and shortest form",
+  "difficulty": "intermediate",
+  "tags": ["strings", "float", "format", "stdlib"],
+  "prompt": "Use `std.text.fmt_f64_sci`, `std.text.push_f64_shortest`, and `std.text.push_f64_shortest_compact` to write `reading_label(value, decimals) -> str` returning `sci=<scientific> short=<shortest>` and `compact_reading(value) -> str`. Test documented tiny, large, and negative-zero values, and parse the shortest text back with `std.num.parse_f64`.",
+  "body": "pub fn reading_label(value: f64, decimals: u64) -> str {\n    let out = \"\"\n    out.push(\"sci=\")\n    out.push(std.text.fmt_f64_sci(value, decimals))\n    out.push(\" short=\")\n    out.push_f64_shortest(value)\n    out\n}\n\npub fn compact_reading(value: f64) -> str {\n    let out = \"\"\n    out.push_f64_shortest_compact(value)\n    out\n}\n\npub fn main() -> u8 {\n    if compact_reading(42.0) == \"42\"\n        && compact_reading(-0.0) == \"-0\"\n        && reading_label(-0.0, 2u64) == \"sci=-0.00e+00 short=-0.0\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"scientific labels use a lowercase exponent and padded digits\" {\n    let label = reading_label(2.0 / 3.0, 2u64)\n    assert label.starts_with(\"sci=6.67e-01 short=\")\n    assert reading_label(0.00125, 2u64) == \"sci=1.25e-03 short=0.00125\"\n}\n\ntest \"shortest and compact forms match documented cases\" {\n    assert compact_reading(42.0) == \"42\"\n    assert compact_reading(-0.0) == \"-0\"\n    assert compact_reading(1.5e-7) == \"1.5e-7\"\n}\n\ntest \"shortest text parses back to the same f64\" {\n    let label = reading_label(0.1, 2u64)\n    assert label.starts_with(\"sci=1.00e-01 short=0.1\")\n    let back = std.num.parse_f64(compact_reading(0.1)) ?? 0.0f64\n    assert back == 0.1f64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

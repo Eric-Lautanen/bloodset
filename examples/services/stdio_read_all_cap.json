@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "stdio_read_all_cap",
+  "title": "Read bounded stdin bytes under the capture layer",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "stdio",
+    "capture",
+    "bounds"
+  ],
+  "prompt": "Using `std.sys.Stdio.read_all_bytes`, write `collect_stdin(cap)` that reads all stdin into text under `Stdio.Capture`. Test exact-cap input, empty input with cap zero, overflow past the cap failing `IoKind.Invalid`, and invalid UTF-8 bytes failing conversion with `Malformed`.",
+  "body": "pub fn collect_stdin(cap: u64) -> str needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {\n    let data = std.sys.Stdio.read_all_bytes(cap)?\n    data.to_str()?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"abc\")\n        try {\n            collect_stdin(3u64)? == \"abc\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"read_all_bytes accepts exact capacity and consumes all input\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"hello\")\n        assert collect_stdin(5u64)? == \"hello\"\n        assert std.sys.Stdio.Capture.stdin_left() == 0u64\n    }\n}\n\ntest \"read_all_bytes rejects input above the cap with Invalid\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"hello world\")\n        let failed = try {\n            let _ = collect_stdin(5u64)?\n            false\n        } catch {\n            std.sys.IoError { kind: std.sys.IoKind.Invalid, .. } => true,\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        assert failed\n    }\n}\n\ntest \"read_all_bytes accepts zero cap only at EOF and rejects invalid UTF-8\" {\n    provide { std.sys.Stdio.Capture } {\n        assert collect_stdin(0u64)? == \"\"\n    }\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed([0xffu8])\n        let failed = try {\n            let _ = collect_stdin(1u64)?\n            false\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => true,\n        }\n        assert failed\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

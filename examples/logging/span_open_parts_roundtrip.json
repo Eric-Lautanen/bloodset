@@ -1,0 +1,11 @@
+{
+  "category": "logging",
+  "slug": "span_open_parts_roundtrip",
+  "title": "Round-trip low-level SpanOpen parts",
+  "difficulty": "intermediate",
+  "tags": ["logging", "span", "spi"],
+  "prompt": "Use `std.log.SpanOpen.new` and `SpanOpen.into_parts` to write `open_token(ctx, parent, start_ns)` and `close_token(token)`. Test that a sampled context, parent span id, and start timestamp survive the round trip, that a span without a parent keeps `None`, and that `SpanStatus` values can be compared.",
+  "body": "pub fn make_context(sampled: bool) -> std.log.SpanContext {\n    std.log.SpanContext {\n        trace_id: std.log.TraceId.from_u64s(0x1111u64, 0x2222u64),\n        span_id: std.log.SpanId.from_u64(0x3333u64),\n        flags: if sampled { 1u8 } else { 0u8 },\n    }\n}\n\npub fn open_token(ctx: std.log.SpanContext, parent: Option<std.log.SpanId>, start_ns: u64) -> std.log.SpanOpen {\n    std.log.SpanOpen.new(ctx, parent, start_ns)\n}\n\npub fn close_token(move open: std.log.SpanOpen) -> (std.log.SpanContext, Option<std.log.SpanId>, u64) {\n    std.log.SpanOpen.into_parts(move open)\n}\n\npub fn main() -> u8 {\n    let ctx = make_context(true)\n    let token = open_token(ctx, .Some(std.log.SpanId.from_u64(0x4444u64)), 500u64)\n    let (back, parent, start) = close_token(move token)\n    if back == ctx && parent is .Some && start == 500u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a parented span token preserves all parts\" {\n    let ctx = make_context(true)\n    let parent = std.log.SpanId.from_u64(0x4444u64)\n    let token = open_token(ctx, .Some(parent), 500u64)\n    let (back, got_parent, start) = close_token(move token)\n    assert back == ctx\n    assert got_parent == .Some(parent)\n    assert start == 500u64\n}\n\ntest \"a root span token keeps an absent parent\" {\n    let ctx = make_context(false)\n    let token = open_token(ctx, .None, 0u64)\n    let (back, parent, start) = close_token(move token)\n    assert back.is_sampled() == false\n    assert parent is .None\n    assert start == 0u64\n}\n\ntest \"span status values are distinct\" {\n    assert std.log.SpanStatus.Unset != std.log.SpanStatus.Ok\n    assert std.log.SpanStatus.Ok != std.log.SpanStatus.Error\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

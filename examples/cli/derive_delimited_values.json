@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "derive_delimited_values",
+  "title": "Split delimited CLI list options",
+  "difficulty": "intermediate",
+  "tags": ["cli", "derive", "lists"],
+  "prompt": "Using `@derive(cli.Command)`, write a `deploy` command with a repeatable `--tag` option of `Vec<str>` and a `--port` option of `Vec<u16>`, both with `delimiter: \",\"`. Test comma-separated values, repeated flags that append, empty input, and a malformed port that fails with `cli.Usage`.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"deploy\", about: \"Deploy tagged services\")\npub struct Args {\n    @cli.Command(long: \"tag\", delimiter: \",\", help: \"Comma-separated tags\")\n    tags: Vec<str>,\n    @cli.Command(long: \"port\", delimiter: \",\", help: \"Comma-separated ports\")\n    ports: Vec<u16>,\n}\n\npub fn main() -> u8 {\n    let parsed: Option<Args> = try {\n        Option.Some(cli.parse<Args>([\"--tag\", \"api,web\", \"--port\", \"80,443\"])?)\n    } catch {\n        cli.Usage { .. } => Option.None,\n    }\n    match parsed {\n        .Some(a) => if a.tags.len() == 2u64 && a.ports.len() == 2u64 { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"delimited flags append values in order\" {\n    let a: Args = cli.parse<Args>([\"--tag\", \"api,web\", \"--tag\", \"db\", \"--port\", \"80,443\"])?\n    assert a.tags == [\"api\", \"web\", \"db\"]\n    assert a.ports == [80u16, 443u16]\n}\n\ntest \"absent list flags decode to empty lists\" {\n    let a: Args = cli.parse<Args>([])?\n    assert a.tags.len() == 0u64\n    assert a.ports.len() == 0u64\n}\n\ntest \"a malformed port fails with a usage error\" {\n    let rejected: bool = try {\n        let _ = cli.parse<Args>([\"--port\", \"80,oops\"])?\n        false\n    } catch {\n        cli.Usage { .. } => true,\n    }\n    assert rejected\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

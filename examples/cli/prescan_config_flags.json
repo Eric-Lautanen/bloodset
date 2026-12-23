@@ -1,0 +1,11 @@
+{
+  "category": "cli",
+  "slug": "prescan_config_flags",
+  "title": "Count config flags with cli.prescan",
+  "difficulty": "intermediate",
+  "tags": ["cli", "prescan", "config"],
+  "prompt": "Using `@derive(cli.Command)`, write a `tool` command with `--config FILE` and `--no-config` flags marked `prescan: true`, plus a positional file list. Write `hits(args)` that returns `cli.prescan(cli.describe<Args>(\"tool\"), args).len()`. Test scanning before `--`, inline values, and value tokens that look like flags.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"tool\", about: \"Read config before acting\")\npub struct Args {\n    @cli.Command(long: \"config\", prescan: true, value_name: \"FILE\", help: \"Load a config file\")\n    config: Option<str>,\n    @cli.Command(long: \"no-config\", prescan: true, help: \"Skip config files\")\n    no_config: bool,\n    @cli.Command(positional: true, help: \"Files to process\")\n    files: Vec<str>,\n}\n\npriv fn hits(args: [str]) -> u64 {\n    cli.prescan(cli.describe<Args>(\"tool\"), args).len()\n}\n\npub fn main() -> u8 {\n    if hits([\"--config\", \"app.ini\"]) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"prescan counts config flags before the terminator\" {\n    assert hits([\"--config\", \"a.ini\", \"run\", \"--no-config\"]) == 2u64\n    assert hits([\"--config=app.ini\"]) == 1u64\n}\n\ntest \"prescan skips option values and text after double dash\" {\n    assert hits([\"--config\", \"--no-config\"]) == 1u64\n    assert hits([\"run\", \"--\", \"--config\", \"late.ini\"]) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

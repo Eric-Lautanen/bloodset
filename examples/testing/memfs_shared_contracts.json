@@ -1,0 +1,16 @@
+{
+  "category": "testing",
+  "slug": "memfs_shared_contracts",
+  "title": "Run copy, positional write, and lock contracts on MemFs",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "memfs",
+    "contract",
+    "filesystem"
+  ],
+  "prompt": "Run the shared MemFs contracts through `std.r#test.verify_copy_contract`, `verify_write_at_contract`, and `verify_range_lock_contract`. Put each contract in its own test under `provide { std.sys.MemFs }`, keep `main` as the library entry point, and cover all three contracts.",
+  "body": "pub fn main() -> u8 {\n    0u8\n}\n\ntest \"MemFs pass the shared copy contract\" {\n    provide { std.sys.MemFs } {\n        std.r#test.verify_copy_contract(\"\")?\n    }\n}\n\ntest \"MemFs pass the shared positional write contract\" {\n    provide { std.sys.MemFs } {\n        std.r#test.verify_write_at_contract(\"\")?\n    }\n}\n\ntest \"MemFs pass the shared byte-range lock contract\" {\n    provide { std.sys.MemFs } {\n        std.r#test.verify_range_lock_contract(\"\")?\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

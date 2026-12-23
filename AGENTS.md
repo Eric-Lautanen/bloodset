@@ -353,15 +353,15 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 3403 rows)
+## 5. Categories (46, 3505 rows)
 
 | category | focus | rows |
 |---|---|---|
 | `basics` | variables, functions, if/else, loops, match, tuples | 105
  |
-| `collections` | `Vec`, `Map`, `Set`, transforms | 97
+| `collections` | `Vec`, `Map`, `Set`, transforms | 105
  |
-| `strings` | chars/bytes, parsing, split/join, string ops | 98
+| `strings` | chars/bytes, parsing, split/join, string ops | 106
  |
 | `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 107
  |
@@ -373,7 +373,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 106
  |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 92
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 101
  |
 | `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 109
  |
@@ -385,35 +385,35 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 99
  |
-| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 87
+| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 96
  |
 | `sync` | `Mutex`, `Atomic`, `Channel` | 106
  |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 93
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 102
  |
-| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 96
+| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 105
  |
-| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 89
+| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 97
  |
 | `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 100
  |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 92
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 100
  |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 95
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 103
  |
 | `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 84
  |
 | `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 91
  |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 87
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 95
  |
 | `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 108
  |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 86
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 95
  |
 | `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 102
  |
-| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 98
+| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 107
  |
 | `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 101
  |
