@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "cuckoo_rollback_full",
+  "title": "Roll back a full Cuckoo filter insert",
+  "difficulty": "advanced",
+  "tags": [
+    "sketches",
+    "cuckoo",
+    "pkg/sketch",
+    "rollback"
+  ],
+  "prompt": "Using `pkg/sketch`, write `rollback_report()` that fills a small `Cuckoo.with_fingerprint` filter until `FilterFull`, checks that each failed insert leaves the serialized filter and length unchanged, and verifies every accepted key is still present. Test full-filter rollback and `clear` reuse.",
+  "body": "pub fn rollback_report() -> (u64, bool, bool) fails { sketch.Error } {\n    let filter = sketch.Cuckoo.with_fingerprint(32u64, .Bits16, 555u64)?\n    let accepted: Vec<u64> = []\n    let hit_full = false\n    let other_error = false\n    for key in 0u64..200u64 {\n        if hit_full || other_error {\n            break\n        }\n        let before_len = filter.len()\n        let before_wire = filter.to_bytes()\n        let attempt: Result<(), sketch.Error> = try {\n            filter.insert_u64(key)?\n        }\n        match attempt {\n            .Ok(_) => accepted.push(key),\n            .Err(sketch.Error.FilterFull) => {\n                if filter.len() != before_len || filter.to_bytes() != before_wire {\n                    other_error = true\n                }\n                hit_full = true\n            },\n            .Err(_) => other_error = true,\n        }\n    }\n    let accepted_len = accepted.len()\n    let missing = 0u64\n    for key in accepted {\n        if !filter.contains_u64(key) {\n            missing += 1u64\n        }\n    }\n    let ok = hit_full && missing == 0u64 && filter.len() == accepted_len && !other_error\n    (filter.len(), ok, other_error)\n}\n\npub fn main() -> u8 {\n    let report: (u64, bool, bool) = rollback_report() ?? (0u64, false, true)\n    if report.0 > 0u64 && report.0 < 200u64 && report.1 && !report.2 { 0u8 } else { 1u8 }\n}\n\ntest \"a full cuckoo filter rolls back and keeps earlier keys\" {\n    let report = rollback_report()?\n    assert report.0 > 0u64 && report.0 < 200u64\n    assert report.1\n    assert !report.2\n}\n\ntest \"clearing a cuckoo filter allows reuse\" {\n    let filter = sketch.Cuckoo.with_fingerprint(16u64, .Bits8, 3u64)?\n    filter.insert_u64(1u64)?\n    filter.insert_bytes(\"alpha\")?\n    assert !filter.is_empty()\n    filter.clear()\n    assert filter.is_empty()\n    assert filter.len() == 0u64\n    assert !filter.contains_u64(1u64)\n    assert !filter.contains_bytes(\"alpha\")\n    filter.insert_u64(9u64)?\n    assert filter.contains_u64(9u64)\n    assert filter.len() == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_byte_rank_table",
+  "title": "Rank bytes for fuzzy prefilter skipping",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "ranking"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `rank_report()` returning `byte_skip_rank` values for rare, uppercase, delimiter, digit, and folded letters. Test the folding rank bonus, rare versus common letters, delimiter rank, and non-ASCII byte handling.",
+  "body": "pub fn rank_report() -> (u8, u8, u8, u8, u8) {\n    (fuzzy.byte_skip_rank('q', fuzzy.CaseFold.Sensitive), fuzzy.byte_skip_rank('Q', fuzzy.CaseFold.Fold), fuzzy.byte_skip_rank('Q', fuzzy.CaseFold.Sensitive), fuzzy.byte_skip_rank('/', fuzzy.CaseFold.Fold), fuzzy.byte_skip_rank('5', fuzzy.CaseFold.Fold))\n}\n\npub fn main() -> u8 {\n    let r = rank_report()\n    if r.0 == 6u8 && r.1 == 11u8 && r.2 == 4u8 && r.3 == 60u8 && r.4 == 36u8 { 0u8 } else { 1u8 }\n}\n\ntest \"folding adds the mismatch rank to lowercase letters\" {\n    assert fuzzy.byte_skip_rank('k', fuzzy.CaseFold.Fold) == 17u8\n    assert fuzzy.byte_skip_rank('K', fuzzy.CaseFold.Fold) == 17u8\n    assert fuzzy.byte_skip_rank('K', fuzzy.CaseFold.Sensitive) == 4u8\n}\n\ntest \"rare letters rank below common letters\" {\n    assert fuzzy.byte_skip_rank('q', fuzzy.CaseFold.Sensitive) == 6u8\n    assert fuzzy.byte_skip_rank('e', fuzzy.CaseFold.Sensitive) == 40u8\n    assert fuzzy.byte_skip_rank('q', fuzzy.CaseFold.Sensitive) < fuzzy.byte_skip_rank('e', fuzzy.CaseFold.Sensitive)\n}\n\ntest \"delimiters, digits, and high bytes have distinct ranks\" {\n    assert fuzzy.byte_skip_rank('/', fuzzy.CaseFold.Fold) == 60u8\n    assert fuzzy.byte_skip_rank('_', fuzzy.CaseFold.Fold) == 60u8\n    assert fuzzy.byte_skip_rank('5', fuzzy.CaseFold.Fold) == 36u8\n    assert fuzzy.byte_skip_rank(0xC3u8, fuzzy.CaseFold.Fold) == 2u8\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

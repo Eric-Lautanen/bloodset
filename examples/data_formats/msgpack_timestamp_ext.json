@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "msgpack_timestamp_ext",
+  "title": "Round-trip MessagePack timestamps and extensions",
+  "difficulty": "advanced",
+  "tags": [
+    "data_formats",
+    "msgpack",
+    "timestamp"
+  ],
+  "prompt": "Using `pkg/msgpack`, write `timestamp_roundtrip(seconds, nanos)` that writes a one-entry map with key `ts` and `Writer.write_timestamp`, then reads it back with `Reader.read_timestamp` and `expect_end`, returning seconds, nanos, and whether key and map length matched. Test normal, negative, and invalid nanos, and `Doc.as_timestamp` lookup.",
+  "body": "pub fn timestamp_roundtrip(seconds: i64, nanos: u32) -> (i64, u32, bool) fails { msgpack.Error } {\n    let ts = msgpack.Timestamp.new(seconds, nanos)?\n    let w = msgpack.Writer.with_capacity(64u64)\n    w.write_map_len(1u32)\n    w.write_str(\"ts\")?\n    w.write_timestamp(ts)\n    let wire = w.finish()\n    let r = msgpack.Reader.new(wire.view_of())?\n    let len = r.read_map_len()?\n    let key = r.read_str()?\n    let got = r.read_timestamp()?\n    r.expect_end()?\n    (got.seconds(), got.nanoseconds(), len == 1u32 && key == \"ts\")\n}\n\npub fn main() -> u8 {\n    let got = timestamp_roundtrip(1_700_000_000i64, 123_456_789u32) ?? (0i64, 0u32, false)\n    if got.0 == 1_700_000_000i64 && got.1 == 123_456_789u32 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"timestamp with nanoseconds round-trips through reader\" {\n    let got = timestamp_roundtrip(1_700_000_000i64, 123_456_789u32)?\n    assert got.0 == 1_700_000_000i64\n    assert got.1 == 123_456_789u32\n    assert got.2\n}\n\ntest \"negative timestamp and zero nanos round-trip\" {\n    let got = timestamp_roundtrip(-1i64, 500_000_000u32)?\n    assert got.0 == -1i64 && got.1 == 500_000_000u32 && got.2\n    let whole = timestamp_roundtrip(1_700_000_000i64, 0u32)?\n    assert whole.0 == 1_700_000_000i64 && whole.1 == 0u32 && whole.2\n}\n\ntest \"invalid nanoseconds are rejected\" {\n    let bad: bool = try {\n        let _ = msgpack.Timestamp.new(0i64, 1_000_000_000u32)?\n        false\n    } catch {\n        msgpack.Error { .. } => true,\n    }\n    assert bad\n}\n\ntest \"Doc exposes timestamp field as timestamp\" {\n    let ts = msgpack.Timestamp.new(1_700_000_000i64, 123_456_789u32)?\n    let w = msgpack.Writer.with_capacity(64u64)\n    w.write_map_len(1u32)\n    w.write_str(\"when\")?\n    w.write_timestamp(ts)\n    let wire = w.finish()\n    let doc = msgpack.Doc.decode(wire.view_of())?\n    let root = doc.root()\n    let ok = match doc.get(root, \"when\") {\n        .Some(node) => doc.as_timestamp(node) == Option.Some(ts),\n        .None => false,\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"msgpack\", source: .Blood }]"
+}

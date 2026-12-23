@@ -1,0 +1,15 @@
+{
+  "category": "unicode_text",
+  "slug": "char_index_offsets",
+  "title": "Map UTF-8 byte offsets while scanning scalars",
+  "difficulty": "beginner",
+  "tags": [
+    "unicode_text",
+    "utf8",
+    "char_indices",
+    "std.text"
+  ],
+  "prompt": "Write `scan_text(text)` that walks `text.char_indices()` and returns both the byte offset list and scalar code list, plus `scalar_count(text)` using `std.text.char_count`. Test mixed ASCII and emoji, empty text, and that every reported offset is a character boundary.",
+  "body": "pub fn scan_text(text: str) -> (Vec<u64>, Vec<u32>) {\n    let offsets: Vec<u64> = []\n    let codes: Vec<u32> = []\n    for (i, c) in text.char_indices() {\n        let cp: u32 = c\n        offsets.push(i)\n        codes.push(cp)\n    }\n    (offsets, codes)\n}\n\npub fn scalar_count(text: str) -> u64 {\n    std.text.char_count(text)\n}\n\npub fn main() -> u8 {\n    let text = \"a\\u{20ac}\\u{1f525}\"\n    let scan = scan_text(text)\n    if scalar_count(text) == 3u64\n        && text.len == 8u64\n        && scan.0 == [0u64, 1u64, 4u64]\n        && scan.1 == [97u32, 8364u32, 128293u32] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"mixed ASCII and emoji report byte offsets and scalars\" {\n    let scan = scan_text(\"a\\u{20ac}\\u{1f525}\")\n    assert scan.0.len() == 3u64\n    assert scan.0[0u64] == 0u64 && scan.0[1u64] == 1u64 && scan.0[2u64] == 4u64\n    assert scan.1[0u64] == 97u32 && scan.1[1u64] == 8364u32 && scan.1[2u64] == 128293u32\n}\n\ntest \"every offset is a character boundary\" {\n    let text = \"λx\\u{301}\\u{1f525}\"\n    let scan = scan_text(text)\n    let i = 0u64\n    while i < scan.0.len() {\n        let off = scan.0[i]\n        assert off < text.len\n        assert text.is_char_boundary(off)\n        assert std.text.scalar_at(text, off) == scan.1[i]\n        i += 1u64\n    }\n    assert scalar_count(text) == scan.0.len()\n}\n\ntest \"empty text scans to empty lists\" {\n    let scan = scan_text(\"\")\n    assert scan.0.len() == 0u64 && scan.1.len() == 0u64\n    assert scalar_count(\"\") == 0u64\n}\n",
+  "manifest": ""
+}

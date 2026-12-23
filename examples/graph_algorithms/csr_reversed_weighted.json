@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "csr_reversed_weighted",
+  "title": "Reverse a weighted CSR graph and inspect edges",
+  "difficulty": "intermediate",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "csr",
+    "reversed"
+  ],
+  "prompt": "Using `pkg/graph`, write `reverse_summary()` that builds a weighted `CsrDiGraph`, reverses it with `reversed`, and checks reverse edges, outgoing degree of node 2, and the cheapest route from 2 to 0. Return booleans, cost, path length, and reversed weight sum. Test edge direction and weights.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn build() -> graph.CsrDiGraph<(), u64> fails { graph.Error } {\n    let edges: Vec<(graph.NodeId, graph.NodeId, u64)> = [\n        (nid(0u64), nid(1u64), 3u64),\n        (nid(1u64), nid(2u64), 4u64),\n        (nid(0u64), nid(2u64), 10u64),\n    ]\n    graph.CsrDiGraph.from_weighted_edges<u64>(3u64, edges.view_of())?\n}\n\npub fn reverse_summary() -> (bool, bool, bool, u64, Option<u64>, u64, u64) fails { graph.Error } {\n    let original = build()?\n    let rev = original.reversed()\n    let weight_sum = 0u64\n    for w in rev.edge_weights_of(nid(2u64))? {\n        weight_sum += w\n    }\n    let cost: Option<u64> = match rev.dijkstra_u64_to(nid(2u64), nid(0u64))? {\n        .Some(path) => Option.Some(path.cost),\n        .None => Option.None,\n    }\n    let hops: u64 = match rev.dijkstra_u64_to(nid(2u64), nid(0u64))? {\n        .Some(path) => path.nodes.len(),\n        .None => 0u64,\n    }\n    (\n        rev.contains_edge(nid(1u64), nid(0u64)),\n        rev.contains_edge(nid(2u64), nid(1u64)),\n        rev.contains_edge(nid(0u64), nid(2u64)),\n        rev.out_degree(nid(2u64))?,\n        cost,\n        hops,\n        weight_sum,\n    )\n}\n\npub fn main() -> u8 {\n    let got = reverse_summary() ?? (false, false, true, 0u64, Option.None, 0u64, 0u64)\n    if got.0 && got.1 && !got.2 && got.3 == 2u64 && got.4 == Option.Some(7u64) && got.5 == 3u64 && got.6 == 14u64 { 0u8 } else { 1u8 }\n}\n\ntest \"reversed CSR edges point the other way with the same weights\" {\n    let g = build()?\n    let rev = g.reversed()\n    assert rev.contains_edge(nid(1u64), nid(0u64))\n    assert rev.contains_edge(nid(2u64), nid(1u64))\n    assert !rev.contains_edge(nid(0u64), nid(1u64))\n    assert rev.edge_count() == 3u64\n    assert rev.out_degree(nid(2u64))? == 2u64\n}\n\ntest \"shortest route uses the reversed two-step path\" {\n    let g = build()?\n    let rev = g.reversed()\n    let path = match rev.dijkstra_u64_to(nid(2u64), nid(0u64))? {\n        .Some(p) => p,\n        .None => return assert false,\n    }\n    assert path.cost == 7u64\n    assert path.nodes.len() == 3u64\n    assert path.nodes[0u64] == nid(2u64)\n    assert path.nodes[2u64] == nid(0u64)\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

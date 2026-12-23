@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_nan_bounds_compare",
+  "title": "NaN-skipping versus propagating f32 bounds",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "nan",
+    "min_max"
+  ],
+  "prompt": "Write `loose_min`/`loose_max` using `std.f32.min`/`std.f32.max` and `strict_min`/`strict_max` using `std.f32.minimum`/`std.f32.maximum`. Test NaN on either side: loose bounds keep the number, strict bounds return NaN; check signed-zero bits and ordinary ordering.",
+  "body": "pub fn loose_min(a: f32, b: f32) -> f32 {\n    std.f32.min(a, b)\n}\n\npub fn loose_max(a: f32, b: f32) -> f32 {\n    std.f32.max(a, b)\n}\n\npub fn strict_min(a: f32, b: f32) -> f32 {\n    std.f32.minimum(a, b)\n}\n\npub fn strict_max(a: f32, b: f32) -> f32 {\n    std.f32.maximum(a, b)\n}\n\npub fn main() -> u8 {\n    let nan = std.f32.NAN\n    if loose_min(1.0f32, nan) == 1.0f32 && loose_max(nan, 2.0f32) == 2.0f32 && std.f32.is_nan(strict_min(1.0f32, nan)) && std.f32.is_nan(strict_max(nan, 2.0f32)) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"loose bounds skip NaN and strict bounds propagate it\" {\n    let nan = std.f32.NAN\n    assert loose_min(nan, 3.0f32) == 3.0f32\n    assert loose_min(3.0f32, nan) == 3.0f32\n    assert loose_max(nan, 3.0f32) == 3.0f32\n    assert loose_max(3.0f32, nan) == 3.0f32\n    assert std.f32.is_nan(strict_min(nan, 3.0f32))\n    assert std.f32.is_nan(strict_min(3.0f32, nan))\n    assert std.f32.is_nan(strict_max(nan, 3.0f32))\n    assert std.f32.is_nan(strict_max(3.0f32, nan))\n    assert loose_min(-1.0f32, 4.0f32) == -1.0f32 && loose_max(-1.0f32, 4.0f32) == 4.0f32\n}\n\ntest \"signed zero follows the bound operation\" {\n    let pos = 0.0f32\n    let neg = -0.0f32\n    assert std.f32.to_bits(loose_min(pos, neg)) == 0x8000_0000u32\n    assert std.f32.to_bits(loose_max(pos, neg)) == 0u32\n    assert std.f32.to_bits(strict_min(pos, neg)) == 0x8000_0000u32\n    assert std.f32.to_bits(strict_max(pos, neg)) == 0u32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

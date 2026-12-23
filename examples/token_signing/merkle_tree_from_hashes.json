@@ -1,0 +1,16 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_tree_from_hashes",
+  "title": "Build Merkle trees from precomputed leaf digests",
+  "difficulty": "intermediate",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "tree"
+  ],
+  "prompt": "Using `pkg/merkle`, write `from_hash_parity()` that computes leaf digests for a three-leaf SHA-256 tree and rebuilds it with `Tree.from_leaf_hashes`, checking length, root parity, and the empty-tree root. Test leaf ordering changes roots and an empty digest list builds an empty tree.",
+  "body": "pub fn from_hash_parity() -> (bool, bool, bool) {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    let hashes: Vec<merkle.Digest> = []\n    let i = 0u64\n    while i < tree.len() {\n        hashes.push(tree.leaf_hash(i) ?? merkle.Digest.zero())\n        i += 1u64\n    }\n    let built = merkle.Tree.from_leaf_hashes(.Sha256, hashes)\n    let empty: Vec<merkle.Digest> = []\n    let empty_tree = merkle.Tree.from_leaf_hashes(.Sha256, empty)\n    (built.len() == tree.len(), built.root() == tree.root(), empty_tree.is_empty() && empty_tree.root() == merkle.HashAlg.Sha256.empty_root())\n}\n\npub fn main() -> u8 {\n    if from_hash_parity() == (true, true, true) { 0u8 } else { 1u8 }\n}\n\ntest \"rebuilt tree matches source tree root and length\" {\n    assert from_hash_parity() == (true, true, true)\n}\n\ntest \"swapping precomputed leaf hashes changes the root\" {\n    let alg = merkle.HashAlg.Sha256\n    let a = alg.hash_leaf(\"a\")\n    let b = alg.hash_leaf(\"b\")\n    let forward: Vec<merkle.Digest> = [a, b]\n    let reverse: Vec<merkle.Digest> = [b, a]\n    let first = merkle.Tree.from_leaf_hashes(.Sha256, forward)\n    let second = merkle.Tree.from_leaf_hashes(.Sha256, reverse)\n    assert first.root() != second.root()\n}\n\ntest \"empty digest list builds an empty tree\" {\n    let empty: Vec<merkle.Digest> = []\n    let tree = merkle.Tree.from_leaf_hashes(.Blake3, empty)\n    assert tree.is_empty()\n    assert tree.len() == 0u64\n    assert tree.root() == merkle.HashAlg.Blake3.empty_root()\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

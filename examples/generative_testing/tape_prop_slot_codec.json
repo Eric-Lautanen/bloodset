@@ -1,0 +1,15 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_prop_slot_codec",
+  "title": "Encode and validate property progress slots",
+  "difficulty": "advanced",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "prop_slot",
+    "codec"
+  ],
+  "prompt": "Write `slot_roundtrip()` using `std.tape.PropSlot`, `prop_slot_encode`, and `prop_slot_decode` to encode and decode both active and done slots. Also write `bad_checksum_offset()` that flips one checksum bit and returns the decode error offset. Test round trips, checksum rejection, and short input rejection.",
+  "body": "priv fn active_slot() -> std.tape.PropSlot {\n    std.tape.PropSlot {\n        kind: std.tape.PropSlotKind.Active,\n        zero_probe: true,\n        nonce: 7u64,\n        trial: 3u64,\n        seed: 42u64,\n        accepted: 5u64,\n        rejected: 2u64,\n    }\n}\n\npub fn slot_roundtrip() -> (bool, u64) fails { std.Malformed } {\n    let slot = active_slot()\n    let raw = std.tape.prop_slot_encode(slot)\n    let back = std.tape.prop_slot_decode(raw)?\n    let done = std.tape.PropSlot {\n        kind: std.tape.PropSlotKind.Done,\n        nonce: 1u64,\n        trial: 2u64,\n        seed: 3u64,\n        accepted: 4u64,\n        rejected: 5u64,\n    }\n    let done_raw = std.tape.prop_slot_encode(done)\n    let done_back = std.tape.prop_slot_decode(done_raw)?\n    (back == slot && done_back == done && raw.len == std.tape.PROP_SLOT_BYTES, raw.len)\n}\n\npub fn bad_checksum_offset() -> u64 {\n    let raw: [u8; 64] = std.tape.prop_slot_encode(active_slot())\n    raw[56u64] = raw[56u64] ^ 1u8\n    let outcome: Result<std.tape.PropSlot, std.Malformed> = try { std.tape.prop_slot_decode(raw)? }\n    match outcome {\n        .Ok(_) => 999u64,\n        .Err(std.Malformed { at }) => at,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = slot_roundtrip() ?? (false, 0u64)\n    if ok == (true, 64u64) && bad_checksum_offset() == 56u64 { 0u8 } else { 1u8 }\n}\n\ntest \"active and done slots round-trip in 64 bytes\" {\n    assert slot_roundtrip()? == (true, 64u64)\n}\n\ntest \"tampered checksum fails at the checksum offset\" {\n    assert bad_checksum_offset() == 56u64\n}\n\ntest \"truncated slot input fails at offset zero\" {\n    let short: [u8] = [0u8, 0u8, 0u8, 0u8]\n    let outcome: Result<std.tape.PropSlot, std.Malformed> = try { std.tape.prop_slot_decode(short)? }\n    assert outcome is .Err(std.Malformed { at: 0u64 })\n}\n",
+  "manifest": ""
+}

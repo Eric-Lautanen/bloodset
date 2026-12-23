@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "ipv4_supernet_subnet_views",
+  "title": "List covering and nested IPv4 routes",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "ipv4",
+    "routes"
+  ],
+  "prompt": "Using `pkg/trie`, write `route_views(cidr)` over an `Ipv4Table<u64>` that returns values from `for_each_supernet` and `for_each_subnet` for the parsed network. Test a /16 with covering and nested routes, a /24 leaf, and an unrelated network.",
+  "body": "priv fn table() -> trie.Ipv4Table<u64> fails { trie.Error } {\n    let t: trie.Ipv4Table<u64> = trie.Ipv4Table.new()\n    t.insert(trie.Ipv4Net.parse(\"10.0.0.0/8\")?, 8u64)\n    t.insert(trie.Ipv4Net.parse(\"10.1.0.0/16\")?, 16u64)\n    t.insert(trie.Ipv4Net.parse(\"10.1.2.0/24\")?, 24u64)\n    t.insert(trie.Ipv4Net.parse(\"192.0.2.0/24\")?, 99u64)\n    t\n}\n\npub fn route_views(cidr: str) -> (Vec<u64>, Vec<u64>) fails { trie.Error } {\n    let t = table()?\n    let net = trie.Ipv4Net.parse(cidr)?\n    let supers: Vec<u64> = []\n    t.for_each_supernet(net, |_n: trie.Ipv4Net, value: u64| {\n        supers.push(value)\n    })\n    let subs: Vec<u64> = []\n    t.for_each_subnet(net, |_n: trie.Ipv4Net, value: u64| {\n        subs.push(value)\n    })\n    (supers, subs)\n}\n\npub fn main() -> u8 {\n    let got = route_views(\"10.1.0.0/16\") ?? (Vec.new<u64>(), Vec.new<u64>())\n    if got.0 == [8u64, 16u64] && got.1 == [16u64, 24u64] { 0u8 } else { 1u8 }\n}\n\ntest \"covering routes run shortest to longest\" {\n    let got = route_views(\"10.1.2.0/24\")?\n    assert got.0 == [8u64, 16u64, 24u64]\n    assert got.1 == [24u64]\n}\n\ntest \"root prefix includes every nested IPv4 route\" {\n    let got = route_views(\"10.0.0.0/8\")?\n    assert got.0 == [8u64]\n    assert got.1 == [8u64, 16u64, 24u64]\n}\n\ntest \"unrelated network matches only its own route\" {\n    let got = route_views(\"203.0.113.0/24\")?\n    assert got.0.len() == 0u64\n    assert got.1.len() == 0u64\n    let other = route_views(\"192.0.2.0/24\")?\n    assert other.0 == [99u64]\n    assert other.1 == [99u64]\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

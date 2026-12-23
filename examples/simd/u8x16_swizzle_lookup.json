@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u8x16_swizzle_lookup",
+  "title": "Look up nibbles in a SIMD byte table",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u8x16",
+    "swizzle",
+    "lookup"
+  ],
+  "prompt": "Write `lookup_nibbles(table: [u8; 16], values: [u8; 16]) -> [u8; 16]` using `std.simd.u8x16.swizzle` so each value selects a table byte, with any index >= 16 returning 0. Test an in-range table lookup, out-of-range indices, and permuting a table with a reversed index vector.",
+  "body": "pub fn lookup_nibbles(table: [u8; 16], values: [u8; 16]) -> [u8; 16] {\n    let t: simd<u8, 16> = std.simd.u8x16.from_array(table)\n    let i: simd<u8, 16> = std.simd.u8x16.from_array(values)\n    t.swizzle(i).to_array()\n}\n\npub fn main() -> u8 {\n    let table: [u8; 16] = [48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 65u8, 66u8, 67u8, 68u8, 69u8, 70u8]\n    let values: [u8; 16] = [0u8, 15u8, 16u8, 255u8, 3u8, 7u8, 9u8, 11u8, 13u8, 2u8, 4u8, 6u8, 8u8, 10u8, 12u8, 14u8]\n    let got = lookup_nibbles(table, values)\n    if got[0u64] == 48u8 && got[1u64] == 70u8 && got[2u64] == 0u8 && got[3u64] == 0u8 && got[4u64] == 51u8 { 0u8 } else { 1u8 }\n}\n\ntest \"in-range indices pick table bytes and out-of-range become zero\" {\n    let table: [u8; 16] = [0u8, 11u8, 22u8, 33u8, 44u8, 55u8, 66u8, 77u8, 88u8, 99u8, 110u8, 121u8, 132u8, 143u8, 154u8, 165u8]\n    let values: [u8; 16] = [0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 16u8, 17u8, 128u8, 255u8, 15u8, 14u8, 13u8, 12u8]\n    let got = lookup_nibbles(table, values)\n    assert got[0u64] == 0u8 && got[7u64] == 77u8\n    assert got[8u64] == 0u8 && got[9u64] == 0u8 && got[10u64] == 0u8 && got[11u64] == 0u8\n    assert got[15u64] == 132u8\n}\n\ntest \"reversed index vector reverses a table\" {\n    let table: [u8; 16] = [10u8, 20u8, 30u8, 40u8, 50u8, 60u8, 70u8, 80u8, 90u8, 100u8, 110u8, 120u8, 130u8, 140u8, 150u8, 160u8]\n    let rev: [u8; 16] = [15u8, 14u8, 13u8, 12u8, 11u8, 10u8, 9u8, 8u8, 7u8, 6u8, 5u8, 4u8, 3u8, 2u8, 1u8, 0u8]\n    let got = lookup_nibbles(table, rev)\n    assert got[0u64] == 160u8 && got[1u64] == 150u8 && got[14u64] == 20u8 && got[15u64] == 10u8\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

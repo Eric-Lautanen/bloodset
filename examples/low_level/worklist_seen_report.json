@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "worklist_seen_report",
+  "title": "Track queued and seen ids with std.Worklist",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "worklist",
+    "seen"
+  ],
+  "prompt": "Using `std.Worklist.with_capacity`, `push`, `mark_seen`, `has_seen`, `seen_len`, `len`, and `clear`, write `seen_report(ids, extra)` that returns queued count, unique seen count, whether `extra` was newly marked, and after-mark plus cleared seen counts. Test duplicate pushes, `mark_seen` without queueing, and clear reuse.",
+  "body": "pub fn seen_report(ids: [u64], extra: u64) -> (u64, u64, bool, u64) {\n    let w = std.Worklist.with_capacity(4u64)\n    for id in ids {\n        let _ = w.push(id)\n    }\n    let queued = w.len()\n    let unique = w.seen_len()\n    let marked = w.mark_seen(extra)\n    let after_mark = w.seen_len()\n    let has_extra = w.has_seen(extra)\n    w.clear()\n    let cleared = w.seen_len()\n    (queued, unique, marked && has_extra, after_mark + cleared)\n}\n\npub fn main() -> u8 {\n    let got = seen_report([4u64, 4, 9, 1], 7u64)\n    if got == (3u64, 3u64, true, 4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"duplicate pushes are ignored and mark_seen extends seen set\" {\n    let got = seen_report([4u64, 4, 9, 1], 7u64)\n    assert got.0 == 3u64 && got.1 == 3u64\n    assert got.2\n    assert got.3 == 4u64\n}\n\ntest \"mark_seen prevents later push and clear resets state\" {\n    let w = std.Worklist.with_capacity(2u64)\n    assert w.mark_seen(5u64)\n    assert !w.mark_seen(5u64)\n    assert !w.push(5u64)\n    assert w.has_seen(5u64)\n    assert w.is_empty() && w.len() == 0u64 && w.seen_len() == 1u64\n    w.clear()\n    assert w.seen_len() == 0u64 && !w.has_seen(5u64)\n    assert w.push(5u64)\n}\n\ntest \"draining queue preserves seen entries\" {\n    let w = std.Worklist.with_capacity(4u64)\n    assert w.push(10u64) && w.push(20u64)\n    assert !w.push(10u64)\n    assert w.pop() == Option.Some(10u64)\n    assert w.pop() == Option.Some(20u64)\n    assert w.pop() is .None\n    assert w.seen_len() == 2u64 && w.has_seen(10u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

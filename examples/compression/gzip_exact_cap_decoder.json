@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "gzip_exact_cap_decoder",
+  "title": "Check gzip decoder output cap boundaries",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "gzip",
+    "cap"
+  ],
+  "prompt": "Using `std.compress.gzip`, write `decode_with_cap(packed, max_out)` that uses `Decoder.with_options(Options { max_out })`, pushes the stream, drains output, finishes, and returns `Result<Vec<u8>, gzip.Error>`. Test an exact cap succeeds, one byte short returns `OutputTooLarge`, and a larger cap succeeds.",
+  "body": "pub fn decode_with_cap(packed: [u8], max_out: u64) -> Result<Vec<u8>, std.compress.gzip.Error> {\n    let d = std.compress.gzip.Decoder.with_options(std.compress.gzip.Options { max_out })\n    let out: Vec<u8> = []\n    let outcome: Result<Vec<u8>, std.compress.gzip.Error> = try {\n        let (_, made) = d.push_bounded(packed, max_out, mut out)?\n        let _ = made\n        while true {\n            let (_, more) = d.push_bounded(packed[0..0], max_out, mut out)?\n            if more == 0u64 { break }\n        }\n        let _ = d.finish(mut out)?\n        Result.Ok(out)\n    } catch {\n        e => Result.Err(e)\n    }\n    outcome\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"gzip cap check payload\")\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let ok = match decode_with_cap(packed.view_of(), raw.len()) {\n        .Ok(bytes) => std.bytes.eq(bytes.view_of(), raw.view_of()),\n        .Err(_) => false,\n    }\n    let refused = match decode_with_cap(packed.view_of(), raw.len() - 1u64) {\n        .Err(std.compress.gzip.Error.OutputTooLarge) => true,\n        _ => false,\n    }\n    if ok && refused { 0u8 } else { 1u8 }\n}\n\ntest \"exact cap decodes payload\" {\n    let raw = std.bytes.of_str(\"exact gzip output cap\")\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let got = match decode_with_cap(packed.view_of(), raw.len()) {\n        .Ok(bytes) => bytes,\n        .Err(_) => { assert false; Vec.new<u8>() },\n    }\n    assert std.bytes.eq(got.view_of(), raw.view_of())\n}\n\ntest \"cap one byte short rejects OutputTooLarge\" {\n    let raw = std.bytes.of_str(\"short cap\")\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let refused = match decode_with_cap(packed.view_of(), raw.len() - 1u64) {\n        .Err(std.compress.gzip.Error.OutputTooLarge) => true,\n        _ => false,\n    }\n    assert refused\n}\n\ntest \"cap above output decodes payload\" {\n    let raw = std.bytes.of_str(\"roomy cap\")\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let got = match decode_with_cap(packed.view_of(), 1024u64) {\n        .Ok(bytes) => bytes,\n        .Err(_) => { assert false; Vec.new<u8>() },\n    }\n    assert std.bytes.eq(got.view_of(), raw.view_of())\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

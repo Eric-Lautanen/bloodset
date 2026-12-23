@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "kll_merge_and_nan",
+  "title": "Merge KLL streams and skip NaN values",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "kll",
+    "pkg/sketch",
+    "merge"
+  ],
+  "prompt": "Using `pkg/sketch`, write `merge_report()` that adds values 1..50 to one `Kll` and 51..100 plus NaN to another, merges them, and returns counts, minimum, maximum, and median. Test NaN ignoring and merged bounds.",
+  "body": "pub fn merge_report() -> (u64, u64, f64, f64, f64) fails { sketch.Error } {\n    let a = sketch.Kll.new(64u16, 7u64)?\n    let b = sketch.Kll.new(64u16, 7u64)?\n    let low: Vec<f64> = []\n    let i = 1u64\n    while i <= 50u64 {\n        low.push(i.to_f64())\n        i += 1u64\n    }\n    a.add_slice(low)?\n    let high: Vec<f64> = []\n    let j = 51u64\n    while j <= 100u64 {\n        high.push(j.to_f64())\n        j += 1u64\n    }\n    b.add_slice(high)?\n    b.add(std.f64.NAN)?\n    let b_count = b.count()\n    a.merge(b)?\n    (b_count, a.count(), a.min()?, a.max()?, a.quantile(0.5)?)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, f64, f64, f64) = merge_report() ?? (0u64, 0u64, -1.0, -1.0, -1.0)\n    if got.0 == 50u64 && got.1 == 100u64 && got.2 == 1.0 && got.3 == 100.0 && got.4 >= 49.0 && got.4 <= 52.0 { 0u8 } else { 1u8 }\n}\n\ntest \"NaN additions are ignored\" {\n    let s = sketch.Kll.new(32u16, 1u64)?\n    s.add(std.f64.NAN)?\n    assert s.is_empty()\n    assert s.count() == 0u64\n    s.add(5.0)?\n    s.add(std.f64.NAN)?\n    assert s.count() == 1u64\n    assert s.min()? == 5.0\n    assert s.max()? == 5.0\n}\n\ntest \"merge combines counts bounds and median\" {\n    let report = merge_report()?\n    assert report.0 == 50u64\n    assert report.1 == 100u64\n    assert report.2 == 1.0\n    assert report.3 == 100.0\n    assert report.4 >= 49.0 && report.4 <= 52.0\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

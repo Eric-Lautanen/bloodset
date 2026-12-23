@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "rational_div_rem_euclid",
+  "title": "Divide fractions with quotient and Euclidean remainder",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "rational",
+    "pkg/rational",
+    "division"
+  ],
+  "prompt": "Using `pkg/rational`, write `division_report()` for `-7/2` divided by `3/2` that checks truncating `div_rem`, `rem`, and `div_euclid` quotients and remainders. Test truncating division keeps the dividend sign and Euclidean division returns a non-negative remainder.",
+  "body": "pub fn division_report() -> (bool, str, bool, str) fails { std.DivByZero } {\n    let a = rational.Rational.from_ratio(-7i64, 2i64)?\n    let b = rational.Rational.from_ratio(3i64, 2i64)?\n    let (q_trunc, r_trunc) = a.div_rem(b)?\n    let (q_euclid, r_euclid) = a.div_euclid(b)?\n    let trunc_ok = q_trunc == std.bigint.BigInt.from_i64(-2i64) && r_trunc == rational.Rational.from_ratio(-1i64, 2i64)? && a.rem(b)? == r_trunc\n    let euclid_ok = q_euclid == std.bigint.BigInt.from_i64(-3i64) && r_euclid == rational.Rational.from_i64(1i64) && r_euclid.is_pos()\n    (trunc_ok, r_trunc.to_str(), euclid_ok, r_euclid.to_str())\n}\n\npub fn main() -> u8 {\n    let got: (bool, str, bool, str) = division_report() ?? (false, \"\", false, \"\")\n    if got.0 && got.1 == \"-1/2\" && got.2 && got.3 == \"1\" { 0u8 } else { 1u8 }\n}\n\ntest \"truncating division keeps the dividend sign\" {\n    let a = rational.Rational.from_ratio(-7i64, 2i64)?\n    let b = rational.Rational.from_ratio(3i64, 2i64)?\n    let (q, r) = a.div_rem(b)?\n    assert q == std.bigint.BigInt.from_i64(-2i64)\n    assert r == rational.Rational.from_ratio(-1i64, 2i64)?\n    assert a.rem(b)? == r\n    let positive = rational.Rational.from_ratio(7i64, 2i64)?\n    let (qp, rp) = positive.div_rem(b)?\n    assert qp == std.bigint.BigInt.from_i64(2i64)\n    assert rp == rational.Rational.from_ratio(1i64, 2i64)?\n}\n\ntest \"Euclidean division returns a non-negative remainder\" {\n    let a = rational.Rational.from_ratio(-7i64, 2i64)?\n    let b = rational.Rational.from_ratio(3i64, 2i64)?\n    let (q, r) = a.div_euclid(b)?\n    assert q == std.bigint.BigInt.from_i64(-3i64)\n    assert r == rational.Rational.from_i64(1i64)\n    assert r.is_pos()\n    assert r.lt(b.abs())\n    assert division_report()?.2\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"rational\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_trig_sin_cos",
+  "title": "Single-precision sine, cosine, and tangent pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "trig",
+    "sin_cos"
+  ],
+  "prompt": "Write `sin_cos32(x: f32) -> (f32, f32)` using `std.f32.sin_cos`, `sin32`/`cos32` using `std.f32.sin`/`cos`, and `tan32(x)` using `std.f32.tan`. Test zero, quarter and half turns, agreement between the pair and separate functions, the Pythagorean identity, and tan(pi/4) ~ 1.",
+  "body": "pub fn sin_cos32(x: f32) -> (f32, f32) {\n    std.f32.sin_cos(x)\n}\n\npub fn sin32(x: f32) -> f32 {\n    std.f32.sin(x)\n}\n\npub fn cos32(x: f32) -> f32 {\n    std.f32.cos(x)\n}\n\npub fn tan32(x: f32) -> f32 {\n    std.f32.tan(x)\n}\n\npub fn main() -> u8 {\n    let tol: f32 = 0.0001f32\n    let pair = sin_cos32(0.0f32)\n    let quarter = sin_cos32(std.f32.HALF_PI)\n    let probe = sin_cos32(0.5f32)\n    if pair.0 == 0.0f32 && pair.1 == 1.0f32 && (quarter.0 - 1.0f32).abs() < tol && quarter.1.abs() < tol && (tan32(std.f32.PI / 4.0f32) - 1.0f32).abs() < tol && (sin32(0.5f32) - probe.0).abs() < tol && (cos32(0.5f32) - probe.1).abs() < tol {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero and half turn match exact values\" {\n    let tol: f32 = 0.0001f32\n    let zero = sin_cos32(0.0f32)\n    assert (zero.0 - 0.0f32).abs() < tol && (zero.1 - 1.0f32).abs() < tol\n    let half = sin_cos32(std.f32.PI)\n    assert half.0.abs() < tol && (half.1 + 1.0f32).abs() < tol\n}\n\ntest \"pair agrees with separate sine and cosine and satisfies Pythagorean identity\" {\n    let tol: f32 = 0.0001f32\n    let x = 0.7f32\n    let pair = sin_cos32(x)\n    assert (pair.0 - sin32(x)).abs() < tol\n    assert (pair.1 - cos32(x)).abs() < tol\n    assert (pair.0 * pair.0 + pair.1 * pair.1 - 1.0f32).abs() < tol\n    assert sin32(-x).abs() - sin32(x).abs() < tol\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

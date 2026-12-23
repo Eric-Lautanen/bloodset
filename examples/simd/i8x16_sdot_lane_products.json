@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "i8x16_sdot_lane_products",
+  "title": "Signed byte dot products with sdot",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "i8x16",
+    "sdot",
+    "dot_product"
+  ],
+  "prompt": "Write `signed_dot4(a: [i8; 16], b: [i8; 16]) -> [i32; 4]` using `std.simd.i8x16.sdot` over a zero accumulator so each output lane sums four signed byte products. Add `signed_dot_total(a, b) -> i64` summing the lanes. Test positive and mixed signs, the -128 * -128 corner, and zero vectors.",
+  "body": "pub fn signed_dot4(a: [i8; 16], b: [i8; 16]) -> [i32; 4] {\n    let va: simd<i8, 16> = std.simd.i8x16.from_array(a)\n    let vb: simd<i8, 16> = std.simd.i8x16.from_array(b)\n    let acc: simd<i32, 4> = std.simd.i32x4.splat(0i32)\n    std.simd.i8x16.sdot(acc, va, vb).to_array()\n}\n\npub fn signed_dot_total(a: [i8; 16], b: [i8; 16]) -> i64 {\n    let lanes = signed_dot4(a, b)\n    let total = 0i64\n    let i = 0u64\n    while i < 4u64 {\n        total += lanes[i].to_i64()\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let a: [i8; 16] = [1i8, 2i8, 3i8, 4i8, -1i8, -2i8, -3i8, -4i8, 10i8, 20i8, 30i8, 40i8, -10i8, -20i8, -30i8, -40i8]\n    let b: [i8; 16] = [5i8, 6i8, 7i8, 8i8, 9i8, 10i8, 11i8, 12i8, -1i8, -2i8, -3i8, -4i8, 1i8, 2i8, 3i8, 4i8]\n    let lanes = signed_dot4(a, b)\n    if lanes[0u64] == 70i32 && lanes[1u64] == -110i32 && lanes[2u64] == -300i32 && lanes[3u64] == -300i32 && signed_dot_total(a, b) == -640i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"positive and mixed-sign groups match scalar sums\" {\n    let a: [i8; 16] = [1i8, 2i8, 3i8, 4i8, -1i8, -2i8, -3i8, -4i8, 10i8, 20i8, 30i8, 40i8, -10i8, -20i8, -30i8, -40i8]\n    let b: [i8; 16] = [5i8, 6i8, 7i8, 8i8, 9i8, 10i8, 11i8, 12i8, -1i8, -2i8, -3i8, -4i8, 1i8, 2i8, 3i8, 4i8]\n    assert signed_dot4(a, b) == [70i32, -110i32, -300i32, -300i32]\n    assert signed_dot_total(a, b) == -640i64\n}\n\ntest \"extreme signed products stay exact and zeros produce zeros\" {\n    let mins: [i8; 16] = [-128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8, -128i8]\n    assert signed_dot4(mins, mins) == [65536i32, 65536i32, 65536i32, 65536i32]\n    let zeros: [i8; 16] = [0i8; 16]\n    assert signed_dot4(zeros, mins) == [0i32; 4]\n    assert signed_dot_total(zeros, mins) == 0i64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

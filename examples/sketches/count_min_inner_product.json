@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "count_min_inner_product",
+  "title": "Estimate inner products with Count-Min sketches",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "count_min",
+    "pkg/sketch",
+    "inner_product"
+  ],
+  "prompt": "Using `pkg/sketch`, write `product_report()` that builds two `CountMin.with_dimensions(256, 5, 99)` sketches, adds weighted labels, calls `inner_product`, then `merge`s them. Test the bounded inner-product estimate, merged totals and estimates, and `clear` reset.",
+  "body": "pub fn product_report() -> (u64, u64, bool, bool) fails { sketch.Error } {\n    let a = sketch.CountMin.with_dimensions(256u64, 5u64, 99u64)?\n    let b = sketch.CountMin.with_dimensions(256u64, 5u64, 99u64)?\n    a.add_bytes(\"apple\", 10u64)\n    a.add_bytes(\"banana\", 20u64)\n    b.add_bytes(\"apple\", 5u64)\n    b.add_bytes(\"cherry\", 7u64)\n    let product = a.inner_product(b)?\n    let bounded = product >= 50u64 && product <= 100u64\n    a.merge(b)?\n    let total = a.total_count()\n    let merged = total == 42u64 && a.estimate_bytes(\"apple\") >= 15u64 && a.estimate_bytes(\"banana\") >= 20u64 && a.estimate_bytes(\"cherry\") >= 7u64\n    (product, total, bounded, merged)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, bool, bool) = product_report() ?? (0u64, 0u64, false, false)\n    if got.0 >= 50u64 && got.0 <= 100u64 && got.1 == 42u64 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"inner product stays within sketch bounds\" {\n    let report = product_report()?\n    assert report.0 >= 50u64 && report.0 <= 100u64\n    assert report.2\n    assert report.1 == 42u64\n    assert report.3\n}\n\ntest \"merge adds totals and clear resets the sketch\" {\n    let a = sketch.CountMin.with_dimensions(128u64, 4u64, 5u64)?\n    let b = sketch.CountMin.with_dimensions(128u64, 4u64, 5u64)?\n    a.add_bytes(\"x\", 4u64)\n    b.add_bytes(\"y\", 6u64)\n    a.merge(b)?\n    assert a.total_count() == 10u64\n    assert a.estimate_bytes(\"x\") >= 4u64\n    assert a.estimate_bytes(\"y\") >= 6u64\n    assert !a.is_empty()\n    a.clear()\n    assert a.is_empty()\n    assert a.total_count() == 0u64\n    assert a.estimate_bytes(\"x\") == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

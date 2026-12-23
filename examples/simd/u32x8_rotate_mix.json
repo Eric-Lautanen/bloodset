@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u32x8_rotate_mix",
+  "title": "Rotate eight u32 lanes left and right",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u32x8",
+    "rotate",
+    "bits"
+  ],
+  "prompt": "Write `rotate_left8(xs: [u32; 8], n: u32) -> [u32; 8]` and `rotate_right8(xs: [u32; 8], n: u32) -> [u32; 8]` using `std.simd.u32x8.rotate_left` and `rotate_right`. Test a zero rotation, rotation by one and by 16, that left rotation by `n` is undone by right rotation by `n`, and the high bit wrapping into bit zero.",
+  "body": "pub fn rotate_left8(xs: [u32; 8], n: u32) -> [u32; 8] {\n    let v: simd<u32, 8> = std.simd.u32x8.from_array(xs)\n    std.simd.u32x8.rotate_left(v, n).to_array()\n}\n\npub fn rotate_right8(xs: [u32; 8], n: u32) -> [u32; 8] {\n    let v: simd<u32, 8> = std.simd.u32x8.from_array(xs)\n    std.simd.u32x8.rotate_right(v, n).to_array()\n}\n\npub fn main() -> u8 {\n    let xs: [u32; 8] = [1u32, 2u32, 0x8000_0000u32, 0x1234_5678u32, 0xffff_fffeu32, 0u32, 7u32, 0x4000_0000u32]\n    let left = rotate_left8(xs, 1u32)\n    let back = rotate_right8(left, 1u32)\n    if left[0u64] == 2u32 && left[2u64] == 1u32 && back == xs { 0u8 } else { 1u8 }\n}\n\ntest \"zero and half-word rotations match scalar expectations\" {\n    let xs: [u32; 8] = [0x1234_5678u32, 0x8000_0001u32, 0xffff_ffffu32, 0u32, 1u32, 2u32, 4u32, 8u32]\n    assert rotate_left8(xs, 0u32) == xs\n    assert rotate_right8(xs, 0u32) == xs\n    let half = rotate_left8(xs, 16u32)\n    assert half[0u64] == 0x5678_1234u32\n    assert half[2u64] == 0xffff_ffffu32\n    assert half[4u64] == 0x0001_0000u32\n}\n\ntest \"left and right rotations undo each other\" {\n    let xs: [u32; 8] = [1u32, 0x8000_0000u32, 0x1234_5678u32, 0xdead_beefu32, 0u32, 0xffff_ffffu32, 0x0001_0000u32, 0x4000_0001u32]\n    let n = 13u32\n    assert rotate_right8(rotate_left8(xs, n), n) == xs\n    assert rotate_left8(rotate_right8(xs, n), n) == xs\n    let once = rotate_left8([0x8000_0000u32, 1u32, 2u32, 3u32, 4u32, 5u32, 6u32, 7u32], 1u32)\n    assert once[0u64] == 1u32 && once[1u64] == 2u32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

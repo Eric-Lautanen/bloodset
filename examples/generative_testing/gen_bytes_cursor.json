@@ -1,0 +1,15 @@
+{
+  "category": "generative_testing",
+  "slug": "gen_bytes_cursor",
+  "title": "Draw byte arrays and track the tape cursor",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "gen",
+    "bytes",
+    "cursor"
+  ],
+  "prompt": "Write `draw_bytes_report(draws)` that opens a `std.Gen.Memory` layer over a strict replay tape, calls `std.Gen.bytes(4)` and `std.Gen.cursor()`, closes the handle, and returns the bytes, cursor, and used draws. Test a two-byte draw, a zero-length draw, and replay determinism.",
+  "body": "pub fn draw_bytes_report(draws: Vec<u64>) -> (Vec<u8>, u64, Vec<u64>) {\n    let h = std.gen.open(std.gen.State { tape: std.Tape.replaying_strict(draws), events: [] })\n    let out: Vec<u8> = []\n    let cursor = 0u64\n    provide { std.Gen.Memory(h) } {\n        out = std.Gen.bytes(4u64)\n        cursor = std.Gen.cursor()\n    }\n    let st = std.gen.close(move h)\n    let back = std.Tape.used_draws(st.tape)\n    (out, cursor, back)\n}\n\npub fn main() -> u8 {\n    let got = draw_bytes_report([2u64, 65u64, 66u64])\n    if got.0.len() == 2u64\n        && got.0[0u64] == 65u8 && got.0[1u64] == 66u8\n        && got.1 == 3u64\n        && got.2 == [2u64, 65u64, 66u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"byte vector and cursor follow a strict replay\" {\n    let got = draw_bytes_report([2u64, 65u64, 66u64])\n    assert got.0.len() == 2u64 && got.0[0u64] == 65u8 && got.0[1u64] == 66u8\n    assert got.1 == 3u64\n    assert got.2 == [2u64, 65u64, 66u64]\n}\n\ntest \"zero-length byte vector consumes only the length draw\" {\n    let got = draw_bytes_report([0u64])\n    assert got.0.len() == 0u64\n    assert got.1 == 1u64\n    assert got.2 == [0u64]\n}\n\ntest \"same draw sequence gives the same byte report\" {\n    let first = draw_bytes_report([3u64, 1u64, 2u64, 3u64])\n    let second = draw_bytes_report([3u64, 1u64, 2u64, 3u64])\n    assert first.0 == second.0 && first.1 == second.1 && first.2 == second.2\n    assert first.0 == [1u8, 2u8, 3u8]\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "radix_compact_long_routes",
+  "title": "Compact a radix map after removing long routes",
+  "difficulty": "advanced",
+  "tags": [
+    "routing",
+    "trie",
+    "radix",
+    "compact"
+  ],
+  "prompt": "Using `pkg/trie`, write `compact_summary()` on a `RadixMap<u64>` with several long path keys that removes one route, calls `compact()`, and returns removed value, remaining length, exact lookup result, and longest-prefix value for a long key. Test route removal, compaction preservation, and missing keys.",
+  "body": "priv fn routes() -> trie.RadixMap<u64> {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"/api/v1/users\", 11u64)\n    m.insert_str(\"/api/v1/orders\", 12u64)\n    m.insert_str(\"/static/assets/logo.svg\", 20u64)\n    m.insert_str(\"/very/long/route/prefix/that/exceeds/inline/capacity\", 99u64)\n    m\n}\n\npub fn compact_summary() -> (Option<u64>, u64, bool, Option<u64>) {\n    let m = routes()\n    let removed = m.remove_str(\"/api/v1/users\")\n    m.compact()\n    let long_key: Vec<u8> = std.bytes.of_str(\"/very/long/route/prefix/that/exceeds/inline/capacity/child\")\n    let long_val: Option<u64> = match m.longest_prefix_cloned(long_key.view_of()) {\n        .Some((_len, value)) => Option.Some(value),\n        .None => Option.None,\n    }\n    (removed, m.len(), m.contains_str(\"/api/v1/orders\"), long_val)\n}\n\npub fn main() -> u8 {\n    let got = compact_summary()\n    if got.0 == Option.Some(11u64) && got.1 == 3u64 && got.2 && got.3 == Option.Some(99u64) { 0u8 } else { 1u8 }\n}\n\ntest \"compaction keeps remaining long and short routes\" {\n    let m = routes()\n    assert m.remove_str(\"/api/v1/users\") == Option.Some(11u64)\n    m.compact()\n    assert m.len() == 3u64\n    assert m.contains_str(\"/static/assets/logo.svg\")\n    assert m.get_cloned(std.bytes.of_str(\"/api/v1/orders\").view_of()) == Option.Some(12u64)\n    assert !m.contains_str(\"/api/v1/users\")\n}\n\ntest \"longest prefix still resolves after compaction\" {\n    let got = compact_summary()\n    assert got.1 == 3u64\n    assert got.2\n    assert got.3 == Option.Some(99u64)\n    let m = routes()\n    m.compact()\n    assert m.get_cloned(std.bytes.of_str(\"/very/long/route/prefix/that/exceeds/inline/capacity\").view_of()) == Option.Some(99u64)\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

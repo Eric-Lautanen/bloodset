@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "gzip_stream_chunks",
+  "title": "Decode gzip streams fed in small chunks",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "gzip",
+    "streaming"
+  ],
+  "prompt": "Using `std.compress.gzip`, write `unpack_chunks(packed, chunk, max_out)` that feeds a gzip stream into `Decoder.with_options(Options { max_out })` in chunk-sized slices, drains leftover output, calls `finish`, and returns the decoded bytes, member count, and finished flag. Test 5-byte and 1-byte chunks and check decoded bytes match the original.",
+  "body": "pub fn unpack_chunks(packed: [u8], chunk: u64, max_out: u64) -> (Vec<u8>, u64, bool) fails { std.compress.gzip.Error } {\n    let d = std.compress.gzip.Decoder.with_options(std.compress.gzip.Options { max_out })\n    let out: Vec<u8> = []\n    let at = 0u64\n    while at < packed.len {\n        let end = if at + chunk < packed.len { at + chunk } else { packed.len }\n        let (used, made) = d.push_bounded(packed[at..end], max_out, mut out)?\n        let _ = made\n        if used == 0u64 { break }\n        at += used\n    }\n    while true {\n        let (_, made) = d.push_bounded(packed[0..0], max_out, mut out)?\n        if made == 0u64 { break }\n    }\n    let total = d.finish(mut out)?\n    let _ = total\n    (out, d.members(), d.is_finished())\n}\n\npub fn main() -> u8 {\n    let text = \"chunked gzip stream payload repeated for compression\"\n    let raw = std.bytes.of_str(text)\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let got = unpack_chunks(packed.view_of(), 5u64, 1024u64) ?? (Vec.new<u8>(), 0u64, false)\n    if got.1 == 1u64 && got.2 && std.bytes.eq(got.0.view_of(), raw.view_of()) { 0u8 } else { 1u8 }\n}\n\ntest \"five byte chunks decode one gzip member\" {\n    let raw = std.bytes.of_str(\"streaming gzip decoder chunk test\")\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let got = unpack_chunks(packed.view_of(), 5u64, 1024u64)?\n    assert got.1 == 1u64 && got.2\n    assert std.bytes.eq(got.0.view_of(), raw.view_of())\n}\n\ntest \"one byte chunks decode the same payload\" {\n    let raw = std.bytes.of_str(\"byte by byte gzip stream\")\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let got = unpack_chunks(packed.view_of(), 1u64, 1024u64)?\n    assert got.1 == 1u64 && got.2\n    assert std.bytes.eq(got.0.view_of(), raw.view_of())\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

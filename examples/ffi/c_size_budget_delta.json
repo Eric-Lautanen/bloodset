@@ -1,0 +1,15 @@
+{
+  "category": "ffi",
+  "slug": "c_size_budget_delta",
+  "title": "Compute signed budget left with C size wrappers",
+  "difficulty": "beginner",
+  "tags": [
+    "ffi",
+    "c_types",
+    "csize",
+    "std.ffi"
+  ],
+  "prompt": "Using `std.ffi.CSize`, `COff`, and `CSsize`, write `budget_left(total, used)` that wraps the total and used offset and returns their signed difference through `CSsize`. Test remaining, exact, and over-budget cases.",
+  "body": "pub fn budget_left(total: u64, used: u64) -> i64 {\n    let cap: std.ffi.CSize = std.ffi.CSize.from_u64(total)\n    let used_off: std.ffi.COff = std.ffi.COff.from_i64(used.to_i64())\n    let delta: i64 = cap.to_u64().to_i64() - used_off.to_i64()\n    std.ffi.CSsize.from_i64(delta).to_i64()\n}\n\npub fn main() -> u8 {\n    if budget_left(100u64, 30u64) == 70i64\n        && budget_left(42u64, 42u64) == 0i64\n        && budget_left(5u64, 12u64) == -7i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"C size and offset wrappers report remaining budget\" {\n    assert budget_left(100u64, 30u64) == 70i64\n    assert budget_left(1_000_000u64, 250_000u64) == 750_000i64\n}\n\ntest \"zero remaining and over-budget values keep their sign\" {\n    assert budget_left(42u64, 42u64) == 0i64\n    assert budget_left(0u64, 0u64) == 0i64\n    assert budget_left(5u64, 12u64) == -7i64\n    assert budget_left(0u64, 1u64) == -1i64\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "quantile_relative_spread",
+  "title": "Interpolate quantiles and measure relative spread",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "quantiles",
+    "spread"
+  ],
+  "prompt": "Write `quantile_of(sorted: [f64], p: f64) -> f64` wrapping `std.perf.stats.quantile_sorted` and `spread_ratios(sorted) -> (f64, f64)` returning `relative_iqr` and `relative_mad` around the median. Test linear interpolation at 0, 0.25, 0.5, and 1, a single sample, and a symmetric five-point sample with IQR 0.2 and MAD 0.1.",
+  "body": "pub fn quantile_of(sorted: [f64], p: f64) -> f64 requires sorted.len >= 1u64 && p >= 0.0 && p <= 1.0 {\n    std.perf.stats.quantile_sorted(sorted, p)\n}\n\npub fn spread_ratios(sorted: [f64]) -> (f64, f64) requires sorted.len >= 1u64 {\n    let med = std.perf.stats.median_sorted(sorted)\n    (std.perf.stats.relative_iqr(sorted, med), std.perf.stats.relative_mad(sorted, med))\n}\n\npub fn main() -> u8 {\n    let sorted: [f64] = [10.0, 20.0, 30.0, 40.0]\n    let q = quantile_of(sorted, 0.5)\n    let symmetric: [f64] = [80.0, 90.0, 100.0, 110.0, 120.0]\n    let ratios = spread_ratios(symmetric)\n    if (q - 25.0).abs() < 0.000001f64 && (ratios.0 - 0.20).abs() < 0.000001f64 && (ratios.1 - 0.10).abs() < 0.000001f64 { 0u8 } else { 1u8 }\n}\n\ntest \"linear interpolation covers endpoints and quartiles\" {\n    let sorted: [f64] = [10.0, 20.0, 30.0, 40.0]\n    assert quantile_of(sorted, 0.0) == 10.0\n    assert (quantile_of(sorted, 0.25) - 17.5).abs() < 0.000001f64\n    assert (quantile_of(sorted, 0.5) - 25.0).abs() < 0.000001f64\n    assert quantile_of(sorted, 1.0) == 40.0\n    let solo: [f64] = [42.0]\n    assert quantile_of(solo, 0.0) == 42.0\n    assert quantile_of(solo, 1.0) == 42.0\n}\n\ntest \"relative IQR and MAD match a symmetric five-point sample\" {\n    let sorted: [f64] = [80.0, 90.0, 100.0, 110.0, 120.0]\n    let ratios = spread_ratios(sorted)\n    assert (ratios.0 - 0.20).abs() < 0.000001f64\n    assert (ratios.1 - 0.10).abs() < 0.000001f64\n    let flat: [f64] = [100.0, 100.0, 100.0, 100.0]\n    let flat_ratios = spread_ratios(flat)\n    assert flat_ratios.0 == 0.0 && flat_ratios.1 == 0.0\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

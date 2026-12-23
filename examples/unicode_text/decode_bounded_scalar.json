@@ -1,0 +1,15 @@
+{
+  "category": "unicode_text",
+  "slug": "decode_bounded_scalar",
+  "title": "Decode truncated UTF-8 without reading past a limit",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "utf8",
+    "decode",
+    "std.text"
+  ],
+  "prompt": "Write `bounded_scalar(text, at, limit)` using `std.text.decode_char_bounded` and return the decoded scalar plus bytes consumed. Test a complete Euro sign, limits that cut its sequence short, an ASCII byte, and a stray continuation byte.",
+  "body": "pub fn bounded_scalar(text: str, at: u64, limit: u64) -> (u32, u64) {\n    let d: std.text.Decoded = std.text.decode_char_bounded(text, at, limit)\n    let cp: u32 = d.c\n    (cp, d.len)\n}\n\npub fn main() -> u8 {\n    let euro = \"\\u{20ac}\"\n    let full = bounded_scalar(euro, 0u64, euro.len)\n    let partial = bounded_scalar(euro, 0u64, 2u64)\n    let stray = bounded_scalar(euro, 1u64, euro.len)\n    let ascii = bounded_scalar(\"a\", 0u64, 1u64)\n    if full == (0x20acu32, 3u64)\n        && partial == (0xfffdu32, 2u64)\n        && stray == (0xfffdu32, 1u64)\n        && ascii == (97u32, 1u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"complete scalar decodes with its full byte length\" {\n    let euro = \"\\u{20ac}\"\n    assert bounded_scalar(euro, 0u64, euro.len) == (0x20acu32, 3u64)\n    assert bounded_scalar(\"a\", 0u64, 1u64) == (97u32, 1u64)\n}\n\ntest \"truncated sequence reports replacement char and available bytes\" {\n    let euro = \"\\u{20ac}\"\n    assert bounded_scalar(euro, 0u64, 1u64) == (0xfffdu32, 1u64)\n    assert bounded_scalar(euro, 0u64, 2u64) == (0xfffdu32, 2u64)\n    let emoji = \"\\u{1f525}\"\n    assert bounded_scalar(emoji, 0u64, 3u64) == (0xfffdu32, 3u64)\n}\n\ntest \"stray continuation byte becomes one replacement char\" {\n    let euro = \"\\u{20ac}\"\n    assert bounded_scalar(euro, 1u64, euro.len) == (0xfffdu32, 1u64)\n    assert bounded_scalar(euro, 2u64, euro.len) == (0xfffdu32, 1u64)\n}\n",
+  "manifest": ""
+}

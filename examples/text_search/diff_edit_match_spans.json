@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "diff_edit_match_spans",
+  "title": "Find exact spans and remap CRLF offsets",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "match"
+  ],
+  "prompt": "Using `pkg/diff`, write `byte_spans(hay, needle)` around `find_all` returning start/end pairs, and `remapped_crlf(source, needle)` that finds matches in the LF view and maps them back with `remap_crlf`. Test non-overlapping repeats, empty needles, CRLF offset shifts, and LF sources.",
+  "body": "pub fn byte_spans(hay: str, needle: str) -> Vec<(u64, u64)> {\n    let spans = diff.find_all(hay, needle)\n    let out: Vec<(u64, u64)> = []\n    for span in spans {\n        out.push((span.start, span.end))\n    }\n    out\n}\n\npub fn remapped_crlf(source: str, needle: str) -> (bool, u64, u64) {\n    let lf = diff.lf_view(source)\n    let lf_text = lf.to_str() ?? \"\"\n    let spans = diff.find_all(lf_text, needle)\n    let mapped = diff.remap_crlf(source, spans)\n    if mapped.len() == 0u64 {\n        return (false, 0u64, 0u64)\n    }\n    (true, mapped[0u64].start, mapped[0u64].end)\n}\n\npub fn main() -> u8 {\n    let hits = byte_spans(\"xx--yy--zz--\", \"--\")\n    let moved = remapped_crlf(\"a\\r\\nb\\r\\nc\\r\\n\", \"b\\n\")\n    if hits.len() == 3u64 && hits[0u64] == (2u64, 4u64) && hits[2u64] == (10u64, 12u64) && moved.0 && moved.1 == 3u64 && moved.2 == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"find_all returns non-overlapping exact spans\" {\n    let repeated = byte_spans(\"ababa\", \"aba\")\n    assert repeated.len() == 1u64\n    assert repeated[0u64] == (0u64, 3u64)\n    let none = byte_spans(\"abc\", \"\")\n    assert none.len() == 0u64\n    let dashes = byte_spans(\"a--b--c\", \"--\")\n    assert dashes.len() == 2u64 && dashes[1u64] == (4u64, 6u64)\n}\n\ntest \"CRLF remap shifts LF spans into original source\" {\n    assert remapped_crlf(\"a\\r\\nb\\r\\nc\\r\\n\", \"b\\n\") == (true, 3u64, 6u64)\n    assert remapped_crlf(\"a\\nb\\nc\\n\", \"b\\n\") == (true, 2u64, 4u64)\n}\n\ntest \"missing match returns no mapped span\" {\n    assert remapped_crlf(\"a\\r\\nb\\r\\n\", \"zzz\") == (false, 0u64, 0u64)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

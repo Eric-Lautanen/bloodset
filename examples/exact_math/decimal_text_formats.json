@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "decimal_text_formats",
+  "title": "Format decimals into plain, fixed, and scientific text",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "decimal",
+    "pkg/decimal",
+    "format"
+  ],
+  "prompt": "Using `pkg/decimal`, write `format_forms(text)` that parses a Decimal and returns its plain, fixed 2-decimal, and scientific text using `format_into`, `format_fixed_into`, and `format_scientific_into` into fixed buffers. Test scale preservation, fixed padding, scientific normalization, and malformed input.",
+  "body": "priv fn text_of(buf: [u8], n: u64) -> str {\n    std.bytes.to_str(buf[0u64..n]) ?? \"bad\"\n}\n\npub fn format_forms(text: str) -> (str, str, str) fails { std.Malformed, std.Overflow, decimal.InvalidScale } {\n    let x = decimal.Decimal.parse(text)?\n    let plain: [u8; 64] = [0u8; 64]\n    let plain_len = x.format_into(mut plain)?\n    let fixed: [u8; 64] = [0u8; 64]\n    let fixed_len = x.format_fixed_into(2u8, decimal.Rounding.HalfEven, mut fixed)?\n    let sci: [u8; 64] = [0u8; 64]\n    let sci_len = x.format_scientific_into(mut sci)?\n    (text_of(plain, plain_len), text_of(fixed, fixed_len), text_of(sci, sci_len))\n}\n\npub fn main() -> u8 {\n    let got: (str, str, str) = format_forms(\"1234.50\") ?? (\"\", \"\", \"\")\n    if got.0 == \"1234.50\" && got.1 == \"1234.50\" && got.2 == \"1.2345e3\" { 0u8 } else { 1u8 }\n}\n\ntest \"plain and fixed formatting keep scale and pad cents\" {\n    let first = format_forms(\"123.450\")?\n    assert first.0 == \"123.450\"\n    assert first.1 == \"123.45\"\n    assert first.2 == \"1.2345e2\"\n    let second = format_forms(\"12.3\")?\n    assert second.0 == \"12.3\"\n    assert second.1 == \"12.30\"\n    let zero = format_forms(\"0.00\")?\n    assert zero.0 == \"0.00\"\n    assert zero.2 == \"0e0\"\n}\n\ntest \"scientific formatting trims trailing zeros\" {\n    let got = format_forms(\"1234.50\")?\n    assert got.0 == \"1234.50\"\n    assert got.1 == \"1234.50\"\n    assert got.2 == \"1.2345e3\"\n    let neg = format_forms(\"-0.0050\")?\n    assert neg.2 == \"-5e-3\"\n}\n\ntest \"malformed decimal text is rejected\" {\n    let rejected = try {\n        let _ = format_forms(\"not-a-number\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n        std.Overflow { .. } => true,\n        decimal.InvalidScale { .. } => true,\n    }\n    assert rejected\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"decimal\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "ffi",
+  "slug": "cstr_stack_threshold",
+  "title": "Check C string stack threshold and UTF-8 byte counts",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "cstr",
+    "arena",
+    "std.ffi"
+  ],
+  "prompt": "Using `std.ffi`, write `cstr_threshold_report(text)` returning a copied CStr's byte length, `CSTR_STACK_MAX`, and whether it fits, plus `cstr_copy_matches(text)`. Test a 255-byte copy, a 256-byte copy, and a static multibyte literal.",
+  "body": "pub fn cstr_threshold_report(text: str) -> (u64, u64, bool) fails { std.Malformed } {\n    provide { std.mem.Arena } {\n        let c: std.ffi.CStr = std.ffi.CStr.from_str(text)?\n        (c.len(), std.ffi.CSTR_STACK_MAX, c.len() <= std.ffi.CSTR_STACK_MAX)\n    }\n}\n\npub fn cstr_copy_matches(text: str) -> bool fails { std.Malformed } {\n    provide { std.mem.Arena } {\n        let c = std.ffi.CStr.from_str(text)?\n        c.to_str()? == text\n    }\n}\n\npub fn main() -> u8 {\n    let at_limit = std.text.repeat(\"a\", 255u64)\n    let over_limit = std.text.repeat(\"a\", 256u64)\n    let at = cstr_threshold_report(at_limit) ?? (0u64, 0u64, false)\n    let over = cstr_threshold_report(over_limit) ?? (0u64, 0u64, true)\n    let lit = std.ffi.cstr_static(\"\\u{03bb}\")\n    let lit_text = lit.to_str() ?? \"\"\n    if at == (255u64, 255u64, true)\n        && over == (256u64, 255u64, false)\n        && (cstr_copy_matches(at_limit) ?? false)\n        && lit.len() == 2u64 && lit_text == \"\\u{03bb}\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a 255-byte copy fits the stack threshold\" {\n    let text = std.text.repeat(\"a\", 255u64)\n    assert cstr_threshold_report(text)? == (255u64, 255u64, true)\n    assert cstr_copy_matches(text)?\n}\n\ntest \"a 256-byte copy exceeds the stack threshold\" {\n    let text = std.text.repeat(\"a\", 256u64)\n    assert cstr_threshold_report(text)? == (256u64, 255u64, false)\n    assert cstr_copy_matches(text)?\n}\n\ntest \"static multibyte literal stays below the threshold\" {\n    let c = std.ffi.cstr_static(\"\\u{03bb}\")\n    assert c.len() == 2u64\n    assert c.len() <= std.ffi.CSTR_STACK_MAX\n    assert c.to_str()? == \"\\u{03bb}\"\n}\n",
+  "manifest": ""
+}

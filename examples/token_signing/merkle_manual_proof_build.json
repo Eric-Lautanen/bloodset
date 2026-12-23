@@ -1,0 +1,16 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_manual_proof_build",
+  "title": "Build and validate a manual Merkle proof",
+  "difficulty": "advanced",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "proof"
+  ],
+  "prompt": "Using `pkg/merkle`, write `manual_proof_report()` that builds a four-leaf SHA-256 tree proof for index 2 with `Proof.new` and its two sibling digests, verifies the right and wrong leaves, and checks a short sibling list with `validate_shape`. Test valid verification, wrong-leaf rejection, and invalid proof length errors.",
+  "body": "priv fn accepts(proof: merkle.Proof, head: merkle.TreeHead, leaf: str) -> bool {\n    let outcome: Result<bool, merkle.Error> = try {\n        let bytes = std.bytes.of_str(leaf)\n        proof.verify(head, bytes.view_of())?\n        Result.Ok(true)\n    } catch { e => Result.Err(e) }\n    outcome.is_ok()\n}\n\npub fn manual_proof_report() -> (bool, bool, bool) {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    let alg = merkle.HashAlg.Sha256\n    let h0 = alg.hash_leaf(\"alpha\")\n    let h1 = alg.hash_leaf(\"beta\")\n    let h3 = alg.hash_leaf(\"delta\")\n    let left = alg.hash_node(h0, h1)\n    let siblings: Vec<merkle.Digest> = [h3, left]\n    let proof = merkle.Proof.new(.Sha256, 2u64, 4u64, siblings)\n    let short: Vec<merkle.Digest> = [h3]\n    let bad = merkle.Proof.new(.Sha256, 2u64, 4u64, short)\n    let good = accepts(proof, tree.head(), \"gamma\")\n    let wrong = accepts(proof, tree.head(), \"alpha\")\n    let shape: Result<bool, merkle.Error> = try {\n        bad.validate_shape()?\n        Result.Ok(true)\n    } catch { e => Result.Err(e) }\n    (good, wrong, shape.is_ok())\n}\n\npub fn main() -> u8 {\n    if manual_proof_report() == (true, false, false) { 0u8 } else { 1u8 }\n}\n\ntest \"manual proof verifies the right leaf and rejects another\" {\n    assert manual_proof_report() == (true, false, false)\n}\n\ntest \"wrong leaf fails root verification\" {\n    let tree = merkle.Tree.from_strs(.Sha256, [\"alpha\", \"beta\"])\n    let proof = tree.proof(0u64)?\n    let outcome: Result<bool, merkle.Error> = try {\n        let bytes = std.bytes.of_str(\"beta\")\n        proof.verify(tree.head(), bytes.view_of())?\n        Result.Ok(true)\n    } catch { e => Result.Err(e) }\n    assert outcome is .Err(merkle.Error.RootMismatch)\n}\n\ntest \"short sibling list fails shape validation\" {\n    let bad = merkle.Proof.new(.Sha256, 0u64, 2u64, [])\n    let outcome: Result<bool, merkle.Error> = try {\n        bad.validate_shape()?\n        Result.Ok(true)\n    } catch { e => Result.Err(e) }\n    assert outcome is .Err(merkle.Error.InvalidProofLength { expected: 1u64, actual: 0u64 })\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

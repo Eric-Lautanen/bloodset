@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_round_ties_even",
+  "title": "Round single-precision values with ties-to-even",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "rounding",
+    "ties_even"
+  ],
+  "prompt": "Write `round_even32(x: f32) -> f32` using `std.f32.round_ties_even`, `split_f32(x) -> (f32, f32)` using `trunc` and `fract`, and `round_nearest32(x)` using `std.f32.round`. Test positive and negative half-way values, floor/ceil/trunc/fract on a negative value, and that a NaN stays NaN.",
+  "body": "pub fn round_even32(x: f32) -> f32 {\n    std.f32.round_ties_even(x)\n}\n\npub fn round_nearest32(x: f32) -> f32 {\n    std.f32.round(x)\n}\n\npub fn split_f32(x: f32) -> (f32, f32) {\n    (std.f32.trunc(x), std.f32.fract(x))\n}\n\npub fn main() -> u8 {\n    let a = round_even32(2.5f32)\n    let b = round_even32(3.5f32)\n    let c = round_even32(-2.5f32)\n    let parts = split_f32(2.75f32)\n    if a == 2.0f32 && b == 4.0f32 && c == -2.0f32 && round_nearest32(1.6f32) == 2.0f32 && parts.0 == 2.0f32 && parts.1 == 0.75f32 { 0u8 } else { 1u8 }\n}\n\ntest \"half-way values choose the even neighbor\" {\n    assert round_even32(2.5f32) == 2.0f32\n    assert round_even32(3.5f32) == 4.0f32\n    assert round_even32(-2.5f32) == -2.0f32\n    assert round_even32(-3.5f32) == -4.0f32\n    assert round_even32(1.4f32) == 1.0f32\n    assert round_even32(1.6f32) == 2.0f32\n}\n\ntest \"trunc and fract split positive and negative values\" {\n    let positive = split_f32(2.75f32)\n    assert positive.0 == 2.0f32 && (positive.1 - 0.75f32).abs() < 0.0001f32\n    let negative = split_f32(-1.25f32)\n    assert negative.0 == -1.0f32 && (negative.1 + 0.25f32).abs() < 0.0001f32\n    assert std.f32.floor(-1.25f32) == -2.0f32\n    assert std.f32.ceil(-1.25f32) == -1.0f32\n    assert std.f32.is_nan(round_even32(std.f32.NAN))\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

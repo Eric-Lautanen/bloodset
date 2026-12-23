@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u8x16_compress_filter",
+  "title": "Compact digit bytes with SIMD compress",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u8x16",
+    "compress",
+    "filters"
+  ],
+  "prompt": "Write `pack_digits(chunk: [u8; 16]) -> [u8; 16]` using `std.simd.u8x16.in_range('0', '9')` and `std.simd.u8x16.compress` to move all digit bytes to the front and zero-fill the rest. Test mixed letters and digits, all digits, no digits, and a chunk with a single digit.",
+  "body": "pub fn pack_digits(chunk: [u8; 16]) -> [u8; 16] {\n    let v: simd<u8, 16> = std.simd.u8x16.from_array(chunk)\n    let mask: simd<bool, 16> = v.in_range('0', '9')\n    std.simd.u8x16.compress(v, mask).to_array()\n}\n\npub fn main() -> u8 {\n    let mixed: [u8; 16] = ['a', '1', 'b', '2', '3', 'c', 'd', '4', 'e', 'f', '5', '6', 'g', 'h', 'i', 'j']\n    let got = pack_digits(mixed)\n    if got[0u64] == '1' && got[1u64] == '2' && got[2u64] == '3' && got[3u64] == '4' && got[4u64] == '5' && got[5u64] == '6' && got[6u64] == 0u8 { 0u8 } else { 1u8 }\n}\n\ntest \"digits stay in order and trailing lanes become zero\" {\n    let chunk: [u8; 16] = ['x', '7', 'y', '0', 'z', '9', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']\n    let got = pack_digits(chunk)\n    assert got[0u64] == '7' && got[1u64] == '0' && got[2u64] == '9'\n    assert got[3u64] == 0u8 && got[15u64] == 0u8\n}\n\ntest \"all digits pass through and single digit compacts to lane zero\" {\n    let digits: [u8; 16] = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5']\n    assert pack_digits(digits) == digits\n    let one: [u8; 16] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', '8', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o']\n    let got = pack_digits(one)\n    assert got[0u64] == '8' && got[1u64] == 0u8\n    let none: [u8; 16] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p']\n    let zeros: [u8; 16] = [0u8; 16]\n    assert pack_digits(none) == zeros\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

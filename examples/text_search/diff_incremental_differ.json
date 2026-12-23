@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "diff_incremental_differ",
+  "title": "Reuse one Differ across file revisions",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "differ"
+  ],
+  "prompt": "Using `pkg/diff`, write `differ_report()` that creates a `Differ` over a four-line base, runs `update` with Standard and Minimal algorithms, and returns first-change added/deleted counts, second equal count, and whether the original survived. Test unchanged revisions, insertions from an empty base, and original preservation.",
+  "body": "pub fn differ_report() -> (u64, u64, u64, bool) {\n    let base: Vec<u8> = []\n    base.push_bytes(\"a\\nb\\nc\\nd\\n\")\n    let d = diff.Differ.new(move base)\n    let expected = std.bytes.of_str(\"a\\nb\\nc\\nd\\n\")\n    let same = std.bytes.eq(d.original(), expected.view_of())\n    d.update(\"a\\nB\\nc\\nd\\n\", diff.Algorithm.Standard)\n    let first = diff.stats(d.edits())\n    d.update(\"a\\nB\\nc\\nd\\n\", diff.Algorithm.Minimal)\n    let second = diff.stats(d.edits())\n    (first.added, first.deleted, second.equal, same)\n}\n\npub fn main() -> u8 {\n    if differ_report() == (1u64, 1u64, 3u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"update counts one replacement and keeps original text\" {\n    let got = differ_report()\n    assert got.0 == 1u64 && got.1 == 1u64 && got.2 == 3u64 && got.3\n}\n\ntest \"identical revision yields only equal lines\" {\n    let base: Vec<u8> = []\n    base.push_bytes(\"a\\nb\\n\")\n    let d = diff.Differ.new(move base)\n    d.update(\"a\\nb\\n\", diff.Algorithm.Standard)\n    let stats = diff.stats(d.edits())\n    assert stats.added == 0u64 && stats.deleted == 0u64 && stats.equal == 2u64\n}\n\ntest \"empty base accepts an inserted line\" {\n    let empty: Vec<u8> = []\n    let d = diff.Differ.new(empty)\n    d.update(\"new\\n\", diff.Algorithm.Standard)\n    assert diff.stats(d.edits()).added == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

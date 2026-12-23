@@ -1,0 +1,15 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_shrink_helpers",
+  "title": "Build shrink candidates from draw slots",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "shrinking",
+    "shortlex"
+  ],
+  "prompt": "Write `shrink_report(draws)` using `std.tape.replace_slot` and `std.tape.shortlex_lt` to build one replaced candidate and two ordering results. Test in-range replacement, out-of-range no-op, shorter-is-smaller, and lexicographic tie breaking.",
+  "body": "pub fn shrink_report(draws: Vec<u64>) -> (Vec<u64>, bool, bool) {\n    let changed = std.tape.replace_slot(draws, 1u64, 99u64)\n    let smaller = std.tape.shortlex_lt([1u64, 2u64], [1u64, 3u64])\n    let not_smaller = std.tape.shortlex_lt([2u64, 0u64], [1u64, 99u64])\n    (changed, smaller, not_smaller)\n}\n\npub fn main() -> u8 {\n    let base: Vec<u64> = [4u64, 5u64, 6u64]\n    let got = shrink_report(base)\n    if got == ([4u64, 99u64, 6u64], true, false) { 0u8 } else { 1u8 }\n}\n\ntest \"replace_slot changes an in-range draw and ignores a missing slot\" {\n    let changed = std.tape.replace_slot([4u64, 5u64], 0u64, 9u64)\n    assert changed == [9u64, 5u64]\n    let missing = std.tape.replace_slot([4u64, 5u64], 5u64, 9u64)\n    assert missing == [4u64, 5u64]\n}\n\ntest \"shortlex prefers shorter candidates and then smaller slots\" {\n    assert std.tape.shortlex_lt([], [0u64])\n    assert std.tape.shortlex_lt([1u64], [0u64, 0u64])\n    assert std.tape.shortlex_lt([1u64, 2u64], [1u64, 3u64])\n    assert std.tape.shortlex_lt([2u64], [1u64, 9u64])\n    assert !std.tape.shortlex_lt([2u64, 0u64], [1u64, 9u64])\n    assert !std.tape.shortlex_lt([1u64, 2u64], [1u64, 2u64])\n}\n\ntest \"shrink report combines replacement and ordering results\" {\n    assert shrink_report([7u64, 8u64]) == ([7u64, 99u64], true, false)\n    assert shrink_report([7u64]) == ([7u64], true, false)\n}\n",
+  "manifest": ""
+}

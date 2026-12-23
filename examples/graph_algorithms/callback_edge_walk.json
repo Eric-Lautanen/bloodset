@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "callback_edge_walk",
+  "title": "Walk neighbors and edges with callbacks",
+  "difficulty": "intermediate",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "callbacks",
+    "edges"
+  ],
+  "prompt": "Using `pkg/graph`, write `walk_summary()` that visits node 0 neighbors with `for_each_neighbor`, node 0 outgoing edges with `for_each_out_edge`, and node 3 incoming edges with `for_each_in_edge`. Return neighbor count, neighbor index sum, outgoing edge count and target sum, and incoming edge count and source sum. Test callbacks and node degrees.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn sample() -> graph.DiGraph<(), u64> fails { graph.Error } {\n    let g: graph.DiGraph<(), u64> = graph.DiGraph.with_capacity<(), u64>(4u64, 4u64)\n    let i = 0u64\n    while i < 4u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), 4u64)?\n    let _ = g.add_edge(nid(0u64), nid(2u64), 1u64)?\n    let _ = g.add_edge(nid(1u64), nid(3u64), 7u64)?\n    let _ = g.add_edge(nid(2u64), nid(3u64), 2u64)?\n    g\n}\n\npub fn walk_summary() -> (u64, u64, u64, u64, u64, u64) fails { graph.Error } {\n    let g = sample()?\n    let neighbors = 0u64\n    let neighbor_sum = 0u64\n    g.for_each_neighbor(nid(0u64), |to: graph.NodeId| {\n        neighbors += 1u64\n        neighbor_sum += graph.NodeId.index(to)\n    })?\n    let out_edges = 0u64\n    let out_sum = 0u64\n    g.for_each_out_edge(nid(0u64), |_edge: graph.EdgeId, to: graph.NodeId| {\n        out_edges += 1u64\n        out_sum += graph.NodeId.index(to)\n    })?\n    let in_edges = 0u64\n    let in_sum = 0u64\n    g.for_each_in_edge(nid(3u64), |_edge: graph.EdgeId, from: graph.NodeId| {\n        in_edges += 1u64\n        in_sum += graph.NodeId.index(from)\n    })?\n    (neighbors, neighbor_sum, out_edges, out_sum, in_edges, in_sum)\n}\n\npub fn main() -> u8 {\n    let got = walk_summary() ?? (0u64, 0u64, 0u64, 0u64, 0u64, 0u64)\n    if got.0 == 2u64 && got.1 == 3u64 && got.2 == 2u64 && got.3 == 3u64 && got.4 == 2u64 && got.5 == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"callbacks count outgoing and incoming edges\" {\n    let g = sample()?\n    let out = 0u64\n    g.for_each_out_edge(nid(0u64), |_e: graph.EdgeId, _to: graph.NodeId| { out += 1u64 })?\n    let incoming = 0u64\n    g.for_each_in_edge(nid(3u64), |_e: graph.EdgeId, _from: graph.NodeId| { incoming += 1u64 })?\n    assert out == 2u64\n    assert incoming == 2u64\n    assert g.out_degree(nid(3u64))? == 0u64\n    assert g.in_degree(nid(0u64))? == 0u64\n}\n\ntest \"neighbor callback sees every outgoing target\" {\n    let g = sample()?\n    let seen: Vec<u64> = []\n    g.for_each_neighbor(nid(0u64), |to: graph.NodeId| {\n        seen.push(graph.NodeId.index(to))\n    })?\n    assert seen.len() == 2u64\n    assert seen.contains(1u64)\n    assert seen.contains(2u64)\n    let walk = walk_summary()?\n    assert walk.1 == 3u64\n    assert walk.3 == 3u64\n    assert walk.5 == 3u64\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

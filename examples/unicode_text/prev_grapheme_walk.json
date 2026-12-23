@@ -1,0 +1,15 @@
+{
+  "category": "unicode_text",
+  "slug": "prev_grapheme_walk",
+  "title": "Walk grapheme clusters backwards",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "grapheme",
+    "prev_grapheme",
+    "std.text"
+  ],
+  "prompt": "Write `last_cluster_start(text)` using `std.text.prev_grapheme`, and `backward_offsets(text)` that walks from the end with `std.text.prev_grapheme_bytes` and collects each cluster start offset. Test combining marks, CRLF, and empty text.",
+  "body": "pub fn last_cluster_start(text: str) -> u64 {\n    if text.len == 0u64 {\n        return 0u64\n    }\n    std.text.prev_grapheme(text, text.len)\n}\n\npub fn backward_offsets(text: str) -> Vec<u64> {\n    let bytes: [u8] = text\n    let out: Vec<u64> = []\n    let at = bytes.len\n    while at > 0u64 {\n        let prev = std.text.prev_grapheme_bytes(bytes, at)\n        out.push(prev)\n        at = prev\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let combined = \"e\\u{301}b\"\n    let offsets = backward_offsets(combined)\n    let crlf = backward_offsets(\"a\\r\\n\")\n    if last_cluster_start(combined) == 3u64\n        && offsets.len() == 2u64 && offsets[0u64] == 3u64 && offsets[1u64] == 0u64\n        && last_cluster_start(\"a\\r\\n\") == 1u64\n        && crlf.len() == 2u64 && crlf[0u64] == 1u64 && crlf[1u64] == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"combining mark stays with its base from the end\" {\n    let combined = \"e\\u{301}b\"\n    assert last_cluster_start(combined) == 3u64\n    assert backward_offsets(combined) == [3u64, 0u64]\n}\n\ntest \"CRLF is one cluster when walking backwards\" {\n    assert last_cluster_start(\"a\\r\\n\") == 1u64\n    assert backward_offsets(\"a\\r\\n\") == [1u64, 0u64]\n}\n\ntest \"empty text has no clusters\" {\n    assert last_cluster_start(\"\") == 0u64\n    assert backward_offsets(\"\").len() == 0u64\n}\n",
+  "manifest": ""
+}

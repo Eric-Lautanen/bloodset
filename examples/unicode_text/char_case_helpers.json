@@ -1,0 +1,15 @@
+{
+  "category": "unicode_text",
+  "slug": "char_case_helpers",
+  "title": "Map single-scalar case with Unicode tables",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "case",
+    "unicode",
+    "std.text"
+  ],
+  "prompt": "Write `case_triplet(cp)` using `std.text.Char`, `lower_char`, `upper_char`, and `fold_char`, plus `is_letter(cp)` using `is_alphabetic`. Test ASCII, accented and Greek letters, and non-letter scalars.",
+  "body": "pub fn case_triplet(cp: u32) -> (u32, u32, u32) {\n    let c = std.text.Char(cp)\n    let lower: u32 = std.text.lower_char(c)\n    let upper: u32 = std.text.upper_char(c)\n    let folded: u32 = std.text.fold_char(c)\n    (lower, upper, folded)\n}\n\npub fn is_letter(cp: u32) -> bool {\n    std.text.is_alphabetic(std.text.Char(cp))\n}\n\npub fn main() -> u8 {\n    let ascii = case_triplet(65u32)\n    let accented = case_triplet(0x00e9u32)\n    let greek = case_triplet(0x03a3u32)\n    if ascii == (97u32, 65u32, 97u32)\n        && accented == (0x00e9u32, 0x00c9u32, 0x00e9u32)\n        && greek == (0x03c3u32, 0x03a3u32, 0x03c3u32)\n        && is_letter(0x03bbu32) && is_letter(65u32)\n        && !is_letter(55u32) && !is_letter(61u32) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"ASCII letters fold and change case\" {\n    assert case_triplet(65u32) == (97u32, 65u32, 97u32)\n    assert case_triplet(122u32) == (122u32, 90u32, 122u32)\n}\n\ntest \"accented and Greek letters map case\" {\n    assert case_triplet(0x00e9u32) == (0x00e9u32, 0x00c9u32, 0x00e9u32)\n    assert case_triplet(0x03a3u32) == (0x03c3u32, 0x03a3u32, 0x03c3u32)\n}\n\ntest \"non-letter scalars pass through and fail is_letter\" {\n    let digit = case_triplet(55u32)\n    assert digit == (55u32, 55u32, 55u32)\n    assert !is_letter(55u32)\n    assert !is_letter(61u32)\n    assert is_letter(0x00e9u32)\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "undirected_small_graph",
+  "title": "Explore an undirected unweighted graph",
+  "difficulty": "beginner",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "traversal",
+    "undirected"
+  ],
+  "prompt": "Using `pkg/graph`, write `undirected_summary()` over an `UnGraph` with a triangle, one extra node, and an isolated pair. Return reachable count from node 0, hop distance to node 2, cycle status, component count, and whether node 0 reaches node 4. Test traversal, components, and cycle detection.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn sample() -> graph.UnGraph<(), ()> fails { graph.Error } {\n    let g: graph.UnGraph<(), ()> = graph.UnGraph.with_capacity<(), ()>(5u64, 4u64)\n    let i = 0u64\n    while i < 5u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), ())?\n    let _ = g.add_edge(nid(0u64), nid(2u64), ())?\n    let _ = g.add_edge(nid(1u64), nid(2u64), ())?\n    let _ = g.add_edge(nid(3u64), nid(4u64), ())?\n    g\n}\n\npub fn undirected_summary() -> (u64, u64, bool, u64, bool) fails { graph.Error } {\n    let g = sample()?\n    let tree = g.bfs_tree(nid(0u64))?\n    let dist = tree.distance(nid(2u64)) ?? 0u64\n    (tree.reached_count(), dist, g.is_cyclic(), g.connected_component_count(), g.has_path(nid(0u64), nid(4u64))?)\n}\n\npub fn main() -> u8 {\n    let got = undirected_summary() ?? (0u64, 0u64, false, 0u64, true)\n    if got.0 == 3u64 && got.1 == 1u64 && got.2 && got.3 == 2u64 && !got.4 { 0u8 } else { 1u8 }\n}\n\ntest \"BFS tree reaches the triangle but not the isolated pair\" {\n    let g = sample()?\n    let tree = g.bfs_tree(nid(0u64))?\n    assert tree.reached_count() == 3u64\n    assert tree.distance(nid(1u64)) == Option.Some(1u64)\n    assert tree.distance(nid(2u64)) == Option.Some(1u64)\n    assert !tree.is_reachable(nid(4u64))\n}\n\ntest \"undirected DFS and components match the edge set\" {\n    let g = sample()?\n    let pre = g.dfs_preorder(nid(0u64))?\n    let post = g.dfs_postorder(nid(0u64))?\n    assert pre.len() == 3u64\n    assert post.len() == 3u64\n    assert g.is_cyclic()\n    assert g.connected_component_count() == 2u64\n    assert !g.has_path(nid(0u64), nid(4u64))?\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

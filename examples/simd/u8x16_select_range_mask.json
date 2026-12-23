@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u8x16_select_range_mask",
+  "title": "Count and replace lanes with range masks",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u8x16",
+    "mask",
+    "select"
+  ],
+  "prompt": "Write `range_mask(chunk: [u8; 16], lo: u8, hi: u8) -> u32` using `std.simd.u8x16.in_range` and `bitmask()`, and `replace_outside(chunk, lo, hi, filler) -> [u8; 16]` using `std.simd.u8x16.select`. Test a mixed letter chunk, all-in-range and no-in-range chunks, and the mask bits.",
+  "body": "pub fn range_mask(chunk: [u8; 16], lo: u8, hi: u8) -> u32 {\n    let v: simd<u8, 16> = std.simd.u8x16.from_array(chunk)\n    let mask: simd<bool, 16> = v.in_range(lo, hi)\n    mask.bitmask()\n}\n\npub fn replace_outside(chunk: [u8; 16], lo: u8, hi: u8, filler: u8) -> [u8; 16] {\n    let v: simd<u8, 16> = std.simd.u8x16.from_array(chunk)\n    let mask: simd<bool, 16> = v.in_range(lo, hi)\n    std.simd.u8x16.select(mask, v, std.simd.u8x16.splat(filler)).to_array()\n}\n\npub fn main() -> u8 {\n    let chunk: [u8; 16] = ['A', 'b', 'C', '1', 'z', 'Z', '@', '[', '9', 'm', 'N', '0', '_', 'q', 'Y', '5']\n    let mask = range_mask(chunk, 'A', 'Z')\n    let marked = replace_outside(chunk, 'A', 'Z', '?')\n    if mask == 17445u32 && marked[0u64] == 'A' && marked[1u64] == '?' && marked[14u64] == 'Y' && marked[15u64] == '?' { 0u8 } else { 1u8 }\n}\n\ntest \"mask bit positions follow uppercase letters\" {\n    let chunk: [u8; 16] = ['A', 'b', 'C', '1', 'z', 'Z', '@', '[', '9', 'm', 'N', '0', '_', 'q', 'Y', '5']\n    assert range_mask(chunk, 'A', 'Z') == 17445u32\n    let marked = replace_outside(chunk, 'A', 'Z', '?')\n    assert marked[0u64] == 'A' && marked[2u64] == 'C' && marked[5u64] == 'Z'\n    assert marked[1u64] == '?' && marked[4u64] == '?' && marked[10u64] == 'N' && marked[15u64] == '?'\n}\n\ntest \"all matches keep every lane and no matches replace every lane\" {\n    let upper: [u8; 16] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P']\n    let all = range_mask(upper, 'A', 'Z')\n    assert all == 65535u32\n    assert replace_outside(upper, 'A', 'Z', '?') == upper\n    let lower: [u8; 16] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p']\n    assert range_mask(lower, 'A', 'Z') == 0u32\n    let replaced = replace_outside(lower, 'A', 'Z', '?')\n    assert replaced[0u64] == '?' && replaced[15u64] == '?'\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

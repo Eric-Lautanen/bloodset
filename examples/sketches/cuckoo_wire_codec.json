@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "cuckoo_wire_codec",
+  "title": "Save and restore a Cuckoo filter",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "cuckoo",
+    "pkg/sketch",
+    "codec"
+  ],
+  "prompt": "Using `pkg/sketch`, write `codec_report()` that builds a `Cuckoo.with_fpr` filter, inserts u64 and byte keys, removes one, serializes with `to_bytes`, restores with `from_bytes`, and reports membership, removal, and lengths after decode. Test round-trip membership and deletion on the decoded filter.",
+  "body": "pub fn codec_report() -> (u64, bool, u64, bool) fails { sketch.Error } {\n    let original = sketch.Cuckoo.with_fpr(64u64, 0.01, 17u64)?\n    original.insert_u64(10u64)?\n    original.insert_u64(20u64)?\n    original.insert_bytes(\"blue\")?\n    original.remove_u64(10u64)\n    let wire = original.to_bytes()\n    let decoded = sketch.Cuckoo.from_bytes(wire.view_of())?\n    let before = decoded.len()\n    let kept = before == 2u64 && decoded.contains_u64(20u64) && decoded.contains_bytes(\"blue\") && !decoded.contains_u64(10u64)\n    let removed = decoded.remove_bytes(\"blue\")\n    let gone = removed && !decoded.contains_bytes(\"blue\")\n    (before, kept, decoded.len(), gone)\n}\n\npub fn main() -> u8 {\n    let report: (u64, bool, u64, bool) = codec_report() ?? (0u64, false, 0u64, false)\n    if report.0 == 2u64 && report.1 && report.2 == 1u64 && report.3 { 0u8 } else { 1u8 }\n}\n\ntest \"cuckoo wire roundtrip keeps keys and count\" {\n    let report = codec_report()?\n    assert report.0 == 2u64\n    assert report.1\n    assert report.2 == 1u64\n    assert report.3\n}\n\ntest \"decoded cuckoo filter supports deletion\" {\n    let original = sketch.Cuckoo.with_fpr(64u64, 0.01, 23u64)?\n    original.insert_bytes(\"red\")?\n    original.insert_bytes(\"green\")?\n    let wire = original.to_bytes()\n    let decoded = sketch.Cuckoo.from_bytes(wire.view_of())?\n    assert decoded.len() == 2u64\n    assert decoded.remove_bytes(\"red\")\n    assert !decoded.contains_bytes(\"red\")\n    assert decoded.contains_bytes(\"green\")\n    assert decoded.len() == 1u64\n    assert !decoded.remove_bytes(\"red\")\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

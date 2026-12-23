@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "diff_hunk_header_parse",
+  "title": "Parse unified hunk headers directly",
+  "difficulty": "beginner",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "hunk"
+  ],
+  "prompt": "Using `pkg/diff`, write `parse_hunk_header(line)` around `hunk_header` returning a found flag plus a_start, a_count, b_start, and b_count. Test explicit counts, omitted counts defaulting to one, zero-count insertion headers, and malformed lines returning no header.",
+  "body": "pub fn parse_hunk_header(line: str) -> (bool, u64, u64, u64, u64) {\n    let bytes = std.bytes.of_str(line)\n    match diff.hunk_header(bytes.view_of(), 0u64, bytes.len()) {\n        .Some(h) => (true, h.a_start, h.a_count, h.b_start, h.b_count),\n        .None => (false, 0u64, 0u64, 0u64, 0u64),\n    }\n}\n\npriv fn matches_header(got: (bool, u64, u64, u64, u64), found: bool, a_start: u64, a_count: u64, b_start: u64, b_count: u64) -> bool {\n    got.0 == found && got.1 == a_start && got.2 == a_count && got.3 == b_start && got.4 == b_count\n}\n\npub fn main() -> u8 {\n    let h = parse_hunk_header(\"@@ -10,3 +12,4 @@ fn demo()\")\n    let short = parse_hunk_header(\"@@ -1 +1 @@\")\n    let bad = parse_hunk_header(\"not a hunk\")\n    if matches_header(h, true, 10u64, 3u64, 12u64, 4u64) && matches_header(short, true, 1u64, 1u64, 1u64, 1u64) && !bad.0 { 0u8 } else { 1u8 }\n}\n\ntest \"explicit counts and section text parse\" {\n    assert matches_header(parse_hunk_header(\"@@ -10,3 +12,4 @@ fn demo()\"), true, 10u64, 3u64, 12u64, 4u64)\n}\n\ntest \"omitted counts default to one and zero-count headers work\" {\n    assert matches_header(parse_hunk_header(\"@@ -1 +1 @@\"), true, 1u64, 1u64, 1u64, 1u64)\n    assert matches_header(parse_hunk_header(\"@@ -0,0 +1 @@\"), true, 0u64, 0u64, 1u64, 1u64)\n}\n\ntest \"malformed hunk headers are rejected\" {\n    assert matches_header(parse_hunk_header(\"not a hunk\"), false, 0u64, 0u64, 0u64, 0u64)\n    assert matches_header(parse_hunk_header(\"@@ -x +1 @@\"), false, 0u64, 0u64, 0u64, 0u64)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

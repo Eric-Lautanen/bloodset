@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "export_xor_bytes",
+  "title": "Export byte folding functions to C",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "export",
+    "c_abi"
+  ],
+  "prompt": "With `ffi: Ffi {}` in the manifest, export `blood_xor_bytes(data, seed)` returning the seeded XOR fold of a byte slice and `blood_nonzero_count(data)` returning how many bytes are nonzero. Test empty slices, seeds, and embedded zeros from Blood tests.",
+  "body": "@export(\"blood_xor_bytes\")\npub fn blood_xor_bytes(data: [u8], seed: u8) -> u8 {\n    let acc = seed\n    for b in data {\n        acc = acc ^ b\n    }\n    acc\n}\n\n@export(\"blood_nonzero_count\")\npub fn blood_nonzero_count(data: [u8]) -> u64 {\n    let count = 0u64\n    for b in data {\n        if b != 0u8 {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let abc: Vec<u8> = std.bytes.of_str(\"ABC\")\n    let with_nuls: Vec<u8> = [65u8, 0u8, 66u8, 0u8]\n    if blood_xor_bytes(abc.view_of(), 0u8) == 64u8\n        && blood_xor_bytes(with_nuls.view_of(), 0u8) == 3u8\n        && blood_nonzero_count(with_nuls.view_of()) == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"XOR fold starts from the seed and handles empty input\" {\n    assert blood_xor_bytes([], 0u8) == 0u8\n    assert blood_xor_bytes([], 0x5au8) == 0x5au8\n    let abc: Vec<u8> = std.bytes.of_str(\"ABC\")\n    assert blood_xor_bytes(abc.view_of(), 0u8) == 64u8\n    assert blood_xor_bytes(abc.view_of(), 0xffu8) == 191u8\n}\n\ntest \"nonzero count skips zero bytes\" {\n    let data: Vec<u8> = [0u8, 65u8, 0u8, 66u8, 0u8]\n    assert blood_nonzero_count(data.view_of()) == 2u64\n    let empty: Vec<u8> = []\n    assert blood_nonzero_count(empty.view_of()) == 0u64\n    let all_zero: Vec<u8> = [0u8, 0u8, 0u8]\n    assert blood_nonzero_count(all_zero.view_of()) == 0u64\n}\n",
+  "manifest": "ffi: Ffi {}"
+}

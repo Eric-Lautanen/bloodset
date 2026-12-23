@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "yaml_parse_scratch_reuse",
+  "title": "Reuse YAML scratch and document buffers",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "yaml",
+    "reuse"
+  ],
+  "prompt": "Using `pkg/yaml`, write `reuse_parse(first, second)` that creates one `ParseScratch` and one `Doc`, parses each document with `Doc.parse_into`, and returns the first node count, second node count, and the second document's `title` field. Test the doc resets between documents and reads values from the second document.",
+  "body": "pub fn reuse_parse(first: str, second: str) -> (u64, u64, str) fails { yaml.Error } {\n    let scratch = yaml.ParseScratch.new()\n    let doc = yaml.Doc.new()\n    yaml.Doc.parse_into(first, mut scratch, mut doc)?\n    let first_nodes = yaml.Doc.node_count(doc)\n    yaml.Doc.parse_into(second, mut scratch, mut doc)?\n    let second_nodes = yaml.Doc.node_count(doc)\n    let title = match yaml.Doc.root_id(doc) {\n        .Some(root) => match yaml.Doc.get(doc, root, \"title\") {\n            .Some(node) => yaml.Doc.as_str(doc, node) ?? \"\",\n            .None => \"\",\n        },\n        .None => \"\",\n    }\n    (first_nodes, second_nodes, title)\n}\n\npub fn main() -> u8 {\n    let got = reuse_parse(\"a: 1\\nb: 2\\n\", \"title: fresh\\ncount: 3\\n\") ?? (0u64, 0u64, \"\")\n    if got.0 > 0u64 && got.1 > 0u64 && got.2 == \"fresh\" { 0u8 } else { 1u8 }\n}\n\ntest \"second parse replaces first document contents\" {\n    let got = reuse_parse(\"alpha: 1\\nbeta: 2\\ngamma: 3\\n\", \"title: second\\nvalue: 9\\n\")?\n    assert got.0 == 8u64\n    assert got.1 == 6u64\n    assert got.2 == \"second\"\n}\n\ntest \"reused doc can parse again after error\" {\n    let scratch = yaml.ParseScratch.new()\n    let doc = yaml.Doc.new()\n    let bad: bool = try {\n        yaml.Doc.parse_into(\"a: [\\n\", mut scratch, mut doc)?\n        false\n    } catch {\n        yaml.Error { .. } => true,\n    }\n    assert bad\n    yaml.Doc.parse_into(\"title: recovered\\n\", mut scratch, mut doc)?\n    let ok = match yaml.Doc.root_id(doc) {\n        .Some(root) => match yaml.Doc.get(doc, root, \"title\") {\n            .Some(node) => yaml.Doc.as_str(doc, node) == Option.Some(\"recovered\"),\n            .None => false,\n        },\n        .None => false,\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"yaml\", source: .Blood }]"
+}

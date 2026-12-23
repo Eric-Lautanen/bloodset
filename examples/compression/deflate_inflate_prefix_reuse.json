@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "deflate_inflate_prefix_reuse",
+  "title": "Append raw inflate output after an existing prefix",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "deflate",
+    "prefix"
+  ],
+  "prompt": "Using `std.compress.deflate`, write `append_inflate(packed, prefix, max_out)` that starts an output buffer with `prefix`, calls `inflate_into(packed, Options { max_out }, mut out)`, and returns the buffer plus the appended byte count. Test the prefix stays intact, the cap applies only to new bytes, and a tight cap yields `OutputTooLarge`.",
+  "body": "pub fn append_inflate(packed: [u8], prefix: str, max_out: u64) -> (Vec<u8>, u64) fails { std.compress.deflate.Error } {\n    let out: Vec<u8> = []\n    let pre = std.bytes.of_str(prefix)\n    out.push_bytes(pre.view_of())\n    let added = std.compress.deflate.inflate_into(packed, std.compress.deflate.Options { max_out }, mut out)?\n    (out, added)\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"prefix payload\")\n    let packed = std.compress.deflate.deflate(raw.view_of())\n    let got = append_inflate(packed.view_of(), \"head:\", 64u64) ?? (Vec.new<u8>(), 0u64)\n    if got.1 == raw.len() && got.0.len() == 5u64 + raw.len() && std.text.from_utf8_lossy(got.0.view_of()) == \"head:prefix payload\" { 0u8 } else { 1u8 }\n}\n\ntest \"existing prefix survives and appended count is exact\" {\n    let raw = std.bytes.of_str(\"payload text\")\n    let packed = std.compress.deflate.deflate(raw.view_of())\n    let got = append_inflate(packed.view_of(), \"pre:\", raw.len())?\n    assert got.1 == raw.len()\n    assert got.0.len() == 4u64 + raw.len()\n    assert std.text.from_utf8_lossy(got.0.view_of()) == \"pre:payload text\"\n}\n\ntest \"cap applies only to newly appended bytes\" {\n    let raw = std.bytes.of_str(\"decoded\")\n    let packed = std.compress.deflate.deflate(raw.view_of())\n    let refused: bool = try {\n        let _ = append_inflate(packed.view_of(), \"abcdef\", 4u64)?\n        false\n    } catch {\n        std.compress.deflate.Error.OutputTooLarge => true,\n        _ => ?,\n    }\n    assert refused\n}\n\ntest \"inflation succeeds at the exact new-byte cap\" {\n    let raw = std.bytes.of_str(\"tiny\")\n    let packed = std.compress.deflate.deflate(raw.view_of())\n    let got = append_inflate(packed.view_of(), \"zero\", raw.len())?\n    assert got.1 == raw.len()\n    assert std.text.from_utf8_lossy(got.0.view_of()) == \"zerotiny\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

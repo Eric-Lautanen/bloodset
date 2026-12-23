@@ -1,0 +1,15 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_assume_reject",
+  "title": "Reject failed assumptions on a property tape",
+  "difficulty": "beginner",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "assume",
+    "reject"
+  ],
+  "prompt": "Write `assume_summary(checks)` that creates `std.tape.fresh(7)`, calls `t.assume(ok)` for each check, counts accepted checks before rejection, then calls `t.reject()`. Return accepted count, rejection state before the explicit reject, and final rejection state. Test failing assumptions stay rejected and clean tapes accept explicit rejects.",
+  "body": "pub fn assume_summary(checks: [bool]) -> (u64, bool, bool) {\n    let t: std.Tape = std.tape.fresh(7u64)\n    let accepted = 0u64\n    for ok in checks {\n        t.assume(ok)\n        if !t.rejected {\n            accepted += 1u64\n        }\n    }\n    let before_reject = t.rejected\n    t.reject()\n    (accepted, before_reject, t.rejected)\n}\n\npub fn main() -> u8 {\n    let failed = assume_summary([true, false, true])\n    let clean = assume_summary([true, true])\n    if failed == (1u64, true, true)\n        && clean == (2u64, false, true) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"false assumption rejects and stays rejected\" {\n    let t: std.Tape = std.tape.fresh(11u64)\n    assert !t.rejected\n    t.assume(true)\n    assert !t.rejected\n    t.assume(false)\n    assert t.rejected\n    t.assume(true)\n    assert t.rejected\n}\n\ntest \"accepting assumptions keeps a clean tape until explicit reject\" {\n    assert assume_summary([true, true, true]) == (3u64, false, true)\n    assert assume_summary([false, true]) == (0u64, true, true)\n}\n\ntest \"empty assumption list stays clean before the explicit reject\" {\n    if assume_summary([]) == (0u64, false, true) { assert true } else { assert false }\n}\n",
+  "manifest": ""
+}

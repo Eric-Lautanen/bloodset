@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_query_tokenize",
+  "title": "Scan fuzzy query tokens and escape flags",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "query"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `token_report(query)` that loops `next_query_token` from offset 0 and returns token count, escaped-token count, and raw token substrings. Test whitespace splitting, an escaped space inside one token, quoted exact terms, and out-of-range or whitespace-only offsets returning `None`.",
+  "body": "pub fn token_report(query: str) -> (u64, u64, Vec<str>) {\n    let tokens: Vec<str> = []\n    let escaped = 0u64\n    let at = 0u64\n    while fuzzy.next_query_token(query, at) is .Some(tok) {\n        if tok.has_escape { escaped += 1u64 }\n        tokens.push(query[tok.start..tok.end].clone())\n        at = tok.end\n    }\n    (tokens.len(), escaped, tokens)\n}\n\npub fn main() -> u8 {\n    let got = token_report(\"alpha beta\\\\ gamma 'exact'\")\n    if got.0 == 3u64 && got.1 == 1u64 && got.2[1u64] == \"beta\\\\ gamma\" && got.2[2u64] == \"'exact'\" { 0u8 } else { 1u8 }\n}\n\ntest \"whitespace separates query tokens\" {\n    let got = token_report(\"one two three\")\n    assert got.0 == 3u64\n    assert got.1 == 0u64\n    assert got.2[0u64] == \"one\" && got.2[2u64] == \"three\"\n}\n\ntest \"escaped space stays inside one token\" {\n    let got = token_report(\"find foo\\\\ bar end\")\n    assert got.0 == 3u64\n    assert got.1 == 1u64\n    assert got.2[1u64] == \"foo\\\\ bar\"\n}\n\ntest \"out-of-range and blank queries return none\" {\n    assert fuzzy.next_query_token(\"abc\", 3u64) is .None\n    assert fuzzy.next_query_token(\"abc\", 99u64) is .None\n    assert fuzzy.next_query_token(\"   \", 0u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

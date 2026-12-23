@@ -1,0 +1,15 @@
+{
+  "category": "unicode_text",
+  "slug": "utf8_hex_roundtrip",
+  "title": "Hex-encode UTF-8 text and decode it",
+  "difficulty": "beginner",
+  "tags": [
+    "unicode_text",
+    "hex",
+    "utf8",
+    "std.text"
+  ],
+  "prompt": "Write `encode_text(text)` using `std.text.to_hex` over the UTF-8 bytes and `decode_hex_text(hex)` using `std.text.from_hex` plus `from_utf8_slice`. Test round trips, uppercase hex, malformed hex offsets, and odd-length input.",
+  "body": "pub fn encode_text(text: str) -> str {\n    std.text.to_hex(std.bytes.of_str(text))\n}\n\npub fn decode_hex_text(hex: str) -> str fails { std.Malformed } {\n    let bytes = std.text.from_hex(hex)?\n    std.text.from_utf8_slice(bytes.view_of())?\n}\n\npub fn bad_hex_offset(hex: str) -> u64 {\n    try {\n        let _ = decode_hex_text(hex)?\n        999u64\n    } catch {\n        std.Malformed { at } => at,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"A\\u{03bb}\"\n    let encoded = encode_text(text)\n    let decoded = decode_hex_text(encoded) ?? \"bad\"\n    let upper = decode_hex_text(\"41CEBB\") ?? \"\"\n    if encoded == \"41cebb\"\n        && decoded == text\n        && upper == text\n        && bad_hex_offset(\"zz\") == 0u64\n        && bad_hex_offset(\"abc\") == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"UTF-8 text round-trips through lowercase hex\" {\n    let text = \"A\\u{03bb}\"\n    assert encode_text(text) == \"41cebb\"\n    assert decode_hex_text(\"41cebb\")? == text\n    assert decode_hex_text(\"\")? == \"\"\n}\n\ntest \"decoding accepts uppercase hex digits\" {\n    assert decode_hex_text(\"41CEBB\")? == \"A\\u{03bb}\"\n    assert decode_hex_text(\"e282ac\")? == \"\\u{20ac}\"\n}\n\ntest \"malformed hex reports the offending byte offset\" {\n    assert bad_hex_offset(\"zz\") == 0u64\n    assert bad_hex_offset(\"0g\") == 1u64\n    assert bad_hex_offset(\"abc\") == 3u64\n}\n",
+  "manifest": ""
+}

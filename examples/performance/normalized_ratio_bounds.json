@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "normalized_ratio_bounds",
+  "title": "Normalize timing ratios by iteration count and scale",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "ratios",
+    "scaling"
+  ],
+  "prompt": "Write `normalized_ratio(cur, cur_ips, prev, prev_ips, scale) -> Option<f64>` returning the median from `std.perf.ratio_ci_95`, and `ratio_bounds(...) -> Option<(f64, f64)>` returning its confidence bounds. Test per-iteration normalization, scale folding, invalid scale and zero iteration counts returning None, and a monotonic bound ordering.",
+  "body": "pub fn normalized_ratio(cur: [u64], cur_ips: u64, prev: [u64], prev_ips: u64, scale: f64) -> Option<f64> {\n    match std.perf.ratio_ci_95(cur, cur_ips, prev, prev_ips, scale) {\n        Option.Some(ci) => Option.Some(ci.median),\n        Option.None => Option.None,\n    }\n}\n\npub fn ratio_bounds(cur: [u64], cur_ips: u64, prev: [u64], prev_ips: u64, scale: f64) -> Option<(f64, f64)> {\n    match std.perf.ratio_ci_95(cur, cur_ips, prev, prev_ips, scale) {\n        Option.Some(ci) => Option.Some((ci.ci_lo, ci.ci_hi)),\n        Option.None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let cur: Vec<u64> = [200u64, 220u64, 180u64]\n    let prev: Vec<u64> = [100u64, 100u64, 100u64]\n    let ratio = normalized_ratio(cur.view_of(), 2u64, prev.view_of(), 1u64, 1.0f64)\n    let bounds = ratio_bounds(cur.view_of(), 2u64, prev.view_of(), 1u64, 1.0f64)\n    if ratio is Option.Some(med) && med > 0.99f64 && med < 1.01f64 && bounds is Option.Some(pair) && pair.0 <= med && med <= pair.1 { 0u8 } else { 1u8 }\n}\n\ntest \"iteration counts and scale adjust the ratio\" {\n    let cur: Vec<u64> = [200u64]\n    let prev: Vec<u64> = [100u64]\n    let base = normalized_ratio(cur.view_of(), 2u64, prev.view_of(), 1u64, 1.0f64)\n    assert base == Option.Some(1.0f64)\n    let slower_ips = normalized_ratio(cur.view_of(), 1u64, prev.view_of(), 1u64, 1.0f64)\n    assert slower_ips == Option.Some(2.0f64)\n    let folded = normalized_ratio(cur.view_of(), 1u64, prev.view_of(), 1u64, 1.5f64)\n    assert folded == Option.Some(3.0f64)\n}\n\ntest \"invalid scales or zero iterations return none\" {\n    let cur: Vec<u64> = [100u64]\n    let prev: Vec<u64> = [100u64]\n    assert normalized_ratio(cur.view_of(), 1u64, prev.view_of(), 1u64, 0.0f64) is Option.None\n    assert normalized_ratio(cur.view_of(), 1u64, prev.view_of(), 1u64, -1.0f64) is Option.None\n    assert normalized_ratio(cur.view_of(), 1u64, prev.view_of(), 1u64, std.f64.NAN) is Option.None\n    assert normalized_ratio(cur.view_of(), 0u64, prev.view_of(), 1u64, 1.0f64) is Option.None\n    assert normalized_ratio(cur.view_of(), 1u64, prev.view_of(), 0u64, 1.0f64) is Option.None\n}\n\ntest \"confidence bounds surround the median ratio\" {\n    let cur: Vec<u64> = [100u64, 200u64, 300u64, 400u64, 500u64]\n    let prev: Vec<u64> = [100u64]\n    let med = normalized_ratio(cur.view_of(), 1u64, prev.view_of(), 1u64, 1.0f64)\n    let bounds = ratio_bounds(cur.view_of(), 1u64, prev.view_of(), 1u64, 1.0f64)\n    assert med == Option.Some(3.0f64)\n    if bounds is Option.Some(pair) {\n        assert pair.0 <= 3.0f64 && 3.0f64 <= pair.1\n        assert pair.0 > 0.0f64\n    } else {\n        assert false\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

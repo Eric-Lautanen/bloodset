@@ -1,0 +1,15 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_used_draws_prefix",
+  "title": "Read only the consumed prefix of a tape",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "used_draws",
+    "replay"
+  ],
+  "prompt": "Write `consume_prefix(draws)` that builds a strict replay tape, calls `pick(10)` once, and returns the value plus `std.Tape.used_draws(t)`. Also write `full_used(draws)` that reads two choices from a non-strict replay. Test that unread tails are dropped and fresh tapes report their draws.",
+  "body": "pub fn consume_prefix(draws: Vec<u64>) -> (u64, Vec<u64>) {\n    let t: std.Tape = std.Tape.replaying_strict(draws)\n    let first = t.pick(10u64)\n    (first, std.Tape.used_draws(t))\n}\n\npub fn full_used(draws: Vec<u64>) -> Vec<u64> {\n    let t: std.Tape = std.Tape.replaying(draws)\n    let _ = t.pick(10u64)\n    let _ = t.pick(10u64)\n    std.Tape.used_draws(t)\n}\n\npub fn main() -> u8 {\n    let prefix = consume_prefix([3u64, 7u64, 9u64])\n    let full = full_used([3u64, 7u64, 9u64])\n    if prefix.0 == 3u64\n        && prefix.1 == [3u64]\n        && full == [3u64, 7u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"strict replay keeps only its consumed prefix\" {\n    let got = consume_prefix([3u64, 7u64, 9u64])\n    assert got.0 == 3u64\n    assert got.1.len() == 1u64 && got.1[0u64] == 3u64\n}\n\ntest \"non-strict replay reports exactly the draws that were read\" {\n    assert full_used([3u64, 7u64, 9u64]) == [3u64, 7u64]\n    let t: std.Tape = std.Tape.replaying([5u64, 6u64])\n    let _ = t.pick(10u64)\n    assert std.Tape.used_draws(t) == [5u64]\n}\n\ntest \"fresh tape reports all draws it has just made\" {\n    let t: std.Tape = std.tape.fresh(13u64)\n    let _ = t.uint_span(0u64, 10u64)\n    let _ = t.uint_span(0u64, 10u64)\n    let used = std.Tape.used_draws(t)\n    assert used.len() == 2u64\n    assert used == t.draws\n}\n",
+  "manifest": ""
+}

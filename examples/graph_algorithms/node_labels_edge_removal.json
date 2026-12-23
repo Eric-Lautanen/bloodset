@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "node_labels_edge_removal",
+  "title": "Relabel nodes and remove a stored edge",
+  "difficulty": "beginner",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "nodes",
+    "edges"
+  ],
+  "prompt": "Using `pkg/graph`, write `label_summary()` on a three-node `DiGraph<str, u64>` that renames node 1 from mid to relay, reads the new label, removes the 0->1 edge, and returns old label, new label, removed weight, whether edge 0->1 remains, and node 1 in-degree. Test labels and edge removal.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn sample() -> graph.DiGraph<str, u64> fails { graph.Error } {\n    let g: graph.DiGraph<str, u64> = graph.DiGraph.with_capacity<str, u64>(3u64, 2u64)\n    let _ = g.add_node(\"start\")?\n    let _ = g.add_node(\"mid\")?\n    let _ = g.add_node(\"end\")?\n    let _ = g.add_edge(nid(0u64), nid(1u64), 7u64)?\n    let _ = g.add_edge(nid(1u64), nid(2u64), 9u64)?\n    g\n}\n\npub fn label_summary() -> (str, str, u64, bool, u64) fails { graph.Error } {\n    let g = sample()?\n    let old = g.set_node_weight(nid(1u64), \"relay\")?\n    let now = match g.node_weight(nid(1u64)) {\n        .Some(label) => label.to_owned(),\n        .None => \"\",\n    }\n    let edge = g.find_edge(nid(0u64), nid(1u64)) ?? return (old, now, 0u64, true, 0u64)\n    let removed = g.remove_edge(edge)?\n    (old, now, removed, g.contains_edge(nid(0u64), nid(1u64)), g.in_degree(nid(1u64))?)\n}\n\npub fn main() -> u8 {\n    let got = label_summary() ?? (\"\", \"\", 0u64, true, 1u64)\n    if got.0 == \"mid\" && got.1 == \"relay\" && got.2 == 7u64 && !got.3 && got.4 == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"set_node_weight returns the previous label\" {\n    let g = sample()?\n    assert g.set_node_weight(nid(1u64), \"relay\")? == \"mid\"\n    assert g.node_weight(nid(1u64)) == Option.Some(\"relay\")\n    assert g.node_weight(nid(0u64)) == Option.Some(\"start\")\n}\n\ntest \"remove_edge drops connectivity and returns the weight\" {\n    let g = sample()?\n    let edge = g.find_edge(nid(0u64), nid(1u64)) ?? return assert false\n    assert g.remove_edge(edge)? == 7u64\n    assert !g.contains_edge(nid(0u64), nid(1u64))\n    assert g.find_edge(nid(0u64), nid(1u64)) is .None\n    assert g.in_degree(nid(1u64))? == 0u64\n    assert g.out_degree(nid(1u64))? == 1u64\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

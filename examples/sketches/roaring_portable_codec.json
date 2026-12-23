@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "roaring_portable_codec",
+  "title": "Encode Roaring bitmaps in portable format",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "bitmap",
+    "roaring",
+    "portable"
+  ],
+  "prompt": "Using `pkg/bitmap`, write `portable_report()` that builds a `Roaring` set crossing container boundaries, inserts a range, encodes with `encode_portable`, decodes with `decode_portable`, and checks prefix decoding with trailing bytes. Test value parity and consumed length.",
+  "body": "pub fn portable_report() -> (u64, bool, bool, u64) fails { bitmap.Error } {\n    let r = bitmap.Roaring.from_sorted([1u32, 2u32, 3u32, 65_536u32, 70_000u32, 1_000_000u32])\n    r.insert_range(200_000u64, 200_010u64)\n    let encoded = r.encode_portable()\n    let decoded = bitmap.Roaring.decode_portable(encoded.view_of())?\n    let same = decoded.to_vec() == r.to_vec()\n    let extra: Vec<u8> = []\n    for byte in encoded {\n        extra.push(byte)\n    }\n    extra.push(0xAAu8)\n    let (prefix, used) = bitmap.Roaring.decode_portable_prefix(extra.view_of())?\n    let prefix_ok = used == encoded.len() && prefix.to_vec() == r.to_vec()\n    (encoded.len(), same, prefix_ok, decoded.len())\n}\n\npub fn main() -> u8 {\n    let got: (u64, bool, bool, u64) = portable_report() ?? (0u64, false, false, 0u64)\n    if got.0 > 0u64 && got.1 && got.2 && got.3 == 16u64 { 0u8 } else { 1u8 }\n}\n\ntest \"portable roaring roundtrip keeps values across containers\" {\n    let report = portable_report()?\n    assert report.0 > 0u64\n    assert report.1\n    assert report.2\n    assert report.3 == 16u64\n}\n\ntest \"portable roaring decode preserves sorted values and ranges\" {\n    let r = bitmap.Roaring.from_sorted([5u32, 6u32, 7u32, 65_536u32])\n    r.insert_range(130_000u64, 130_003u64)\n    let decoded = bitmap.Roaring.decode_portable(r.encode_portable().view_of())?\n    assert decoded.len() == 7u64\n    assert decoded.min() == Option.Some(5u32)\n    assert decoded.max() == Option.Some(130_002u32)\n    assert decoded.contains(65_536u32)\n    assert decoded.contains_range(130_000u64, 130_003u64)\n    assert decoded.to_vec() == r.to_vec()\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "rational_rounding_modes",
+  "title": "Round and split fractions in several modes",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "rational",
+    "pkg/rational",
+    "rounding"
+  ],
+  "prompt": "Using `pkg/rational`, write `rounding_text(an, ad)` that returns trunc, floor, ceil, round, round_even, and fract text for a fraction. Test positive and negative half values, half-even versus half-away, and fractional parts.",
+  "body": "pub fn rounding_text(an: i64, ad: i64) -> (str, str, str, str, str, str) fails { std.DivByZero } {\n    let x = rational.Rational.from_ratio(an, ad)?\n    (x.trunc().to_str(), x.floor().to_str(), x.ceil().to_str(), x.round().to_str(), x.round_even().to_str(), x.fract().to_str())\n}\n\npub fn main() -> u8 {\n    let pos: (str, str, str, str, str, str) = rounding_text(5i64, 2i64) ?? (\"\", \"\", \"\", \"\", \"\", \"\")\n    let neg: (str, str, str, str, str, str) = rounding_text(-5i64, 2i64) ?? (\"\", \"\", \"\", \"\", \"\", \"\")\n    if pos.0 == \"2\" && pos.1 == \"2\" && pos.2 == \"3\" && pos.3 == \"3\" && pos.4 == \"2\" && pos.5 == \"1/2\"\n        && neg.0 == \"-2\" && neg.1 == \"-3\" && neg.2 == \"-2\" && neg.3 == \"-3\" && neg.4 == \"-2\" && neg.5 == \"-1/2\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"half-away and half-even differ on halves\" {\n    let two_half = rounding_text(5i64, 2i64)?\n    assert two_half.0 == \"2\"\n    assert two_half.1 == \"2\"\n    assert two_half.2 == \"3\"\n    assert two_half.3 == \"3\"\n    assert two_half.4 == \"2\"\n    assert two_half.5 == \"1/2\"\n    let three_half = rounding_text(7i64, 2i64)?\n    assert three_half.1 == \"3\"\n    assert three_half.2 == \"4\"\n    assert three_half.3 == \"4\"\n    assert three_half.4 == \"4\"\n}\n\ntest \"negative fractions floor lower and trunc toward zero\" {\n    let neg = rounding_text(-5i64, 2i64)?\n    assert neg.0 == \"-2\"\n    assert neg.1 == \"-3\"\n    assert neg.2 == \"-2\"\n    assert neg.3 == \"-3\"\n    assert neg.4 == \"-2\"\n    assert neg.5 == \"-1/2\"\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"rational\", source: .Blood }]"
+}

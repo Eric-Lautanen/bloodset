@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "deflate_adler_chunks",
+  "title": "Compute Adler-32 incrementally across chunks",
+  "difficulty": "beginner",
+  "tags": [
+    "compression",
+    "deflate",
+    "adler32"
+  ],
+  "prompt": "Using `std.compress.deflate`, write `adler_chunks(parts)` that starts from 1 and folds each text part through `adler32_from`, returning the checksum. Test it equals one-shot `adler32`, check the standard `Wikipedia` vector, and verify the empty checksum is 1.",
+  "body": "pub fn adler_chunks(parts: [str]) -> u32 {\n    let sum = 1u32\n    for part in parts {\n        let raw = std.bytes.of_str(part)\n        sum = std.compress.deflate.adler32_from(sum, raw.view_of())\n    }\n    sum\n}\n\npub fn main() -> u8 {\n    let full = std.bytes.of_str(\"chunked adler check\")\n    let chained = adler_chunks([\"chunked \", \"adler \", \"check\"])\n    if chained == std.compress.deflate.adler32(full.view_of()) { 0u8 } else { 1u8 }\n}\n\ntest \"chained chunks match one-shot adler32\" {\n    let full = std.bytes.of_str(\"Wikipedia\")\n    assert adler_chunks([\"Wiki\", \"pe\", \"dia\"]) == std.compress.deflate.adler32(full.view_of())\n    assert std.compress.deflate.adler32(full.view_of()) == 0x11E60398u32\n}\n\ntest \"empty input starts at checksum one\" {\n    let empty: Vec<str> = []\n    let empty_bytes = std.bytes.of_str(\"\")\n    assert adler_chunks(empty) == 1u32\n    assert std.compress.deflate.adler32(empty_bytes.view_of()) == 1u32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

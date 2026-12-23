@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "deflate_consumed_span",
+  "title": "Find one raw deflate stream inside a larger buffer",
+  "difficulty": "advanced",
+  "tags": [
+    "compression",
+    "deflate",
+    "consumed"
+  ],
+  "prompt": "Using `std.compress.deflate`, write `first_stream(packed)` that calls `inflate_consumed(packed, Options.default(), 32768)` and returns the decoded bytes and consumed offset. Test trailing bytes after one stream, two concatenated streams decoded by advancing the consumed offset, and truncated input failing `Truncated`.",
+  "body": "pub fn first_stream(packed: [u8]) -> (Vec<u8>, u64) fails { std.compress.deflate.Error } {\n    let one = std.compress.deflate.inflate_consumed(packed, std.compress.deflate.Options.default(), 32_768u64)?\n    (one.bytes, one.consumed)\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"first raw stream\")\n    let packed = std.compress.deflate.deflate(raw.view_of())\n    let joined = packed.clone()\n    joined.push(99u8)\n    joined.push(100u8)\n    let got = first_stream(joined.view_of()) ?? (Vec.new<u8>(), 0u64)\n    if got.1 == packed.len() && std.bytes.eq(got.0.view_of(), raw.view_of()) { 0u8 } else { 1u8 }\n}\n\ntest \"consumed offset stops before trailing bytes\" {\n    let raw = std.bytes.of_str(\"payload before trailer\")\n    let packed = std.compress.deflate.deflate(raw.view_of())\n    let joined = packed.clone()\n    joined.push(1u8)\n    joined.push(2u8)\n    let got = first_stream(joined.view_of())?\n    assert got.1 == packed.len()\n    assert std.bytes.eq(got.0.view_of(), raw.view_of())\n    assert joined.view_of()[got.1] == 1u8 && joined.view_of()[got.1 + 1u64] == 2u8\n}\n\ntest \"advance consumed offset to read two streams\" {\n    let a = std.bytes.of_str(\"alpha\")\n    let b = std.bytes.of_str(\"beta\")\n    let pa = std.compress.deflate.deflate(a.view_of())\n    let pb = std.compress.deflate.deflate(b.view_of())\n    let joined = pa.clone()\n    joined.push_bytes(pb.view_of())\n    let first = first_stream(joined.view_of())?\n    assert std.bytes.eq(first.0.view_of(), a.view_of())\n    let second = first_stream(joined.view_of()[first.1..joined.len()])?\n    assert std.bytes.eq(second.0.view_of(), b.view_of())\n    assert first.1 + second.1 == joined.len()\n}\n\ntest \"truncated deflate stream reports Truncated\" {\n    let raw = std.bytes.of_str(\"cut short stream\")\n    let packed = std.compress.deflate.deflate(raw.view_of())\n    let cut: [u8] = packed.view_of()[0..packed.len() - 1u64]\n    let truncated: bool = try {\n        let _ = first_stream(cut)?\n        false\n    } catch {\n        std.compress.deflate.Error.Truncated => true,\n        _ => ?,\n    }\n    assert truncated\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

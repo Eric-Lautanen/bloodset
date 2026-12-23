@@ -1,0 +1,15 @@
+{
+  "category": "unicode_text",
+  "slug": "folded_find_offset",
+  "title": "Find case-folded substrings after an offset",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "case_fold",
+    "search",
+    "std.text"
+  ],
+  "prompt": "Write `folded_find(text, needle, from)` wrapping `std.text.find_fold_from` as an `Option<u64>`, returning `None` on `std.NotFound`. Test case-insensitive matching, skipping an earlier hit with `from`, empty needles, and missing text.",
+  "body": "pub fn folded_find(text: str, needle: str, from: u64) -> Option<u64> {\n    let outcome: Result<u64, std.NotFound> = try { std.text.find_fold_from(text, needle, from)? }\n    match outcome {\n        .Ok(pos) => Option.Some(pos),\n        .Err(std.NotFound { .. }) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let hay = \"Alpha beta ALPHA\"\n    if folded_find(hay, \"alpha\", 0u64) == Option.Some(0u64)\n        && folded_find(hay, \"alpha\", 1u64) == Option.Some(11u64)\n        && folded_find(hay, \"gamma\", 0u64) is .None\n        && folded_find(\"aA\", \"a\", 1u64) == Option.Some(1u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"case-insensitive search finds the first match\" {\n    assert folded_find(\"Alpha beta ALPHA\", \"alpha\", 0u64) == Option.Some(0u64)\n    assert folded_find(\"Alpha beta ALPHA\", \"BETA\", 0u64) == Option.Some(6u64)\n}\n\ntest \"from skips earlier matches\" {\n    assert folded_find(\"Alpha beta ALPHA\", \"alpha\", 1u64) == Option.Some(11u64)\n    assert folded_find(\"aA\", \"a\", 1u64) == Option.Some(1u64)\n    assert folded_find(\"abc\", \"a\", 1u64) is .None\n}\n\ntest \"missing needle returns none and empty needle keeps from\" {\n    assert folded_find(\"abc\", \"zz\", 0u64) is .None\n    assert folded_find(\"abc\", \"\", 2u64) == Option.Some(2u64)\n    assert folded_find(\"abc\", \"a\", 9u64) is .None\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "roaring_rank_select",
+  "title": "Rank, select, and walk Roaring bitmaps",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "bitmap",
+    "roaring",
+    "rank"
+  ],
+  "prompt": "Using `pkg/bitmap`, write `query_report()` over a `Roaring.from_sorted` set crossing 64Ki boundaries and return rank at 10, select and missing-select checks, next-set checks, and min/max bounds. Test rank/select/min/max and range queries with insert/remove edits.",
+  "body": "pub fn query_report() -> (u64, bool, bool, bool) {\n    let r = bitmap.Roaring.from_sorted([1u32, 5u32, 10u32, 65_536u32, 70_000u32])\n    let rank = r.rank(10u32)\n    let select_missing = r.select(5u64) is .None\n    let select_ok = r.select(3u64) == Option.Some(65_536u32) && select_missing\n    let none_after = r.next_set(70_001u32) is .None\n    let next_ok = r.next_set(11u32) == Option.Some(65_536u32) && none_after\n    let bounds_ok = r.min() == Option.Some(1u32) && r.max() == Option.Some(70_000u32)\n    (rank, select_ok, next_ok, bounds_ok)\n}\n\npub fn main() -> u8 {\n    let got: (u64, bool, bool, bool) = query_report()\n    if got.0 == 3u64 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"rank and select cross container boundaries\" {\n    let r = bitmap.Roaring.from_sorted([1u32, 5u32, 10u32, 65_536u32, 70_000u32])\n    assert r.rank(0u32) == 0u64\n    assert r.rank(10u32) == 3u64\n    assert r.rank(65_536u32) == 4u64\n    assert r.rank(70_000u32) == 5u64\n    assert r.select(0u64) == Option.Some(1u32)\n    assert r.select(3u64) == Option.Some(65_536u32)\n    assert r.select(4u64) == Option.Some(70_000u32)\n    assert r.select(5u64) is .None\n    assert r.min() == Option.Some(1u32)\n    assert r.max() == Option.Some(70_000u32)\n    assert r.next_set(11u32) == Option.Some(65_536u32)\n    assert r.next_set(70_001u32) is .None\n}\n\ntest \"range queries and edits update membership and length\" {\n    let r = bitmap.Roaring.from_sorted([1u32, 5u32, 10u32, 65_536u32, 70_000u32])\n    assert r.range_cardinality(0u64, 11u64) == 3u64\n    assert r.range_cardinality(65_536u64, 70_001u64) == 2u64\n    assert r.contains_range(1u64, 2u64)\n    assert !r.contains_range(1u64, 6u64)\n    assert r.insert(6u32)\n    assert !r.insert(6u32)\n    assert r.len() == 6u64\n    assert r.contains(6u32)\n    assert r.remove(5u32)\n    assert !r.contains(5u32)\n    assert r.len() == 5u64\n    assert !r.remove(5u32)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}

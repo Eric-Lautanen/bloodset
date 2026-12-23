@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "idset_sparse_clear",
+  "title": "Split dense and sparse ids in std.IdSet",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "idset",
+    "sparse"
+  ],
+  "prompt": "Using `std.IdSet.with_dense_cap`, `insert`, `contains`, `remove`, `len`, and `clear`, write `idset_probe()` over a custom cap of 8 that inserts dense and sparse ids including `u32.MAX`, removes one, clears, and reinserts. Test dense/sparse splitting, duplicate inserts, removals, and clear reuse.",
+  "body": "pub fn idset_probe() -> (u64, bool, bool, u64) {\n    let s = std.IdSet.with_dense_cap(8u32)\n    let _ = s.insert(7u32)\n    let _ = s.insert(8u32)\n    let _ = s.insert(1_000_000u32)\n    let _ = s.insert(std.u32.MAX)\n    let before = s.len()\n    let removed = s.remove(8u32)\n    s.clear()\n    let after_clear = s.len()\n    let reinsert = s.insert(8u32)\n    (before, removed, reinsert, after_clear + s.len())\n}\n\npub fn main() -> u8 {\n    let got = idset_probe()\n    if got == (4u64, true, true, 1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"custom dense cap keeps sparse ids addressable\" {\n    let s = std.IdSet.with_dense_cap(8u32)\n    assert s.insert(0u32) && s.insert(7u32) && s.insert(8u32)\n    assert s.insert(1_000_000u32) && s.insert(std.u32.MAX)\n    assert s.len() == 5u64\n    assert s.contains(0u32) && s.contains(7u32) && s.contains(8u32)\n    assert s.contains(1_000_000u32) && s.contains(std.u32.MAX)\n    assert s.remove(1_000_000u32) && !s.contains(1_000_000u32)\n    assert s.len() == 4u64\n}\n\ntest \"duplicate inserts return false\" {\n    let s = std.IdSet.with_dense_cap(8u32)\n    assert s.insert(8u32)\n    assert !s.insert(8u32)\n    assert s.len() == 1u64\n}\n\ntest \"clear empties dense and sparse sides\" {\n    let s = std.IdSet.with_dense_cap(8u32)\n    let _ = s.insert(1u32)\n    let _ = s.insert(9u32)\n    let _ = s.insert(50_000u32)\n    s.clear()\n    assert s.is_empty() && s.len() == 0u64\n    assert !s.contains(1u32) && !s.contains(9u32) && !s.contains(50_000u32)\n    assert s.insert(9u32) && s.len() == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

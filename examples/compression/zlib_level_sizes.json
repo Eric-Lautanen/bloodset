@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "zlib_level_sizes",
+  "title": "Compare zlib wrapper sizes across deflate levels",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "deflate",
+    "zlib"
+  ],
+  "prompt": "Using `std.compress.deflate`, write `zlib_size(text, level)` that compresses with `deflate_zlib_level`, decodes with `inflate_zlib(Options.default())`, and returns the compressed size plus decoded text. Test levels 0, 1, 5, and 9 round-trip, and that level 0 is larger than level 9 on repetitive text.",
+  "body": "pub fn zlib_size(text: str, level: u8) -> (u64, str) fails { std.compress.deflate.Error } {\n    let raw = std.bytes.of_str(text)\n    let packed = std.compress.deflate.deflate_zlib_level(raw.view_of(), level)\n    let decoded = std.compress.deflate.inflate_zlib(packed.view_of(), std.compress.deflate.Options.default())?\n    (packed.len(), std.text.from_utf8_lossy(decoded.view_of()))\n}\n\npub fn main() -> u8 {\n    let text = \"repeat repeat repeat repeat repeat repeat repeat repeat repeat\"\n    let stored = zlib_size(text, 0u8) ?? (0u64, \"\")\n    let best = zlib_size(text, 9u8) ?? (0u64, \"\")\n    if stored.1 == text && best.1 == text && stored.0 > best.0 { 0u8 } else { 1u8 }\n}\n\ntest \"zlib wrapper round-trips at several levels\" {\n    let text = \"level test payload with mixed 12345 and words\"\n    for level in [0u8, 1, 5, 9] {\n        let got = zlib_size(text, level)?\n        assert got.1 == text\n        assert got.0 > 0u64\n    }\n}\n\ntest \"stored blocks are larger than best compression\" {\n    let text = \"aabbccddeeffaabbccddeeffaabbccddeeff\"\n    let stored = zlib_size(text, 0u8)?\n    let best = zlib_size(text, 9u8)?\n    assert stored.0 > best.0\n}\n\ntest \"empty text survives zlib levels\" {\n    assert zlib_size(\"\", 1u8)?.1 == \"\"\n    assert zlib_size(\"\", 9u8)?.1 == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

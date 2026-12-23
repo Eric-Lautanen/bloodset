@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "diff_merge3_conflicts",
+  "title": "Merge three files and render conflict styles",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "merge3"
+  ],
+  "prompt": "Using `pkg/diff`, write `merge_summary()` that merges non-overlapping edits with `merge_lines_3way`, then checks Merge, Diff3, and Zdiff3 markers through `conflict_block`. Test a clean merge, labeled markers with custom width, Diff3 base sections, and Zdiff3 peeling common edges.",
+  "body": "pub fn merge_summary() -> (u64, bool, bool, bool) {\n    let clean = diff.merge_lines_3way(\"a\\nb\\nc\\n\", \"A\\nb\\nc\\n\", \"a\\nb\\nC\\n\", diff.Merge3Options {})\n    let merge = diff.conflict_block(\"b\\n\", \"X\\n\", \"Y\\n\", diff.Merge3Options { style: diff.ConflictStyle.Merge })\n    let diff3 = diff.conflict_block(\"base\\n\", \"ours\\n\", \"theirs\\n\", diff.Merge3Options { style: diff.ConflictStyle.Diff3, marker_size: 9, ours_label: \"ours\", theirs_label: \"theirs\" })\n    let clean_text = clean.bytes.to_str() ?? \"\"\n    let merge_text = merge.bytes.to_str() ?? \"\"\n    let diff3_text = diff3.bytes.to_str() ?? \"\"\n    (clean.conflicts, clean_text == \"A\\nb\\nC\\n\" && merge.conflicts == 1 && merge_text.contains(\"<<<<<<<\") && merge_text.contains(\"=======\") && merge_text.contains(\">>>>>>>\"), diff3_text.contains(\"|||||||\"), diff3_text.contains(\"<<<<<<<<< ours\") && diff3_text.contains(\">>>>>>>>> theirs\"))\n}\n\npub fn main() -> u8 {\n    if merge_summary() == (0u64, true, true, true) { 0u8 } else { 1u8 }\n}\n\ntest \"non-overlapping edits merge clean\" {\n    let out = diff.merge_lines_3way(\"a\\nb\\nc\\n\", \"A\\nb\\nc\\n\", \"a\\nb\\nC\\n\", diff.Merge3Options {})\n    assert out.conflicts == 0u64\n    assert (out.bytes.to_str() ?? \"\") == \"A\\nb\\nC\\n\"\n}\n\ntest \"conflicts render Merge and Diff3 sections\" {\n    let merge = diff.conflict_block(\"b\\n\", \"X\\n\", \"Y\\n\", diff.Merge3Options { style: diff.ConflictStyle.Merge })\n    let text = merge.bytes.to_str() ?? \"\"\n    assert merge.conflicts == 1u64\n    assert text.contains(\"<<<<<<<\\nX\\n=======\\nY\\n>>>>>>>\\n\")\n    let diff3 = diff.conflict_block(\"base\\n\", \"ours\\n\", \"theirs\\n\", diff.Merge3Options { style: diff.ConflictStyle.Diff3 })\n    assert (diff3.bytes.to_str() ?? \"\").contains(\"|||||||\\nbase\\n\")\n}\n\ntest \"Zdiff3 peels common prefix and suffix\" {\n    let out = diff.conflict_block(\"same\\nold\\nend\\n\", \"same\\nA\\nend\\n\", \"same\\nB\\nend\\n\", diff.Merge3Options { style: diff.ConflictStyle.Zdiff3 })\n    assert out.conflicts == 1u64\n    assert (out.bytes.to_str() ?? \"\") == \"same\\n<<<<<<<\\nA\\n|||||||\\nold\\n=======\\nB\\n>>>>>>>\\nend\\n\"\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

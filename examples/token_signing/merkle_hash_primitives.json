@@ -1,0 +1,16 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_hash_primitives",
+  "title": "Compute Merkle hash primitives and proof lengths",
+  "difficulty": "intermediate",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "hashing"
+  ],
+  "prompt": "Using `pkg/merkle`, write `primitive_report()` around `HashAlg.hash_leaf`, `hash_node`, `empty_root`, and `expected_proof_len`. Test leaf/node domain separation, empty roots for SHA-256 and BLAKE3, tree size powers, and invalid proof length inputs.",
+  "body": "pub fn primitive_report() -> (bool, bool, u64, u64, bool) {\n    let alg = merkle.HashAlg.Sha256\n    let leaf = alg.hash_leaf(\"alpha\")\n    let node = alg.hash_node(leaf, leaf)\n    let empty = alg.empty_root()\n    let empty_tree = merkle.Tree.new(alg)\n    let depth = merkle.expected_proof_len(3u64, 8u64) ?? 99u64\n    let bad = merkle.expected_proof_len(8u64, 8u64) ?? 99u64\n    (leaf != node, node != empty && empty == empty_tree.root(), depth, bad, alg.empty_root() != merkle.HashAlg.Blake3.empty_root())\n}\n\npub fn main() -> u8 {\n    let r = primitive_report()\n    if r.0 && r.1 && r.2 == 3u64 && r.3 == 99u64 && r.4 { 0u8 } else { 1u8 }\n}\n\ntest \"hash_node combines two leaf hashes into a two-leaf root\" {\n    let alg = merkle.HashAlg.Sha256\n    let manual = alg.hash_node(alg.hash_leaf(\"a\"), alg.hash_leaf(\"b\"))\n    let tree = merkle.Tree.from_strs(.Sha256, [\"a\", \"b\"])\n    assert manual == tree.root()\n    assert alg.hash_leaf(\"a\") != alg.hash_node(alg.hash_leaf(\"a\"), alg.hash_leaf(\"a\"))\n}\n\ntest \"empty roots match new trees for both algorithms\" {\n    assert merkle.HashAlg.Sha256.empty_root() == merkle.Tree.new(.Sha256).root()\n    assert merkle.HashAlg.Blake3.empty_root() == merkle.Tree.new(.Blake3).root()\n    assert merkle.HashAlg.Sha256.empty_root() != merkle.HashAlg.Blake3.empty_root()\n}\n\ntest \"expected proof length tables and error sentinels\" {\n    let one = merkle.expected_proof_len(0u64, 1u64) ?? 99u64\n    let three = merkle.expected_proof_len(3u64, 8u64) ?? 99u64\n    let zero = merkle.expected_proof_len(0u64, 0u64) ?? 99u64\n    let out = merkle.expected_proof_len(8u64, 8u64) ?? 99u64\n    assert one == 0u64\n    assert three == 3u64\n    assert zero == 99u64\n    assert out == 99u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "radix_byte_prefix_lookup",
+  "title": "Match byte keys with longest-prefix lookup",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "radix",
+    "bytes"
+  ],
+  "prompt": "Using `pkg/trie`, write `byte_prefix_match(key)` and `byte_exact(key)` on a `RadixMap<u64>` built with byte-slice `insert` and queried with `longest_prefix_cloned` and `get_cloned`. Test a longer shared prefix, an exact key, a shorter non-key prefix, and an unknown key.",
+  "body": "priv fn build() -> trie.RadixMap<u64> {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    let alpha: Vec<u8> = std.bytes.of_str(\"alpha\")\n    let alpine: Vec<u8> = std.bytes.of_str(\"alpine\")\n    let beta: Vec<u8> = std.bytes.of_str(\"beta\")\n    m.insert(alpha.view_of(), 1u64)\n    m.insert(alpine.view_of(), 2u64)\n    m.insert(beta.view_of(), 3u64)\n    m\n}\n\npub fn byte_prefix_match(key: str) -> Option<(u64, u64)> {\n    let m = build()\n    let bytes: Vec<u8> = std.bytes.of_str(key)\n    m.longest_prefix_cloned(bytes.view_of())\n}\n\npub fn byte_exact(key: str) -> Option<u64> {\n    let m = build()\n    let bytes: Vec<u8> = std.bytes.of_str(key)\n    m.get_cloned(bytes.view_of())\n}\n\npub fn main() -> u8 {\n    if byte_prefix_match(\"alphabet\") == Option.Some((5u64, 1u64))\n        && byte_prefix_match(\"alpine\") == Option.Some((6u64, 2u64))\n        && byte_prefix_match(\"alp\") is .None\n        && byte_exact(\"beta\") == Option.Some(3u64)\n        && byte_exact(\"gamma\") is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"longest byte prefix picks the most specific key\" {\n    assert byte_prefix_match(\"alphabet\") == Option.Some((5u64, 1u64))\n    assert byte_prefix_match(\"alpinex\") == Option.Some((6u64, 2u64))\n    assert byte_prefix_match(\"betamax\") == Option.Some((4u64, 3u64))\n}\n\ntest \"absent byte keys and short prefixes miss\" {\n    assert byte_prefix_match(\"alp\") is .None\n    assert byte_prefix_match(\"gamma\") is .None\n    assert byte_exact(\"alpha\") == Option.Some(1u64)\n    assert byte_exact(\"alpinex\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

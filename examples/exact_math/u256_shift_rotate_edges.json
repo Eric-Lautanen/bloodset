@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "u256_shift_rotate_edges",
+  "title": "Shift, rotate, and check 256-bit boundaries",
+  "difficulty": "advanced",
+  "tags": [
+    "exact_math",
+    "uint",
+    "pkg/uint",
+    "shifts"
+  ],
+  "prompt": "Using `pkg/uint`, write `shift_report()` over `U256.from_limbs([1, 0, 2, 0])` that checks logical shifts past 256, wrapped shifts, 64-bit limb rotations, checked shift rejection, bit length, and trailing zeros. Test boundary shifts, rotations, and bit metrics.",
+  "body": "pub fn shift_report() -> (bool, bool, bool, bool) {\n    let x = uint.U256.from_limbs([1u64, 0u64, 2u64, 0u64])\n    let zero = x.shl(256u64).is_zero() && x.shr(256u64).is_zero()\n    let wrapped = x.wrapping_shl(256u64) == x && x.wrapping_shl(260u64) == x.shl(4u64)\n    let rotated = x.rotate_left(64u64) == uint.U256.from_limbs([0u64, 1u64, 0u64, 2u64]) && x.rotate_right(64u64) == uint.U256.from_limbs([0u64, 2u64, 0u64, 1u64])\n    let rejected = match try {\n        x.checked_shl(256u64)?\n    } {\n        .Ok(_) => false,\n        .Err(_) => true,\n    }\n    (zero, wrapped, rotated && rejected, x.bit_len() == 130u64 && x.trailing_zeros() == 0u64)\n}\n\npub fn main() -> u8 {\n    let got: (bool, bool, bool, bool) = shift_report()\n    if got.0 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"shifts and rotations honor the 256-bit boundary\" {\n    let x = uint.U256.from_limbs([1u64, 0u64, 2u64, 0u64])\n    assert x.shl(256u64).is_zero()\n    assert x.shr(256u64).is_zero()\n    assert x.wrapping_shl(256u64) == x\n    assert x.wrapping_shl(260u64) == x.shl(4u64)\n    assert x.rotate_left(64u64) == uint.U256.from_limbs([0u64, 1u64, 0u64, 2u64])\n    assert x.rotate_right(64u64) == uint.U256.from_limbs([0u64, 2u64, 0u64, 1u64])\n    assert x.rotate_left(256u64) == x\n    assert x.rotate_right(256u64) == x\n}\n\ntest \"checked shifts reject wide counts and bit metrics agree\" {\n    let x = uint.U256.from_limbs([1u64, 0u64, 2u64, 0u64])\n    let left: Result<uint.U256, std.Overflow> = try {\n        x.checked_shl(256u64)?\n    }\n    let left_rejected = match left {\n        .Ok(_) => false,\n        .Err(_) => true,\n    }\n    assert left_rejected\n    let right: Result<uint.U256, std.Overflow> = try {\n        x.checked_shr(256u64)?\n    }\n    let right_rejected = match right {\n        .Ok(_) => false,\n        .Err(_) => true,\n    }\n    assert right_rejected\n    assert x.bit_len() == 130u64\n    assert x.leading_zeros() == 126u64\n    assert x.trailing_zeros() == 0u64\n    assert uint.U256.zero().bit_len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"uint\", source: .Blood }]"
+}

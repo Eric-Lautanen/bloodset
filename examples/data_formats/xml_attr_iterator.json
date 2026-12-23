@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "xml_attr_iterator",
+  "title": "Walk XML attributes with prefixes and entities",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "xml",
+    "attributes"
+  ],
+  "prompt": "Using `pkg/xml`, write `attr_report(xml_text)` that scans to the first start tag and walks `token.attrs(buffer)` with `Attributes.next`, collecting `prefix|local|value` strings (prefix is empty when absent). Test ordered attributes, namespace prefixes, decoded entities, and quoted `>` inside values.",
+  "body": "pub fn attr_report(xml_text: str) -> Vec<str> fails { xml.Error } {\n    let raw = std.bytes.of_str(xml_text)\n    let s = xml.Scanner.new()\n    s.push(raw.view_of())\n    s.finish()\n    let out: Vec<str> = []\n    loop {\n        match s.next()? {\n            .Token { token } => {\n                if token.kind == xml.TokenKind.StartTag || token.kind == xml.TokenKind.EmptyTag {\n                    let it = token.attrs(s.buffer())\n                    while it.next(s.buffer()) is .Some(attr) {\n                        let prefix = std.text.from_utf8_lossy(attr.prefix(s.buffer()))\n                        let local = std.text.from_utf8_lossy(attr.local(s.buffer()))\n                        let value = attr.value(s.buffer())\n                        out.push(\"${prefix}|${local}|${value}\")\n                    }\n                    return out\n                }\n            },\n            .Eof => return out,\n            .NeedMore => return out,\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let got = attr_report(\"<item id=\\\"7\\\" r:ref=\\\"a&amp;b\\\" xml:lang=\\\"en\\\"/>\") ?? []\n    if got.len() == 3u64 && got[0u64] == \"|id|7\" && got[1u64] == \"r|ref|a&b\" && got[2u64] == \"xml|lang|en\" { 0u8 } else { 1u8 }\n}\n\ntest \"attributes preserve order, prefix, local name, and decoded value\" {\n    let got = attr_report(\"<p:item id=\\\"7\\\" r:ref=\\\"a&amp;b\\\" xml:lang=\\\"en\\\"/>\")?\n    assert got.len() == 3u64\n    assert got[0u64] == \"|id|7\"\n    assert got[1u64] == \"r|ref|a&b\"\n    assert got[2u64] == \"xml|lang|en\"\n}\n\ntest \"quoted greater-than stays inside an attribute value\" {\n    let got = attr_report(\"<node note=\\\"a > b &amp; c\\\" single='x>y'/>\")?\n    assert got.len() == 2u64\n    assert got[0u64] == \"|note|a > b & c\"\n    assert got[1u64] == \"|single|x>y\"\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"xml\", source: .Blood }]"
+}

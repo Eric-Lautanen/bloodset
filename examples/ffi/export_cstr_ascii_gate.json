@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_cstr_ascii_gate",
+  "title": "Export a C string ASCII validator",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "export",
+    "cstr",
+    "c_abi"
+  ],
+  "prompt": "With `ffi: Ffi {}` in the manifest, export `blood_cstr_is_ascii(c)` returning whether every byte of a `CStr` is ASCII and `blood_cstr_ascii_len(c)` returning its byte length when ASCII or zero otherwise. Test empty, ASCII, and multibyte static C strings.",
+  "body": "@export(\"blood_cstr_is_ascii\")\npub fn blood_cstr_is_ascii(c: std.ffi.CStr) -> bool {\n    let decoded: Result<str, std.Malformed> = try { c.to_str()? }\n    match decoded {\n        .Ok(text) => {\n            let bytes: [u8] = text\n            for b in bytes {\n                if b >= 128u8 {\n                    return false\n                }\n            }\n            true\n        },\n        .Err(std.Malformed { .. }) => false,\n    }\n}\n\n@export(\"blood_cstr_ascii_len\")\npub fn blood_cstr_ascii_len(c: std.ffi.CStr) -> u64 {\n    if blood_cstr_is_ascii(c) {\n        c.len()\n    } else {\n        0u64\n    }\n}\n\npub fn main() -> u8 {\n    let empty = std.ffi.cstr_static(\"\")\n    let ascii = std.ffi.cstr_static(\"blood-ffi\")\n    let wide = std.ffi.cstr_static(\"caf\\u{e9}\")\n    if blood_cstr_is_ascii(empty)\n        && blood_cstr_is_ascii(ascii)\n        && blood_cstr_ascii_len(ascii) == 9u64\n        && !blood_cstr_is_ascii(wide)\n        && blood_cstr_ascii_len(wide) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"ASCII C strings pass the gate and report byte length\" {\n    assert blood_cstr_is_ascii(std.ffi.cstr_static(\"\"))\n    assert blood_cstr_is_ascii(std.ffi.cstr_static(\"hello\"))\n    assert blood_cstr_ascii_len(std.ffi.cstr_static(\"\")) == 0u64\n    assert blood_cstr_ascii_len(std.ffi.cstr_static(\"hello\")) == 5u64\n}\n\ntest \"multibyte C strings fail ASCII checks\" {\n    assert !blood_cstr_is_ascii(std.ffi.cstr_static(\"\\u{03bb}\"))\n    assert !blood_cstr_is_ascii(std.ffi.cstr_static(\"caf\\u{e9}\"))\n    assert blood_cstr_ascii_len(std.ffi.cstr_static(\"\\u{03bb}\")) == 0u64\n}\n",
+  "manifest": "ffi: Ffi { symbols: [\"blood_cstr_is_ascii\", \"blood_cstr_ascii_len\"] }",
+  "engine": "native"
+}

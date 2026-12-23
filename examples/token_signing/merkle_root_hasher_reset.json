@@ -1,0 +1,16 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_root_hasher_reset",
+  "title": "Reset and reuse a streaming Merkle RootHasher",
+  "difficulty": "intermediate",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "streaming"
+  ],
+  "prompt": "Using `pkg/merkle`, write `streaming_summary()` around `RootHasher.new`, `push_leaf`, `root`, `head`, `reset`, `len`, and `is_empty`. Test root parity with `Tree.from_strs`, reset behavior, empty hasher roots for SHA-256, and BLAKE3 hashing.",
+  "body": "pub fn streaming_summary() -> (u64, bool, bool, bool) {\n    let h = merkle.RootHasher.new(.Sha256)\n    let empty = h.is_empty()\n    h.push_leaf(\"alpha\")\n    h.push_leaf(\"beta\")\n    let size = h.len()\n    let root = h.root()\n    let head = h.head()\n    h.reset()\n    let cleared = h.is_empty() && h.len() == 0u64 && h.alg() == merkle.HashAlg.Sha256\n    h.push_leaf(\"alpha\")\n    h.push_leaf(\"beta\")\n    (size, empty, cleared, h.root() == root && h.head().tree_size == 2u64 && head.tree_size == 2u64 && head.root == root)\n}\n\npub fn main() -> u8 {\n    if streaming_summary() == (2u64, true, true, true) { 0u8 } else { 1u8 }\n}\n\ntest \"streaming root and head match a built tree\" {\n    let h = merkle.RootHasher.new(.Sha256)\n    h.push_leaf(\"alpha\")\n    h.push_leaf(\"beta\")\n    let tree = merkle.Tree.from_strs(.Sha256, [\"alpha\", \"beta\"])\n    assert h.root() == tree.root()\n    assert h.len() == 2u64\n    let head = h.head()\n    assert head.tree_size == 2u64 && head.root == tree.root()\n}\n\ntest \"reset clears leaves and allows reuse\" {\n    let h = merkle.RootHasher.new(.Sha256)\n    h.push_leaf(\"alpha\")\n    h.reset()\n    assert h.is_empty() && h.len() == 0u64\n    assert h.root() == merkle.HashAlg.Sha256.empty_root()\n    h.push_leaf(\"gamma\")\n    assert h.root() == merkle.Tree.from_strs(.Sha256, [\"gamma\"]).root()\n}\n\ntest \"empty BLAKE3 hasher reports its algorithm and root\" {\n    let h = merkle.RootHasher.new(.Blake3)\n    assert h.is_empty()\n    assert h.alg() == merkle.HashAlg.Blake3\n    assert h.root() == merkle.HashAlg.Blake3.empty_root()\n    assert h.head().tree_size == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

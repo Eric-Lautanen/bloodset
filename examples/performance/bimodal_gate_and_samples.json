@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "bimodal_gate_and_samples",
+  "title": "Detect bimodal timing populations before judging",
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bimodal",
+    "verdict"
+  ],
+  "prompt": "Write `is_split(samples: [Sample]) -> bool` wrapping `std.perf.stats.is_bimodal` and `verdict_reason(samples) -> Option<InconclusiveReason>` wrapping `analyze` with default config. Test two separated populations flagged as bimodal with reason Bimodal, a single quiet population not split, and a zero-baseline sample not treated as bimodal.",
+  "body": "pub fn is_split(samples: [std.perf.stats.Sample]) -> bool {\n    std.perf.stats.is_bimodal(samples, std.perf.stats.VerdictConfig.default())\n}\n\npub fn verdict_reason(samples: [std.perf.stats.Sample]) -> Option<std.perf.stats.InconclusiveReason> {\n    std.perf.stats.analyze(samples, std.perf.stats.VerdictConfig.default()).reason()\n}\n\npriv fn two_clusters() -> Vec<std.perf.stats.Sample> {\n    let samples: Vec<std.perf.stats.Sample> = Vec.with_capacity(16u64)\n    let i = 0u64\n    while i < 16u64 {\n        let base = if (i & 1u64) == 0u64 { 800u64 } else { 1300u64 }\n        samples.push(std.perf.stats.Sample { candidate_ns: 1000u64, baseline_ns: base })\n        i += 1u64\n    }\n    samples\n}\n\npub fn main() -> u8 {\n    let samples = two_clusters()\n    if is_split(samples.view_of()) && verdict_reason(samples.view_of()) == Option.Some(std.perf.stats.InconclusiveReason.Bimodal) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"two separated clusters are bimodal and inconclusive\" {\n    let samples = two_clusters()\n    assert is_split(samples.view_of())\n    assert verdict_reason(samples.view_of()) == Option.Some(std.perf.stats.InconclusiveReason.Bimodal)\n}\n\ntest \"one quiet population is not bimodal\" {\n    let samples: Vec<std.perf.stats.Sample> = Vec.with_capacity(12u64)\n    let i = 0u64\n    while i < 12u64 {\n        samples.push(std.perf.stats.Sample { candidate_ns: 1000u64, baseline_ns: 1000u64 + i * 2u64 })\n        i += 1u64\n    }\n    assert !is_split(samples.view_of())\n}\n\ntest \"a zero baseline sample disables bimodal detection\" {\n    let samples = two_clusters()\n    samples.push(std.perf.stats.Sample { candidate_ns: 1000u64, baseline_ns: 0u64 })\n    assert !is_split(samples.view_of())\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

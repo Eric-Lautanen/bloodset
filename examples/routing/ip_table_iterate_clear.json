@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "ip_table_iterate_clear",
+  "title": "Iterate and clear a dual-stack route table",
+  "difficulty": "beginner",
+  "tags": [
+    "routing",
+    "trie",
+    "ip_table",
+    "iterate"
+  ],
+  "prompt": "Using `pkg/trie`, write `iterate_and_clear()` over an `IpTable<u64>` that counts IPv4 and IPv6 routes with `for_each`, returns counts and table length, clears the table with `clear`, and reports whether it is empty. Test iteration, clearing, and lookups after clear.",
+  "body": "priv fn table() -> trie.IpTable<u64> fails { trie.Error } {\n    let t: trie.IpTable<u64> = trie.IpTable.new()\n    t.insert(trie.IpNet.parse(\"10.0.0.0/8\")?, 8u64)\n    t.insert(trie.IpNet.parse(\"10.1.0.0/16\")?, 16u64)\n    t.insert(trie.IpNet.parse(\"192.0.2.0/24\")?, 24u64)\n    t.insert(trie.IpNet.parse(\"2001:db8::/32\")?, 32u64)\n    t.insert(trie.IpNet.parse(\"2001:db8:1::/48\")?, 48u64)\n    t\n}\n\npub fn iterate_and_clear() -> (u64, u64, u64, u64, bool) fails { trie.Error } {\n    let t = table()?\n    let before = t.len()\n    let v4 = 0u64\n    let v6 = 0u64\n    t.for_each(|net: trie.IpNet, _value: u64| {\n        match net {\n            .V4(_) => v4 += 1u64,\n            .V6(_) => v6 += 1u64,\n        }\n    })\n    t.clear()\n    (before, v4, v6, t.len(), t.is_empty())\n}\n\npub fn main() -> u8 {\n    let got = iterate_and_clear() ?? (0u64, 0u64, 0u64, 1u64, false)\n    if got.0 == 5u64 && got.1 == 3u64 && got.2 == 2u64 && got.3 == 0u64 && got.4 { 0u8 } else { 1u8 }\n}\n\ntest \"for_each sees both address families\" {\n    let t = table()?\n    let count = 0u64\n    t.for_each(|_net: trie.IpNet, _value: u64| { count += 1u64 })\n    assert count == 5u64\n    assert t.len() == 5u64\n    assert t.len_v4() == 3u64\n    assert t.len_v6() == 2u64\n}\n\ntest \"clear removes every stored route\" {\n    let t = table()?\n    t.clear()\n    assert t.is_empty()\n    assert t.len() == 0u64\n    assert t.len_v4() == 0u64\n    assert t.len_v6() == 0u64\n    assert !t.contains(trie.IpNet.parse(\"10.0.0.0/8\")?)\n    assert t.longest_prefix_view(std.sys.IpAddr.parse(\"10.1.2.3\")?) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

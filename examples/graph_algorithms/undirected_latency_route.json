@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "undirected_latency_route",
+  "title": "Route through an undirected graph with decimal costs",
+  "difficulty": "intermediate",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "dijkstra",
+    "f64"
+  ],
+  "prompt": "Using `pkg/graph`, write `road_route()` over an `UnGraph<(), f64>` that returns the cheapest 0->3 cost, node indexes, and single-source distance to node 3 via `dijkstra_f64_to` and `dijkstra_f64`. Test the cheaper indirect route, reverse travel, and an unreachable node.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npub fn indexes(ids: Vec<graph.NodeId>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for id in ids {\n        out.push(graph.NodeId.index(id))\n    }\n    out\n}\n\npriv fn road() -> graph.UnGraph<(), f64> fails { graph.Error } {\n    let g: graph.UnGraph<(), f64> = graph.UnGraph.with_capacity<(), f64>(5u64, 5u64)\n    let i = 0u64\n    while i < 5u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), 2.0)?\n    let _ = g.add_edge(nid(0u64), nid(2u64), 1.0)?\n    let _ = g.add_edge(nid(2u64), nid(1u64), 0.5)?\n    let _ = g.add_edge(nid(1u64), nid(3u64), 1.5)?\n    let _ = g.add_edge(nid(2u64), nid(3u64), 10.0)?\n    g\n}\n\npub fn road_route() -> (f64, Vec<u64>, f64) fails { graph.Error } {\n    let g = road()?\n    let (cost, nodes): (f64, Vec<u64>) = match g.dijkstra_f64_to(nid(0u64), nid(3u64))? {\n        .Some(path) => (path.cost, indexes(path.nodes)),\n        .None => (-1.0, Vec.new<u64>()),\n    }\n    let distances = g.dijkstra_f64(nid(0u64))?\n    let d3 = distances.distance(nid(3u64)) ?? -2.0\n    (cost, nodes, d3)\n}\n\npub fn main() -> u8 {\n    let got = road_route() ?? (-1.0, Vec.new<u64>(), -1.0)\n    if (got.0 - 3.0).abs() < 0.0001 && got.1 == [0u64, 2u64, 1u64, 3u64] && (got.2 - 3.0).abs() < 0.0001 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"undirected decimal route goes through the low-cost middle node\" {\n    let got = road_route()?\n    assert (got.0 - 3.0).abs() < 0.0001\n    assert got.1 == [0u64, 2u64, 1u64, 3u64]\n    assert (got.2 - 3.0).abs() < 0.0001\n}\n\ntest \"reverse travel matches the same undirected cost\" {\n    let g = road()?\n    let path = match g.dijkstra_f64_to(nid(3u64), nid(0u64))? {\n        .Some(p) => p,\n        .None => return assert false,\n    }\n    assert (path.cost - 3.0).abs() < 0.0001\n    assert indexes(path.nodes) == [3u64, 1u64, 2u64, 0u64]\n}\n\ntest \"isolated node has no finite route\" {\n    let g = road()?\n    assert g.dijkstra_f64_to(nid(0u64), nid(4u64))? is .None\n    let distances = g.dijkstra_f64(nid(0u64))?\n    assert distances.distance(nid(4u64)) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_subseq_folding",
+  "title": "Choose fuzzy folding and test subsequences",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "case_fold"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `fold_flags(needle)` around `fold_of` and `requires_non_ascii`, plus `subseq_report(needle, hay)` around `is_subseq` under folded and sensitive modes. Test smart-case rules, non-ASCII folding, and subsequence order under both modes.",
+  "body": "pub fn fold_flags(needle: str) -> (bool, bool, bool, bool) {\n    let bytes = std.bytes.of_str(needle)\n    let smart = fuzzy.fold_of(fuzzy.CaseMode.Smart, bytes.view_of())\n    let sensitive = fuzzy.fold_of(fuzzy.CaseMode.Sensitive, bytes.view_of())\n    let insensitive = fuzzy.fold_of(fuzzy.CaseMode.Insensitive, bytes.view_of())\n    (smart is .Fold, sensitive is .Fold, insensitive is .Fold, fuzzy.requires_non_ascii(bytes.view_of(), insensitive))\n}\n\npub fn subseq_report(needle: str, hay: str) -> (bool, bool) {\n    let n = std.bytes.of_str(needle)\n    let h = std.bytes.of_str(hay)\n    (fuzzy.is_subseq(n.view_of(), h.view_of(), fuzzy.CaseFold.Fold), fuzzy.is_subseq(n.view_of(), h.view_of(), fuzzy.CaseFold.Sensitive))\n}\n\npub fn main() -> u8 {\n    let flags = fold_flags(\"café\")\n    let asc = subseq_report(\"abc\", \"aXbYc\")\n    let case = subseq_report(\"ABC\", \"abc\")\n    if flags == (true, false, true, true) && asc == (true, true) && case == (true, false) { 0u8 } else { 1u8 }\n}\n\ntest \"smart case folds only lowercase needles\" {\n    assert fold_flags(\"abc\") == (true, false, true, false)\n    assert fold_flags(\"Abc\") == (false, false, true, false)\n}\n\ntest \"non-ascii needles fold when their scalar stays non-ascii\" {\n    assert fold_flags(\"é\") == (true, false, true, true)\n    assert fold_flags(\"\\\\u{017f}\") == (true, false, true, false)\n}\n\ntest \"subsequence matching follows order and case mode\" {\n    assert subseq_report(\"abc\", \"aXbYc\") == (true, true)\n    assert subseq_report(\"ABC\", \"abc\") == (true, false)\n    assert subseq_report(\"abc\", \"aXb\") == (false, false)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "kll_wire_codec",
+  "title": "Encode and decode a KLL sketch snapshot",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "kll",
+    "pkg/sketch",
+    "codec"
+  ],
+  "prompt": "Using `pkg/sketch`, write `codec_report()` that adds 1..200 to `Kll.new(50, 13)`, saves with `to_bytes`, restores with `from_bytes`, and checks count, quantile parity, bounds, and corrupt-wire rejection. Test lossless restore and invalid magic rejection.",
+  "body": "pub fn codec_report() -> (u64, bool, bool, bool) fails { sketch.Error } {\n    let s = sketch.Kll.new(50u16, 13u64)?\n    let values: Vec<f64> = []\n    let i = 1u64\n    while i <= 200u64 {\n        values.push(i.to_f64())\n        i += 1u64\n    }\n    s.add_slice(values)?\n    let before = s.quantile(0.75)?\n    let wire = s.to_bytes()\n    let decoded = sketch.Kll.from_bytes(wire.view_of())?\n    let after = decoded.quantile(0.75)?\n    let same = wire.len() > 0u64 && (after - before).abs() < 0.0001 && decoded.count() == s.count() && decoded.k() == s.k() && decoded.seed() == s.seed()\n    let bounds = decoded.min()? == s.min()? && decoded.max()? == s.max()?\n    let bad_wire: Vec<u8> = []\n    for byte in wire {\n        bad_wire.push(byte)\n    }\n    bad_wire[0u64] = 0u8\n    let bad: Result<sketch.Kll, sketch.Error> = try {\n        sketch.Kll.from_bytes(bad_wire.view_of())?\n    }\n    let rejected = match bad {\n        .Ok(_) => false,\n        .Err(_) => true,\n    }\n    (decoded.count(), same, bounds, rejected)\n}\n\npub fn main() -> u8 {\n    let got: (u64, bool, bool, bool) = codec_report() ?? (0u64, false, false, false)\n    if got.0 == 200u64 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"kll snapshot roundtrip preserves quantiles and bounds\" {\n    let s = sketch.Kll.new(40u16, 21u64)?\n    let values: Vec<f64> = []\n    let i = 1u64\n    while i <= 120u64 {\n        values.push(i.to_f64())\n        i += 1u64\n    }\n    s.add_slice(values)?\n    let decoded = sketch.Kll.from_bytes(s.to_bytes().view_of())?\n    assert decoded.k() == 40u16\n    assert decoded.seed() == 21u64\n    assert decoded.count() == 120u64\n    assert decoded.min()? == s.min()?\n    assert decoded.max()? == s.max()?\n    let q1 = s.quantile(0.25)?\n    let q2 = decoded.quantile(0.25)?\n    assert (q1 - q2).abs() < 0.0001\n}\n\ntest \"corrupt kll bytes fail with an error\" {\n    let s = sketch.Kll.new(20u16, 5u64)?\n    let vals: Vec<f64> = [1.0, 2.0, 3.0, 4.0, 5.0]\n    s.add_slice(vals)?\n    let wire = s.to_bytes()\n    let bad_wire: Vec<u8> = []\n    for byte in wire {\n        bad_wire.push(byte)\n    }\n    bad_wire[0u64] = 0u8\n    let bad: Result<sketch.Kll, sketch.Error> = try {\n        sketch.Kll.from_bytes(bad_wire.view_of())?\n    }\n    let rejected = match bad {\n        .Ok(_) => false,\n        .Err(_) => true,\n    }\n    assert rejected\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

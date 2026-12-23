@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "yaml_depth_node_limits",
+  "title": "Report YAML depth and node budget failures",
+  "difficulty": "advanced",
+  "tags": [
+    "data_formats",
+    "yaml",
+    "limits"
+  ],
+  "prompt": "Using `pkg/yaml`, write `limit_status(text, max_depth, max_nodes)` that parses with `Options { max_depth, max_nodes }` and returns `ok`, `depth`, `node`, or `other`. Test a shallow document succeeds, a deeply nested document hits `depth`, and a small node budget hits `node`.",
+  "body": "pub fn limit_status(text: str, max_depth: u64, max_nodes: u64) -> str {\n    let opts = yaml.Options { max_depth, max_nodes }\n    let outcome: Result<u64, yaml.ErrorKind> = try {\n        let doc = yaml.Doc.parse_with(text, opts)?\n        Result.Ok(yaml.Doc.node_count(doc))\n    } catch {\n        yaml.Error { kind, .. } => Result.Err(kind),\n    }\n    match outcome {\n        .Ok(_) => \"ok\",\n        .Err(yaml.ErrorKind.DepthLimit) => \"depth\",\n        .Err(yaml.ErrorKind.NodeLimit) => \"node\",\n        .Err(_) => \"other\",\n    }\n}\n\npub fn main() -> u8 {\n    let nested = \"a:\\n  b:\\n    c:\\n      d:\\n        e: 1\\n\"\n    if limit_status(\"a: 1\\n\", 10u64, 100u64) == \"ok\"\n        && limit_status(nested, 2u64, 100u64) == \"depth\"\n        && limit_status(\"a: 1\\nb: 2\\nc: 3\\n\", 100u64, 2u64) == \"node\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"shallow map fits generous limits\" {\n    assert limit_status(\"name: app\\nport: 8080\\n\", 50u64, 100u64) == \"ok\"\n}\n\ntest \"deep nesting hits depth limit\" {\n    let nested = \"a:\\n  b:\\n    c:\\n      d:\\n        e:\\n          f: 1\\n\"\n    assert limit_status(nested, 2u64, 1000u64) == \"depth\"\n    assert limit_status(nested, 20u64, 1000u64) == \"ok\"\n}\n\ntest \"small node budget reports node limit\" {\n    assert limit_status(\"a: 1\\nb: 2\\nc: 3\\nd: 4\\n\", 50u64, 3u64) == \"node\"\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"yaml\", source: .Blood }]"
+}

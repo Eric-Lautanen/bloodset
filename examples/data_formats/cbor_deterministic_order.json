@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "cbor_deterministic_order",
+  "title": "Canonicalize CBOR map key order",
+  "difficulty": "advanced",
+  "tags": [
+    "data_formats",
+    "cbor",
+    "deterministic"
+  ],
+  "prompt": "Using `pkg/cbor`, write `canonicalize(raw)` that parses with `Doc.parse` and re-encodes with `Doc.encode_deterministic`. Test that a map with keys 2 then 1 becomes keys 1 then 2, validates under `Options.deterministic`, and decodes back to the same values.",
+  "body": "pub fn canonicalize(raw: [u8]) -> Vec<u8> fails { cbor.Error } {\n    let doc = cbor.Doc.parse(raw)?\n    cbor.Doc.encode_deterministic(doc, raw)?\n}\n\npub fn main() -> u8 {\n    let raw: Vec<u8> = [0xA2u8, 0x02u8, 0x63u8, 't', 'w', 'o', 0x01u8, 0x63u8, 'o', 'n', 'e']\n    let got = canonicalize(raw.view_of()) ?? []\n    let want: Vec<u8> = [0xA2u8, 0x01u8, 0x63u8, 'o', 'n', 'e', 0x02u8, 0x63u8, 't', 'w', 'o']\n    if std.bytes.eq(got.view_of(), want.view_of()) { 0u8 } else { 1u8 }\n}\n\ntest \"deterministic map keys sort into canonical order\" {\n    let raw: Vec<u8> = [0xA2u8, 0x02u8, 0x63u8, 't', 'w', 'o', 0x01u8, 0x63u8, 'o', 'n', 'e']\n    let got = canonicalize(raw.view_of())?\n    let want: Vec<u8> = [0xA2u8, 0x01u8, 0x63u8, 'o', 'n', 'e', 0x02u8, 0x63u8, 't', 'w', 'o']\n    assert std.bytes.eq(got.view_of(), want.view_of())\n    cbor.validate(got.view_of(), cbor.Options.deterministic())?\n    let parsed = cbor.Doc.parse_deterministic(got.view_of())?\n    assert parsed.len(parsed.root()) == 2u64\n}\n\ntest \"canonical bytes keep both entries\" {\n    let raw: Vec<u8> = [0xA2u8, 0x02u8, 0x63u8, 't', 'w', 'o', 0x01u8, 0x63u8, 'o', 'n', 'e']\n    let got = canonicalize(raw.view_of())?\n    let doc = cbor.Doc.parse(got.view_of())?\n    let root = doc.root()\n    let one_ok = match doc.get_u64(root, 1u64) {\n        .Some(one) => doc.as_str(one, got.view_of()) == Option.Some(\"one\"),\n        .None => false,\n    }\n    let two_ok = match doc.get_u64(root, 2u64) {\n        .Some(two) => doc.as_str(two, got.view_of()) == Option.Some(\"two\"),\n        .None => false,\n    }\n    assert one_ok && two_ok\n}\n\ntest \"non-canonical input is rejected by deterministic parser\" {\n    let raw: Vec<u8> = [0xA2u8, 0x02u8, 0x63u8, 't', 'w', 'o', 0x01u8, 0x63u8, 'o', 'n', 'e']\n    let refused: bool = try {\n        let _ = cbor.Doc.parse_deterministic(raw.view_of())?\n        false\n    } catch {\n        cbor.Error { .. } => true,\n    }\n    assert refused\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"cbor\", source: .Blood }]"
+}

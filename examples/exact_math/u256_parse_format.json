@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "u256_parse_format",
+  "title": "Parse and format 256-bit values in radix and bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "uint",
+    "pkg/uint",
+    "format"
+  ],
+  "prompt": "Using `pkg/uint`, write `format_report(hex_a, hex_b)` that parses two hex strings with `U256.parse_hex`, adds with `checked_add`, formats decimal and lower/upper hex into buffers, and checks big/little-endian byte round-trips. Test formatting and radix parsing.",
+  "body": "priv fn text_of(buf: [u8], n: u64) -> str {\n    std.bytes.to_str(buf[0u64..n]) ?? \"bad\"\n}\n\npub fn format_report(hex_a: str, hex_b: str) -> (str, str, str, bool) fails { std.Malformed, std.Overflow } {\n    let a = uint.U256.parse_hex(hex_a)?\n    let b = uint.U256.parse_hex(hex_b)?\n    let sum = a.checked_add(b)?\n    let dec: [u8; 80] = [0u8; 80]\n    let dec_len = sum.format_dec_into(mut dec)?\n    let lower: [u8; 66] = [0u8; 66]\n    let lower_len = sum.format_hex_lower_into(mut lower)?\n    let upper: [u8; 66] = [0u8; 66]\n    let upper_len = sum.format_hex_upper_into(mut upper)?\n    let bytes_ok = uint.U256.from_be_slice_exact(sum.to_be_bytes())? == sum && uint.U256.from_le_slice_exact(sum.to_le_bytes())? == sum\n    (text_of(dec, dec_len), text_of(lower, lower_len), text_of(upper, upper_len), bytes_ok)\n}\n\npub fn main() -> u8 {\n    let got: (str, str, str, bool) = format_report(\"ab\", \"1\") ?? (\"\", \"\", \"\", false)\n    if got.0 == \"172\" && got.1 == \"ac\" && got.2 == \"AC\" && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"hex and radix parsing feeds checked addition\" {\n    let a = uint.U256.parse_radix(\"1010\", 2u32)?\n    let b = uint.U256.parse_radix(\"ff\", 16u32)?\n    assert a.to_u64_checked()? == 10u64\n    assert b.to_u64_checked()? == 255u64\n    let sum = a.checked_add(b)?\n    assert sum.to_u64_checked()? == 265u64\n    let rejected = try {\n        let _ = uint.U256.parse_hex(\"xyz\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n        std.Overflow { .. } => true,\n    }\n    assert rejected\n}\n\ntest \"format_report writes exact decimal and hex forms\" {\n    let small = format_report(\"ab\", \"1\")?\n    assert small.0 == \"172\"\n    assert small.1 == \"ac\"\n    assert small.2 == \"AC\"\n    assert small.3\n    let large = format_report(\"ffffffffffffffffffffffffffffffff\", \"1\")?\n    assert large.0 == \"340282366920938463463374607431768211456\"\n    assert large.1 == \"100000000000000000000000000000000\"\n    assert large.2 == \"100000000000000000000000000000000\"\n    assert large.3\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"uint\", source: .Blood }]"
+}

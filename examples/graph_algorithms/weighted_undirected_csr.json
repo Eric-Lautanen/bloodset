@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "weighted_undirected_csr",
+  "title": "Build a weighted undirected CSR graph",
+  "difficulty": "intermediate",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "csr",
+    "weighted"
+  ],
+  "prompt": "Using `pkg/graph`, write `weighted_csr_summary()` that builds a five-node `CsrUnGraph` from weighted edge triples with `from_weighted_edges`. Return node count, edge count, degree of node 1, its incident weights, and component count. Test neighbors, weights, and components.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn build() -> graph.CsrUnGraph<(), u64> fails { graph.Error } {\n    let edges: Vec<(graph.NodeId, graph.NodeId, u64)> = [\n        (nid(0u64), nid(1u64), 5u64),\n        (nid(1u64), nid(2u64), 7u64),\n        (nid(2u64), nid(0u64), 9u64),\n        (nid(3u64), nid(4u64), 2u64),\n    ]\n    graph.CsrUnGraph.from_weighted_edges<u64>(5u64, edges.view_of())?\n}\n\npub fn weighted_csr_summary() -> (u64, u64, u64, Vec<u64>, u64) fails { graph.Error } {\n    let g = build()?\n    let weights: Vec<u64> = []\n    for w in g.edge_weights_of(nid(1u64))? {\n        weights.push(w)\n    }\n    (g.node_count(), g.edge_count(), g.degree(nid(1u64))?, weights, g.connected_component_count())\n}\n\npub fn main() -> u8 {\n    let got = weighted_csr_summary() ?? (0u64, 0u64, 0u64, Vec.new<u64>(), 0u64)\n    if got.0 == 5u64 && got.1 == 4u64 && got.2 == 2u64 && got.3 == [5u64, 7u64] && got.4 == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"weighted CSR stores both directions of each undirected edge\" {\n    let g = build()?\n    assert g.contains_edge(nid(0u64), nid(1u64))\n    assert g.contains_edge(nid(1u64), nid(0u64))\n    assert g.neighbors(nid(1u64))?.len() == 2u64\n    assert g.degree(nid(3u64))? == 1u64\n}\n\ntest \"component count separates the triangle from the pair\" {\n    let g = build()?\n    assert g.connected_component_count() == 2u64\n    let post = g.dfs_postorder(nid(0u64))?\n    assert post.len() == 3u64\n    let tree = g.bfs_tree(nid(0u64))?\n    assert tree.distance(nid(2u64)) == Option.Some(1u64)\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "hll_wire_codec",
+  "title": "Save and restore HyperLogLog registers",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "hll",
+    "pkg/sketch",
+    "codec"
+  ],
+  "prompt": "Using `pkg/sketch`, write `wire_report()` that fills a `HyperLogLog.new(12, 31)` sketch, serializes it with `to_bytes`, restores it with `from_bytes`, and returns wire length, estimate parity, emptiness, and memory bytes. Test lossless wire roundtrip, empty sketch roundtrip, and adding keys after decode.",
+  "body": "pub fn wire_report() -> (u64, bool, bool, u64) fails { sketch.Error } {\n    let h = sketch.HyperLogLog.new(12u8, 31u64)?\n    let i = 0u64\n    while i < 500u64 {\n        h.add_u64(i)\n        i += 1u64\n    }\n    h.add_bytes(\"blood\")\n    let before = h.estimate_ertl()\n    let wire = h.to_bytes()\n    let decoded = sketch.HyperLogLog.from_bytes(wire.view_of())?\n    let after = decoded.estimate_ertl()\n    let same = (after - before).abs() < 0.0001 && decoded.precision() == 12u8 && decoded.register_count() == h.register_count()\n    let was_empty = decoded.is_empty()\n    (wire.len(), same, was_empty, decoded.memory_bytes())\n}\n\npub fn main() -> u8 {\n    let got: (u64, bool, bool, u64) = wire_report() ?? (0u64, false, true, 0u64)\n    if got.0 > 0u64 && got.1 && !got.2 && got.3 > 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"hyperloglog wire roundtrip preserves estimate and config\" {\n    let h = sketch.HyperLogLog.new(10u8, 7u64)?\n    let i = 0u64\n    while i < 120u64 {\n        h.add_u64(i)\n        i += 1u64\n    }\n    let before = h.estimate_ertl()\n    let decoded = sketch.HyperLogLog.from_bytes(h.to_bytes().view_of())?\n    assert decoded.precision() == 10u8\n    assert decoded.register_count() == 1024u64\n    assert decoded.memory_bytes() == h.memory_bytes()\n    assert (decoded.estimate_ertl() - before).abs() < 0.0001\n    assert !decoded.is_empty()\n}\n\ntest \"empty hyperloglog roundtrips empty and accepts new keys\" {\n    let h = sketch.HyperLogLog.new(10u8, 11u64)?\n    let decoded = sketch.HyperLogLog.from_bytes(h.to_bytes().view_of())?\n    assert decoded.is_empty()\n    assert decoded.estimate_ertl() <= 0.0001\n    let i = 0u64\n    while i < 80u64 {\n        decoded.add_u64(i)\n        i += 1u64\n    }\n    assert !decoded.is_empty()\n    assert decoded.estimate_ertl() > 20.0\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

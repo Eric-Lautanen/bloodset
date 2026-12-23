@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "decimal_compare_sign",
+  "title": "Compare, negate, and split decimal values",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "decimal",
+    "pkg/decimal",
+    "compare"
+  ],
+  "prompt": "Using `pkg/decimal`, write `decimal_properties()` over `-12.50`, `3.75`, and `3.750` that returns comparison order, value equality, exact scale equality, sign/abs/neg checks, signum, trunc, fract, and normalized text. Test numeric equality versus scale equality and sign/trunc/fract behavior.",
+  "body": "pub fn decimal_properties() -> (i64, bool, bool, bool, i8, str, str, str) fails { std.Malformed, std.Overflow } {\n    let a = decimal.Decimal.parse(\"-12.50\")?\n    let b = decimal.Decimal.parse(\"3.75\")?\n    let c = decimal.Decimal.parse(\"3.750\")?\n    let order = match a.cmp(b) {\n        .Less => -1i64,\n        .Equal => 0i64,\n        .Greater => 1i64,\n    }\n    let same_value = b.cmp(c) is .Equal\n    let different_scale = !b.exact_eq(c)\n    let sign_ok = a.is_negative() && a.abs().to_str() == \"12.50\" && a.neg().to_str() == \"12.50\"\n    (order, same_value, different_scale, sign_ok, a.signum(), a.trunc().to_str(), b.fract().to_str(), decimal.Decimal.normalize(c).to_str())\n}\n\npub fn main() -> u8 {\n    let got: (i64, bool, bool, bool, i8, str, str, str) = decimal_properties() ?? (0i64, false, true, false, 0i8, \"\", \"\", \"\")\n    if got.0 == -1i64 && got.1 && got.2 && got.3 && got.4 == -1i8 && got.5 == \"-12\" && got.6 == \"0.75\" && got.7 == \"3.75\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"numeric equality can differ from exact scale equality\" {\n    let a = decimal.Decimal.parse(\"3.75\")?\n    let b = decimal.Decimal.parse(\"3.750\")?\n    assert a.cmp(b) is .Equal\n    assert a == b\n    assert !a.exact_eq(b)\n    assert decimal.Decimal.normalize(b).to_str() == \"3.75\"\n    assert decimal.Decimal.min(a, b) == a\n    assert decimal.Decimal.max(a, b) == b\n}\n\ntest \"sign trunc fract and integer checks\" {\n    let neg = decimal.Decimal.parse(\"-12.50\")?\n    assert neg.is_negative()\n    assert !neg.is_zero()\n    assert neg.signum() == -1i8\n    assert neg.abs().to_str() == \"12.50\"\n    assert neg.neg().to_str() == \"12.50\"\n    assert neg.trunc().to_str() == \"-12\"\n    assert neg.fract().to_str() == \"-0.50\"\n    let whole = decimal.Decimal.parse(\"12.00\")?\n    assert whole.is_integer()\n    assert whole.is_positive()\n    assert whole.signum() == 1i8\n    let zero = decimal.Decimal.parse(\"0.00\")?\n    assert zero.is_zero()\n    assert zero.signum() == 0i8\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"decimal\", source: .Blood }]"
+}

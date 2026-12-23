@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "radix_prefix_entries_export",
+  "title": "Export cloned route entries under a prefix",
+  "difficulty": "beginner",
+  "tags": [
+    "routing",
+    "trie",
+    "radix",
+    "prefix"
+  ],
+  "prompt": "Using `pkg/trie`, write `export_entries(prefix)` over a `RadixMap<u64>` using `entries_with_prefix_cloned` and `export_keys(prefix)` using `keys_with_prefix`. Convert byte keys to strings. Test nested `/api` routes, a single static route, and an unknown prefix.",
+  "body": "priv fn routes() -> trie.RadixMap<u64> {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"/\", 0u64)\n    m.insert_str(\"/api\", 1u64)\n    m.insert_str(\"/api/v1\", 2u64)\n    m.insert_str(\"/api/v1/users\", 3u64)\n    m.insert_str(\"/api/v2\", 4u64)\n    m.insert_str(\"/static\", 5u64)\n    m\n}\n\npub fn export_entries(prefix: str) -> Vec<(str, u64)> {\n    let m = routes()\n    let out: Vec<(str, u64)> = []\n    for (key, value) in move m.entries_with_prefix_cloned(prefix) {\n        out.push((std.text.from_utf8_lossy(key.view_of()), value))\n    }\n    out\n}\n\npub fn export_keys(prefix: str) -> Vec<str> {\n    let m = routes()\n    let out: Vec<str> = []\n    for key in move m.keys_with_prefix(prefix) {\n        out.push(std.text.from_utf8_lossy(key.view_of()))\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let entries = export_entries(\"/api\")\n    let keys = export_keys(\"/api\")\n    if entries.len() == 4u64\n        && entries[0u64].0 == \"/api\"\n        && entries[3u64] == (\"/api/v2\", 4u64)\n        && keys == [\"/api\", \"/api/v1\", \"/api/v1/users\", \"/api/v2\"] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"entries under API prefix keep lexicographic order\" {\n    let entries = export_entries(\"/api\")\n    assert entries.len() == 4u64\n    assert entries[0u64] == (\"/api\", 1u64)\n    assert entries[1u64] == (\"/api/v1\", 2u64)\n    assert entries[2u64] == (\"/api/v1/users\", 3u64)\n    assert entries[3u64] == (\"/api/v2\", 4u64)\n}\n\ntest \"keys and values narrow to a single route\" {\n    assert export_keys(\"/api/v1\") == [\"/api/v1\", \"/api/v1/users\"]\n    assert export_entries(\"/static\") == [(\"/static\", 5u64)]\n    assert export_keys(\"/zz\").len() == 0u64\n    assert export_entries(\"/zz\").len() == 0u64\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_anchor_slots",
+  "title": "Probe anchored fuzzy matches with AnchorSlot",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "anchors"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `anchor_report(needle, line)` around `AnchorSlot.new` and `Matcher.anchored_score` that reports prefix, suffix, whole-line, and exact substring matches. Test edge positions, missing terms, whole-line rules, and `anchored_span` byte offsets.",
+  "body": "priv fn probe_word(needle: str, line: str, anchor: fuzzy.Anchor) -> bool {\n    let matcher = fuzzy.Matcher.new(fuzzy.CaseMode.Sensitive)\n    let n = std.bytes.of_str(needle)\n    let l = std.bytes.of_str(line)\n    let slot = fuzzy.AnchorSlot.new(n.view_of(), fuzzy.CaseFold.Fold)\n    matcher.anchored_score(slot, l.view_of(), anchor) is .Some(_)\n}\n\npub fn anchor_report(needle: str, line: str) -> (bool, bool, bool, bool) {\n    (probe_word(needle, line, fuzzy.Anchor.Prefix), probe_word(needle, line, fuzzy.Anchor.Suffix), probe_word(needle, line, fuzzy.Anchor.Whole), probe_word(needle, line, fuzzy.Anchor.Exact))\n}\n\npub fn main() -> u8 {\n    let first = anchor_report(\"needle\", \"needle in a haystack\")\n    let last = anchor_report(\"needle\", \"find the needle\")\n    if first == (true, false, false, true) && last == (false, true, false, true) { 0u8 } else { 1u8 }\n}\n\ntest \"anchors find prefix, suffix, and exact matches\" {\n    assert anchor_report(\"needle\", \"needle in a haystack\") == (true, false, false, true)\n    assert anchor_report(\"needle\", \"find the needle\") == (false, true, false, true)\n    assert anchor_report(\"needle\", \"a needle b\") == (false, false, false, true)\n}\n\ntest \"whole anchor requires equal length\" {\n    assert anchor_report(\"needle\", \"needle\") == (true, true, true, true)\n    assert anchor_report(\"needle\", \"needle!\") == (true, false, false, true)\n    assert anchor_report(\"needle\", \"haystack\") == (false, false, false, false)\n}\n\ntest \"anchor span reports matched byte offsets\" {\n    let matcher = fuzzy.Matcher.new(fuzzy.CaseMode.Sensitive)\n    let n = std.bytes.of_str(\"needle\")\n    let hay = std.bytes.of_str(\"xx needle yy\")\n    let slot = fuzzy.AnchorSlot.new(n.view_of(), fuzzy.CaseFold.Fold)\n    let span = matcher.anchored_span(slot, hay.view_of(), fuzzy.Anchor.Exact)\n    assert span is .Some(hit) && hit.start == 3u64 && hit.end == 9u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

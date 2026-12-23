@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "bellman_ford_f64_paths",
+  "title": "Trace floating-point paths with negative edges",
+  "difficulty": "advanced",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "bellman_ford",
+    "paths"
+  ],
+  "prompt": "Using `pkg/graph`, write `latency_summary()` that runs `DiGraph.bellman_ford_f64` on a six-node graph with a negative middle edge and an isolated node. Return distance to node 4, reached count, path node indexes, and whether node 4 has a predecessor. Test path reconstruction and unreachable handling.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npub fn indexes(ids: Vec<graph.NodeId>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for id in ids {\n        out.push(graph.NodeId.index(id))\n    }\n    out\n}\n\npriv fn latency() -> graph.DiGraph<(), f64> fails { graph.Error } {\n    let g: graph.DiGraph<(), f64> = graph.DiGraph.with_capacity<(), f64>(6u64, 5u64)\n    let i = 0u64\n    while i < 6u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), 5.0)?\n    let _ = g.add_edge(nid(0u64), nid(2u64), 4.0)?\n    let _ = g.add_edge(nid(2u64), nid(1u64), -2.0)?\n    let _ = g.add_edge(nid(1u64), nid(3u64), 1.5)?\n    let _ = g.add_edge(nid(3u64), nid(4u64), 0.5)?\n    g\n}\n\npub fn latency_summary() -> (Option<f64>, u64, Vec<u64>, bool, bool) fails { graph.Error } {\n    let g = latency()?\n    let sp = g.bellman_ford_f64(nid(0u64))?\n    let nodes: Vec<u64> = match sp.path_to(nid(4u64)) {\n        .Some(path) => indexes(path),\n        .None => Vec.new<u64>(),\n    }\n    let has_pre = sp.predecessor(nid(4u64)) is .Some(_)\n    (sp.distance(nid(4u64)), sp.reached_count(), nodes, has_pre, sp.is_reachable(nid(5u64)))\n}\n\npub fn main() -> u8 {\n    let got = latency_summary() ?? (Option.None, 0u64, Vec.new<u64>(), false, true)\n    if got.0 == Option.Some(4.0) && got.1 == 5u64 && got.2 == [0u64, 2u64, 1u64, 3u64, 4u64] && got.3 && !got.4 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"negative edge produces the cheaper latency path\" {\n    let g = latency()?\n    let sp = g.bellman_ford_f64(nid(0u64))?\n    assert sp.distance(nid(1u64)) == Option.Some(2.0)\n    assert sp.distance(nid(4u64)) == Option.Some(4.0)\n    let path = match sp.path_to(nid(4u64)) {\n        .Some(p) => indexes(p),\n        .None => Vec.new<u64>(),\n    }\n    assert path == [0u64, 2u64, 1u64, 3u64, 4u64]\n}\n\ntest \"isolated node has no predecessor or path\" {\n    let g = latency()?\n    let sp = g.bellman_ford_f64(nid(0u64))?\n    assert !sp.is_reachable(nid(5u64))\n    assert sp.predecessor(nid(5u64)) is .None\n    assert sp.path_to(nid(5u64)) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

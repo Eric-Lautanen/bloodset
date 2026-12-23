@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "cell_bool_flag_cycle",
+  "title": "Toggle and replace a boolean Cell flag",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "cell",
+    "bool"
+  ],
+  "prompt": "Using `std.cell.Cell` with a boolean flag, write `gate_steps(inputs)` that toggles the flag for each true input, replaces it with true while capturing the old value, and consumes it with `into_inner`. Test toggling, `replace`, and that false inputs leave the initial false flag alone.",
+  "body": "pub fn gate_steps(inputs: [bool]) -> (u64, bool, bool) {\n    let flag = std.cell.Cell.new<bool>(false)\n    let flips = 0u64\n    for input in inputs {\n        if input {\n            flag.set(!flag.get())\n            flips += 1u64\n        }\n    }\n    let before = flag.get()\n    let old = flag.replace(true)\n    let final = flag.into_inner()\n    (flips, old, before && final)\n}\n\npub fn main() -> u8 {\n    let got = gate_steps([true, false, true, true])\n    if got == (3u64, true, true) { 0u8 } else { 1u8 }\n}\n\ntest \"true inputs toggle and replace returns previous value\" {\n    assert gate_steps([true, false, true, true]) == (3u64, true, true)\n}\n\ntest \"false inputs leave initial flag false\" {\n    assert gate_steps([false, false]) == (0u64, false, false)\n}\n\ntest \"direct set replace and into_inner on bool cell\" {\n    let c = std.cell.Cell.new<bool>(false)\n    assert !c.get()\n    c.set(true)\n    assert c.get()\n    assert c.replace(false)\n    assert !c.into_inner()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

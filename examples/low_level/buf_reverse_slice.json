@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "buf_reverse_slice",
+  "title": "Reverse a std.buf in place with swaps",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "buf",
+    "swap"
+  ],
+  "prompt": "Using `std.buf.filled` and `std.buf.swap`, write `reverse_values(values)` that copies values into a buffer, swaps symmetric ends in place, and returns the reversed `Vec<u64>`. Test odd and even lengths, a single value, and an empty input.",
+  "body": "pub fn reverse_values(values: [u64]) -> Vec<u64> {\n    let b = std.buf.filled<u64>(values.len(), 0u64)\n    for i in 0..values.len() {\n        b.set(i, values[i])\n    }\n    let left = 0u64\n    let right = if b.len() > 0u64 { b.len() - 1u64 } else { 0u64 }\n    while left < right {\n        b.swap(left, right)\n        left += 1u64\n        right -= 1u64\n    }\n    let out: Vec<u64> = []\n    for i in 0..b.len() {\n        out.push(b.get(i))\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let got = reverse_values([1u64, 2, 3, 4, 5])\n    if got == [5u64, 4, 3, 2, 1] { 0u8 } else { 1u8 }\n}\n\ntest \"odd length buffer reverses in place\" {\n    assert reverse_values([1u64, 2, 3]) == [3u64, 2, 1]\n}\n\ntest \"even length buffer reverses in place\" {\n    assert reverse_values([10u64, 20, 30, 40]) == [40u64, 30, 20, 10]\n}\n\ntest \"empty and single value buffers are safe\" {\n    let empty: Vec<u64> = []\n    assert reverse_values(empty) == []\n    assert reverse_values([7u64]) == [7u64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

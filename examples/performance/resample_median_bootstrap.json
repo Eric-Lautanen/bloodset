@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "resample_median_bootstrap",
+  "title": "Bootstrap a median from reusable counts",
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bootstrap",
+    "random"
+  ],
+  "prompt": "Write `bootstrap_median(sorted: [f64], seed: u64) -> (f64, Vec<u64>)` that allocates a zeroed counts vector of `sorted.len`, runs `std.perf.stats.resample_median` with `std.rand.seeded(seed)`, and returns the resampled median with the histogram counts. Test same-seed determinism, bounds and count sum, and a constant sample.",
+  "body": "pub fn bootstrap_median(sorted: [f64], seed: u64) -> (f64, Vec<u64>) requires sorted.len >= 1u64 {\n    let counts: Vec<u64> = Vec.filled(sorted.len, 0u64)\n    let rng: std.rand.Rng = std.rand.seeded(seed)\n    let median = std.perf.stats.resample_median(sorted, mut counts, mut rng)\n    (median, counts)\n}\n\npub fn main() -> u8 {\n    let sorted: [f64] = [1.0, 3.0, 9.0]\n    let result = bootstrap_median(sorted, 42u64)\n    let sum = result.1[0u64] + result.1[1u64] + result.1[2u64]\n    if result.0 >= 1.0f64 && result.0 <= 9.0f64 && sum == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"same seed reproduces the median and histogram\" {\n    let sorted: [f64] = [10.0, 20.0, 30.0, 40.0, 50.0]\n    let first = bootstrap_median(sorted, 7u64)\n    let second = bootstrap_median(sorted, 7u64)\n    assert first.0 == second.0\n    assert first.1 == second.1\n    assert first.1.len() == 5u64\n    let sum = first.1[0u64] + first.1[1u64] + first.1[2u64] + first.1[3u64] + first.1[4u64]\n    assert sum == 5u64\n    assert first.0 >= 10.0f64 && first.0 <= 50.0f64\n}\n\ntest \"constant samples resample to the same value\" {\n    let sorted: [f64] = [5.0, 5.0, 5.0, 5.0]\n    let result = bootstrap_median(sorted, 99u64)\n    assert result.0 == 5.0f64\n    assert result.1[0u64] + result.1[1u64] + result.1[2u64] + result.1[3u64] == 4u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

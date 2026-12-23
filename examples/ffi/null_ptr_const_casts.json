@@ -1,0 +1,15 @@
+{
+  "category": "ffi",
+  "slug": "null_ptr_const_casts",
+  "title": "Convert mutable null pointers to const views",
+  "difficulty": "beginner",
+  "tags": [
+    "ffi",
+    "pointers",
+    "null",
+    "std.ffi"
+  ],
+  "prompt": "Using `std.ffi.Ptr`, `MutPtr`, and `Ptr.as_const`, write `const_pointer_report()` that creates a mutable null pointer, casts it to a const pointer, sums both raw addresses with a typed const null, and reports null flags. Test sizes, alignments, and const casts.",
+  "body": "pub fn const_pointer_report() -> (bool, bool, u64, bool) {\n    let mut_null: std.ffi.MutPtr<u32> = std.ffi.MutPtr.null<u32>()\n    let as_const: std.ffi.Ptr<u32> = std.ffi.Ptr.as_const(mut_null)\n    let typed_null: std.ffi.Ptr<u64> = std.ffi.Ptr.null<u64>()\n    (mut_null.is_null(), as_const.is_null(), as_const.raw() + typed_null.raw(), typed_null.is_null())\n}\n\npub fn main() -> u8 {\n    if const_pointer_report() == (true, true, 0u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"mutable null converts to a null const pointer\" {\n    let mutable: std.ffi.MutPtr<u32> = std.ffi.MutPtr.null<u32>()\n    let fixed = std.ffi.Ptr.as_const(mutable)\n    assert mutable.is_null()\n    assert fixed.is_null()\n    assert fixed.raw() == 0u64\n}\n\ntest \"typed pointers are one word with zero raw null\" {\n    assert std.mem.size_of<std.ffi.Ptr<u8>>() == 8u64\n    assert std.mem.size_of<std.ffi.MutPtr<u8>>() == 8u64\n    assert std.mem.size_of<std.ffi.Ptr<u64>>() == 8u64\n    assert std.mem.align_of<std.ffi.Ptr<u8>>() == 8u64\n    let p: std.ffi.Ptr<u8> = std.ffi.Ptr.null<u8>()\n    let m: std.ffi.MutPtr<u8> = std.ffi.MutPtr.null<u8>()\n    assert p.raw() == 0u64 && m.raw() == 0u64\n}\n",
+  "manifest": ""
+}

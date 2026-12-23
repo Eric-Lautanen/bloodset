@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_distance_table",
+  "title": "Tabulate shortest distances from one source",
+  "difficulty": "intermediate",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "dijkstra",
+    "distances"
+  ],
+  "prompt": "Using `pkg/graph`, write `distance_table()` that runs `DiGraph.dijkstra_distances_u64` from node 0 on a six-node weighted graph with one unreachable node. Return the start index, reached count, and distances to nodes 1, 4, and 5. Test reachability, route choice, and the unreachable node.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn network() -> graph.DiGraph<(), u64> fails { graph.Error } {\n    let g: graph.DiGraph<(), u64> = graph.DiGraph.with_capacity<(), u64>(6u64, 6u64)\n    let i = 0u64\n    while i < 6u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), 2u64)?\n    let _ = g.add_edge(nid(0u64), nid(2u64), 5u64)?\n    let _ = g.add_edge(nid(1u64), nid(2u64), 1u64)?\n    let _ = g.add_edge(nid(1u64), nid(3u64), 6u64)?\n    let _ = g.add_edge(nid(2u64), nid(3u64), 2u64)?\n    let _ = g.add_edge(nid(3u64), nid(4u64), 1u64)?\n    g\n}\n\npub fn distance_table() -> (u64, u64, Option<u64>, Option<u64>, Option<u64>) fails { graph.Error } {\n    let g = network()?\n    let d = g.dijkstra_distances_u64(nid(0u64))?\n    (graph.NodeId.index(d.start()), d.reached_count(), d.distance(nid(1u64)), d.distance(nid(4u64)), d.distance(nid(5u64)))\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, Option<u64>, Option<u64>, Option<u64>) = distance_table() ?? (99u64, 0u64, Option.None, Option.None, Option.None)\n    if got.0 == 0u64 && got.1 == 5u64 && got.2 == Option.Some(2u64) && got.3 == Option.Some(6u64) && got.4 is .None { 0u8 } else { 1u8 }\n}\n\ntest \"shortest distances follow the cheaper two-step path\" {\n    let g = network()?\n    let d = g.dijkstra_distances_u64(nid(0u64))?\n    assert d.is_reachable(nid(2u64))\n    assert d.distance(nid(2u64)) == Option.Some(3u64)\n    assert d.distance(nid(4u64)) == Option.Some(6u64)\n}\n\ntest \"unreachable node stays absent from the table\" {\n    let g = network()?\n    let d = g.dijkstra_distances_u64(nid(0u64))?\n    assert !d.is_reachable(nid(5u64))\n    assert d.distance(nid(5u64)) is .None\n    assert d.reached_count() == 5u64\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

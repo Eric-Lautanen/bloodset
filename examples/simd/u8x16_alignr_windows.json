@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u8x16_alignr_windows",
+  "title": "Shift bytes across two vectors with alignr",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u8x16",
+    "alignr",
+    "bytes"
+  ],
+  "prompt": "Write `shift_window(prev: [u8; 16], curr: [u8; 16], k: u32) -> [u8; 16]` using `std.simd.u8x16.alignr` to take the 16-byte window starting at offset `k` across `prev` followed by `curr`. Wire it from `main` and test k = 0, k = 16, a middle offset, and the boundary where lanes cross from `prev` to `curr`.",
+  "body": "pub fn shift_window(prev: [u8; 16], curr: [u8; 16], k: u32) -> [u8; 16] {\n    let a: simd<u8, 16> = std.simd.u8x16.from_array(prev)\n    let b: simd<u8, 16> = std.simd.u8x16.from_array(curr)\n    std.simd.u8x16.alignr(a, b, k).to_array()\n}\n\npub fn main() -> u8 {\n    let prev: [u8; 16] = [0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8]\n    let curr: [u8; 16] = [100u8, 101u8, 102u8, 103u8, 104u8, 105u8, 106u8, 107u8, 108u8, 109u8, 110u8, 111u8, 112u8, 113u8, 114u8, 115u8]\n    let mid = shift_window(prev, curr, 5u32)\n    if mid[0u64] == 5u8 && mid[10u64] == 15u8 && mid[11u64] == 100u8 && mid[15u64] == 104u8 { 0u8 } else { 1u8 }\n}\n\ntest \"offset zero and full width select one vector\" {\n    let prev: [u8; 16] = [1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8, 16u8]\n    let curr: [u8; 16] = [21u8, 22u8, 23u8, 24u8, 25u8, 26u8, 27u8, 28u8, 29u8, 30u8, 31u8, 32u8, 33u8, 34u8, 35u8, 36u8]\n    assert shift_window(prev, curr, 0u32) == prev\n    assert shift_window(prev, curr, 16u32) == curr\n}\n\ntest \"middle offset crosses prev into curr at the right lane\" {\n    let prev: [u8; 16] = [0u8, 1u8, 2u8, 3u8, 4u8, 5u8, 6u8, 7u8, 8u8, 9u8, 10u8, 11u8, 12u8, 13u8, 14u8, 15u8]\n    let curr: [u8; 16] = [20u8, 21u8, 22u8, 23u8, 24u8, 25u8, 26u8, 27u8, 28u8, 29u8, 30u8, 31u8, 32u8, 33u8, 34u8, 35u8]\n    let got = shift_window(prev, curr, 7u32)\n    assert got[0u64] == 7u8\n    assert got[8u64] == 15u8\n    assert got[9u64] == 20u8\n    assert got[15u64] == 26u8\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

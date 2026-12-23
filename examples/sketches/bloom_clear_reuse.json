@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "bloom_clear_reuse",
+  "title": "Clear a Bloom filter and reuse it",
+  "difficulty": "beginner",
+  "tags": [
+    "sketches",
+    "bloom",
+    "pkg/sketch",
+    "clear"
+  ],
+  "prompt": "Using `pkg/sketch`, write `clear_report()` that fills a `Bloom.with_fpr` filter, records that it is dirty, calls `clear`, checks emptiness and popcount, inserts a fresh key, and checks membership after serialization. Test that clearing resets occupancy and reuse works.",
+  "body": "pub fn clear_report() -> (bool, bool, bool, bool) fails { sketch.Error } {\n    let bf = sketch.Bloom.with_fpr(64u64, 0.01, 5u64)?\n    let i = 0u64\n    while i < 20u64 {\n        bf.insert_u64(i)\n        i += 1u64\n    }\n    let dirty = bf.popcount() > 0u64 && !bf.is_empty()\n    bf.clear()\n    let empty = bf.is_empty() && bf.popcount() == 0u64\n    bf.insert_bytes(\"fresh\")\n    let reused = bf.contains_bytes(\"fresh\") && !bf.is_empty() && bf.popcount() > 0u64\n    let wire = sketch.Bloom.from_bytes(bf.to_bytes().view_of())?\n    let roundtrip = wire.contains_bytes(\"fresh\") && !wire.is_empty()\n    (dirty, empty, reused, roundtrip)\n}\n\npub fn main() -> u8 {\n    let got: (bool, bool, bool, bool) = clear_report() ?? (false, false, false, false)\n    if got.0 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"clear resets bloom occupancy and estimate\" {\n    let bf = sketch.Bloom.with_fpr(100u64, 0.01, 8u64)?\n    let i = 0u64\n    while i < 30u64 {\n        bf.insert_u64(i)\n        i += 1u64\n    }\n    assert !bf.is_empty()\n    assert bf.popcount() > 0u64\n    assert bf.estimate_count() > 0.0\n    bf.clear()\n    assert bf.is_empty()\n    assert bf.popcount() == 0u64\n    assert bf.estimate_count() < 0.01\n}\n\ntest \"cleared bloom filter accepts fresh keys and roundtrips\" {\n    let bf = sketch.Bloom.with_fpr(64u64, 0.01, 9u64)?\n    bf.insert_bytes(\"old\")\n    bf.clear()\n    bf.insert_bytes(\"fresh\")\n    bf.insert_bytes(\"newer\")\n    assert bf.contains_bytes(\"fresh\")\n    assert bf.contains_bytes(\"newer\")\n    assert !bf.is_empty()\n    let wire = sketch.Bloom.from_bytes(bf.to_bytes().view_of())?\n    assert wire.contains_bytes(\"fresh\")\n    assert wire.contains_bytes(\"newer\")\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

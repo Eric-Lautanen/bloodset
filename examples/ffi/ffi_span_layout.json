@@ -1,0 +1,15 @@
+{
+  "category": "ffi",
+  "slug": "ffi_span_layout",
+  "title": "Lay out FFI text spans and validate pooled UTF-8",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "string_pool",
+    "text_span",
+    "std.ffi"
+  ],
+  "prompt": "Using `std.ffi`, write `span_summary(text)` that checks `TextSpan` size and alignment, pushes `text` and an empty string into a `StringPool`, validates the pool with `validate_tail`, and returns layout plus span fields. Test offsets with multibyte UTF-8, empty spans, and raw pool bytes.",
+  "body": "pub fn span_summary(text: str) -> (u64, u64, u32, u32, bool) {\n    let pool = std.ffi.StringPool.with_capacity(16u64)\n    let start_cap = pool.capacity()\n    let span = pool.push(text)\n    let empty = pool.push(\"\")\n    pool.validate_tail(0u64)\n    pool.validate_tail(pool.len())\n    let ok = start_cap >= 16u64\n        && pool.get(span) == text\n        && pool.get(empty) == \"\"\n        && pool.capacity() >= start_cap\n    (std.mem.size_of<std.ffi.TextSpan>(), std.mem.align_of<std.ffi.TextSpan>(), span.off, span.len, ok)\n}\n\npub fn main() -> u8 {\n    let got = span_summary(\"\\u{03bb}\")\n    if got.0 == 8u64 && got.1 == 4u64 && got.2 == 0u32 && got.3 == 2u32 && got.4 { 0u8 } else { 1u8 }\n}\n\ntest \"TextSpan uses two u32 fields\" {\n    let span = std.ffi.TextSpan { off: 3u32, len: 5u32 }\n    assert std.mem.size_of<std.ffi.TextSpan>() == 8u64\n    assert std.mem.align_of<std.ffi.TextSpan>() == 4u64\n    assert span.off == 3u32 && span.len == 5u32\n}\n\ntest \"pool offsets track multibyte UTF-8 and empty spans\" {\n    let pool = std.ffi.StringPool.with_capacity(16u64)\n    let a = pool.push(\"\\u{03bb}\")\n    let empty = pool.push(\"\")\n    let bang = pool.push(\"!\")\n    assert a.off == 0u32 && a.len == 2u32\n    assert empty.off == 2u32 && empty.len == 0u32\n    assert bang.off == 2u32 && bang.len == 1u32\n    assert pool.get(a) == \"\\u{03bb}\" && pool.get(empty) == \"\" && pool.get(bang) == \"!\"\n    assert std.bytes.to_str(pool.view_of())? == \"\\u{03bb}!\"\n    pool.validate_tail(0u64)\n    pool.validate_tail(pool.len())\n}\n\ntest \"clear keeps capacity and restarts offsets\" {\n    let pool = std.ffi.StringPool.with_capacity(16u64)\n    let first = pool.push(\"\\u{03bb}\")\n    let cap = pool.capacity()\n    pool.clear()\n    assert pool.len() == 0u64 && pool.capacity() >= cap\n    let next = pool.push(\"ok\")\n    assert next.off == 0u32 && next.len == 2u32\n    assert first.off == 0u32 && pool.get(next) == \"ok\"\n}\n",
+  "manifest": ""
+}

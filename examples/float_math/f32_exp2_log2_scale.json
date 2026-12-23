@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_exp2_log2_scale",
+  "title": "Scale with base-2 exponentials in f32",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "exp2",
+    "log2"
+  ],
+  "prompt": "Write `pow2(x: f32) -> f32` using `std.f32.exp2`, `log2_of(x: f32) -> f32` using `std.f32.log2`, `ln_of(x)` using `std.f32.ln`, and `pow_f32(base, exponent)` using `std.f32.pow`. Test octave gains and losses, log2 inverting exp2, ln(E) ~ 1, and 2^10.",
+  "body": "pub fn pow2(x: f32) -> f32 {\n    std.f32.exp2(x)\n}\n\npub fn log2_of(x: f32) -> f32 {\n    std.f32.log2(x)\n}\n\npub fn ln_of(x: f32) -> f32 {\n    std.f32.ln(x)\n}\n\npub fn pow_f32(base: f32, exponent: f32) -> f32 {\n    std.f32.pow(base, exponent)\n}\n\npub fn main() -> u8 {\n    let tol: f32 = 0.0001f32\n    if pow2(3.0f32) == 8.0f32 && pow2(-2.0f32) == 0.25f32 && (log2_of(pow2(1.5f32)) - 1.5f32).abs() < tol && (ln_of(std.f32.E) - 1.0f32).abs() < tol && pow_f32(2.0f32, 10.0f32) == 1024.0f32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"exp2 covers positive, zero, and negative octaves\" {\n    assert pow2(0.0f32) == 1.0f32\n    assert pow2(3.0f32) == 8.0f32\n    assert pow2(-1.0f32) == 0.5f32\n    assert pow2(-2.0f32) == 0.25f32\n}\n\ntest \"log2 inverts exp2 and ln of E is one\" {\n    let tol: f32 = 0.0001f32\n    assert (log2_of(8.0f32) - 3.0f32).abs() < tol\n    assert (log2_of(pow2(1.5f32)) - 1.5f32).abs() < tol\n    assert (ln_of(std.f32.E) - 1.0f32).abs() < tol\n    assert (pow_f32(2.0f32, 10.0f32) - 1024.0f32).abs() < 0.01f32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

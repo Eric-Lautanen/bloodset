@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "u512_wide_helpers",
+  "title": "Wide 512-bit products and division helpers",
+  "difficulty": "advanced",
+  "tags": [
+    "exact_math",
+    "uint",
+    "pkg/uint",
+    "u512"
+  ],
+  "prompt": "Using `pkg/uint`, write `wide_report()` that checks `U512.mul_hi` on `2^256`, `carrying_mul_u64` overflowing `U512.MAX` with carry, `div_rem_u64` on 100 divided by 7, and `wrapping_mul_u64`. Test wide high halves, carry multiplication, quotient/remainder, and wrapping multiplication.",
+  "body": "pub fn wide_report() -> (bool, bool, bool, bool) fails { std.DivByZero } {\n    let one = uint.U512.from_u64(1u64)\n    let two256 = uint.U512.from_limbs([0u64, 0u64, 0u64, 0u64, 1u64, 0u64, 0u64, 0u64])\n    let high = uint.U512.mul_hi(two256, two256)\n    let max = uint.U512.from_limbs([std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX])\n    let (prod, carry) = uint.U512.carrying_mul_u64(max, 2u64, 1u64)\n    let hundred = uint.U512.from_u64(100u64)\n    let (q, r) = hundred.div_rem_u64(7u64)?\n    let wrapped = uint.U512.wrapping_mul_u64(one, 3u64)\n    let qr_ok = q == uint.U512.from_u64(14u64) && r == 2u64\n    let wrap_ok = wrapped == uint.U512.from_u64(3u64)\n    (high == one, carry == 1u64 && prod == max, qr_ok, wrap_ok)\n}\n\npub fn main() -> u8 {\n    let got: (bool, bool, bool, bool) = wide_report() ?? (false, false, false, false)\n    if got.0 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"wide products and carry multiplication agree\" {\n    let one = uint.U512.from_u64(1u64)\n    let two256 = uint.U512.from_limbs([0u64, 0u64, 0u64, 0u64, 1u64, 0u64, 0u64, 0u64])\n    assert uint.U512.mul_hi(two256, two256) == one\n    let max = uint.U512.from_limbs([std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX])\n    let (prod, carry) = uint.U512.carrying_mul_u64(max, 2u64, 1u64)\n    assert prod == max\n    assert carry == 1u64\n    let (small_prod, small_carry) = uint.U512.carrying_mul_u64(uint.U512.from_u64(10u64), 3u64, 4u64)\n    assert small_prod == uint.U512.from_u64(34u64)\n    assert small_carry == 0u64\n}\n\ntest \"division and wrapping multiplication use low limbs\" {\n    let hundred = uint.U512.from_u64(100u64)\n    let (q, r) = hundred.div_rem_u64(7u64)?\n    assert q == uint.U512.from_u64(14u64)\n    assert r == 2u64\n    let one = uint.U512.from_u64(1u64)\n    assert uint.U512.wrapping_mul_u64(one, 3u64) == uint.U512.from_u64(3u64)\n    let max = uint.U512.from_limbs([std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX])\n    let (wrapped, overflowed) = uint.U512.overflowing_mul(max, uint.U512.from_u64(2u64))\n    assert overflowed\n    assert wrapped == uint.U512.from_limbs([std.u64.MAX - 1u64, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX, std.u64.MAX])\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"uint\", source: .Blood }]"
+}
