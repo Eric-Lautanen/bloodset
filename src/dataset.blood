@@ -55,7 +55,7 @@ pub struct AppendOutcome {
 /// its package name (`snip_<category>_<slug>`, which prefixes every file name,
 /// definition name and test name in Blood's JSON reports). Only anomalies fall
 /// back to an isolated single-draft test run.
-pub fn check_drafts(drafts: Vec<Draft>, opts: Options, tc: Toolchain, work_root: str) -> Vec<Built> needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Clock, std.sys.Stdio } fails { Failure } {
+pub fn check_drafts(drafts: Vec<Draft>, opts: Options, tc: Toolchain, work_root: str) -> Vec<Built> needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Stdio } fails { Failure } {
     // Every invocation gets its own run directory (pid + nonce), so concurrent
     // agents sharing one `--work` root never wipe or read each other's scratch.
     let seed = std.sys.Fs.temp_seed("run")
@@ -392,7 +392,7 @@ fn sweep_stale_snippets(dir: str) needs { std.sys.Fs } {
 /// Resolve the package directory for a group. Manifest groups share a persistent
 /// cache directory keyed by the manifest hash, so `blood pkg lock` (which copies
 /// ~90 MB of dependency sources) runs once instead of on every invocation.
-fn prepare_group_dir(g: Group, group_id: u64, run_dir: str, cache_root: str, tc: Toolchain) -> (str, str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Failure } {
+fn prepare_group_dir(g: Group, group_id: u64, run_dir: str, cache_root: str, tc: Toolchain) -> (str, str) needs { std.sys.Fs, std.sys.Process } fails { Failure } {
     if g.manifest.len() == 0 {
         let dir = std.path.join(cache_root, "core_${g.engine}")
         make_dir_all(dir)?
@@ -436,7 +436,7 @@ fn prepare_group_dir(g: Group, group_id: u64, run_dir: str, cache_root: str, tc:
     (dir, name)
 }
 
-fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validation>, opts: Options, tc: Toolchain, group_id: u64, run_dir: str, cache_root: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { Failure } {
+fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validation>, opts: Options, tc: Toolchain, group_id: u64, run_dir: str, cache_root: str) needs { std.sys.Fs, std.sys.Process } fails { Failure } {
     let pair = prepare_group_dir(g, group_id, run_dir, cache_root, tc)?
     let dir = pair.0.clone()
     // Drop snippet files an interrupted earlier run may have left behind.
@@ -567,9 +567,11 @@ fn validate_group(g: Group, preps: Vec<Prepared>, mut validations: Vec<Validatio
     }
 
     // ---- lint ----
-    // Lint runs only on snippets that passed the explicit check gate.
+    // Lint runs only on snippets that passed the explicit check gate. The store
+    // was just synced by `check` and no files changed, so `--frozen` skips a
+    // repeated source sync without changing lint findings.
     if compiled.len() > 0 {
-        let lint_cap = run_capture(tc, dir, ["--json", "lint"])
+        let lint_cap = run_capture(tc, dir, ["--json", "--frozen", "lint"])
         let lint_rep = parse_lint_report(lint_cap.stdout)
         if lint_rep is .Some(report) {
             apply_lint_report(report, compiled, preps, mut validations, opts)
@@ -814,7 +816,7 @@ fn apply_lint_report(lr: LintReport, members: Vec<u64>, preps: Vec<Prepared>, mu
 
 /// Run `blood --json test` on one member of a group in isolation, inside the
 /// group's own directory (so locked deps and build caches are reused).
-fn isolated_test(g: Group, preps: Vec<Prepared>, target: u64, dir: str, tc: Toolchain, engine: str) -> TestReport needs { std.sys.Fs, std.sys.Process, std.sys.Env } {
+fn isolated_test(g: Group, preps: Vec<Prepared>, target: u64, dir: str, tc: Toolchain, engine: str) -> TestReport needs { std.sys.Fs, std.sys.Process } {
     let i = 0
     while i < g.members.len() {
         let m = g.members[i]
@@ -988,7 +990,7 @@ fn find_duplicate(tokens: Vec<u64>, rows: Vec<ExistingRow>, threshold: f64) -> s
         let lo = if tn < rn { tn } else { rn }
         let hi = if tn > rn { tn } else { rn }
         if hi > 0u64 && lo.to_f64() >= (threshold - 0.001) * hi.to_f64() {
-            let sim = jaccard(tokens, rows[i].tokens)
+            let sim = similar_sets(tokens, rows[i].tokens, threshold)
             if sim >= threshold {
                 let shown = std.f64.round(sim * 1000.0) / 1000.0
                 let limit = std.f64.round(threshold * 1000.0) / 1000.0
@@ -1120,7 +1122,8 @@ fn idea_prompt_tokens(prompt: str) -> Vec<u64> {
 }
 
 /// Jaccard similarity when the threshold is still reachable, else 0. The size
-/// prefilter skips token sets that can never reach `threshold`.
+/// prefilter and the merge early-exit skip token sets that can never reach
+/// `threshold` without changing the exact similarity returned for matches.
 fn similar_sets(a: Vec<u64>, b: Vec<u64>, threshold: f64) -> f64 {
     let al = a.len()
     let bl = b.len()
@@ -1131,6 +1134,38 @@ fn similar_sets(a: Vec<u64>, b: Vec<u64>, threshold: f64) -> f64 {
     let hi = if al > bl { al } else { bl }
     if lo.to_f64() < (threshold - 0.001) * hi.to_f64() {
         return 0.0
+    }
+    // Jaccard >= t needs at least ceil(t*(al+bl)/(1+t)) shared tokens. The
+    // floor is a safe lower bound: if even the remaining tokens cannot reach
+    // it, the pair can be rejected without scanning the whole sets.
+    let need_f = threshold * (al + bl).to_f64() / (1.0 + threshold)
+    let need_floor = need_f.to_u64()
+    if need_floor > lo {
+        return 0.0
+    }
+    let i = 0
+    let j = 0
+    let inter = 0u64
+    while i < al && j < bl {
+        let x = a[i]
+        let y = b[j]
+        if x == y {
+            inter += 1u64
+            i += 1
+            j += 1
+        } else {
+            if x < y {
+                i += 1
+            } else {
+                j += 1
+            }
+            let ra = al - i
+            let rb = bl - j
+            let cap = inter + if ra < rb { ra } else { rb }
+            if cap < need_floor {
+                return 0.0
+            }
+        }
     }
     jaccard(a, b)
 }
@@ -1165,36 +1200,46 @@ fn find_idea_duplicate(title: Vec<u64>, prompt: Vec<u64>, rows: Vec<IdeaRow>, th
 }
 
 fn read_idea_row(t: str) -> Option<IdeaRow> {
-    let cur = std.json.Cursor.new(std.bytes.of_str(t))
-    let id: Option<str> = try {
-        cur.opt_str("id")?
-    } catch {
-        std.json.Bad { .. } => .None,
-    }
-    let title: Option<str> = try {
-        cur.opt_str("title")?
-    } catch {
-        std.json.Bad { .. } => .None,
-    }
-    let prompt: Option<str> = try {
-        let turns = cur.field("turns")?
-        let first = turns.index(0u64)?
-        first.opt_str("content")?
-    } catch {
-        std.json.Bad { .. } => .None,
-    }
-    if id is .Some(idv) {
-        let tv = ""
-        if title is .Some(v) {
-            tv = v
+    try {
+        // One forward pass over the row fields; only id, title and the first
+        // turn's content are read. This avoids rescanning each JSON line once
+        // per field when loading the cross-category idea index.
+        let it = std.json.Cursor.new(std.bytes.of_str(t))
+        let id = ""
+        let has_id = false
+        let title = ""
+        let prompt = ""
+        while it.next_field()? is .Some(f) {
+            if f.key_eq("id") {
+                if f.value.kind()? is std.json.Kind.Str {
+                    id = f.value.as_str()?
+                    has_id = true
+                }
+            } else if f.key_eq("title") {
+                if f.value.kind()? is std.json.Kind.Str {
+                    title = f.value.as_str()?
+                }
+            } else if f.key_eq("turns") {
+                if f.value.kind()? is std.json.Kind.Array {
+                    let turns = f.value
+                    if turns.next_elem()? is .Some(first) {
+                        let fit = first
+                        while fit.next_field()? is .Some(tf) {
+                            if tf.key_eq("content") && tf.value.kind()? is std.json.Kind.Str {
+                                prompt = tf.value.as_str()?
+                            }
+                        }
+                    }
+                }
+            }
         }
-        let pv = ""
-        if prompt is .Some(v) {
-            pv = v
+        if has_id {
+            return .Some(IdeaRow { id: id.clone(), title: idea_title_tokens(title), prompt: idea_prompt_tokens(prompt) })
         }
-        return .Some(IdeaRow { id: idv.clone(), title: idea_title_tokens(tv), prompt: idea_prompt_tokens(pv) })
+        .None
+    } catch {
+        std.json.Bad { .. } => .None,
     }
-    .None
 }
 
 fn collect_ideas_from_text(existing: str) -> Vec<IdeaRow> {
@@ -1213,7 +1258,9 @@ fn collect_ideas_from_text(existing: str) -> Vec<IdeaRow> {
 
 /// Read id, title and first-turn prompt from every `*.jsonl` file in `out_dir`.
 /// The idea gate is cross-category; only these short fields are tokenized.
-fn collect_all_ideas(out_dir: str) -> Vec<IdeaRow> needs { std.sys.Fs } fails { Failure } {
+/// `lens` records each scanned file's byte length so the locked snapshot can
+/// skip re-parsing a category file that did not change since this scan.
+fn collect_all_ideas(out_dir: str, mut lens: Map<str, u64>) -> Vec<IdeaRow> needs { std.sys.Fs } fails { Failure } {
     let rows: Vec<IdeaRow> = []
     let entries: Vec<std.sys.DirEntry> = try {
         std.sys.Fs.list(out_dir)?
@@ -1224,6 +1271,7 @@ fn collect_all_ideas(out_dir: str) -> Vec<IdeaRow> needs { std.sys.Fs } fails { 
         if e.kind is std.sys.FileKind.File && e.name.ends_with(".jsonl") {
             let path = std.path.join(out_dir, e.name)
             let text = read_text_file(path)?
+            lens.insert(e.name.clone(), text.len)
             for r in collect_ideas_from_text(text) {
                 rows.push(r.clone())
             }
@@ -1294,10 +1342,12 @@ pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64, idea_t
         i += 1
     }
     // The idea gate is cross-category, so load every category file once per
-    // batch. Under each category lock, rows appended since that scan are added
-    // from the locked snapshot.
+    // batch. Under each category lock, only re-read the locked snapshot when the
+    // file changed since that scan; the common unchanged case avoids parsing
+    // the same rows and comparing against duplicate idea entries.
+    let scanned_lens: Map<str, u64> = Map.new()
     let idea_rows: Vec<IdeaRow> = if idea_threshold > 0.0 && records.len() > 0 {
-        collect_all_ideas(out_dir)?
+        collect_all_ideas(out_dir, mut scanned_lens)?
     } else {
         []
     }
@@ -1309,8 +1359,11 @@ pub fn append_records(out_dir: str, records: Vec<Record>, threshold: f64, idea_t
         let existing = if path_exists(path) { read_text_file(path)? } else { "" }
         let known = collect_rows(existing, threshold)
         if idea_threshold > 0.0 {
-            for r in collect_ideas_from_text(existing) {
-                idea_rows.push(r.clone())
+            let seen_len = scanned_lens.lookup("${cats[k]}.jsonl") ?? 0u64
+            if existing.len() != seen_len {
+                for r in collect_ideas_from_text(existing) {
+                    idea_rows.push(r.clone())
+                }
             }
         }
         let added: Map<str, u64> = Map.new()

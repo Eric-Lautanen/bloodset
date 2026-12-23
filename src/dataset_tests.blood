@@ -155,6 +155,86 @@ test "append refuses a duplicate idea earlier in the same batch across categorie
     }
 }
 
+test "similar_sets early exit keeps exact similarity for passing pairs" {
+    let a: Vec<u64> = []
+    let i = 0u64
+    while i < 100u64 {
+        a.push(i)
+        i += 1
+    }
+    // 95 shared tokens, union 105: 0.9047... >= 0.9.
+    let b: Vec<u64> = []
+    let j = 0u64
+    while j < 105u64 {
+        b.push(j)
+        j += 1
+    }
+    let sim = similar_sets(a, b, 0.9)
+    assert sim >= 0.9
+    assert sim == jaccard(a, b)
+    // 93 shared tokens, union 107: 0.869... < 0.9; rejected before jaccard.
+    let c: Vec<u64> = []
+    let k = 0u64
+    while k < 107u64 {
+        if k < 93u64 || k >= 100u64 {
+            c.push(k)
+        }
+        k += 1
+    }
+    assert similar_sets(a, c, 0.9) < 0.9
+}
+
+test "similar_sets rejects sets without enough shared tokens" {
+    let a: Vec<u64> = []
+    let b: Vec<u64> = []
+    let i = 0u64
+    while i < 30u64 {
+        a.push(i)
+        b.push(if i < 10u64 { i } else { i + 100u64 })
+        i += 1
+    }
+    assert similar_sets(a, b, 0.85) == 0.0
+}
+
+test "read_idea_row reads id, title and prompt in one pass" {
+    let line = "{\"turns\":[{\"role\":\"user\",\"content\":\"Write a function for left rotate.\"},{\"role\":\"assistant\",\"content\":\"fn left() {}\"}],\"title\":\"Rotate left\",\"id\":\"x/y\"}"
+    let row = read_idea_row(line)
+    let matched = false
+    if row is .Some(r) {
+        matched = true
+        assert r.id == "x/y"
+        assert r.title == idea_title_tokens("Rotate left")
+        assert r.prompt == idea_prompt_tokens("Write a function for left rotate.")
+    }
+    assert matched
+    if read_idea_row("{\"title\":\"missing id\"}") is .None {
+        assert true
+    } else {
+        assert false
+    }
+    if read_idea_row("{bad") is .None {
+        assert true
+    } else {
+        assert false
+    }
+}
+
+test "append refuses a duplicate idea in the same category after snapshot skip" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture, std.sys.Clock.Fixed } {
+        let first: Vec<Record> = []
+        first.push(sample_record("alpha", "one", "Add two numbers", "Write a first task.", "fn one() -> u64 { 1u64 }"))
+        let one = try_append("/same", first, 0.0, 0.85)
+        assert one[0].appended
+
+        let second: Vec<Record> = []
+        second.push(sample_record("alpha", "two", "Add two numbers", "Write a different task.", "fn two() -> u64 { 2u64 }"))
+        let two = try_append("/same", second, 0.0, 0.85)
+        assert two.len() == 1
+        assert !two[0].appended
+        assert two[0].message.contains("near-duplicate idea of alpha/one")
+    }
+}
+
 test "append accepts the same title when the idea gate is disabled" {
     provide { std.sys.MemFs, std.sys.Stdio.Capture, std.sys.Clock.Fixed } {
         let first: Vec<Record> = []

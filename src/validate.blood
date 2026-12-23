@@ -5,6 +5,8 @@ pub struct Toolchain {
     pub blood_cc: str,
     pub fmt_available: bool,
     pub version: str,
+    /// Child environment with `BLOOD_CC` set once at discovery time.
+    pub env: Vec<str>,
 }
 
 pub struct Capture {
@@ -17,7 +19,16 @@ pub struct Capture {
 pub fn discover_toolchain(blood_arg: str, cc_arg: str) -> Toolchain needs { std.sys.Env, std.sys.Process, std.sys.Fs } fails { Failure } {
     let blood = resolve_blood(blood_arg)?
     let cc = resolve_cc(cc_arg)
-    let tc = Toolchain { blood, blood_cc: cc, fmt_available: false, version: "" }
+    let env_entries: Vec<str> = []
+    if cc.len() > 0 {
+        for pair in std.sys.Env.vars() {
+            if pair.0 != "BLOOD_CC" {
+                env_entries.push("${pair.0}=${pair.1}")
+            }
+        }
+        env_entries.push("BLOOD_CC=${cc}")
+    }
+    let tc = Toolchain { blood, blood_cc: cc, fmt_available: false, version: "", env: env_entries }
     let cap = run_capture(tc, "", ["--version"])
     if !cap.spawned {
         fail Failure { message: "cannot run blood (${tc.blood}): ${cap.stderr}" }
@@ -70,7 +81,7 @@ fn resolve_cc(arg: str) -> str needs { std.sys.Env, std.sys.Fs } {
     ""
 }
 
-pub fn run_capture(tc: Toolchain, dir: str, args: [str]) -> Capture needs { std.sys.Process, std.sys.Env } {
+pub fn run_capture(tc: Toolchain, dir: str, args: [str]) -> Capture needs { std.sys.Process } {
     let cmd = std.sys.command(tc.blood)
     for a in args {
         std.sys.arg(mut cmd, a)
@@ -78,15 +89,8 @@ pub fn run_capture(tc: Toolchain, dir: str, args: [str]) -> Capture needs { std.
     if dir.len() > 0 {
         std.sys.in_dir(mut cmd, dir)
     }
-    if tc.blood_cc.len() > 0 {
-        let entries: Vec<str> = []
-        for pair in std.sys.Env.vars() {
-            if pair.0 != "BLOOD_CC" {
-                entries.push("${pair.0}=${pair.1}")
-            }
-        }
-        entries.push("BLOOD_CC=${tc.blood_cc}")
-        cmd.env = .Some(entries)
+    if tc.env.len() > 0 {
+        cmd.env = .Some(tc.env.clone())
     }
     try {
         let out = std.sys.run_bytes(cmd, 0u64)?
