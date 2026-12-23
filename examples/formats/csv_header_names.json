@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "csv_header_names",
+  "title": "Read CSV header column names",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "csv",
+    "header"
+  ],
+  "prompt": "Use the `csv` package's `Cursor` and `OwnedRecord` to write `header_names(data: [u8]) -> Option<Vec<str>>` returning the trimmed header column names of the first record. Return `None` for empty input or malformed CSV. Test simple headers, quoted headers containing commas, and malformed input.",
+  "body": "pub fn header_names(data: [u8]) -> Option<Vec<str>> {\n    try {\n        let opts = csv.Options.rfc4180()\n        let cur = csv.Cursor.new(csv.bom_len(data), 1u64)\n        let rec = csv.OwnedRecord.new()\n        match cur.next_record(data, opts, mut rec)? {\n            .None => return Option.None,\n            .Some(_) => {},\n        }\n        let names: Vec<str> = []\n        let i = 0u64\n        while i < rec.len() {\n            names.push(std.bytes.to_str(rec.field(i))?.trim().clone())\n            i += 1u64\n        }\n        Option.Some(names)\n    } catch {\n        csv.Error.UnclosedQuote { .. } => Option.None,\n        csv.Error.BareQuote { .. } => Option.None,\n        csv.Error.TrailingAfterQuote { .. } => Option.None,\n        csv.Error.FieldTooLarge { .. } => Option.None,\n        csv.Error.TooManyFields { .. } => Option.None,\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn column_count(data: [u8]) -> u64 {\n    match header_names(data) {\n        .Some(names) => names.len(),\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let data: [u8] = \"name, team ,score\\nada,red,10\\n\"\n    match header_names(data) {\n        .Some(names) => if names.len() == 3u64 && names[1] == \"team\" && column_count(data) == 3u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"header_names returns trimmed names\" {\n    let data: [u8] = \"name, team ,score\\nada,red,10\\n\"\n    match header_names(data) {\n        .Some(names) => {\n            assert names.len() == 3u64\n            assert names[0] == \"name\" && names[1] == \"team\" && names[2] == \"score\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"header_names handles quoted headers with commas\" {\n    let data: [u8] = \"\\\"first,name\\\",role\\nada,admin\\n\"\n    match header_names(data) {\n        .Some(names) => {\n            assert names.len() == 2u64\n            assert names[0] == \"first,name\" && names[1] == \"role\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"header_names rejects empty and malformed input\" {\n    let empty: [u8] = \"\"\n    assert header_names(empty) is .None\n    assert column_count(empty) == 0u64\n    let broken: [u8] = \"name,\\\"unclosed\\n1,2\\n\"\n    assert header_names(broken) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"csv\", source: .Blood }]"
+}

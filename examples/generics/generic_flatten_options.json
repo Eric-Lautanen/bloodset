@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_flatten_options",
+  "title": "Flatten a vector of options",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "option",
+    "flatten"
+  ],
+  "prompt": "Write a generic `flatten_options<T>(xs: Vec<Option<T>>) -> Vec<T>` that keeps the present values in order, and `count_some<T>(xs: Vec<Option<T>>) -> u64` returning how many are present. Test with numbers and strings, empty input, all-missing input and ordering.",
+  "body": "pub fn flatten_options<T: std.Clone>(xs: Vec<Option<T>>) -> Vec<T> {\n    let out: Vec<T> = []\n    for x in xs {\n        match x {\n            .Some(v) => out.push(v.clone()),\n            .None => {},\n        }\n    }\n    out\n}\n\npub fn count_some<T: std.Clone>(xs: Vec<Option<T>>) -> u64 {\n    flatten_options(xs).len()\n}\n\npub fn main() -> u8 {\n    let xs: Vec<Option<u64>> = [.Some(1u64), .None, .Some(3u64)]\n    let flat = flatten_options(xs)\n    let names: Vec<Option<str>> = [.Some(\"ada\"), .None]\n    let count = count_some(names)\n    if flat == [1u64, 3u64] && count == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"present values keep their order\" {\n    let xs: Vec<Option<u64>> = [.None, .Some(4u64), .None, .Some(9u64), .Some(2u64)]\n    assert flatten_options(xs) == [4u64, 9u64, 2u64]\n}\n\ntest \"strings flatten as well\" {\n    let xs: Vec<Option<str>> = [.Some(\"red\"), .None, .Some(\"blue\")]\n    assert flatten_options(xs) == [\"red\", \"blue\"]\n}\n\ntest \"empty and all-missing inputs produce empty results\" {\n    let none: Vec<Option<u64>> = []\n    assert flatten_options(none).len() == 0u64\n    let missing: Vec<Option<u64>> = [.None, .None]\n    assert flatten_options(missing).len() == 0u64\n    let more: Vec<Option<u64>> = [.None, .None]\n    assert count_some(more) == 0u64\n    let some: Vec<Option<str>> = [.Some(\"x\"), .Some(\"y\")]\n    assert count_some(some) == 2u64\n}\n"
+}

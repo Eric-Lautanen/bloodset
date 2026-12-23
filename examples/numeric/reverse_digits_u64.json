@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "reverse_digits_u64",
+  "title": "Reverse the decimal digits of a number",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "digits",
+    "palindrome"
+  ],
+  "prompt": "Write `reverse_digits(n: u64) -> u64` reversing the decimal digits of `n` and returning 0 when the reversed value would overflow `u64`, plus `is_palindrome_number(n: u64) -> bool`. Test trailing zeros, zero, palindromes, single digits and the overflow guard.",
+  "body": "pub fn reverse_digits(n: u64) -> u64 {\n    let x = n\n    let out = 0u64\n    while x > 0u64 {\n        let d = x % 10u64\n        if out > (std.u64.MAX - d) / 10u64 {\n            return 0u64\n        }\n        out = out * 10u64 + d\n        x = x / 10u64\n    }\n    out\n}\n\npub fn is_palindrome_number(n: u64) -> bool {\n    reverse_digits(n) == n\n}\n\npub fn main() -> u8 {\n    if reverse_digits(1234u64) == 4321u64 && is_palindrome_number(1221u64) && !is_palindrome_number(1234u64) { 0u8 } else { 1u8 }\n}\n\ntest \"reverse_digits flips the digits\" {\n    assert reverse_digits(1234u64) == 4321u64\n    assert reverse_digits(7u64) == 7u64\n    assert reverse_digits(0u64) == 0u64\n}\n\ntest \"trailing zeros are dropped\" {\n    assert reverse_digits(1200u64) == 21u64\n    assert reverse_digits(1000u64) == 1u64\n}\n\ntest \"palindromes compare equal to their reverse\" {\n    assert is_palindrome_number(1221u64)\n    assert is_palindrome_number(7u64)\n    assert is_palindrome_number(1001u64)\n    assert !is_palindrome_number(1234u64)\n    assert !is_palindrome_number(1200u64)\n}\n\ntest \"an overflowing reverse returns zero\" {\n    assert reverse_digits(10000000000000000002u64) == 0u64\n}\n"
+}

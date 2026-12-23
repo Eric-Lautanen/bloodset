@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "seat_picker",
+  "title": "Seat picker with toggle buttons",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "state",
+    "toggle"
+  ],
+  "prompt": "Build a headless `ui` screen with `State { seats: [bool; 4] }` and `Msg { Toggle(u64) }`. Draw a label with the number of selected seats and a row of four seat buttons. Test toggling on and off, ignoring out-of-range indices, and rendering through `ui.Scene.open` with `ui.FakeShell`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Toggle(u64) }\n\n@derive(Copy)\npub struct State { pub seats: [bool; 4] }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle(i) => {\n            if i < 4u64 {\n                s.seats[i] = !s.seats[i]\n            }\n        },\n    }\n}\n\npriv fn selected(s: State) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < 4u64 {\n        if s.seats[i] {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"count\", \"Seats: ${selected(s)}\", ui.StyleId.none())\n        v.row(\"seats\", ui.Box { gap: 6.0 }) { mut v =>\n            let i = 0u64\n            while i < 4u64 {\n                let label = if s.seats[i] { \"X\" } else { \"o\" }\n                v.button(\"seat_${i}\", label, .Toggle(i))\n                i += 1u64\n            }\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { seats: [false; 4] }\n    apply(mut s, .Toggle(1u64))\n    apply(mut s, .Toggle(3u64))\n    if selected(s) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"toggling flips a seat and ignores out-of-range indices\" {\n    let s = State { seats: [false; 4] }\n    apply(mut s, .Toggle(0u64))\n    assert selected(s) == 1u64\n    apply(mut s, .Toggle(0u64))\n    assert selected(s) == 0u64\n    apply(mut s, .Toggle(9u64))\n    assert selected(s) == 0u64\n}\n\ntest \"selected counts every reserved seat\" {\n    let s = State { seats: [true, false, true, true] }\n    assert selected(s) == 3u64\n}\n\ntest \"the seat picker renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { seats: [true, false, false, false] }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

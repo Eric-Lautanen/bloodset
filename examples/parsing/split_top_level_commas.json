@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "split_top_level_commas",
+  "title": "Split commas outside parentheses",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "split",
+    "parentheses"
+  ],
+  "prompt": "Write `split_top_level(text: str) -> Vec<str>` that splits `text` on commas that are not inside parentheses, trims each piece and drops empty pieces. Test flat lists, parenthesised groups, nested groups, extra whitespace and empty input.",
+  "body": "pub fn split_top_level(text: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let depth = 0u64\n    let start = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let c = text[i..i + 1u64]\n        if c == \"(\" {\n            depth += 1u64\n        } else if c == \")\" {\n            if depth > 0u64 {\n                depth -= 1u64\n            }\n        } else if c == \",\" && depth == 0u64 {\n            let piece = text[start..i].trim()\n            if piece.len() > 0u64 {\n                out.push(piece.clone())\n            }\n            start = i + 1u64\n        }\n        i += 1u64\n    }\n    let tail = text[start..text.len()].trim()\n    if tail.len() > 0u64 {\n        out.push(tail.clone())\n    }\n    out\n}\n\npub fn piece_count(text: str) -> u64 {\n    split_top_level(text).len()\n}\n\npub fn main() -> u8 {\n    let parts = split_top_level(\"sum(a, b), c, max(d, min(e, f))\")\n    if parts.len() == 3u64 && parts[0] == \"sum(a, b)\" && parts[2] == \"max(d, min(e, f))\" && piece_count(\"a,b\") == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"flat lists split on every comma\" {\n    let parts = split_top_level(\"a,b,c\")\n    assert parts.len() == 3u64\n    assert parts[0] == \"a\" && parts[1] == \"b\" && parts[2] == \"c\"\n}\n\ntest \"commas inside parentheses are kept\" {\n    let parts = split_top_level(\"f(a, b), g(c)\")\n    assert parts.len() == 2u64\n    assert parts[0] == \"f(a, b)\"\n    assert parts[1] == \"g(c)\"\n}\n\ntest \"nested parentheses and whitespace are handled\" {\n    let parts = split_top_level(\"  outer(inner(1, 2), 3) ,  tail  \")\n    assert parts.len() == 2u64\n    assert parts[0] == \"outer(inner(1, 2), 3)\"\n    assert parts[1] == \"tail\"\n}\n\ntest \"empty pieces are dropped\" {\n    assert split_top_level(\"\").len() == 0u64\n    assert split_top_level(\"   \").len() == 0u64\n    let parts = split_top_level(\"a,,b,\")\n    assert parts.len() == 2u64\n    assert parts[0] == \"a\" && parts[1] == \"b\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_luhn",
+  "title": "Table-driven Luhn checksum validation",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "table-driven",
+    "checksum"
+  ],
+  "prompt": "Implement `luhn_ok(digits: str) -> bool` for the Luhn check: starting from the rightmost digit, double every second digit (subtracting 9 when the result exceeds 9) and require the total to be divisible by 10. Reject empty strings, single digits and non-digit characters. Test with a table of known valid and invalid numbers.",
+  "body": "priv fn digit_value(c: str) -> Option<u64> {\n    let digits = \"0123456789\"\n    let i = 0u64\n    while i < 10u64 {\n        if c == digits[i..i + 1u64] {\n            return Option.Some(i)\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn luhn_ok(digits: str) -> bool {\n    if digits.len() < 2u64 {\n        return false\n    }\n    let sum = 0u64\n    let double = false\n    let i = digits.len()\n    while i > 0u64 {\n        i -= 1u64\n        let d = match digit_value(digits[i..i + 1u64]) {\n            .Some(v) => v,\n            .None => return false,\n        }\n        let doubled = d * 2u64\n        if double {\n            if doubled > 9u64 {\n                sum += doubled - 9u64\n            } else {\n                sum += doubled\n            }\n        } else {\n            sum += d\n        }\n        double = !double\n    }\n    sum % 10u64 == 0u64\n}\n\npub fn main() -> u8 {\n    if luhn_ok(\"79927398713\") && !luhn_ok(\"79927398710\") && luhn_ok(\"1234567812345670\") { 0u8 } else { 1u8 }\n}\n\ntest \"known valid and invalid numbers\" {\n    assert luhn_ok(\"79927398713\")\n    assert luhn_ok(\"1234567812345670\")\n    assert luhn_ok(\"00\")\n    assert !luhn_ok(\"79927398710\")\n    assert !luhn_ok(\"1234567812345671\")\n}\n\ntest \"short and non-digit inputs are rejected\" {\n    assert !luhn_ok(\"\")\n    assert !luhn_ok(\"0\")\n    assert !luhn_ok(\"79927x98713\")\n    assert !luhn_ok(\"7992 7398713\")\n}\n\ntest \"a table of checksum cases\" {\n    let cases: Vec<(str, bool)> = [\n        (\"4539578763621486\", true),\n        (\"4539578763621487\", false),\n        (\"5555555555554444\", true),\n        (\"4111111111111111\", true),\n        (\"4111111111111112\", false),\n    ]\n    for entry in cases {\n        assert luhn_ok(entry.0) == entry.1\n    }\n}\n"
+}

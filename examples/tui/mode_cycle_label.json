@@ -1,0 +1,14 @@
+{
+  "category": "tui",
+  "slug": "mode_cycle_label",
+  "title": "Cycle through status modes with buttons",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "state",
+    "cycle"
+  ],
+  "prompt": "Build a terminal UI with `State { idx: u64 }`, `Msg { Next, Prev }` and a `mode_name(idx: u64) -> str` mapping `0` to `idle`, `1` to `busy` and `2` to `away` with wraparound. Show `Mode: <name>` plus Next and Prev buttons. Test update wraparound and pressing the first button in `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Next, Prev }\n\n@derive(Copy)\npub struct State { pub idx: u64 }\n\npriv fn mode_name(idx: u64) -> str {\n    let m = idx % 3u64\n    if m == 0u64 {\n        \"idle\"\n    } else if m == 1u64 {\n        \"busy\"\n    } else {\n        \"away\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Mode: ${mode_name(s.idx)}\", .{ bold: true })\n        v.button(\"next\", \"Next\", .Next)\n        v.button(\"prev\", \"Prev\", .Prev)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Next => s.idx = (s.idx + 1u64) % 3u64,\n        .Prev => s.idx = (s.idx + 2u64) % 3u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"next and prev wrap around the three modes\" {\n    let s = State { idx: 2u64 }\n    update(mut s, .Next)\n    assert s.idx == 0u64\n    update(mut s, .Prev)\n    assert s.idx == 2u64\n    assert mode_name(s.idx) == \"away\"\n    assert mode_name(1u64) == \"busy\"\n    assert mode_name(7u64) == \"busy\"\n}\n\ntest \"the frame shows the current mode and reacts to a press\" {\n    let state = State { idx: 0u64 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Mode: idle\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Mode: busy\")\n}\n",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

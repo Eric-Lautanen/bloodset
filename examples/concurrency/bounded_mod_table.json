@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "bounded_mod_table",
+  "title": "Bounded parallel remainder table",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "table"
+  ],
+  "prompt": "Using `std.tasks.for_n_bounded`, write `mod_table(n: u64, m: u64) -> Vec<u64> needs { std.tasks.Tasks }` producing `i % m` for `i` in `0..n`, and `mod_sum(n: u64, m: u64) -> u64` summing the table. Return an empty vector when `m == 0`. Test with `std.tasks.Tasks.Deterministic` for ordering, sums and the zero modulus.",
+  "body": "pub fn mod_table(n: u64, m: u64) -> Vec<u64> needs { std.tasks.Tasks } {\n    if m == 0u64 {\n        return []\n    }\n    std.tasks.for_n_bounded<u64>(n, 4u64, |i: u64| -> u64 { i % m })\n}\n\npub fn mod_sum(n: u64, m: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for x in mod_table(n, m) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        mod_table(6u64, 3u64) == [0u64, 1u64, 2u64, 0u64, 1u64, 2u64] && mod_sum(6u64, 3u64) == 6u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"mod_table keeps index order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs = mod_table(5u64, 4u64)\n        assert xs.len() == 5u64\n        assert xs[0] == 0u64 && xs[1] == 1u64 && xs[2] == 2u64 && xs[3] == 3u64 && xs[4] == 0u64\n    }\n}\n\ntest \"mod_sum adds the remainders\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert mod_sum(7u64, 3u64) == 6u64\n        assert mod_sum(0u64, 5u64) == 0u64\n    }\n}\n\ntest \"zero modulus yields an empty table\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert mod_table(10u64, 0u64).len() == 0u64\n        assert mod_sum(10u64, 0u64) == 0u64\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "weekday_from_epoch_days",
+  "title": "Weekday name from days since the epoch",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "calendar",
+    "weekday"
+  ],
+  "prompt": "Write `weekday_name(days: i64) -> str` returning the lowercase weekday for a day count relative to 1970-01-01 (a Thursday), handling negative day counts. Test the epoch, the days around it and dates in both directions.",
+  "body": "pub fn weekday_name(days: i64) -> str {\n    let idx = days % 7i64\n    if idx < 0i64 {\n        idx += 7i64\n    }\n    if idx == 0i64 {\n        \"thursday\"\n    } else if idx == 1i64 {\n        \"friday\"\n    } else if idx == 2i64 {\n        \"saturday\"\n    } else if idx == 3i64 {\n        \"sunday\"\n    } else if idx == 4i64 {\n        \"monday\"\n    } else if idx == 5i64 {\n        \"tuesday\"\n    } else {\n        \"wednesday\"\n    }\n}\n\npub fn is_weekend(days: i64) -> bool {\n    let name = weekday_name(days)\n    name == \"saturday\" || name == \"sunday\"\n}\n\npub fn main() -> u8 {\n    if weekday_name(0i64) == \"thursday\" && weekday_name(4i64) == \"monday\" && !is_weekend(4i64) { 0u8 } else { 1u8 }\n}\n\ntest \"the epoch is a Thursday\" {\n    assert weekday_name(0i64) == \"thursday\"\n    assert weekday_name(1i64) == \"friday\"\n    assert weekday_name(4i64) == \"monday\"\n}\n\ntest \"negative day counts reach back before 1970\" {\n    assert weekday_name(-1i64) == \"wednesday\"\n    assert weekday_name(-4i64) == \"sunday\"\n    assert weekday_name(-7i64) == \"thursday\"\n}\n\ntest \"weekend detection covers Saturday and Sunday\" {\n    assert is_weekend(2i64)\n    assert is_weekend(3i64)\n    assert !is_weekend(0i64)\n    assert !is_weekend(-2i64)\n}\n"
+}

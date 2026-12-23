@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "join_tag_values",
+  "title": "Join a JSON array of tags into a string",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "array",
+    "strings"
+  ],
+  "prompt": "Using `std.json.Doc.parse`, write `join_tags(text: str) -> Option<str>` that reads the root `tags` array, joins its string items with commas, and returns `None` when the JSON is malformed, `tags` is missing or any item is not a string. Test normal arrays, empty arrays, missing keys, wrong item types and bad JSON.",
+  "body": "pub fn join_tags(text: str) -> Option<str> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        let tags = root.get(\"tags\")?\n        let out = \"\"\n        let i = 0u64\n        while i < tags.len() {\n            let item = tags.at(i)?\n            let s = item.as_str()?\n            if i > 0u64 {\n                out.push(\",\")\n            }\n            out.push(s.clone())\n            i += 1u64\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn tag_count(text: str) -> u64 {\n    match join_tags(text) {\n        .Some(joined) => {\n            if joined.len() == 0u64 {\n                0u64\n            } else {\n                joined.split(\",\").len()\n            }\n        },\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let joined = join_tags(\"{\\\"tags\\\":[\\\"red\\\",\\\"green\\\",\\\"blue\\\"]}\")\n    let count = tag_count(\"{\\\"tags\\\":[\\\"red\\\",\\\"green\\\",\\\"blue\\\"]}\")\n    if joined is .Some(\"red,green,blue\") && count == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"join_tags joins string items in order\" {\n    assert join_tags(\"{\\\"tags\\\":[\\\"alpha\\\",\\\"beta\\\"]}\") is .Some(\"alpha,beta\")\n    assert join_tags(\"{\\\"tags\\\":[\\\"solo\\\"]}\") is .Some(\"solo\")\n}\n\ntest \"an empty array joins to an empty string\" {\n    assert join_tags(\"{\\\"tags\\\":[]}\") is .Some(\"\")\n    assert tag_count(\"{\\\"tags\\\":[]}\") == 0u64\n}\n\ntest \"missing keys, wrong item types and bad JSON return None\" {\n    assert join_tags(\"{\\\"other\\\":1}\") is .None\n    assert join_tags(\"{\\\"tags\\\":[\\\"a\\\",1]}\") is .None\n    assert join_tags(\"{\\\"tags\\\":\\\"a,b\\\"}\") is .None\n    assert join_tags(\"not json\") is .None\n    assert tag_count(\"not json\") == 0u64\n}\n"
+}

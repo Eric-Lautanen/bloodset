@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_bounded_walk",
+  "title": "Seeded bounded random walk",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "walk",
+    "bounds"
+  ],
+  "prompt": "Write `bounded_walk(seed: u64, steps: u64, lo: u64, hi: u64) -> Vec<u64>` that starts at a seeded random position in `lo..=hi` and takes `steps` single-unit up or down moves, never leaving the range. Return an empty vector when `lo > hi`. Test bounds, determinism, the single-value range and invalid bounds.",
+  "body": "pub fn bounded_walk(seed: u64, steps: u64, lo: u64, hi: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if lo > hi {\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    let cur = if lo == hi { lo } else { lo + rng.below(hi - lo + 1u64) }\n    out.push(cur)\n    let i = 0u64\n    while i < steps {\n        if lo == hi {\n            out.push(cur)\n        } else if rng.below(2u64) == 0u64 {\n            if cur < hi {\n                cur += 1u64\n            }\n            out.push(cur)\n        } else {\n            if cur > lo {\n                cur -= 1u64\n            }\n            out.push(cur)\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn in_bounds(walk: Vec<u64>, lo: u64, hi: u64) -> bool {\n    for x in walk {\n        if x < lo || x > hi {\n            return false\n        }\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let walk = bounded_walk(7u64, 30u64, 0u64, 5u64)\n    if walk.len() == 31u64 && in_bounds(walk, 0u64, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"walk stays inside the range and starts there\" {\n    let walk = bounded_walk(3u64, 100u64, 2u64, 4u64)\n    assert walk.len() == 101u64\n    assert walk[0] >= 2u64 && walk[0] <= 4u64\n    assert in_bounds(walk, 2u64, 4u64)\n}\n\ntest \"the same seed reproduces the walk\" {\n    let a = bounded_walk(11u64, 20u64, 0u64, 10u64)\n    let b = bounded_walk(11u64, 20u64, 0u64, 10u64)\n    assert a == b\n}\n\ntest \"a single-value range never moves\" {\n    let walk = bounded_walk(5u64, 4u64, 9u64, 9u64)\n    assert walk == [9u64, 9u64, 9u64, 9u64, 9u64]\n    assert in_bounds(walk, 9u64, 9u64)\n}\n\ntest \"invalid bounds return an empty walk\" {\n    let walk = bounded_walk(1u64, 5u64, 10u64, 3u64)\n    assert walk.len() == 0u64\n    assert in_bounds(walk, 0u64, 0u64)\n}\n"
+}

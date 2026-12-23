@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_threshold_count",
+  "title": "Count seeded draws above a threshold",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "threshold",
+    "count"
+  ],
+  "prompt": "Write `count_above(seed: u64, draws: u64, bound: u64, threshold: u64) -> u64` that draws `draws` values in `0..bound` from `std.rand.seeded(seed)` and counts those at or above `threshold`. Return 0 when `bound == 0`. Test the trivial thresholds, determinism and monotonicity.",
+  "body": "pub fn count_above(seed: u64, draws: u64, bound: u64, threshold: u64) -> u64 {\n    if bound == 0u64 {\n        return 0u64\n    }\n    let rng = std.rand.seeded(seed)\n    let hits = 0u64\n    let i = 0u64\n    while i < draws {\n        if rng.below(bound) >= threshold {\n            hits += 1u64\n        }\n        i += 1u64\n    }\n    hits\n}\n\npub fn main() -> u8 {\n    let all = count_above(5u64, 40u64, 10u64, 0u64)\n    let none = count_above(5u64, 40u64, 10u64, 10u64)\n    let mid = count_above(5u64, 40u64, 10u64, 5u64)\n    if all == 40u64 && none == 0u64 && mid <= 40u64 { 0u8 } else { 1u8 }\n}\n\ntest \"threshold zero counts every draw\" {\n    assert count_above(2u64, 25u64, 7u64, 0u64) == 25u64\n}\n\ntest \"threshold at the bound counts nothing\" {\n    assert count_above(2u64, 25u64, 7u64, 7u64) == 0u64\n    assert count_above(2u64, 25u64, 7u64, 99u64) == 0u64\n}\n\ntest \"zero bound and zero draws produce zero\" {\n    assert count_above(2u64, 25u64, 0u64, 0u64) == 0u64\n    assert count_above(2u64, 0u64, 7u64, 3u64) == 0u64\n}\n\ntest \"the same seed repeats the count and higher thresholds do not increase it\" {\n    let low = count_above(9u64, 60u64, 20u64, 5u64)\n    let high = count_above(9u64, 60u64, 20u64, 12u64)\n    assert low == count_above(9u64, 60u64, 20u64, 5u64)\n    assert high <= low\n}\n"
+}

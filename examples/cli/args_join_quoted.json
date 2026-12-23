@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_join_quoted",
+  "title": "Quote CLI arguments containing spaces",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "args",
+    "quoting"
+  ],
+  "prompt": "Write `needs_quotes(arg: str) -> bool` (true when the argument contains a space, tab or double quote), `quote_arg(arg: str) -> str` that wraps such arguments in double quotes and escapes embedded quotes with a backslash, and `join_command(args: Vec<str>) -> str` joining quoted args with single spaces. Test plain args, spaces, embedded quotes and empty input.",
+  "body": "pub fn needs_quotes(arg: str) -> bool {\n    let i = 0u64\n    while i < arg.len() {\n        let b = arg.byte(i)\n        if b == 32u8 || b == 9u8 || b == 34u8 {\n            return true\n        }\n        i += 1u64\n    }\n    false\n}\n\npub fn quote_arg(arg: str) -> str {\n    if !needs_quotes(arg) {\n        return arg.clone()\n    }\n    let out = std.bytes.Bytes.new()\n    out.push_byte(34u8)\n    let i = 0u64\n    while i < arg.len() {\n        let b = arg.byte(i)\n        if b == 34u8 {\n            out.push_byte(92u8)\n        }\n        out.push_byte(b)\n        i += 1u64\n    }\n    out.push_byte(34u8)\n    out.to_str() ?? \"\"\n}\n\npub fn join_command(args: Vec<str>) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < args.len() {\n        if i > 0u64 {\n            out.push_byte(32u8)\n        }\n        out.push_str(quote_arg(args[i].clone()))\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let args: Vec<str> = [\"echo\", \"hello world\", \"plain\"]\n    if join_command(args) == \"echo \\\"hello world\\\" plain\" { 0u8 } else { 1u8 }\n}\n\ntest \"plain arguments are left alone\" {\n    let args: Vec<str> = [\"ls\", \"-la\", \"src\"]\n    assert join_command(args) == \"ls -la src\"\n    assert !needs_quotes(\"simple\")\n    assert needs_quotes(\"two words\")\n}\n\ntest \"arguments with spaces are wrapped in double quotes\" {\n    assert quote_arg(\"hello world\") == \"\\\"hello world\\\"\"\n    let args: Vec<str> = [\"git\", \"commit\", \"-m\", \"fix bug\"]\n    assert join_command(args) == \"git commit -m \\\"fix bug\\\"\"\n}\n\ntest \"embedded quotes are escaped\" {\n    assert quote_arg(\"a\\\"b\") == \"\\\"a\\\\\\\"b\\\"\"\n    let tabs: Vec<str> = [\"a\\tb\"]\n    assert join_command(tabs) == \"\\\"a\\tb\\\"\"\n}\n\ntest \"an empty argument list joins to an empty string\" {\n    let args: Vec<str> = []\n    assert join_command(args) == \"\"\n}\n"
+}

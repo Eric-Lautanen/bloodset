@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_endpoint",
+  "title": "Custom Show for an endpoint struct",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "formatting"
+  ],
+  "prompt": "Define `Endpoint { scheme: str, host: str, port: u64 }`, implement `std.Show` as `scheme://host:port`, and write `render(e: Endpoint) -> str` and `render_all(es: Vec<Endpoint>) -> str` joining rendered endpoints with spaces. Test rendering, joining, empty lists and string interpolation.",
+  "body": "pub struct Endpoint {\n    pub scheme: str,\n    pub host: str,\n    pub port: u64,\n}\n\nimpl std.Show for Endpoint {\n    fn show(e: Self, mut s: str) {\n        s.push(e.scheme.clone())\n        s.push(\"://\")\n        s.push(e.host.clone())\n        s.push(\":\")\n        s.push_u64(e.port)\n    }\n}\n\npub fn render(e: Endpoint) -> str {\n    std.text.show(e)\n}\n\npub fn render_all(es: Vec<Endpoint>) -> str {\n    let out: Vec<str> = []\n    for e in es {\n        out.push(render(e))\n    }\n    std.text.join(out, \" \")\n}\n\npub fn main() -> u8 {\n    let e = Endpoint { scheme: \"http\", host: \"localhost\", port: 8080u64 }\n    let list: Vec<Endpoint> = [\n        Endpoint { scheme: \"http\", host: \"localhost\", port: 8080u64 },\n        Endpoint { scheme: \"https\", host: \"api.example.com\", port: 443u64 },\n    ]\n    if render(e) == \"http://localhost:8080\" && render_all(list) == \"http://localhost:8080 https://api.example.com:443\" { 0u8 } else { 1u8 }\n}\n\ntest \"render formats scheme, host and port\" {\n    assert render(Endpoint { scheme: \"https\", host: \"example.com\", port: 443u64 }) == \"https://example.com:443\"\n    assert render(Endpoint { scheme: \"tcp\", host: \"127.0.0.1\", port: 9000u64 }) == \"tcp://127.0.0.1:9000\"\n}\n\ntest \"render_all joins endpoints with spaces\" {\n    let es: Vec<Endpoint> = [\n        Endpoint { scheme: \"http\", host: \"a\", port: 1u64 },\n        Endpoint { scheme: \"http\", host: \"b\", port: 2u64 },\n    ]\n    assert render_all(es) == \"http://a:1 http://b:2\"\n    let empty: Vec<Endpoint> = []\n    assert render_all(empty) == \"\"\n}\n\ntest \"string interpolation uses the Show impl\" {\n    let e = Endpoint { scheme: \"https\", host: \"api.example.com\", port: 443u64 }\n    assert \"url=${e}\" == \"url=https://api.example.com:443\"\n}\n"
+}

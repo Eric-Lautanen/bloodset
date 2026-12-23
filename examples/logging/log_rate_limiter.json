@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "log_rate_limiter",
+  "title": "Per-key log rate limiter",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "rate-limit",
+    "map"
+  ],
+  "prompt": "Write `Limiter { limit: u64, seen: Map<str, u64> }` with `new_limiter(limit: u64) -> Limiter`, `admit(mut l: Limiter, key: str) -> bool` that allows at most `limit` messages per key, and `admitted_count(mut l: Limiter, keys: Vec<str>) -> u64` that counts how many messages pass. Test limits, repeated keys and a zero limit.",
+  "body": "pub struct Limiter {\n    pub limit: u64,\n    pub seen: Map<str, u64>,\n}\n\npub fn new_limiter(limit: u64) -> Limiter {\n    Limiter { limit, seen: Map.new() }\n}\n\npub fn admit(mut l: Limiter, key: str) -> bool {\n    let count = l.seen.lookup(key) ?? 0u64\n    if count >= l.limit {\n        return false\n    }\n    l.seen.insert(key.clone(), count + 1u64)\n    true\n}\n\npub fn admitted_count(mut l: Limiter, keys: Vec<str>) -> u64 {\n    let n = 0u64\n    for key in keys {\n        if admit(mut l, key) {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let lim = new_limiter(2u64)\n    let keys: Vec<str> = [\"db\", \"db\", \"db\", \"api\", \"db\", \"api\"]\n    let admitted = admitted_count(mut lim, keys)\n    if admitted == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"admit allows each key up to the limit\" {\n    let lim = new_limiter(2u64)\n    assert admit(mut lim, \"db\")\n    assert admit(mut lim, \"db\")\n    assert !admit(mut lim, \"db\")\n    assert admit(mut lim, \"api\")\n    assert lim.seen.lookup(\"db\") is .Some(2u64)\n}\n\ntest \"admitted_count mixes repeated and distinct keys\" {\n    let lim = new_limiter(1u64)\n    let keys: Vec<str> = [\"a\", \"b\", \"a\", \"c\", \"b\"]\n    assert admitted_count(mut lim, keys) == 3u64\n}\n\ntest \"zero limit rejects every message\" {\n    let lim = new_limiter(0u64)\n    let keys: Vec<str> = [\"a\", \"b\"]\n    assert admitted_count(mut lim, keys) == 0u64\n    assert lim.seen.len() == 0u64\n}\n"
+}

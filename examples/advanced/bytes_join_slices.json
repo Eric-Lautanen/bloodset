@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_join_slices",
+  "title": "Join string parts with a separator",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "join"
+  ],
+  "prompt": "Using `std.bytes.Bytes`, write `join_slices(parts: Vec<str>, sep: str) -> str` that joins parts with `sep`, and `joined_len(parts: Vec<str>, sep: str) -> u64` that computes the length without building the string. Test separators, empty inputs and single parts.",
+  "body": "pub fn join_slices(parts: Vec<str>, sep: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < parts.len() {\n        if i > 0u64 {\n            out.push_str(sep)\n        }\n        out.push_str(parts[i].clone())\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn joined_len(parts: Vec<str>, sep: str) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    while i < parts.len() {\n        total += parts[i].len()\n        if i > 0u64 {\n            total += sep.len()\n        }\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"red\", \"green\", \"blue\"]\n    let text = join_slices(parts, \"-\")\n    let more: Vec<str> = [\"red\", \"green\", \"blue\"]\n    let n = joined_len(more, \"-\")\n    if text == \"red-green-blue\" && n == 14u64 { 0u8 } else { 1u8 }\n}\n\ntest \"join_slices places the separator between parts\" {\n    let parts: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert join_slices(parts, \", \") == \"a, b, c\"\n}\n\ntest \"join_slices handles empty input and single parts\" {\n    let none: Vec<str> = []\n    assert join_slices(none, \"-\") == \"\"\n    let one: Vec<str> = [\"solo\"]\n    assert join_slices(one, \"-\") == \"solo\"\n    let three: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert join_slices(three, \"\") == \"abc\"\n}\n\ntest \"joined_len matches the joined text length\" {\n    let parts: Vec<str> = [\"one\", \"two\", \"three\"]\n    let a: Vec<str> = [\"one\", \"two\", \"three\"]\n    assert joined_len(a, \"::\") == join_slices(parts, \"::\").len()\n    let empty: Vec<str> = []\n    assert joined_len(empty, \",\") == 0u64\n}\n"
+}

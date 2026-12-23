@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_add_saturating",
+  "title": "Atomic add with a saturation cap",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomic",
+    "cas"
+  ],
+  "prompt": "Write `add_saturating(a: std.sync.Atomic<u64>, delta: u64, cap: u64) -> u64` that atomically adds `delta` without exceeding `cap`, returning the new value. Use a `compare_exchange` loop and leave the value untouched when it is already at or above the cap. Test normal adds, saturation, repeated calls and a zero delta.",
+  "body": "pub fn add_saturating(a: std.sync.Atomic<u64>, delta: u64, cap: u64) -> u64 {\n    let done = false\n    let result = 0u64\n    while !done {\n        let cur = a.load(.SeqCst)\n        let next = if cur >= cap {\n            cur\n        } else if delta > cap - cur {\n            cap\n        } else {\n            cur + delta\n        }\n        if next == cur {\n            result = cur\n            done = true\n        } else {\n            let (_, ok) = a.compare_exchange(cur, next, .SeqCst, .SeqCst)\n            if ok {\n                result = next\n                done = true\n            }\n        }\n    }\n    result\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(0u64)\n    let first = add_saturating(a, 5u64, 10u64)\n    let second = add_saturating(a, 9u64, 10u64)\n    let third = add_saturating(a, 1u64, 10u64)\n    if first == 5u64 && second == 10u64 && third == 10u64 && a.load(.SeqCst) == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"add_saturating adds until it reaches the cap\" {\n    let a = std.sync.Atomic.new(3u64)\n    assert add_saturating(a, 4u64, 10u64) == 7u64\n    assert add_saturating(a, 4u64, 10u64) == 10u64\n    assert add_saturating(a, 1u64, 10u64) == 10u64\n    assert a.load(.SeqCst) == 10u64\n}\n\ntest \"a value above the cap is left alone\" {\n    let a = std.sync.Atomic.new(12u64)\n    assert add_saturating(a, 1u64, 10u64) == 12u64\n    assert a.load(.SeqCst) == 12u64\n}\n\ntest \"a zero delta returns the current value\" {\n    let a = std.sync.Atomic.new(4u64)\n    assert add_saturating(a, 0u64, 10u64) == 4u64\n    assert a.load(.SeqCst) == 4u64\n}\n"
+}

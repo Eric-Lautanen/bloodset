@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_trimmed_or",
+  "title": "Trimmed environment variable with fallback",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "config"
+  ],
+  "prompt": "Write `env_or(env_key: str, fallback: str) -> str needs { std.sys.Env }` that reads `env_key`, trims surrounding whitespace, and returns `fallback` when the variable is unset or blank. Test with `std.sys.Env.Test` for trimmed values, unset variables and whitespace-only values.",
+  "body": "pub fn env_or(env_key: str, fallback: str) -> str needs { std.sys.Env } {\n    match std.sys.Env.var(env_key) {\n        .Some(raw) => {\n            let trimmed = raw.trim()\n            if trimmed.len() == 0u64 {\n                fallback.clone()\n            } else {\n                trimmed.clone()\n            }\n        },\n        .None => fallback.clone(),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"SERVICE_MODE\", \"  fast  \")\n        let first = env_or(\"SERVICE_MODE\", \"slow\")\n        std.sys.Env.Test.unset(\"SERVICE_MODE\")\n        let second = env_or(\"SERVICE_MODE\", \"slow\")\n        std.sys.Env.Test.set(\"SERVICE_MODE\", \"   \")\n        let third = env_or(\"SERVICE_MODE\", \"slow\")\n        first == \"fast\" && second == \"slow\" && third == \"slow\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"surrounding whitespace is trimmed\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"SERVICE_MODE\", \"  fast  \")\n        assert env_or(\"SERVICE_MODE\", \"slow\") == \"fast\"\n    }\n}\n\ntest \"unset and blank variables use the fallback\" {\n    provide { std.sys.Env.Test } {\n        assert env_or(\"SERVICE_MODE\", \"slow\") == \"slow\"\n        std.sys.Env.Test.set(\"SERVICE_MODE\", \"   \")\n        assert env_or(\"SERVICE_MODE\", \"slow\") == \"slow\"\n    }\n}\n\ntest \"an override wins over the previous value\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"SERVICE_MODE\", \"fast\")\n        assert env_or(\"SERVICE_MODE\", \"slow\") == \"fast\"\n        std.sys.Env.Test.set(\"SERVICE_MODE\", \"\\tquiet\\n\")\n        assert env_or(\"SERVICE_MODE\", \"slow\") == \"quiet\"\n    }\n}\n"
+}

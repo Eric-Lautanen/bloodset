@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "clock_used_percent",
+  "title": "Percentage of a time budget used",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "clock",
+    "budget"
+  ],
+  "prompt": "Write `used_percent(start_ms: u64, budget_ms: u64) -> u64 needs { std.sys.Clock }` returning how much of a millisecond budget has elapsed at `start_ms`, clamped to `0..=100`. A zero budget counts as fully used. Test with `std.sys.Clock.Test` at zero, partial and overrun points.",
+  "body": "pub fn used_percent(start_ms: u64, budget_ms: u64) -> u64 needs { std.sys.Clock } {\n    if budget_ms == 0u64 {\n        return 100u64\n    }\n    let now_ms = std.sys.Clock.now() / 1_000_000u64\n    if now_ms <= start_ms {\n        return 0u64\n    }\n    let elapsed = now_ms - start_ms\n    if elapsed >= budget_ms {\n        return 100u64\n    }\n    elapsed * 100u64 / budget_ms\n}\n\npub fn main() -> u8 {\n    let pct: u64 = provide { std.sys.Clock.Test } {\n        let start = std.sys.Clock.now() / 1_000_000u64\n        std.sys.Clock.Test.advance(std.time.millis(250))\n        used_percent(start, 1000u64)\n    }\n    if pct == 25u64 { 0u8 } else { 1u8 }\n}\n\ntest \"no elapsed time is zero percent\" {\n    provide { std.sys.Clock.Test } {\n        assert used_percent(0u64, 500u64) == 0u64\n    }\n}\n\ntest \"partial and full budgets map to whole percentages\" {\n    provide { std.sys.Clock.Test } {\n        std.sys.Clock.Test.advance(std.time.millis(250))\n        assert used_percent(0u64, 1000u64) == 25u64\n        assert used_percent(0u64, 500u64) == 50u64\n        std.sys.Clock.Test.advance(std.time.millis(1000))\n        assert used_percent(0u64, 1000u64) == 100u64\n    }\n}\n\ntest \"a zero budget is always fully used\" {\n    provide { std.sys.Clock.Test } {\n        assert used_percent(0u64, 0u64) == 100u64\n        assert used_percent(500u64, 0u64) == 100u64\n    }\n}\n"
+}

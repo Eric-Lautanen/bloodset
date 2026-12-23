@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "wrap_words_width",
+  "title": "Wrap words into fixed-width lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "wrapping",
+    "lines"
+  ],
+  "prompt": "Write `wrap_words(text: str, width: u64) -> Vec<str>` that greedily packs space-separated words into lines of at most `width` characters, collapsing extra spaces and putting over-long words on their own line. Return an empty vector when `width == 0`. Also write `line_count(text: str, width: u64) -> u64`. Test normal wrapping, exact fits, long words and empty input.",
+  "body": "pub fn wrap_words(text: str, width: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    if width == 0u64 {\n        return out\n    }\n    let line = \"\"\n    let has_word = false\n    for word in text.split(\" \") {\n        if word.len() > 0u64 {\n            if !has_word {\n                line = word.clone()\n                has_word = true\n            } else if line.len() + 1u64 + word.len() <= width {\n                line.push(\" \")\n                line.push(word.clone())\n            } else {\n                out.push(line.clone())\n                line = word.clone()\n            }\n        }\n    }\n    if has_word {\n        out.push(line.clone())\n    }\n    out\n}\n\npub fn line_count(text: str, width: u64) -> u64 {\n    wrap_words(text, width).len()\n}\n\npub fn main() -> u8 {\n    let lines = wrap_words(\"the quick brown fox\", 10u64)\n    if lines.len() == 2u64 && lines[0] == \"the quick\" && lines[1] == \"brown fox\" && line_count(\"the quick brown fox\", 10u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"words are packed greedily up to the width\" {\n    let lines = wrap_words(\"one two three four\", 10u64)\n    assert lines.len() == 2u64\n    assert lines[0] == \"one two\"\n    assert lines[1] == \"three four\"\n}\n\ntest \"a line may fill the width exactly\" {\n    let lines = wrap_words(\"abc def ghi\", 7u64)\n    assert lines.len() == 2u64\n    assert lines[0] == \"abc def\"\n    assert lines[1] == \"ghi\"\n}\n\ntest \"long words sit alone and extra spaces collapse\" {\n    let lines = wrap_words(\"supercalifragilistic ok\", 5u64)\n    assert lines.len() == 2u64\n    assert lines[0] == \"supercalifragilistic\"\n    assert lines[1] == \"ok\"\n    let spaced = wrap_words(\"a   b\", 10u64)\n    assert spaced.len() == 1u64\n    assert spaced[0] == \"a b\"\n}\n\ntest \"zero width and empty text produce no lines\" {\n    assert wrap_words(\"any words\", 0u64).len() == 0u64\n    assert wrap_words(\"\", 10u64).len() == 0u64\n    assert wrap_words(\"   \", 10u64).len() == 0u64\n    assert line_count(\"\", 10u64) == 0u64\n}\n"
+}
