@@ -1,0 +1,16 @@
+{
+  "category": "sync",
+  "slug": "cell_replace_ring",
+  "title": "Rotate slot values with Cell.replace",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "cell",
+    "replace",
+    "state"
+  ],
+  "prompt": "Use `std.cell.Cell<u64>`, `Cell.new`, `Cell.get`, `Cell.replace`, and `Cell.into_inner`: write `rotate_slots(initial: u64, next: u64)` that replaces the stored value, returns the old value and the new value, and consumes the cell; and `swap_twice(first, second)` that performs two replacements. Test the returned old values, the final stored value, and an unchanged replacement.",
+  "body": "pub fn rotate_slots(initial: u64, next: u64) -> (u64, u64, u64) {\n    let cell = std.cell.Cell.new<u64>(initial)\n    let old = cell.replace(next)\n    let current = cell.get()\n    let final_value = std.cell.Cell.into_inner(move cell)\n    (old, current, final_value)\n}\n\npub fn swap_twice(first: u64, second: u64) -> (u64, u64, u64) {\n    let cell = std.cell.Cell.new<u64>(first)\n    let old_first = cell.replace(second)\n    let old_second = cell.replace(first)\n    let current = cell.get()\n    let final_value = std.cell.Cell.into_inner(move cell)\n    (old_first, old_second, current + final_value)\n}\n\npub fn main() -> u8 {\n    let (old, current, final_value) = rotate_slots(5u64, 12u64)\n    let (first_old, second_old, total) = swap_twice(3u64, 8u64)\n    if old == 5u64 && current == 12u64 && final_value == 12u64 && first_old == 3u64 && second_old == 8u64 && total == 6u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"replace returns the previous value and stores the new one\" {\n    let (old, current, final_value) = rotate_slots(5u64, 12u64)\n    assert old == 5u64\n    assert current == 12u64\n    assert final_value == 12u64\n}\n\ntest \"consecutive replacements report each old value\" {\n    let (first_old, second_old, total) = swap_twice(3u64, 8u64)\n    assert first_old == 3u64\n    assert second_old == 8u64\n    assert total == 6u64\n}\n\ntest \"replacing with the same value keeps it unchanged\" {\n    let cell = std.cell.Cell.new<u64>(9u64)\n    let old = cell.replace(9u64)\n    assert old == 9u64\n    assert cell.get() == 9u64\n    assert std.cell.Cell.into_inner(move cell) == 9u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

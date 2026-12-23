@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_drift_first_record",
+  "title": "Record the first strict-replay drift",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "drift", "strict"],
+  "prompt": "Write `first_drift()` that advances a strict replay tape by one span draw, calls `Tape.drift(5)` and then `Tape.drift(9)`, and returns the recorded `at` and `width` fields from the first drift. Write `fresh_drift_ignored()` for a fresh tape and test both behaviors.",
+  "body": "pub fn first_drift() -> Option<(u64, u64)> {\n    let t: std.Tape = std.Tape.replaying_strict([1u64])\n    let _ = t.uint_span(0u64, 2u64)\n    t.drift(5u64)\n    t.drift(9u64)\n    match t.bad {\n        .Some(d) => Option.Some((d.at, d.width)),\n        .None => Option.None,\n    }\n}\n\npub fn fresh_drift_ignored() -> bool {\n    let t: std.Tape = std.tape.fresh(3u64)\n    t.drift(5u64)\n    t.bad is Option.None\n}\n\npub fn main() -> u8 {\n    if first_drift() is .Some((1u64, 5u64)) && fresh_drift_ignored() {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"drift keeps the first slot and width on strict replay\" {\n    assert first_drift() is .Some((1u64, 5u64))\n}\n\ntest \"fresh tapes ignore drift notes\" {\n    assert fresh_drift_ignored()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

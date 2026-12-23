@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "bench_config_sanitize",
+  "title": "Default bench config and zero input clamping",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bencher",
+    "config"
+  ],
+  "prompt": "Write `default_fields()` returning the default `BenchConfig` fields and `zero_batch_probe()` configuring a `Bencher` with zero target time, samples, max batch iterations, and fixed iterations. Test the documented defaults and that the sanitized run executes one iteration and one sample.",
+  "body": "pub fn default_fields() -> (u64, u64, u64, Option<u64>, Option<u64>) {\n    let cfg = std.perf.BenchConfig.default()\n    (\n        cfg.target_batch_ns,\n        cfg.warmup_batches,\n        cfg.samples,\n        cfg.fixed_batch_iters,\n        cfg.bytes_per_iter,\n    )\n}\n\npub fn zero_batch_probe() -> (std.perf.BenchReport, u64) {\n    let cfg = std.perf.BenchConfig {\n        target_batch_ns: 0u64,\n        warmup_batches: 0u64,\n        samples: 0u64,\n        max_batch_iters: 0u64,\n        fixed_batch_iters: Option.Some(0u64),\n        bytes_per_iter: Option.None,\n    }\n    let b = std.perf.Bencher.with_config(\"zero_config\", cfg)\n    let steps = 0u64\n    while b.step() {\n        steps += 1u64\n    }\n    (b.finish(), steps)\n}\n\npub fn main() -> u8 {\n    let (target, warmup, samples, fixed, bytes) = default_fields()\n    let (report, steps) = zero_batch_probe()\n    if target == 5_000_000u64 && warmup == 3u64 && samples == 15u64\n        && fixed is Option.None && bytes is Option.None\n        && steps == 1u64 && report.stats.samples == 1u64 && report.stats.total_iters == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"default benchmark config matches documented tuning\" {\n    let (target, warmup, samples, fixed, bytes) = default_fields()\n    assert target == 5_000_000u64\n    assert warmup == 3u64\n    assert samples == 15u64\n    assert fixed is Option.None\n    assert bytes is Option.None\n}\n\ntest \"zero config clamps to one iteration and one sample\" {\n    let (report, steps) = zero_batch_probe()\n    assert steps == 1u64\n    assert report.name == \"zero_config\"\n    assert report.stats.samples == 1u64\n    assert report.stats.total_iters == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

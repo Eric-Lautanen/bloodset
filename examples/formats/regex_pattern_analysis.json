@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "regex_pattern_analysis",
+  "title": "Inspect regex literal metadata before compiling a matcher",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "regex",
+    "analysis"
+  ],
+  "prompt": "Using `regex.analyze_options`, write `pattern_profile(pattern, fold)` returning `(has_upper_literal, literal_newline_at, required_non_ascii_atom)` or `None` when refused. Test case folding, an explicit `(?-i:...)` group, a literal newline offset, a Unicode property requirement, and a malformed pattern.",
+  "body": "pub fn pattern_profile(pattern: str, fold: bool) -> Option<(bool, Option<u64>, bool)> {\n    try {\n        let info = regex.analyze_options(pattern, fold)?\n        Option.Some((info.has_upper_literal, info.literal_newline_at, info.required_non_ascii_atom))\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let upper = pattern_profile(\"A\", false) ?? (false, Option.None, false)\n    let folded = pattern_profile(\"A\", true) ?? (true, Option.None, false)\n    let newline = pattern_profile(\"a\\n\", true) ?? (false, Option.None, false)\n    if upper.0 && !folded.0 && newline.1 == Option.Some(1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"case folding clears an uppercase literal while inline flags keep it\" {\n    let upper = pattern_profile(\"A\", false) ?? (false, Option.None, false)\n    let folded = pattern_profile(\"A\", true) ?? (true, Option.None, false)\n    let explicit = pattern_profile(\"(?-i:A)b\", true) ?? (false, Option.None, false)\n    assert upper.0\n    assert !folded.0\n    assert explicit.0\n}\n\ntest \"literal newline and Unicode property flags are reported\" {\n    let newline = pattern_profile(\"a\\n\", true) ?? (false, Option.None, false)\n    assert newline.1 == Option.Some(1u64)\n    let greek = pattern_profile(\"\\\\p{Greek}{2}\", false) ?? (false, Option.None, false)\n    assert greek.2\n}\n\ntest \"malformed patterns are refused\" {\n    assert pattern_profile(\"(\", false) is .None\n    assert pattern_profile(\"a[\", true) is .None\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

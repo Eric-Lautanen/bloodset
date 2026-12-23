@@ -1,0 +1,16 @@
+{
+  "category": "sync",
+  "slug": "channel_shared_sink_close",
+  "title": "Close a channel through one of its shared sinks",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "channel",
+    "sink",
+    "close"
+  ],
+  "prompt": "Use `Channel.new`, `Channel.sink`, `Channel.try_send`, `Sink.share`, `Sink.close`, `Sink.release`, `Sink.try_send`, `Channel.is_closed`, and `Channel.into_vec`: write `shared_sink_summary()` that sends through two shared sinks, closes the channel through one sink, checks the peer cannot send after close, drains queued values, and releases both sinks. Test closed state and FIFO leftovers.",
+  "body": "pub fn shared_sink_summary() -> (bool, bool, Vec<u64>) {\n    let ch = std.sync.Channel.new<u64>(4u64)\n    let sink = ch.sink()\n    let peer = std.sync.Sink.share<u64>(sink)\n    let first = sink.try_send(1u64).is_ok()\n    let second = peer.try_send(2u64).is_ok()\n    std.sync.Sink.close<u64>(sink)\n    let closed = ch.is_closed()\n    let rejected = peer.try_send(9u64).is_err()\n    let remaining = std.sync.Channel.into_vec<u64>(move ch)\n    std.sync.Sink.release<u64>(move sink)\n    std.sync.Sink.release<u64>(move peer)\n    (first && second, closed && rejected, remaining)\n}\n\npub fn main() -> u8 {\n    let (sent, closed, remaining) = shared_sink_summary()\n    if sent && closed && remaining == [1u64, 2u64] { 0u8 } else { 1u8 }\n}\n\ntest \"closing through a shared sink drains queued values in order\" {\n    let (sent, closed, remaining) = shared_sink_summary()\n    assert sent\n    assert closed\n    assert remaining == [1u64, 2u64]\n}\n\ntest \"a shared sink rejects sends after its peer closes the channel\" {\n    let ch = std.sync.Channel.new<u64>(4u64)\n    let sink = ch.sink()\n    let peer = std.sync.Sink.share<u64>(sink)\n    assert sink.try_send(5u64).is_ok()\n    std.sync.Sink.close<u64>(sink)\n    assert peer.try_send(6u64).is_err()\n    assert ch.is_closed()\n    let remaining = std.sync.Channel.into_vec<u64>(move ch)\n    std.sync.Sink.release<u64>(move sink)\n    std.sync.Sink.release<u64>(move peer)\n    assert remaining == [5u64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

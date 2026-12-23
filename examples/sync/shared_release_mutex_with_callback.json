@@ -1,0 +1,16 @@
+{
+  "category": "sync",
+  "slug": "shared_release_mutex_with_callback",
+  "title": "Release a shared mutex with a final cleanup callback",
+  "difficulty": "advanced",
+  "tags": [
+    "sync",
+    "shared",
+    "mutex",
+    "cleanup"
+  ],
+  "prompt": "Use `Shared.new_mutex`, `Shared.share`, `Shared.with_mutex`, and `Shared.release_mutex_with`: write `release_mutex_summary()` that releases the first handle with a callback that counts calls, updates the value through the peer, releases the peer with the same callback, and returns the count before the final release, total calls, received value, and updated value. Test that cleanup runs only when the final handle is released.",
+  "body": "pub fn release_mutex_summary() -> (u64, u64, u64, u64) {\n    let shared = std.sync.Shared.new_mutex<u64>(7u64)\n    let peer = shared.share()\n    let calls = 0u64\n    let received = 0u64\n    std.sync.Shared.release_mutex_with<u64>(move shared, |move value: u64| {\n        calls += 1u64\n        received += value\n    })\n    let before = calls\n    let updated = std.sync.Shared.with_mutex<u64, u64>(peer, |mut value: u64| -> u64 {\n        value += 5u64\n        value\n    })\n    std.sync.Shared.release_mutex_with<u64>(move peer, |move value: u64| {\n        calls += 1u64\n        received += value\n    })\n    (before, calls, received, updated)\n}\n\npub fn main() -> u8 {\n    if release_mutex_summary() == (0u64, 1u64, 12u64, 12u64) { 0u8 } else { 1u8 }\n}\n\ntest \"final mutex release passes the updated value to cleanup\" {\n    let (before, calls, received, updated) = release_mutex_summary()\n    assert before == 0u64\n    assert calls == 1u64\n    assert received == 12u64\n    assert updated == 12u64\n}\n\ntest \"single mutex handle reports cleanup exactly once\" {\n    let shared = std.sync.Shared.new_mutex<u64>(23u64)\n    let calls = 0u64\n    let seen = 0u64\n    std.sync.Shared.release_mutex_with<u64>(move shared, |move value: u64| {\n        calls += 1u64\n        seen += value\n    })\n    assert calls == 1u64\n    assert seen == 23u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

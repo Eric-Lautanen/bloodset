@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "single_flight_forget_inflight",
+  "title": "Detach an in-flight key with SingleFlight.forget",
+  "difficulty": "advanced",
+  "tags": [
+    "sync",
+    "single_flight",
+    "lifecycle"
+  ],
+  "prompt": "Use `SingleFlight.new`, `SingleFlight.run_cloned`, `SingleFlight.in_flight`, `SingleFlight.forget`, and `SingleFlight.release`: write `forget_summary()` that checks the tracked count inside the job, detaches the key with `forget` while it runs, checks the count again, and returns both counts, the job result, and whether the detach succeeded and stayed detached. Test the active count, detach result, and repeat forget after completion.",
+  "body": "pub fn forget_summary() -> (u64, u64, u64, bool) {\n    let sf = std.sync.SingleFlight.new<str, u64, u64>()\n    let before = 0u64\n    let after = 0u64\n    let detached = false\n    let value: u64 = try {\n        match (sf.run_cloned(\"build\") {\n            before = sf.in_flight()\n            detached = sf.forget(\"build\")\n            after = sf.in_flight()\n            .Ok(42u64)\n        })? {\n            .Ok(result) => result,\n            .Err(_) => 0u64,\n        }\n    } catch {\n        std.tasks.Cancelled {} => 0u64,\n    }\n    let tracked = sf.in_flight()\n    let again = sf.forget(\"build\")\n    std.sync.SingleFlight.release<str, u64, u64>(move sf)\n    (before, after, value + tracked, detached && !again)\n}\n\npub fn main() -> u8 {\n    if forget_summary() == (1u64, 0u64, 42u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"an active key is visible and forget detaches it immediately\" {\n    let (before, after, value, detached) = forget_summary()\n    assert before == 1u64\n    assert after == 0u64\n    assert value == 42u64\n    assert detached\n}\n\ntest \"forget reports false for a key that already completed\" {\n    let sf = std.sync.SingleFlight.new<str, u64, u64>()\n    let value: u64 = try {\n        match (sf.run_cloned(\"once\") { .Ok(5u64) })? {\n            .Ok(result) => result,\n            .Err(_) => 0u64,\n        }\n    } catch {\n        std.tasks.Cancelled {} => 0u64,\n    }\n    assert value == 5u64\n    assert sf.in_flight() == 0u64\n    assert !sf.forget(\"once\")\n    std.sync.SingleFlight.release<str, u64, u64>(move sf)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

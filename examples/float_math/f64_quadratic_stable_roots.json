@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f64_quadratic_stable_roots",
+  "title": "Compute stable real quadratic roots with fma and copysign",
+  "difficulty": "advanced",
+  "tags": [
+    "float_math",
+    "f64",
+    "quadratic",
+    "fma"
+  ],
+  "prompt": "Use `std.f64.fma`, `std.f64.sqrt`, and `std.f64.copysign`: write `real_roots_f64(a, b, c)` returning `Option<(f64, f64)>` with the lower and upper real roots. Use the stable formula that avoids cancellation when `b` is large, and return `None` for a zero leading coefficient, a negative discriminant, or non-finite input. Test ordinary roots, a repeated root, a negative discriminant, and a large-`b` case where the small root stays accurate.",
+  "body": "pub fn real_roots_f64(a: f64, b: f64, c: f64) -> Option<(f64, f64)> {\n    if a == 0.0f64 || !std.f64.is_finite(a) || !std.f64.is_finite(b) || !std.f64.is_finite(c) {\n        return Option.None\n    }\n    let disc = std.f64.fma(-4.0f64, a * c, b * b)\n    if disc < 0.0f64 { return Option.None }\n    if disc == 0.0f64 {\n        let root = -b / (2.0f64 * a)\n        return Option.Some((root, root))\n    }\n    let sqrt_disc = std.f64.sqrt(disc)\n    let q = -0.5f64 * (b + std.f64.copysign(sqrt_disc, b))\n    let first = q / a\n    let second = c / q\n    if first <= second { Option.Some((first, second)) } else { Option.Some((second, first)) }\n}\n\npub fn main() -> u8 {\n    let ok = match real_roots_f64(1.0, -5.0, 6.0) {\n        .Some((lo, hi)) => (lo - 2.0).abs() < 0.0000001 && (hi - 3.0).abs() < 0.0000001,\n        .None => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"ordinary quadratic returns both roots in order\" {\n    let roots = real_roots_f64(1.0, -5.0, 6.0)\n    assert match roots { .Some((lo, hi)) => (lo - 2.0).abs() < 0.0000001 && (hi - 3.0).abs() < 0.0000001, .None => false }\n    let scaled = real_roots_f64(2.0, -4.0, -6.0)\n    assert match scaled { .Some((lo, hi)) => (lo + 1.0).abs() < 0.0000001 && (hi - 3.0).abs() < 0.0000001, .None => false }\n}\n\ntest \"degenerate and repeated cases follow the contract\" {\n    let repeated = real_roots_f64(1.0, -4.0, 4.0)\n    assert match repeated { .Some((lo, hi)) => (lo - 2.0).abs() < 0.0000001 && (hi - 2.0).abs() < 0.0000001, .None => false }\n    assert real_roots_f64(1.0, 0.0, 1.0) is .None\n    assert real_roots_f64(0.0, 2.0, 1.0) is .None\n    assert real_roots_f64(1.0, std.f64.NAN, 1.0) is .None\n}\n\ntest \"stable formula keeps the small root for a large middle term\" {\n    let roots = real_roots_f64(0.001, 1000.0, 1.0)\n    assert match roots { .Some((_, hi)) => (hi + 0.001).abs() < 0.000001, .None => false }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

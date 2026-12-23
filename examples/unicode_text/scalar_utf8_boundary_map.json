@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "scalar_utf8_boundary_map",
+  "title": "Classify UTF-8 boundary offsets and scalar lengths",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "utf8",
+    "scalars",
+    "boundaries"
+  ],
+  "prompt": "Using `std.text.is_char_boundary` and `std.text.from_scalar`, write `boundary_offsets(text) -> Vec<u64>` listing every valid byte offset from start to end, and `scalar_byte_len(cp) -> u64` for the UTF-8 length of a scalar value. Call both from `main` and test 1-, 2-, 3-, and 4-byte scalars, boundary flags inside multibyte text, and empty text.",
+  "body": "pub fn boundary_offsets(text: str) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let at = 0u64\n    while at <= text.len {\n        if std.text.is_char_boundary(text, at) {\n            out.push(at)\n        }\n        at += 1u64\n    }\n    out\n}\n\npub fn scalar_byte_len(cp: u32) -> u64 {\n    let text = std.text.from_scalar(cp)\n    text.len\n}\n\npub fn main() -> u8 {\n    let text = \"aé€😀\"\n    let offsets = boundary_offsets(text)\n    let expected: Vec<u64> = [0u64, 1u64, 3u64, 6u64, 10u64]\n    if offsets == expected\n        && scalar_byte_len(0x41u32) == 1u64\n        && scalar_byte_len(0xe9u32) == 2u64\n        && scalar_byte_len(0x20acu32) == 3u64\n        && scalar_byte_len(0x1f525u32) == 4u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"boundary offsets include the end and skip continuation bytes\" {\n    let text = \"aé€😀\"\n    let offsets = boundary_offsets(text)\n    assert offsets == [0u64, 1u64, 3u64, 6u64, 10u64]\n    assert std.text.is_char_boundary(text, 1u64)\n    assert !std.text.is_char_boundary(text, 2u64)\n    assert std.text.is_char_boundary(text, 10u64)\n}\n\ntest \"scalar lengths cover all four UTF-8 byte widths\" {\n    assert scalar_byte_len(0u32) == 1u64\n    assert scalar_byte_len(0x7fu32) == 1u64\n    assert scalar_byte_len(0x80u32) == 2u64\n    assert scalar_byte_len(0x7ffu32) == 2u64\n    assert scalar_byte_len(0x800u32) == 3u64\n    assert scalar_byte_len(0x10000u32) == 4u64\n    assert scalar_byte_len(0x10ffffu32) == 4u64\n}\n\ntest \"empty text has only the zero boundary\" {\n    assert boundary_offsets(\"\") == [0u64]\n    assert std.text.is_char_boundary(\"\", 0u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

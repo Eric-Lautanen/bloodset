@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "gcd_euclid_steps",
+  "title": "Euclidean GCD with step count",
+  "difficulty": "beginner",
+  "tags": ["basics", "loops", "gcd", "arithmetic"],
+  "prompt": "Write `gcd_steps(a: u64, b: u64) -> (u64, u64)` that computes the greatest common divisor with the Euclidean loop and counts each remainder step. Test shared factors, coprime numbers, and zero inputs.",
+  "body": "pub fn gcd_steps(a: u64, b: u64) -> (u64, u64) {\n    let x = a\n    let y = b\n    let steps = 0u64\n    while y != 0u64 {\n        let r = x % y\n        x = y\n        y = r\n        steps += 1u64\n    }\n    (x, steps)\n}\n\npub fn main() -> u8 {\n    let (value, steps) = gcd_steps(48u64, 18u64)\n    if value == 6u64 && steps == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"gcd of 48 and 18 is 6 in three steps\" {\n    assert gcd_steps(48u64, 18u64) == (6u64, 3u64)\n}\n\ntest \"gcd handles zero and coprime pairs\" {\n    assert gcd_steps(0u64, 5u64) == (5u64, 1u64)\n    assert gcd_steps(0u64, 0u64) == (0u64, 0u64)\n    assert gcd_steps(7u64, 13u64) == (1u64, 4u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

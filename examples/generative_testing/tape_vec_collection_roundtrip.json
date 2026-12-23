@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_vec_collection_roundtrip",
+  "title": "Record and replay vectors with Tape.vec",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "vec", "replay"],
+  "prompt": "Write `replay_vec(seed)` that builds a vector with `Tape.vec` over `std.tape.fresh(seed)` using `uint_span(1, 20)` for each element, replays the recorded draws with `std.Tape.replaying_strict`, and returns the replayed vector plus whether it matches and ends exact. Also test an empty recorded vector from a zero length draw.",
+  "body": "pub fn replay_vec(seed: u64) -> (Vec<u64>, bool) {\n    let rec: std.Tape = std.tape.fresh(seed)\n    let first: Vec<u64> = rec.vec(4u64, |mut t: std.Tape| -> u64 {\n        t.uint_span(1u64, 20u64)\n    })\n    let draws = std.Tape.used_draws(rec)\n    let replay: std.Tape = std.Tape.replaying_strict(draws)\n    let second: Vec<u64> = replay.vec(4u64, |mut t: std.Tape| -> u64 {\n        t.uint_span(1u64, 20u64)\n    })\n    let exact: bool = std.tape.check_exact(replay) is Option.None\n    (second, exact && first == second)\n}\n\npub fn empty_vec() -> (Vec<u64>, bool) {\n    let t: std.Tape = std.Tape.replaying_strict([0u64])\n    let values: Vec<u64> = t.vec(3u64, |mut t: std.Tape| -> u64 {\n        t.uint_span(1u64, 5u64)\n    })\n    (values, std.tape.check_exact(t) is Option.None)\n}\n\npub fn main() -> u8 {\n    let result = replay_vec(9u64)\n    let empty = empty_vec()\n    if result.1 && empty.0.len() == 0u64 && empty.1 { 0u8 } else { 1u8 }\n}\n\ntest \"Tape.vec replays the same bounded elements\" {\n    let result = replay_vec(9u64)\n    assert result.1\n    assert result.0.len() <= 4u64\n    for value in result.0 {\n        assert value >= 1u64 && value <= 20u64\n    }\n}\n\ntest \"same seed produces the same vector\" {\n    assert replay_vec(9u64) == replay_vec(9u64)\n}\n\ntest \"zero length draw builds an empty vector\" {\n    let result = empty_vec()\n    assert result.0.len() == 0u64\n    assert result.1\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "atomic_cas_accumulator",
+  "title": "Accumulate with compare-exchange and bitwise atomics",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "atomic",
+    "compare_exchange",
+    "bitwise"
+  ],
+  "prompt": "Using `std.sync.Atomic` and `std.sync.Ordering`, write `cas_add(a, delta)` that adds through a compare-exchange loop and `atomic_report(start)` that performs two CAS additions, a swap, `fetch_or`, `fetch_and`, and a fence. Test the final values, swapped-old values, bit masks, and a zero-delta CAS update.",
+  "body": "pub fn cas_add(a: std.sync.Atomic<u64>, delta: u64) -> u64 {\n    loop (current: u64 = a.load(std.sync.Ordering.Acquire)) {\n        let next = current + delta\n        let result = a.compare_exchange(\n            current,\n            next,\n            std.sync.Ordering.AcqRel,\n            std.sync.Ordering.Acquire\n        )\n        if result.1 {\n            break next\n        }\n        continue(result.0)\n    }\n}\n\npub fn atomic_report(start: u64) -> (u64, u64, u64, u64, u64, u64) {\n    let a = std.sync.Atomic.new<u64>(start)\n    let first = cas_add(a, 5u64)\n    let second = cas_add(a, 7u64)\n    let old_swap = a.swap(40u64, std.sync.Ordering.AcqRel)\n    let old_or = a.fetch_or(10u64, std.sync.Ordering.AcqRel)\n    let old_and = a.fetch_and(12u64, std.sync.Ordering.AcqRel)\n    std.sync.fence(std.sync.Ordering.SeqCst)\n    let final_value = a.load(std.sync.Ordering.Acquire)\n    (first, second, old_swap, old_or, old_and, final_value)\n}\n\npub fn main() -> u8 {\n    let (first, second, old_swap, old_or, old_and, final_value) = atomic_report(10u64)\n    if first == 15u64\n        && second == 22u64\n        && old_swap == 22u64\n        && old_or == 40u64\n        && old_and == 42u64\n        && final_value == 8u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"cas additions and bitwise updates follow the expected sequence\" {\n    let got = atomic_report(10u64)\n    assert got.0 == 15u64\n    assert got.1 == 22u64\n    assert got.2 == 22u64\n    assert got.3 == 40u64\n    assert got.4 == 42u64\n    assert got.5 == 8u64\n}\n\ntest \"zero delta CAS returns the unchanged value\" {\n    let a = std.sync.Atomic.new<u64>(33u64)\n    assert cas_add(a, 0u64) == 33u64\n    assert a.load(std.sync.Ordering.SeqCst) == 33u64\n}\n"
+}

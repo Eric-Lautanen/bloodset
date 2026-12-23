@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "channel_drain_append",
+  "title": "Drain channel values into an existing vector",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "channel",
+    "drain"
+  ],
+  "prompt": "Using `Channel.unbounded`, `Channel.drain`, and `Channel.len`, write `drain_batch(values)` that sends values into a channel, drains them into a vector that already has a prefix element, drains again, and returns the moved count, final vector, and remaining count sum. Test several values, an empty input, and a second drain after the channel is empty.",
+  "body": "pub fn drain_batch(values: [u64]) -> (u64, Vec<u64>, u64) {\n    let ch = std.sync.Channel.unbounded<u64>()\n    for value in values {\n        let _ = ch.try_send(value)\n    }\n    let out: Vec<u64> = [0u64]\n    let moved = ch.drain(mut out)\n    let again = ch.drain(mut out)\n    let left = ch.len()\n    std.sync.Channel.release<u64>(move ch)\n    (moved, out, again + left)\n}\n\npub fn main() -> u8 {\n    let got = drain_batch([4u64, 7u64, 9u64])\n    if got.0 == 3u64 && got.1 == [0u64, 4u64, 7u64, 9u64] && got.2 == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"drain appends channel values after the existing vector items\" {\n    let got = drain_batch([2u64, 5u64])\n    assert got.0 == 2u64\n    assert got.1 == [0u64, 2u64, 5u64]\n    assert got.2 == 0u64\n}\n\ntest \"draining an empty channel leaves the existing vector unchanged\" {\n    let got = drain_batch([])\n    assert got.0 == 0u64\n    assert got.1 == [0u64]\n    assert got.2 == 0u64\n}\n\ntest \"a second drain moves nothing after the queue is empty\" {\n    let ch = std.sync.Channel.unbounded<u64>()\n    let _ = ch.try_send(11u64)\n    let out: Vec<u64> = []\n    assert ch.drain(mut out) == 1u64\n    assert ch.drain(mut out) == 0u64\n    assert out == [11u64]\n    assert ch.len() == 0u64\n    std.sync.Channel.release<u64>(move ch)\n}\n"
+}

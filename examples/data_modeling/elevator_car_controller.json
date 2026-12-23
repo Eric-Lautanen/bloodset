@@ -1,0 +1,16 @@
+{
+  "category": "data_modeling",
+  "slug": "elevator_car_controller",
+  "title": "Step an elevator car between floors",
+  "difficulty": "intermediate",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "enums",
+    "state"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum DoorState { Open, Closed }` and `@derive(Copy, Eq) struct ElevatorCar { pub floor: u64, pub target: u64, pub doors: DoorState, pub moving: bool }`. Add `ElevatorCar.idle(floor)`, `ElevatorCar.request(mut car, floor)`, `ElevatorCar.arrive(mut car)`, and `ElevatorCar.direction(car) -> i64`. A request for the current floor opens the doors without moving; another floor closes the doors and starts moving. Arrival opens the doors at the target. Call every method from `main` and test same-floor, upward, downward, and arrival cases.",
+  "body": "@derive(Copy, Eq)\npub enum DoorState {\n    Open,\n    Closed,\n}\n\n@derive(Copy, Eq)\npub struct ElevatorCar {\n    pub floor: u64,\n    pub target: u64,\n    pub doors: DoorState,\n    pub moving: bool,\n}\n\npub fn ElevatorCar.idle(floor: u64) -> ElevatorCar {\n    ElevatorCar {\n        floor: floor,\n        target: floor,\n        doors: DoorState.Open,\n        moving: false,\n    }\n}\n\npub fn ElevatorCar.request(mut car: ElevatorCar, floor: u64) {\n    car.target = floor\n    if floor == car.floor {\n        car.doors = DoorState.Open\n        car.moving = false\n    } else {\n        car.doors = DoorState.Closed\n        car.moving = true\n    }\n}\n\npub fn ElevatorCar.arrive(mut car: ElevatorCar) {\n    car.floor = car.target\n    car.doors = DoorState.Open\n    car.moving = false\n}\n\npub fn ElevatorCar.direction(car: ElevatorCar) -> i64 {\n    if car.target > car.floor {\n        1i64\n    } else if car.target < car.floor {\n        -1i64\n    } else {\n        0i64\n    }\n}\n\npub fn main() -> u8 {\n    let car = ElevatorCar.idle(2u64)\n    car.request(5u64)\n    let up = car.direction()\n    car.arrive()\n    car.request(1u64)\n    let down = car.direction()\n    car.request(1u64)\n    if up == 1i64\n        && down == -1i64\n        && car.floor == 5u64\n        && car.doors == DoorState.Open\n        && !car.moving\n        && car.direction() == 0i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"requesting another floor closes the doors and starts moving\" {\n    let car = ElevatorCar.idle(3u64)\n    assert car.doors == DoorState.Open\n    assert !car.moving\n    car.request(8u64)\n    assert car.target == 8u64\n    assert car.doors == DoorState.Closed\n    assert car.moving\n    assert car.direction() == 1i64\n}\n\ntest \"requesting the current floor opens the doors\" {\n    let car = ElevatorCar.idle(4u64)\n    car.request(9u64)\n    car.request(4u64)\n    assert car.target == 4u64\n    assert car.doors == DoorState.Open\n    assert !car.moving\n    assert car.direction() == 0i64\n}\n\ntest \"arrival opens the doors at the target floor\" {\n    let car = ElevatorCar.idle(7u64)\n    car.request(2u64)\n    assert car.direction() == -1i64\n    car.arrive()\n    assert car.floor == 2u64\n    assert car.doors == DoorState.Open\n    assert !car.moving\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

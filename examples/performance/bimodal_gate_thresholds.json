@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "bimodal_gate_thresholds",
+  "title": "Tune bimodal gap and sample thresholds",
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bimodal",
+    "verdict"
+  ],
+  "prompt": "Write `config_with_gates(min_samples, max_gap)`, `split_with_gates(samples, min_samples, max_gap)`, and `reason_with_min(samples, min_samples)` using `std.perf.stats.Sample`, `VerdictConfig`, `is_bimodal`, and `analyze`. Test that a large gap relaxes bimodal detection, a higher sample threshold suppresses detection at six samples, and a higher sample threshold reports insufficient samples.",
+  "body": "priv fn config_with_gates(min_samples: u64, max_gap: f64) -> std.perf.stats.VerdictConfig {\n    let base = std.perf.stats.VerdictConfig.default()\n    std.perf.stats.VerdictConfig {\n        bootstrap_resamples: base.bootstrap_resamples,\n        confidence_permille: base.confidence_permille,\n        min_effect_permille: base.min_effect_permille,\n        min_samples,\n        max_relative_iqr: base.max_relative_iqr,\n        max_relative_mad: base.max_relative_mad,\n        max_relative_gap: max_gap,\n    }\n}\n\npub fn split_with_gates(samples: [std.perf.stats.Sample], min_samples: u64, max_gap: f64) -> bool {\n    std.perf.stats.is_bimodal(samples, config_with_gates(min_samples, max_gap))\n}\n\npub fn reason_with_min(\n    samples: [std.perf.stats.Sample],\n    min_samples: u64,\n) -> Option<std.perf.stats.InconclusiveReason> {\n    std.perf.stats.analyze(samples, config_with_gates(min_samples, 0.10f64)).reason()\n}\n\npriv fn two_clusters(count: u64) -> Vec<std.perf.stats.Sample> {\n    let samples: Vec<std.perf.stats.Sample> = []\n    let i = 0u64\n    while i < count {\n        let base = if (i & 1u64) == 0u64 { 800u64 } else { 1300u64 }\n        samples.push(std.perf.stats.Sample { candidate_ns: 1000u64, baseline_ns: base })\n        i += 1u64\n    }\n    samples\n}\n\npub fn main() -> u8 {\n    let samples = two_clusters(16u64)\n    if split_with_gates(samples.view_of(), 6u64, 0.10f64)\n        && !split_with_gates(samples.view_of(), 6u64, 10.0f64)\n        && reason_with_min(samples.view_of(), 6u64) == Option.Some(std.perf.stats.InconclusiveReason.Bimodal) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a wide gap gate accepts two separated clusters\" {\n    let samples = two_clusters(16u64)\n    assert split_with_gates(samples.view_of(), 6u64, 0.10f64)\n    assert !split_with_gates(samples.view_of(), 6u64, 10.0f64)\n}\n\ntest \"a higher minimum sample gate suppresses detection at six samples\" {\n    let samples = two_clusters(6u64)\n    assert split_with_gates(samples.view_of(), 6u64, 0.10f64)\n    assert !split_with_gates(samples.view_of(), 8u64, 0.10f64)\n}\n\ntest \"a higher minimum sample gate reports insufficient samples\" {\n    let samples = two_clusters(16u64)\n    assert reason_with_min(samples.view_of(), 6u64) == Option.Some(std.perf.stats.InconclusiveReason.Bimodal)\n    assert reason_with_min(samples.view_of(), 20u64) == Option.Some(std.perf.stats.InconclusiveReason.InsufficientSamples)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

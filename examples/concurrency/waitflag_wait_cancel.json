@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "waitflag_wait_cancel",
+  "title": "Wait on a flag with bounded and unbounded cancel-aware waits",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "waitflag",
+    "cancellation"
+  ],
+  "prompt": "Using `WaitFlag.new`, `WaitFlag.wait_cancel`, `WaitFlag.notify_all`, and `WaitFlag.is_set`, write `wait_cancel_probe()` that checks a zero-timeout wait returns false before notification, notifies the flag, then checks both `Some(0)` and `None` waits return true immediately. Test the probe and repeated notification.",
+  "body": "pub fn wait_cancel_probe() -> (bool, bool, bool, bool) {\n    let flag = std.sync.WaitFlag.new()\n    let early = flag.wait_cancel(.Some(0u64))\n    flag.notify_all()\n    let immediate = flag.wait_cancel(.Some(0u64))\n    let unbounded = flag.wait_cancel(.None)\n    let is_set = flag.is_set()\n    std.sync.WaitFlag.close(move flag)\n    (early, immediate, unbounded, is_set)\n}\n\npub fn main() -> u8 {\n    let got = wait_cancel_probe()\n    if got == (false, true, true, true) { 0u8 } else { 1u8 }\n}\n\ntest \"wait_cancel times out before notify and succeeds after it\" {\n    let got = wait_cancel_probe()\n    assert !got.0\n    assert got.1\n    assert got.2\n    assert got.3\n}\n\ntest \"a set flag lets an unbounded wait return immediately\" {\n    let flag = std.sync.WaitFlag.new()\n    flag.notify_all()\n    flag.notify_all()\n    assert flag.is_set()\n    assert flag.wait_cancel(.Some(0u64))\n    assert flag.wait_cancel(.None)\n    std.sync.WaitFlag.close(move flag)\n}\n\ntest \"an unset flag returns false at zero timeout\" {\n    let flag = std.sync.WaitFlag.new()\n    assert !flag.wait_cancel(.Some(0u64))\n    std.sync.WaitFlag.close(move flag)\n}\n"
+}

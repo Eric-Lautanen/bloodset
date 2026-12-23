@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "hw_counters_none_span",
+  "title": "Inactive hardware counters and span wrappers",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "hardware",
+    "span"
+  ],
+  "prompt": "Write `none_handle_report()` using `std.perf.HwCounters.none()` for `available`, `read`, `snap_extended`, `HwExtended.diff`, and `close`, and `none_span_delta()` using `Span.begin_with` and `Span.end_with` on the inactive handle. Test that counters stay empty and spans record zero allocations and copies.",
+  "body": "pub fn none_handle_report() -> (bool, bool, bool) {\n    let hw = std.perf.HwCounters.none()\n    let available = hw.available()\n    let sample = hw.read()\n    let snap = hw.snap_extended()\n    let extended_empty = std.perf.HwExtended.diff(snap, snap) == std.perf.HwExtended.empty()\n    std.perf.HwCounters.close(move hw)\n    (available, std.perf.HwSample.any(sample), extended_empty)\n}\n\npub fn none_span_delta() -> std.perf.SpanDelta {\n    let hw = std.perf.HwCounters.none()\n    let span = std.perf.Span.begin_with(hw)\n    let acc = 0u64\n    let i = 0u64\n    while i < 4u64 {\n        acc += i\n        i += 1u64\n    }\n    let _ = acc\n    let delta = span.end_with(hw)\n    std.perf.HwCounters.close(move hw)\n    delta\n}\n\npub fn main() -> u8 {\n    let (available, sample_any, extended_empty) = none_handle_report()\n    let delta = none_span_delta()\n    if !available && !sample_any && extended_empty && delta.allocs == 0u64 && delta.buffer_copies == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"inactive hardware counters report no counters\" {\n    let (available, sample_any, extended_empty) = none_handle_report()\n    assert !available\n    assert !sample_any\n    assert extended_empty\n}\n\ntest \"a span using inactive counters records no heap work\" {\n    let delta = none_span_delta()\n    assert delta.allocs == 0u64\n    assert delta.heap_bytes == 0u64\n    assert delta.buffer_copies == 0u64\n    assert delta.rss_delta is Option.None\n    assert !std.perf.HwSample.any(delta.hw)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

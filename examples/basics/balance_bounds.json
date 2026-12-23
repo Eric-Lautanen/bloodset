@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "balance_bounds",
+  "title": "Track balance and lowest balance from deltas",
+  "difficulty": "beginner",
+  "tags": ["basics", "loops", "signed", "arithmetic"],
+  "prompt": "Write `balance_bounds(deltas: [i64]) -> (i64, i64)` that starts from zero, applies each signed delta, and returns the final balance and the lowest balance reached. Test empty, positive-only, and mixed sequences.",
+  "body": "pub fn balance_bounds(deltas: [i64]) -> (i64, i64) {\n    let balance = 0i64\n    let lowest = 0i64\n    for delta in deltas {\n        balance += delta\n        if balance < lowest {\n            lowest = balance\n        }\n    }\n    (balance, lowest)\n}\n\npub fn main() -> u8 {\n    if balance_bounds([10i64, -4i64, -9i64, 3i64]) == (0i64, -3i64) { 0u8 } else { 1u8 }\n}\n\ntest \"empty deltas leave both bounds at zero\" {\n    let empty: [i64; 0] = []\n    assert balance_bounds(empty) == (0i64, 0i64)\n}\n\ntest \"positive deltas never drop below zero\" {\n    assert balance_bounds([5i64, 10i64, 3i64]) == (18i64, 0i64)\n}\n\ntest \"mixed deltas track the lowest point\" {\n    assert balance_bounds([10i64, -4i64, -9i64, 3i64]) == (0i64, -3i64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

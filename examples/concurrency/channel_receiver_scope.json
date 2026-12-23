@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "channel_receiver_scope",
+  "title": "Read a channel through scoped and shared receivers",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "channel",
+    "receiver"
+  ],
+  "prompt": "Using `Channel.new`, `Channel.with_receiver`, `Receiver.share`, `Receiver.try_recv`, `Receiver.len`, and `Receiver.release`, write `receiver_scope()` that fills a bounded channel, consumes values through a receiver and a shared receiver, then checks the remaining item and closed state. Test the scope report and a closed channel that still has buffered values.",
+  "body": "pub fn receiver_scope() -> (u64, u64, bool) {\n    let ch = std.sync.Channel.new<u64>(3u64)\n    let _ = ch.try_send(10u64)\n    let _ = ch.try_send(20u64)\n    let _ = ch.try_send(30u64)\n    let (first, second, remaining) = ch.with_receiver(|r: std.sync.Receiver<u64>| -> (u64, u64, u64) {\n        let shared = r.share()\n        let first = match r.try_recv() {\n            std.Result.Ok(value) => value,\n            std.Result.Err(_) => 0u64,\n        }\n        let second = match shared.try_recv() {\n            std.Result.Ok(value) => value,\n            std.Result.Err(_) => 0u64,\n        }\n        let remaining = shared.len()\n        std.sync.Receiver.release<u64>(move shared)\n        (first, second, remaining)\n    })\n    let last = match ch.try_recv() {\n        std.Result.Ok(value) => value,\n        std.Result.Err(_) => 0u64,\n    }\n    ch.close()\n    let closed = ch.is_closed()\n    std.sync.Channel.release<u64>(move ch)\n    (first + second + last, remaining, closed)\n}\n\npub fn main() -> u8 {\n    let got = receiver_scope()\n    if got == (60u64, 1u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"scoped and shared receivers consume the channel in order\" {\n    let got = receiver_scope()\n    assert got.0 == 60u64\n    assert got.1 == 1u64\n    assert got.2\n}\n\ntest \"a closed channel still reports buffered values to a receiver\" {\n    let ch = std.sync.Channel.new<u64>(1u64)\n    assert ch.try_send(7u64).is_ok()\n    ch.close()\n    let (closed, before, got) = ch.with_receiver(|r: std.sync.Receiver<u64>| -> (bool, u64, u64) {\n        let before = r.len()\n        let value = match r.try_recv() {\n            std.Result.Ok(item) => item,\n            std.Result.Err(_) => 0u64,\n        }\n        (r.is_closed(), before, value)\n    })\n    std.sync.Channel.release<u64>(move ch)\n    assert closed\n    assert before == 1u64\n    assert got == 7u64\n}\n"
+}

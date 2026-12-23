@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "is_power_of_two_check",
+  "title": "Check whether a number is a power of two",
+  "difficulty": "beginner",
+  "tags": ["basics", "booleans", "bitwise", "arithmetic"],
+  "prompt": "Write `is_power_of_two(n: u64) -> bool` using a bit test. Test zero, one, powers of two, and non-powers.",
+  "body": "pub fn is_power_of_two(n: u64) -> bool {\n    n > 0u64 && (n & (n - 1u64)) == 0u64\n}\n\npub fn main() -> u8 {\n    if is_power_of_two(1024u64) && !is_power_of_two(1023u64) { 0u8 } else { 1u8 }\n}\n\ntest \"one and powers of two pass the bit test\" {\n    assert is_power_of_two(1u64)\n    assert is_power_of_two(2u64)\n    assert is_power_of_two(1024u64)\n}\n\ntest \"zero and other numbers are not powers of two\" {\n    assert !is_power_of_two(0u64)\n    assert !is_power_of_two(3u64)\n    assert !is_power_of_two(1023u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

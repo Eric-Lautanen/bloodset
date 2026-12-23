@@ -1,0 +1,16 @@
+{
+  "category": "sync",
+  "slug": "shared_try_unwrap_mutex_busy",
+  "title": "Unwrap a shared mutex after releasing its peer",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "shared",
+    "mutex",
+    "unwrap"
+  ],
+  "prompt": "Use `Shared.new_mutex`, `Shared.share`, `Shared.try_unwrap_mutex`, and `Shared.release_mutex`: write `unwrap_mutex_summary(start: u64)` that tries to unwrap while two handles live, checks the strong count, releases the peer, unwraps the remaining handle, and returns whether the first attempt was busy, the unwrapped value, and whether the peer count matched. Test busy refusal, successful unwrap after release, and single-handle unwrap.",
+  "body": "pub fn unwrap_mutex_summary(start: u64) -> (bool, u64, bool) {\n    let shared = std.sync.Shared.new_mutex<u64>(start)\n    let peer = shared.share()\n    let first = std.sync.Shared.try_unwrap_mutex<u64>(move shared)\n    let busy = first.is_err()\n    match first {\n        .Ok(inner) => {\n            std.sync.Shared.release_mutex<u64>(move peer)\n            (busy, inner, false)\n        },\n        .Err(handle) => {\n            let two = handle.strong_count() == 2u64\n            std.sync.Shared.release_mutex<u64>(move peer)\n            let value = match std.sync.Shared.try_unwrap_mutex<u64>(move handle) {\n                .Ok(inner) => inner,\n                .Err(other) => {\n                    std.sync.Shared.release_mutex<u64>(move other)\n                    0u64\n                },\n            }\n            if two { (busy, value, true) } else { (busy, value, false) }\n        },\n    }\n}\n\npub fn main() -> u8 {\n    if unwrap_mutex_summary(12u64) == (true, 12u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"two handles block mutex unwrap until the peer is released\" {\n    let (busy, value, paired) = unwrap_mutex_summary(12u64)\n    assert busy\n    assert paired\n    assert value == 12u64\n}\n\ntest \"single shared mutex unwraps to its inner value\" {\n    let shared = std.sync.Shared.new_mutex<u64>(9u64)\n    let value = match std.sync.Shared.try_unwrap_mutex<u64>(move shared) {\n        .Ok(inner) => inner,\n        .Err(handle) => {\n            std.sync.Shared.release_mutex<u64>(move handle)\n            0u64\n        },\n    }\n    assert value == 9u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "digit_frequency_counts",
+  "title": "Count each decimal digit in a number",
+  "difficulty": "beginner",
+  "tags": ["basics", "arrays", "digits", "loops"],
+  "prompt": "Write `digit_frequencies(n: u64) -> [u64; 10]` that counts how often each digit `0` through `9` appears in `n`, counting zero itself as one zero digit. Test zero, repeated digits, and a number containing every digit once.",
+  "body": "pub fn digit_frequencies(n: u64) -> [u64; 10] {\n    let counts: [u64; 10] = [0u64; 10]\n    if n == 0u64 {\n        counts[0] = 1u64\n        return counts\n    }\n    let value = n\n    while value > 0u64 {\n        let digit = value % 10u64\n        counts[digit] += 1u64\n        value /= 10u64\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let counts = digit_frequencies(1221u64)\n    if counts[1] == 2u64 && counts[2] == 2u64 && counts[0] == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"zero counts as one zero digit\" {\n    let counts = digit_frequencies(0u64)\n    assert counts[0] == 1u64\n    assert counts[1] == 0u64\n}\n\ntest \"repeated digits use their own buckets\" {\n    let counts = digit_frequencies(112233u64)\n    assert counts[1] == 2u64\n    assert counts[2] == 2u64\n    assert counts[3] == 2u64\n    assert counts[0] == 0u64\n}\n\ntest \"a pangram number fills every decimal bucket\" {\n    let counts = digit_frequencies(1_023_456_789u64)\n    for digit in 0..10u64 {\n        assert counts[digit] == 1u64\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

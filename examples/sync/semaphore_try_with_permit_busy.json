@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "semaphore_try_with_permit_busy",
+  "title": "Try a semaphore permit block without waiting",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "semaphore",
+    "nonblocking"
+  ],
+  "prompt": "Use `Semaphore.new`, `Semaphore.try_acquire_one`, `Semaphore.try_with_permit`, `Semaphore.available_permits`, and `Semaphore.release`: write `try_permit_summary()` that holds one permit, attempts a two-permit closure without waiting, records the permits during the refusal, releases the held permit, and runs a one-permit closure. Return whether the first acquire and refusal worked, plus the permit counts observed. Test busy refusal and restored capacity.",
+  "body": "pub fn try_permit_summary() -> (bool, bool, u64, u64) {\n    let sem = std.sync.Semaphore.new(2u64)\n    let held = sem.try_acquire_one()\n    let busy: Option<u64> = sem.try_with_permit(2u64, || -> u64 { sem.available_permits() })\n    let during_busy = sem.available_permits()\n    sem.release(1u64)\n    let hit: Option<u64> = sem.try_with_permit(1u64, || -> u64 { sem.available_permits() })\n    let final_permits = sem.available_permits()\n    let inside = match hit {\n        .Some(value) => value,\n        .None => 0u64,\n    }\n    (held, busy.is_none(), during_busy, inside + final_permits)\n}\n\npub fn main() -> u8 {\n    if try_permit_summary() == (true, true, 1u64, 3u64) { 0u8 } else { 1u8 }\n}\n\ntest \"try_with_permit refuses while another permit is held\" {\n    let (held, refused, during, total) = try_permit_summary()\n    assert held\n    assert refused\n    assert during == 1u64\n    assert total == 3u64\n}\n\ntest \"try_with_permit succeeds after capacity returns\" {\n    let sem = std.sync.Semaphore.new(2u64)\n    let hit: Option<u64> = sem.try_with_permit(1u64, || -> u64 { sem.available_permits() })\n    assert hit == Option.Some(1u64)\n    assert sem.available_permits() == 2u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

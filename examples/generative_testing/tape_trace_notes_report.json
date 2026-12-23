@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_trace_notes_report",
+  "title": "Read witness notes with Tape.trace",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "tracing", "notes"],
+  "prompt": "Write `record_notes()` returning a tape that turns tracing on, records two `Tape.show` notes with a draw and a tracing toggle in between, and records nothing while tracing is off. Test that `Tape.trace` returns notes in call order with formatted values, and that toggling tracing keeps earlier notes.",
+  "body": "pub fn record_notes() -> std.Tape {\n    let t: std.Tape = std.Tape.replaying_strict([1u64])\n    t.set_tracing(true)\n    t.show(\"first\", 12u64)\n    let _ = t.bool()\n    t.set_tracing(false)\n    t.show(\"ignored\", 99u64)\n    t.set_tracing(true)\n    t.show(\"second\", \"ok\")\n    t\n}\n\npub fn main() -> u8 {\n    let t = record_notes()\n    let notes = std.Tape.trace(t)\n    if notes.len() == 2u64\n        && notes[0].name == \"first\"\n        && notes[0].value == \"12\"\n        && notes[1].name == \"second\"\n        && notes[1].value == \"ok\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"trace returns named notes in call order\" {\n    let t = record_notes()\n    let notes = std.Tape.trace(t)\n    assert notes.len() == 2u64\n    assert notes[0].name == \"first\" && notes[0].value == \"12\"\n    assert notes[1].name == \"second\" && notes[1].value == \"ok\"\n    assert std.tape.check_exact(t) is Option.None\n}\n\ntest \"disabled tracing skips formatting and keeps earlier notes\" {\n    let t: std.Tape = std.Tape.replaying_strict(Vec.new<u64>())\n    t.show(\"before\", 1u64)\n    assert std.Tape.trace(t).len() == 0u64\n    t.set_tracing(true)\n    t.show(\"kept\", 2u64)\n    t.set_tracing(false)\n    t.show(\"skipped\", 3u64)\n    let notes = std.Tape.trace(t)\n    assert notes.len() == 1u64\n    assert notes[0].name == \"kept\"\n    assert notes[0].value == \"2\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

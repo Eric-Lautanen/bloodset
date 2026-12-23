@@ -1,0 +1,16 @@
+{
+  "category": "formats",
+  "slug": "regex_teddy_literal_scan",
+  "title": "Scan alert keywords with a case-insensitive Teddy table",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "teddy",
+    "search"
+  ],
+  "prompt": "Using `regex.Teddy.from_strs` with case-insensitive matching, write `first_alert(text)` returning the first `(lo, hi)` span for `error`, `fatal`, or `panic`, and `alert_positions(text)` returning every span in order through `Teddy.find_all`. Test mixed case, multiple hits, and a line with no alert words.",
+  "body": "priv fn alert_teddy() -> Option<regex.Teddy> {\n    regex.Teddy.from_strs([\"error\", \"fatal\", \"panic\"], true)\n}\n\npub fn first_alert(text: str) -> Option<(u64, u64)> {\n    let teddy = match alert_teddy() {\n        .Some(t) => t,\n        .None => return Option.None,\n    }\n    let data = std.bytes.of_str(text)\n    match teddy.find(data.view_of()) {\n        .Some(m) => Option.Some((m.lo, m.hi)),\n        .None => Option.None,\n    }\n}\n\npub fn alert_positions(text: str) -> Option<Vec<(u64, u64)>> {\n    let teddy = match alert_teddy() {\n        .Some(t) => t,\n        .None => return Option.None,\n    }\n    let data = std.bytes.of_str(text)\n    let hits: Vec<(u64, u64)> = []\n    for m in teddy.find_all(data.view_of()) {\n        hits.push((m.lo, m.hi))\n    }\n    Option.Some(hits)\n}\n\npub fn main() -> u8 {\n    let first = first_alert(\"start ERROR disk\") ?? (0u64, 0u64)\n    let all = alert_positions(\"fatal error panic\") ?? Vec.new<(u64, u64)>()\n    if first == (6u64, 11u64) && all.len() == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"first alert is case-insensitive and reports exact byte bounds\" {\n    assert first_alert(\"start ERROR disk\") == Option.Some((6u64, 11u64))\n    assert first_alert(\"Panic now\") == Option.Some((0u64, 5u64))\n}\n\ntest \"all alert positions arrive in left-to-right order\" {\n    assert alert_positions(\"fatal error panic\") == Option.Some([(0u64, 5u64), (6u64, 11u64), (12u64, 17u64)])\n}\n\ntest \"plain text has no alert hits\" {\n    assert first_alert(\"all calm\") is .None\n    let hits = alert_positions(\"all calm\") ?? [(0u64, 0u64)]\n    assert hits.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

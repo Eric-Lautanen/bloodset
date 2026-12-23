@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "has_duplicate_values",
+  "title": "Detect duplicate values in a slice",
+  "difficulty": "beginner",
+  "tags": ["basics", "arrays", "search", "loops"],
+  "prompt": "Write `has_duplicate(values: [u64]) -> bool` that checks whether any value appears more than once. Test empty, unique, duplicate, and repeated last values.",
+  "body": "pub fn has_duplicate(values: [u64]) -> bool {\n    let i = 0u64\n    while i < values.len() {\n        let j = i + 1u64\n        while j < values.len() {\n            if values[i] == values[j] {\n                return true\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    false\n}\n\npub fn main() -> u8 {\n    if has_duplicate([4u64, 5u64, 6u64, 6u64]) && !has_duplicate([1u64, 2u64]) { 0u8 } else { 1u8 }\n}\n\ntest \"empty and unique slices have no duplicates\" {\n    let empty: [u64; 0] = []\n    assert !has_duplicate(empty)\n    assert !has_duplicate([1u64, 2u64, 3u64])\n}\n\ntest \"duplicate values in any position are found\" {\n    assert has_duplicate([1u64, 2u64, 1u64])\n    assert has_duplicate([4u64, 5u64, 6u64, 6u64])\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

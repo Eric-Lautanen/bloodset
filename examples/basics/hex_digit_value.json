@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "hex_digit_value",
+  "title": "Convert hex digits to values",
+  "difficulty": "beginner",
+  "tags": ["basics", "options", "digits", "booleans"],
+  "prompt": "Write `hex_value(byte: u8) -> Option<u64>` that maps ASCII `0-9`, `a-f`, and `A-F` to values 0 through 15 and returns `None` for other bytes. Test both letter cases, digits, and invalid bytes.",
+  "body": "pub fn hex_value(byte: u8) -> Option<u64> {\n    if byte >= '0' && byte <= '9' {\n        return Option.Some((byte - '0').to_u64())\n    }\n    if byte >= 'a' && byte <= 'f' {\n        return Option.Some((byte - 'a').to_u64() + 10u64)\n    }\n    if byte >= 'A' && byte <= 'F' {\n        return Option.Some((byte - 'A').to_u64() + 10u64)\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    match hex_value('A') {\n        .Some(value) => if value == 10u64 && hex_value('!') is .None { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"decimal digits map to zero through nine\" {\n    assert hex_value('0') is .Some(0u64)\n    assert hex_value('9') is .Some(9u64)\n}\n\ntest \"both letter cases map to ten through fifteen\" {\n    assert hex_value('a') is .Some(10u64)\n    assert hex_value('F') is .Some(15u64)\n}\n\ntest \"other bytes return none\" {\n    assert hex_value('g') is .None\n    assert hex_value(' ') is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

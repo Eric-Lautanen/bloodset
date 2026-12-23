@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "buf_frame_slice_header",
+  "title": "Validate a frame header through read-only buffer slices",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "slice",
+    "frames"
+  ],
+  "prompt": "Using `std.buf.view_of`, `std.buf.slice_u8`, and `std.bytes.load_u32_be`, write `frame_span(bytes)` that validates an 8-byte `BSET` magic and big-endian payload length header and returns `(offset, len)`, plus `payload_xor(bytes)` that XORs the payload slice. Test a valid frame, an empty payload, bad magic, a short frame, and a length mismatch.",
+  "body": "priv const FRAME_MAGIC: u32 = 0x4253_4554u32\n\npub fn frame_span(bytes: buf<u8>) -> Option<(u64, u64)> {\n    if bytes.len() < 8u64 {\n        return Option.None\n    }\n    let view = std.buf.view_of(bytes)\n    if std.bytes.load_u32_be(view, 0u64) != FRAME_MAGIC {\n        return Option.None\n    }\n    let payload_len = std.bytes.load_u32_be(view, 4u64).to_u64()\n    if bytes.len() != 8u64 + payload_len {\n        return Option.None\n    }\n    Option.Some((8u64, payload_len))\n}\n\npub fn payload_xor(bytes: buf<u8>) -> Option<u32> {\n    let span = match frame_span(bytes) {\n        Option.Some(value) => value,\n        Option.None => return Option.None,\n    }\n    let part = std.buf.slice_u8(bytes, span.0, span.0 + span.1)\n    let x = 0u32\n    for value in part {\n        x ^= value.to_u32()\n    }\n    Option.Some(x)\n}\n\npriv fn make_frame(payload: str) -> buf<u8> {\n    let frame = std.buf.filled<u8>(8u64 + payload.len, 0u8)\n    std.buf.copy_from_str(mut frame, 0u64, \"BSET\", 0u64, 4u64)\n    std.buf.copy_from_str(mut frame, 8u64, payload, 0u64, payload.len)\n    std.bytes.store_u32_be(mut frame, 4u64, payload.len.to_u32())\n    frame\n}\n\npub fn main() -> u8 {\n    let frame = make_frame(\"abc\")\n    let span = frame_span(frame)\n    let x = payload_xor(frame)\n    if span == Option.Some((8u64, 3u64)) && x == Option.Some(96u32) { 0u8 } else { 1u8 }\n}\n\ntest \"valid frame exposes its payload span and checksum\" {\n    let frame = make_frame(\"abc\")\n    assert frame_span(frame) == Option.Some((8u64, 3u64))\n    assert payload_xor(frame) == Option.Some(96u32)\n}\n\ntest \"an empty frame payload has a zero-byte span and zero checksum\" {\n    let frame = make_frame(\"\")\n    assert frame_span(frame) == Option.Some((8u64, 0u64))\n    assert payload_xor(frame) == Option.Some(0u32)\n}\n\ntest \"bad magic short frames and wrong lengths are refused\" {\n    let frame = make_frame(\"abc\")\n    frame.set(0u64, 'X')\n    assert frame_span(frame) is .None\n    let short = std.buf.filled<u8>(7u64, 0u8)\n    assert frame_span(short) is .None\n    let long = make_frame(\"abc\")\n    long.push(0u8)\n    assert frame_span(long) is .None\n    assert payload_xor(long) is .None\n}\n"
+}

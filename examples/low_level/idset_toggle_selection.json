@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "idset_toggle_selection",
+  "title": "Toggle selected ids in a sparse IdSet",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "std.IdSet",
+    "toggle",
+    "sparse"
+  ],
+  "prompt": "Using `std.IdSet.with_dense_cap`, `contains`, `insert`, and `remove`, write `toggle_selection(events)` that treats each event id as a selection toggle and returns the ids that were newly added, the final active count, and whether the set is empty. Test duplicate toggles, sparse ids above the dense cap, and an all-cleared sequence.",
+  "body": "pub fn toggle_selection(events: [u32]) -> (Vec<u32>, u64, bool) {\n    let active = std.IdSet.with_dense_cap(8u32)\n    let added: Vec<u32> = []\n    for id in events {\n        if active.contains(id) {\n            let _ = active.remove(id)\n        } else if active.insert(id) {\n            added.push(id)\n        }\n    }\n    let count = active.len()\n    let empty = active.is_empty()\n    (added, count, empty)\n}\n\npub fn main() -> u8 {\n    let got = toggle_selection([1u32, 2u32, 1u32, 9u32])\n    if got.0 == [1u32, 2u32, 9u32] && got.1 == 2u64 && !got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"toggle selection records only first activations\" {\n    let got = toggle_selection([1u32, 2u32, 1u32, 9u32])\n    assert got.0 == [1u32, 2u32, 9u32]\n    assert got.1 == 2u64\n    assert !got.2\n}\n\ntest \"toggling every id twice leaves an empty set\" {\n    let got = toggle_selection([4u32, 7u32, 4u32, 7u32])\n    assert got.0 == [4u32, 7u32]\n    assert got.1 == 0u64\n    assert got.2\n}\n\ntest \"sparse ids above the dense cap toggle independently\" {\n    let got = toggle_selection([1_000_000u32, 9u32, 1_000_000u32])\n    assert got.0 == [1_000_000u32, 9u32]\n    assert got.1 == 1u64\n    assert !got.2\n}\n"
+}

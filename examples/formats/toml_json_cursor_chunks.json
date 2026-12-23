@@ -1,0 +1,16 @@
+{
+  "category": "formats",
+  "slug": "toml_json_cursor_chunks",
+  "title": "Stream TOML JSON output through JsonCursor chunks",
+  "difficulty": "advanced",
+  "tags": [
+    "formats",
+    "toml",
+    "json",
+    "streaming"
+  ],
+  "prompt": "Using `toml.parse`, `toml.encode_json`, and `toml.JsonCursor.fill`, write `chunked_json_matches(text, threshold)` that appends chunks until done and returns `(chunk_count, matches_compact_json)` or `None` on a TOML error or zero threshold. Test nested tables and arrays across several thresholds, one large threshold, and malformed input.",
+  "body": "pub fn chunked_json_matches(text: str, threshold: u64) -> Option<(u64, bool)> {\n    if threshold == 0u64 {\n        return Option.None\n    }\n    try {\n        let v = toml.parse(text)?\n        let expected = toml.encode_json(v, false)\n        let expected_bytes = std.bytes.of_str(expected)\n        let cursor = toml.JsonCursor.new(false)\n        let out = std.bytes.Bytes.new()\n        let full = std.bytes.Bytes.new()\n        let chunks = 0u64\n        loop {\n            out.clear()\n            let done = cursor.fill(v, threshold, mut out)\n            full.push_bytes(out.view_of())\n            chunks += 1u64\n            if done { break }\n        }\n        let equal = std.bytes.eq(full.view_of(), expected_bytes.view_of())\n        Option.Some((chunks, equal))\n    } catch {\n        toml.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"title = 'demo'\\n[db]\\nport = 5432\\nflags = [true, false]\\n\"\n    match chunked_json_matches(text, 18u64) {\n        .Some((chunks, equal)) => if chunks > 1u64 && equal { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"small thresholds split the document and rebuild exact JSON\" {\n    let text = \"title = 'demo'\\n[db]\\nport = 5432\\nflags = [true, false]\\n\"\n    let got = chunked_json_matches(text, 18u64) ?? (0u64, false)\n    assert got.0 > 1u64\n    assert got.1\n}\n\ntest \"a large threshold emits one chunk\" {\n    assert chunked_json_matches(\"a = 1\\nb = 'two'\\n\", 4096u64) == Option.Some((1u64, true))\n}\n\ntest \"zero threshold and malformed input return none\" {\n    assert chunked_json_matches(\"a = 1\\n\", 0u64) is .None\n    assert chunked_json_matches(\"broken =\", 16u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "io_files",
+  "slug": "ascii_upper_transform_step",
+  "title": "Report transform progress for an ASCII uppercase helper",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "io",
+    "transform",
+    "status"
+  ],
+  "prompt": "Using `std.io.TransformStep` and its `done`, `destination_too_small`, and `invalid_input` constructors, write `uppercase_ascii(src, mut dst)` that uppercases ASCII letters and reports progress. Test full success, a destination that is too small, a non-ASCII byte, and unchanged digits.",
+  "body": "pub fn uppercase_ascii(src: [u8], mut dst: [u8]) -> std.io.TransformStep {\n    let n = if src.len < dst.len { src.len } else { dst.len }\n    let i = 0u64\n    while i < n {\n        let b = src[i]\n        if b > 127u8 {\n            return std.io.TransformStep.invalid_input(i, i)\n        }\n        dst[i] = if b >= 'a' && b <= 'z' { b - 32u8 } else { b }\n        i += 1u64\n    }\n    if src.len > dst.len {\n        return std.io.TransformStep.destination_too_small(n, n)\n    }\n    std.io.TransformStep.done(n, n)\n}\n\npub fn main() -> u8 {\n    let src = std.bytes.of_str(\"hello\")\n    let out: Vec<u8> = Vec.filled(5u64, 0u8)\n    let dst: [u8] = Vec.slice_mut<u8>(mut out, 0u64, 5u64)\n    let step = uppercase_ascii(src.view_of(), mut dst)\n    if step.is_done() && std.bytes.eq(out.view_of(), [72u8, 69u8, 76u8, 76u8, 79u8]) { 0u8 } else { 1u8 }\n}\n\ntest \"ascii letters uppercase and report full progress\" {\n    let src = std.bytes.of_str(\"hello9\")\n    let out: Vec<u8> = Vec.filled(6u64, 0u8)\n    let dst: [u8] = Vec.slice_mut<u8>(mut out, 0u64, 6u64)\n    let step = uppercase_ascii(src.view_of(), mut dst)\n    assert step.is_done()\n    assert step.status is std.io.TransformStatus.Done\n    assert step.read == 6u64 && step.written == 6u64\n    assert std.bytes.eq(out.view_of(), [72u8, 69u8, 76u8, 76u8, 79u8, 57u8])\n}\n\ntest \"a short destination stops with DestinationTooSmall\" {\n    let src = std.bytes.of_str(\"hello\")\n    let out: Vec<u8> = Vec.filled(3u64, 0u8)\n    let dst: [u8] = Vec.slice_mut<u8>(mut out, 0u64, 3u64)\n    let step = uppercase_ascii(src.view_of(), mut dst)\n    assert step.status is std.io.TransformStatus.DestinationTooSmall\n    assert step.read == 3u64 && step.written == 3u64\n    assert std.bytes.eq(out.view_of(), [72u8, 69u8, 76u8])\n}\n\ntest \"a non-ASCII byte halts as InvalidInput at its offset\" {\n    let src: Vec<u8> = [65u8, 0xFFu8, 66u8]\n    let out: Vec<u8> = Vec.filled(3u64, 0u8)\n    let dst: [u8] = Vec.slice_mut<u8>(mut out, 0u64, 3u64)\n    let step = uppercase_ascii(src.view_of(), mut dst)\n    assert step.status is std.io.TransformStatus.InvalidInput\n    assert step.read == 1u64 && step.written == 1u64\n    assert out[0u64] == 65u8\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

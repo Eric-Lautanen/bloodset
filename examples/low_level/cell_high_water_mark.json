@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "cell_high_water_mark",
+  "title": "Track a high-water mark in a std.cell.Cell",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "std.cell",
+    "cell",
+    "replace"
+  ],
+  "prompt": "Using `std.cell.Cell<u64>` with `get`, `replace`, and `into_inner`, write `high_water(samples)` that updates the cell only when a sample is strictly greater than the current mark and returns the number of updates and the final mark. Test mixed samples, equal samples, empty input, and direct `replace` returning the old value.",
+  "body": "pub fn high_water(samples: [u64]) -> (u64, u64) {\n    let mark: std.cell.Cell<u64> = std.cell.Cell.new<u64>(0u64)\n    let bumps = 0u64\n    for sample in samples {\n        if sample > mark.get() {\n            let _ = mark.replace(sample)\n            bumps += 1u64\n        }\n    }\n    (bumps, std.cell.Cell.into_inner<u64>(move mark))\n}\n\npub fn main() -> u8 {\n    let got = high_water([3u64, 1u64, 5u64, 5u64, 9u64])\n    if got == (3u64, 9u64) { 0u8 } else { 1u8 }\n}\n\ntest \"high water increments only on strict new maxima\" {\n    let got = high_water([3u64, 1u64, 5u64, 5u64, 9u64])\n    assert got.0 == 3u64\n    assert got.1 == 9u64\n}\n\ntest \"zero samples and zeros leave the mark at zero\" {\n    assert high_water([]) == (0u64, 0u64)\n    assert high_water([0u64, 0u64]) == (0u64, 0u64)\n}\n\ntest \"replace exposes the previous cell value\" {\n    let c = std.cell.Cell.new<u64>(4u64)\n    assert c.replace(9u64) == 4u64\n    assert c.replace(2u64) == 9u64\n    assert c.get() == 2u64\n    assert std.cell.Cell.into_inner<u64>(move c) == 2u64\n}\n"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "formats",
+  "slug": "config_toml_bool_sources",
+  "title": "Read typed TOML settings and boolean switch spellings",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "config",
+    "toml",
+    "typed"
+  ],
+  "prompt": "Using `pkg/config`, write `toml_typed_settings(text)` with `parse_toml_config` and `Snapshot.require<T>` to read a required boolean, nested port, and nested host, returning `None` on any config error. Test nested TOML tables, missing keys, invalid types, and `config.parse_bool` case-insensitive switches.",
+  "body": "pub fn toml_typed_settings(text: str) -> Option<(bool, u64, str)> {\n    try {\n        let snap: config.Snapshot = config.parse_toml_config(text, \"app.toml\")?\n        let debug: bool = snap.require<bool>(\"debug\")?\n        let port: u64 = snap.require<u64>(\"db.port\")?\n        let host: str = snap.require<str>(\"db.host\")?\n        Option.Some((debug, port, host))\n    } catch {\n        config.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"debug = true\\n[db]\\nhost = 'db.local'\\nport = 5432\\n\"\n    let got = toml_typed_settings(text) ?? (false, 0u64, \"\")\n    let yes = config.parse_bool(\"YES\") ?? false\n    let off = config.parse_bool(\"off\")\n    if got == (true, 5432u64, \"db.local\") && yes && off is .None { 0u8 } else { 1u8 }\n}\n\ntest \"nested TOML tables flatten into typed required values\" {\n    let text = \"debug = true\\n[db]\\nhost = 'db.local'\\nport = 5432\\n\"\n    assert toml_typed_settings(text) == Option.Some((true, 5432u64, \"db.local\"))\n}\n\ntest \"missing keys and invalid value types return none\" {\n    assert toml_typed_settings(\"debug = true\\n\") is .None\n    assert toml_typed_settings(\"debug = true\\n[db]\\nhost = 'x'\\nport = 'bad'\\n\") is .None\n    assert toml_typed_settings(\"broken =\") is .None\n}\n\ntest \"boolean switches accept case-insensitive words and digits\" {\n    assert config.parse_bool(\"TRUE\") ?? false\n    assert !(config.parse_bool(\"nO\") ?? true)\n    assert config.parse_bool(\"1\") ?? false\n    assert !(config.parse_bool(\"0\") ?? true)\n}\n\ntest \"unknown boolean spellings return none\" {\n    assert config.parse_bool(\"on\") is .None\n    assert config.parse_bool(\"2\") is .None\n    assert config.parse_bool(\" true\") is .None\n    assert config.parse_bool(\"\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"config\", source: .Blood, caps: [.Env, .Fs] }]"
+}

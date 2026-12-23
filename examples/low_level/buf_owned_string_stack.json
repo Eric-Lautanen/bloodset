@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "buf_owned_string_stack",
+  "title": "Move owned strings through a std.buf stack",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "strings",
+    "stack"
+  ],
+  "prompt": "Using `std.buf.new<str>`, `push`, `pop`, `len`, and `clear`, write `undo_stack(labels)` that pushes owned copies of labels, pops the last two, pushes a merged label, records the length, pops the merged label, clears the buffer, and returns the popped labels plus lengths before and after clear. Test the returned order and lengths, and a two-label stack.",
+  "body": "pub fn undo_stack(labels: [str]) -> (Vec<str>, u64, u64) {\n    let stack = std.buf.new<str>()\n    for label in labels {\n        stack.push(label.clone())\n    }\n    let first = stack.pop()\n    let second = stack.pop()\n    stack.push(\"merged\")\n    let before_clear = stack.len()\n    let top = stack.pop()\n    stack.clear()\n    let after_clear = stack.len()\n    let results: Vec<str> = []\n    results.push(move first)\n    results.push(move second)\n    results.push(move top)\n    (results, before_clear, after_clear)\n}\n\npub fn main() -> u8 {\n    let got = undo_stack([\"open\", \"edit\", \"save\"])\n    if got.0 == [\"save\", \"edit\", \"merged\"] && got.1 == 2u64 && got.2 == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"owned string stack pops in reverse and reuses cleared storage\" {\n    let got = undo_stack([\"open\", \"edit\", \"save\"])\n    assert got.0 == [\"save\", \"edit\", \"merged\"]\n    assert got.1 == 2u64\n    assert got.2 == 0u64\n}\n\ntest \"a two-label stack pushes merged above the remaining label\" {\n    let got = undo_stack([\"a\", \"b\"])\n    assert got.0 == [\"b\", \"a\", \"merged\"]\n    assert got.1 == 1u64\n    assert got.2 == 0u64\n}\n\ntest \"pop moves the last owned string out of the buffer\" {\n    let stack = std.buf.new<str>()\n    stack.push(\"first\")\n    stack.push(\"second\")\n    let top = stack.pop()\n    assert top == \"second\"\n    assert stack.len() == 1u64\n    assert stack.pop() == \"first\"\n    assert stack.len() == 0u64\n}\n"
+}

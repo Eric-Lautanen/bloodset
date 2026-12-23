@@ -1,0 +1,16 @@
+{
+  "category": "formats",
+  "slug": "csv_comment_stream",
+  "title": "Skip comment lines while streaming CSV records",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "csv",
+    "streaming",
+    "comments"
+  ],
+  "prompt": "Using `csv.StreamReader` and `StreamReader.skip_comments`, write `count_rows_with_comments(text)` that skips physical lines starting with `#`, counts the remaining CSV records, and returns `None` on a CSV error. Test comments with quotes, a quoted field containing `#`, a final comment without a newline, and an unclosed quote.",
+  "body": "pub fn count_rows_with_comments(text: str) -> Option<u64> {\n    let data = std.bytes.of_str(text)\n    let reader = csv.StreamReader.new(csv.Options.rfc4180())\n    try {\n        reader.feed(data.view_of())\n        reader.finish()\n        let rec = csv.OwnedRecord.new()\n        let rows = 0u64\n        loop {\n            if !reader.skip_comments('#') { break }\n            match reader.next_record(mut rec)? {\n                .Row { .. } => rows += 1u64,\n                .NeedMore => break,\n                .Eof => break,\n            }\n        }\n        Option.Some(rows)\n    } catch {\n        csv.Error.UnclosedQuote { .. } => Option.None,\n        csv.Error.BareQuote { .. } => Option.None,\n        csv.Error.TrailingAfterQuote { .. } => Option.None,\n        csv.Error.FieldTooLarge { .. } => Option.None,\n        csv.Error.TooManyFields { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"# ignored\\nname,role\\nada,eng\\n# gap\\nlin,ops\\n\"\n    let rows = count_rows_with_comments(text) ?? 0u64\n    if rows == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"comment lines disappear while quoted fields keep a hash\" {\n    let text = \"# it's ignored\\nname,note\\nada,#1\\n\"\n    assert count_rows_with_comments(text) == Option.Some(2u64)\n}\n\ntest \"a trailing comment without a newline still skips cleanly\" {\n    let text = \"a,b\\n1,2\\n# tail\"\n    assert count_rows_with_comments(text) == Option.Some(2u64)\n}\n\ntest \"an unclosed quote reports no row count\" {\n    assert count_rows_with_comments(\"a,b\\n\\\"open\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"csv\", source: .Blood }]"
+}

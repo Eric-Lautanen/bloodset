@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "longest_common_substring_len",
+  "title": "Longest common substring length",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic_programming",
+    "strings"
+  ],
+  "prompt": "Write `longest_common_substring_len(a: str, b: str) -> u64` using two-row dynamic programming that resets the run length on mismatches. Test contiguous overlap, repeated letters, disjoint strings, and empty input.",
+  "body": "pub fn longest_common_substring_len(a: str, b: str) -> u64 {\n    if a.len == 0u64 || b.len == 0u64 {\n        return 0u64\n    }\n    let previous: Vec<u64> = Vec.with_capacity(b.len + 1u64)\n    let zero = 0u64\n    while zero <= b.len {\n        previous.push(0u64)\n        zero += 1u64\n    }\n    let best = 0u64\n    let i = 0u64\n    while i < a.len {\n        let current: Vec<u64> = Vec.with_capacity(b.len + 1u64)\n        current.push(0u64)\n        let j = 1u64\n        while j <= b.len {\n            if a.byte(i) == b.byte(j - 1u64) {\n                let run = previous[j - 1u64] + 1u64\n                if run > best {\n                    best = run\n                }\n                current.push(run)\n            } else {\n                current.push(0u64)\n            }\n            j += 1u64\n        }\n        previous.clear()\n        for value in current {\n            previous.push(value)\n        }\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    if longest_common_substring_len(\"abcdefg\", \"zbcdfg\") == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"finds the longest contiguous overlap\" {\n    assert longest_common_substring_len(\"abcdefg\", \"zbcdfg\") == 3u64\n}\n\ntest \"handles repeated letters\" {\n    assert longest_common_substring_len(\"banana\", \"ananas\") == 5u64\n}\n\ntest \"returns zero for disjoint or empty input\" {\n    assert longest_common_substring_len(\"abc\", \"xyz\") == 0u64\n    assert longest_common_substring_len(\"\", \"abc\") == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

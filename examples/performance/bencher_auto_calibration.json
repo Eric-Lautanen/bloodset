@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "bencher_auto_calibration",
+  "title": "Bounded auto-calibration batch in Bencher",
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bencher",
+    "calibration"
+  ],
+  "prompt": "Write `auto_probe(target_ns: u64, max_iters: u64) -> (std.perf.BenchReport, u64)` that runs a one-sample `Bencher` with `fixed_batch_iters: Option.None`, and counts loop steps. Test that a tiny target stays within the max iteration cap, and that a huge target with `max_iters == 4` stops with exactly four measured iterations.",
+  "body": "pub fn auto_probe(target_ns: u64, max_iters: u64) -> (std.perf.BenchReport, u64) {\n    let cfg = std.perf.BenchConfig {\n        target_batch_ns: target_ns,\n        warmup_batches: 0u64,\n        samples: 1u64,\n        max_batch_iters: max_iters,\n        fixed_batch_iters: Option.None,\n        bytes_per_iter: Option.None,\n    }\n    let b = std.perf.Bencher.with_config(\"auto_sum\", cfg)\n    let steps = 0u64\n    let acc = 0u64\n    while b.step() {\n        steps += 1u64\n        acc += steps\n    }\n    let _ = acc\n    (b.finish(), steps)\n}\n\npub fn main() -> u8 {\n    let (report, steps) = auto_probe(1000u64, 32u64)\n    if report.stats.samples == 1u64 && report.stats.total_iters >= 1u64\n        && report.stats.total_iters <= 32u64 && steps >= report.stats.total_iters {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"small target calibrates within the iteration cap\" {\n    let (report, steps) = auto_probe(1000u64, 32u64)\n    assert report.name == \"auto_sum\"\n    assert report.stats.samples == 1u64\n    assert report.stats.total_iters >= 1u64\n    assert report.stats.total_iters <= 32u64\n    assert steps >= report.stats.total_iters\n}\n\ntest \"huge target stops at the configured maximum batch\" {\n    let (report, steps) = auto_probe(std.u64.MAX, 4u64)\n    assert report.stats.samples == 1u64\n    assert report.stats.total_iters == 4u64\n    assert steps > report.stats.total_iters\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

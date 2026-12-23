@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "damerau_typo_threshold",
+  "title": "Rank typo candidates with capped edit distance",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "edit_distance",
+    "damerau",
+    "std.text"
+  ],
+  "prompt": "Using `std.text.damerau_levenshtein(a, b, cap)`, write `typo_distance(a, b, cap)` that returns the edit distance when it does not exceed `cap`, and `is_typo(a, b, cap) -> bool`. Count adjacent transpositions as one edit. Call both from `main` and test identical words, insertions, a transposition, a cap that is too small, and empty text.",
+  "body": "pub fn typo_distance(a: str, b: str, cap: u64) -> Option<u64> {\n    std.text.damerau_levenshtein(a, b, cap)\n}\n\npub fn is_typo(a: str, b: str, cap: u64) -> bool {\n    typo_distance(a, b, cap) is .Some\n}\n\npub fn main() -> u8 {\n    let close = typo_distance(\"ca\", \"ac\", 1u64)\n    let far = typo_distance(\"kitten\", \"sitting\", 2u64)\n    if close == Option.Some(1u64)\n        && is_typo(\"form\", \"from\", 1u64)\n        && far is .None\n        && typo_distance(\"same\", \"same\", 0u64) == Option.Some(0u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"adjacent swaps cost one edit\" {\n    assert typo_distance(\"ca\", \"ac\", 1u64) == Option.Some(1u64)\n    assert typo_distance(\"form\", \"from\", 1u64) == Option.Some(1u64)\n    assert is_typo(\"blood\", \"bolod\", 1u64)\n}\n\ntest \"insertions and deletions count toward the cap\" {\n    assert typo_distance(\"kitten\", \"sitting\", 3u64) == Option.Some(3u64)\n    assert typo_distance(\"abc\", \"ab\", 1u64) == Option.Some(1u64)\n    assert typo_distance(\"abc\", \"ab\", 0u64) is .None\n}\n\ntest \"identical and empty strings have zero distance\" {\n    assert typo_distance(\"\", \"\", 0u64) == Option.Some(0u64)\n    assert typo_distance(\"\", \"a\", 1u64) == Option.Some(1u64)\n    assert typo_distance(\"same\", \"same\", 0u64) == Option.Some(0u64)\n    assert !is_typo(\"same\", \"other\", 2u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

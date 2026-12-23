@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "channel_close_drain_drop_order",
+  "title": "Drop queued channel items in FIFO order with close_drain",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "channel",
+    "cleanup"
+  ],
+  "prompt": "Use `Channel.new`, `Channel.try_send`, and `Channel.close_drain`: write `close_drain_order(values: Vec<u64>) -> Vec<u64>` that queues every value, consumes the channel with `close_drain`, records each dropped item through the callback, and returns them in drop order. Test FIFO order and an empty channel.",
+  "body": "pub fn close_drain_order(values: Vec<u64>) -> Vec<u64> {\n    let ch = std.sync.Channel.new<u64>(8u64)\n    for value in values {\n        let _ = ch.try_send(value)\n    }\n    let drained: Vec<u64> = []\n    std.sync.Channel.close_drain<u64>(move ch) { move item =>\n        drained.push(item)\n    }\n    drained\n}\n\npub fn main() -> u8 {\n    let values: Vec<u64> = [4u64, 1u64, 7u64]\n    if close_drain_order(values) == [4u64, 1u64, 7u64] { 0u8 } else { 1u8 }\n}\n\ntest \"close_drain drops queued items in FIFO order\" {\n    let values: Vec<u64> = [4u64, 1u64, 7u64]\n    assert close_drain_order(values) == [4u64, 1u64, 7u64]\n}\n\ntest \"close_drain visits no items on an empty channel\" {\n    let values: Vec<u64> = []\n    assert close_drain_order(values).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

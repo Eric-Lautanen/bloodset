@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_draw_typed_roundtrip",
+  "title": "Record and replay typed Tape.draw values",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "std.Draw", "replay"],
+  "prompt": "Write `typed_roundtrip(seed)` that draws a `u64`, a `bool`, and a `u8` with `Tape.draw` on `std.tape.fresh(seed)`, then replays the recorded draws with `std.Tape.replaying_strict` and draws the same types. Return the three recorded values plus whether replay matched and ended exact.",
+  "body": "pub fn typed_roundtrip(seed: u64) -> (u64, bool, u8, bool) {\n    let rec: std.Tape = std.tape.fresh(seed)\n    let a: u64 = rec.draw<u64>()\n    let b: bool = rec.draw<bool>()\n    let c: u8 = rec.draw<u8>()\n    let draws = std.Tape.used_draws(rec)\n    let replay: std.Tape = std.Tape.replaying_strict(draws)\n    let a2: u64 = replay.draw<u64>()\n    let b2: bool = replay.draw<bool>()\n    let c2: u8 = replay.draw<u8>()\n    let exact: bool = std.tape.check_exact(replay) is Option.None\n    let same: bool = a2 == a && b2 == b && c2 == c && exact\n    (a, b, c, same)\n}\n\npub fn main() -> u8 {\n    let result = typed_roundtrip(7u64)\n    if result.3 { 0u8 } else { 1u8 }\n}\n\ntest \"recorded typed draws replay with the same values\" {\n    let first = typed_roundtrip(7u64)\n    let second = typed_roundtrip(7u64)\n    assert first == second\n    assert first.3\n}\n\ntest \"typed draws replay for boundary seeds\" {\n    assert typed_roundtrip(0u64).3\n    assert typed_roundtrip(42u64).3\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

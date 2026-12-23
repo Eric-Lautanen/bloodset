@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "cell_permission_bits",
+  "title": "Grant, revoke, and toggle permission bits in a Cell",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "std.cell",
+    "cell",
+    "bitmask"
+  ],
+  "prompt": "Using `std.cell.Cell<u32>` with `get`, `replace`, and `into_inner`, write `grant`, `revoke`, `toggle`, and `has` helpers for read/write/execute permission bits. Test granting two bits, revoking one, toggling execute, checking membership, and consuming the final mask.",
+  "body": "priv const PERM_READ: u32 = 1u32\npriv const PERM_WRITE: u32 = 2u32\npriv const PERM_EXEC: u32 = 4u32\n\npub fn grant(c: std.cell.Cell<u32>, bits: u32) -> u32 {\n    let old = c.get()\n    let _ = c.replace(old | bits)\n    old\n}\n\npub fn revoke(c: std.cell.Cell<u32>, bits: u32) -> u32 {\n    let old = c.get()\n    let _ = c.replace(old & ~bits)\n    old\n}\n\npub fn toggle(c: std.cell.Cell<u32>, bits: u32) {\n    let old = c.get()\n    let _ = c.replace(old ^ bits)\n}\n\npub fn has(c: std.cell.Cell<u32>, bits: u32) -> bool {\n    (c.get() & bits) == bits\n}\n\npub fn main() -> u8 {\n    let perms = std.cell.Cell.new<u32>(0u32)\n    let first_old = grant(perms, PERM_READ | PERM_WRITE)\n    let granted = has(perms, PERM_READ) && has(perms, PERM_WRITE) && !has(perms, PERM_EXEC)\n    let revoked_old = revoke(perms, PERM_READ)\n    toggle(perms, PERM_EXEC)\n    let final_mask = std.cell.Cell.into_inner<u32>(move perms)\n    if first_old == 0u32 && granted && revoked_old == 3u32 && final_mask == 6u32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"grant and revoke return the previous mask\" {\n    let perms = std.cell.Cell.new<u32>(0u32)\n    assert grant(perms, PERM_READ | PERM_WRITE) == 0u32\n    assert has(perms, PERM_READ | PERM_WRITE)\n    assert revoke(perms, PERM_READ) == 3u32\n    assert !has(perms, PERM_READ)\n    assert has(perms, PERM_WRITE)\n    assert std.cell.Cell.into_inner<u32>(move perms) == 2u32\n}\n\ntest \"toggle flips bits without changing the others\" {\n    let perms = std.cell.Cell.new<u32>(PERM_WRITE)\n    toggle(perms, PERM_EXEC)\n    assert has(perms, PERM_WRITE) && has(perms, PERM_EXEC)\n    toggle(perms, PERM_WRITE)\n    assert !has(perms, PERM_WRITE) && has(perms, PERM_EXEC)\n}\n"
+}

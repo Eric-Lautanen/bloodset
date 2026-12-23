@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f64_logistic_curve",
+  "title": "Evaluate stable sigmoid and logit curves in f64",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f64",
+    "logistic",
+    "probability"
+  ],
+  "prompt": "Use `std.f64.exp`, `std.f64.ln`, and `std.f64.log1p`: write `sigmoid_f64(x)` with a branch that keeps large positive and negative inputs finite, and `logit_f64(p)` returning `Option<f64>` for probabilities strictly between zero and one. Test symmetry, saturation, the midpoint, invalid probabilities, and a round trip through both functions.",
+  "body": "pub fn sigmoid_f64(x: f64) -> f64 {\n    if x >= 0.0f64 {\n        let decay = std.f64.exp(-x)\n        1.0f64 / (1.0f64 + decay)\n    } else {\n        let grow = std.f64.exp(x)\n        grow / (1.0f64 + grow)\n    }\n}\n\npub fn logit_f64(p: f64) -> Option<f64> {\n    if !(p > 0.0f64) || !(p < 1.0f64) { return Option.None }\n    Option.Some(std.f64.ln(p) - std.f64.log1p(-p))\n}\n\npub fn main() -> u8 {\n    let tol: f64 = 0.000000001\n    let mid = sigmoid_f64(0.0f64)\n    let round = logit_f64(sigmoid_f64(1.25f64))\n    let round_ok = match round { .Some(value) => (value - 1.25f64).abs() < tol, .None => false }\n    if (mid - 0.5f64).abs() < tol && round_ok && logit_f64(0.0f64) is .None && logit_f64(1.0f64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"sigmoid is symmetric and saturates without inf or NaN\" {\n    let tol: f64 = 0.0000001\n    assert (sigmoid_f64(0.0f64) - 0.5f64).abs() < tol\n    assert (sigmoid_f64(2.0f64) + sigmoid_f64(-2.0f64) - 1.0f64).abs() < tol\n    assert std.f64.is_finite(sigmoid_f64(1000.0f64))\n    assert std.f64.is_finite(sigmoid_f64(-1000.0f64))\n    assert (sigmoid_f64(1000.0f64) - 1.0f64).abs() < tol\n    assert sigmoid_f64(-1000.0f64).abs() < tol\n}\n\ntest \"logit inverts sigmoid and rejects boundary probabilities\" {\n    let tol: f64 = 0.000000001\n    assert logit_f64(0.0f64) is .None\n    assert logit_f64(1.0f64) is .None\n    assert logit_f64(-0.1f64) is .None\n    let zero = logit_f64(0.5f64)\n    assert match zero { .Some(value) => value.abs() < tol, .None => false }\n    let quarter = logit_f64(0.25f64)\n    assert match quarter { .Some(value) => (value + 1.0986122886681098f64).abs() < tol, .None => false }\n    let back = logit_f64(sigmoid_f64(-3.5f64))\n    assert match back { .Some(value) => (value + 3.5f64).abs() < tol, .None => false }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

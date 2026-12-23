@@ -1,0 +1,15 @@
+{
+  "category": "formats",
+  "slug": "semver_prerelease_build_parts",
+  "title": "Parse SemVer pre-release and build identifiers",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "semver",
+    "identifiers"
+  ],
+  "prompt": "Using `pkg/semver`, write `version_parts(input)` returning `(major, minor, patch, has_pre, pre_len, has_build, build_len)` and `identifier_lengths(pre, build)` using `Prerelease.parse` and `BuildMetadata.parse`. Test a tagged release, a plain release, standalone identifiers with leading zeros in build metadata, and invalid inputs.",
+  "body": "pub fn version_parts(input: str) -> Option<(u64, u64, u64, bool, u64, bool, u64)> {\n    try {\n        let v = semver.Version.parse(input)?\n        Option.Some((v.major, v.minor, v.patch, v.is_prerelease(), v.pre.len(), v.has_build(), v.build.len()))\n    } catch {\n        semver.Error { .. } => Option.None,\n    }\n}\n\npub fn identifier_lengths(pre: str, build: str) -> Option<(u64, u64)> {\n    try {\n        let parsed_pre = semver.Prerelease.parse(pre)?\n        let parsed_build = semver.BuildMetadata.parse(build)?\n        Option.Some((parsed_pre.len(), parsed_build.len()))\n    } catch {\n        semver.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let tagged = version_parts(\"1.2.3-alpha.1+build.5\") ?? (0u64, 0u64, 0u64, false, 0u64, false, 0u64)\n    let plain = version_parts(\"2.0.0\") ?? (0u64, 0u64, 0u64, true, 1u64, true, 1u64)\n    let ids = identifier_lengths(\"alpha.1\", \"build.5\") ?? (0u64, 0u64)\n    if tagged.0 == 1u64 && tagged.1 == 2u64 && tagged.2 == 3u64 && tagged.3 && tagged.4 == 7u64 && !plain.3 && ids.0 == 7u64 && ids.1 == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"tagged version exposes pre-release and build lengths\" {\n    match version_parts(\"1.2.3-alpha.1+build.5\") {\n        .Some(v) => {\n            assert v.0 == 1u64 && v.1 == 2u64 && v.2 == 3u64\n            assert v.3 && v.4 == 7u64 && v.5 && v.6 == 7u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"plain release has empty identifiers\" {\n    match version_parts(\"2.0.0\") {\n        .Some(v) => {\n            assert v.0 == 2u64 && v.1 == 0u64 && v.2 == 0u64\n            assert !v.3 && v.4 == 0u64 && !v.5 && v.6 == 0u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"standalone identifier parsers validate separately\" {\n    assert identifier_lengths(\"alpha.1\", \"build.5\") == Option.Some((7u64, 7u64))\n    assert identifier_lengths(\"\", \"01.002\") == Option.Some((0u64, 6u64))\n    assert identifier_lengths(\"01\", \"build\") is .None\n}\n\ntest \"invalid version strings return none\" {\n    assert version_parts(\"1.2\") is .None\n    assert version_parts(\"1.2.3-a_b\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}

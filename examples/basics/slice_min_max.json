@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "slice_min_max",
+  "title": "Find the minimum and maximum of a slice",
+  "difficulty": "beginner",
+  "tags": ["basics", "arrays", "options", "loops"],
+  "prompt": "Write `min_max(values: [u64]) -> Option<(u64, u64)>` that returns the smallest and largest value, or `None` for an empty slice. Test empty, single-element, and mixed slices.",
+  "body": "pub fn min_max(values: [u64]) -> Option<(u64, u64)> {\n    if values.len() == 0u64 {\n        return Option.None\n    }\n    let low = values[0]\n    let high = values[0]\n    for value in values {\n        if value < low { low = value }\n        if value > high { high = value }\n    }\n    Option.Some((low, high))\n}\n\npub fn main() -> u8 {\n    match min_max([9u64, 2u64, 11u64]) {\n        .Some(bounds) => if bounds == (2u64, 11u64) { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"empty slice has no bounds\" {\n    let empty: [u64; 0] = []\n    assert min_max(empty) is .None\n}\n\ntest \"single value is both bounds\" {\n    assert min_max([7u64]) is .Some((7u64, 7u64))\n}\n\ntest \"mixed values report min and max\" {\n    assert min_max([9u64, 2u64, 11u64, 4u64]) is .Some((2u64, 11u64))\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

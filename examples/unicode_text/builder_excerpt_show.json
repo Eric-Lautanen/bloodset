@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "builder_excerpt_show",
+  "title": "Quote a byte-bounded excerpt and append shown values",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "builder",
+    "excerpt",
+    "std.text"
+  ],
+  "prompt": "Using `std.text.Builder` with `push_str`, `push_str_range`, and `push_show`, write `quoted_excerpt(text, from, count, tag)` returning a string with a `> ` prefix, the requested range, ` #`, and the shown `tag`. Also write `reset_written(prefix, tag)` that starts from `prefix`, calls `clear`, and finishes with `fresh` plus the tag. Call both from `main` and test excerpts, clearing, and finishing.",
+  "body": "pub fn quoted_excerpt(text: str, from: u64, count: u64, tag: u64) -> str {\n    let b = std.text.Builder.new()\n    b.push_str(\"> \")\n    b.push_str_range(text, from, count)\n    b.push_str(\" #\")\n    b.push_show(tag)\n    b.finish()\n}\n\npub fn reset_written(prefix: str, tag: u64) -> str {\n    let b = std.text.Builder.from_str(prefix)\n    b.clear()\n    b.push_str(\"fresh\")\n    b.push_show(tag)\n    b.finish()\n}\n\npub fn main() -> u8 {\n    let text = \"aλ€😀\"\n    if quoted_excerpt(text, 1u64, 6u64, 42u64) == \"> λ€ #42\"\n        && quoted_excerpt(text, 0u64, text.len, 0u64) == \"> aλ€😀 #0\"\n        && reset_written(\"old value\", 7u64) == \"fresh7\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"quoted excerpts copy scalar-aligned ranges and show the tag\" {\n    let text = \"abcdef\"\n    assert quoted_excerpt(text, 2u64, 3u64, 9u64) == \"> cde #9\"\n    assert quoted_excerpt(text, 0u64, 0u64, 0u64) == \">  #0\"\n    assert quoted_excerpt(\"λ€\", 0u64, 5u64, 12u64) == \"> λ€ #12\"\n}\n\ntest \"clear discards old content while keeping a usable builder\" {\n    let b = std.text.Builder.from_str(\"discard me\")\n    assert b.len() == 10u64\n    b.clear()\n    assert b.is_empty()\n    b.push_str(\"ok\")\n    b.push_show(true)\n    assert b.to_str() == \"oktrue\"\n    assert reset_written(\"anything\", 5u64) == \"fresh5\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

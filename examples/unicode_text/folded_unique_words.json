@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "folded_unique_words",
+  "title": "Keep one spelling per folded word class",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "casefold",
+    "dedupe",
+    "std.text"
+  ],
+  "prompt": "Using `std.text.eq_fold`, write `folded_unique(words: [str]) -> Vec<str>` that keeps the first spelling of each case-insensitive duplicate, and `contains_folded(words: [str], needle: str) -> bool`. Call both from `main` and test mixed-case duplicates, accented and Greek words, preserving the first spelling, and an empty input.",
+  "body": "pub fn folded_unique(words: [str]) -> Vec<str> {\n    let out: Vec<str> = []\n    for word in words {\n        if !contains_folded(out.view_of(), word) {\n            out.push(word.clone())\n        }\n    }\n    out\n}\n\npub fn contains_folded(words: [str], needle: str) -> bool {\n    for word in words {\n        if std.text.eq_fold(word, needle) {\n            return true\n        }\n    }\n    false\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"Alpha\", \"ALPHA\", \"Café\", \"café\", \"Beta\", \"αλφα\"]\n    let unique = folded_unique(words.view_of())\n    let expected: Vec<str> = [\"Alpha\", \"Café\", \"Beta\", \"αλφα\"]\n    let none: Vec<str> = []\n    if unique == expected\n        && contains_folded(words.view_of(), \"beta\")\n        && !contains_folded(words.view_of(), \"gamma\")\n        && folded_unique(none.view_of()).is_empty() {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"folded_unique keeps the first spelling and removes repeats\" {\n    let words: Vec<str> = [\"Hello\", \"HELLO\", \"World\", \"world\", \"hello\"]\n    let unique = folded_unique(words.view_of())\n    let expected: Vec<str> = [\"Hello\", \"World\"]\n    assert unique == expected\n    assert unique.len() == 2u64\n}\n\ntest \"accented and Greek words fold to the same class\" {\n    let words: Vec<str> = [\"Café\", \"CAFÉ\", \"Σ\", \"σ\"]\n    assert contains_folded(words.view_of(), \"café\")\n    assert contains_folded(words.view_of(), \"Σ\")\n    assert folded_unique(words.view_of()).len() >= 2u64\n    assert !contains_folded(words.view_of(), \"tea\")\n}\n\ntest \"empty input produces an empty result\" {\n    let words: Vec<str> = []\n    assert folded_unique(words.view_of()).is_empty()\n    assert !contains_folded(words.view_of(), \"x\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

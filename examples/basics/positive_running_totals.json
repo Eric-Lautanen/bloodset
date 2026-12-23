@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "positive_running_totals",
+  "title": "Count positive running totals",
+  "difficulty": "beginner",
+  "tags": ["basics", "loops", "signed", "arithmetic"],
+  "prompt": "Write `count_positive_totals(deltas: [i64]) -> u64` that adds each signed delta to a running total and counts how many totals are strictly greater than zero. Test an empty slice, an all-negative sequence, and a mixed sequence.",
+  "body": "pub fn count_positive_totals(deltas: [i64]) -> u64 {\n    let total = 0i64\n    let count = 0u64\n    for delta in deltas {\n        total += delta\n        if total > 0i64 {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if count_positive_totals([10i64, -4i64, -9i64, 3i64]) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"empty deltas have no positive totals\" {\n    let empty: [i64; 0] = []\n    assert count_positive_totals(empty) == 0u64\n}\n\ntest \"all negative deltas stay non-positive\" {\n    assert count_positive_totals([-5i64, 2i64, 2i64, -1i64]) == 0u64\n}\n\ntest \"mixed deltas count each positive running total\" {\n    assert count_positive_totals([3i64, -1i64, 2i64]) == 3u64\n    assert count_positive_totals([10i64, -4i64, -9i64, 3i64]) == 2u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

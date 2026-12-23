@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "word_ladder_steps",
+  "title": "Shortest word ladder length",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "bfs",
+    "strings"
+  ],
+  "prompt": "Write `ladder_length(begin: str, end: str, words: [str]) -> Option<u64>` that returns the number of words in the shortest one-letter transformation chain from `begin` to `end`, using each word at most once. Use BFS with a visited `Set`. Test a classic ladder, no path, equal ends, and unequal lengths.",
+  "body": "priv fn differs_by_one(a: str, b: str) -> bool {\n    if a.len != b.len {\n        return false\n    }\n    let diff = 0u64\n    let i = 0u64\n    while i < a.len {\n        if a.byte(i) != b.byte(i) {\n            diff += 1u64\n            if diff > 1u64 {\n                return false\n            }\n        }\n        i += 1u64\n    }\n    diff == 1u64\n}\n\npub fn ladder_length(begin: str, end: str, words: [str]) -> Option<u64> {\n    if begin.len != end.len {\n        return Option.None\n    }\n    if begin == end {\n        return Option.Some(1u64)\n    }\n    let visited: Set<str> = Set.new()\n    let frontier: Vec<str> = []\n    visited.insert(begin.clone())\n    frontier.push(begin.clone())\n    let steps = 1u64\n    while frontier.len() > 0u64 {\n        let next: Vec<str> = []\n        for current in frontier {\n            for word in words {\n                if differs_by_one(current, word) && !visited.contains(word) {\n                    if word == end {\n                        return Option.Some(steps + 1u64)\n                    }\n                    visited.insert(word.clone())\n                    next.push(word.clone())\n                }\n            }\n        }\n        frontier = next\n        steps += 1u64\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let words: [str; 6] = [\"hot\", \"dot\", \"dog\", \"lot\", \"log\", \"cog\"]\n    if ladder_length(\"hit\", \"cog\", words) == Option.Some(5u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"finds the shortest transformation chain\" {\n    let words: [str; 6] = [\"hot\", \"dot\", \"dog\", \"lot\", \"log\", \"cog\"]\n    assert ladder_length(\"hit\", \"cog\", words) == Option.Some(5u64)\n}\n\ntest \"returns none when no chain connects the words\" {\n    let words: [str; 3] = [\"hot\", \"dot\", \"dog\"]\n    assert ladder_length(\"hit\", \"cog\", words) == Option.None\n}\n\ntest \"equal ends and unequal lengths are handled directly\" {\n    let words: [str; 1] = [\"hot\"]\n    assert ladder_length(\"hit\", \"hit\", words) == Option.Some(1u64)\n    assert ladder_length(\"hit\", \"cogs\", words) == Option.None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

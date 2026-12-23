@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_mark_collection_spans",
+  "title": "Mark collection element spans on a tape",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "spans", "shrinking"],
+  "prompt": "Write `marked_collection(draws)` that replays strict draws, reads a count with `pick(3)`, draws one `uint_span(0, 9)` per element, and calls `Tape.mark(0, start)` after each element. Test that each span covers the element's draw slot, that the record stays exact, and that an empty collection records no spans.",
+  "body": "pub fn marked_collection(draws: Vec<u64>) -> std.Tape {\n    let t: std.Tape = std.Tape.replaying_strict(draws)\n    let count = t.pick(3u64)\n    let i = 0u64\n    while i < count {\n        let start = 1u64 + i\n        let _ = t.uint_span(0u64, 9u64)\n        t.mark(0u64, start)\n        i += 1u64\n    }\n    t\n}\n\npub fn main() -> u8 {\n    let t = marked_collection([2u64, 5u64, 6u64])\n    if t.spans.len() == 2u64 && t.spans[0].start == 1u64 && t.spans[0].end == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"each marked element spans one draw\" {\n    let t = marked_collection([2u64, 5u64, 6u64])\n    assert t.spans.len() == 2u64\n    assert t.spans[0].len_slot == 0u64\n    assert t.spans[0].start == 1u64\n    assert t.spans[0].end == 2u64\n    assert t.spans[1].start == 2u64\n    assert t.spans[1].end == 3u64\n    assert std.tape.check_exact(t) is Option.None\n}\n\ntest \"an empty collection records no spans\" {\n    let t = marked_collection([0u64])\n    assert t.spans.len() == 0u64\n    assert std.Tape.used_draws(t).len() == 1u64\n    assert std.tape.check_exact(t) is Option.None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "longest_bitonic_subsequence",
+  "title": "Longest bitonic subsequence length",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "dynamic_programming",
+    "subsequence"
+  ],
+  "prompt": "Write `longest_bitonic_len(values: [i64]) -> Option<u64>` that returns the longest subsequence first strictly increasing and then strictly decreasing. Combine increasing lengths from the left and decreasing lengths from the right. Test a mountain, monotonic input, and empty input.",
+  "body": "pub fn longest_bitonic_len(values: [i64]) -> Option<u64> {\n    if values.len == 0u64 {\n        return Option.None\n    }\n    let n = values.len\n    let inc: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        let best = 1u64\n        let j = 0u64\n        while j < i {\n            if values[j] < values[i] {\n                let candidate = inc[j] + 1u64\n                if candidate > best { best = candidate }\n            }\n            j += 1u64\n        }\n        inc.push(best)\n        i += 1u64\n    }\n    let dec: Vec<u64> = []\n    let k = n\n    while k > 0u64 {\n        k -= 1u64\n        let best = 1u64\n        let j = k + 1u64\n        while j < n {\n            if values[j] < values[k] {\n                let candidate = dec[n - 1u64 - j] + 1u64\n                if candidate > best { best = candidate }\n            }\n            j += 1u64\n        }\n        dec.push(best)\n    }\n    let longest = 1u64\n    let m = 0u64\n    while m < n {\n        let total = inc[m] + dec[n - 1u64 - m] - 1u64\n        if total > longest {\n            longest = total\n        }\n        m += 1u64\n    }\n    Option.Some(longest)\n}\n\npub fn main() -> u8 {\n    let values: [i64; 5] = [1i64, 2i64, 3i64, 2i64, 1i64]\n    if longest_bitonic_len(values) == Option.Some(5u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a symmetric mountain uses every peak\" {\n    let values: [i64; 5] = [1i64, 2i64, 3i64, 2i64, 1i64]\n    assert longest_bitonic_len(values) == Option.Some(5u64)\n}\n\ntest \"monotonic inputs stay fully increasing or decreasing\" {\n    let up: [i64; 4] = [1i64, 2i64, 3i64, 4i64]\n    let down: [i64; 4] = [4i64, 3i64, 2i64, 1i64]\n    assert longest_bitonic_len(up) == Option.Some(4u64)\n    assert longest_bitonic_len(down) == Option.Some(4u64)\n}\n\ntest \"empty input has no bitonic subsequence\" {\n    let empty: Vec<i64> = []\n    assert longest_bitonic_len(empty.view_of()) == Option.None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

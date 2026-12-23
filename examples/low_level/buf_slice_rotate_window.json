@@ -1,0 +1,14 @@
+{
+  "category": "low_level",
+  "slug": "buf_slice_rotate_window",
+  "title": "Rotate a byte window inside a std.buf",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "slice",
+    "rotate"
+  ],
+  "prompt": "Using `std.buf.slice_u8_mut`, `std.buf.slice_u8`, and `std.slice.rotate`, write `rotate_window(mut b, start, mid, end)` that rotates `b[start..end]` around `mid`, and `window_sum(b, start, end)` that sums bytes in that read-only window. Test a middle window, a full-buffer rotation, unchanged bytes outside the window, and the empty window sum.",
+  "body": "pub fn rotate_window(mut b: buf<u8>, start: u64, mid: u64, end: u64) {\n    let window = std.buf.slice_u8_mut(mut b, start, end)\n    std.slice.rotate<u8>(mut window, 0u64, mid - start, end - start)\n}\n\npub fn window_sum(b: buf<u8>, start: u64, end: u64) -> u64 {\n    let part = std.buf.slice_u8(b, start, end)\n    let total = 0u64\n    for value in part {\n        total += value.to_u64()\n    }\n    total\n}\n\npriv fn letters() -> buf<u8> {\n    let b = std.buf.new<u8>()\n    std.buf.reserve<u8>(mut b, 6u64)\n    std.buf.copy_from_str(mut b, 0u64, \"abcdef\", 0u64, 6u64)\n    b\n}\n\npub fn main() -> u8 {\n    let b = letters()\n    let total = window_sum(b, 1u64, 5u64)\n    rotate_window(mut b, 1u64, 3u64, 5u64)\n    if total == 398u64\n        && b.get(0u64) == 'a'\n        && b.get(1u64) == 'd'\n        && b.get(2u64) == 'e'\n        && b.get(3u64) == 'b'\n        && b.get(4u64) == 'c'\n        && b.get(5u64) == 'f' {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"rotating a middle window keeps outside bytes and byte sum\" {\n    let b = letters()\n    assert window_sum(b, 1u64, 5u64) == 398u64\n    rotate_window(mut b, 1u64, 3u64, 5u64)\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"adebcf\"\n    assert b.get(0u64) == 'a' && b.get(5u64) == 'f'\n    assert window_sum(b, 1u64, 5u64) == 398u64\n}\n\ntest \"rotating the full buffer and a zero-length window work\" {\n    let b = letters()\n    rotate_window(mut b, 0u64, 2u64, 6u64)\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"cdefab\"\n    rotate_window(mut b, 2u64, 2u64, 4u64)\n    assert std.bytes.to_str(std.buf.view_of(b))? == \"cdefab\"\n    assert window_sum(b, 2u64, 2u64) == 0u64\n}\n"
+}

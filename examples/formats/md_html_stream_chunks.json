@@ -1,0 +1,16 @@
+{
+  "category": "formats",
+  "slug": "md_html_stream_chunks",
+  "title": "Stream Markdown HTML through HtmlStream at UTF-8 boundaries",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "markdown",
+    "html",
+    "streaming"
+  ],
+  "prompt": "Using `md.HtmlStream`, write `render_html_in_chunks(src, chunk_size)` that feeds Markdown in chunks without cutting a UTF-8 scalar, finishes the stream, and returns HTML. Test zero chunk size, every small chunk size on a document with headings, code fences, and Japanese text, and empty input against `md.to_html_with`.",
+  "body": "priv fn next_chunk_end(src: str, at: u64, chunk_size: u64) -> u64 {\n    if src.len() - at <= chunk_size { return src.len() }\n    let cut = src.floor_char_boundary(at + chunk_size)\n    if cut > at { return cut }\n    let next = at + 1u64\n    let end = next\n    while end < src.len() && !src.is_char_boundary(end) {\n        end += 1u64\n    }\n    end\n}\n\npub fn render_html_in_chunks(src: str, chunk_size: u64) -> str {\n    let stream = md.HtmlStream.new(md.Options.plain())\n    let out = std.bytes.Bytes.new()\n    if chunk_size == 0u64 {\n        out.push_str(stream.render(src))\n    } else {\n        let at = 0u64\n        while at < src.len() {\n            let end = next_chunk_end(src, at, chunk_size)\n            out.push_str(stream.render(src[at..end]))\n            at = end\n        }\n    }\n    out.push_str(stream.finish())\n    std.bytes.Bytes.into_str_lossy(move out)\n}\n\npub fn main() -> u8 {\n    let src = \"# Demo\\n\\nText with **bold** and 日本語.\\n\"\n    let want = md.to_html_with(src, md.Options.plain())\n    if render_html_in_chunks(src, 0u64) == want && render_html_in_chunks(src, 3u64) == want { 0u8 } else { 1u8 }\n}\n\ntest \"every one-byte chunk matches whole-document HTML\" {\n    let src = \"## 日本語\\n\\n- one\\n- two\\n\\n```rust\\nlet x = 1;\\n```\\n\\nCafé **ok**\\n\"\n    let want = md.to_html_with(src, md.Options.plain())\n    for size in 1..=src.len() {\n        assert render_html_in_chunks(src, size) == want\n    }\n}\n\ntest \"zero chunk size renders the whole document\" {\n    let src = \"# Title\\n\\nParagraph\\n\"\n    assert render_html_in_chunks(src, 0u64) == md.to_html_with(src, md.Options.plain())\n}\n\ntest \"empty input produces empty HTML\" {\n    assert render_html_in_chunks(\"\", 4u64) == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

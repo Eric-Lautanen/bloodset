@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_text_roundtrip",
+  "title": "Record and replay Tape.ascii, utf8, and bytes draws",
+  "difficulty": "intermediate",
+  "tags": ["generative_testing", "tape", "strings", "bytes"],
+  "prompt": "Write `text_roundtrip(seed)` that builds an ASCII string with `Tape.ascii(3)`, a UTF-8 string with `Tape.utf8(3)`, and a byte vector with `Tape.bytes(3)` on `std.tape.fresh(seed)`, then replays them with `std.Tape.replaying_strict`. Return the three recorded values plus whether replay matched and ended exact. Test printable ASCII, UTF-8 scalar bounds, and deterministic recording.",
+  "body": "pub fn text_roundtrip(seed: u64) -> (str, str, Vec<u8>, bool) {\n    let rec: std.Tape = std.tape.fresh(seed)\n    let ascii: str = rec.ascii(3u64)\n    let text: str = rec.utf8(3u64)\n    let raw: Vec<u8> = rec.bytes(3u64)\n    let draws = std.Tape.used_draws(rec)\n    let replay: std.Tape = std.Tape.replaying_strict(draws)\n    let ascii2: str = replay.ascii(3u64)\n    let text2: str = replay.utf8(3u64)\n    let raw2: Vec<u8> = replay.bytes(3u64)\n    let exact: bool = std.tape.check_exact(replay) is Option.None\n    let same: bool = ascii2 == ascii && text2 == text && raw2 == raw\n    (ascii, text, raw, same && exact)\n}\n\npub fn main() -> u8 {\n    let result = text_roundtrip(7u64)\n    if result.3 && result.2.len() <= 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"ascii, utf8, and byte draws replay exactly\" {\n    let result = text_roundtrip(7u64)\n    assert result.3\n    assert result.2.len() <= 3u64\n    for i in 0..result.0.len() {\n        assert result.0.byte(i) >= 32u8 && result.0.byte(i) <= 126u8\n    }\n    assert std.text.char_count(result.1) <= 3u64\n}\n\ntest \"the same seed records the same text and bytes\" {\n    let first = text_roundtrip(15u64)\n    let second = text_roundtrip(15u64)\n    assert first.0 == second.0\n    assert first.1 == second.1\n    assert first.2 == second.2\n    assert first.3 && second.3\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

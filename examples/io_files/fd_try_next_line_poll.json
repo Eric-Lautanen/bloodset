@@ -1,0 +1,16 @@
+{
+  "category": "io_files",
+  "slug": "fd_try_next_line_poll",
+  "title": "Read raw lines with FdLineReader.try_next_line_bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "lines",
+    "nonblocking",
+    "memfs"
+  ],
+  "prompt": "Using `std.io.FdLineReader.try_next_line_bytes` and `std.io.LineRead`, write `poll_raw_lines(path, limit)` that collects lines until `Eof` and keeps raw bytes intact. Under `provide { std.sys.MemFs }`, test CRLF endings, a final line without a newline, invalid UTF-8 bytes, an empty file, and a line over the limit failing `TooLong`.",
+  "body": "pub fn poll_raw_lines(path: str, limit: u64) -> Vec<Vec<u8>> needs { std.sys.Fs } fails { std.sys.IoError, std.io.TooLong } {\n    let fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?\n    let reader = std.io.FdLineReader.new(move fd, path, std.io.Options.bounded(limit))\n    defer std.io.FdLineReader.close_quiet(move reader)\n    let lines: Vec<Vec<u8>> = []\n    loop {\n        match reader.try_next_line_bytes()? {\n            .Line { bytes } => lines.push(bytes),\n            .NeedMore => break,\n            .Eof => break,\n        }\n    }\n    lines\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/lines.txt\", \"one\\r\\n\\nlast\")?\n            let got = poll_raw_lines(\"/lines.txt\", 16u64)?\n            got.len() == 3u64 && got[0u64].len() == 3u64 && got[1u64].len() == 0u64 && got[2u64].len() == 4u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"CRLF, blank lines, and an unterminated final line arrive\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/lines.txt\", \"one\\r\\n\\nlast\")?\n        let got = poll_raw_lines(\"/lines.txt\", 16u64)?\n        assert got.len() == 3u64\n        assert std.bytes.eq(got[0u64].view_of(), [111u8, 110u8, 101u8])\n        assert got[1u64].len() == 0u64\n        assert std.bytes.eq(got[2u64].view_of(), [108u8, 97u8, 115u8, 116u8])\n    }\n}\n\ntest \"invalid UTF-8 bytes stay untouched\" {\n    provide { std.sys.MemFs } {\n        let data: Vec<u8> = [0xFFu8, 65u8, 10u8]\n        std.sys.Fs.write(\"/raw.bin\", data)?\n        let got = poll_raw_lines(\"/raw.bin\", 8u64)?\n        assert got.len() == 1u64\n        assert std.bytes.eq(got[0u64].view_of(), [0xFFu8, 65u8])\n    }\n}\n\ntest \"empty files return no lines and long lines fail closed\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        assert poll_raw_lines(\"/empty.txt\", 4u64)?.len() == 0u64\n        std.sys.write_text(\"/long.txt\", \"abcde\\n\")?\n        let over = try {\n            let _ = poll_raw_lines(\"/long.txt\", 4u64)?\n            false\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.io.TooLong { max: 4u64 } => true,\n            std.io.TooLong { .. } => false,\n        }\n        assert over\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

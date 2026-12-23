@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "builder_capacity_reuse",
+  "title": "Reuse a Builder across two formatted labels",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "builder",
+    "capacity",
+    "std.text"
+  ],
+  "prompt": "Using `std.text.Builder` with `with_capacity`, `reserve`, `push_str`, `push_byte`, `push_u64`, `clear`, and `capacity`, write `two_labels(name, count)` that builds `name#count`, records the capacity, clears the builder, and finishes with `reset: count`. Return the final label and whether capacity was kept. Call it from `main` and test formatting, byte inspection, and capacity retention.",
+  "body": "pub fn two_labels(name: str, count: u64) -> (str, bool) {\n    let b = std.text.Builder.with_capacity(16u64)\n    b.push_str(name)\n    b.push_byte(35u8)\n    b.push_u64(count)\n    b.reserve(4u64)\n    let before = b.capacity()\n    b.clear()\n    b.push_str(\"reset:\")\n    b.push_u64(count)\n    let kept = b.capacity() >= before\n    (b.finish(), kept)\n}\n\npub fn main() -> u8 {\n    let result = two_labels(\"batch\", 12u64)\n    if result == (\"reset:12\", true)\n        && two_labels(\"\", 0u64) == (\"reset:0\", true) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"builder formats a label and clears before reset text\" {\n    let b = std.text.Builder.with_capacity(8u64)\n    b.push_str(\"row\")\n    b.push_byte(35u8)\n    b.push_u64(7u64)\n    assert b.to_str() == \"row#7\"\n    assert b.byte(3u64) == 35u8\n    let before = b.capacity()\n    b.clear()\n    assert b.is_empty()\n    b.push_str(\"ok\")\n    assert b.capacity() >= before\n    assert b.view_of().len() == 2u64\n}\n\ntest \"two_labels keeps capacity after clear\" {\n    let (label, kept) = two_labels(\"unit\", 99u64)\n    assert label == \"reset:99\"\n    assert kept\n    let (empty, kept_empty) = two_labels(\"\", 0u64)\n    assert empty == \"reset:0\"\n    assert kept_empty\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,11 @@
+{
+  "category": "basics",
+  "slug": "perfect_number_check",
+  "title": "Check perfect numbers by divisor sum",
+  "difficulty": "intermediate",
+  "tags": ["basics", "loops", "divisors", "arithmetic"],
+  "prompt": "Write `is_perfect(n: u64) -> bool` that adds every proper divisor of `n` and checks whether the sum equals `n`. Test 6 and 28 as perfect, and 1 and 12 as not perfect.",
+  "body": "pub fn is_perfect(n: u64) -> bool {\n    if n < 2u64 {\n        return false\n    }\n    let sum = 1u64\n    let d = 2u64\n    while d <= n / d {\n        if n % d == 0u64 {\n            sum += d\n            let other = n / d\n            if other != d {\n                sum += other\n            }\n        }\n        d += 1u64\n    }\n    sum == n\n}\n\npub fn main() -> u8 {\n    if is_perfect(6u64) && is_perfect(28u64) && !is_perfect(12u64) { 0u8 } else { 1u8 }\n}\n\ntest \"6 and 28 equal the sum of their proper divisors\" {\n    assert is_perfect(6u64)\n    assert is_perfect(28u64)\n}\n\ntest \"one and twelve are not perfect numbers\" {\n    assert !is_perfect(1u64)\n    assert !is_perfect(12u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

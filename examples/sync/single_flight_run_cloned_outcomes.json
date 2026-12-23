@@ -1,0 +1,15 @@
+{
+  "category": "sync",
+  "slug": "single_flight_run_cloned_outcomes",
+  "title": "Run keyed work through SingleFlight",
+  "difficulty": "advanced",
+  "tags": [
+    "sync",
+    "single_flight",
+    "concurrency"
+  ],
+  "prompt": "Use `SingleFlight.new`, `SingleFlight.run_cloned`, `SingleFlight.in_flight`, `SingleFlight.share`, and `SingleFlight.release`: write `single_flight_summary(start: u64)` that shares a handle, runs a successful keyed job and a failing keyed job, records the tracked count after both jobs, releases both handles, and returns the success value, error code, and tracked count. Test success, error propagation, and clean release.",
+  "body": "pub fn single_flight_summary(start: u64) -> (u64, u64, u64) {\n    let sf = std.sync.SingleFlight.new<str, u64, u64>()\n    let peer = sf.share()\n    let success: Result<u64, u64> = try {\n        match (sf.run_cloned(\"double\") { .Ok(start * 2u64) })? {\n            .Ok(value) => .Ok(value),\n            .Err(code) => .Err(code),\n        }\n    } catch {\n        std.tasks.Cancelled {} => Result<u64, u64>.Err(0u64),\n    }\n    let failure: Result<u64, u64> = try {\n        match (sf.run_cloned(\"missing\") { .Err(7u64) })? {\n            .Ok(value) => .Ok(value),\n            .Err(code) => .Err(code),\n        }\n    } catch {\n        std.tasks.Cancelled {} => Result<u64, u64>.Err(0u64),\n    }\n    let good = match success {\n        .Ok(value) => value,\n        .Err(_) => 0u64,\n    }\n    let bad = match failure {\n        .Ok(_) => 0u64,\n        .Err(code) => code,\n    }\n    let tracked = sf.in_flight() + peer.in_flight()\n    std.sync.SingleFlight.release<str, u64, u64>(move sf)\n    std.sync.SingleFlight.release<str, u64, u64>(move peer)\n    (good, bad, tracked)\n}\n\npub fn main() -> u8 {\n    if single_flight_summary(21u64) == (42u64, 7u64, 0u64) { 0u8 } else { 1u8 }\n}\n\ntest \"run_cloned returns success and error results and clears tracking\" {\n    let (good, bad, tracked) = single_flight_summary(21u64)\n    assert good == 42u64\n    assert bad == 7u64\n    assert tracked == 0u64\n}\n\ntest \"both shared handles observe zero keys after a job finishes\" {\n    let sf = std.sync.SingleFlight.new<str, u64, u64>()\n    let peer = sf.share()\n    let value: u64 = try {\n        match (sf.run_cloned(\"triple\") { .Ok(14u64) })? {\n            .Ok(result) => result,\n            .Err(_) => 0u64,\n        }\n    } catch {\n        std.tasks.Cancelled {} => 0u64,\n    }\n    assert value == 14u64\n    assert sf.in_flight() == 0u64\n    assert peer.in_flight() == 0u64\n    std.sync.SingleFlight.release<str, u64, u64>(move sf)\n    std.sync.SingleFlight.release<str, u64, u64>(move peer)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

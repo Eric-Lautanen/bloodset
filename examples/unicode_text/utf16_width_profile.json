@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "utf16_width_profile",
+  "title": "Measure decoded UTF-16 text width by cluster",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "utf16",
+    "width",
+    "std.text"
+  ],
+  "prompt": "Using `std.utf16.utf8_to_utf16` and `std.utf16.utf16_to_utf8_strict`, write `roundtrip_widths(text) -> (u64, u64) fails { std.Malformed }` returning the total display width and the width of the first grapheme cluster after encoding to UTF-16 and decoding back. Call it from `main` and test ASCII, combining marks, CJK, emoji, CRLF, and empty text.",
+  "body": "pub fn roundtrip_widths(text: str) -> (u64, u64) fails { std.Malformed } {\n    let units = std.utf16.utf8_to_utf16(text)\n    let decoded = std.utf16.utf16_to_utf8_strict(units.view_of())?\n    let total = std.text.str_width(decoded)\n    let first_end = if decoded.is_empty() {\n        0u64\n    } else {\n        std.text.next_grapheme(decoded, 0u64)\n    }\n    let first: view str = decoded[0u64..first_end]\n    (total, std.text.grapheme_width(first))\n}\n\npub fn main() -> u8 {\n    let ok = try {\n        roundtrip_widths(\"e\\u{301}\\u{4e2d}\\u{1f525}\")? == (5u64, 1u64)\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"combining marks and wide scalars keep their widths after UTF-16\" {\n    assert roundtrip_widths(\"e\\u{301}\")? == (1u64, 1u64)\n    assert roundtrip_widths(\"\\u{4e2d}\")? == (2u64, 2u64)\n    assert roundtrip_widths(\"\\u{1f525}\")? == (2u64, 2u64)\n}\n\ntest \"mixed text reports total and first-cluster widths\" {\n    let text = \"a\\u{4e2d}\\u{1f525}\"\n    assert roundtrip_widths(text)? == (5u64, 1u64)\n    assert roundtrip_widths(\"CR\\r\\nLF\")? == (4u64, 1u64)\n}\n\ntest \"empty and ASCII text round-trip cleanly\" {\n    assert roundtrip_widths(\"\")? == (0u64, 0u64)\n    assert roundtrip_widths(\"blood\")? == (5u64, 1u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

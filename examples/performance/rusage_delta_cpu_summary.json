@@ -1,0 +1,15 @@
+{
+  "category": "performance",
+  "slug": "rusage_delta_cpu_summary",
+  "title": "Summarize RusageDelta CPU and fault totals",
+  "difficulty": "beginner",
+  "tags": [
+    "performance",
+    "std.perf",
+    "rusage"
+  ],
+  "prompt": "Write `cpu_summary(delta: std.perf.RusageDelta) -> (u64, u64, u64, bool)` that totals user plus system nanoseconds, minor plus major page faults, voluntary plus involuntary context switches, and reports whether peak RSS is present. Test a populated delta and a delta without peak RSS.",
+  "body": "pub fn cpu_summary(delta: std.perf.RusageDelta) -> (u64, u64, u64, bool) {\n    let cpu_ns = delta.user_ns + delta.sys_ns\n    let faults = delta.minor_faults + delta.major_faults\n    let switches = delta.voluntary_csw + delta.involuntary_csw\n    (cpu_ns, faults, switches, delta.peak_rss_bytes is Option.Some)\n}\n\npub fn main() -> u8 {\n    let delta = std.perf.RusageDelta {\n        peak_rss_bytes: Option.Some(4096u64),\n        minor_faults: 12u64,\n        major_faults: 1u64,\n        voluntary_csw: 3u64,\n        involuntary_csw: 4u64,\n        user_ns: 700u64,\n        sys_ns: 300u64,\n    }\n    let (cpu, faults, switches, has_rss) = cpu_summary(delta)\n    if cpu == 1000u64 && faults == 13u64 && switches == 7u64 && has_rss {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"cpu and fault totals add both halves\" {\n    let delta = std.perf.RusageDelta {\n        peak_rss_bytes: Option.Some(8192u64),\n        minor_faults: 2u64,\n        major_faults: 3u64,\n        voluntary_csw: 4u64,\n        involuntary_csw: 5u64,\n        user_ns: 120u64,\n        sys_ns: 30u64,\n    }\n    let (cpu, faults, switches, has_rss) = cpu_summary(delta)\n    assert cpu == 150u64\n    assert faults == 5u64\n    assert switches == 9u64\n    assert has_rss\n}\n\ntest \"missing peak rss stays absent\" {\n    let delta = std.perf.RusageDelta {\n        peak_rss_bytes: Option<u64>.None,\n        minor_faults: 0u64,\n        major_faults: 0u64,\n        voluntary_csw: 1u64,\n        involuntary_csw: 0u64,\n        user_ns: 20u64,\n        sys_ns: 30u64,\n    }\n    let (cpu, faults, switches, has_rss) = cpu_summary(delta)\n    assert cpu == 50u64\n    assert faults == 0u64\n    assert switches == 1u64\n    assert !has_rss\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

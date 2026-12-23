@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "histogram_max_rectangle",
+  "title": "Largest rectangle in a histogram",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "stack",
+    "histogram"
+  ],
+  "prompt": "Write `largest_rectangle(heights: [u64]) -> u64` that returns the largest rectangle area inside a histogram. Keep a monotonic index stack and pop taller bars when a lower bar arrives. Test a mixed histogram, a wide valley, a single bar, and empty input.",
+  "body": "pub fn largest_rectangle(heights: [u64]) -> u64 {\n    let stack: Vec<u64> = []\n    let best = 0u64\n    let i = 0u64\n    while i <= heights.len {\n        let current = if i == heights.len { 0u64 } else { heights[i] }\n        while stack.len() > 0u64 {\n            let top = stack[stack.len() - 1u64]\n            if heights[top] <= current {\n                break\n            }\n            let height = heights[top]\n            let _ = stack.pop() ?? 0u64\n            let left = if stack.len() == 0u64 {\n                0u64\n            } else {\n                stack[stack.len() - 1u64] + 1u64\n            }\n            let area = height * (i - left)\n            if area > best {\n                best = area\n            }\n        }\n        stack.push(i)\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let heights: [u64; 6] = [2u64, 1u64, 5u64, 6u64, 2u64, 3u64]\n    if largest_rectangle(heights) == 10u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"finds the widest tall rectangle\" {\n    let heights: [u64; 6] = [2u64, 1u64, 5u64, 6u64, 2u64, 3u64]\n    assert largest_rectangle(heights) == 10u64\n}\n\ntest \"spans a low valley before taller edges\" {\n    let heights: [u64; 7] = [6u64, 2u64, 5u64, 4u64, 5u64, 1u64, 6u64]\n    assert largest_rectangle(heights) == 12u64\n}\n\ntest \"handles single bars and empty input\" {\n    let one: [u64; 1] = [7u64]\n    let empty: Vec<u64> = []\n    assert largest_rectangle(one) == 7u64\n    assert largest_rectangle(empty.view_of()) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

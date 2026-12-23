@@ -1,0 +1,16 @@
+{
+  "category": "data_modeling",
+  "slug": "warehouse_storage_bay",
+  "title": "Track storage bay capacity by temperature zone",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "structs",
+    "enums",
+    "capacity"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum StoreZone { Ambient, Chilled, Frozen }` and `@derive(Copy, Eq) struct StorageBay { pub zone: StoreZone, pub capacity_kg: u64, pub occupied_kg: u64 }`. Add `StorageBay.free_kg(bay)` clamped at zero, `StorageBay.can_store(bay, kg)`, `StorageBay.store(mut bay, kg) -> bool`, and `StorageBay.zone_label(bay) -> str`. A zero-kilogram load succeeds without changing occupancy; a load that does not fit leaves the bay unchanged. Call every method from `main` and test free space, exact fills, refused loads, and zero loads.",
+  "body": "@derive(Copy, Eq)\npub enum StoreZone {\n    Ambient,\n    Chilled,\n    Frozen,\n}\n\n@derive(Copy, Eq)\npub struct StorageBay {\n    pub zone: StoreZone,\n    pub capacity_kg: u64,\n    pub occupied_kg: u64,\n}\n\npub fn StorageBay.free_kg(bay: StorageBay) -> u64 {\n    if bay.occupied_kg >= bay.capacity_kg {\n        0u64\n    } else {\n        bay.capacity_kg - bay.occupied_kg\n    }\n}\n\npub fn StorageBay.can_store(bay: StorageBay, kg: u64) -> bool {\n    kg <= bay.free_kg()\n}\n\npub fn StorageBay.store(mut bay: StorageBay, kg: u64) -> bool {\n    if kg == 0u64 {\n        return true\n    }\n    if !bay.can_store(kg) {\n        return false\n    }\n    bay.occupied_kg += kg\n    true\n}\n\npub fn StorageBay.zone_label(bay: StorageBay) -> str {\n    match bay.zone {\n        .Ambient => \"ambient\",\n        .Chilled => \"chilled\",\n        .Frozen => \"frozen\",\n    }\n}\n\npub fn main() -> u8 {\n    let bay = StorageBay {\n        zone: StoreZone.Chilled,\n        capacity_kg: 500u64,\n        occupied_kg: 120u64,\n    }\n    let accepted = bay.store(380u64)\n    let refused = bay.store(1u64)\n    if accepted\n        && !refused\n        && bay.occupied_kg == 500u64\n        && bay.free_kg() == 0u64\n        && bay.zone_label() == \"chilled\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"free capacity and fit checks respect the limit\" {\n    let bay = StorageBay {\n        zone: StoreZone.Frozen,\n        capacity_kg: 80u64,\n        occupied_kg: 30u64,\n    }\n    assert bay.free_kg() == 50u64\n    assert bay.can_store(50u64)\n    assert !bay.can_store(51u64)\n    assert bay.zone_label() == \"frozen\"\n}\n\ntest \"storing updates occupancy only when the load fits\" {\n    let bay = StorageBay {\n        zone: StoreZone.Ambient,\n        capacity_kg: 100u64,\n        occupied_kg: 60u64,\n    }\n    assert bay.store(40u64)\n    assert bay.occupied_kg == 100u64\n    assert !bay.store(1u64)\n    assert bay.occupied_kg == 100u64\n}\n\ntest \"zero loads succeed and overfilled bays report no free space\" {\n    let full = StorageBay {\n        zone: StoreZone.Chilled,\n        capacity_kg: 10u64,\n        occupied_kg: 15u64,\n    }\n    assert full.free_kg() == 0u64\n    assert full.store(0u64)\n    assert full.occupied_kg == 15u64\n    assert !full.can_store(1u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

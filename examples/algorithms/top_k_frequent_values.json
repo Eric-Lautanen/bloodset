@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "top_k_frequent_values",
+  "title": "Top K frequent values with deterministic ties",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "counting",
+    "sorting"
+  ],
+  "prompt": "Write `top_k_frequent(values: [i64], k: u64) -> Vec<i64>` that counts occurrences with `Map`, then orders values by descending count and ascending value for ties. Return at most `k` values. Test counts, ties, large `k`, and `k == 0`.",
+  "body": "pub fn top_k_frequent(values: [i64], k: u64) -> Vec<i64> {\n    if k == 0u64 || values.len == 0u64 {\n        return []\n    }\n    let counts: Map<i64, u64> = Map.new()\n    for value in values {\n        let next = (counts.lookup(value) ?? 0u64) + 1u64\n        counts.insert(value, next)\n    }\n    let ranked: Vec<(i64, u64)> = []\n    for key in counts.keys_view() {\n        ranked.push((key, counts.lookup(key) ?? 0u64))\n    }\n    ranked.sort_by(|a: (i64, u64), b: (i64, u64)| -> Ordering {\n        if a.1 != b.1 {\n            if a.1 > b.1 { Ordering.Less } else { Ordering.Greater }\n        } else if a.0 != b.0 {\n            if a.0 < b.0 { Ordering.Less } else { Ordering.Greater }\n        } else {\n            Ordering.Equal\n        }\n    })\n    let take = if k < ranked.len() { k } else { ranked.len() }\n    let out: Vec<i64> = []\n    let i = 0u64\n    while i < take {\n        out.push(ranked[i].0)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let values: [i64; 6] = [1i64, 1i64, 1i64, 2i64, 2i64, 3i64]\n    let top = top_k_frequent(values, 2u64)\n    if top == [1i64, 2i64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"orders by descending count then ascending value\" {\n    let values: [i64; 6] = [1i64, 1i64, 1i64, 2i64, 2i64, 3i64]\n    assert top_k_frequent(values, 2u64) == [1i64, 2i64]\n}\n\ntest \"breaks ties by smaller value and caps at unique count\" {\n    let values: [i64; 5] = [5i64, 5i64, 4i64, 4i64, 3i64]\n    assert top_k_frequent(values, 1u64) == [4i64]\n    assert top_k_frequent(values, 9u64) == [4i64, 5i64, 3i64]\n    assert top_k_frequent(values, 0u64).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

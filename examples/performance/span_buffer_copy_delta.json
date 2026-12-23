@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "span_buffer_copy_delta",
+  "title": "Span buffer-copy deltas for clone versus stack work",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "span",
+    "buffer_copies"
+  ],
+  "prompt": "Write `copy_span_probe()` that clones a four-element `Vec<u64>` inside a `std.perf.Span` and `stack_span_probe()` that only does stack arithmetic. Test that cloning records at least one buffer copy, while the stack span records zero allocations, heap bytes, and buffer copies.",
+  "body": "pub fn copy_span_probe() -> std.perf.SpanDelta {\n    let source: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let span = std.perf.Span.begin()\n    let copy = source.clone()\n    let total = 0u64\n    for value in copy {\n        total += value\n    }\n    let _ = total\n    let _ = source.len()\n    span.end()\n}\n\npub fn stack_span_probe() -> std.perf.SpanDelta {\n    let span = std.perf.Span.begin()\n    let acc = 0u64\n    let i = 0u64\n    while i < 16u64 {\n        acc += i * i\n        i += 1u64\n    }\n    let _ = acc\n    span.end()\n}\n\npub fn main() -> u8 {\n    let copied = copy_span_probe()\n    let stack = stack_span_probe()\n    if copied.buffer_copies >= 1u64 && stack.buffer_copies == 0u64\n        && stack.allocs == 0u64 && stack.heap_bytes == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"cloning a vector inside a span records a buffer copy\" {\n    let delta = copy_span_probe()\n    assert delta.buffer_copies >= 1u64\n}\n\ntest \"stack arithmetic records no allocations, heap bytes, or buffer copies\" {\n    let delta = stack_span_probe()\n    assert delta.allocs == 0u64\n    assert delta.heap_bytes == 0u64\n    assert delta.buffer_copies == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

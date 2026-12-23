@@ -1,0 +1,16 @@
+{
+  "category": "formats",
+  "slug": "toml_spec_error_report",
+  "title": "Compare TOML 1.0 and 1.1 parsing of one document",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "spec",
+    "errors"
+  ],
+  "prompt": "Using `toml.parse_with` with `.V1_0` and `.V1_1`, write `spec_report(text)` returning a `SpecReport` with both outcomes. Test a trailing comma in an inline table, a plain document accepted by both specs, and broken syntax rejected by both.",
+  "body": "@derive(Copy, Eq)\npub struct SpecReport {\n    pub v10_ok: bool,\n    pub v11_ok: bool,\n}\n\npriv fn parses_under(text: str, spec: toml.Spec) -> bool {\n    try {\n        let _ = toml.parse_with(text, spec)?\n        true\n    } catch {\n        toml.Error { .. } => false,\n    }\n}\n\npub fn spec_report(text: str) -> SpecReport {\n    SpecReport { v10_ok: parses_under(text, .V1_0), v11_ok: parses_under(text, .V1_1) }\n}\n\npub fn main() -> u8 {\n    let report = spec_report(\"t = { a = 1, }\\n\")\n    if !report.v10_ok && report.v11_ok { 0u8 } else { 1u8 }\n}\n\ntest \"trailing inline comma is valid only under TOML 1.1\" {\n    let report = spec_report(\"t = { a = 1, }\\n\")\n    assert !report.v10_ok\n    assert report.v11_ok\n}\n\ntest \"a plain document parses under both specs\" {\n    let report = spec_report(\"title = 'demo'\\n[db]\\nport = 5432\\n\")\n    assert report.v10_ok\n    assert report.v11_ok\n}\n\ntest \"broken syntax fails both specs\" {\n    let report = spec_report(\"broken =\")\n    assert !report.v10_ok\n    assert !report.v11_ok\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

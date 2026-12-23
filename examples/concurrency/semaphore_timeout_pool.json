@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "semaphore_timeout_pool",
+  "title": "Acquire and release permits with timeout checks",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "semaphore",
+    "timeout"
+  ],
+  "prompt": "Using `Semaphore.new`, `Semaphore.acquire_timeout`, `Semaphore.try_acquire_one`, and `Semaphore.release`, write `semaphore_pool()` that takes two permits, takes the last permit, confirms another try fails and a zero-timeout acquire fails, releases one and reacquires it, then releases all three. Test permit counts, failed attempts leaving permits unchanged, and final availability.",
+  "body": "pub fn semaphore_pool() -> (bool, u64, bool, bool, u64) {\n    let sem = std.sync.Semaphore.new(3u64)\n    let first = sem.acquire_timeout(2u64, std.time.millis(0))\n    let after_first = sem.available_permits()\n    let one = sem.try_acquire_one()\n    let extra = sem.try_acquire_one()\n    let waited = sem.acquire_timeout(1u64, std.time.millis(0))\n    sem.release(1u64)\n    let reclaimed = sem.acquire_timeout(1u64, std.time.millis(0))\n    sem.release(3u64)\n    (first, after_first, one && reclaimed, extra || waited, sem.available_permits())\n}\n\npub fn main() -> u8 {\n    let (first, after_first, acquired, missed, available) = semaphore_pool()\n    if first && after_first == 1u64 && acquired && !missed && available == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"semaphore pools permits and restores them after release\" {\n    let got = semaphore_pool()\n    assert got.0\n    assert got.1 == 1u64\n    assert got.2\n    assert !got.3\n    assert got.4 == 3u64\n}\n\ntest \"a failed acquire does not consume available permits\" {\n    let sem = std.sync.Semaphore.new(1u64)\n    assert !sem.acquire_timeout(2u64, std.time.millis(0))\n    assert sem.available_permits() == 1u64\n    assert !sem.try_acquire(2u64)\n    assert sem.available_permits() == 1u64\n    assert sem.try_acquire(1u64)\n    assert sem.available_permits() == 0u64\n    sem.release(1u64)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "cancel_source_shutdown",
+  "title": "Cancel shared work through a CancelSource token",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "cancellation",
+    "tasks"
+  ],
+  "prompt": "Using `CancelSource.new`, `CancelSource.share`, `CancelSource.token`, `CancelSource.cancel`, `CancelSource.close`, and `CancelToken.wait_timeout`, write `cancel_source_report()` that checks a live source, observes a zero-timeout wait false before cancellation, cancels through a shared handle, and sees the borrowed token report cancellation. Test under `provide { std.tasks.Tasks.Deterministic }` and verify both handles close cleanly.",
+  "body": "pub fn cancel_source_report() -> (bool, bool, bool) needs { std.tasks.Tasks } {\n    let source = std.tasks.CancelSource.new()\n    let peer = source.share()\n    let live_before = !source.is_cancelled()\n    let (early, woke, token_cancelled) = {\n        let tok = source.token()\n        let early = tok.wait_timeout(0u64)\n        peer.cancel()\n        let woke = tok.wait_timeout(0u64)\n        (early, woke, tok.is_cancelled())\n    }\n    let both_cancelled = source.is_cancelled() && peer.is_cancelled()\n    std.tasks.CancelSource.close(move source)\n    std.tasks.CancelSource.close(move peer)\n    (live_before && both_cancelled && token_cancelled, early, woke)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let got = cancel_source_report()\n        got == (true, false, true)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"a shared cancel source wakes a borrowed token\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let got = cancel_source_report()\n        assert got.0\n        assert !got.1\n        assert got.2\n    }\n}\n\ntest \"an uncancelled source leaves its token pending at zero timeout\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let source = std.tasks.CancelSource.new()\n        let peer = source.share()\n        let pending = {\n            let tok = source.token()\n            !tok.is_cancelled() && !tok.wait_timeout(0u64)\n        }\n        assert pending\n        assert !source.is_cancelled()\n        std.tasks.CancelSource.close(move source)\n        std.tasks.CancelSource.close(move peer)\n    }\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "radix_lsd_sort_u64",
+  "title": "LSD radix sort for unsigned integers",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "sorting",
+    "radix"
+  ],
+  "prompt": "Write `radix_sort(values: [u64]) -> Vec<u64>` using stable LSD radix sort with 256 buckets over all eight bytes. Test values across byte boundaries, duplicates, high-bit values, and empty input.",
+  "body": "pub fn radix_sort(values: [u64]) -> Vec<u64> {\n    if values.len == 0u64 {\n        return []\n    }\n    let current: Vec<u64> = [x for x in values]\n    let shift = 0u64\n    while shift < 64u64 {\n        let counts: [u64; 256] = [0u64; 256]\n        for x in current {\n            counts[(x >> shift) & 255u64] += 1u64\n        }\n        let total = 0u64\n        let bucket = 0u64\n        while bucket < 256u64 {\n            let count = counts[bucket]\n            counts[bucket] = total\n            total += count\n            bucket += 1u64\n        }\n        let next: Vec<u64> = Vec.filled(values.len, 0u64)\n        for x in current {\n            let at = (x >> shift) & 255u64\n            next[counts[at]] = x\n            counts[at] += 1u64\n        }\n        current.clear()\n        for x in next {\n            current.push(x)\n        }\n        shift += 8u64\n    }\n    current\n}\n\npub fn main() -> u8 {\n    let values: [u64; 6] = [256u64, 0u64, 1u64, 65535u64, 255u64, 1u64]\n    let sorted = radix_sort(values)\n    if sorted.len() == 6u64 && sorted[0] == 0u64 && sorted[5] == 65535u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"sorts values across byte boundaries with duplicates\" {\n    let values: [u64; 6] = [256u64, 0u64, 1u64, 65535u64, 255u64, 1u64]\n    assert radix_sort(values) == [0u64, 1u64, 1u64, 255u64, 256u64, 65535u64]\n}\n\ntest \"handles high bits and empty input\" {\n    let values: [u64; 4] = [1u64 << 63u64, 7u64, std.u64.MAX, 0u64]\n    assert radix_sort(values) == [0u64, 7u64, 1u64 << 63u64, std.u64.MAX]\n    let empty: Vec<u64> = []\n    assert radix_sort(empty.view_of()).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

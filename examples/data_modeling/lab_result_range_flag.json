@@ -1,0 +1,16 @@
+{
+  "category": "data_modeling",
+  "slug": "lab_result_range_flag",
+  "title": "Classify lab values against a reference range",
+  "difficulty": "beginner",
+  "tags": [
+    "data-modeling",
+    "enums",
+    "methods",
+    "ranges"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum ResultBand { Normal, Low, High }` and `@derive(Copy, Eq) struct LabReading { pub value: i64, pub low: i64, pub high: i64 }`. Add `LabReading.band(r) -> Option<ResultBand>` that returns `None` when `low > high`, `Low` below the inclusive range, `High` above it, and `Normal` inside it. Add `LabReading.in_range(r) -> bool`. Call both from `main` and test the inclusive edges, low and high values, and an invalid range.",
+  "body": "@derive(Copy, Eq)\npub enum ResultBand {\n    Normal,\n    Low,\n    High,\n}\n\n@derive(Copy, Eq)\npub struct LabReading {\n    pub value: i64,\n    pub low: i64,\n    pub high: i64,\n}\n\npub fn LabReading.band(r: LabReading) -> Option<ResultBand> {\n    if r.low > r.high {\n        return Option.None\n    }\n    if r.value < r.low {\n        Option.Some(ResultBand.Low)\n    } else if r.value > r.high {\n        Option.Some(ResultBand.High)\n    } else {\n        Option.Some(ResultBand.Normal)\n    }\n}\n\npub fn LabReading.in_range(r: LabReading) -> bool {\n    r.band() == Option.Some(ResultBand.Normal)\n}\n\npub fn main() -> u8 {\n    let normal = LabReading { value: 5i64, low: 4i64, high: 6i64 }\n    let low = LabReading { value: 3i64, low: 4i64, high: 6i64 }\n    let high = LabReading { value: 7i64, low: 4i64, high: 6i64 }\n    let invalid = LabReading { value: 5i64, low: 9i64, high: 2i64 }\n    if normal.in_range()\n        && normal.band() == Option.Some(ResultBand.Normal)\n        && low.band() == Option.Some(ResultBand.Low)\n        && high.band() == Option.Some(ResultBand.High)\n        && invalid.band() is .None\n        && !invalid.in_range() {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"range edges are inclusive and values outside get bands\" {\n    let at_low = LabReading { value: -1i64, low: -1i64, high: 2i64 }\n    let at_high = LabReading { value: 2i64, low: -1i64, high: 2i64 }\n    assert at_low.band() == Option.Some(ResultBand.Normal)\n    assert at_high.band() == Option.Some(ResultBand.Normal)\n    assert LabReading { value: -2i64, low: -1i64, high: 2i64 }.band() == Option.Some(ResultBand.Low)\n    assert LabReading { value: 3i64, low: -1i64, high: 2i64 }.band() == Option.Some(ResultBand.High)\n}\n\ntest \"an inverted range has no band and is not in range\" {\n    let broken = LabReading { value: 5i64, low: 8i64, high: 3i64 }\n    assert broken.band() is .None\n    assert !broken.in_range()\n}\n\ntest \"negative and zero ranges classify correctly\" {\n    let zero = LabReading { value: 0i64, low: 0i64, high: 0i64 }\n    let negative = LabReading { value: -10i64, low: -12i64, high: -8i64 }\n    assert zero.in_range()\n    assert negative.in_range()\n    assert LabReading { value: -13i64, low: -12i64, high: -8i64 }.in_range() == false\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

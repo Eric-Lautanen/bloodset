@@ -1,0 +1,16 @@
+{
+  "category": "io_files",
+  "slug": "fd_read_some_drain",
+  "title": "Drain a descriptor with read_some until end of file",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "fd",
+    "read_some",
+    "memfs"
+  ],
+  "prompt": "Using `std.sys.Fs.open`, `read_some`, and `close_quiet`, write `drain_file(path)` that appends descriptor reads into one `Bytes` until a zero-byte read and returns the owned vector. Under `provide { std.sys.MemFs }`, test a file larger than one read chunk, an empty file, and exact binary bytes.",
+  "body": "pub fn drain_file(path: str) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {\n    let fd = std.sys.Fs.open(path, std.sys.OpenHow.Read)?\n    defer std.sys.Fs.close_quiet(move fd)\n    let buf = std.bytes.Bytes.new()\n    loop {\n        let got = std.sys.Fs.read_some(fd, mut buf)?\n        if got == 0u64 { break }\n    }\n    std.bytes.Bytes.into_vec(move buf)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/hello.txt\", \"hello\")?\n            let got = drain_file(\"/hello.txt\")?\n            got.len() == 5u64 && got[0u64] == 104u8 && got[4u64] == 111u8\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"a file larger than one read chunk drains in full\" {\n    provide { std.sys.MemFs } {\n        let big = std.bytes.Bytes.with_capacity(5000u64)\n        for _ in 0..5000u64 {\n            big.push_byte(120u8)\n        }\n        let data = std.bytes.Bytes.into_vec(move big)\n        std.sys.Fs.write(\"/big.bin\", data)?\n        let got = drain_file(\"/big.bin\")?\n        assert got.len() == 5000u64\n        assert got[0u64] == 120u8 && got[4999u64] == 120u8\n    }\n}\n\ntest \"binary bytes stay intact and empty files return empty vectors\" {\n    provide { std.sys.MemFs } {\n        let data: Vec<u8> = [0u8, 255u8, 10u8]\n        std.sys.Fs.write(\"/raw.bin\", data)?\n        let got = drain_file(\"/raw.bin\")?\n        assert std.bytes.eq(got.view_of(), [0u8, 255u8, 10u8])\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        assert drain_file(\"/empty.txt\")?.len() == 0u64\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

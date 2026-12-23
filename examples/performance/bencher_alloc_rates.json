@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "bencher_alloc_rates",
+  "title": "Bencher allocation and heap-byte per-iteration rates",
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bencher",
+    "allocation"
+  ],
+  "prompt": "Write `bench_run(reps: u64, allocate: bool) -> BenchReport` using a two-sample fixed `Bencher` batch; when `allocate` is true, build and push an eight-element `Vec` on every iteration. Test positive `allocs_per_iter` and `heap_bytes_per_iter` for the allocating path, zero rates for the pure path, and JSON field names.",
+  "body": "pub fn bench_run(reps: u64, allocate: bool) -> std.perf.BenchReport {\n    let cfg = std.perf.BenchConfig {\n        target_batch_ns: 5_000_000u64,\n        warmup_batches: 0u64,\n        samples: 2u64,\n        max_batch_iters: std.perf.BENCH_MAX_FIXED_BATCH_ITERS,\n        fixed_batch_iters: Option.Some(reps),\n        bytes_per_iter: Option.None,\n    }\n    let b = std.perf.Bencher.with_config(\"alloc_rows\", cfg)\n    let sink = 0u64\n    while b.step() {\n        if allocate {\n            let row: Vec<u64> = []\n            let i = 0u64\n            while i < 8u64 {\n                row.push(i)\n                i += 1u64\n            }\n            sink += row.len()\n        } else {\n            sink += 1u64\n        }\n    }\n    let _ = sink\n    b.finish()\n}\n\npub fn main() -> u8 {\n    let heavy = bench_run(4u64, true)\n    let pure = bench_run(3u64, false)\n    if heavy.stats.allocs_per_iter > 0.0 && heavy.stats.heap_bytes_per_iter > 0.0\n        && pure.stats.allocs_per_iter == 0.0 && pure.stats.heap_bytes_per_iter == 0.0 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"allocating batches report allocation and heap byte rates\" {\n    let r = bench_run(4u64, true)\n    assert r.stats.samples == 2u64\n    assert r.stats.total_iters == 8u64\n    assert r.stats.allocs_per_iter > 0.0\n    assert r.stats.heap_bytes_per_iter > 0.0\n    let json = r.to_json()\n    assert json.contains(\"\\\"heap_bytes_per_iter\\\":\")\n    assert json.contains(\"\\\"buffer_copies_per_iter\\\":\")\n}\n\ntest \"pure batches keep allocation rates at zero\" {\n    let r = bench_run(3u64, false)\n    assert r.stats.samples == 2u64\n    assert r.stats.total_iters == 6u64\n    assert r.stats.allocs_per_iter == 0.0\n    assert r.stats.heap_bytes_per_iter == 0.0\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

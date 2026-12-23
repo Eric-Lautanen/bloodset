@@ -1,0 +1,16 @@
+{
+  "category": "formats",
+  "slug": "csv_bom_prefix_rows",
+  "title": "Count CSV rows after a UTF-8 byte order mark",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "csv",
+    "bom",
+    "prefix"
+  ],
+  "prompt": "Using `csv.bom_len` and `csv.count_rows_prefix`, write `count_rows_after_bom(text)` that starts parsing after an optional UTF-8 BOM and returns the row count or `None` on a CSV error. Test files with and without a BOM, a BOM-only file, and malformed quoted input.",
+  "body": "pub fn count_rows_after_bom(text: str) -> Option<u64> {\n    let data = std.bytes.of_str(text)\n    let raw = data.view_of()\n    let start = csv.bom_len(raw)\n    try {\n        let counted = csv.count_rows_prefix(raw, start, 1u64, csv.Options.rfc4180(), true)?\n        Option.Some(counted.rows)\n    } catch {\n        csv.Error.UnclosedQuote { .. } => Option.None,\n        csv.Error.BareQuote { .. } => Option.None,\n        csv.Error.TrailingAfterQuote { .. } => Option.None,\n        csv.Error.FieldTooLarge { .. } => Option.None,\n        csv.Error.TooManyFields { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let rows = count_rows_after_bom(\"\\u{feff}name,score\\nada,10\\n\") ?? 0u64\n    if rows == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a BOM prefix does not add a fake row\" {\n    assert count_rows_after_bom(\"\\u{feff}name,score\\nada,10\\n\") == Option.Some(2u64)\n}\n\ntest \"files without a BOM count the same rows\" {\n    assert count_rows_after_bom(\"name,score\\nada,10\\n\") == Option.Some(2u64)\n}\n\ntest \"a BOM-only file has zero rows\" {\n    assert count_rows_after_bom(\"\\u{feff}\") == Option.Some(0u64)\n}\n\ntest \"malformed CSV after a BOM returns none\" {\n    assert count_rows_after_bom(\"\\u{feff}a,b\\n\\\"open\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"csv\", source: .Blood }]"
+}

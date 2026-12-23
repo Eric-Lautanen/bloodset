@@ -1,0 +1,16 @@
+{
+  "category": "io_files",
+  "slug": "stdout_writer_format_with",
+  "title": "Format buffered stdout lines with StdoutWriter.write_with",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "stdout",
+    "buffered",
+    "formatting"
+  ],
+  "prompt": "Using `std.io.StdoutWriter.with_capacity` and `StdoutWriter.write_with`, write `emit_header(title, count, capacity)` that formats `title:count` plus a newline directly into the staging buffer and finishes the writer. Test under `provide { std.sys.Stdio.Capture }` with zero, small, and large capacities and with text that crosses the flush threshold.",
+  "body": "pub fn emit_header(title: str, count: u64, capacity: u64) needs { std.sys.Stdio } fails { std.sys.IoError } {\n    let writer = std.io.StdoutWriter.with_capacity(capacity)\n    writer.write_with(|mut buf: std.bytes.Bytes| {\n        buf.push_str(title)\n        buf.push_byte(':')\n        buf.push_u64(count)\n        buf.push_byte('\\n')\n    })?\n    writer.finish()?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            emit_header(\"items\", 42u64, 8u64)?\n            std.sys.Stdio.Capture.stdout_text()? == \"items:42\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"zero capacity still emits the formatted header\" {\n    provide { std.sys.Stdio.Capture } {\n        emit_header(\"items\", 42u64, 0u64)?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"items:42\\n\"\n    }\n}\n\ntest \"small capacity flushes across the threshold without losing bytes\" {\n    provide { std.sys.Stdio.Capture } {\n        emit_header(\"completed-jobs\", 123456u64, 4u64)?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"completed-jobs:123456\\n\"\n    }\n}\n\ntest \"large capacity flushes only when finish runs\" {\n    provide { std.sys.Stdio.Capture } {\n        emit_header(\"ok\", 7u64, 4096u64)?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"ok:7\\n\"\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

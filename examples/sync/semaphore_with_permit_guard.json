@@ -1,0 +1,16 @@
+{
+  "category": "sync",
+  "slug": "semaphore_with_permit_guard",
+  "title": "Run a closure under semaphore permits",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "semaphore",
+    "permit",
+    "closure"
+  ],
+  "prompt": "Use `Semaphore.new`, `Semaphore.with_permit`, `Semaphore.available_permits`, and `Semaphore.release`: write `with_permit_summary()` that runs a closure under two permits and returns its result plus permits seen inside and after, and `failing_permit_summary()` that fails inside a closure with `PermitError.Holds` and checks permits return after the catch. Test permit accounting on normal and failing exits.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum PermitError {\n    Holds { available: u64 },\n}\n\npub fn with_permit_summary() -> (u64, u64, u64) {\n    let sem = std.sync.Semaphore.new(3u64)\n    let inside = 0u64\n    let result = sem.with_permit(2u64, || -> u64 {\n        inside = sem.available_permits()\n        42u64\n    })\n    let after = sem.available_permits()\n    (result, inside, after)\n}\n\npub fn failing_permit_summary() -> (u64, u64) {\n    let sem = std.sync.Semaphore.new(2u64)\n    let code: u64 = try {\n        sem.with_permit(2u64, || -> u64 {\n            if sem.available_permits() == 0u64 { fail PermitError.Holds { available: 0u64 } }\n            1u64\n        })\n    } catch {\n        PermitError.Holds { available } => available + 77u64,\n    }\n    let after = sem.available_permits()\n    (code, after)\n}\n\npub fn main() -> u8 {\n    let (result, inside, after) = with_permit_summary()\n    let (code, restored) = failing_permit_summary()\n    if result == 42u64 && inside == 1u64 && after == 3u64 && code == 77u64 && restored == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"with_permit reserves two permits and restores them on return\" {\n    let (result, inside, after) = with_permit_summary()\n    assert result == 42u64\n    assert inside == 1u64\n    assert after == 3u64\n}\n\ntest \"a failing permit closure releases permits before the catch\" {\n    let (code, restored) = failing_permit_summary()\n    assert code == 77u64\n    assert restored == 2u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

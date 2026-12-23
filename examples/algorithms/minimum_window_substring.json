@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "minimum_window_substring",
+  "title": "Minimum window containing required bytes",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "sliding_window",
+    "strings"
+  ],
+  "prompt": "Write `min_window_span(text: str, need: str) -> Option<(u64, u64)>` that returns the smallest half-open byte range in `text` containing every byte of `need` with its required multiplicity. Use a sliding window with byte counts and return `None` when no window exists. Test a classic text, repeated bytes, and missing bytes.",
+  "body": "pub fn min_window_span(text: str, need: str) -> Option<(u64, u64)> {\n    if need.len == 0u64 || need.len > text.len {\n        return Option.None\n    }\n    let required: [u64; 256] = [0u64; 256]\n    let i = 0u64\n    while i < need.len {\n        required[need.byte(i).to_u64()] += 1u64\n        i += 1u64\n    }\n    let have: [u64; 256] = [0u64; 256]\n    let missing = need.len\n    let left = 0u64\n    let right = 0u64\n    let best: Option<(u64, u64)> = Option.None\n    while right < text.len {\n        let byte = text.byte(right).to_u64()\n        if required[byte] > 0u64 {\n            if have[byte] < required[byte] {\n                missing -= 1u64\n            }\n            have[byte] += 1u64\n        }\n        while missing == 0u64 {\n            let end = right + 1u64\n            let better = match best {\n                .Some((best_start, best_end)) => end - left < best_end - best_start,\n                .None => true,\n            }\n            if better {\n                best = Option.Some((left, end))\n            }\n            let left_byte = text.byte(left).to_u64()\n            if required[left_byte] > 0u64 {\n                have[left_byte] -= 1u64\n                if have[left_byte] < required[left_byte] {\n                    missing += 1u64\n                }\n            }\n            left += 1u64\n        }\n        right += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    if min_window_span(\"ADOBECODEBANC\", \"ABC\") == Option.Some((9u64, 13u64)) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"finds the shortest window over a long string\" {\n    assert min_window_span(\"ADOBECODEBANC\", \"ABC\") == Option.Some((9u64, 13u64))\n}\n\ntest \"keeps multiplicities for repeated bytes\" {\n    assert min_window_span(\"aa\", \"aa\") == Option.Some((0u64, 2u64))\n    assert min_window_span(\"aab\", \"ab\") == Option.Some((1u64, 3u64))\n}\n\ntest \"returns none when no window can cover the need\" {\n    assert min_window_span(\"abc\", \"abd\") == Option.None\n    assert min_window_span(\"a\", \"aa\") == Option.None\n    assert min_window_span(\"abc\", \"\") == Option.None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

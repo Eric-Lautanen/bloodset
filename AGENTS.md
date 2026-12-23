@@ -353,17 +353,17 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 3607 rows)
+## 5. Categories (46, 3709 rows)
 
 | category | focus | rows |
 |---|---|---|
-| `basics` | variables, functions, if/else, loops, match, tuples | 105
+| `basics` | variables, functions, if/else, loops, match, tuples | 114
  |
 | `collections` | `Vec`, `Map`, `Set`, transforms | 105
  |
 | `strings` | chars/bytes, parsing, split/join, string ops | 106
  |
-| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 107
+| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 116
  |
 | `generics` | generic structs/fns, higher-order functions, closures | 110
  |
@@ -371,13 +371,13 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 110
  |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 106
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 115
  |
 | `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 101
  |
-| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 109
+| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 118
  |
-| `io_files` | MemFs round-trips, dir listing, path join | 103
+| `io_files` | MemFs round-trips, dir listing, path join | 111
  |
 | `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 111
  |
@@ -387,7 +387,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 96
  |
-| `sync` | `Mutex`, `Atomic`, `Channel` | 106
+| `sync` | `Mutex`, `Atomic`, `Channel` | 115
  |
 | `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 102
  |
@@ -407,7 +407,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 95
  |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 108
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 117
  |
 | `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 95
  |
@@ -423,17 +423,17 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `simd` | `std.simd` `u8x16`/`u16x16`/`f32x8` chunks, masks, dot product, reduce | 22
  |
-| `generative_testing` | `std.Tape` replay, `std.gen.open` service, `sometimes` events, `check_exact` | 20
+| `generative_testing` | `std.Tape` replay, `std.gen.open` service, `sometimes` events, `check_exact` | 28
  |
-| `performance` | `std.perf` heap counters, `Span` deltas, `Bencher` fixed batches, `ratio_ci_95` | 20
+| `performance` | `std.perf` heap counters, `Span` deltas, `Bencher` fixed batches, `ratio_ci_95` | 28
  |
-| `float_math` | `std.f64` hypot/atan2, lerp/smoothstep/clamp, exp/log/pow, rounding/bits | 21
+| `float_math` | `std.f64` hypot/atan2, lerp/smoothstep/clamp, exp/log/pow, rounding/bits | 29
  |
-| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 21
+| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 29
  |
 | `ffi` | `std.ffi` CStr, `StringPool`, `CSize`, null ptrs, `@export` C ABI fns | 22
  |
-| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 21
+| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 29
  |
 | `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 26
  |

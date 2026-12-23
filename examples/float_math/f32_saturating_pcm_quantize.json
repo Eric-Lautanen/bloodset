@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_saturating_pcm_quantize",
+  "title": "Quantize normalized audio levels with f32 saturation",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "saturation",
+    "audio"
+  ],
+  "prompt": "Use `std.f32.to_i32_sat` and `std.f32.to_u32_sat`: write `pcm_sample_f32(x)` to scale by one million and clamp to a signed sample range, and `level_units_f32(x)` to scale by one hundred and clamp to unsigned units. Test truncation, negative PCM input, overflow and underflow, infinities, and NaN.",
+  "body": "pub fn pcm_sample_f32(x: f32) -> i32 {\n    std.f32.to_i32_sat(x * 1_000_000.0f32)\n}\n\npub fn level_units_f32(x: f32) -> u32 {\n    std.f32.to_u32_sat(x * 100.0f32)\n}\n\npub fn main() -> u8 {\n    if pcm_sample_f32(0.5f32) == 500_000i32 && pcm_sample_f32(-0.25f32) == -250_000i32 && level_units_f32(0.75f32) == 75u32 && level_units_f32(3000.0f32) == 0xffff_ffffu32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"pcm samples truncate toward zero and clamp signed bounds\" {\n    assert pcm_sample_f32(0.5f32) == 500_000i32\n    assert pcm_sample_f32(0.0000019f32) == 1i32\n    assert pcm_sample_f32(-0.25f32) == -250_000i32\n    assert pcm_sample_f32(3000.0f32) == 2_147_483_647i32\n    assert pcm_sample_f32(-3000.0f32) == -2_147_483_648i32\n    assert pcm_sample_f32(std.f32.INFINITY) == 2_147_483_647i32\n    assert pcm_sample_f32(std.f32.NEG_INFINITY) == -2_147_483_648i32\n    assert pcm_sample_f32(std.f32.NAN) == 0i32\n}\n\ntest \"level units clamp unsigned bounds and map NaN to zero\" {\n    assert level_units_f32(0.75f32) == 75u32\n    assert level_units_f32(-1.0f32) == 0u32\n    assert level_units_f32(1.0e9f32) == 0xffff_ffffu32\n    assert level_units_f32(std.f32.INFINITY) == 0xffff_ffffu32\n    assert level_units_f32(std.f32.NEG_INFINITY) == 0u32\n    assert level_units_f32(std.f32.NAN) == 0u32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

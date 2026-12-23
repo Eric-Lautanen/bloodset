@@ -1,0 +1,15 @@
+{
+  "category": "algorithms",
+  "slug": "max_circular_subarray",
+  "title": "Maximum circular subarray sum",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "kadane",
+    "subarray"
+  ],
+  "prompt": "Write `max_circular_sum(values: [i64]) -> Option<i64>` that finds the largest sum of a non-empty circular subarray. Use Kadane's algorithm for the best linear subarray and the smallest subarray, then compare the wrapped total. Test wrap-around, all-negative input, and empty input.",
+  "body": "pub fn max_circular_sum(values: [i64]) -> Option<i64> {\n    if values.len == 0u64 {\n        return Option.None\n    }\n    let total = 0i64\n    let best_max = values[0]\n    let best_min = values[0]\n    let running_max = 0i64\n    let running_min = 0i64\n    for value in values {\n        total += value\n        running_max += value\n        if running_max < value {\n            running_max = value\n        }\n        if running_max > best_max {\n            best_max = running_max\n        }\n        running_min += value\n        if running_min > value {\n            running_min = value\n        }\n        if running_min < best_min {\n            best_min = running_min\n        }\n    }\n    if best_max < 0i64 {\n        return Option.Some(best_max)\n    }\n    let wrapped = total - best_min\n    if wrapped > best_max {\n        Option.Some(wrapped)\n    } else {\n        Option.Some(best_max)\n    }\n}\n\npub fn main() -> u8 {\n    let sample: [i64; 3] = [5i64, -3i64, 5i64]\n    if max_circular_sum(sample) == Option.Some(10i64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"wrap-around beats the linear best\" {\n    let values: [i64; 3] = [5i64, -3i64, 5i64]\n    assert max_circular_sum(values) == Option.Some(10i64)\n}\n\ntest \"all negative values keep the largest single element\" {\n    let values: [i64; 3] = [-4i64, -2i64, -7i64]\n    assert max_circular_sum(values) == Option.Some(-2i64)\n}\n\ntest \"empty input has no maximum\" {\n    let empty: Vec<i64> = []\n    assert max_circular_sum(empty.view_of()) == Option.None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

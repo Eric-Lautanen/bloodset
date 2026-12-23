@@ -1,0 +1,16 @@
+{
+  "category": "unicode_text",
+  "slug": "grapheme_prefix_cut",
+  "title": "Cut text after a count of grapheme clusters",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "grapheme",
+    "prefix",
+    "std.text"
+  ],
+  "prompt": "Using `std.text.next_grapheme` and `std.text.grapheme_count`, write `prefix_byte_end(text, clusters) -> u64` returning the byte offset after at most `clusters` grapheme clusters, and `count_matches(text, clusters) -> bool` checking that the returned prefix has the expected cluster count. Call both from `main` and test combining marks, regional flag pairs, limits past the end, and zero clusters.",
+  "body": "pub fn prefix_byte_end(text: str, clusters: u64) -> u64 {\n    let at = 0u64\n    let seen = 0u64\n    while at < text.len && seen < clusters {\n        at = std.text.next_grapheme(text, at)\n        seen += 1u64\n    }\n    at\n}\n\npub fn count_matches(text: str, clusters: u64) -> bool {\n    let end = prefix_byte_end(text, clusters)\n    let piece: view str = text[0u64..end]\n    let expected = if clusters < std.text.grapheme_count(text) {\n        clusters\n    } else {\n        std.text.grapheme_count(text)\n    }\n    std.text.grapheme_count(piece) == expected\n}\n\npub fn main() -> u8 {\n    let text = \"e\\u{301}b\\u{1f1fa}\\u{1f1f8}c\"\n    if prefix_byte_end(text, 0u64) == 0u64\n        && prefix_byte_end(text, 1u64) == 3u64\n        && prefix_byte_end(text, 2u64) == 4u64\n        && prefix_byte_end(text, 3u64) == 12u64\n        && prefix_byte_end(text, 99u64) == text.len\n        && count_matches(text, 2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"combining marks stay attached to their base cluster\" {\n    let text = \"e\\u{301}b\"\n    assert prefix_byte_end(text, 0u64) == 0u64\n    assert prefix_byte_end(text, 1u64) == 3u64\n    assert prefix_byte_end(text, 2u64) == 4u64\n    assert std.text.grapheme_count(text) == 2u64\n}\n\ntest \"regional indicator flags count as one cluster of eight bytes\" {\n    let flag = \"\\u{1f1fa}\\u{1f1f8}\"\n    assert prefix_byte_end(flag, 1u64) == 8u64\n    assert prefix_byte_end(flag, 5u64) == 8u64\n    assert count_matches(flag, 1u64)\n}\n\ntest \"zero and over-large limits clamp safely\" {\n    let empty = \"\"\n    assert prefix_byte_end(empty, 0u64) == 0u64\n    assert prefix_byte_end(empty, 9u64) == 0u64\n    assert count_matches(\"abc\", 5u64)\n    assert count_matches(\"abc\", 0u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

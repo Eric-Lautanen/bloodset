@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f32_erf_normal_interval",
+  "title": "Estimate normal interval and tail probabilities in f32",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f32",
+    "erf",
+    "probability"
+  ],
+  "prompt": "Use `std.f32.erf`, `std.f32.erfc`, and `std.f32.sqrt` to write `within_sigma_f32(sigmas)` returning the probability inside plus or minus `sigmas` for a standard normal, and `normal_tail_f32(z)` returning the right-tail probability. Test zero, symmetry, the one- and two-sigma checks, and that `erf` and `erfc` complement each other.",
+  "body": "pub fn within_sigma_f32(sigmas: f32) -> f32 {\n    let scale = 1.0f32 / std.f32.sqrt(2.0f32)\n    std.f32.erf(sigmas * scale)\n}\n\npub fn normal_tail_f32(z: f32) -> f32 {\n    let scale = 1.0f32 / std.f32.sqrt(2.0f32)\n    std.f32.erfc(z * scale)\n}\n\npub fn main() -> u8 {\n    let tol: f32 = 0.001f32\n    let one = within_sigma_f32(1.0f32)\n    if within_sigma_f32(0.0f32) == 0.0f32 && (one - 0.6827f32).abs() < tol && (within_sigma_f32(2.0f32) - 0.9545f32).abs() < tol && normal_tail_f32(0.0f32) == 1.0f32 && (normal_tail_f32(1.0f32) + one - 1.0f32).abs() < tol {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"erf is odd and matches one-sigma coverage\" {\n    let tol: f32 = 0.001f32\n    assert within_sigma_f32(0.0f32) == 0.0f32\n    assert (within_sigma_f32(-1.0f32) + within_sigma_f32(1.0f32)).abs() < tol\n    assert (within_sigma_f32(1.0f32) - 0.6827f32).abs() < tol\n    assert (within_sigma_f32(2.0f32) - 0.9545f32).abs() < tol\n}\n\ntest \"erfc complements the interval probability\" {\n    let tol: f32 = 0.001f32\n    assert normal_tail_f32(0.0f32) == 1.0f32\n    assert (normal_tail_f32(1.0f32) + within_sigma_f32(1.0f32) - 1.0f32).abs() < tol\n    assert (normal_tail_f32(-1.0f32) + normal_tail_f32(1.0f32) - 2.0f32).abs() < tol\n    assert (normal_tail_f32(2.0f32) - 0.0455f32).abs() < 0.001f32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

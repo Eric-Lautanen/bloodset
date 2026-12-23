@@ -1,0 +1,15 @@
+{
+  "category": "performance",
+  "slug": "hw_mux_residency_report",
+  "title": "Report PMU multiplex residency percentage",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "hardware"
+  ],
+  "prompt": "Write `residency(enabled: Option<u64>, running: Option<u64>) -> (Option<f64>, bool)` wrapping `std.perf.mux_residency_pct` and `std.perf.is_full_mux`. Test partial scheduling, full residency, clamped over-reporting, zero enabled time, and missing counters.",
+  "body": "pub fn residency(enabled: Option<u64>, running: Option<u64>) -> (Option<f64>, bool) {\n    (\n        std.perf.mux_residency_pct(enabled, running),\n        std.perf.is_full_mux(enabled, running),\n    )\n}\n\npub fn main() -> u8 {\n    let (pct, full) = residency(Option.Some(200u64), Option.Some(150u64))\n    if pct == Option.Some(75.0f64) && !full {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"partial scheduling reports residency percentage\" {\n    let (pct, full) = residency(Option.Some(200u64), Option.Some(150u64))\n    assert pct == Option.Some(75.0f64)\n    assert !full\n}\n\ntest \"full scheduling clamps over-reported running time\" {\n    let (pct, full) = residency(Option.Some(200u64), Option.Some(300u64))\n    assert pct == Option.Some(100.0f64)\n    assert full\n}\n\ntest \"zero or missing counters stay absent\" {\n    let (zero_pct, zero_full) = residency(Option.Some(0u64), Option.Some(0u64))\n    assert zero_pct is Option.None\n    assert !zero_full\n    let (none_pct, none_full) = residency(Option.Some(100u64), Option.None)\n    assert none_pct is Option.None\n    assert !none_full\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

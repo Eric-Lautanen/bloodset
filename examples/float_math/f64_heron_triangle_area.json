@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f64_heron_triangle_area",
+  "title": "Compute triangle area with a validated Heron formula",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f64",
+    "geometry",
+    "heron"
+  ],
+  "prompt": "Use `std.f64.is_finite`, `std.f64.max`, and `std.f64.sqrt`: write `triangle_area_f64(a, b, c) -> Option<f64>` that rejects non-finite, non-positive, and non-triangle side lengths, then applies Heron's formula with a zero floor under the square root. Return `None` for a zero area. Test 3-4-5, equilateral and 5-5-6 triangles, degenerate sides, and invalid inputs.",
+  "body": "pub fn triangle_area_f64(a: f64, b: f64, c: f64) -> Option<f64> {\n    if !std.f64.is_finite(a) || !std.f64.is_finite(b) || !std.f64.is_finite(c) {\n        return Option.None\n    }\n    if a <= 0.0f64 || b <= 0.0f64 || c <= 0.0f64 { return Option.None }\n    if a + b <= c || a + c <= b || b + c <= a { return Option.None }\n    let s = (a + b + c) * 0.5f64\n    let product = s * (s - a) * (s - b) * (s - c)\n    let area = std.f64.sqrt(std.f64.max(product, 0.0f64))\n    if area > 0.0f64 { Option.Some(area) } else { Option.None }\n}\n\npub fn main() -> u8 {\n    let ok = match triangle_area_f64(3.0, 4.0, 5.0) {\n        .Some(area) => (area - 6.0).abs() < 0.0000001,\n        .None => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"heron area matches known triangles\" {\n    let right = triangle_area_f64(3.0, 4.0, 5.0)\n    assert match right { .Some(area) => (area - 6.0).abs() < 0.0000001, .None => false }\n    let equilateral = triangle_area_f64(2.0, 2.0, 2.0)\n    assert match equilateral { .Some(area) => (area - 1.7320508075688772f64).abs() < 0.0000001, .None => false }\n    let isosceles = triangle_area_f64(5.0, 5.0, 6.0)\n    assert match isosceles { .Some(area) => (area - 12.0).abs() < 0.0000001, .None => false }\n}\n\ntest \"invalid and degenerate side lengths return none\" {\n    assert triangle_area_f64(1.0, 1.0, 2.0) is .None\n    assert triangle_area_f64(1.0, 2.0, 10.0) is .None\n    assert triangle_area_f64(-3.0, 4.0, 5.0) is .None\n    assert triangle_area_f64(3.0, 4.0, 0.0) is .None\n    assert triangle_area_f64(3.0, std.f64.NAN, 5.0) is .None\n    assert triangle_area_f64(3.0, std.f64.INFINITY, 5.0) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

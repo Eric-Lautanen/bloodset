@@ -1,0 +1,16 @@
+{
+  "category": "float_math",
+  "slug": "f64_oscillator_phase_fold",
+  "title": "Fold oscillator phases into one turn",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "f64",
+    "phase",
+    "trig"
+  ],
+  "prompt": "Use `std.f64.TAU`, `std.f64.floor`, `std.f64.rem_euclid`, and `std.f64.sin_cos`: write `phase_report_f64(phase)` returning completed turns, the phase wrapped into one turn, sine, and cosine. Test zero, a quarter turn, a negative quarter turn, and a multi-turn phase.",
+  "body": "pub fn phase_report_f64(phase: f64) -> (f64, f64, f64, f64) {\n    let turn = std.f64.TAU\n    let turns = std.f64.floor(phase / turn)\n    let wrapped = std.f64.rem_euclid(phase, turn)\n    let (sine, cosine) = std.f64.sin_cos(wrapped)\n    (turns, wrapped, sine, cosine)\n}\n\npub fn main() -> u8 {\n    let tol: f64 = 0.0000001\n    let report = phase_report_f64(std.f64.TAU * 0.25f64)\n    if report.0 == 0.0f64 && (report.1 - std.f64.HALF_PI).abs() < tol && (report.2 - 1.0f64).abs() < tol && report.3.abs() < tol {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero and quarter turn phases report exact axes\" {\n    let tol: f64 = 0.0000001\n    let zero = phase_report_f64(0.0f64)\n    assert zero.0 == 0.0f64\n    assert zero.1 == 0.0f64\n    assert zero.2 == 0.0f64\n    assert zero.3 == 1.0f64\n    let quarter = phase_report_f64(std.f64.TAU * 0.25f64)\n    assert quarter.0 == 0.0f64\n    assert (quarter.1 - std.f64.HALF_PI).abs() < tol\n    assert (quarter.2 - 1.0f64).abs() < tol\n    assert quarter.3.abs() < tol\n}\n\ntest \"negative and multi-turn phases wrap without losing completed turns\" {\n    let tol: f64 = 0.0000001\n    let negative = phase_report_f64(-std.f64.TAU * 0.25f64)\n    assert negative.0 == -1.0f64\n    assert (negative.1 - std.f64.TAU * 0.75f64).abs() < tol\n    assert (negative.2 + 1.0f64).abs() < tol\n    assert negative.3.abs() < tol\n    let multiple = phase_report_f64(std.f64.TAU * 2.25f64)\n    assert multiple.0 == 2.0f64\n    assert (multiple.1 - std.f64.HALF_PI).abs() < tol\n    assert (multiple.2 - 1.0f64).abs() < tol\n    assert multiple.3.abs() < tol\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

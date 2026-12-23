@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "barrier_two_party_rounds",
+  "title": "Synchronize two forked parties through a reusable barrier",
+  "difficulty": "advanced",
+  "tags": [
+    "concurrency",
+    "barrier",
+    "tasks",
+    "fork"
+  ],
+  "prompt": "Using `Barrier.new(2)`, `Barrier.wait`, `Barrier.parties`, and scoped `fork` tasks under `std.tasks.Tasks`, write `barrier_rounds(rounds)` where two tasks meet at a barrier each round; count leaders and completed party waits with atomics. Test under `provide { std.tasks.Tasks.Deterministic }` that each round has one leader and two finished parties, and that the barrier reports two parties.",
+  "body": "priv fn barrier_party(b: std.sync.Barrier, leaders: std.sync.Atomic<u64>, finished: std.sync.Atomic<u64>, rounds: u64) {\n    let round = 0u64\n    while round < rounds {\n        if b.wait() {\n            let _ = leaders.fetch_add(1u64, std.sync.Ordering.AcqRel)\n        }\n        let _ = finished.fetch_add(1u64, std.sync.Ordering.AcqRel)\n        round += 1u64\n    }\n}\n\npub fn barrier_rounds(rounds: u64) -> (u64, u64) needs { std.tasks.Tasks } {\n    let barrier = std.sync.Barrier.new(2u64)\n    let leaders = std.sync.Atomic.new<u64>(0u64)\n    let finished = std.sync.Atomic.new<u64>(0u64)\n    scope {\n        let first = fork { barrier_party(barrier, leaders, finished, rounds) }\n        let second = fork { barrier_party(barrier, leaders, finished, rounds) }\n        let _ = std.tasks.Task.join(move first)\n        let _ = std.tasks.Task.join(move second)\n    }\n    (leaders.load(std.sync.Ordering.Acquire), finished.load(std.sync.Ordering.Acquire))\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let got = barrier_rounds(3u64)\n        got.0 == 3u64 && got.1 == 6u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"two parties produce one leader per barrier round\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let got = barrier_rounds(2u64)\n        assert got.0 == 2u64\n        assert got.1 == 4u64\n    }\n}\n\ntest \"a two-party barrier records its party count\" {\n    let barrier = std.sync.Barrier.new(2u64)\n    assert barrier.parties() == 2u64\n}\n\ntest \"zero rounds complete without waiting at the barrier\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let got = barrier_rounds(0u64)\n        assert got.0 == 0u64\n        assert got.1 == 0u64\n    }\n}\n"
+}

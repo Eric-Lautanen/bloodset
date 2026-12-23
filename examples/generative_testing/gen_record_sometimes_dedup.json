@@ -1,0 +1,11 @@
+{
+  "category": "generative_testing",
+  "slug": "gen_record_sometimes_dedup",
+  "title": "Deduplicate sometimes events by label",
+  "difficulty": "beginner",
+  "tags": ["generative_testing", "gen", "sometimes", "events"],
+  "prompt": "Use `std.gen.record_sometimes` directly to record labelled observations into a `Vec<SometimesEvent>`. Write `collect_events()` that records `cache-hit` false, then true, then `retry` false, then `cache-hit` false again. Test label deduplication, order retention, and that a false observation cannot clear a recorded hit.",
+  "body": "pub fn collect_events() -> Vec<std.gen.SometimesEvent> {\n    let events: Vec<std.gen.SometimesEvent> = []\n    std.gen.record_sometimes(mut events, \"cache-hit\", false)\n    std.gen.record_sometimes(mut events, \"cache-hit\", true)\n    std.gen.record_sometimes(mut events, \"retry\", false)\n    std.gen.record_sometimes(mut events, \"cache-hit\", false)\n    events\n}\n\npub fn main() -> u8 {\n    let events = collect_events()\n    if events.len() == 2u64\n        && events[0].label == \"cache-hit\"\n        && events[0].hit\n        && events[1].label == \"retry\"\n        && !events[1].hit {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"duplicate labels merge and upgrade hit\" {\n    let events = collect_events()\n    assert events.len() == 2u64\n    assert events[0].label == \"cache-hit\" && events[0].hit\n    assert events[1].label == \"retry\" && !events[1].hit\n}\n\ntest \"false after true does not clear a hit\" {\n    let events: Vec<std.gen.SometimesEvent> = []\n    std.gen.record_sometimes(mut events, \"flush\", true)\n    std.gen.record_sometimes(mut events, \"flush\", false)\n    assert events.len() == 1u64\n    assert events[0].hit\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
