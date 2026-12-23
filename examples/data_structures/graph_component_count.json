@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "graph_component_count",
+  "title": "Count connected components in an undirected graph",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "graph",
+    "union-find"
+  ],
+  "prompt": "Write `component_count(n: u64, edges: Vec<(u64, u64)>) -> u64` that counts connected components of an undirected graph with nodes `0` through `n-1` using union-find. Edges pointing outside the range are ignored and duplicate edges must not double count. Call it from `main` and test isolated nodes, chains, cycles, duplicates and empty graphs.",
+  "body": "pub fn component_count(n: u64, edges: Vec<(u64, u64)>) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let parent: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        parent.push(i)\n        i += 1u64\n    }\n    let comps = n\n    for e in edges {\n        if e.0 < n && e.1 < n {\n            let ra = e.0\n            while parent[ra] != ra {\n                ra = parent[ra]\n            }\n            let rb = e.1\n            while parent[rb] != rb {\n                rb = parent[rb]\n            }\n            if ra != rb {\n                parent[rb] = ra\n                comps -= 1u64\n            }\n        }\n    }\n    comps\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(u64, u64)> = [(0u64, 1u64), (2u64, 3u64)]\n    let chain: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64)]\n    if component_count(4u64, pairs) == 2u64 && component_count(3u64, chain) == 1u64 && component_count(0u64, chain) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"nodes without edges are separate components\" {\n    let none: Vec<(u64, u64)> = []\n    assert component_count(5u64, none) == 5u64\n    assert component_count(1u64, none) == 1u64\n}\n\ntest \"chains and cycles merge into one component\" {\n    let chain: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 3u64)]\n    assert component_count(4u64, chain) == 1u64\n    let cycle: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 0u64)]\n    assert component_count(3u64, cycle) == 1u64\n}\n\ntest \"disjoint clusters count separately\" {\n    let edges: Vec<(u64, u64)> = [(0u64, 1u64), (2u64, 3u64), (3u64, 4u64)]\n    assert component_count(6u64, edges) == 3u64\n    assert component_count(5u64, edges) == 2u64\n}\n\ntest \"duplicate and out of range edges do not change the count\" {\n    let dup: Vec<(u64, u64)> = [(0u64, 1u64), (0u64, 1u64), (1u64, 0u64)]\n    assert component_count(2u64, dup) == 1u64\n    let bad: Vec<(u64, u64)> = [(0u64, 9u64), (7u64, 1u64), (0u64, 1u64)]\n    assert component_count(3u64, bad) == 2u64\n    assert component_count(0u64, dup) == 0u64\n}\n"
+}

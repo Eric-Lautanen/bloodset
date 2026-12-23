@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "interval_overlap_minutes",
+  "title": "Overlap in minutes between two intervals",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "intervals",
+    "overlap"
+  ],
+  "prompt": "Write `overlap_minutes(a_start: u64, a_end: u64, b_start: u64, b_end: u64) -> u64` returning the number of minutes two half-open intervals share. Intervals with `end <= start` are invalid and contribute zero, as do disjoint or merely touching intervals. Call it from `main` and test disjoint, partial, contained, identical and invalid intervals.",
+  "body": "pub fn overlap_minutes(a_start: u64, a_end: u64, b_start: u64, b_end: u64) -> u64 {\n    if a_end <= a_start || b_end <= b_start {\n        return 0u64\n    }\n    let start = if a_start > b_start {\n        a_start\n    } else {\n        b_start\n    }\n    let end = if a_end < b_end {\n        a_end\n    } else {\n        b_end\n    }\n    if end > start {\n        end - start\n    } else {\n        0u64\n    }\n}\n\npub fn main() -> u8 {\n    if overlap_minutes(0u64, 60u64, 30u64, 90u64) == 30u64 && overlap_minutes(0u64, 30u64, 30u64, 60u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"disjoint and touching intervals do not overlap\" {\n    assert overlap_minutes(0u64, 30u64, 40u64, 60u64) == 0u64\n    assert overlap_minutes(40u64, 60u64, 0u64, 30u64) == 0u64\n    assert overlap_minutes(10u64, 20u64, 20u64, 30u64) == 0u64\n}\n\ntest \"partial overlaps return the shared length\" {\n    assert overlap_minutes(0u64, 60u64, 30u64, 90u64) == 30u64\n    assert overlap_minutes(90u64, 150u64, 60u64, 100u64) == 10u64\n}\n\ntest \"contained and identical intervals\" {\n    assert overlap_minutes(0u64, 120u64, 30u64, 45u64) == 15u64\n    assert overlap_minutes(30u64, 45u64, 0u64, 120u64) == 15u64\n    assert overlap_minutes(10u64, 40u64, 10u64, 40u64) == 30u64\n}\n\ntest \"invalid intervals contribute zero\" {\n    assert overlap_minutes(30u64, 30u64, 0u64, 60u64) == 0u64\n    assert overlap_minutes(40u64, 10u64, 0u64, 60u64) == 0u64\n    assert overlap_minutes(0u64, 60u64, 20u64, 20u64) == 0u64\n}\n"
+}

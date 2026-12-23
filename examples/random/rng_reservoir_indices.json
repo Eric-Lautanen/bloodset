@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_reservoir_indices",
+  "title": "Reservoir sampling of k indices from a stream",
+  "difficulty": "advanced",
+  "tags": [
+    "random",
+    "seeded",
+    "sampling"
+  ],
+  "prompt": "Write `reservoir_indices(seed: u64, n: u64, k: u64) -> Vec<u64>` that samples `k` distinct indices from `0` to `n-1` using reservoir sampling with a seeded generator and returns them sorted. Return all indices when `k >= n`, and an empty vector when `k` is zero or `n` is zero. Call it from `main` and test size, uniqueness, bounds, determinism and saturation.",
+  "body": "pub fn reservoir_indices(seed: u64, n: u64, k: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if n == 0u64 || k == 0u64 {\n        return out\n    }\n    if k >= n {\n        let i = 0u64\n        while i < n {\n            out.push(i)\n            i += 1u64\n        }\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    let res: Vec<u64> = []\n    let j = 0u64\n    while j < k {\n        res.push(j)\n        j += 1u64\n    }\n    let idx = k\n    while idx < n {\n        let pick = rng.below(idx + 1u64)\n        if pick < k {\n            res[pick] = idx\n        }\n        idx += 1u64\n    }\n    let m = 0u64\n    while m < res.len() {\n        out.push(res[m])\n        m += 1u64\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let got = reservoir_indices(7u64, 100u64, 10u64)\n    let same = got == reservoir_indices(7u64, 100u64, 10u64)\n    let all = reservoir_indices(7u64, 4u64, 9u64) == [0u64, 1u64, 2u64, 3u64]\n    if got.len() == 10u64 && same && all && reservoir_indices(7u64, 10u64, 0u64).len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sampled indices are sorted and within range\" {\n    let xs = reservoir_indices(21u64, 500u64, 25u64)\n    assert xs.len() == 25u64\n    let i = 0u64\n    while i < xs.len() {\n        assert xs[i] < 500u64\n        if i > 0u64 {\n            assert xs[i] > xs[i - 1u64]\n        }\n        i += 1u64\n    }\n}\n\ntest \"the same seed repeats the sample\" {\n    let a = reservoir_indices(99u64, 200u64, 12u64)\n    let b = reservoir_indices(99u64, 200u64, 12u64)\n    assert a == b\n}\n\ntest \"asking for all or more indices returns the full range\" {\n    let exact = reservoir_indices(1u64, 5u64, 5u64)\n    assert exact == [0u64, 1u64, 2u64, 3u64, 4u64]\n    let more = reservoir_indices(1u64, 3u64, 10u64)\n    assert more == [0u64, 1u64, 2u64]\n}\n\ntest \"zero counts and zero samples are empty\" {\n    assert reservoir_indices(1u64, 10u64, 0u64).len() == 0u64\n    assert reservoir_indices(1u64, 0u64, 3u64).len() == 0u64\n}\n"
+}

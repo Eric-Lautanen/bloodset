@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "completion_cycle",
+  "title": "Cycle through completion candidates",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "completion",
+    "input"
+  ],
+  "prompt": "Build a completion popup: `Msg { Next, Reset }`, `State { index: u64 }`, an update where Next advances through three candidates and wraps to zero and Reset returns to zero, a `candidate_text` helper returning `blood`, `build` or `bench`, and a draw showing the typed input, `Candidate: ...` and two buttons. Test cycling, wrapping, reset and headless rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Next, Reset }\n\n@derive(Copy)\npub struct State { pub index: u64 }\n\npriv fn candidate_text(s: State) -> str {\n    if s.index == 0u64 {\n        \"blood\"\n    } else if s.index == 1u64 {\n        \"build\"\n    } else {\n        \"bench\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Input: bl\", .{ bold: true })\n        v.text(\"Candidate: ${candidate_text(s)}\", .{})\n        v.button(\"next\", \"Next candidate\", .Next)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Next => {\n            if s.index < 2u64 {\n                s.index += 1u64\n            } else {\n                s.index = 0u64\n            }\n        },\n        .Reset => s.index = 0u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"next cycles through candidates and wraps\" {\n    let s = State { index: 0u64 }\n    assert candidate_text(s) == \"blood\"\n    update(mut s, .Next)\n    assert candidate_text(s) == \"build\"\n    update(mut s, .Next)\n    assert candidate_text(s) == \"bench\"\n    update(mut s, .Next)\n    assert s.index == 0u64\n    assert candidate_text(s) == \"blood\"\n}\n\ntest \"reset returns to the first candidate\" {\n    let s = State { index: 2u64 }\n    update(mut s, .Reset)\n    assert s.index == 0u64\n    assert candidate_text(s) == \"blood\"\n}\n\ntest \"the popup renders and the next button advances\" {\n    let s = State { index: 0u64 }\n    let app = tui.TestApp.new<Msg>(44, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Candidate: blood\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut s, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Candidate: build\")\n    assert !app.contains(\"Candidate: blood\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

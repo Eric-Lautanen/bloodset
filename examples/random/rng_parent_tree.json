@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_parent_tree",
+  "title": "Generate random recursive tree parent links",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "seeded",
+    "tree"
+  ],
+  "prompt": "Write `parent_tree(seed: u64, n: u64) -> Vec<u64>` that returns `n` parent indices where node 0 is the root with parent 0 and every other node `i` picks a parent uniformly from `0` to `i-1` using a seeded generator. Return an empty vector for `n` of zero. Call it from `main` and test structure, bounds, determinism and small sizes.",
+  "body": "pub fn parent_tree(seed: u64, n: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if n == 0u64 {\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    out.push(0u64)\n    let i = 1u64\n    while i < n {\n        out.push(rng.below(i))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let tree = parent_tree(7u64, 8u64)\n    let same = tree == parent_tree(7u64, 8u64)\n    let ok = tree.len() == 8u64 && tree[0] == 0u64 && same\n    if ok && parent_tree(1u64, 0u64).len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the root points to itself and parents come earlier\" {\n    let tree = parent_tree(11u64, 20u64)\n    assert tree.len() == 20u64\n    assert tree[0] == 0u64\n    let i = 1u64\n    while i < tree.len() {\n        assert tree[i] < i\n        i += 1u64\n    }\n}\n\ntest \"the same seed builds the same tree\" {\n    let a = parent_tree(42u64, 12u64)\n    let b = parent_tree(42u64, 12u64)\n    assert a == b\n}\n\ntest \"small trees and empty input\" {\n    let one = parent_tree(3u64, 1u64)\n    assert one == [0u64]\n    let two = parent_tree(3u64, 2u64)\n    assert two.len() == 2u64\n    assert two[1] == 0u64\n    assert parent_tree(3u64, 0u64).len() == 0u64\n}\n\ntest \"different seeds can produce different trees\" {\n    let a = parent_tree(1u64, 15u64)\n    let b = parent_tree(2u64, 15u64)\n    assert a.len() == b.len()\n    assert a[0] == 0u64 && b[0] == 0u64\n}\n"
+}

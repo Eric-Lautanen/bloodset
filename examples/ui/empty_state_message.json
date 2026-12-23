@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "empty_state_message",
+  "title": "Show an empty-state message for an empty cart",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "empty-state",
+    "cart"
+  ],
+  "prompt": "Build a cart summary with an empty state: `Msg { Add, Clear }`, `State { items: u64 }`, `apply` incrementing on Add and zeroing on Clear, an `empty_text` helper returning `Your cart is empty` or `N items in cart`, and a draw showing that text with add and clear buttons. Call the helper from `main` and test the transitions, labels and a headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Add, Clear }\n\n@derive(Copy)\npub struct State { pub items: u64 }\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Add => s.items += 1u64,\n        .Clear => s.items = 0u64,\n    }\n}\n\npub fn empty_text(s: State) -> str {\n    if s.items == 0u64 {\n        \"Your cart is empty\"\n    } else {\n        \"${s.items} items in cart\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"summary\", empty_text(s), ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"add\", \"Add item\", .Add)\n            v.button(\"clear\", \"Clear cart\", .Clear)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { items: 0u64 }\n    let start = empty_text(s)\n    apply(mut s, .Add)\n    apply(mut s, .Add)\n    let two = empty_text(s)\n    apply(mut s, .Clear)\n    if start == \"Your cart is empty\" && two == \"2 items in cart\" && empty_text(s) == \"Your cart is empty\" { 0u8 } else { 1u8 }\n}\n\ntest \"adding items updates the summary\" {\n    let s = State { items: 0u64 }\n    apply(mut s, .Add)\n    assert s.items == 1u64\n    assert empty_text(s) == \"1 items in cart\"\n}\n\ntest \"clearing returns to the empty state\" {\n    let s = State { items: 3u64 }\n    apply(mut s, .Clear)\n    assert s.items == 0u64\n    assert empty_text(s) == \"Your cart is empty\"\n}\n\ntest \"the empty state renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { items: 0u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n    let w2 = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh2 = ui.FakeShell {}\n    let _ = w2.step_with(State { items: 4u64 }, mut sh2, ui.OutlineText {}, draw)\n    assert w2.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

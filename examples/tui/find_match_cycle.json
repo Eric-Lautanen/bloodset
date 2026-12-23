@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "find_match_cycle",
+  "title": "Cycle through search matches",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "search",
+    "navigation"
+  ],
+  "prompt": "Build a search match navigator: `Msg { Next, Prev }`, `State { current: u64, total: u64 }`, an update where Next and Prev wrap around modulo `total` and do nothing when `total` is zero, a `counter_text` helper returning `Match N/M` or `No matches`, and a draw with the counter and two buttons. Test wrapping, empty results and headless rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Next, Prev }\n\n@derive(Copy)\npub struct State { pub current: u64, pub total: u64 }\n\npriv fn counter_text(s: State) -> str {\n    if s.total == 0u64 {\n        \"No matches\"\n    } else {\n        \"Match ${s.current + 1u64}/${s.total}\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(counter_text(s), .{ bold: true })\n        v.text(\"Search: error\", .{})\n        v.button(\"next\", \"Next match\", .Next)\n        v.button(\"prev\", \"Previous match\", .Prev)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    if s.total > 0u64 {\n        match msg {\n            .Next => s.current = (s.current + 1u64) % s.total,\n            .Prev => {\n                if s.current == 0u64 {\n                    s.current = s.total - 1u64\n                } else {\n                    s.current -= 1u64\n                }\n            },\n        }\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"next wraps around the last match\" {\n    let s = State { current: 0u64, total: 3u64 }\n    assert counter_text(s) == \"Match 1/3\"\n    update(mut s, .Next)\n    assert s.current == 1u64\n    update(mut s, .Next)\n    update(mut s, .Next)\n    assert s.current == 0u64\n}\n\ntest \"previous wraps from the first match to the last\" {\n    let s = State { current: 0u64, total: 4u64 }\n    update(mut s, .Prev)\n    assert s.current == 3u64\n    update(mut s, .Prev)\n    assert s.current == 2u64\n    assert counter_text(s) == \"Match 3/4\"\n}\n\ntest \"no matches keeps the cursor at zero\" {\n    let s = State { current: 0u64, total: 0u64 }\n    update(mut s, .Next)\n    update(mut s, .Prev)\n    assert s.current == 0u64\n    assert counter_text(s) == \"No matches\"\n}\n\ntest \"the navigator renders and the next button advances\" {\n    let s = State { current: 0u64, total: 3u64 }\n    let app = tui.TestApp.new<Msg>(44, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Match 1/3\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut s, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Match 2/3\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "strip_event_prefix",
+  "title": "Strip a dotted namespace prefix from event names",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "events",
+    "names"
+  ],
+  "prompt": "Write `strip_prefix(names: Vec<str>, prefix: str) -> Vec<str>` that trims each event name and removes a leading `prefix.` when present, leaving other names unchanged. Names equal to the prefix are not stripped. Call it from `main` and test matching prefixes, unrelated names, partial matches and empty inputs.",
+  "body": "pub fn strip_prefix(names: Vec<str>, prefix: str) -> Vec<str> {\n    let p = \"${prefix.trim()}\"\n    let out: Vec<str> = []\n    for name in names {\n        let n = \"${name.trim()}\"\n        if p.len() > 0u64 && n.len() > p.len() + 1u64 && n.starts_with(\"${p}.\") {\n            out.push(\"${n[p.len() + 1u64..n.len()]}\")\n        } else {\n            out.push(n)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"svc.http.get\", \"svc.db\", \"other.http.get\", \"svc\"]\n    let got = strip_prefix(names, \"svc\")\n    if got == [\"http.get\", \"db\", \"other.http.get\", \"svc\"] { 0u8 } else { 1u8 }\n}\n\ntest \"matching dotted prefixes are removed\" {\n    let names: Vec<str> = [\"app.api.request\", \"app.api.response\", \"app.boot\"]\n    assert strip_prefix(names, \"app.api\") == [\"request\", \"response\", \"app.boot\"]\n}\n\ntest \"names without the prefix are unchanged\" {\n    let names: Vec<str> = [\"worker.job\", \"app.worker.job\", \"app\"]\n    assert strip_prefix(names, \"app\") == [\"worker.job\", \"worker.job\", \"app\"]\n}\n\ntest \"whitespace is trimmed and empty prefixes do nothing\" {\n    let names: Vec<str> = [\"  svc.a  \", \" svc.b\"]\n    assert strip_prefix(names, \" svc \") == [\"a\", \"b\"]\n    assert strip_prefix(names, \"\") == [\"svc.a\", \"svc.b\"]\n}\n\ntest \"empty input gives an empty result\" {\n    let none: Vec<str> = []\n    assert strip_prefix(none, \"svc\").len() == 0u64\n}\n"
+}

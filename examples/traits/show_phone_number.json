@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_phone_number",
+  "title": "Format phone numbers with a custom Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "formatting"
+  ],
+  "prompt": "Define `pub struct Phone { pub digits: str }` and implement `std.Show` so a ten-character all-digit value prints as `(555) 123-4567` and any other value prints its digits unchanged. Add a `format_phone` helper, call it from `main`, and test formatting, passthrough, interpolation and empty input.",
+  "body": "pub struct Phone {\n    pub digits: str,\n}\n\npriv fn all_digits(text: str) -> bool {\n    if text.len() == 0u64 {\n        return false\n    }\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b < 48u8 || b > 57u8 {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\nimpl std.Show for Phone {\n    fn show(x: Self, mut s: str) {\n        let d = \"${x.digits}\"\n        if d.len() == 10u64 && all_digits(d) {\n            s.push(\"(\")\n            s.push(\"${d[0u64..3u64]}\")\n            s.push(\") \")\n            s.push(\"${d[3u64..6u64]}\")\n            s.push(\"-\")\n            s.push(\"${d[6u64..10u64]}\")\n        } else {\n            s.push(d)\n        }\n    }\n}\n\npub fn format_phone(digits: str) -> str {\n    std.text.show(Phone { digits: \"${digits}\" })\n}\n\npub fn main() -> u8 {\n    if format_phone(\"5551234567\") == \"(555) 123-4567\" && format_phone(\"12345\") == \"12345\" { 0u8 } else { 1u8 }\n}\n\ntest \"ten digit numbers are formatted\" {\n    assert format_phone(\"5551234567\") == \"(555) 123-4567\"\n    assert format_phone(\"8005550100\") == \"(800) 555-0100\"\n    assert format_phone(\"0000000000\") == \"(000) 000-0000\"\n}\n\ntest \"other lengths pass through unchanged\" {\n    assert format_phone(\"\") == \"\"\n    assert format_phone(\"12345\") == \"12345\"\n    assert format_phone(\"15551234567\") == \"15551234567\"\n}\n\ntest \"non-digit ten character values pass through unchanged\" {\n    assert format_phone(\"555-123-45\") == \"555-123-45\"\n    assert format_phone(\"abcdefghij\") == \"abcdefghij\"\n}\n\ntest \"interpolation uses the custom Show impl\" {\n    let phone = Phone { digits: \"2125550199\" }\n    assert \"call $phone\" == \"call (212) 555-0199\"\n    let tiny = Phone { digits: \"123\" }\n    assert \"bad ${tiny}\" == \"bad 123\"\n}\n"
+}

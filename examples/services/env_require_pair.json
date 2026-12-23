@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_require_pair",
+  "title": "Require two non-empty environment variables together",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "env",
+    "validation"
+  ],
+  "prompt": "Write `require_pair(a: str, b: str) -> Option<(str, str)>` that reads two environment variables by name and returns their trimmed values only when both are set and non-empty, otherwise `None`. Blank names also yield `None`. Call it from `main` using the test environment and test both present, one missing, blank values and trimming.",
+  "body": "pub fn require_pair(a: str, b: str) -> Option<(str, str)> needs { std.sys.Env } {\n    let ka = \"${a.trim()}\"\n    let kb = \"${b.trim()}\"\n    if ka.len() == 0u64 || kb.len() == 0u64 {\n        return Option.None\n    }\n    let va = match std.sys.Env.var(ka) {\n        .Some(v) => \"${v.trim()}\",\n        .None => \"\",\n    }\n    let vb = match std.sys.Env.var(kb) {\n        .Some(v) => \"${v.trim()}\",\n        .None => \"\",\n    }\n    if va.len() == 0u64 || vb.len() == 0u64 {\n        Option.None\n    } else {\n        Option.Some((va, vb))\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"PAIR_USER\", \"admin\")\n        std.sys.Env.Test.set(\"PAIR_PASS\", \"secret\")\n        require_pair(\"PAIR_USER\", \"PAIR_PASS\") == .Some((\"admin\", \"secret\")) && require_pair(\"PAIR_USER\", \"PAIR_MISSING\") is .None\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"both variables present returns both values\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"DB_A\", \"localhost\")\n        std.sys.Env.Test.set(\"DB_B\", \"5432\")\n        assert require_pair(\"DB_A\", \"DB_B\") == .Some((\"localhost\", \"5432\"))\n    }\n}\n\ntest \"a missing variable yields none\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"ONLY_A\", \"value\")\n        assert require_pair(\"ONLY_A\", \"ABSENT_B\") is .None\n        assert require_pair(\"ABSENT_A\", \"ONLY_A\") is .None\n    }\n}\n\ntest \"blank values count as missing\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"BLANK_A\", \"   \")\n        std.sys.Env.Test.set(\"GOOD_B\", \"ok\")\n        assert require_pair(\"BLANK_A\", \"GOOD_B\") is .None\n    }\n}\n\ntest \"values and names are trimmed\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"TRIM_A\", \"  left  \")\n        std.sys.Env.Test.set(\"TRIM_B\", \" right \")\n        assert require_pair(\" TRIM_A \", \"TRIM_B\") == .Some((\"left\", \"right\"))\n        assert require_pair(\"\", \"TRIM_B\") is .None\n    }\n}\n"
+}

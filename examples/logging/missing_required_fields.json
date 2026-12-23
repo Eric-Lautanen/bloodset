@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "missing_required_fields",
+  "title": "Report required fields missing from an event",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "schema"
+  ],
+  "prompt": "Write `missing_fields(keys: Vec<str>, required: Vec<str>) -> Vec<str>` that returns the trimmed required field names not present in `keys`, sorted and deduplicated. Call it from `main` and test missing fields, all present, duplicates, whitespace and empty inputs.",
+  "body": "pub fn missing_fields(keys: Vec<str>, required: Vec<str>) -> Vec<str> {\n    let present: Vec<str> = []\n    for k in keys {\n        present.push(\"${k.trim()}\")\n    }\n    let out: Vec<str> = []\n    for r in required {\n        let name = \"${r.trim()}\"\n        if name.len() == 0u64 {\n            continue\n        }\n        let found = false\n        let i = 0u64\n        while i < present.len() {\n            if present[i] == name {\n                found = true\n            }\n            i += 1u64\n        }\n        if !found {\n            out.push(name)\n        }\n    }\n    out.sort()\n    let uniq: Vec<str> = []\n    for m in out {\n        let name = \"${m}\"\n        if uniq.len() == 0u64 || uniq[uniq.len() - 1u64] != name {\n            uniq.push(name)\n        }\n    }\n    uniq\n}\n\npub fn main() -> u8 {\n    let keys: Vec<str> = [\"ts\", \"level\", \"msg\"]\n    let required: Vec<str> = [\"ts\", \"level\", \"service\", \"trace_id\"]\n    if missing_fields(keys, required) == [\"service\", \"trace_id\"] { 0u8 } else { 1u8 }\n}\n\ntest \"missing required fields are listed in sorted order\" {\n    let keys: Vec<str> = [\"a\"]\n    let required: Vec<str> = [\"c\", \"b\", \"a\"]\n    assert missing_fields(keys, required) == [\"b\", \"c\"]\n}\n\ntest \"all required fields present yields an empty list\" {\n    let keys: Vec<str> = [\"a\", \"b\", \"c\"]\n    let required: Vec<str> = [\"a\", \"b\"]\n    assert missing_fields(keys, required).len() == 0u64\n}\n\ntest \"duplicates and whitespace are normalized\" {\n    let keys: Vec<str> = [\" a \", \"b\"]\n    let required: Vec<str> = [\"b\", \"a\", \" c \", \"c\", \" \"]\n    assert missing_fields(keys, required) == [\"c\"]\n}\n\ntest \"empty inputs are handled\" {\n    let keys: Vec<str> = []\n    let required: Vec<str> = []\n    assert missing_fields(keys, required).len() == 0u64\n    let some: Vec<str> = [\"x\", \"y\"]\n    assert missing_fields(keys, some) == [\"x\", \"y\"]\n}\n"
+}

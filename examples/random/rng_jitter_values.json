@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_jitter_values",
+  "title": "Generate seeded jitter around a base value",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "seeded",
+    "jitter"
+  ],
+  "prompt": "Write `jitter_values(seed: u64, base: u64, pct: u64, n: u64) -> Vec<u64>` that returns `n` values within `base` plus or minus `base * pct / 100`, clamped so values never underflow below zero. When `base` or `pct` is zero every value equals `base`. Call it from `main` and test bounds, determinism, zero settings and empty draws.",
+  "body": "pub fn jitter_values(seed: u64, base: u64, pct: u64, n: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let rng = std.rand.seeded(seed)\n    let delta = base * pct / 100u64\n    let i = 0u64\n    while i < n {\n        if delta == 0u64 {\n            out.push(base)\n        } else if base >= delta {\n            out.push(base - delta + rng.below(delta * 2u64 + 1u64))\n        } else {\n            out.push(rng.below(base + delta + 1u64))\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs = jitter_values(5u64, 100u64, 10u64, 30u64)\n    let same = xs == jitter_values(5u64, 100u64, 10u64, 30u64)\n    let ok = xs.len() == 30u64 && same && jitter_values(5u64, 100u64, 0u64, 3u64) == [100u64, 100u64, 100u64]\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"values stay within the jitter band\" {\n    let xs = jitter_values(9u64, 200u64, 15u64, 200u64)\n    assert xs.len() == 200u64\n    let i = 0u64\n    while i < xs.len() {\n        assert xs[i] >= 170u64\n        assert xs[i] <= 230u64\n        i += 1u64\n    }\n}\n\ntest \"the same seed repeats the same values\" {\n    let a = jitter_values(77u64, 500u64, 5u64, 20u64)\n    let b = jitter_values(77u64, 500u64, 5u64, 20u64)\n    assert a == b\n}\n\ntest \"zero percent or zero base yields constant values\" {\n    assert jitter_values(1u64, 42u64, 0u64, 4u64) == [42u64, 42u64, 42u64, 42u64]\n    assert jitter_values(1u64, 0u64, 50u64, 3u64) == [0u64, 0u64, 0u64]\n}\n\ntest \"a band wider than the base never underflows\" {\n    let xs = jitter_values(3u64, 10u64, 200u64, 50u64)\n    let i = 0u64\n    while i < xs.len() {\n        assert xs[i] <= 30u64\n        i += 1u64\n    }\n    assert jitter_values(3u64, 10u64, 200u64, 0u64).len() == 0u64\n}\n"
+}

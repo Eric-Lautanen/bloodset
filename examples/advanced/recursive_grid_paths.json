@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_grid_paths",
+  "title": "Count monotonic grid paths recursively",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursion",
+    "grid"
+  ],
+  "prompt": "Write `grid_paths(rows: u64, cols: u64) -> u64` that recursively counts monotonic paths from the top-left to the bottom-right of a `rows` by `cols` grid moving only right or down. Return 0 when either dimension is zero and 1 when either dimension is one. Call it from `main` and test small grids, squares and zero dimensions.",
+  "body": "pub fn grid_paths(rows: u64, cols: u64) -> u64 {\n    if rows == 0u64 || cols == 0u64 {\n        return 0u64\n    }\n    if rows == 1u64 || cols == 1u64 {\n        return 1u64\n    }\n    grid_paths(rows - 1u64, cols) + grid_paths(rows, cols - 1u64)\n}\n\npub fn main() -> u8 {\n    if grid_paths(3u64, 3u64) == 6u64 && grid_paths(2u64, 5u64) == 5u64 && grid_paths(0u64, 4u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"single rows and columns have one path\" {\n    assert grid_paths(1u64, 1u64) == 1u64\n    assert grid_paths(1u64, 6u64) == 1u64\n    assert grid_paths(6u64, 1u64) == 1u64\n}\n\ntest \"small rectangles match binomial counts\" {\n    assert grid_paths(2u64, 2u64) == 2u64\n    assert grid_paths(2u64, 3u64) == 3u64\n    assert grid_paths(3u64, 4u64) == 10u64\n    assert grid_paths(4u64, 4u64) == 20u64\n}\n\ntest \"square grids grow quickly\" {\n    assert grid_paths(3u64, 3u64) == 6u64\n    assert grid_paths(5u64, 5u64) == 70u64\n    assert grid_paths(6u64, 6u64) == 252u64\n}\n\ntest \"zero dimensions have no paths\" {\n    assert grid_paths(0u64, 0u64) == 0u64\n    assert grid_paths(0u64, 5u64) == 0u64\n    assert grid_paths(5u64, 0u64) == 0u64\n}\n"
+}

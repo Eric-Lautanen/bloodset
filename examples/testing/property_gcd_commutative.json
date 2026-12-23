@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "property_gcd_commutative",
+  "title": "Property tests for greatest common divisor",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "property",
+    "seeded"
+  ],
+  "prompt": "Write `gcd(a: u64, b: u64) -> u64` using the Euclidean algorithm and test it with seeded property checks: the result is symmetric, divides both inputs, is unchanged by a zero input, and equals the input when both numbers match. Call it from `main` and use a seeded generator to produce varied pairs.",
+  "body": "pub fn gcd(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    x\n}\n\npub fn main() -> u8 {\n    if gcd(48u64, 18u64) == 6u64 && gcd(17u64, 13u64) == 1u64 && gcd(0u64, 9u64) == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"gcd is commutative for seeded pairs\" {\n    let seed = 1u64\n    while seed <= 20u64 {\n        let rng = std.rand.seeded(seed)\n        let a = rng.below(500u64)\n        let b = rng.below(500u64)\n        assert gcd(a, b) == gcd(b, a)\n        seed += 1u64\n    }\n}\n\ntest \"the result divides both inputs\" {\n    let seed = 1u64\n    while seed <= 20u64 {\n        let rng = std.rand.seeded(seed + 100u64)\n        let a = rng.below(1000u64) + 1u64\n        let b = rng.below(1000u64) + 1u64\n        let g = gcd(a, b)\n        assert g > 0u64\n        assert a % g == 0u64\n        assert b % g == 0u64\n        seed += 1u64\n    }\n}\n\ntest \"zero and equal inputs follow the identities\" {\n    assert gcd(0u64, 0u64) == 0u64\n    assert gcd(7u64, 0u64) == 7u64\n    assert gcd(0u64, 7u64) == 7u64\n    assert gcd(13u64, 13u64) == 13u64\n    assert gcd(1u64, 1u64) == 1u64\n}\n\ntest \"known pairs produce known divisors\" {\n    assert gcd(48u64, 18u64) == 6u64\n    assert gcd(270u64, 192u64) == 6u64\n    assert gcd(1071u64, 462u64) == 21u64\n    assert gcd(17u64, 5u64) == 1u64\n}\n"
+}

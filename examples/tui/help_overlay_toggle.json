@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "help_overlay_toggle",
+  "title": "Toggle a help overlay panel",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "overlay",
+    "help"
+  ],
+  "prompt": "Build a help overlay: `Msg { Toggle, Close }`, `State { help: bool }`, an update where Toggle flips the overlay and Close hides it, a `title_text` helper returning `Help` or `Main`, and a draw showing the title, help key hints when open or `Main view` when closed, plus toggle and close buttons. Test the update rules and headless rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle, Close }\n\n@derive(Copy)\npub struct State { pub help: bool }\n\npriv fn title_text(s: State) -> str {\n    if s.help {\n        \"Help\"\n    } else {\n        \"Main\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(title_text(s), .{ bold: true })\n        if s.help {\n            v.text(\"Help: [?] close  [q] quit\", .{})\n        } else {\n            v.text(\"Main view\", .{})\n        }\n        v.button(\"toggle\", \"Toggle help\", .Toggle)\n        v.button(\"close\", \"Close help\", .Close)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.help = !s.help,\n        .Close => s.help = false,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"toggle opens and closes the overlay\" {\n    let s = State { help: false }\n    assert title_text(s) == \"Main\"\n    update(mut s, .Toggle)\n    assert s.help\n    assert title_text(s) == \"Help\"\n    update(mut s, .Toggle)\n    assert !s.help\n    assert title_text(s) == \"Main\"\n}\n\ntest \"close hides an open overlay and is a no-op when closed\" {\n    let s = State { help: true }\n    update(mut s, .Close)\n    assert !s.help\n    update(mut s, .Close)\n    assert !s.help\n}\n\ntest \"the overlay renders and the toggle button opens it\" {\n    let s = State { help: false }\n    let app = tui.TestApp.new<Msg>(44, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Main view\")\n    assert !app.contains(\"Help: [?] close\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut s, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Help: [?] close\")\n    assert !app.contains(\"Main view\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

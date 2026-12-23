@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "missing_or_null_keys",
+  "title": "Report keys that are missing or null in a JSON object",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "objects",
+    "validation"
+  ],
+  "prompt": "Write `missing_or_null(text: str, keys: Vec<str>) -> Option<Vec<str>>` that parses a JSON document, checks each trimmed key against the root object, and returns the keys that are absent or whose value is null in input order. Return `None` for malformed JSON. Call it from `main` and test null values, missing keys, all present and malformed input.",
+  "body": "pub fn missing_or_null(text: str, keys: Vec<str>) -> Option<Vec<str>> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        let out: Vec<str> = []\n        for key in keys {\n            let k = \"${key.trim()}\"\n            let bad = match root.get(k) {\n                .Some(v) => v.is_null(),\n                .None => true,\n            }\n            if bad {\n                out.push(k)\n            }\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let doc = \"{\\\"host\\\":\\\"db\\\",\\\"port\\\":null}\"\n    let keys: Vec<str> = [\"host\", \"port\", \"user\"]\n    if missing_or_null(doc, keys) == .Some([\"port\", \"user\"]) { 0u8 } else { 1u8 }\n}\n\ntest \"null values and missing keys are reported in order\" {\n    let doc = \"{\\\"a\\\":1,\\\"b\\\":null,\\\"c\\\":\\\"x\\\"}\"\n    let keys: Vec<str> = [\"c\", \"b\", \"d\", \"a\", \"e\"]\n    assert missing_or_null(doc, keys) == .Some([\"b\", \"d\", \"e\"])\n}\n\ntest \"all present non-null keys yield an empty list\" {\n    let doc = \"{\\\"a\\\":1,\\\"b\\\":false,\\\"c\\\":\\\"\\\"}\"\n    let keys: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert missing_or_null(doc, keys) == .Some([])\n    let none: Vec<str> = []\n    assert missing_or_null(doc, none) == .Some([])\n}\n\ntest \"keys are trimmed before lookup\" {\n    let doc = \"{\\\"a\\\":1}\"\n    let keys: Vec<str> = [\" a \", \" b \"]\n    assert missing_or_null(doc, keys) == .Some([\"b\"])\n}\n\ntest \"malformed JSON returns none\" {\n    let keys: Vec<str> = [\"a\"]\n    assert missing_or_null(\"not json\", keys) is .None\n    assert missing_or_null(\"\", keys) is .None\n    assert missing_or_null(\"{\\\"a\\\":\", keys) is .None\n}\n"
+}
