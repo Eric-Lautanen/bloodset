@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "bitset_prime_sieve",
+  "title": "Sieve of Eratosthenes with a boolean table",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "sieve",
+    "primes"
+  ],
+  "prompt": "Write `primes_below(limit: u64) -> Vec<u64>` that builds a `Vec<bool>` composite table of length `limit`, marks multiples of each prime starting at its square, and returns all primes strictly below `limit` in ascending order. Call it from `main` and test small limits, zero and one, and counts up to 30 and 100.",
+  "body": "pub fn primes_below(limit: u64) -> Vec<u64> {\n    let composite: Vec<bool> = []\n    let i = 0u64\n    while i < limit {\n        composite.push(false)\n        i += 1u64\n    }\n    let p = 2u64\n    while p * p < limit {\n        if !composite[p] {\n            let m = p * p\n            while m < limit {\n                composite[m] = true\n                m += p\n            }\n        }\n        p += 1u64\n    }\n    let out: Vec<u64> = []\n    let k = 2u64\n    while k < limit {\n        if !composite[k] {\n            out.push(k)\n        }\n        k += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let small = primes_below(10u64)\n    if small.len() == 4u64 && small[0] == 2u64 && small[3] == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small limits return the expected primes\" {\n    assert primes_below(0u64).len() == 0u64\n    assert primes_below(2u64).len() == 0u64\n    let two = primes_below(3u64)\n    assert two.len() == 1u64 && two[0] == 2u64\n    assert primes_below(10u64) == [2u64, 3u64, 5u64, 7u64]\n}\n\ntest \"primes up to thirty include twenty three and twenty nine\" {\n    let ps = primes_below(30u64)\n    assert ps.len() == 10u64\n    assert ps[8] == 23u64 && ps[9] == 29u64\n}\n\ntest \"there are twenty five primes below one hundred\" {\n    let ps = primes_below(100u64)\n    assert ps.len() == 25u64\n    assert ps[0] == 2u64 && ps[24] == 97u64\n}\n"
+}

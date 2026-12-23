@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_clamp_values",
+  "title": "Clamp every value in a shared vector under a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "vec"
+  ],
+  "prompt": "Write `clamp_all(m: Mutex<Vec<u64>>, limit: u64) -> u64` that replaces each guarded value above `limit` with `limit` inside `m.with { mut xs => ... }`, returns the number of changed values and uses `std.mem.replace` to write the vector back. Call it from `main` and test values above, at and below the limit plus an empty vector.",
+  "body": "pub fn clamp_all(m: Mutex<Vec<u64>>, limit: u64) -> u64 {\n    m.with { mut xs => {\n        let out: Vec<u64> = []\n        let changed = 0u64\n        for x in xs {\n            if x > limit {\n                out.push(limit)\n                changed += 1u64\n            } else {\n                out.push(x)\n            }\n        }\n        let _ = std.mem.replace(mut xs, out)\n        changed\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new([3u64, 12u64, 7u64])\n    let changed = clamp_all(m, 8u64)\n    let xs = Mutex.into_inner(move m)\n    if changed == 1u64 && xs == [3u64, 8u64, 7u64] { 0u8 } else { 1u8 }\n}\n\ntest \"clamp_all caps values above the limit\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([1u64, 5u64, 9u64, 20u64])\n    assert clamp_all(m, 5u64) == 2u64\n    let xs = Mutex.into_inner(move m)\n    assert xs == [1u64, 5u64, 5u64, 5u64]\n}\n\ntest \"clamp_all leaves values at or below the limit\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([0u64, 4u64, 10u64])\n    assert clamp_all(m, 10u64) == 0u64\n    let xs = Mutex.into_inner(move m)\n    assert xs == [0u64, 4u64, 10u64]\n}\n\ntest \"clamp_all on an empty vector changes nothing\" {\n    let empty: Vec<u64> = []\n    let m: Mutex<Vec<u64>> = Mutex.new(empty)\n    assert clamp_all(m, 3u64) == 0u64\n    let xs = Mutex.into_inner(move m)\n    assert xs.len() == 0u64\n}\n"
+}

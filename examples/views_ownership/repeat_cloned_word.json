@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "repeat_cloned_word",
+  "title": "Fill a vector with cloned copies of a borrowed word",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "clone",
+    "vec"
+  ],
+  "prompt": "Write `repeat_word(word: str, n: u64) -> Vec<str>` that pushes `n` owned copies of the borrowed `word` into a new vector, leaving the caller's string valid. Call it from `main`, check the original string length after the call, and test zero, one and several repetitions.",
+  "body": "pub fn repeat_word(word: str, n: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < n {\n        out.push(word.clone())\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let word = \"row\"\n    let rows = repeat_word(word, 3u64)\n    if rows.len() == 3u64 && rows[2] == \"row\" && word.len() == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"repeat_word returns n independent copies\" {\n    let slogan = \"blood\"\n    let copies = repeat_word(slogan, 4u64)\n    assert copies.len() == 4u64\n    assert copies[0] == \"blood\" && copies[3] == \"blood\"\n    assert slogan == \"blood\"\n}\n\ntest \"repeat_word handles zero and one\" {\n    let word = \"x\"\n    assert repeat_word(word, 0u64).len() == 0u64\n    let one = repeat_word(word, 1u64)\n    assert one.len() == 1u64 && one[0] == \"x\"\n}\n"
+}

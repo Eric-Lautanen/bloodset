@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "csv_row_widths",
+  "title": "Report the field count of each CSV record",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "csv",
+    "ragged"
+  ],
+  "prompt": "Use the `csv` package's `Cursor` and `OwnedRecord` to write `row_widths(data: [u8]) -> Option<Vec<u64>>` that returns the number of fields in each record, from the header to the last row, so ragged tables show their differing widths. Return `None` for malformed CSV. Call it from `main` and test a uniform table, a ragged table, quoted commas and malformed quotes.",
+  "body": "pub fn row_widths(data: [u8]) -> Option<Vec<u64>> {\n    try {\n        let opts = csv.Options.rfc4180()\n        let cur = csv.Cursor.new(csv.bom_len(data), 1u64)\n        let rec = csv.OwnedRecord.new()\n        let out: Vec<u64> = []\n        while cur.next_record(data, opts, mut rec)? is .Some(_) {\n            out.push(rec.len())\n        }\n        Option.Some(out)\n    } catch {\n        csv.Error.UnclosedQuote { .. } => Option.None,\n        csv.Error.BareQuote { .. } => Option.None,\n        csv.Error.TrailingAfterQuote { .. } => Option.None,\n        csv.Error.FieldTooLarge { .. } => Option.None,\n        csv.Error.TooManyFields { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let data: [u8] = \"a,b\\n1\\n2,3,4\\n\"\n    match row_widths(data) {\n        .Some(widths) => if widths.len() == 3u64 && widths[1] == 1u64 && widths[2] == 3u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"row_widths counts fields of the header and each row\" {\n    let data: [u8] = \"name,age,city\\nada,30,lyon\\nbo,41,oslo\\n\"\n    match row_widths(data) {\n        .Some(widths) => {\n            assert widths.len() == 3u64\n            assert widths[0] == 3u64 && widths[1] == 3u64 && widths[2] == 3u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"row_widths reports ragged rows\" {\n    let data: [u8] = \"a,b\\n1\\n2,3,4\\n5,6\\n\"\n    match row_widths(data) {\n        .Some(widths) => {\n            assert widths.len() == 4u64\n            assert widths[0] == 2u64 && widths[1] == 1u64 && widths[2] == 3u64 && widths[3] == 2u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"row_widths treats quoted commas as one field\" {\n    let data: [u8] = \"name,note\\nada,\\\"red, blue\\\"\\n\"\n    match row_widths(data) {\n        .Some(widths) => assert widths.len() == 2u64 && widths[0] == 2u64 && widths[1] == 2u64,\n        .None => assert false,\n    }\n}\n\ntest \"row_widths rejects malformed CSV and handles empty input\" {\n    let empty: [u8] = \"\"\n    match row_widths(empty) {\n        .Some(widths) => assert widths.len() == 0u64,\n        .None => assert false,\n    }\n    let bad: [u8] = \"a,b\\n1,\\\"open\\n\"\n    assert row_widths(bad) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"csv\", source: .Blood }]"
+}

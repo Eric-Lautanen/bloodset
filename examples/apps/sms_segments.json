@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "sms_segments",
+  "title": "Count SMS message segments",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "strings",
+    "sizing"
+  ],
+  "prompt": "A single SMS holds up to 160 characters. Longer messages split into 153-character parts. Write `segment_count(text: str) -> u64` returning 0 for empty text, 1 up to 160 bytes, and `(len + 152) / 153` above that. Call it from `main` and test the exact boundaries with generated strings.",
+  "body": "pub fn segment_count(text: str) -> u64 {\n    let len = text.len()\n    if len == 0u64 {\n        return 0u64\n    }\n    if len <= 160u64 {\n        return 1u64\n    }\n    (len + 152u64) / 153u64\n}\n\npriv fn letters(n: u64) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < n {\n        out.push_byte(97u8)\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if segment_count(\"\") == 0u64 && segment_count(letters(161u64)) == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"messages up to 160 bytes fit in one segment\" {\n    assert segment_count(\"\") == 0u64\n    assert segment_count(\"hello\") == 1u64\n    assert segment_count(letters(160u64)) == 1u64\n}\n\ntest \"long messages split into 153-byte segments\" {\n    assert segment_count(letters(161u64)) == 2u64\n    assert segment_count(letters(306u64)) == 2u64\n    assert segment_count(letters(307u64)) == 3u64\n    assert segment_count(letters(460u64)) == 4u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_row_sums",
+  "title": "Sum each inner array of a JSON matrix",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "decode",
+    "matrices"
+  ],
+  "prompt": "Write `row_sums(text: str) -> Option<Vec<u64>>` that decodes a JSON array of unsigned-integer arrays with `std.json.decode<Vec<Vec<u64>>>` and returns the sum of each inner array in order. Return `None` on `std.json.Bad`. Call it from `main` and test several rows, empty rows, an empty matrix and mistyped input.",
+  "body": "pub fn row_sums(text: str) -> Option<Vec<u64>> {\n    try {\n        let rows: Vec<Vec<u64>> = std.json.decode<Vec<Vec<u64>>>(text)?\n        let out: Vec<u64> = []\n        for row in rows {\n            let total = 0u64\n            for n in row {\n                total += n\n            }\n            out.push(total)\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match row_sums(\"[[1,2],[3,4,5]]\") {\n        .Some(sums) => if sums.len() == 2u64 && sums[0] == 3u64 && sums[1] == 12u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"row_sums adds every row in order\" {\n    match row_sums(\"[[1,1],[10],[0,0,0]]\") {\n        .Some(sums) => {\n            assert sums.len() == 3u64\n            assert sums[0] == 2u64 && sums[1] == 10u64 && sums[2] == 0u64\n        },\n        .None => assert false,\n    }\n    match row_sums(\"[[7]]\") {\n        .Some(sums) => assert sums.len() == 1u64 && sums[0] == 7u64,\n        .None => assert false,\n    }\n}\n\ntest \"row_sums handles empty rows and an empty matrix\" {\n    match row_sums(\"[[],[4,5]]\") {\n        .Some(sums) => assert sums.len() == 2u64 && sums[0] == 0u64 && sums[1] == 9u64,\n        .None => assert false,\n    }\n    match row_sums(\"[]\") {\n        .Some(sums) => assert sums.len() == 0u64,\n        .None => assert false,\n    }\n}\n\ntest \"row_sums rejects non-numeric cells and malformed JSON\" {\n    assert row_sums(\"[[1,\\\"x\\\"]]\") is .None\n    assert row_sums(\"[[1],[2\") is .None\n    assert row_sums(\"not json\") is .None\n}\n"
+}

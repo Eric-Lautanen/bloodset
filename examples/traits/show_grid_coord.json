@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_grid_coord",
+  "title": "Format grid coordinates with a custom std.Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl"
+  ],
+  "prompt": "Define `struct Coord { pub row: u64, pub col: u64 }` deriving `Copy, Eq` and implement `std.Show` to render `r<row>c<col>` (for example `Coord { row: 3, col: 12 }` becomes `r3c12`). Add `label(c: Coord) -> str` that returns `cell(<coord>)`. Call both from `main` and test the origin, multi-digit columns and concatenation.",
+  "body": "@derive(Copy, Eq)\npub struct Coord {\n    pub row: u64,\n    pub col: u64,\n}\n\nimpl std.Show for Coord {\n    fn show(x: Self, mut s: str) {\n        s.push(\"r\")\n        s.push_u64(x.row)\n        s.push(\"c\")\n        s.push_u64(x.col)\n    }\n}\n\npub fn label(c: Coord) -> str {\n    \"cell(${c})\"\n}\n\npub fn main() -> u8 {\n    let c = Coord { row: 3u64, col: 12u64 }\n    if std.text.show(c) == \"r3c12\" && label(c) == \"cell(r3c12)\" { 0u8 } else { 1u8 }\n}\n\ntest \"custom Show prints row and column\" {\n    assert std.text.show(Coord { row: 0u64, col: 0u64 }) == \"r0c0\"\n    assert std.text.show(Coord { row: 7u64, col: 1u64 }) == \"r7c1\"\n    assert std.text.show(Coord { row: 10u64, col: 25u64 }) == \"r10c25\"\n}\n\ntest \"label wraps the rendered coordinate\" {\n    assert label(Coord { row: 2u64, col: 4u64 }) == \"cell(r2c4)\"\n    assert label(Coord { row: 0u64, col: 9u64 }) == \"cell(r0c9)\"\n}\n"
+}

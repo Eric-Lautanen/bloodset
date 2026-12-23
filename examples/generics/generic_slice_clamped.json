@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_slice_clamped",
+  "title": "Generic slice with clamped bounds",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "vec",
+    "slicing"
+  ],
+  "prompt": "Write `slice_clamped<T: std.Clone>(xs: Vec<T>, lo: u64, hi: u64) -> Vec<T>` that copies elements in the half-open range `lo..hi`, clamping both bounds to the vector length and returning an empty vector when `hi < lo`. Call it from `main` and test normal ranges, out-of-range bounds, reversed bounds and an empty input.",
+  "body": "pub fn slice_clamped<T: std.Clone>(xs: Vec<T>, lo: u64, hi: u64) -> Vec<T> {\n    let out: Vec<T> = []\n    let start = if lo < xs.len() { lo } else { xs.len() }\n    let end = if hi < start {\n        start\n    } else if hi < xs.len() {\n        hi\n    } else {\n        xs.len()\n    }\n    let i = start\n    while i < end {\n        out.push(xs[i].clone())\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [10, 20, 30, 40, 50]\n    let mid = slice_clamped(xs, 1u64, 4u64)\n    if mid.len() == 3u64 && mid[0] == 20u64 && mid[2] == 40u64 { 0u8 } else { 1u8 }\n}\n\ntest \"slice_clamped copies the half-open range\" {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5]\n    let mid = slice_clamped(xs, 1u64, 3u64)\n    assert mid.len() == 2u64\n    assert mid[0] == 2u64 && mid[1] == 3u64\n}\n\ntest \"slice_clamped clamps bounds past the end\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let tail = slice_clamped(xs, 1u64, 99u64)\n    assert tail.len() == 2u64 && tail[0] == 2u64 && tail[1] == 3u64\n    assert slice_clamped(xs, 10u64, 20u64).len() == 0u64\n}\n\ntest \"slice_clamped handles reversed and zero-length ranges\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert slice_clamped(xs, 2u64, 1u64).len() == 0u64\n    assert slice_clamped(xs, 2u64, 2u64).len() == 0u64\n    let empty: Vec<u64> = []\n    assert slice_clamped(empty, 0u64, 5u64).len() == 0u64\n}\n\ntest \"slice_clamped clones string elements\" {\n    let words: Vec<str> = [\"a\", \"b\", \"c\"]\n    let mid = slice_clamped(words, 1u64, 2u64)\n    assert mid.len() == 1u64 && mid[0] == \"b\"\n}\n"
+}

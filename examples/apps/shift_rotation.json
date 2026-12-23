@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "shift_rotation",
+  "title": "Rotate workers through daily shifts",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "scheduling",
+    "modulo"
+  ],
+  "prompt": "Write `worker_for_day(workers: Vec<str>, day: u64) -> str` that picks `workers[day % workers.len()]` and returns an empty string when there are no workers, plus `shift_counts(workers: Vec<str>, days: u64) -> Map<str, u64>` that counts how many days each worker gets. Call both from `main` and test cycling, uneven day counts and an empty worker list.",
+  "body": "pub fn worker_for_day(workers: Vec<str>, day: u64) -> str {\n    if workers.len() == 0u64 {\n        return \"\"\n    }\n    workers[day % workers.len()].clone()\n}\n\npub fn shift_counts(workers: Vec<str>, days: u64) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    if workers.len() == 0u64 {\n        return counts\n    }\n    let d = 0u64\n    while d < days {\n        let name = worker_for_day(workers, d)\n        let next = (counts.lookup(name) ?? 0u64) + 1u64\n        counts.insert(name.clone(), next)\n        d += 1u64\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let crew: Vec<str> = [\"ada\", \"bob\", \"cy\"]\n    let counts = shift_counts(crew, 7u64)\n    if (counts.lookup(\"ada\") ?? 0u64) == 3u64 && (counts.lookup(\"cy\") ?? 0u64) == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"workers rotate day by day\" {\n    let crew: Vec<str> = [\"ada\", \"bob\", \"cy\", \"dee\"]\n    assert worker_for_day(crew, 0u64) == \"ada\"\n    assert worker_for_day(crew, 3u64) == \"dee\"\n    assert worker_for_day(crew, 4u64) == \"ada\"\n    assert worker_for_day(crew, 11u64) == \"dee\"\n}\n\ntest \"shift_counts balances a partial cycle\" {\n    let crew: Vec<str> = [\"ada\", \"bob\", \"cy\", \"dee\"]\n    let counts = shift_counts(crew, 6u64)\n    assert (counts.lookup(\"ada\") ?? 0u64) == 2u64\n    assert (counts.lookup(\"bob\") ?? 0u64) == 2u64\n    assert (counts.lookup(\"cy\") ?? 0u64) == 1u64\n    assert (counts.lookup(\"dee\") ?? 0u64) == 1u64\n}\n\ntest \"an empty crew yields no shifts\" {\n    let nobody: Vec<str> = []\n    assert worker_for_day(nobody, 5u64) == \"\"\n    assert shift_counts(nobody, 10u64).len() == 0u64\n}\n"
+}

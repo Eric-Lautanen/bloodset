@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "music_note",
+  "title": "Music notes as an enum with semitone transposition",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `enum Note { C, D, E, F, G, A, B }` deriving `Copy, Eq`, `semitone(n: Note) -> u64` mapping each note to its pitch class (C=0, D=2, E=4, F=5, G=7, A=9, B=11), `from_semitone(s: u64) -> Note` folding any value into 0..11, and `transpose(n: Note, steps: u64) -> Note`. Call all three from `main` and test semitones, wrapping past B and a full octave.",
+  "body": "@derive(Copy, Eq)\npub enum Note {\n    C,\n    D,\n    E,\n    F,\n    G,\n    A,\n    B,\n}\n\npub fn semitone(n: Note) -> u64 {\n    match n {\n        .C => 0u64,\n        .D => 2u64,\n        .E => 4u64,\n        .F => 5u64,\n        .G => 7u64,\n        .A => 9u64,\n        .B => 11u64,\n    }\n}\n\npub fn from_semitone(s: u64) -> Note {\n    let p = s % 12u64\n    if p == 0u64 {\n        .C\n    } else if p == 2u64 {\n        .D\n    } else if p == 4u64 {\n        .E\n    } else if p == 5u64 {\n        .F\n    } else if p == 7u64 {\n        .G\n    } else if p == 9u64 {\n        .A\n    } else {\n        .B\n    }\n}\n\npub fn transpose(n: Note, steps: u64) -> Note {\n    from_semitone(semitone(n) + steps)\n}\n\npub fn main() -> u8 {\n    let up = transpose(.B, 1u64)\n    if semitone(.E) == 4u64 && up == .C && transpose(.C, 12u64) == .C { 0u8 } else { 1u8 }\n}\n\ntest \"semitone maps every note to its pitch class\" {\n    assert semitone(.C) == 0u64\n    assert semitone(.D) == 2u64\n    assert semitone(.E) == 4u64\n    assert semitone(.F) == 5u64\n    assert semitone(.G) == 7u64\n    assert semitone(.A) == 9u64\n    assert semitone(.B) == 11u64\n}\n\ntest \"transpose wraps around the octave\" {\n    assert transpose(.C, 4u64) == .E\n    assert transpose(.B, 1u64) == .C\n    assert transpose(.A, 3u64) == .C\n    assert transpose(.D, 12u64) == .D\n}\n\ntest \"from_semitone handles values above an octave\" {\n    assert from_semitone(14u64) == .D\n    assert from_semitone(24u64) == .C\n}\n"
+}

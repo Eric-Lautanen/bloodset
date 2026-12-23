@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "text_wide_words",
+  "title": "Find words wider than a display-column limit",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "unicode",
+    "width"
+  ],
+  "prompt": "Write `wide_words(text: str, limit: u64) -> Vec<str>` that splits `text` on spaces and returns, in order, every non-empty word whose display width from `std.text.str_width` is greater than `limit`. Call it from `main` and test ASCII words, wide CJK characters counting as two columns, exact-width words and empty input.",
+  "body": "pub fn wide_words(text: str, limit: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    if text.len() == 0u64 {\n        return out\n    }\n    for word in text.split(\" \") {\n        if word.len() > 0u64 && std.text.str_width(word) > limit {\n            out.push(word.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let found = wide_words(\"hi 中 中文\", 2u64)\n    if found.len() == 1u64 && found[0] == \"中文\" { 0u8 } else { 1u8 }\n}\n\ntest \"wide_words counts wide characters as two columns\" {\n    let found = wide_words(\"hi 中 中文\", 2u64)\n    assert found.len() == 1u64\n    assert found[0] == \"中文\"\n}\n\ntest \"wide_words returns every word over the limit in order\" {\n    let found = wide_words(\"short tiny longer longest\", 5u64)\n    assert found.len() == 2u64\n    assert found[0] == \"longer\" && found[1] == \"longest\"\n    let tiny = wide_words(\"a 中\", 1u64)\n    assert tiny == [\"中\"]\n}\n\ntest \"wide_words handles empty input and words that fit\" {\n    assert wide_words(\"\", 3u64) == []\n    assert wide_words(\"tiny ok\", 4u64) == []\n    assert wide_words(\"    \", 1u64) == []\n}\n"
+}

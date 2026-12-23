@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "content_hash_dedupe",
+  "title": "Deduplicate text entries by SHA-256 content hash",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha256",
+    "dedupe"
+  ],
+  "prompt": "Write `sha256_hex(text: str) -> str` returning the lowercase hex SHA-256 digest, and `unique_by_hash(items: Vec<str>) -> Vec<str>` that keeps the first occurrence of each distinct text by its digest key. Call both from `main` and test repeated entries, order preservation, distinct entries and empty input.",
+  "body": "pub fn sha256_hex(text: str) -> str {\n    let data: [u8] = text\n    std.enc.hex_str(std.crypto.sha256(data))\n}\n\npub fn unique_by_hash(items: Vec<str>) -> Vec<str> {\n    let seen: Map<str, bool> = Map.new()\n    let out: Vec<str> = []\n    for item in items {\n        let key = sha256_hex(item)\n        if !(seen.lookup(key) ?? false) {\n            seen.insert(key.clone(), true)\n            out.push(item.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let items: Vec<str> = [\"a\", \"b\", \"a\", \"c\"]\n    let unique = unique_by_hash(items)\n    if unique.len() == 3u64 && unique[0] == \"a\" && unique[2] == \"c\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"sha256_hex is 64 lowercase hex characters\" {\n    let d = sha256_hex(\"abc\")\n    assert d.len() == 64u64\n    assert d == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n}\n\ntest \"unique_by_hash keeps the first copy in order\" {\n    let items: Vec<str> = [\"red\", \"blue\", \"red\", \"green\", \"blue\"]\n    let unique = unique_by_hash(items)\n    assert unique.len() == 3u64\n    assert unique[0] == \"red\"\n    assert unique[1] == \"blue\"\n    assert unique[2] == \"green\"\n}\n\ntest \"distinct and empty inputs behave\" {\n    let single: Vec<str> = [\"only\"]\n    assert unique_by_hash(single).len() == 1u64\n    let none: Vec<str> = []\n    assert unique_by_hash(none).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "email_split_parts",
+  "title": "Split an email address into user and domain",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "email",
+    "validation"
+  ],
+  "prompt": "Write `split_email(raw: str) -> Option<(str, str)>` that trims whitespace and splits on the single `@` into a non-empty user and domain. Reject input with no `@`, more than one `@`, an empty user, or a domain that is empty, lacks a dot, starts or ends with a dot, or contains `..`. Call it from `main` and test valid addresses, surrounding spaces, missing or repeated `@`, and bad domains.",
+  "body": "pub fn split_email(raw: str) -> Option<(str, str)> {\n    let t = raw.trim()\n    let at = t.find(\"@\") ?? t.len()\n    if at == t.len() || at == 0u64 {\n        return Option.None\n    }\n    let user = t[0..at].clone()\n    let domain = t[at + 1u64..t.len()].clone()\n    if domain.len() == 0u64 || domain.contains(\"@\") || !domain.contains(\".\") {\n        return Option.None\n    }\n    if domain.starts_with(\".\") || domain.ends_with(\".\") || domain.contains(\"..\") {\n        return Option.None\n    }\n    Option.Some((user, domain))\n}\n\npub fn main() -> u8 {\n    match split_email(\"  ada@example.com  \") {\n        .Some((user, domain)) => if user == \"ada\" && domain == \"example.com\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"split_email separates user and domain after trimming\" {\n    assert split_email(\"ada@example.com\") == .Some((\"ada\", \"example.com\"))\n    assert split_email(\"  bo.dev@mail.example.org\") == .Some((\"bo.dev\", \"mail.example.org\"))\n    assert split_email(\"first.last@sub.example.io \") == .Some((\"first.last\", \"sub.example.io\"))\n}\n\ntest \"split_email rejects missing or repeated at signs\" {\n    assert split_email(\"no-at-sign.example\") is .None\n    assert split_email(\"@example.com\") is .None\n    assert split_email(\"ada@\") is .None\n    assert split_email(\"a@b@example.com\") is .None\n}\n\ntest \"split_email rejects bad domains\" {\n    assert split_email(\"ada@example\") is .None\n    assert split_email(\"ada@.example.com\") is .None\n    assert split_email(\"ada@example.com.\") is .None\n    assert split_email(\"ada@example..com\") is .None\n    assert split_email(\"\") is .None\n}\n"
+}

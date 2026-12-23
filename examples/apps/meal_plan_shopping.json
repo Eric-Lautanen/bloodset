@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "meal_plan_shopping",
+  "title": "Aggregate a shopping list across planned meals",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "map",
+    "shopping"
+  ],
+  "prompt": "Model each meal as a `Vec<(str, u64)>` of `(ingredient, quantity)` pairs. Write `shopping_counts(lists: Vec<Vec<(str, u64)>>) -> Map<str, u64>` that sums the quantities of each ingredient across all meals. Call it from `main` and test repeated ingredients, distinct ingredients and an empty plan.",
+  "body": "pub fn shopping_counts(lists: Vec<Vec<(str, u64)>>) -> Map<str, u64> {\n    let counts: Map<str, u64> = Map.new()\n    for list in lists {\n        for item in list {\n            let next = (counts.lookup(item.0) ?? 0u64) + item.1\n            counts.insert(item.0.clone(), next)\n        }\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let soup: Vec<(str, u64)> = [(\"onion\", 2u64), (\"carrot\", 1u64)]\n    let stew: Vec<(str, u64)> = [(\"onion\", 1u64), (\"beef\", 3u64)]\n    let lists: Vec<Vec<(str, u64)>> = [soup, stew]\n    let counts = shopping_counts(lists)\n    if (counts.lookup(\"onion\") ?? 0u64) == 3u64 && (counts.lookup(\"beef\") ?? 0u64) == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"shopping_counts adds quantities across meals\" {\n    let first: Vec<(str, u64)> = [(\"milk\", 1u64), (\"egg\", 2u64)]\n    let second: Vec<(str, u64)> = [(\"milk\", 2u64)]\n    let lists: Vec<Vec<(str, u64)>> = [first, second]\n    let counts = shopping_counts(lists)\n    assert (counts.lookup(\"milk\") ?? 0u64) == 3u64\n    assert (counts.lookup(\"egg\") ?? 0u64) == 2u64\n    assert (counts.lookup(\"flour\") ?? 0u64) == 0u64\n}\n\ntest \"empty meal plans have no ingredients\" {\n    let lists: Vec<Vec<(str, u64)>> = []\n    let counts = shopping_counts(lists)\n    assert counts.len() == 0u64\n    let empty: Vec<(str, u64)> = []\n    let one: Vec<Vec<(str, u64)>> = [empty]\n    assert shopping_counts(one).len() == 0u64\n}\n"
+}

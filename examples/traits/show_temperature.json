@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_temperature",
+  "title": "Format temperatures with a custom std.Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl"
+  ],
+  "prompt": "Define `struct Temperature { pub tenths: u64 }` deriving `Copy, Eq` stored in tenths of a degree, implement `std.Show` to render it as `<whole>.<tenth>C` (for example 125 tenths becomes `12.5C`), and add `from_celsius(degrees: u64) -> Temperature`, `is_hot(t: Temperature) -> bool` true at 30.0 C or above, and `whole_degrees(t: Temperature) -> u64`. Call all of them from `main` and test rendering, conversion, the hot threshold and truncation.",
+  "body": "@derive(Copy, Eq)\npub struct Temperature {\n    pub tenths: u64,\n}\n\nimpl std.Show for Temperature {\n    fn show(x: Self, mut s: str) {\n        s.push_u64(x.tenths / 10u64)\n        s.push(\".\")\n        s.push_u64(x.tenths % 10u64)\n        s.push(\"C\")\n    }\n}\n\npub fn from_celsius(degrees: u64) -> Temperature {\n    Temperature { tenths: degrees * 10u64 }\n}\n\npub fn is_hot(t: Temperature) -> bool {\n    t.tenths >= 300u64\n}\n\npub fn whole_degrees(t: Temperature) -> u64 {\n    t.tenths / 10u64\n}\n\npub fn main() -> u8 {\n    let t = Temperature { tenths: 315u64 }\n    let ok = std.text.show(t) == \"31.5C\" && is_hot(t) && !is_hot(from_celsius(29u64)) && whole_degrees(t) == 31u64\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"custom Show prints tenths with one decimal\" {\n    assert std.text.show(Temperature { tenths: 0u64 }) == \"0.0C\"\n    assert std.text.show(Temperature { tenths: 125u64 }) == \"12.5C\"\n    assert std.text.show(Temperature { tenths: 1000u64 }) == \"100.0C\"\n}\n\ntest \"from_celsius scales whole degrees into tenths\" {\n    assert from_celsius(0u64).tenths == 0u64\n    assert from_celsius(37u64).tenths == 370u64\n    assert std.text.show(from_celsius(21u64)) == \"21.0C\"\n}\n\ntest \"is_hot starts at thirty degrees\" {\n    assert !is_hot(Temperature { tenths: 299u64 })\n    assert is_hot(Temperature { tenths: 300u64 })\n    assert is_hot(Temperature { tenths: 450u64 })\n}\n\ntest \"whole_degrees truncates the decimal part\" {\n    assert whole_degrees(Temperature { tenths: 199u64 }) == 19u64\n    assert whole_degrees(Temperature { tenths: 200u64 }) == 20u64\n}\n"
+}

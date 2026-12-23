@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "fixed_chunk_strings",
+  "title": "Split text into fixed-width owned chunks",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "views",
+    "strings"
+  ],
+  "prompt": "Write `fixed_chunks(text: str, width: u64) -> Vec<str>` that returns owned chunks of at most `width` bytes, cloning each slice view before the loop continues. Return an empty vector when `width` is 0 or the text is empty. Call it from `main` and test exact multiples, a trailing remainder, wide chunks and zero width.",
+  "body": "pub fn fixed_chunks(text: str, width: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    if width == 0u64 {\n        return out\n    }\n    let i = 0u64\n    while i < text.len() {\n        let end = if i + width < text.len() { i + width } else { text.len() }\n        out.push(text[i..end].clone())\n        i = end\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let parts = fixed_chunks(\"abcdefg\", 3u64)\n    if parts.len() == 3u64 && parts[0] == \"abc\" && parts[2] == \"g\" { 0u8 } else { 1u8 }\n}\n\ntest \"fixed_chunks splits into equal chunks plus a remainder\" {\n    let parts = fixed_chunks(\"abcdefg\", 3u64)\n    assert parts.len() == 3u64\n    assert parts[0] == \"abc\" && parts[1] == \"def\" && parts[2] == \"g\"\n    let even = fixed_chunks(\"abcd\", 2u64)\n    assert even.len() == 2u64 && even[0] == \"ab\" && even[1] == \"cd\"\n}\n\ntest \"wide chunks keep the whole string\" {\n    let one = fixed_chunks(\"blood\", 99u64)\n    assert one.len() == 1u64 && one[0] == \"blood\"\n}\n\ntest \"zero width and empty text produce no chunks\" {\n    assert fixed_chunks(\"abc\", 0u64).len() == 0u64\n    assert fixed_chunks(\"\", 3u64).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "nonce_replay_guard",
+  "title": "Reject replayed nonces",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "nonce",
+    "replay"
+  ],
+  "prompt": "Write `accept_nonce(mut seen: Vec<str>, nonce: str) -> bool` that returns `false` if the nonce is already in `seen`, otherwise appends it and returns `true`. Call it from `main` and test first use, replay rejection, independent nonces and the stored list length.",
+  "body": "pub fn accept_nonce(mut seen: Vec<str>, nonce: str) -> bool {\n    for existing in seen {\n        if existing == nonce {\n            return false\n        }\n    }\n    seen.push(nonce.clone())\n    true\n}\n\npub fn main() -> u8 {\n    let seen: Vec<str> = []\n    let first = accept_nonce(mut seen, \"n1\")\n    let replay = accept_nonce(mut seen, \"n1\")\n    if first && !replay && seen.len() == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"replayed nonces are rejected\" {\n    let seen: Vec<str> = []\n    assert accept_nonce(mut seen, \"n1\")\n    assert !accept_nonce(mut seen, \"n1\")\n    assert !accept_nonce(mut seen, \"n1\")\n    assert seen.len() == 1u64\n}\n\ntest \"distinct nonces are each accepted once\" {\n    let seen: Vec<str> = []\n    assert accept_nonce(mut seen, \"a\")\n    assert accept_nonce(mut seen, \"b\")\n    assert accept_nonce(mut seen, \"c\")\n    assert !accept_nonce(mut seen, \"b\")\n    assert seen.len() == 3u64\n    assert seen[0] == \"a\" && seen[2] == \"c\"\n}\n"
+}

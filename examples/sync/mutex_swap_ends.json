@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_swap_ends",
+  "title": "Swap the first and last values of a shared vector",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "vec"
+  ],
+  "prompt": "Write `swap_ends(m: Mutex<Vec<u64>>) -> bool` that swaps the first and last elements of the guarded vector inside `m.with { mut xs => ... }` using `std.mem.replace`, returning false for vectors shorter than two. Call it from `main`, release the mutex with `Mutex.into_inner(move m)` and test multi-element, single-element and empty vectors.",
+  "body": "pub fn swap_ends(m: Mutex<Vec<u64>>) -> bool {\n    m.with { mut xs => {\n        let n = xs.len()\n        if n < 2u64 {\n            false\n        } else {\n            let out: Vec<u64> = []\n            let i = 0u64\n            while i < n {\n                if i == 0u64 {\n                    out.push(xs[n - 1u64])\n                } else if i == n - 1u64 {\n                    out.push(xs[0])\n                } else {\n                    out.push(xs[i])\n                }\n                i += 1u64\n            }\n            let _ = std.mem.replace(mut xs, out)\n            true\n        }\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new([1u64, 2u64, 3u64])\n    let swapped = swap_ends(m)\n    let xs = Mutex.into_inner(move m)\n    if swapped && xs == [3u64, 2u64, 1u64] { 0u8 } else { 1u8 }\n}\n\ntest \"swap_ends mirrors the outer elements\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([10u64, 20u64, 30u64, 40u64])\n    assert swap_ends(m)\n    let xs = Mutex.into_inner(move m)\n    assert xs == [40u64, 20u64, 30u64, 10u64]\n}\n\ntest \"swap_ends keeps two-element vectors swapped\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([5u64, 6u64])\n    assert swap_ends(m)\n    let xs = Mutex.into_inner(move m)\n    assert xs == [6u64, 5u64]\n}\n\ntest \"swap_ends refuses short vectors\" {\n    let one: Vec<u64> = [7u64]\n    let m: Mutex<Vec<u64>> = Mutex.new(one)\n    assert !swap_ends(m)\n    let xs = Mutex.into_inner(move m)\n    assert xs == [7u64]\n    let empty: Vec<u64> = []\n    let m2: Mutex<Vec<u64>> = Mutex.new(empty)\n    assert !swap_ends(m2)\n    let _ = Mutex.into_inner(move m2)\n}\n"
+}

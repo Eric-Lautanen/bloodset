@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "parking_occupancy",
+  "title": "Track parking lot occupancy from gate deltas",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "signed",
+    "simulation"
+  ],
+  "prompt": "A gate reports `Vec<i64>` deltas where positive values are cars entering and negative values are cars leaving. Write `final_occupancy(deltas: Vec<i64>) -> u64` that clamps the count at zero after each event, and `peak_occupancy(deltas: Vec<i64>) -> u64` that returns the highest count reached. Call both from `main` and test mixed traffic, extra exits and empty input.",
+  "body": "pub fn final_occupancy(deltas: Vec<i64>) -> u64 {\n    let current = 0i64\n    for d in deltas {\n        current += d\n        if current < 0i64 {\n            current = 0i64\n        }\n    }\n    current.to_u64()\n}\n\npub fn peak_occupancy(deltas: Vec<i64>) -> u64 {\n    let current = 0i64\n    let peak = 0i64\n    for d in deltas {\n        current += d\n        if current < 0i64 {\n            current = 0i64\n        }\n        if current > peak {\n            peak = current\n        }\n    }\n    peak.to_u64()\n}\n\npub fn main() -> u8 {\n    let deltas: Vec<i64> = [2i64, 3i64, -1i64, 4i64, -5i64]\n    if final_occupancy(deltas) == 3u64 && peak_occupancy(deltas) == 8u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"occupancy follows entries and exits\" {\n    let deltas: Vec<i64> = [2i64, 3i64, -1i64, 4i64, -5i64]\n    assert final_occupancy(deltas) == 3u64\n    assert peak_occupancy(deltas) == 8u64\n}\n\ntest \"extra exits clamp the lot at zero\" {\n    let deltas: Vec<i64> = [-4i64, 2i64, -5i64, 1i64]\n    assert final_occupancy(deltas) == 1u64\n    assert peak_occupancy(deltas) == 2u64\n}\n\ntest \"an empty lot has zero occupancy\" {\n    let none: Vec<i64> = []\n    assert final_occupancy(none) == 0u64\n    assert peak_occupancy(none) == 0u64\n}\n"
+}

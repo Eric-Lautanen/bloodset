@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bst_height",
+  "title": "Height and balance check for a recursive tree enum",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursive-enum",
+    "trees"
+  ],
+  "prompt": "Define a recursive enum `Tree { Leaf, Node { key: u64, left: Tree, right: Tree } }` and write `tree_height(t: Tree) -> u64` (0 for a leaf, 1 plus the taller child otherwise) and `is_balanced(t: Tree) -> bool` (true when both subtrees are balanced and their heights differ by at most one). Call both from `main` and test an empty tree, a single node, a balanced tree and a skewed chain.",
+  "body": "pub enum Tree {\n    Leaf,\n    Node { key: u64, left: Tree, right: Tree },\n}\n\npub fn tree_height(t: Tree) -> u64 {\n    match t {\n        .Leaf => 0u64,\n        .Node { left, right, .. } => {\n            let l = tree_height(left)\n            let r = tree_height(right)\n            1u64 + if l > r { l } else { r }\n        },\n    }\n}\n\npub fn is_balanced(t: Tree) -> bool {\n    match t {\n        .Leaf => true,\n        .Node { left, right, .. } => {\n            let l = tree_height(left)\n            let r = tree_height(right)\n            let gap = if l > r { l - r } else { r - l }\n            gap <= 1u64 && is_balanced(left) && is_balanced(right)\n        },\n    }\n}\n\npub fn main() -> u8 {\n    let balanced = Tree.Node {\n        key: 2u64,\n        left: Tree.Node { key: 1u64, left: Tree.Leaf, right: Tree.Leaf },\n        right: Tree.Node { key: 3u64, left: Tree.Leaf, right: Tree.Leaf },\n    }\n    if tree_height(balanced) == 2u64 && is_balanced(balanced) { 0u8 } else { 1u8 }\n}\n\ntest \"an empty tree has height zero and is balanced\" {\n    assert tree_height(Tree.Leaf) == 0u64\n    assert is_balanced(Tree.Leaf)\n}\n\ntest \"a single node and a balanced tree have expected heights\" {\n    let single = Tree.Node { key: 5u64, left: Tree.Leaf, right: Tree.Leaf }\n    assert tree_height(single) == 1u64\n    assert is_balanced(single)\n    let bushy = Tree.Node {\n        key: 10u64,\n        left: Tree.Node { key: 4u64, left: Tree.Leaf, right: Tree.Leaf },\n        right: Tree.Node {\n            key: 12u64,\n            left: Tree.Node { key: 11u64, left: Tree.Leaf, right: Tree.Leaf },\n            right: Tree.Leaf,\n        },\n    }\n    assert tree_height(bushy) == 3u64\n    assert is_balanced(bushy)\n}\n\ntest \"a skewed chain is reported unbalanced\" {\n    let chain = Tree.Node {\n        key: 1u64,\n        left: Tree.Leaf,\n        right: Tree.Node {\n            key: 2u64,\n            left: Tree.Leaf,\n            right: Tree.Node { key: 3u64, left: Tree.Leaf, right: Tree.Leaf },\n        },\n    }\n    assert tree_height(chain) == 3u64\n    assert !is_balanced(chain)\n}\n"
+}

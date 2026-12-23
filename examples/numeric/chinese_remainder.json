@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "chinese_remainder",
+  "title": "Chinese remainder theorem for two congruences",
+  "difficulty": "advanced",
+  "tags": [
+    "numeric",
+    "modular",
+    "crt"
+  ],
+  "prompt": "Write `priv fn mod_inverse(a: u64, m: u64) -> Option<u64>` using the extended Euclidean algorithm and `pub fn crt_two(r1: u64, m1: u64, r2: u64, m2: u64) -> Option<u64>` that returns the smallest non-negative `x` with `x % m1 == r1 % m1` and `x % m2 == r2 % m2`, or `None` when a modulus is zero or the moduli are not coprime. Call `crt_two` from `main` and test known solutions and rejection cases.",
+  "body": "priv fn mod_inverse(a: u64, m: u64) -> Option<u64> {\n    let t = 0i64\n    let new_t = 1i64\n    let r = m.to_i64()\n    let new_r = (a % m).to_i64()\n    while new_r != 0i64 {\n        let q = r / new_r\n        let next_t = t - q * new_t\n        t = new_t\n        new_t = next_t\n        let next_r = r - q * new_r\n        r = new_r\n        new_r = next_r\n    }\n    if r > 1i64 {\n        return .None\n    }\n    let m_i = m.to_i64()\n    while t < 0i64 {\n        t += m_i\n    }\n    .Some((t % m_i).to_u64())\n}\n\npub fn crt_two(r1: u64, m1: u64, r2: u64, m2: u64) -> Option<u64> {\n    if m1 == 0u64 || m2 == 0u64 {\n        return .None\n    }\n    match mod_inverse(m1 % m2, m2) {\n        .Some(inv) => {\n            let diff = (r2 % m2 + m2 - (r1 % m2)) % m2\n            let k = (diff * inv) % m2\n            let modulus = m1 * m2\n            .Some((r1 % m1 + m1 * k) % modulus)\n        },\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    if crt_two(2u64, 3u64, 3u64, 5u64) is .Some(8u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"coprime moduli give one solution\" {\n    assert crt_two(2u64, 3u64, 3u64, 5u64) == .Some(8u64)\n    assert crt_two(1u64, 4u64, 3u64, 7u64) == .Some(17u64)\n    assert crt_two(0u64, 5u64, 0u64, 7u64) == .Some(0u64)\n    assert crt_two(4u64, 5u64, 6u64, 7u64) == .Some(34u64)\n}\n\ntest \"the solution satisfies both congruences\" {\n    let r = crt_two(1u64, 4u64, 3u64, 7u64)\n    match r {\n        .Some(x) => {\n            assert x % 4u64 == 1u64\n            assert x % 7u64 == 3u64\n            assert x < 28u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"zero or non-coprime moduli are rejected\" {\n    assert crt_two(1u64, 0u64, 2u64, 3u64) is .None\n    assert crt_two(1u64, 4u64, 2u64, 6u64) is .None\n    assert crt_two(0u64, 3u64, 0u64, 9u64) is .None\n}\n"
+}

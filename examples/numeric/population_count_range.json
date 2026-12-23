@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "population_count_range",
+  "title": "Count set bits from zero to n",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bits",
+    "counting"
+  ],
+  "prompt": "Write `total_set_bits(n: u64) -> u64` that returns the number of set bits in every number from `0` through `n` inclusive, using per-bit cycle counting rather than a loop over all numbers. Call it from `main` and test small ranges, powers of two, zero and a larger bound.",
+  "body": "pub fn total_set_bits(n: u64) -> u64 {\n    let total = 0u64\n    let bit = 1u64\n    while bit <= n {\n        let cycle = bit * 2u64\n        let span = n + 1u64\n        total += (span / cycle) * bit\n        let rem = span % cycle\n        if rem > bit {\n            total += rem - bit\n        }\n        if bit > std.u64.MAX / 2u64 {\n            return total\n        }\n        bit *= 2u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if total_set_bits(7u64) == 12u64 && total_set_bits(10u64) == 17u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"small ranges match manual counts\" {\n    assert total_set_bits(0u64) == 0u64\n    assert total_set_bits(1u64) == 1u64\n    assert total_set_bits(3u64) == 4u64\n    assert total_set_bits(5u64) == 7u64\n    assert total_set_bits(7u64) == 12u64\n    assert total_set_bits(8u64) == 13u64\n}\n\ntest \"powers of two follow the closed form\" {\n    assert total_set_bits(15u64) == 32u64\n    assert total_set_bits(31u64) == 80u64\n}\n\ntest \"a larger bound counts every bit\" {\n    assert total_set_bits(100u64) == 319u64\n    assert total_set_bits(1000u64) == 4938u64\n}\n"
+}

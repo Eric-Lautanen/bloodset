@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "cpu_flags",
+  "title": "Bit flag set as a struct with methods",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "bitflags",
+    "methods"
+  ],
+  "prompt": "Define `struct Flags { pub bits: u64 }` deriving `Copy, Eq` with methods `Flags.none() -> Flags`, `Flags.with(f: Flags, mask: u64) -> Flags` that sets bits, `Flags.without(f: Flags, mask: u64) -> Flags` that clears bits, and `Flags.has(f: Flags, mask: u64) -> bool` that is true only when every bit in `mask` is set. Call all four from `main` and test setting, clearing and combined masks.",
+  "body": "@derive(Copy, Eq)\npub struct Flags {\n    pub bits: u64,\n}\n\npub fn Flags.none() -> Flags {\n    Flags { bits: 0u64 }\n}\n\npub fn Flags.with(f: Flags, mask: u64) -> Flags {\n    Flags { bits: f.bits | mask }\n}\n\npub fn Flags.without(f: Flags, mask: u64) -> Flags {\n    Flags { bits: f.bits & (std.u64.MAX ^ mask) }\n}\n\npub fn Flags.has(f: Flags, mask: u64) -> bool {\n    (f.bits & mask) == mask\n}\n\npub fn main() -> u8 {\n    let empty = Flags.none()\n    let both = empty.with(1u64).with(4u64)\n    let cleared = both.without(1u64)\n    if both.has(5u64) && !cleared.has(1u64) && cleared.has(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"none starts with no bits set\" {\n    let empty = Flags.none()\n    assert empty.bits == 0u64\n    assert !empty.has(1u64)\n}\n\ntest \"with sets bits and keeps earlier ones\" {\n    let f = Flags.none().with(2u64).with(8u64)\n    assert f.bits == 10u64\n    assert f.has(2u64)\n    assert f.has(10u64)\n    assert !f.has(4u64)\n}\n\ntest \"without clears only the requested bits\" {\n    let f = Flags.none().with(1u64).with(2u64).with(4u64)\n    let g = f.without(3u64)\n    assert g.bits == 4u64\n    assert !g.has(1u64) && !g.has(2u64) && g.has(4u64)\n}\n\ntest \"has requires every bit of a combined mask\" {\n    let f = Flags.none().with(1u64).with(4u64)\n    assert f.has(5u64)\n    assert !f.has(7u64)\n}\n"
+}

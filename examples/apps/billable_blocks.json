@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "billable_blocks",
+  "title": "Round time entries up to 15-minute billing blocks",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "billing",
+    "rounding"
+  ],
+  "prompt": "Write `rounded_minutes(minutes: u64) -> u64` that rounds a time entry up to the next multiple of 15 minutes and returns 0 for 0, plus `invoice_amount(entries: Vec<u64>, hourly_rate: u64) -> u64` that sums the rounded minutes and converts to money as `total_minutes * hourly_rate / 60`. Call both from `main` and test block boundaries and whole-hour invoices.",
+  "body": "pub fn rounded_minutes(minutes: u64) -> u64 {\n    if minutes == 0u64 {\n        return 0u64\n    }\n    ((minutes + 14u64) / 15u64) * 15u64\n}\n\npub fn invoice_amount(entries: Vec<u64>, hourly_rate: u64) -> u64 {\n    let total = 0u64\n    for m in entries {\n        total += rounded_minutes(m)\n    }\n    total * hourly_rate / 60u64\n}\n\npub fn main() -> u8 {\n    let entries: Vec<u64> = [16u64, 0u64, 60u64]\n    if rounded_minutes(1u64) == 15u64 && invoice_amount(entries, 40u64) == 60u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"rounded_minutes rounds up to fifteen-minute boundaries\" {\n    assert rounded_minutes(0u64) == 0u64\n    assert rounded_minutes(1u64) == 15u64\n    assert rounded_minutes(15u64) == 15u64\n    assert rounded_minutes(16u64) == 30u64\n    assert rounded_minutes(60u64) == 60u64\n    assert rounded_minutes(61u64) == 75u64\n}\n\ntest \"invoice_amount uses rounded minutes and an hourly rate\" {\n    let short: Vec<u64> = [16u64, 0u64, 60u64]\n    assert invoice_amount(short, 40u64) == 60u64\n    let blocks: Vec<u64> = [15u64, 15u64]\n    assert invoice_amount(blocks, 80u64) == 40u64\n    let none: Vec<u64> = []\n    assert invoice_amount(none, 80u64) == 0u64\n}\n"
+}

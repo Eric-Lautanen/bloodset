@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_pad_start",
+  "title": "Left-pad text with a fill byte using Bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "formatting"
+  ],
+  "prompt": "Write `pad_start(text: str, width: u64, fill: u8) -> str` that builds an owned string with a `Bytes` builder, prepending `fill` until the length reaches `width` and then appending every byte of `text`. Call it from `main` and test padding, no-op widths and empty text.",
+  "body": "pub fn pad_start(text: str, width: u64, fill: u8) -> str {\n    let out = std.bytes.Bytes.new()\n    if text.len() < width {\n        let pad = width - text.len()\n        let i = 0u64\n        while i < pad {\n            out.push_byte(fill)\n            i += 1u64\n        }\n    }\n    let bs: [u8] = text\n    let j = 0u64\n    while j < bs.len {\n        out.push_byte(bs[j])\n        j += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if pad_start(\"42\", 5u64, 48u8) == \"00042\" { 0u8 } else { 1u8 }\n}\n\ntest \"pad_start fills on the left up to the width\" {\n    assert pad_start(\"42\", 5u64, 48u8) == \"00042\"\n    assert pad_start(\"abc\", 6u64, 95u8) == \"___abc\"\n}\n\ntest \"pad_start leaves long and exact text alone\" {\n    assert pad_start(\"hello\", 5u64, 48u8) == \"hello\"\n    assert pad_start(\"hello\", 3u64, 48u8) == \"hello\"\n}\n\ntest \"pad_start pads empty text to the full width\" {\n    assert pad_start(\"\", 4u64, 42u8) == \"****\"\n    assert pad_start(\"\", 0u64, 42u8) == \"\"\n}\n"
+}

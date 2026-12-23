@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_edit_nested_port",
+  "title": "Edit a nested TOML table value by dotted path",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "edit"
+  ],
+  "prompt": "Use `pkg/toml` to write `set_port(text: str, port: u64) -> Option<str>` that edits `server.port` with `toml.set_value(text, \"server.port\", ...)` and formats the result with `toml.format`, returning `None` on any parse or edit error. Write `read_port(text: str) -> Option<u64>` that parses the document, reads the `server` table and returns its non-negative integer `port`. Call both from `main` and test a nested edit that keeps comments, reading the new value, a missing key and invalid TOML.",
+  "body": "pub fn set_port(text: str, port: u64) -> Option<str> {\n    try {\n        let edited = toml.set_value(text, \"server.port\", \"${port}\")?\n        Option.Some(toml.format(edited)?)\n    } catch {\n        toml.EditError.Parse { .. } => Option.None,\n        toml.EditError.NotFound { .. } => Option.None,\n        toml.EditError.Conflict { .. } => Option.None,\n        toml.Error { .. } => Option.None,\n    }\n}\n\npub fn read_port(text: str) -> Option<u64> {\n    try {\n        let doc = toml.parse(text)?\n        let server = doc.get_table(\"server\") ?? doc\n        match server.get_int(\"port\") {\n            .Some(n) => if n >= 0i64 { Option.Some(n.to_u64()) } else { Option.None },\n            .None => Option.None,\n        }\n    } catch {\n        toml.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"# listen\\n[server]\\nhost = \\\"a\\\"\\nport = 8080\\n\"\n    match set_port(text, 9090u64) {\n        .Some(edited) => if read_port(edited) == .Some(9090u64) { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"set_port edits a nested table and keeps comments\" {\n    let text = \"# listen\\n[server]\\nhost = \\\"a\\\"\\nport = 8080 # keep\\n\"\n    match set_port(text, 9090u64) {\n        .Some(edited) => {\n            assert edited.contains(\"# listen\")\n            assert edited.contains(\"# keep\")\n            assert read_port(edited) == .Some(9090u64)\n        },\n        .None => assert false,\n    }\n}\n\ntest \"read_port reads a nested value\" {\n    assert read_port(\"[server]\\nport = 5432\\n\") == .Some(5432u64)\n    assert read_port(\"port = 7000\\n\") == .Some(7000u64)\n}\n\ntest \"missing keys and invalid TOML return None\" {\n    assert read_port(\"[server]\\nhost = \\\"a\\\"\\n\") is .None\n    assert read_port(\"[server]\\nport = \\\"x\\\"\\n\") is .None\n    assert read_port(\"port = \\n\") is .None\n    assert set_port(\"port = \\n\", 80u64) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

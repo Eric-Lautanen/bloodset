@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_enum_render",
+  "title": "Render and evaluate a recursive expression enum",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursive-enum",
+    "strings"
+  ],
+  "prompt": "Define a recursive enum `Expr { Num { value: u64 }, Add { left: Expr, right: Expr }, Mul { left: Expr, right: Expr } }` with `render(e: Expr) -> str` that returns a fully parenthesized string like `(2 + (3 * 4))` and `eval(e: Expr) -> u64` that computes the value. Call both from `main` and test nested addition, multiplication and single numbers.",
+  "body": "pub enum Expr {\n    Num { value: u64 },\n    Add { left: Expr, right: Expr },\n    Mul { left: Expr, right: Expr },\n}\n\npub fn render(e: Expr) -> str {\n    match e {\n        .Num { value } => \"${value}\",\n        .Add { left, right } => \"(${render(left)} + ${render(right)})\",\n        .Mul { left, right } => \"(${render(left)} * ${render(right)})\",\n    }\n}\n\npub fn eval(e: Expr) -> u64 {\n    match e {\n        .Num { value } => value,\n        .Add { left, right } => eval(left) + eval(right),\n        .Mul { left, right } => eval(left) * eval(right),\n    }\n}\n\npub fn main() -> u8 {\n    let sum = Expr.Add {\n        left: Expr.Num { value: 2 },\n        right: Expr.Mul { left: Expr.Num { value: 3 }, right: Expr.Num { value: 4 } },\n    }\n    let text = render(sum)\n    let product = Expr.Mul { left: Expr.Num { value: 5 }, right: Expr.Num { value: 6 } }\n    if text == \"(2 + (3 * 4))\" && eval(product) == 30u64 { 0u8 } else { 1u8 }\n}\n\ntest \"render parenthesizes nested expressions\" {\n    let e = Expr.Add {\n        left: Expr.Mul { left: Expr.Num { value: 2 }, right: Expr.Num { value: 8 } },\n        right: Expr.Num { value: 1 },\n    }\n    assert render(e) == \"((2 * 8) + 1)\"\n    assert render(Expr.Num { value: 42 }) == \"42\"\n}\n\ntest \"eval follows operator precedence encoded in the tree\" {\n    let e = Expr.Add {\n        left: Expr.Num { value: 2 },\n        right: Expr.Mul { left: Expr.Num { value: 3 }, right: Expr.Num { value: 4 } },\n    }\n    assert eval(e) == 14u64\n    assert eval(Expr.Num { value: 9 }) == 9u64\n}\n"
+}

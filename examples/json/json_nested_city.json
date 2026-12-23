@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_nested_city",
+  "title": "Read a deeply nested JSON string",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "dom",
+    "nested"
+  ],
+  "prompt": "Use `std.json.Doc.parse` with chained `DocNode.get` calls and `as_str` to write `company_city(text: str) -> Option<str>` that returns the string at `company.address.city` in a root JSON object. Return `None` when any level is missing, the value is not a string or the JSON is malformed. Call it from `main` and test nested hits, missing levels, wrong types and bad JSON.",
+  "body": "pub fn company_city(text: str) -> Option<str> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        let city = root.get(\"company\")?.get(\"address\")?.get(\"city\")?.as_str()?\n        Option.Some(city.clone())\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let doc = \"{\\\"company\\\":{\\\"address\\\":{\\\"city\\\":\\\"Lyon\\\"}}}\"\n    if company_city(doc) == .Some(\"Lyon\") { 0u8 } else { 1u8 }\n}\n\ntest \"company_city reads a nested string\" {\n    let doc = \"{\\\"company\\\":{\\\"address\\\":{\\\"city\\\":\\\"Lyon\\\",\\\"zip\\\":\\\"69001\\\"}}}\"\n    assert company_city(doc) == .Some(\"Lyon\")\n    let extra = \"{\\\"id\\\":1,\\\"company\\\":{\\\"name\\\":\\\"acme\\\",\\\"address\\\":{\\\"city\\\":\\\"Oslo\\\"}}}\"\n    assert company_city(extra) == .Some(\"Oslo\")\n}\n\ntest \"company_city handles empty nested strings\" {\n    assert company_city(\"{\\\"company\\\":{\\\"address\\\":{\\\"city\\\":\\\"\\\"}}}\") == .Some(\"\")\n}\n\ntest \"company_city returns None for missing levels and wrong types\" {\n    assert company_city(\"{\\\"company\\\":{\\\"address\\\":{}}}\") is .None\n    assert company_city(\"{\\\"company\\\":{}}\") is .None\n    assert company_city(\"{\\\"company\\\":{\\\"address\\\":{\\\"city\\\":7}}}\") is .None\n    assert company_city(\"{\\\"company\\\":5}\") is .None\n}\n\ntest \"company_city returns None for malformed JSON or a non-object root\" {\n    assert company_city(\"not json\") is .None\n    assert company_city(\"[]\") is .None\n    assert company_city(\"\") is .None\n}\n"
+}

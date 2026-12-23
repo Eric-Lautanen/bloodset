@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "rational_compare",
+  "title": "Compare fractions without floating point",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "fractions",
+    "comparison"
+  ],
+  "prompt": "Write `compare_ratio(a: u64, b: u64, c: u64, d: u64) -> Option<i64>` that compares the fractions `a/b` and `c/d` by cross multiplication, returning `-1`, `0` or `1`, or `None` for a zero denominator or when a cross product would overflow `u64`. Call it from `main` and test less, equal, greater, unreduced equivalents and the rejection cases.",
+  "body": "pub fn compare_ratio(a: u64, b: u64, c: u64, d: u64) -> Option<i64> {\n    if b == 0u64 || d == 0u64 {\n        return .None\n    }\n    if a != 0u64 && d > std.u64.MAX / a {\n        return .None\n    }\n    if c != 0u64 && b > std.u64.MAX / c {\n        return .None\n    }\n    let left = a * d\n    let right = c * b\n    if left < right {\n        .Some(-1i64)\n    } else if left > right {\n        .Some(1i64)\n    } else {\n        .Some(0i64)\n    }\n}\n\npub fn main() -> u8 {\n    let less = compare_ratio(1u64, 2u64, 2u64, 3u64)\n    let greater = compare_ratio(5u64, 3u64, 3u64, 2u64)\n    if less == .Some(-1i64) && greater == .Some(1i64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"fractions compare by numeric value\" {\n    assert compare_ratio(1u64, 2u64, 2u64, 3u64) == .Some(-1i64)\n    assert compare_ratio(5u64, 3u64, 3u64, 2u64) == .Some(1i64)\n    assert compare_ratio(0u64, 7u64, 1u64, 100u64) == .Some(-1i64)\n}\n\ntest \"equivalent fractions compare equal\" {\n    assert compare_ratio(2u64, 4u64, 1u64, 2u64) == .Some(0i64)\n    assert compare_ratio(6u64, 9u64, 10u64, 15u64) == .Some(0i64)\n}\n\ntest \"zero denominators and overflow return None\" {\n    assert compare_ratio(1u64, 0u64, 2u64, 3u64) is .None\n    assert compare_ratio(1u64, 2u64, 3u64, 0u64) is .None\n    assert compare_ratio(std.u64.MAX, 1u64, 1u64, 2u64) is .None\n    assert compare_ratio(1u64, 2u64, std.u64.MAX, 1u64) is .None\n}\n"
+}

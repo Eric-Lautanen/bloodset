@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_unique_strings",
+  "title": "Deduplicate a JSON string array in order",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "dom",
+    "dedupe"
+  ],
+  "prompt": "Use `std.json.Doc.parse` with `root.is_array()`, `root.len()`, `root.at(i)` and `as_str()` to write `unique_strings(text: str) -> Option<Vec<str>>` that returns the distinct strings of a root JSON array in first-seen order. Return `None` for malformed JSON, a non-array root or a non-string element. Call it from `main` and test duplicates, all-distinct input, an empty array and invalid shapes.",
+  "body": "pub fn unique_strings(text: str) -> Option<Vec<str>> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        if !root.is_array() {\n            return Option.None\n        }\n        let seen: Map<str, bool> = Map.new()\n        let out: Vec<str> = []\n        let i = 0u64\n        while i < root.len() {\n            let s = root.at(i)?.as_str()?\n            if (seen.lookup(s) ?? false) == false {\n                seen.insert(s.clone(), true)\n                out.push(s.clone())\n            }\n            i += 1u64\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match unique_strings(\"[\\\"b\\\",\\\"a\\\",\\\"b\\\"]\") {\n        .Some(items) => if items.len() == 2u64 && items[0] == \"b\" && items[1] == \"a\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"unique_strings keeps first-seen order\" {\n    match unique_strings(\"[\\\"red\\\",\\\"blue\\\",\\\"red\\\",\\\"green\\\",\\\"blue\\\"]\") {\n        .Some(items) => {\n            assert items.len() == 3u64\n            assert items[0] == \"red\" && items[1] == \"blue\" && items[2] == \"green\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"unique_strings handles distinct, empty and repeated arrays\" {\n    match unique_strings(\"[\\\"a\\\",\\\"b\\\"]\") {\n        .Some(items) => assert items.len() == 2u64 && items[0] == \"a\" && items[1] == \"b\",\n        .None => assert false,\n    }\n    match unique_strings(\"[]\") {\n        .Some(items) => assert items.len() == 0u64,\n        .None => assert false,\n    }\n    match unique_strings(\"[\\\"x\\\",\\\"x\\\",\\\"x\\\"]\") {\n        .Some(items) => assert items.len() == 1u64 && items[0] == \"x\",\n        .None => assert false,\n    }\n}\n\ntest \"unique_strings rejects invalid shapes and elements\" {\n    assert unique_strings(\"not json\") is .None\n    assert unique_strings(\"{\\\"a\\\":1}\") is .None\n    assert unique_strings(\"[\\\"a\\\",2]\") is .None\n    assert unique_strings(\"[\\\"a\\\",null]\") is .None\n}\n"
+}

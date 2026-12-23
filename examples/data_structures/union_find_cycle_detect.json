@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "union_find_cycle_detect",
+  "title": "Detect cycles in an undirected graph with a parent array",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "union-find",
+    "graphs"
+  ],
+  "prompt": "Write `has_cycle(n: u64, edges: Vec<(u64, u64)>) -> bool` that adds edges one by one and uses a parent array with `uf_root` to report true as soon as an edge joins two already-connected vertices (including self-loops). Call it from `main` and test a tree, a triangle, a disconnected pair of trees, a self-loop and no edges.",
+  "body": "priv fn uf_root(parent: Vec<u64>, x: u64) -> u64 {\n    let r = x\n    while parent[r] != r {\n        r = parent[r]\n    }\n    r\n}\n\npub fn has_cycle(n: u64, edges: Vec<(u64, u64)>) -> bool {\n    let parent: Vec<u64> = []\n    let i = 0u64\n    while i < n {\n        parent.push(i)\n        i += 1u64\n    }\n    for e in edges {\n        let a = uf_root(parent, e.0)\n        let b = uf_root(parent, e.1)\n        if a == b {\n            return true\n        }\n        parent[a] = b\n    }\n    false\n}\n\npub fn main() -> u8 {\n    let tree: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 3u64)]\n    let with_cycle: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 0u64)]\n    if !has_cycle(4u64, tree) && has_cycle(3u64, with_cycle) { 0u8 } else { 1u8 }\n}\n\ntest \"a tree and a disjoint forest have no cycles\" {\n    let tree: Vec<(u64, u64)> = [(0u64, 1u64), (0u64, 2u64), (2u64, 3u64)]\n    assert !has_cycle(5u64, tree)\n    let forest: Vec<(u64, u64)> = [(0u64, 1u64), (2u64, 3u64), (3u64, 4u64)]\n    assert !has_cycle(6u64, forest)\n    let none: Vec<(u64, u64)> = []\n    assert !has_cycle(3u64, none)\n}\n\ntest \"a closed loop reports a cycle\" {\n    let triangle: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 0u64)]\n    assert has_cycle(3u64, triangle)\n    let square: Vec<(u64, u64)> = [\n        (0u64, 1u64), (1u64, 2u64), (2u64, 3u64), (3u64, 0u64),\n    ]\n    assert has_cycle(4u64, square)\n}\n\ntest \"a self-loop and a repeated edge count as cycles\" {\n    let self_loop: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 1u64)]\n    assert has_cycle(2u64, self_loop)\n    let repeated: Vec<(u64, u64)> = [(0u64, 1u64), (0u64, 1u64)]\n    assert has_cycle(2u64, repeated)\n}\n"
+}

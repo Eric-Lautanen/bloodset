@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_phone_parts",
+  "title": "Extract phone number captures with regex",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "captures"
+  ],
+  "prompt": "Using `pkg/regex`, write `compile(pattern: str) -> Option<regex.Matcher>` that returns `None` for a refused pattern, and `phone_parts(hay: str) -> Option<(str, str)>` that matches the pattern `\\(([0-9]{3})\\) ([0-9]{3}-[0-9]{4})` anywhere in `hay` and returns capture groups 1 and 2 via `m.captures` and `caps.text`. Call both from `main` and test a hit inside a sentence, no match, a malformed number and a refused pattern.",
+  "body": "pub fn compile(pattern: str) -> Option<regex.Matcher> {\n    try {\n        Option.Some(regex.Matcher.compile(pattern, regex.CompileOptions {})?)\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn phone_parts(hay: str) -> Option<(str, str)> {\n    let pattern = \"\\\\(([0-9]{3})\\\\) ([0-9]{3}-[0-9]{4})\"\n    let m = match compile(pattern) {\n        .Some(m) => m,\n        .None => return Option.None,\n    }\n    match m.captures(hay) {\n        .Some(caps) => {\n            let area = match caps.text(hay, 1u64) {\n                .Some(a) => a,\n                .None => return Option.None,\n            }\n            let rest = match caps.text(hay, 2u64) {\n                .Some(r) => r,\n                .None => return Option.None,\n            }\n            Option.Some((area, rest))\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match phone_parts(\"call (555) 123-4567 now\") {\n        .Some((area, rest)) => if area == \"555\" && rest == \"123-4567\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"phone_parts returns the area code and local number\" {\n    assert phone_parts(\"(212) 555-0100\") == .Some((\"212\", \"555-0100\"))\n    assert phone_parts(\"office: (800) 000-1111.\") == .Some((\"800\", \"000-1111\"))\n}\n\ntest \"phone_parts ignores non-matching text\" {\n    assert phone_parts(\"no phone here\") is .None\n    assert phone_parts(\"555-123-4567\") is .None\n    assert phone_parts(\"(555) 12-4567\") is .None\n}\n\ntest \"refused patterns compile to None\" {\n    assert compile(\"(\") is .None\n    assert compile(\"[a-\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

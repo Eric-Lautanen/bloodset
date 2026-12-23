@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "copy_suffix",
+  "title": "Copy a suffix view into an owned string",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "views",
+    "clone"
+  ],
+  "prompt": "Write `copy_suffix(text: str, n: u64) -> str` that returns an owned string holding the last `n` bytes of `text` (all of it when `n` is at least the length), slicing a view and cloning it. Call it from `main` and test short, exact, long, zero and empty cases.",
+  "body": "pub fn copy_suffix(text: str, n: u64) -> str {\n    let len = text.len()\n    let start = if n < len { len - n } else { 0u64 }\n    text[start..len].clone()\n}\n\npub fn main() -> u8 {\n    if copy_suffix(\"blood\", 3u64) == \"ood\" && copy_suffix(\"hi\", 9u64) == \"hi\" { 0u8 } else { 1u8 }\n}\n\ntest \"copy_suffix returns the requested suffix\" {\n    assert copy_suffix(\"runtime\", 4u64) == \"time\"\n    assert copy_suffix(\"runtime\", 7u64) == \"runtime\"\n    assert copy_suffix(\"runtime\", 20u64) == \"runtime\"\n}\n\ntest \"copy_suffix with zero and empty text gives an empty string\" {\n    assert copy_suffix(\"runtime\", 0u64) == \"\"\n    assert copy_suffix(\"\", 5u64) == \"\"\n}\n"
+}

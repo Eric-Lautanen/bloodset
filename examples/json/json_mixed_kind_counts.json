@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_mixed_kind_counts",
+  "title": "Count JSON value kinds in an array",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "dom",
+    "kinds"
+  ],
+  "prompt": "Use `std.json.Doc.parse` and the `DocNode` predicates (`is_number`, `is_str`, `is_bool`, `is_null`) to write `kind_counts(text: str) -> Option<(u64, u64, u64, u64)>` that counts numbers, strings, booleans and nulls in a root JSON array. Return `None` for malformed JSON or a non-array root; nested arrays and objects are not counted. Call it from `main` and test each kind, an empty array and invalid roots.",
+  "body": "pub fn kind_counts(text: str) -> Option<(u64, u64, u64, u64)> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        if !root.is_array() {\n            return Option.None\n        }\n        let nums = 0u64\n        let strs = 0u64\n        let bools = 0u64\n        let nulls = 0u64\n        let i = 0u64\n        while i < root.len() {\n            let v = root.at(i)?\n            if v.is_number() {\n                nums += 1u64\n            } else if v.is_str() {\n                strs += 1u64\n            } else if v.is_bool() {\n                bools += 1u64\n            } else if v.is_null() {\n                nulls += 1u64\n            }\n            i += 1u64\n        }\n        Option.Some((nums, strs, bools, nulls))\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match kind_counts(\"[1,\\\"a\\\",true,null]\") {\n        .Some((nums, strs, bools, nulls)) => if nums == 1u64 && strs == 1u64 && bools == 1u64 && nulls == 1u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"kind_counts tallies each scalar kind\" {\n    assert kind_counts(\"[1,2,\\\"x\\\",false,null,null]\") is .Some((2, 1, 1, 2))\n    assert kind_counts(\"[true,false]\") is .Some((0, 0, 2, 0))\n}\n\ntest \"kind_counts handles an empty array\" {\n    assert kind_counts(\"[]\") is .Some((0, 0, 0, 0))\n}\n\ntest \"kind_counts returns None for bad JSON and non-array roots\" {\n    assert kind_counts(\"not json\") is .None\n    assert kind_counts(\"{}\") is .None\n    assert kind_counts(\"12\") is .None\n    assert kind_counts(\"\\\"text\\\"\") is .None\n}\n",
+  "engine": "vm"
+}

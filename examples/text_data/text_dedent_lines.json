@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "text_dedent_lines",
+  "title": "Remove common leading indentation from each line",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "indent",
+    "lines"
+  ],
+  "prompt": "Write `dedent(text: str) -> str` that removes the smallest leading-space count of all non-blank lines from every line. Blank or whitespace-only lines become empty lines, and lines keep any extra indentation beyond the common amount. Split on newlines and join with newlines. Call it from `main` and test an indented block, extra indentation on some lines, blank lines and unindented text.",
+  "body": "priv fn leading_spaces(line: str) -> u64 {\n    let n = 0u64\n    while n < line.len() && line.byte(n) == ' ' {\n        n += 1u64\n    }\n    n\n}\n\npub fn dedent(text: str) -> str {\n    let lines: Vec<str> = []\n    for raw in text.split(\"\\n\") {\n        lines.push(raw.clone())\n    }\n    let min = std.u64.MAX\n    let any = false\n    for line in lines {\n        if line.trim().len() > 0u64 {\n            let n = leading_spaces(line)\n            if !any || n < min {\n                min = n\n                any = true\n            }\n        }\n    }\n    let out: Vec<str> = []\n    for line in lines {\n        if line.trim().len() == 0u64 {\n            out.push(\"\")\n        } else if line.len() >= min {\n            out.push(line[min..line.len()].clone())\n        } else {\n            out.push(\"\")\n        }\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn main() -> u8 {\n    if dedent(\"    a\\n      b\\n\") == \"a\\n  b\\n\" { 0u8 } else { 1u8 }\n}\n\ntest \"dedent removes the common indent and keeps extra indentation\" {\n    assert dedent(\"    a\\n      b\\n    c\\n\") == \"a\\n  b\\nc\\n\"\n    assert dedent(\"  one\\n    two\\n  three\") == \"one\\n  two\\nthree\"\n}\n\ntest \"dedent turns whitespace-only lines into empty lines\" {\n    assert dedent(\"  a\\n   \\n    b\\n\") == \"a\\n\\n  b\\n\"\n}\n\ntest \"dedent leaves unindented text unchanged\" {\n    assert dedent(\"a\\nb\\n\") == \"a\\nb\\n\"\n    assert dedent(\"\") == \"\"\n}\n"
+}

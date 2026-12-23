@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "parse_signed_offset_arg",
+  "title": "Apply signed +N or -N command-line offsets",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "parsing",
+    "arithmetic"
+  ],
+  "prompt": "Write `parse_offset(text: str) -> Option<(bool, u64)>` that parses a leading `+` or `-` plus digits into a `(is_negative, magnitude)` pair, and `apply_offset(base: u64, text: str) -> u64` that adds or subtracts the offset, clamping at 0 and returning `base` unchanged for malformed text. Call both from `main` and test positive, negative, clamp and invalid cases.",
+  "body": "priv fn parse_digits(text: str) -> Option<u64> {\n    if text.len() == 0u64 {\n        return Option.None\n    }\n    let bs: [u8] = text\n    let n = 0u64\n    let i = 0u64\n    while i < bs.len {\n        let b = bs[i]\n        if b < 48u8 || b > 57u8 {\n            return Option.None\n        }\n        n = n * 10u64 + (b - 48u8).to_u64()\n        i += 1u64\n    }\n    Option.Some(n)\n}\n\npub fn parse_offset(text: str) -> Option<(bool, u64)> {\n    if text.len() < 2u64 {\n        return Option.None\n    }\n    let first = text.byte(0u64)\n    let mag = match parse_digits(text[1..text.len()]) {\n        .Some(v) => v,\n        .None => return Option.None,\n    }\n    if first == '+' {\n        Option.Some((false, mag))\n    } else if first == '-' {\n        Option.Some((true, mag))\n    } else {\n        Option.None\n    }\n}\n\npub fn apply_offset(base: u64, text: str) -> u64 {\n    match parse_offset(text) {\n        .Some(pair) => {\n            let (negative, mag) = pair\n            if negative {\n                if mag > base { 0u64 } else { base - mag }\n            } else {\n                base + mag\n            }\n        },\n        .None => base,\n    }\n}\n\npub fn main() -> u8 {\n    if apply_offset(10u64, \"+5\") == 15u64 && apply_offset(10u64, \"-3\") == 7u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parse_offset reads the sign and magnitude\" {\n    assert parse_offset(\"+5\") == .Some((false, 5u64))\n    assert parse_offset(\"-12\") == .Some((true, 12u64))\n    assert parse_offset(\"+0\") == .Some((false, 0u64))\n}\n\ntest \"apply_offset shifts and clamps at zero\" {\n    assert apply_offset(100u64, \"+25\") == 125u64\n    assert apply_offset(100u64, \"-40\") == 60u64\n    assert apply_offset(5u64, \"-9\") == 0u64\n    assert apply_offset(50u64, \"-50\") == 0u64\n}\n\ntest \"apply_offset rejects malformed offsets\" {\n    assert parse_offset(\"5\") is .None\n    assert parse_offset(\"+\") is .None\n    assert parse_offset(\"+-4\") is .None\n    assert parse_offset(\"-x\") is .None\n    assert apply_offset(8u64, \"nope\") == 8u64\n}\n"
+}

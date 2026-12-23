@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "age_years_between",
+  "title": "Whole years between two ISO dates",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "dates",
+    "std.time"
+  ],
+  "prompt": "Write `age_years(birth: str, on: str) -> u64 fails { std.Malformed }` that parses both ISO dates with `std.time.parse_date`, returns 0 when `on` is before `birth`, and counts how many twelve-month anniversaries of `birth` fit on or before `on`. Call it from `main` and test a birthday not yet reached, the birthday itself, same-day pairs, reversed dates and malformed input.",
+  "body": "pub fn age_years(birth: str, on: str) -> u64 fails { std.Malformed } {\n    let b = std.time.parse_date(birth)?\n    let target = std.time.days_from_civil(std.time.parse_date(on)?)\n    let start = std.time.days_from_civil(b)\n    if target < start {\n        return 0u64\n    }\n    let years = 0u64\n    while true {\n        let next = std.time.add_months(b, ((years + 1u64) * 12u64).to_i64())\n        if std.time.days_from_civil(next) <= target {\n            years += 1u64\n        } else {\n            break\n        }\n    }\n    years\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        age_years(\"1990-06-15\", \"2024-06-15\")? == 34u64\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"the day before a birthday is one year less\" {\n    assert age_years(\"1990-06-15\", \"2024-06-14\")? == 33u64\n    assert age_years(\"1990-06-15\", \"2024-06-15\")? == 34u64\n}\n\ntest \"same day and reversed dates give zero\" {\n    assert age_years(\"2024-01-01\", \"2024-01-01\")? == 0u64\n    assert age_years(\"2024-06-01\", \"2024-01-01\")? == 0u64\n}\n\ntest \"year end dates advance cleanly\" {\n    assert age_years(\"2023-12-31\", \"2024-12-30\")? == 0u64\n    assert age_years(\"2023-12-31\", \"2024-12-31\")? == 1u64\n    assert age_years(\"2000-01-01\", \"2025-01-01\")? == 25u64\n}\n\ntest \"malformed dates fail\" {\n    let bad: bool = try {\n        let _ = age_years(\"2024-02-30\", \"2024-06-01\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

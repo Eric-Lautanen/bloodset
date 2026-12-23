@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_triangle_area_x2",
+  "title": "Double triangle areas with par_map over pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "tuples"
+  ],
+  "prompt": "Write `double_areas(sides: Vec<(u64, u64)>) -> Vec<u64> needs { std.tasks.Tasks }` that maps each `(base, height)` pair to twice its triangle area (`base * height`) with `std.tasks.par_map`. Call it from `main` and test several pairs, zero sides and an empty vector under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn double_areas(sides: Vec<(u64, u64)>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(sides, |p: (u64, u64)| -> u64 { p.0 * p.1 })\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let sides: Vec<(u64, u64)> = [(3, 4), (5, 6)]\n        let got = double_areas(sides)\n        got == [12u64, 30u64]\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"par_map double_areas keeps input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let sides: Vec<(u64, u64)> = [(2, 7), (10, 3), (1, 1)]\n        assert double_areas(sides) == [14u64, 30u64, 1u64]\n    }\n}\n\ntest \"zero sides and empty lists give zeros and empty output\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let zero: Vec<(u64, u64)> = [(0, 9), (8, 0)]\n        assert double_areas(zero) == [0u64, 0u64]\n        let none: Vec<(u64, u64)> = []\n        assert double_areas(none).len() == 0u64\n    }\n}\n"
+}

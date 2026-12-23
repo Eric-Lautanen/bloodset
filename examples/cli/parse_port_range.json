@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "parse_port_range",
+  "title": "Parse a port range argument",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "parsing",
+    "ports"
+  ],
+  "prompt": "Write `parse_port_range(text: str) -> Option<(u64, u64)>` that accepts `lo-hi` where both sides are decimal port numbers, rejects reversed ranges and ports above 65535, and returns `None` for malformed input. Call it from `main` and test a valid range, a single port as both bounds, reversed bounds, out-of-range ports and junk.",
+  "body": "pub fn parse_port_range(text: str) -> Option<(u64, u64)> {\n    let parts = text.split(\"-\")\n    if parts.len() != 2u64 {\n        return Option.None\n    }\n    let parsed: Option<(u64, u64)> = try {\n        let lo = std.num.parse_u64(parts[0].trim())?\n        let hi = std.num.parse_u64(parts[1].trim())?\n        Option.Some((lo, hi))\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n    match parsed {\n        .Some(pair) => {\n            let (lo, hi) = pair\n            if lo <= hi && hi <= 65535u64 {\n                Option.Some((lo, hi))\n            } else {\n                Option.None\n            }\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if parse_port_range(\"8080-8090\") == .Some((8080u64, 8090u64)) { 0u8 } else { 1u8 }\n}\n\ntest \"parse_port_range reads inclusive port bounds\" {\n    assert parse_port_range(\"80-443\") == .Some((80u64, 443u64))\n    assert parse_port_range(\" 9000-9000 \") == .Some((9000u64, 9000u64))\n    assert parse_port_range(\"0-65535\") == .Some((0u64, 65535u64))\n}\n\ntest \"parse_port_range rejects bad bounds and malformed text\" {\n    assert parse_port_range(\"9000-8000\") is .None\n    assert parse_port_range(\"80-70000\") is .None\n    assert parse_port_range(\"70000-80000\") is .None\n    assert parse_port_range(\"8080\") is .None\n    assert parse_port_range(\"a-b\") is .None\n    assert parse_port_range(\"1-2-3\") is .None\n    assert parse_port_range(\"\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_escaped_fields",
+  "title": "Split comma-separated fields with backslash escapes",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "escaping",
+    "split"
+  ],
+  "prompt": "Write `split_fields(line: str) -> Vec<str>` that splits on commas unless the comma is preceded by a backslash, turning `\\,` into a literal comma and `\\\\` into a literal backslash. Keep other backslashes unchanged and always return at least one field, even for an empty line. Call it from `main` and test escapes, consecutive commas, a trailing backslash and plain values.",
+  "body": "pub fn split_fields(line: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let cur = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < line.len() {\n        let b = line.byte(i)\n        if b == '\\\\' && i + 1u64 < line.len() && (line.byte(i + 1u64) == ',' || line.byte(i + 1u64) == '\\\\') {\n            cur.push_byte(line.byte(i + 1u64))\n            i += 2u64\n        } else if b == ',' {\n            out.push(cur.to_str() ?? \"\")\n            cur = std.bytes.Bytes.new()\n            i += 1u64\n        } else {\n            cur.push_byte(b)\n            i += 1u64\n        }\n    }\n    out.push(cur.to_str() ?? \"\")\n    out\n}\n\npub fn main() -> u8 {\n    let fields = split_fields(\"a\\\\,b,c\")\n    if fields.len() == 2u64 && fields[0] == \"a,b\" && fields[1] == \"c\" { 0u8 } else { 1u8 }\n}\n\ntest \"split_fields turns escaped commas into literal commas\" {\n    let first = split_fields(\"a\\\\,b,c,d\")\n    assert first.len() == 3u64\n    assert first[0] == \"a,b\" && first[1] == \"c\" && first[2] == \"d\"\n    let plain = split_fields(\"one,two\")\n    assert plain.len() == 2u64 && plain[0] == \"one\" && plain[1] == \"two\"\n}\n\ntest \"split_fields handles escaped backslashes\" {\n    let escaped = split_fields(\"a\\\\\\\\,b\")\n    assert escaped.len() == 2u64 && escaped[0] == \"a\\\\\" && escaped[1] == \"b\"\n    let other = split_fields(\"a\\\\x,b\")\n    assert other.len() == 2u64 && other[0] == \"a\\\\x\" && other[1] == \"b\"\n    let tail = split_fields(\"end\\\\\")\n    assert tail.len() == 1u64 && tail[0] == \"end\\\\\"\n}\n\ntest \"split_fields keeps empty fields and handles an empty line\" {\n    let gaps = split_fields(\"a,,b\")\n    assert gaps.len() == 3u64 && gaps[0] == \"a\" && gaps[1] == \"\" && gaps[2] == \"b\"\n    let comma = split_fields(\",\")\n    assert comma.len() == 2u64 && comma[0] == \"\" && comma[1] == \"\"\n    let empty = split_fields(\"\")\n    assert empty.len() == 1u64 && empty[0] == \"\"\n}\n"
+}

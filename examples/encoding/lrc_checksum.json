@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "lrc_checksum",
+  "title": "Longitudinal redundancy check byte",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "checksum",
+    "bytes"
+  ],
+  "prompt": "Write `lrc(bytes: Vec<u8>) -> u8` returning the two's-complement byte sum check (`(256 - sum % 256) % 256`) and `verify_lrc(bytes: Vec<u8>, check: u8) -> bool` that is true when the bytes plus the check byte sum to zero modulo 256. Call both from `main` and test known sums, the empty input, the right check byte and a corrupted byte.",
+  "body": "pub fn lrc(bytes: Vec<u8>) -> u8 {\n    let sum = 0u64\n    for b in bytes {\n        sum += b.to_u64()\n    }\n    ((256u64 - (sum % 256u64)) % 256u64).to_u8()\n}\n\npub fn verify_lrc(bytes: Vec<u8>, check: u8) -> bool {\n    let total = 0u64\n    for b in bytes {\n        total += b.to_u64()\n    }\n    (total + check.to_u64()) % 256u64 == 0u64\n}\n\npub fn main() -> u8 {\n    let line = std.bytes.of_str(\"blood\")\n    let check = lrc(line)\n    if verify_lrc(line, check) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"lrc is the two's complement of the byte sum\" {\n    let a: Vec<u8> = [1u8, 2u8, 3u8]\n    assert lrc(a) == 250u8\n    let max: Vec<u8> = [255u8]\n    assert lrc(max) == 1u8\n    let empty: Vec<u8> = []\n    assert lrc(empty) == 0u8\n}\n\ntest \"verify_lrc accepts the right check byte and rejects corruption\" {\n    let msg = std.bytes.of_str(\"hello\")\n    let check = lrc(msg)\n    assert verify_lrc(msg, check)\n    let flipped = check ^ 1u8\n    assert !verify_lrc(msg, flipped)\n    let corrupted = std.bytes.of_str(\"hellp\")\n    assert !verify_lrc(corrupted, check)\n}\n"
+}

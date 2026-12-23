@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "all_mixed_values",
+  "title": "Join mixed-type expressions with all",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "all"
+  ],
+  "prompt": "Write `mixed(a: u64, b: u64) -> (u64, u64, bool) needs { std.tasks.Tasks }` that uses one `all { ... }` block to compute `a + 10`, `b * 2` and `a < b`. Call it from `main` and test true/false comparison cases under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn mixed(a: u64, b: u64) -> (u64, u64, bool) needs { std.tasks.Tasks } {\n    all {\n        a + 10u64,\n        b * 2u64,\n        a < b,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let (x, y, less) = mixed(2u64, 5u64)\n        x == 12u64 && y == 10u64 && less\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"all computes arithmetic and a comparison together\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (x, y, less) = mixed(7u64, 3u64)\n        assert x == 17u64\n        assert y == 6u64\n        assert !less\n    }\n}\n\ntest \"equal inputs make the comparison false\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (x, y, less) = mixed(0u64, 0u64)\n        assert x == 10u64 && y == 0u64 && !less\n    }\n}\n"
+}

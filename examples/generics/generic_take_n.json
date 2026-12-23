@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_take_n",
+  "title": "Generic take of the first n elements",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "slicing"
+  ],
+  "prompt": "Write `take_n<T: std.Clone>(xs: Vec<T>, n: u64) -> Vec<T>` that returns a copy of the first `n` elements, or the whole vector when `n` is larger than its length. Call it from `main` and test `n` below, equal to and above the length, zero and the empty vector.",
+  "body": "pub fn take_n<T: std.Clone>(xs: Vec<T>, n: u64) -> Vec<T> {\n    let out: Vec<T> = []\n    let limit = if n < xs.len() { n } else { xs.len() }\n    let i = 0u64\n    while i < limit {\n        out.push(xs[i].clone())\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [10, 20, 30, 40]\n    let head = take_n(xs, 2u64)\n    if head.len() == 2u64 && head[0] == 10u64 && head[1] == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"take_n returns the requested prefix\" {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5]\n    let head = take_n(xs, 3u64)\n    assert head.len() == 3u64\n    assert head[0] == 1u64 && head[1] == 2u64 && head[2] == 3u64\n}\n\ntest \"take_n clamps to the vector length\" {\n    let xs: Vec<u64> = [7, 8]\n    assert take_n(xs, 2u64).len() == 2u64\n    assert take_n(xs, 99u64).len() == 2u64\n    assert take_n(xs, 0u64).len() == 0u64\n}\n\ntest \"take_n clones string elements\" {\n    let words: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    let head = take_n(words, 2u64)\n    assert head.len() == 2u64\n    assert head[0] == \"alpha\" && head[1] == \"beta\"\n    let empty: Vec<str> = []\n    assert take_n(empty, 4u64).len() == 0u64\n}\n"
+}

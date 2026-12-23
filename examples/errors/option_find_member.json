@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "option_find_member",
+  "title": "Find the first active member with Option",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "searching"
+  ],
+  "prompt": "Define `struct Member { pub id: u64, pub active: bool }` deriving `Copy, Eq`. Write `first_active(members: Vec<Member>) -> Option<u64>` that returns the id of the first active member in order, and `active_id_or_zero(members: Vec<Member>) -> u64` that falls back to 0. Call both from `main` and test an inactive first member, an all-inactive list, an empty list and an immediate hit.",
+  "body": "@derive(Copy, Eq)\npub struct Member {\n    pub id: u64,\n    pub active: bool,\n}\n\npub fn first_active(members: Vec<Member>) -> Option<u64> {\n    for m in members {\n        if m.active {\n            return .Some(m.id)\n        }\n    }\n    .None\n}\n\npub fn active_id_or_zero(members: Vec<Member>) -> u64 {\n    first_active(members) ?? 0u64\n}\n\npub fn main() -> u8 {\n    let members: Vec<Member> = [\n        Member { id: 4u64, active: false },\n        Member { id: 9u64, active: true },\n        Member { id: 12u64, active: true },\n    ]\n    if first_active(members) is .Some(9u64) && active_id_or_zero(members) == 9u64 { 0u8 } else { 1u8 }\n}\n\ntest \"first_active skips the inactive members\" {\n    let members: Vec<Member> = [\n        Member { id: 1u64, active: false },\n        Member { id: 2u64, active: false },\n        Member { id: 3u64, active: true },\n        Member { id: 4u64, active: true },\n    ]\n    assert first_active(members) is .Some(3u64)\n    assert active_id_or_zero(members) == 3u64\n}\n\ntest \"first_active returns None when nobody is active\" {\n    let members: Vec<Member> = [Member { id: 5u64, active: false }]\n    assert first_active(members) is .None\n    assert active_id_or_zero(members) == 0u64\n    let empty: Vec<Member> = []\n    assert first_active(empty) is .None\n    assert active_id_or_zero(empty) == 0u64\n}\n\ntest \"first_active stops at the first active member\" {\n    let members: Vec<Member> = [\n        Member { id: 8u64, active: true },\n        Member { id: 9u64, active: true },\n    ]\n    assert first_active(members) is .Some(8u64)\n    assert active_id_or_zero(members) == 8u64\n}\n"
+}

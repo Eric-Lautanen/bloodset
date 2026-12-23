@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "default_scroll_config",
+  "title": "Implement std.Default for a scroll config",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "custom-impl"
+  ],
+  "prompt": "Define `struct ScrollConfig { pub page_rows: u64, pub overlap: u64 }` deriving `Copy, Eq` and implement `std.Default` with 10 page rows and 1 row of overlap. Add struct-update builders `ScrollConfig.with_page_rows` and `ScrollConfig.with_overlap`. Call them from `main` and test the default values, chained updates and that the base config is not changed.",
+  "body": "@derive(Copy, Eq)\npub struct ScrollConfig {\n    pub page_rows: u64,\n    pub overlap: u64,\n}\n\nimpl std.Default for ScrollConfig {\n    fn default() -> Self {\n        ScrollConfig { page_rows: 10u64, overlap: 1u64 }\n    }\n}\n\npub fn ScrollConfig.with_page_rows(c: ScrollConfig, page_rows: u64) -> ScrollConfig {\n    ScrollConfig { page_rows, ..c }\n}\n\npub fn ScrollConfig.with_overlap(c: ScrollConfig, overlap: u64) -> ScrollConfig {\n    ScrollConfig { overlap, ..c }\n}\n\npub fn main() -> u8 {\n    let base: ScrollConfig = std.Default.default()\n    let tuned = base.with_page_rows(25u64).with_overlap(3u64)\n    if base.page_rows == 10u64 && base.overlap == 1u64 && tuned.page_rows == 25u64 && tuned.overlap == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"custom Default returns the chosen scroll settings\" {\n    let c: ScrollConfig = std.Default.default()\n    assert c.page_rows == 10u64\n    assert c.overlap == 1u64\n}\n\ntest \"builders change one field and keep the other\" {\n    let base: ScrollConfig = std.Default.default()\n    let wide = base.with_page_rows(40u64)\n    assert wide.page_rows == 40u64 && wide.overlap == 1u64\n    let zero = base.with_overlap(0u64)\n    assert zero.page_rows == 10u64 && zero.overlap == 0u64\n    assert base.page_rows == 10u64 && base.overlap == 1u64\n}\n"
+}

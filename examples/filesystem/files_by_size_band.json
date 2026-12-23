@@ -1,0 +1,14 @@
+{
+  "category": "filesystem",
+  "slug": "files_by_size_band",
+  "title": "Count files in small, medium and large size bands",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "walk",
+    "stat",
+    "memfs"
+  ],
+  "prompt": "Write `size_bands(root: str) -> (u64, u64, u64) needs { std.sys.Fs } fails { std.sys.IoError }` that walks a tree, stats every non-directory file and returns counts of small (under 16 bytes), medium (16 to 64 bytes) and large (over 64 bytes) files. Call it from `main` and test files at each band, nested folders and an empty tree.",
+  "body": "pub fn size_bands(root: str) -> (u64, u64, u64) needs { std.sys.Fs } fails { std.sys.IoError } {\n    let entries = std.fs_ops.walk_dir(root)?\n    let small = 0u64\n    let medium = 0u64\n    let large = 0u64\n    for e in entries {\n        if !e.is_dir {\n            let st = std.sys.Fs.stat(e.path)?\n            if st.len < 16u64 {\n                small += 1u64\n            } else if st.len <= 64u64 {\n                medium += 1u64\n            } else {\n                large += 1u64\n            }\n        }\n    }\n    (small, medium, large)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.Fs.make_dir_all(\"/files/sub\")?\n            std.sys.write_text(\"/files/tiny.txt\", \"abc\")?\n            std.sys.write_text(\"/files/sub/mid.txt\", \"0123456789012345\")?\n            let (small, medium, large) = size_bands(\"/files\")?\n            small == 1u64 && medium == 1u64 && large == 0u64\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"size_bands places files by byte length\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/d/sub\")?\n        std.sys.write_text(\"/d/a.txt\", \"12345\")?\n        std.sys.write_text(\"/d/b.txt\", \"0123456789012345\")?\n        std.sys.write_text(\"/d/sub/c.txt\", \"012345678901234501234567890123450123456789012345012345678901234501234567890123456\")?\n        let (small, medium, large) = size_bands(\"/d\")?\n        assert small == 1u64 && medium == 1u64 && large == 1u64\n    }\n}\n\ntest \"size_bands returns zeros for an empty tree\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/empty\")?\n        let (small, medium, large) = size_bands(\"/empty\")?\n        assert small == 0u64 && medium == 0u64 && large == 0u64\n    }\n}\n"
+}

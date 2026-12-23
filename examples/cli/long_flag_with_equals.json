@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "long_flag_with_equals",
+  "title": "Split --name=value arguments",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "parsing",
+    "flags"
+  ],
+  "prompt": "Write `split_flag(arg: str) -> Option<(str, str)>` that splits a `--name=value` argument into owned name and value strings, returning `None` when the argument does not start with `--`, has no `=`, or has an empty name. Call it from `main` and test normal flags, an empty value, flags without values and single-dash arguments.",
+  "body": "pub fn split_flag(arg: str) -> Option<(str, str)> {\n    if !arg.starts_with(\"--\") {\n        return Option.None\n    }\n    let eq = arg.find(\"=\") ?? arg.len()\n    if eq == arg.len() || eq == 2u64 {\n        return Option.None\n    }\n    Option.Some((arg[2..eq].clone(), arg[eq + 1u64..arg.len()].clone()))\n}\n\npub fn main() -> u8 {\n    if split_flag(\"--depth=3\") == .Some((\"depth\", \"3\")) { 0u8 } else { 1u8 }\n}\n\ntest \"split_flag returns the name and value\" {\n    assert split_flag(\"--output=build/out\") == .Some((\"output\", \"build/out\"))\n    assert split_flag(\"--name=a=b\") == .Some((\"name\", \"a=b\"))\n}\n\ntest \"split_flag keeps empty values\" {\n    assert split_flag(\"--out=\") == .Some((\"out\", \"\"))\n}\n\ntest \"split_flag rejects arguments without a name or equals sign\" {\n    assert split_flag(\"--verbose\") is .None\n    assert split_flag(\"--=3\") is .None\n    assert split_flag(\"-d=3\") is .None\n    assert split_flag(\"depth=3\") is .None\n    assert split_flag(\"\") is .None\n}\n"
+}

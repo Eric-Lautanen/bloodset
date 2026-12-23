@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_rows_to_csv_lines",
+  "title": "Decode JSON records into CSV lines",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "decode",
+    "structs"
+  ],
+  "prompt": "Define `@derive(std.Json) pub struct Employee { pub name: str, pub role: str, pub salary: u64 }` and write `csv_lines(text: str) -> Option<Vec<str>>` that decodes a JSON array of employees with `std.json.decode<Vec<Employee>>` and renders one `name,role,salary` line per record. Return `None` on `std.json.Bad`. Call it from `main` and test decoding, an empty array and malformed or mistyped input.",
+  "body": "@derive(std.Json)\npub struct Employee {\n    pub name: str,\n    pub role: str,\n    pub salary: u64,\n}\n\npub fn csv_lines(text: str) -> Option<Vec<str>> {\n    try {\n        let rows: Vec<Employee> = std.json.decode<Vec<Employee>>(text)?\n        let out: Vec<str> = []\n        for r in rows {\n            out.push(\"${r.name},${r.role},${r.salary}\")\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let doc = \"[{\\\"name\\\":\\\"ada\\\",\\\"role\\\":\\\"eng\\\",\\\"salary\\\":10}]\"\n    match csv_lines(doc) {\n        .Some(lines) => if lines.len() == 1u64 && lines[0] == \"ada,eng,10\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"csv_lines formats each decoded record\" {\n    let doc = \"[{\\\"name\\\":\\\"ada\\\",\\\"role\\\":\\\"eng\\\",\\\"salary\\\":10},{\\\"name\\\":\\\"bo\\\",\\\"role\\\":\\\"ops\\\",\\\"salary\\\":7}]\"\n    match csv_lines(doc) {\n        .Some(lines) => {\n            assert lines.len() == 2u64\n            assert lines[0] == \"ada,eng,10\"\n            assert lines[1] == \"bo,ops,7\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"csv_lines returns an empty list for an empty array\" {\n    match csv_lines(\"[]\") {\n        .Some(lines) => assert lines.len() == 0u64,\n        .None => assert false,\n    }\n}\n\ntest \"csv_lines rejects malformed and mistyped JSON\" {\n    assert csv_lines(\"not json\") is .None\n    assert csv_lines(\"[{\\\"name\\\":\\\"ada\\\",\\\"role\\\":\\\"eng\\\",\\\"salary\\\":\\\"high\\\"}]\") is .None\n    assert csv_lines(\"[{\\\"name\\\":\\\"ada\\\",\\\"role\\\":\\\"eng\\\"}]\") is .None\n}\n"
+}

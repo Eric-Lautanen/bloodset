@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_slice_notation",
+  "title": "Parse start:end slice notation",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "numbers",
+    "ranges"
+  ],
+  "prompt": "Write `parse_slice(text: str) -> Option<(u64, u64)>` that parses `start:end` with optional spaces around the colon into two unsigned integers and rejects an end smaller than the start. Use `std.text.parse_u64` and return `None` for missing parts, malformed numbers or overflow. Call it from `main` and test valid slices, equal bounds, reversed bounds and malformed input.",
+  "body": "pub fn parse_slice(text: str) -> Option<(u64, u64)> {\n    let parts = text.split(\":\")\n    if parts.len() != 2u64 {\n        return Option.None\n    }\n    try {\n        let start = std.text.parse_u64(parts[0].trim())?\n        let end = std.text.parse_u64(parts[1].trim())?\n        if end < start {\n            return Option.None\n        }\n        Option.Some((start, end))\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match parse_slice(\"2:5\") {\n        .Some((start, end)) => if start == 2u64 && end == 5u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_slice reads both bounds\" {\n    assert parse_slice(\"0:3\") == .Some((0, 3))\n    assert parse_slice(\"12:40\") == .Some((12, 40))\n    assert parse_slice(\" 7 : 9 \") == .Some((7, 9))\n}\n\ntest \"parse_slice allows equal bounds\" {\n    assert parse_slice(\"4:4\") == .Some((4, 4))\n}\n\ntest \"parse_slice rejects reversed and malformed input\" {\n    assert parse_slice(\"9:2\") is .None\n    assert parse_slice(\"5\") is .None\n    assert parse_slice(\"\") is .None\n    assert parse_slice(\":5\") is .None\n    assert parse_slice(\"5:\") is .None\n    assert parse_slice(\"a:b\") is .None\n    assert parse_slice(\"1:2:3\") is .None\n    assert parse_slice(\"-1:3\") is .None\n}\n"
+}

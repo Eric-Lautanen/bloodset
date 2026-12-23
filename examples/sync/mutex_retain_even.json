@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_retain_even",
+  "title": "Filter a shared vector to even numbers under a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "filter"
+  ],
+  "prompt": "Write `keep_even(m: Mutex<Vec<u64>>) -> u64` that rebuilds the guarded vector with only even values inside `m.with { mut xs => ... }` using `std.mem.replace`, returning how many values were dropped. Call it from `main`, consume the mutex with `Mutex.into_inner(move m)` and test mixed values, all-even, all-odd and empty vectors.",
+  "body": "pub fn keep_even(m: Mutex<Vec<u64>>) -> u64 {\n    m.with { mut xs => {\n        let kept: Vec<u64> = []\n        for x in xs {\n            if x % 2u64 == 0u64 {\n                kept.push(x)\n            }\n        }\n        let dropped = xs.len() - kept.len()\n        let _ = std.mem.replace(mut xs, kept)\n        dropped\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new([1u64, 2u64, 3u64, 4u64])\n    let dropped = keep_even(m)\n    let xs = Mutex.into_inner(move m)\n    if dropped == 2u64 && xs == [2u64, 4u64] { 0u8 } else { 1u8 }\n}\n\ntest \"keep_even drops odd values in place\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([7u64, 8u64, 9u64, 10u64, 11u64])\n    assert keep_even(m) == 3u64\n    let xs = Mutex.into_inner(move m)\n    assert xs == [8u64, 10u64]\n}\n\ntest \"keep_even on already even vectors changes nothing\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([2u64, 4u64, 6u64])\n    assert keep_even(m) == 0u64\n    let xs = Mutex.into_inner(move m)\n    assert xs == [2u64, 4u64, 6u64]\n}\n\ntest \"keep_even empties an all-odd vector\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([1u64, 3u64, 5u64])\n    assert keep_even(m) == 3u64\n    let xs = Mutex.into_inner(move m)\n    assert xs.len() == 0u64\n    let empty: Vec<u64> = []\n    let m2: Mutex<Vec<u64>> = Mutex.new(empty)\n    assert keep_even(m2) == 0u64\n    let _ = Mutex.into_inner(move m2)\n}\n"
+}

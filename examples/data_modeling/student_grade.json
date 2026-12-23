@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "student_grade",
+  "title": "Letter grades with points and passing checks",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `enum Grade { A, B, C, D, F }` deriving `Copy, Eq`, `grade_points(g: Grade) -> u64` returning 4, 3, 2, 1 or 0, `grade_from_score(score: u64) -> Grade` using 90/80/70/60 cutoffs, and `is_passing(g: Grade) -> bool` that is true for every grade except F. Call all three from `main` and test each cutoff and the pass/fail boundary.",
+  "body": "@derive(Copy, Eq)\npub enum Grade {\n    A,\n    B,\n    C,\n    D,\n    F,\n}\n\npub fn grade_points(g: Grade) -> u64 {\n    match g {\n        .A => 4u64,\n        .B => 3u64,\n        .C => 2u64,\n        .D => 1u64,\n        .F => 0u64,\n    }\n}\n\npub fn grade_from_score(score: u64) -> Grade {\n    if score >= 90u64 {\n        .A\n    } else if score >= 80u64 {\n        .B\n    } else if score >= 70u64 {\n        .C\n    } else if score >= 60u64 {\n        .D\n    } else {\n        .F\n    }\n}\n\npub fn is_passing(g: Grade) -> bool {\n    grade_points(g) > 0u64\n}\n\npub fn main() -> u8 {\n    let g = grade_from_score(85u64)\n    if g == .B && grade_points(g) == 3u64 && is_passing(g) && !is_passing(.F) { 0u8 } else { 1u8 }\n}\n\ntest \"grade_from_score applies the cutoffs\" {\n    assert grade_from_score(100u64) == .A\n    assert grade_from_score(90u64) == .A\n    assert grade_from_score(89u64) == .B\n    assert grade_from_score(80u64) == .B\n    assert grade_from_score(70u64) == .C\n    assert grade_from_score(60u64) == .D\n    assert grade_from_score(59u64) == .F\n    assert grade_from_score(0u64) == .F\n}\n\ntest \"grade_points ranks the grades\" {\n    assert grade_points(.A) == 4u64\n    assert grade_points(.B) == 3u64\n    assert grade_points(.C) == 2u64\n    assert grade_points(.D) == 1u64\n    assert grade_points(.F) == 0u64\n}\n\ntest \"is_passing rejects only F\" {\n    assert is_passing(.A)\n    assert is_passing(.B)\n    assert is_passing(.C)\n    assert is_passing(.D)\n    assert !is_passing(.F)\n}\n"
+}

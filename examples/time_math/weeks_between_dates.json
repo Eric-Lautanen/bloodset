@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "weeks_between_dates",
+  "title": "Whole weeks between two ISO dates",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "dates",
+    "std.time"
+  ],
+  "prompt": "Write `weeks_between(start: str, end: str) -> Option<u64>` that parses both ISO dates with `std.time.parse_date`, computes the day gap with `std.time.days_from_civil`, returns `None` when the end is before the start or either date is malformed, and divides the gap by 7. Call it from `main` and test exact weeks, partial weeks, reversed dates, same dates and invalid input.",
+  "body": "pub fn weeks_between(start: str, end: str) -> Option<u64> {\n    let parsed: Option<(i64, i64)> = try {\n        let a = std.time.parse_date(start)?\n        let b = std.time.parse_date(end)?\n        Option.Some((std.time.days_from_civil(a), std.time.days_from_civil(b)))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n    match parsed {\n        .Some(pair) => {\n            let diff = pair.1 - pair.0\n            if diff < 0i64 {\n                Option.None\n            } else {\n                Option.Some(diff.to_u64() / 7u64)\n            }\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if weeks_between(\"2024-01-01\", \"2024-01-15\") == .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"exact weeks divide evenly\" {\n    assert weeks_between(\"2024-01-01\", \"2024-01-08\") == .Some(1u64)\n    assert weeks_between(\"2024-01-01\", \"2024-01-15\") == .Some(2u64)\n    assert weeks_between(\"2023-12-25\", \"2024-01-01\") == .Some(1u64)\n}\n\ntest \"partial weeks round down\" {\n    assert weeks_between(\"2024-01-01\", \"2024-01-07\") == .Some(0u64)\n    assert weeks_between(\"2024-01-01\", \"2024-01-13\") == .Some(1u64)\n    assert weeks_between(\"2024-01-01\", \"2024-02-01\") == .Some(4u64)\n}\n\ntest \"same day is zero and reversed dates are none\" {\n    assert weeks_between(\"2024-05-05\", \"2024-05-05\") == .Some(0u64)\n    assert weeks_between(\"2024-05-05\", \"2024-05-04\") is .None\n}\n\ntest \"malformed dates return none\" {\n    assert weeks_between(\"not-a-date\", \"2024-01-01\") is .None\n    assert weeks_between(\"2024-01-01\", \"2024-02-30\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "match_score",
+  "title": "Match score struct with goal updates and outcome",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "match"
+  ],
+  "prompt": "Define `struct Score { pub home: u64, pub away: u64 }` deriving `Copy, Eq` with `add_goal(s: Score, home_goal: bool) -> Score` that increments the scoring side, and `outcome(s: Score) -> str` returning `\"home\"`, `\"away\"` or `\"draw\"`. Call both from `main` and test both scoring sides, a draw and the 0-0 start.",
+  "body": "@derive(Copy, Eq)\npub struct Score {\n    pub home: u64,\n    pub away: u64,\n}\n\npub fn add_goal(s: Score, home_goal: bool) -> Score {\n    if home_goal {\n        Score { home: s.home + 1u64, away: s.away }\n    } else {\n        Score { home: s.home, away: s.away + 1u64 }\n    }\n}\n\npub fn outcome(s: Score) -> str {\n    if s.home > s.away {\n        \"home\"\n    } else if s.away > s.home {\n        \"away\"\n    } else {\n        \"draw\"\n    }\n}\n\npub fn main() -> u8 {\n    let start = Score { home: 0u64, away: 0u64 }\n    let after = add_goal(add_goal(add_goal(start, true), true), false)\n    if after.home == 2u64 && after.away == 1u64 && outcome(after) == \"home\" && outcome(start) == \"draw\" { 0u8 } else { 1u8 }\n}\n\ntest \"add_goal updates only the scoring side\" {\n    let start = Score { home: 0u64, away: 0u64 }\n    let h = add_goal(start, true)\n    assert h.home == 1u64 && h.away == 0u64\n    let a = add_goal(start, false)\n    assert a.home == 0u64 && a.away == 1u64\n}\n\ntest \"outcome compares both sides\" {\n    assert outcome(Score { home: 2u64, away: 1u64 }) == \"home\"\n    assert outcome(Score { home: 1u64, away: 3u64 }) == \"away\"\n    assert outcome(Score { home: 2u64, away: 2u64 }) == \"draw\"\n    assert outcome(Score { home: 0u64, away: 0u64 }) == \"draw\"\n}\n"
+}

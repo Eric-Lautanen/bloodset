@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "all_option_sum",
+  "title": "Join two Option values with all and add them",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "options"
+  ],
+  "prompt": "Write `combined(a: Option<u64>, b: Option<u64>) -> Option<u64> needs { std.tasks.Tasks }` that fetches both options in one `all { ... }` block and returns `Some(a + b)` only when both are present. Call it from `main` and test both-present, one-missing and both-missing inputs under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn combined(a: Option<u64>, b: Option<u64>) -> Option<u64> needs { std.tasks.Tasks } {\n    let (x, y) = all { a, b }\n    match x {\n        .Some(left) => match y {\n            .Some(right) => .Some(left + right),\n            .None => .None,\n        },\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        combined(.Some(2u64), .Some(3u64)) == .Some(5u64)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"all option sum adds two present values\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert combined(.Some(10u64), .Some(4u64)) == .Some(14u64)\n        assert combined(.Some(0u64), .Some(0u64)) == .Some(0u64)\n    }\n}\n\ntest \"all option sum needs both values\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert combined(.Some(1u64), .None) is .None\n        assert combined(.None, .Some(1u64)) is .None\n        assert combined(.None, .None) is .None\n    }\n}\n"
+}

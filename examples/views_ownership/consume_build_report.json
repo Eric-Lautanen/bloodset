@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "consume_build_report",
+  "title": "Move a title into a report string",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "move",
+    "strings"
+  ],
+  "prompt": "Write `build_report(move title: str, count: u64) -> str` that takes ownership of `title` and returns `Report: <title> (<count> items)` without cloning. Call it from `main` and test a moved local variable, a literal title and an empty title.",
+  "body": "pub fn build_report(move title: str, count: u64) -> str {\n    \"Report: ${title} (${count} items)\"\n}\n\npub fn main() -> u8 {\n    let title = \"sales\"\n    let report = build_report(move title, 3u64)\n    if report == \"Report: sales (3 items)\" { 0u8 } else { 1u8 }\n}\n\ntest \"build_report consumes a local title\" {\n    let name = \"inventory\"\n    assert build_report(move name, 12u64) == \"Report: inventory (12 items)\"\n}\n\ntest \"literals and empty titles still format\" {\n    assert build_report(\"audit\", 0u64) == \"Report: audit (0 items)\"\n    let empty = \"\"\n    assert build_report(move empty, 5u64) == \"Report:  (5 items)\"\n}\n"
+}

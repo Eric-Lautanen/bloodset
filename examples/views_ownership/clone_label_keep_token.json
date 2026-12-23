@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "clone_label_keep_token",
+  "title": "Clone a struct field and keep using the struct",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "clone",
+    "structs"
+  ],
+  "prompt": "Define `Token { label: str, weight: u64 }` and write `token_label(t: Token) -> str` that returns an owned copy of `t.label` while leaving the token readable. Call it twice from `main`, read `t.weight` after the calls, and test that the returned label is independent of later token use.",
+  "body": "pub struct Token {\n    pub label: str,\n    pub weight: u64,\n}\n\npub fn token_label(t: Token) -> str {\n    t.label.clone()\n}\n\npub fn main() -> u8 {\n    let t = Token { label: \"alpha\", weight: 7u64 }\n    let a = token_label(t)\n    let b = token_label(t)\n    if a == \"alpha\" && b == \"alpha\" && t.weight == 7u64 && t.label == \"alpha\" { 0u8 } else { 1u8 }\n}\n\ntest \"token_label clones the label without consuming the token\" {\n    let t = Token { label: \"beta\", weight: 42u64 }\n    let first = token_label(t)\n    let second = token_label(t)\n    assert first == \"beta\" && second == \"beta\"\n    assert t.weight == 42u64\n    assert t.label.len() == 4u64\n}\n\ntest \"token_label works on empty labels\" {\n    let t = Token { label: \"\", weight: 0u64 }\n    assert token_label(t) == \"\"\n}\n"
+}

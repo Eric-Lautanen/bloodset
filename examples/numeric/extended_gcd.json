@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "extended_gcd",
+  "title": "Extended Euclidean algorithm with Bezout coefficients",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "gcd",
+    "bezout",
+    "signed"
+  ],
+  "prompt": "Define `struct Bezout { pub gcd: u64, pub x: i64, pub y: i64 }` with `@derive(Copy)` and write `extended_gcd(a: u64, b: u64) -> Bezout` using the iterative extended Euclidean algorithm so that `a * x + b * y == gcd`. Call it from `main` and test coprime and composite pairs, zero inputs and the Bezout identity.",
+  "body": "@derive(Copy)\npub struct Bezout {\n    pub gcd: u64,\n    pub x: i64,\n    pub y: i64,\n}\n\npub fn extended_gcd(a: u64, b: u64) -> Bezout {\n    let old_r = a\n    let r = b\n    let old_s = 1i64\n    let s = 0i64\n    let old_t = 0i64\n    let t = 1i64\n    while r != 0u64 {\n        let q = old_r / r\n        let next_r = old_r % r\n        old_r = r\n        r = next_r\n        let next_s = old_s - q.to_i64() * s\n        old_s = s\n        s = next_s\n        let next_t = old_t - q.to_i64() * t\n        old_t = t\n        t = next_t\n    }\n    Bezout { gcd: old_r, x: old_s, y: old_t }\n}\n\npub fn main() -> u8 {\n    let r = extended_gcd(240u64, 46u64)\n    if r.gcd == 2u64 && r.x == -9i64 && r.y == 47i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"coprime numbers have a Bezout identity\" {\n    let r = extended_gcd(17u64, 5u64)\n    assert r.gcd == 1u64\n    assert r.x * 17i64 + r.y * 5i64 == 1i64\n    assert r.x == -2i64 && r.y == 7i64\n}\n\ntest \"composite numbers keep the factor\" {\n    let r = extended_gcd(240u64, 46u64)\n    assert r.gcd == 2u64\n    assert r.x * 240i64 + r.y * 46i64 == 2i64\n    let g = extended_gcd(48u64, 18u64)\n    assert g.gcd == 6u64\n    assert g.x * 48i64 + g.y * 18i64 == 6i64\n}\n\ntest \"zero inputs return the other number\" {\n    let a = extended_gcd(0u64, 7u64)\n    assert a.gcd == 7u64 && a.x == 0i64 && a.y == 1i64\n    let b = extended_gcd(7u64, 0u64)\n    assert b.gcd == 7u64 && b.x == 1i64 && b.y == 0i64\n    let c = extended_gcd(0u64, 0u64)\n    assert c.gcd == 0u64\n}\n"
+}

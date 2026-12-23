@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_bounds",
+  "title": "Track minimum and maximum behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "structs"
+  ],
+  "prompt": "Define a `@derive(Copy)` struct `Bounds { pub min: u64, pub max: u64 }`. Write `observe(m: Mutex<Bounds>, x: u64)` that widens the stored bounds inside `m.with { mut b => ... }`, and `bounds_of(m) -> Bounds` that reads them under the lock. Test a growing set of values, one value and consuming the mutex afterwards.",
+  "body": "@derive(Copy)\npub struct Bounds {\n    pub min: u64,\n    pub max: u64,\n}\n\npub fn observe(m: Mutex<Bounds>, x: u64) {\n    m.with { mut b => {\n        if x < b.min {\n            b.min = x\n        }\n        if x > b.max {\n            b.max = x\n        }\n    } }\n}\n\npub fn bounds_of(m: Mutex<Bounds>) -> Bounds {\n    m.with { b => b }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Bounds> = Mutex.new(Bounds { min: 100u64, max: 0u64 })\n    observe(m, 50u64)\n    observe(m, 75u64)\n    let b = bounds_of(m)\n    let _ = Mutex.into_inner(move m)\n    if b.min == 50u64 && b.max == 75u64 { 0u8 } else { 1u8 }\n}\n\ntest \"observe widens the bounds as values arrive\" {\n    let m: Mutex<Bounds> = Mutex.new(Bounds { min: 50u64, max: 50u64 })\n    observe(m, 30u64)\n    observe(m, 80u64)\n    observe(m, 20u64)\n    let b = bounds_of(m)\n    assert b.min == 20u64 && b.max == 80u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"observing the same value keeps the bounds\" {\n    let m: Mutex<Bounds> = Mutex.new(Bounds { min: 7u64, max: 7u64 })\n    observe(m, 7u64)\n    let b = bounds_of(m)\n    assert b.min == 7u64 && b.max == 7u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

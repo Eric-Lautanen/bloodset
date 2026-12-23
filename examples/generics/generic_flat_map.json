@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_flat_map",
+  "title": "Generic flat_map over vectors",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "vec"
+  ],
+  "prompt": "Write `flat_map<T: std.Copy, U: std.Clone>(xs: Vec<T>, f: |T| -> Vec<U>) -> Vec<U>` that applies a closure returning a vector for each element and concatenates the results in order. Call it from `main` and test producing two values per input, producing nothing for some elements and preserving order on nested results.",
+  "body": "pub fn flat_map<T: std.Copy, U: std.Clone>(xs: Vec<T>, f: |T| -> Vec<U>) -> Vec<U> {\n    let out: Vec<U> = []\n    for x in xs {\n        let produced = f(x)\n        for y in produced {\n            out.push(y.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1, 2, 3]\n    let doubled = flat_map(nums, |x: u64| -> Vec<u64> { [x, x * 10u64] })\n    if doubled.len() == 6u64 && doubled[0] == 1u64 && doubled[5] == 30u64 { 0u8 } else { 1u8 }\n}\n\ntest \"flat_map concatenates the inner vectors in order\" {\n    let nums: Vec<u64> = [2, 4, 6]\n    let pairs = flat_map(nums, |x: u64| -> Vec<u64> { [x, x + 1u64] })\n    assert pairs.len() == 6u64\n    assert pairs[0] == 2u64 && pairs[1] == 3u64\n    assert pairs[4] == 6u64 && pairs[5] == 7u64\n}\n\ntest \"flat_map can drop elements by returning an empty vector\" {\n    let nums: Vec<u64> = [1, 2, 3, 4, 5]\n    let even = flat_map(nums, |x: u64| -> Vec<u64> {\n        if x % 2u64 == 0u64 {\n            [x]\n        } else {\n            let empty: Vec<u64> = []\n            empty\n        }\n    })\n    assert even.len() == 2u64\n    assert even[0] == 2u64 && even[1] == 4u64\n}\n\ntest \"flat_map on empty input is empty\" {\n    let empty: Vec<u64> = []\n    let out = flat_map(empty, |x: u64| -> Vec<u64> { [x] })\n    assert out.len() == 0u64\n}\n"
+}

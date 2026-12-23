@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_is_secure",
+  "title": "Check whether a URL uses a secure scheme",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "url",
+    "security"
+  ],
+  "prompt": "Use `std.url.parse` to write `is_secure(raw: str) -> Option<bool>` that returns `true` for the schemes `https` and `wss`, `false` for other valid URLs such as `http`, `ws` or `ftp`, and `None` when the URL is malformed. Call it from `main` and test secure schemes, uppercase spelling, insecure schemes and invalid URLs.",
+  "body": "pub fn is_secure(raw: str) -> Option<bool> {\n    try {\n        let u = std.url.parse(raw)?\n        let scheme = u.scheme\n        Option.Some(scheme == \"https\" || scheme == \"wss\")\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if is_secure(\"https://example.test/a\") == .Some(true) && is_secure(\"http://example.test\") == .Some(false) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"is_secure accepts https and wss\" {\n    assert is_secure(\"https://example.test/path\") == .Some(true)\n    assert is_secure(\"wss://socket.example.test/feed\") == .Some(true)\n}\n\ntest \"is_secure normalizes uppercase schemes\" {\n    assert is_secure(\"HTTPS://Example.Test\") == .Some(true)\n    assert is_secure(\"WSS://Example.Test/feed\") == .Some(true)\n}\n\ntest \"is_secure returns false for other schemes\" {\n    assert is_secure(\"http://example.test\") == .Some(false)\n    assert is_secure(\"ws://example.test/feed\") == .Some(false)\n    assert is_secure(\"ftp://files.example.test/a\") == .Some(false)\n}\n\ntest \"is_secure returns None for malformed URLs\" {\n    assert is_secure(\"not a url\") is .None\n    assert is_secure(\"http://bad host/\") is .None\n    assert is_secure(\"\") is .None\n}\n"
+}

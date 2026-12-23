@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "swap_first_last_lines",
+  "title": "Swap the first and last lines of a file",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines"
+  ],
+  "prompt": "Write `swap_first_last(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads a MemFs file, swaps its first and last newline-separated lines when it has two or more lines, writes the text back and returns it. Call it from `main` and test three lines, a single line and an empty file.",
+  "body": "pub fn swap_first_last(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    let lines: Vec<str> = []\n    for line in text.split(\"\\n\") {\n        lines.push(line.clone())\n    }\n    let n = lines.len()\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < n {\n        if n > 1u64 && i == 0u64 {\n            out.push(lines[n - 1u64].clone())\n        } else if n > 1u64 && i == n - 1u64 {\n            out.push(lines[0].clone())\n        } else {\n            out.push(lines[i].clone())\n        }\n        i += 1u64\n    }\n    let joined = std.text.join(out, \"\\n\")\n    std.sys.write_text(path, joined.clone())?\n    joined\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/lines.txt\", \"first\\nmid\\nlast\")?\n            swap_first_last(\"/lines.txt\")? == \"last\\nmid\\nfirst\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"swap_first_last exchanges the outer lines\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/a.txt\", \"alpha\\nbeta\\ngamma\")?\n        let got = swap_first_last(\"/a.txt\")?\n        assert got == \"gamma\\nbeta\\nalpha\"\n        assert std.sys.Fs.read_text(\"/a.txt\")? == \"gamma\\nbeta\\nalpha\"\n    }\n}\n\ntest \"swap_first_last leaves short files unchanged\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/one.txt\", \"solo\")?\n        assert swap_first_last(\"/one.txt\")? == \"solo\"\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        assert swap_first_last(\"/empty.txt\")? == \"\"\n    }\n}\n"
+}

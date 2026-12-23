@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "divide_with_remainder",
+  "title": "Checked division with an enum failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "custom-errors",
+    "arithmetic"
+  ],
+  "prompt": "Define `enum DivError { DivideByZero }` deriving `Copy, Eq, Show`. Write `divmod(a: u64, b: u64) -> (u64, u64) fails { DivError }` that fails on a zero divisor and returns the quotient and remainder otherwise, plus `quotient_or_zero(a: u64, b: u64) -> u64` that catches the failure and returns 0. Call both from `main` and test exact division, a remainder, zero numerator and division by zero.",
+  "body": "@derive(Copy, Eq, Show)\npub enum DivError {\n    DivideByZero,\n}\n\npub fn divmod(a: u64, b: u64) -> (u64, u64) fails { DivError } {\n    if b == 0u64 {\n        fail DivError.DivideByZero\n    }\n    (a / b, a % b)\n}\n\npub fn quotient_or_zero(a: u64, b: u64) -> u64 {\n    try {\n        let qr = divmod(a, b)?\n        qr.0\n    } catch {\n        DivError.DivideByZero => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let qr = try {\n        divmod(17u64, 5u64)?\n    } catch {\n        DivError.DivideByZero => (0u64, 0u64),\n    }\n    let ok = qr.0 == 3u64 && qr.1 == 2u64 && quotient_or_zero(10u64, 0u64) == 0u64\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"divmod returns quotient and remainder\" {\n    let a = divmod(17u64, 5u64)?\n    assert a.0 == 3u64 && a.1 == 2u64\n    let b = divmod(20u64, 4u64)?\n    assert b.0 == 5u64 && b.1 == 0u64\n    let c = divmod(0u64, 7u64)?\n    assert c.0 == 0u64 && c.1 == 0u64\n}\n\ntest \"division by zero fails\" {\n    let tag = try {\n        let _ = divmod(9u64, 0u64)?\n        \"ok\"\n    } catch {\n        DivError.DivideByZero => \"zero\",\n    }\n    assert tag == \"zero\"\n}\n\ntest \"quotient_or_zero recovers with zero\" {\n    assert quotient_or_zero(17u64, 5u64) == 3u64\n    assert quotient_or_zero(9u64, 0u64) == 0u64\n}\n"
+}

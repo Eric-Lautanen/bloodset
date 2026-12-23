@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "battery_charge",
+  "title": "Battery percentage with clamped charging and draining",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "clamping"
+  ],
+  "prompt": "Define `struct Battery { pub percent: u64 }` deriving `Copy, Eq` with pure helpers `charge(b: Battery, amount: u64) -> Battery` capped at 100, `drain(b: Battery, amount: u64) -> Battery` floored at 0, and `is_low(b: Battery) -> bool` true at 20 percent or less. Call all three from `main` and test clamping at both ends and the low threshold.",
+  "body": "@derive(Copy, Eq)\npub struct Battery {\n    pub percent: u64,\n}\n\npub fn charge(b: Battery, amount: u64) -> Battery {\n    let next = b.percent + amount\n    Battery { percent: if next > 100u64 { 100u64 } else { next } }\n}\n\npub fn drain(b: Battery, amount: u64) -> Battery {\n    let left = if amount >= b.percent { 0u64 } else { b.percent - amount }\n    Battery { percent: left }\n}\n\npub fn is_low(b: Battery) -> bool {\n    b.percent <= 20u64\n}\n\npub fn main() -> u8 {\n    let b = Battery { percent: 50u64 }\n    let full = charge(b, 80u64)\n    let empty = drain(b, 75u64)\n    if full.percent == 100u64 && empty.percent == 0u64 && is_low(empty) && !is_low(b) { 0u8 } else { 1u8 }\n}\n\ntest \"charge adds energy and stops at full\" {\n    let b = Battery { percent: 40u64 }\n    assert charge(b, 15u64).percent == 55u64\n    assert charge(b, 60u64).percent == 100u64\n    assert charge(Battery { percent: 100u64 }, 1u64).percent == 100u64\n}\n\ntest \"drain removes energy and stops at empty\" {\n    let b = Battery { percent: 30u64 }\n    assert drain(b, 10u64).percent == 20u64\n    assert drain(b, 30u64).percent == 0u64\n    assert drain(b, 90u64).percent == 0u64\n}\n\ntest \"is_low is true at the threshold and below\" {\n    assert is_low(Battery { percent: 0u64 })\n    assert is_low(Battery { percent: 20u64 })\n    assert !is_low(Battery { percent: 21u64 })\n}\n"
+}

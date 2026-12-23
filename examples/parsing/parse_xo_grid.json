@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_xo_grid",
+  "title": "Parse an X/O grid from text",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "grid",
+    "validation"
+  ],
+  "prompt": "Write `parse_grid(text: str) -> Option<Vec<Vec<bool>>>` that reads one row per non-blank line after trimming, maps `X` to `true` and `O` to `false`, and returns `None` for any other character. Blank lines are skipped and an empty document yields an empty grid. Call it from `main` and test a valid grid, uneven rows, blank lines, invalid characters and empty input.",
+  "body": "pub fn parse_grid(text: str) -> Option<Vec<Vec<bool>>> {\n    let rows: Vec<Vec<bool>> = []\n    for line in text.split(\"\\n\") {\n        let t = line.trim()\n        if t.len() > 0u64 {\n            let row: Vec<bool> = []\n            let i = 0u64\n            while i < t.len() {\n                let b = t.byte(i)\n                if b == 'X' {\n                    row.push(true)\n                } else if b == 'O' {\n                    row.push(false)\n                } else {\n                    return Option.None\n                }\n                i += 1u64\n            }\n            rows.push(row)\n        }\n    }\n    Option.Some(rows)\n}\n\npriv fn count_x(grid: Vec<Vec<bool>>) -> u64 {\n    let n = 0u64\n    for row in grid {\n        for cell in row {\n            if cell {\n                n += 1u64\n            }\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    match parse_grid(\"X O\\nO X\\n\") {\n        .Some(grid) => if grid.len() == 2u64 && grid[0].len() == 2u64 && count_x(grid) == 2u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_grid maps X and O to booleans\" {\n    match parse_grid(\"XO\\nOX\" ) {\n        .Some(grid) => {\n            assert grid.len() == 2u64\n            assert grid[0].len() == 2u64\n            assert grid[0][0] == true && grid[0][1] == false\n            assert grid[1][0] == false && grid[1][1] == true\n            assert count_x(grid) == 2u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"parse_grid trims rows and skips blank lines\" {\n    match parse_grid(\"  XOX  \\n\\n  O  \\n\") {\n        .Some(grid) => {\n            assert grid.len() == 2u64\n            assert grid[0].len() == 3u64\n            assert grid[1].len() == 1u64\n            assert grid[1][0] == false\n        },\n        .None => assert false,\n    }\n}\n\ntest \"parse_grid handles empty input and rejects unknown characters\" {\n    match parse_grid(\"  \\n\\n\") {\n        .Some(grid) => assert grid.len() == 0u64,\n        .None => assert false,\n    }\n    assert parse_grid(\"XO\\nX?\\n\") is .None\n    assert parse_grid(\"xO\") is .None\n}\n"
+}

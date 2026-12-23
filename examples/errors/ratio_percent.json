@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "ratio_percent",
+  "title": "Percent with checked ratio failures",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "custom-errors",
+    "math"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) enum RatioError { ZeroTotal, AboveTotal }`. Write `percent(part: u64, total: u64) -> u64 fails { RatioError }` that fails on a zero total or when `part > total` and otherwise returns the integer percentage, plus `percent_tag(part: u64, total: u64) -> str` returning `ok:<n>`, `zero-total` or `above-total`. Call both from `main` and test 0 percent, 50 percent, 100 percent and both failures.",
+  "body": "@derive(Copy, Eq, Show)\npub enum RatioError {\n    ZeroTotal,\n    AboveTotal,\n}\n\npub fn percent(part: u64, total: u64) -> u64 fails { RatioError } {\n    if total == 0u64 {\n        fail RatioError.ZeroTotal\n    }\n    if part > total {\n        fail RatioError.AboveTotal\n    }\n    (part * 100u64) / total\n}\n\npub fn percent_tag(part: u64, total: u64) -> str {\n    try {\n        let p = percent(part, total)?\n        \"ok:${p}\"\n    } catch {\n        RatioError.ZeroTotal => \"zero-total\",\n        RatioError.AboveTotal => \"above-total\",\n    }\n}\n\npub fn main() -> u8 {\n    let ok = percent_tag(1u64, 4u64) == \"ok:25\"\n    let bad = percent_tag(1u64, 0u64) == \"zero-total\" && percent_tag(5u64, 4u64) == \"above-total\"\n    if ok && bad { 0u8 } else { 1u8 }\n}\n\ntest \"percent rounds down to whole percents\" {\n    assert percent(0u64, 8u64)? == 0u64\n    assert percent(4u64, 8u64)? == 50u64\n    assert percent(8u64, 8u64)? == 100u64\n    assert percent(2u64, 3u64)? == 66u64\n}\n\ntest \"percent fails on a zero total\" {\n    assert percent_tag(0u64, 0u64) == \"zero-total\"\n    assert percent_tag(5u64, 0u64) == \"zero-total\"\n}\n\ntest \"percent fails when part exceeds total\" {\n    assert percent_tag(9u64, 8u64) == \"above-total\"\n    assert percent_tag(1u64, 2u64) == \"ok:50\"\n}\n"
+}

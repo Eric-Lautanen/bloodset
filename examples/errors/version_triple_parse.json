@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "version_triple_parse",
+  "title": "Parse a dotted version triple with a custom failure",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "parsing",
+    "custom-errors"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) enum VersionError { WrongParts, BadNumber }`. Write `parse_version(text: str) -> (u64, u64, u64) fails { VersionError }` that splits on `.`, requires exactly three parts and parses each with `std.num.parse_u64` (mapping malformed or overflowing text to `BadNumber`). Add `version_tag(text: str) -> str` returning `ok:<major>.<minor>.<patch>`, `parts` or `number`. Call both from `main` and test a valid triple and each failure.",
+  "body": "@derive(Copy, Eq, Show)\npub enum VersionError {\n    WrongParts,\n    BadNumber,\n}\n\npriv fn parse_part(raw: str) -> u64 fails { VersionError } {\n    try {\n        std.num.parse_u64(raw)?\n    } catch {\n        std.Malformed { .. } => {\n            fail VersionError.BadNumber\n        },\n        std.Overflow { .. } => {\n            fail VersionError.BadNumber\n        },\n    }\n}\n\npub fn parse_version(text: str) -> (u64, u64, u64) fails { VersionError } {\n    let parts = text.split(\".\")\n    if parts.len() != 3u64 {\n        fail VersionError.WrongParts\n    }\n    let major = parse_part(parts[0])?\n    let minor = parse_part(parts[1])?\n    let patch = parse_part(parts[2])?\n    (major, minor, patch)\n}\n\npub fn version_tag(text: str) -> str {\n    try {\n        let v = parse_version(text)?\n        \"ok:${v.0}.${v.1}.${v.2}\"\n    } catch {\n        VersionError.WrongParts => \"parts\",\n        VersionError.BadNumber => \"number\",\n    }\n}\n\npub fn main() -> u8 {\n    let good = version_tag(\"1.2.3\") == \"ok:1.2.3\"\n    let bad = version_tag(\"1.2\") == \"parts\" && version_tag(\"1.x.3\") == \"number\"\n    if good && bad { 0u8 } else { 1u8 }\n}\n\ntest \"parse_version returns the three parts\" {\n    let v = parse_version(\"1.2.3\")?\n    assert v.0 == 1u64 && v.1 == 2u64 && v.2 == 3u64\n    let big = parse_version(\"10.0.987\")?\n    assert big.0 == 10u64 && big.1 == 0u64 && big.2 == 987u64\n}\n\ntest \"version_tag renders valid versions and tags errors\" {\n    assert version_tag(\"4.5.6\") == \"ok:4.5.6\"\n    assert version_tag(\"\") == \"parts\"\n    assert version_tag(\"1.2\") == \"parts\"\n    assert version_tag(\"1.2.3.4\") == \"parts\"\n    assert version_tag(\"1.2.3\") == \"ok:1.2.3\"\n}\n\ntest \"bad parts report the number error\" {\n    assert version_tag(\"a.2.3\") == \"number\"\n    assert version_tag(\"1.2.\") == \"number\"\n    assert version_tag(\"1.2.99999999999999999999999999\") == \"number\"\n}\n"
+}

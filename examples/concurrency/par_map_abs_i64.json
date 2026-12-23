@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_abs_i64",
+  "title": "Take absolute values in parallel with par_map",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "signed"
+  ],
+  "prompt": "Write `abs_all(xs: Vec<i64>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to turn each signed number into its absolute value as `u64`. Call it from `main` and test negatives, positives, zero and empty input under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn abs_u64(x: i64) -> u64 {\n    if x < 0i64 {\n        (0i64 - x).to_u64()\n    } else {\n        x.to_u64()\n    }\n}\n\npub fn abs_all(xs: Vec<i64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs, |x: i64| -> u64 { abs_u64(x) })\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<i64> = [-3, 0, 5]\n        let got = abs_all(xs)\n        got == [3u64, 0u64, 5u64]\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"par_map abs_all flips negatives\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<i64> = [-12, 4, -1, 0]\n        assert abs_all(xs) == [12u64, 4u64, 1u64, 0u64]\n    }\n}\n\ntest \"par_map abs_all handles an empty vector\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<i64> = []\n        assert abs_all(xs).len() == 0u64\n    }\n}\n"
+}

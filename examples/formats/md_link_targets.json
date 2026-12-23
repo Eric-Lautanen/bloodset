@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_link_targets",
+  "title": "Extract Markdown link targets and render them",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "links"
+  ],
+  "prompt": "Using `pkg/md`, write `link_urls(markdown: str) -> Vec<str>` that scans for `](` and returns the text up to the next `)` as link targets in order, ignoring a `](` that has no closing `)` later in the text. Write `render_links(markdown: str) -> str` returning `md.to_html(markdown)`. Call both from `main` and test inline links, multiple links, plain text and an unclosed link.",
+  "body": "pub fn link_urls(markdown: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < markdown.len() {\n        if markdown.byte(i) == ']' && i + 1u64 < markdown.len() && markdown.byte(i + 1u64) == '(' {\n            let start = i + 2u64\n            let close = start\n            let found = false\n            while close < markdown.len() && !found {\n                if markdown.byte(close) == ')' {\n                    found = true\n                } else {\n                    close += 1u64\n                }\n            }\n            if found {\n                out.push(markdown[start..close].clone())\n                i = close + 1u64\n            } else {\n                i = markdown.len()\n            }\n        } else {\n            i += 1u64\n        }\n    }\n    out\n}\n\npub fn render_links(markdown: str) -> str {\n    md.to_html(markdown)\n}\n\npub fn main() -> u8 {\n    let doc = \"[docs](https://example.test/docs)\"\n    let urls = link_urls(doc)\n    let html = render_links(doc)\n    if urls.len() == 1u64 && urls[0] == \"https://example.test/docs\" && html.contains(\"href=\\\"https://example.test/docs\\\"\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"link_urls collects every target in order\" {\n    let doc = \"[a](https://a.test) then [b](/docs/start) and [c](#top)\"\n    let urls = link_urls(doc)\n    assert urls.len() == 3u64\n    assert urls[0] == \"https://a.test\" && urls[1] == \"/docs/start\" && urls[2] == \"#top\"\n}\n\ntest \"link_urls ignores text without links\" {\n    let plain = link_urls(\"plain text, [brackets] only\")\n    assert plain.len() == 0u64\n    let empty = link_urls(\"\")\n    assert empty.len() == 0u64\n}\n\ntest \"link_urls ignores an unclosed link with no closing paren\" {\n    let urls = link_urls(\"[broken](https://x.test\")\n    assert urls.len() == 0u64\n    let mixed = link_urls(\"[ok](https://y.test) and [tail](open\")\n    assert mixed.len() == 1u64\n    assert mixed[0] == \"https://y.test\"\n}\n\ntest \"render_links emits anchor tags\" {\n    let html = render_links(\"[docs](https://example.test)\")\n    assert html.contains(\"href=\\\"https://example.test\\\"\")\n    assert html.contains(\">docs<\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

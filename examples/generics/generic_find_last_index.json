@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_find_last_index",
+  "title": "Generic find last index with a predicate",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "option"
+  ],
+  "prompt": "Write `find_last_index<T: std.Copy>(xs: Vec<T>, pred: |T| -> bool) -> Option<u64>` that returns the index of the last element matching the predicate, or `None` when none matches. Call it from `main` and test multiple matches, a single match, no match and an empty vector.",
+  "body": "pub fn find_last_index<T: std.Copy>(xs: Vec<T>, pred: |T| -> bool) -> Option<u64> {\n    let found: Option<u64> = Option.None\n    let i = 0u64\n    while i < xs.len() {\n        if pred(xs[i]) {\n            found = Option.Some(i)\n        }\n        i += 1u64\n    }\n    found\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 8, 4, 9, 5]\n    let last_even = find_last_index(xs, |x: u64| -> bool { x % 2u64 == 0u64 })\n    if last_even is .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"find_last_index returns the last match\" {\n    let xs: Vec<u64> = [4, 7, 2, 9, 6, 1]\n    assert find_last_index(xs, |x: u64| -> bool { x % 2u64 == 0u64 }) is .Some(4u64)\n    assert find_last_index(xs, |x: u64| -> bool { x > 5u64 }) is .Some(4u64)\n}\n\ntest \"find_last_index handles single matches and no matches\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert find_last_index(xs, |x: u64| -> bool { x == 2u64 }) is .Some(1u64)\n    assert find_last_index(xs, |x: u64| -> bool { x > 100u64 }) is .None\n}\n\ntest \"find_last_index handles empty input\" {\n    let empty: Vec<u64> = []\n    assert find_last_index(empty, |x: u64| -> bool { x == 0u64 }) is .None\n}\n"
+}

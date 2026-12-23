@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "validate_args_order",
+  "title": "Check flags come before positional arguments",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "validation"
+  ],
+  "prompt": "Write `flags_before_positionals(args: Vec<str>) -> bool` that returns true while every argument starting with `-` appears before the first positional argument, and `split_flags(args: Vec<str>) -> (Vec<str>, Vec<str>)` that separates flag tokens from positionals. Call both from `main` and test valid orders, a flag after a positional and mixed lists.",
+  "body": "pub fn flags_before_positionals(args: Vec<str>) -> bool {\n    let seen_positional = false\n    for a in args {\n        if a.starts_with(\"-\") {\n            if seen_positional {\n                return false\n            }\n        } else {\n            seen_positional = true\n        }\n    }\n    true\n}\n\npub fn split_flags(args: Vec<str>) -> (Vec<str>, Vec<str>) {\n    let flags: Vec<str> = []\n    let positionals: Vec<str> = []\n    for a in args {\n        if a.starts_with(\"-\") {\n            flags.push(a.clone())\n        } else {\n            positionals.push(a.clone())\n        }\n    }\n    (flags, positionals)\n}\n\npub fn main() -> u8 {\n    let good: Vec<str> = [\"--verbose\", \"-n\", \"input.txt\"]\n    let parts = split_flags([\"--count\", \"5\", \"data.txt\"])\n    if flags_before_positionals(good) && parts.0.len() == 1u64 && parts.1.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"flags_before_positionals accepts flags then paths\" {\n    let args: Vec<str> = [\"-v\", \"--depth\", \"2\", \"src\", \"docs\"]\n    assert flags_before_positionals(args)\n}\n\ntest \"a flag after a positional is rejected\" {\n    let args: Vec<str> = [\"src\", \"--verbose\"]\n    assert !flags_before_positionals(args)\n    let later: Vec<str> = [\"-v\", \"src\", \"-n\"]\n    assert !flags_before_positionals(later)\n}\n\ntest \"split_flags separates tokens by leading dash\" {\n    let parts = split_flags([\"-a\", \"file\", \"--long\", \"other\"])\n    assert parts.0.len() == 2u64\n    assert parts.0[0] == \"-a\" && parts.0[1] == \"--long\"\n    assert parts.1.len() == 2u64\n    assert parts.1[0] == \"file\" && parts.1[1] == \"other\"\n    let empty: Vec<str> = []\n    let none = split_flags(empty)\n    assert none.0.len() == 0u64 && none.1.len() == 0u64\n}\n"
+}

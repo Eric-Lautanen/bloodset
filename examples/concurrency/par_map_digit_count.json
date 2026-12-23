@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_digit_count",
+  "title": "Count decimal digits of each number with par_map",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map"
+  ],
+  "prompt": "Write a private helper `digits(n: u64) -> u64` that counts decimal digits (zero has one digit) and `digit_counts(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks }` that applies it with `std.tasks.par_map`. Call it from `main` and test mixed lengths, zero and empty input under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn digits(n: u64) -> u64 {\n    if n == 0u64 {\n        return 1u64\n    }\n    let x = n\n    let count = 0u64\n    while x > 0u64 {\n        count += 1u64\n        x /= 10u64\n    }\n    count\n}\n\npub fn digit_counts(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs, |n: u64| -> u64 { digits(n) })\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [0, 7, 42, 1000]\n        let got = digit_counts(xs)\n        got.len() == 4u64 && got[0] == 1u64 && got[2] == 2u64 && got[3] == 4u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"par_map digit_counts keeps order and lengths\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [9, 10, 999, 123456]\n        let got = digit_counts(xs)\n        assert got == [1u64, 2u64, 3u64, 6u64]\n    }\n}\n\ntest \"zero and empty inputs are handled\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let one: Vec<u64> = [0]\n        assert digit_counts(one) == [1u64]\n        let none: Vec<u64> = []\n        assert digit_counts(none).len() == 0u64\n    }\n}\n"
+}
