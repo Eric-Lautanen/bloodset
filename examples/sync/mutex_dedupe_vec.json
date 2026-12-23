@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_dedupe_vec",
+  "title": "Deduplicate a vector under a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "dedupe"
+  ],
+  "prompt": "Write `dedupe_locked(xs: Vec<u64>) -> Vec<u64>` that stores the values in a `Mutex<Vec<u64>>`, removes duplicates while keeping the first occurrence of each value under the lock, and returns the deduplicated vector. Call it from `main` and test unique inputs, repeated values, order preservation and empty input.",
+  "body": "pub fn dedupe_locked(move xs: Vec<u64>) -> Vec<u64> {\n    let m: Mutex<Vec<u64>> = Mutex.new(xs)\n    m.with { mut items => {\n        let seen: Vec<u64> = []\n        let out: Vec<u64> = []\n        for x in items {\n            let exists = false\n            let i = 0u64\n            while i < seen.len() {\n                if seen[i] == x {\n                    exists = true\n                }\n                i += 1u64\n            }\n            if !exists {\n                seen.push(x)\n                out.push(x)\n            }\n        }\n        let _ = std.mem.replace(mut items, out)\n    } }\n    Mutex.into_inner(move m)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3u64, 1u64, 3u64, 2u64, 1u64, 4u64]\n    let got = dedupe_locked(move xs)\n    if got == [3u64, 1u64, 2u64, 4u64] { 0u8 } else { 1u8 }\n}\n\ntest \"duplicates are removed and first order is kept\" {\n    let xs: Vec<u64> = [5u64, 4u64, 5u64, 3u64, 4u64, 5u64]\n    assert dedupe_locked(move xs) == [5u64, 4u64, 3u64]\n}\n\ntest \"already unique input is unchanged\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert dedupe_locked(move xs) == [1u64, 2u64, 3u64, 4u64]\n}\n\ntest \"all identical values collapse to one\" {\n    let xs: Vec<u64> = [7u64, 7u64, 7u64, 7u64]\n    assert dedupe_locked(move xs) == [7u64]\n}\n\ntest \"empty input stays empty\" {\n    let xs: Vec<u64> = []\n    assert dedupe_locked(move xs).len() == 0u64\n    let one: Vec<u64> = [0u64]\n    assert dedupe_locked(move one) == [0u64]\n}\n"
+}

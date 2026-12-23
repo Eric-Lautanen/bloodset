@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "mod_inverse",
+  "title": "Modular multiplicative inverse",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "modular",
+    "gcd"
+  ],
+  "prompt": "Write `mod_inverse(a: u64, m: u64) -> Option<u64>` returning the inverse of `a` modulo `m` in the range `0` to `m-1`, or `None` when `m` is at most one, `a` is a multiple of `m`, or `a` and `m` are not coprime. Use the extended Euclidean algorithm and call it from `main`, testing small primes, composites, non-coprime pairs and values above the modulus.",
+  "body": "priv fn egcd(a: u64, b: u64) -> (u64, i64, i64) {\n    let old_r = a\n    let r = b\n    let old_s = 1i64\n    let s = 0i64\n    let old_t = 0i64\n    let t = 1i64\n    while r != 0u64 {\n        let q = old_r / r\n        let next_r = old_r % r\n        old_r = r\n        r = next_r\n        let next_s = old_s - q.to_i64() * s\n        old_s = s\n        s = next_s\n        let next_t = old_t - q.to_i64() * t\n        old_t = t\n        t = next_t\n    }\n    (old_r, old_s, old_t)\n}\n\npub fn mod_inverse(a: u64, m: u64) -> Option<u64> {\n    if m <= 1u64 {\n        return Option.None\n    }\n    let a_mod = a % m\n    if a_mod == 0u64 {\n        return Option.None\n    }\n    let r = egcd(a_mod, m)\n    if r.0 != 1u64 {\n        return Option.None\n    }\n    let mm = m.to_i64()\n    let x = ((r.1 % mm) + mm) % mm\n    Option.Some(x.to_u64())\n}\n\npub fn main() -> u8 {\n    if mod_inverse(3u64, 11u64) == .Some(4u64) && mod_inverse(10u64, 17u64) == .Some(12u64) && mod_inverse(2u64, 4u64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"inverses multiply back to one modulo m\" {\n    assert mod_inverse(3u64, 11u64) == .Some(4u64)\n    assert mod_inverse(2u64, 5u64) == .Some(3u64)\n    assert mod_inverse(7u64, 13u64) == .Some(2u64)\n    assert mod_inverse(10u64, 17u64) == .Some(12u64)\n}\n\ntest \"non-coprime pairs have no inverse\" {\n    assert mod_inverse(2u64, 4u64) is .None\n    assert mod_inverse(4u64, 6u64) is .None\n    assert mod_inverse(6u64, 9u64) is .None\n    assert mod_inverse(5u64, 15u64) is .None\n}\n\ntest \"degenerate moduli and multiples are rejected\" {\n    assert mod_inverse(3u64, 1u64) is .None\n    assert mod_inverse(3u64, 0u64) is .None\n    assert mod_inverse(0u64, 7u64) is .None\n    assert mod_inverse(14u64, 7u64) is .None\n}\n\ntest \"values above the modulus are reduced first\" {\n    assert mod_inverse(14u64, 11u64) == .Some(4u64)\n    assert mod_inverse(103u64, 11u64) == .Some(3u64)\n    let inv = mod_inverse(12345u64, 67891u64)\n    assert inv is .Some(_)\n}\n"
+}

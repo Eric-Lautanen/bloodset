@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tree_expand_collapse",
+  "title": "Expandable tree node with toggle",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "tree",
+    "toggle"
+  ],
+  "prompt": "Build a collapsible tree view: `Msg { Toggle }`, `State { expanded: bool }`, an update toggling expansion, a `header_text` helper returning `[-] Project` when expanded or `[+] Project` when collapsed, and a draw listing `src` and `tests` children only while expanded, plus a toggle button. Test the toggle and headless rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub expanded: bool }\n\npriv fn header_text(s: State) -> str {\n    if s.expanded {\n        \"[-] Project\"\n    } else {\n        \"[+] Project\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(header_text(s), .{ bold: true })\n        if s.expanded {\n            v.text(\"  src\", .{})\n            v.text(\"  tests\", .{})\n        } else {\n            v.text(\"  (collapsed)\", .{})\n        }\n        v.button(\"toggle\", \"Toggle\", .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.expanded = !s.expanded,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"toggling flips expansion and the header marker\" {\n    let s = State { expanded: false }\n    assert header_text(s) == \"[+] Project\"\n    update(mut s, .Toggle)\n    assert s.expanded\n    assert header_text(s) == \"[-] Project\"\n    update(mut s, .Toggle)\n    assert !s.expanded\n    assert header_text(s) == \"[+] Project\"\n}\n\ntest \"collapsed nodes hide their children\" {\n    let s = State { expanded: false }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"[+] Project\")\n    assert app.contains(\"(collapsed)\")\n    assert !app.contains(\"src\")\n}\n\ntest \"the toggle button expands and reveals children\" {\n    let s = State { expanded: false }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(s, mut v) }\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut s, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"[-] Project\")\n    assert app.contains(\"src\")\n    assert app.contains(\"tests\")\n    assert !app.contains(\"(collapsed)\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

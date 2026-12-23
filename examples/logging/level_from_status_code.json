@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "level_from_status_code",
+  "title": "Map HTTP status codes to log level names",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "levels",
+    "http"
+  ],
+  "prompt": "Write `level_for_status(code: u64) -> str` mapping HTTP status codes to log level names: 500 and above is `error`, 400 to 499 is `warn`, 100 to 399 is `info`, and anything else is `debug`. Call it from `main` and test the boundaries and typical codes.",
+  "body": "pub fn level_for_status(code: u64) -> str {\n    if code >= 500u64 {\n        \"error\"\n    } else if code >= 400u64 {\n        \"warn\"\n    } else if code >= 100u64 {\n        \"info\"\n    } else {\n        \"debug\"\n    }\n}\n\npub fn main() -> u8 {\n    if level_for_status(503u64) == \"error\" && level_for_status(404u64) == \"warn\" && level_for_status(204u64) == \"info\" && level_for_status(0u64) == \"debug\" { 0u8 } else { 1u8 }\n}\n\ntest \"server errors map to error\" {\n    assert level_for_status(500u64) == \"error\"\n    assert level_for_status(503u64) == \"error\"\n    assert level_for_status(599u64) == \"error\"\n}\n\ntest \"client errors map to warn\" {\n    assert level_for_status(400u64) == \"warn\"\n    assert level_for_status(404u64) == \"warn\"\n    assert level_for_status(499u64) == \"warn\"\n}\n\ntest \"informational and redirect codes map to info\" {\n    assert level_for_status(100u64) == \"info\"\n    assert level_for_status(200u64) == \"info\"\n    assert level_for_status(301u64) == \"info\"\n    assert level_for_status(399u64) == \"info\"\n}\n\ntest \"values below one hundred map to debug\" {\n    assert level_for_status(0u64) == \"debug\"\n    assert level_for_status(99u64) == \"debug\"\n}\n"
+}

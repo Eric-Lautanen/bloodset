@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "property_reverse_involution",
+  "title": "Property tests for vector reversal",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "property",
+    "seeded"
+  ],
+  "prompt": "Write `reverse_vec(xs: Vec<u64>) -> Vec<u64>` and test it with seeded property checks: reversing twice returns the original vector, length and sum are preserved, and empty or single-element vectors are fixed points. Call it from `main` and use a seeded generator to build varied test vectors.",
+  "body": "priv fn sum(xs: Vec<u64>) -> u64 {\n    let s = 0u64\n    for x in xs {\n        s += x\n    }\n    s\n}\n\npriv fn seeded_vec(seed: u64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let xs: Vec<u64> = []\n    let n = rng.below(12u64)\n    let i = 0u64\n    while i < n {\n        xs.push(rng.below(100u64))\n        i += 1u64\n    }\n    xs\n}\n\npub fn reverse_vec(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = xs.len()\n    while i > 0u64 {\n        i -= 1u64\n        out.push(xs[i])\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    let once = reverse_vec(xs)\n    let twice = reverse_vec(once)\n    if once == [3u64, 2u64, 1u64] && twice == [1u64, 2u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"reversing twice returns the original vector\" {\n    let seed = 1u64\n    while seed <= 20u64 {\n        let xs = seeded_vec(seed)\n        let once = reverse_vec(xs)\n        let twice = reverse_vec(once)\n        assert twice == xs\n        seed += 1u64\n    }\n}\n\ntest \"reversal preserves length and sum\" {\n    let seed = 1u64\n    while seed <= 15u64 {\n        let xs = seeded_vec(seed)\n        let rev = reverse_vec(xs)\n        assert rev.len() == xs.len()\n        assert sum(rev) == sum(xs)\n        seed += 1u64\n    }\n}\n\ntest \"empty and single-element vectors are fixed points\" {\n    let empty: Vec<u64> = []\n    assert reverse_vec(empty) == empty\n    let one: Vec<u64> = [7u64]\n    assert reverse_vec(one) == [7u64]\n    let pair: Vec<u64> = [4u64, 9u64]\n    assert reverse_vec(pair) == [9u64, 4u64]\n}\n\ntest \"duplicate values are preserved\" {\n    let xs: Vec<u64> = [2u64, 2u64, 5u64, 2u64]\n    assert reverse_vec(xs) == [2u64, 5u64, 2u64, 2u64]\n}\n"
+}

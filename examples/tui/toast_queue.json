@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "toast_queue",
+  "title": "Bounded toast queue with push and dismiss",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "toast",
+    "state"
+  ],
+  "prompt": "Build a TUI toast queue: `Msg { Push, Dismiss }`, `State { queued: u64, total: u64 }`, an update that caps the queue at three toasts (extra pushes still increment `total`) and dismisses the oldest toast when any are queued, a `latest_text` helper showing `Latest: #N` or `Latest: none`, and a draw showing the queue size, latest toast and two buttons. Test update rules and headless rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Push, Dismiss }\n\n@derive(Copy)\npub struct State { pub queued: u64, pub total: u64 }\n\npriv fn latest_text(s: State) -> str {\n    if s.queued == 0u64 {\n        \"Latest: none\"\n    } else {\n        \"Latest: #${s.total}\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Toasts queued: ${s.queued}\", .{ bold: true })\n        v.text(latest_text(s), .{})\n        v.button(\"push\", \"Push toast\", .Push)\n        v.button(\"dismiss\", \"Dismiss\", .Dismiss)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Push => {\n            if s.queued < 3u64 {\n                s.queued += 1u64\n            }\n            s.total += 1u64\n        },\n        .Dismiss => {\n            if s.queued > 0u64 {\n                s.queued -= 1u64\n            }\n        },\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"pushes fill the queue up to three\" {\n    let s = State { queued: 0u64, total: 0u64 }\n    update(mut s, .Push)\n    update(mut s, .Push)\n    assert s.queued == 2u64 && s.total == 2u64\n    assert latest_text(s) == \"Latest: #2\"\n}\n\ntest \"overflow pushes keep the cap but advance the total\" {\n    let s = State { queued: 2u64, total: 5u64 }\n    update(mut s, .Push)\n    update(mut s, .Push)\n    assert s.queued == 3u64\n    assert s.total == 7u64\n    assert latest_text(s) == \"Latest: #7\"\n}\n\ntest \"dismiss lowers the queue and stops at zero\" {\n    let s = State { queued: 1u64, total: 4u64 }\n    update(mut s, .Dismiss)\n    update(mut s, .Dismiss)\n    assert s.queued == 0u64\n    assert latest_text(s) == \"Latest: none\"\n}\n\ntest \"the queue renders headless\" {\n    let s = State { queued: 2u64, total: 3u64 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Toasts queued: 2\")\n    assert app.contains(\"Latest: #3\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut s, app.rt.view.msgs[i]) }\n    assert s.queued == 3u64 && s.total == 4u64\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

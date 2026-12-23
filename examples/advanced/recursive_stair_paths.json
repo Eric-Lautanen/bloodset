@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_stair_paths",
+  "title": "Count stair-climbing paths recursively",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursion",
+    "counting"
+  ],
+  "prompt": "Write `stair_paths(n: u64) -> u64` that recursively counts the ways to climb `n` stairs when each move climbs one, two or three steps, with `stair_paths(0) == 1`. Call it from `main` and test small values, the tribonacci recurrence and larger cases.",
+  "body": "pub fn stair_paths(n: u64) -> u64 {\n    if n == 0u64 {\n        return 1u64\n    }\n    let total = 0u64\n    if n >= 1u64 {\n        total += stair_paths(n - 1u64)\n    }\n    if n >= 2u64 {\n        total += stair_paths(n - 2u64)\n    }\n    if n >= 3u64 {\n        total += stair_paths(n - 3u64)\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if stair_paths(0u64) == 1u64 && stair_paths(4u64) == 7u64 && stair_paths(5u64) == 13u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small stair counts match known values\" {\n    assert stair_paths(0u64) == 1u64\n    assert stair_paths(1u64) == 1u64\n    assert stair_paths(2u64) == 2u64\n    assert stair_paths(3u64) == 4u64\n}\n\ntest \"counts follow the tribonacci recurrence\" {\n    assert stair_paths(4u64) == 7u64\n    assert stair_paths(5u64) == 13u64\n    assert stair_paths(6u64) == 24u64\n    assert stair_paths(7u64) == 44u64\n}\n\ntest \"larger counts remain consistent with the recurrence\" {\n    assert stair_paths(8u64) == 81u64\n    assert stair_paths(9u64) == 149u64\n    assert stair_paths(10u64) == 274u64\n}\n"
+}

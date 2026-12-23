@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "oxford_comma_join",
+  "title": "Join items with an Oxford comma",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "join",
+    "formatting"
+  ],
+  "prompt": "Write `oxford_join(items: Vec<str>) -> str` that returns an empty string for no items, the item itself for one item, `a and b` for two items, and `a, b, and c` style output with an Oxford comma for three or more items. Call it from `main` and test zero, one, two, three and many items.",
+  "body": "pub fn oxford_join(items: Vec<str>) -> str {\n    if items.len() == 0u64 {\n        return \"\"\n    }\n    if items.len() == 1u64 {\n        return \"${items[0]}\"\n    }\n    let out = std.bytes.Bytes.new()\n    if items.len() == 2u64 {\n        out.push_str(\"${items[0]}\")\n        out.push_str(\" and \")\n        out.push_str(\"${items[1]}\")\n    } else {\n        let i = 0u64\n        while i + 1u64 < items.len() {\n            if i > 0u64 {\n                out.push_str(\", \")\n            }\n            out.push_str(\"${items[i]}\")\n            i += 1u64\n        }\n        out.push_str(\", and \")\n        out.push_str(\"${items[items.len() - 1u64]}\")\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let three: Vec<str> = [\"apples\", \"pears\", \"plums\"]\n    let two: Vec<str> = [\"salt\", \"pepper\"]\n    if oxford_join(three) == \"apples, pears, and plums\" && oxford_join(two) == \"salt and pepper\" { 0u8 } else { 1u8 }\n}\n\ntest \"zero and one items have simple forms\" {\n    let none: Vec<str> = []\n    assert oxford_join(none) == \"\"\n    let one: Vec<str> = [\"solo\"]\n    assert oxford_join(one) == \"solo\"\n}\n\ntest \"two items join with and only\" {\n    let two: Vec<str> = [\"red\", \"blue\"]\n    assert oxford_join(two) == \"red and blue\"\n}\n\ntest \"three or more items use an Oxford comma\" {\n    let three: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert oxford_join(three) == \"a, b, and c\"\n    let five: Vec<str> = [\"one\", \"two\", \"three\", \"four\", \"five\"]\n    assert oxford_join(five) == \"one, two, three, four, and five\"\n}\n\ntest \"empty strings still occupy positions\" {\n    let items: Vec<str> = [\"a\", \"\", \"c\"]\n    assert oxford_join(items) == \"a, , and c\"\n}\n"
+}

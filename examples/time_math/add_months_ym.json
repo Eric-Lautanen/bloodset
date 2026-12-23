@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "add_months_ym",
+  "title": "Shift a year and month by a number of months",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "calendar",
+    "months"
+  ],
+  "prompt": "Write `shift_months(year: u64, month: u64, delta: u64) -> Option<(u64, u64)>` that adds `delta` months to a 1-based month, rolling over years, and returns the new `(year, month)`. Return `None` when the input month is outside 1 through 12. Call it from `main` and test year rollovers, zero delta, multi-year shifts and invalid months.",
+  "body": "pub fn shift_months(year: u64, month: u64, delta: u64) -> Option<(u64, u64)> {\n    if month < 1u64 || month > 12u64 {\n        return Option.None\n    }\n    let total = year * 12u64 + (month - 1u64) + delta\n    Option.Some((total / 12u64, total % 12u64 + 1u64))\n}\n\npub fn main() -> u8 {\n    if shift_months(2024u64, 12u64, 1u64) == .Some((2025u64, 1u64)) && shift_months(2024u64, 6u64, 18u64) == .Some((2025u64, 12u64)) && shift_months(2024u64, 0u64, 1u64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"december rolls over into january\" {\n    assert shift_months(2024u64, 12u64, 1u64) == .Some((2025u64, 1u64))\n    assert shift_months(2024u64, 11u64, 2u64) == .Some((2025u64, 1u64))\n}\n\ntest \"zero delta leaves the date unchanged\" {\n    assert shift_months(2023u64, 7u64, 0u64) == .Some((2023u64, 7u64))\n    assert shift_months(2024u64, 1u64, 0u64) == .Some((2024u64, 1u64))\n}\n\ntest \"whole years advance the year only\" {\n    assert shift_months(2024u64, 3u64, 12u64) == .Some((2025u64, 3u64))\n    assert shift_months(2024u64, 10u64, 24u64) == .Some((2026u64, 10u64))\n    assert shift_months(2024u64, 12u64, 12u64) == .Some((2025u64, 12u64))\n}\n\ntest \"multi-year partial shifts carry correctly\" {\n    assert shift_months(2024u64, 6u64, 18u64) == .Some((2025u64, 12u64))\n    assert shift_months(2024u64, 1u64, 25u64) == .Some((2026u64, 2u64))\n}\n\ntest \"months outside one to twelve are rejected\" {\n    assert shift_months(2024u64, 0u64, 1u64) is .None\n    assert shift_months(2024u64, 13u64, 1u64) is .None\n}\n"
+}

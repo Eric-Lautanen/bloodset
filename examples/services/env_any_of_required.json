@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "env_any_of_required",
+  "title": "Resolve the first non-empty environment variable",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "env",
+    "config"
+  ],
+  "prompt": "Write `first_present(names: Vec<str>) -> Option<str>` that checks candidate environment variable names in order and returns the trimmed value of the first one that is set and non-empty. Skip blank names, blank values and unset variables. Call it from `main` using the test environment and test ordering, blank values and missing variables.",
+  "body": "pub fn first_present(names: Vec<str>) -> Option<str> needs { std.sys.Env } {\n    for name in names {\n        let key = \"${name.trim()}\"\n        if key.len() > 0u64 {\n            match std.sys.Env.var(key) {\n                .Some(value) => {\n                    let v = \"${value.trim()}\"\n                    if v.len() > 0u64 {\n                        return Option.Some(v)\n                    }\n                },\n                .None => {},\n            }\n        }\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"FALLBACK_URL\", \"http://backup\")\n        let found = first_present([\"API_URL\", \"FALLBACK_URL\"])\n        let none = first_present([\"MISSING_A\", \"MISSING_B\"])\n        if found == .Some(\"http://backup\") && none is .None { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"the first set variable wins\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"PRIMARY_HOST\", \"a.example\")\n        std.sys.Env.Test.set(\"SECONDARY_HOST\", \"b.example\")\n        assert first_present([\"PRIMARY_HOST\", \"SECONDARY_HOST\"]) == .Some(\"a.example\")\n        assert first_present([\"SECONDARY_HOST\", \"PRIMARY_HOST\"]) == .Some(\"b.example\")\n    }\n}\n\ntest \"blank values fall through to later candidates\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"BLANK_ONE\", \"   \")\n        std.sys.Env.Test.set(\"REAL_TWO\", \"  http://ok  \")\n        assert first_present([\"BLANK_ONE\", \"REAL_TWO\"]) == .Some(\"http://ok\")\n    }\n}\n\ntest \"unset variables return none\" {\n    provide { std.sys.Env.Test } {\n        assert first_present([\"NO_SUCH_A\", \"NO_SUCH_B\"]) is .None\n        let empty: Vec<str> = []\n        assert first_present(empty) is .None\n    }\n}\n\ntest \"blank names are skipped\" {\n    provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"CANDIDATE_X\", \"value\")\n        assert first_present([\"  \", \"CANDIDATE_X\"]) == .Some(\"value\")\n    }\n}\n"
+}

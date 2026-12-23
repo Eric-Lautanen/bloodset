@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_rle_decode",
+  "title": "Table-driven tests for run-length decoding",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "rle"
+  ],
+  "prompt": "Write `rle_decode(text: str) -> str` that expands runs of a decimal count followed by one character, like `3a2b` to `aaabb`. Characters without a preceding count and trailing digits are ignored. Call it from `main` and test it with a table of inputs and expected outputs, plus malformed and zero-count cases.",
+  "body": "pub fn rle_decode(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let count = 0u64\n    let has_digits = false\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 48u8 && b <= 57u8 {\n            count = count * 10u64 + (b - 48u8).to_u64()\n            has_digits = true\n        } else if has_digits {\n            let k = 0u64\n            while k < count {\n                out.push_byte(b)\n                k += 1u64\n            }\n            count = 0u64\n            has_digits = false\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if rle_decode(\"3a2b\") == \"aaabb\" && rle_decode(\"10x\") == \"xxxxxxxxxx\" && rle_decode(\"0z\") == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"decoding matches a table of encoded runs\" {\n    let inputs: Vec<str> = [\"\", \"1a\", \"3a2b\", \"10x\", \"0z\", \"2a2a\", \"5b!\", \"12c1d\"]\n    let want: Vec<str> = [\"\", \"a\", \"aaabb\", \"xxxxxxxxxx\", \"\", \"aaaa\", \"bbbbb\", \"ccccccccccccd\"]\n    assert inputs.len() == want.len()\n    let i = 0u64\n    while i < inputs.len() {\n        assert rle_decode(inputs[i]) == want[i]\n        i += 1u64\n    }\n    assert i == 8u64\n}\n\ntest \"trailing digits and leading text are ignored\" {\n    assert rle_decode(\"3a12\") == \"aaa\"\n    assert rle_decode(\"abc3z\") == \"zzz\"\n    assert rle_decode(\"4\") == \"\"\n}\n\ntest \"counts accumulate across multiple digits\" {\n    assert rle_decode(\"1a1b1c\") == \"abc\"\n    assert rle_decode(\"11y\") == \"yyyyyyyyyyy\"\n}\n"
+}

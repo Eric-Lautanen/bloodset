@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_split_total",
+  "title": "Split a total into positive random parts",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "seeded",
+    "partition"
+  ],
+  "prompt": "Write `split_total(seed: u64, total: u64, parts: u64) -> Vec<u64>` that splits `total` into exactly `parts` positive integers using a seeded generator, distributing the extra units one at a time to random buckets. Return an empty vector when `parts` is zero or `total < parts`. Call it from `main` and test sums, lengths, determinism and edge cases.",
+  "body": "priv fn sum(xs: Vec<u64>) -> u64 {\n    let s = 0u64\n    for x in xs {\n        s += x\n    }\n    s\n}\n\npub fn split_total(seed: u64, total: u64, parts: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if parts == 0u64 || total < parts {\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    let i = 0u64\n    while i < parts {\n        out.push(1u64)\n        i += 1u64\n    }\n    let remaining = total - parts\n    let j = 0u64\n    while j < remaining {\n        let idx = rng.below(parts)\n        out[idx] += 1u64\n        j += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let parts = split_total(7u64, 10u64, 3u64)\n    let n = parts.len()\n    let same = parts == split_total(7u64, 10u64, 3u64)\n    let total = sum(parts)\n    let empty = split_total(7u64, 2u64, 3u64).len() == 0u64\n    if n == 3u64 && same && total == 10u64 && empty { 0u8 } else { 1u8 }\n}\n\ntest \"parts sum to the total and are all positive\" {\n    let parts = split_total(11u64, 25u64, 4u64)\n    assert parts.len() == 4u64\n    assert sum(parts) == 25u64\n    let i = 0u64\n    while i < parts.len() {\n        assert parts[i] >= 1u64\n        i += 1u64\n    }\n}\n\ntest \"the same seed gives the same split\" {\n    let a = split_total(99u64, 40u64, 6u64)\n    let b = split_total(99u64, 40u64, 6u64)\n    assert a == b\n    assert sum(a) == 40u64\n}\n\ntest \"a single part gets the whole total\" {\n    let one = split_total(3u64, 17u64, 1u64)\n    assert one == [17u64]\n}\n\ntest \"minimal and impossible splits\" {\n    let minimal = split_total(5u64, 3u64, 3u64)\n    assert minimal == [1u64, 1u64, 1u64]\n    assert split_total(5u64, 2u64, 3u64).len() == 0u64\n    assert split_total(5u64, 10u64, 0u64).len() == 0u64\n    let zero = split_total(5u64, 0u64, 0u64)\n    assert zero.len() == 0u64\n}\n"
+}

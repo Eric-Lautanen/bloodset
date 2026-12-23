@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_negated_bool_flag",
+  "title": "Handle --color and --no-color with last flag winning",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "flags"
+  ],
+  "prompt": "Write `color_enabled(argv: Vec<str>) -> bool` that starts disabled, enables on `--color`, disables on `--no-color`, and lets the last occurrence win. Ignore all other arguments. Call it from `main` and test defaults, each flag, both orders and ignored arguments.",
+  "body": "pub fn color_enabled(argv: Vec<str>) -> bool {\n    let enabled = false\n    for arg in argv {\n        if arg == \"--color\" {\n            enabled = true\n        } else if arg == \"--no-color\" {\n            enabled = false\n        }\n    }\n    enabled\n}\n\npub fn main() -> u8 {\n    let on: Vec<str> = [\"app\", \"--color\"]\n    let off: Vec<str> = [\"app\", \"--color\", \"--no-color\"]\n    let again: Vec<str> = [\"app\", \"--no-color\", \"--color\"]\n    if color_enabled(on) && !color_enabled(off) && color_enabled(again) { 0u8 } else { 1u8 }\n}\n\ntest \"color is disabled by default\" {\n    let argv: Vec<str> = [\"app\", \"--verbose\"]\n    assert !color_enabled(argv)\n    let empty: Vec<str> = []\n    assert !color_enabled(empty)\n}\n\ntest \"the flag enables color\" {\n    let argv: Vec<str> = [\"app\", \"--color\", \"file.txt\"]\n    assert color_enabled(argv)\n    let alone: Vec<str> = [\"--color\"]\n    assert color_enabled(alone)\n}\n\ntest \"the last occurrence wins\" {\n    let a: Vec<str> = [\"app\", \"--color\", \"--no-color\"]\n    assert !color_enabled(a)\n    let b: Vec<str> = [\"app\", \"--no-color\", \"--color\"]\n    assert color_enabled(b)\n    let c: Vec<str> = [\"app\", \"--color\", \"--no-color\", \"--color\"]\n    assert color_enabled(c)\n}\n\ntest \"similar flags are ignored\" {\n    let argv: Vec<str> = [\"app\", \"--colors\", \"--color=always\", \"--no-colors\"]\n    assert !color_enabled(argv)\n}\n"
+}

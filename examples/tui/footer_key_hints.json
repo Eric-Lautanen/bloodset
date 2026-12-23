@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "footer_key_hints",
+  "title": "Mode-dependent footer key hints",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "footer",
+    "hints"
+  ],
+  "prompt": "Build an editor footer: `Msg { Toggle }`, `State { insert: bool }`, a `mode_label` helper returning `INSERT` or `NORMAL`, a `footer_hint` helper returning `INSERT: [Esc] Normal  [Enter] Save` or `NORMAL: [i] Insert  [q] Quit`, and a draw showing the mode, the document line and the hint bar plus a mode button. Test labels, toggling and headless rendering.",
+  "body": "@derive(Copy)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State { pub insert: bool }\n\npriv fn mode_label(s: State) -> str {\n    if s.insert {\n        \"INSERT\"\n    } else {\n        \"NORMAL\"\n    }\n}\n\npriv fn footer_hint(s: State) -> str {\n    if s.insert {\n        \"INSERT: [Esc] Normal  [Enter] Save\"\n    } else {\n        \"NORMAL: [i] Insert  [q] Quit\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Mode: ${mode_label(s)}\", .{ bold: true })\n        v.text(\"Editing notes\", .{})\n        v.text(footer_hint(s), .{})\n        v.button(\"toggle\", \"Switch mode\", .Toggle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.insert = !s.insert,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 { 0 }\n\ntest \"mode labels and hints follow the state\" {\n    let normal = State { insert: false }\n    let insert = State { insert: true }\n    assert mode_label(normal) == \"NORMAL\"\n    assert mode_label(insert) == \"INSERT\"\n    assert footer_hint(normal) == \"NORMAL: [i] Insert  [q] Quit\"\n    assert footer_hint(insert) == \"INSERT: [Esc] Normal  [Enter] Save\"\n}\n\ntest \"toggling switches between normal and insert\" {\n    let s = State { insert: false }\n    update(mut s, .Toggle)\n    assert s.insert\n    assert mode_label(s) == \"INSERT\"\n    update(mut s, .Toggle)\n    assert !s.insert\n    assert footer_hint(s) == \"NORMAL: [i] Insert  [q] Quit\"\n}\n\ntest \"the footer renders and updates after a press\" {\n    let s = State { insert: false }\n    let app = tui.TestApp.new<Msg>(48, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Mode: NORMAL\")\n    assert app.contains(\"NORMAL: [i] Insert\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut s, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Mode: INSERT\")\n    assert app.contains(\"INSERT: [Esc] Normal\")\n    assert !app.contains(\"NORMAL:\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_disk_points",
+  "title": "Count seeded random points inside the unit disk",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "seeded",
+    "geometry"
+  ],
+  "prompt": "Write `disk_hits(seed: u64, n: u64) -> u64` that draws `n` seeded points uniformly in the square from -1 to 1 on both axes and counts how many land inside the unit disk (`x*x + y*y <= 1`). Call it from `main` and test bounds, determinism, zero draws and the expected hit ratio on a large sample.",
+  "body": "pub fn disk_hits(seed: u64, n: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let hits = 0u64\n    let i = 0u64\n    while i < n {\n        let x = rng.unit() * 2.0f64 - 1.0f64\n        let y = rng.unit() * 2.0f64 - 1.0f64\n        if x * x + y * y <= 1.0f64 {\n            hits += 1u64\n        }\n        i += 1u64\n    }\n    hits\n}\n\npub fn main() -> u8 {\n    let a = disk_hits(42u64, 500u64)\n    let b = disk_hits(42u64, 500u64)\n    if a == b && a <= 500u64 && disk_hits(1u64, 0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"hits never exceed the number of draws\" {\n    let h = disk_hits(7u64, 100u64)\n    assert h <= 100u64\n    assert disk_hits(7u64, 0u64) == 0u64\n}\n\ntest \"the same seed repeats the hit count\" {\n    assert disk_hits(123u64, 250u64) == disk_hits(123u64, 250u64)\n    assert disk_hits(9u64, 80u64) == disk_hits(9u64, 80u64)\n}\n\ntest \"a large sample approximates the area ratio\" {\n    let h = disk_hits(2024u64, 4000u64)\n    assert h > 2800u64\n    assert h < 3400u64\n}\n\ntest \"single draws land on a deterministic side\" {\n    let h = disk_hits(5u64, 1u64)\n    assert h == 0u64 || h == 1u64\n}\n"
+}
