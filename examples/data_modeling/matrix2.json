@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "matrix2",
+  "title": "2x2 matrix struct",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "linear-algebra"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) struct Mat2 { a: i64, b: i64, c: i64, d: i64 }` (row-major `[[a, b], [c, d]]`) with `determinant`, `trace`, `transpose` and `scale`. Test the determinant, trace, transpose round-trip and scaling.",
+  "body": "@derive(Copy, Eq, Show)\npub struct Mat2 {\n    pub a: i64,\n    pub b: i64,\n    pub c: i64,\n    pub d: i64,\n}\n\npub fn Mat2.determinant(m: Mat2) -> i64 {\n    m.a * m.d - m.b * m.c\n}\n\npub fn Mat2.trace(m: Mat2) -> i64 {\n    m.a + m.d\n}\n\npub fn Mat2.transpose(m: Mat2) -> Mat2 {\n    Mat2 { a: m.a, b: m.c, c: m.b, d: m.d }\n}\n\npub fn Mat2.scale(m: Mat2, k: i64) -> Mat2 {\n    Mat2 { a: m.a * k, b: m.b * k, c: m.c * k, d: m.d * k }\n}\n\npub fn main() -> u8 {\n    let m = Mat2 { a: 1, b: 2, c: 3, d: 4 }\n    let t = m.transpose()\n    let s = t.scale(2)\n    if m.determinant() == -2 && m.trace() == 5 && s.a == 2 && s.b == 6 { 0 } else { 1 }\n}\n\ntest \"determinant and trace\" {\n    let m = Mat2 { a: 1, b: 2, c: 3, d: 4 }\n    assert m.determinant() == -2\n    assert m.trace() == 5\n    let id = Mat2 { a: 1, b: 0, c: 0, d: 1 }\n    assert id.determinant() == 1\n}\n\ntest \"transpose swaps the off-diagonal entries\" {\n    let m = Mat2 { a: 1, b: 2, c: 3, d: 4 }\n    let t = m.transpose()\n    assert t == Mat2 { a: 1, b: 3, c: 2, d: 4 }\n    assert t.transpose() == m\n}\n\ntest \"scale multiplies every entry\" {\n    let m = Mat2 { a: 1, b: -2, c: 0, d: 3 }\n    let s = m.scale(2)\n    assert s == Mat2 { a: 2, b: -4, c: 0, d: 6 }\n    assert s.determinant() == m.determinant() * 4\n}\n"
+}

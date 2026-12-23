@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "roundtrip_person",
+  "title": "JSON encode/decode round-trip",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "roundtrip",
+    "std.Json"
+  ],
+  "prompt": "Define `@derive(std.Json, Eq) struct Person { name: str, age: u64, email: str }` and `roundtrip(p: Person) -> Option<Person>` that encodes with `std.json.encode` and decodes with `std.json.decode`. Test that every field survives the round-trip and that the encoded JSON carries the field names.",
+  "body": "@derive(std.Json, Eq)\npub struct Person {\n    pub name: str,\n    pub age: u64,\n    pub email: str,\n}\n\npub fn roundtrip(p: Person) -> Option<Person> {\n    let text = std.json.encode(p)\n    try {\n        .Some(std.json.decode<Person>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let p = Person { name: \"ada\", age: 36, email: \"ada@example.com\" }\n    if roundtrip(p) == .Some(p) { 0 } else { 1 }\n}\n\ntest \"roundtrip preserves every field\" {\n    let p = Person { name: \"ada\", age: 36, email: \"ada@example.com\" }\n    assert roundtrip(p) == .Some(p)\n    let q = Person { name: \"grace\", age: 85, email: \"\" }\n    assert roundtrip(q) == .Some(q)\n}\n\ntest \"encoded JSON carries the field names\" {\n    let p = Person { name: \"ada\", age: 36, email: \"ada@example.com\" }\n    let text = std.json.encode(p)\n    assert text.contains(\"\\\"name\\\":\\\"ada\\\"\")\n    assert text.contains(\"\\\"age\\\":36\")\n    assert text.contains(\"\\\"email\\\":\\\"ada@example.com\\\"\")\n}\n"
+}

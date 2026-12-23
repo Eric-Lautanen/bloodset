@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "remove_tree",
+  "title": "Delete files and directory trees",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "memfs",
+    "cleanup"
+  ],
+  "prompt": "Write `cleanup(dir: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError }` that removes a directory tree with `std.sys.Fs.remove_tree`. Test that files and subdirectories disappear and that the parent directory still exists.",
+  "body": "pub fn cleanup(dir: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.Fs.remove_tree(dir)?\n    !std.sys.Fs.exists(dir)?\n}\n\npub fn main() -> u8 {\n    provide { std.sys.MemFs } {\n        let ok = try {\n            std.sys.Fs.make_dir_all(\"/tmp/work\")?\n            std.sys.write_text(\"/tmp/work/a.txt\", \"1\")?\n            cleanup(\"/tmp/work\")?\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n        if ok { 0 } else { 1 }\n    }\n}\n\ntest \"cleanup removes nested files and directories\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/data/sub\")?\n        std.sys.write_text(\"/data/one.txt\", \"1\")?\n        std.sys.write_text(\"/data/sub/two.txt\", \"2\")?\n        assert cleanup(\"/data\")?\n        assert !std.sys.Fs.exists(\"/data\")?\n        assert std.sys.Fs.exists(\"/\")?\n    }\n}\n"
+}

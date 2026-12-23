@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_fold",
+  "title": "Generic fold over a vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "fold"
+  ],
+  "prompt": "Write `fold<T, A>(xs: Vec<T>, init: A, f: |A, T| -> A) -> A` that folds `xs` into an accumulator. Test summing numbers, concatenating lengths and counting elements.",
+  "body": "pub fn fold<T, A>(xs: Vec<T>, move init: A, f: |A, T| -> A) -> A {\n    let acc = move init\n    for x in xs {\n        acc = f(acc, x)\n    }\n    acc\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    if fold(xs, 0u64, |acc: u64, x: u64| -> u64 { acc + x }) == 10 { 0 } else { 1 }\n}\n\ntest \"fold sums numbers\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    assert fold(xs, 0u64, |acc: u64, x: u64| -> u64 { acc + x }) == 10\n}\n\ntest \"fold builds a string from strings\" {\n    let words: Vec<str> = [\"a\", \"b\", \"c\"]\n    let empty = \"\"\n    let joined = fold(words, move empty, |acc: str, w: str| -> str { \"${acc}${w}\" })\n    assert joined == \"abc\"\n}\n\ntest \"fold counts elements regardless of value\" {\n    let xs: Vec<u64> = [9, 9, 9]\n    assert fold(xs, 0u64, |acc: u64, _x: u64| -> u64 { acc + 1 }) == 3\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "decode_items",
+  "title": "Decode a JSON array into structs",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "arrays",
+    "std.Json"
+  ],
+  "prompt": "Define `@derive(std.Json) struct Item { name: str, qty: u64 }` and `decode_items(text: str) -> Option<Vec<Item>>` using `std.json.decode<Vec<Item>>`. Test a valid array, an empty array and malformed input.",
+  "body": "@derive(std.Json)\npub struct Item {\n    pub name: str,\n    pub qty: u64,\n}\n\npub fn decode_items(text: str) -> Option<Vec<Item>> {\n    try {\n        .Some(std.json.decode<Vec<Item>>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    match decode_items(\"[{\\\"name\\\":\\\"bolt\\\",\\\"qty\\\":4}]\") {\n        .Some(items) => if items.len() == 1 && items[0].qty == 4 { 0 } else { 1 },\n        .None => 1,\n    }\n}\n\ntest \"decode_items reads every element\" {\n    let items = decode_items(\"[{\\\"name\\\":\\\"bolt\\\",\\\"qty\\\":4},{\\\"name\\\":\\\"nut\\\",\\\"qty\\\":9}]\")\n    match items {\n        .Some(list) => {\n            assert list.len() == 2\n            assert list[0].name == \"bolt\" && list[0].qty == 4\n            assert list[1].name == \"nut\" && list[1].qty == 9\n        },\n        .None => assert false,\n    }\n}\n\ntest \"decode_items accepts an empty array\" {\n    match decode_items(\"[]\") {\n        .Some(list) => assert list.len() == 0,\n        .None => assert false,\n    }\n}\n\ntest \"decode_items returns None for malformed input\" {\n    assert decode_items(\"[{\\\"name\\\":\\\"bolt\\\"}]\") is .None\n    assert decode_items(\"nope\") is .None\n}\n"
+}

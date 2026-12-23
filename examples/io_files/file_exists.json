@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "file_exists",
+  "title": "Check, create and remove files",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "exists"
+  ],
+  "prompt": "Write `file_exists(path: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError }` wrapping `std.sys.Fs.exists`, and test under `MemFs` that a missing file is absent, a written file exists, and a removed file disappears.",
+  "body": "pub fn file_exists(path: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.Fs.exists(path)?\n}\n\npub fn main() -> u8 {\n    provide { std.sys.MemFs } {\n        let ok = try {\n            std.sys.write_text(\"/probe.txt\", \"x\")?\n            file_exists(\"/probe.txt\")? && !file_exists(\"/missing.txt\")?\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n        if ok { 0 } else { 1 }\n    }\n}\n\ntest \"file_exists tracks writes and removals\" {\n    provide { std.sys.MemFs } {\n        assert !file_exists(\"/notes.txt\")?\n        std.sys.write_text(\"/notes.txt\", \"hello\")?\n        assert file_exists(\"/notes.txt\")?\n        std.sys.Fs.remove(\"/notes.txt\")?\n        assert !file_exists(\"/notes.txt\")?\n    }\n}\n"
+}

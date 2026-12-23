@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "grid_struct",
+  "title": "Dense 2D grid struct",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "grid",
+    "matrix"
+  ],
+  "prompt": "Implement `Grid { rows: u64, cols: u64, cells: Vec<u64> }` with `Grid.new(rows, cols, fill)`, `get(g, r, c) -> Option<u64>`, `set(mut g, r, c, value) -> bool`, `row_sum(g, r) -> u64` and `total(g) -> u64`. Test bounds checks, writes and sums.",
+  "body": "pub struct Grid {\n    pub rows: u64,\n    pub cols: u64,\n    pub cells: Vec<u64>,\n}\n\npub fn new_grid(rows: u64, cols: u64, fill: u64) -> Grid {\n    let cells: Vec<u64> = []\n    let n = rows * cols\n    let i = 0\n    while i < n {\n        cells.push(fill)\n        i += 1\n    }\n    Grid { rows: rows, cols: cols, cells: cells }\n}\n\npub fn get(g: Grid, r: u64, c: u64) -> Option<u64> {\n    if r >= g.rows || c >= g.cols {\n        return .None\n    }\n    .Some(g.cells[r * g.cols + c])\n}\n\npub fn set(mut g: Grid, r: u64, c: u64, value: u64) -> bool {\n    if r >= g.rows || c >= g.cols {\n        return false\n    }\n    g.cells[r * g.cols + c] = value\n    true\n}\n\npub fn row_sum(g: Grid, r: u64) -> u64 {\n    if r >= g.rows {\n        return 0\n    }\n    let total = 0u64\n    let c = 0\n    while c < g.cols {\n        total += g.cells[r * g.cols + c]\n        c += 1\n    }\n    total\n}\n\npub fn total(g: Grid) -> u64 {\n    let sum = 0u64\n    let i = 0\n    while i < g.cells.len() {\n        sum += g.cells[i]\n        i += 1\n    }\n    sum\n}\n\npub fn main() -> u8 {\n    let g = new_grid(2, 3, 0)\n    let ok = set(mut g, 0, 1, 5) && set(mut g, 1, 2, 7)\n    if ok && get(g, 0, 1) == .Some(5u64) && row_sum(g, 0) == 5 && total(g) == 12 { 0 } else { 1 }\n}\n\ntest \"grid reads and writes inside bounds\" {\n    let g = new_grid(2, 3, 1)\n    assert get(g, 0, 0) == .Some(1u64)\n    assert set(mut g, 1, 2, 9)\n    assert get(g, 1, 2) == .Some(9u64)\n    assert row_sum(g, 1) == 11\n    assert total(g) == 14\n}\n\ntest \"grid rejects out-of-bounds access\" {\n    let g = new_grid(2, 2, 0)\n    assert get(g, 2, 0) is .None\n    assert get(g, 0, 2) is .None\n    assert !set(mut g, 5, 5, 1)\n    assert row_sum(g, 9) == 0\n}\n"
+}

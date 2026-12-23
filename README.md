@@ -70,7 +70,7 @@ Nothing is ever validated after it is written. A failed draft is never appended.
 
 ## Coverage
 
-31 categories, 122 rows at initial release — language core, collections, strings, data
+31 categories, 223 rows and growing — language core, collections, strings, data
 modeling, generics, errors, JSON, concurrency, algorithms, IO/filesystem, CLI, config and
 data formats (TOML, CSV, regex, semver, markdown), logging/tracing, text/URL/UUID/MIME,
 crypto, numeric/bigint, randomness, binary encoding, headless UI and TUI.

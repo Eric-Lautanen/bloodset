@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "query_string",
+  "title": "Parse a URL query string",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "url",
+    "key-value"
+  ],
+  "prompt": "Write `parse_query(query: str) -> Vec<(str, str)>` that splits on `&` and `=` into key/value pairs, keeping empty values and skipping empty segments. Test a normal query, a flag without `=` and an empty query.",
+  "body": "pub fn parse_query(query: str) -> Vec<(str, str)> {\n    let out: Vec<(str, str)> = []\n    for part in query.split(\"&\") {\n        if part.len() > 0 {\n            let eq = part.find(\"=\") ?? part.len()\n            let key = part[0..eq].clone()\n            let value = if eq < part.len() { part[eq + 1..part.len()].clone() } else { \"\" }\n            out.push((key, value))\n        }\n    }\n    out\n}\n\npub fn lookup(pairs: Vec<(str, str)>, key: str) -> Option<str> {\n    for pair in pairs {\n        if pair.0 == key {\n            return .Some(pair.1.clone())\n        }\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let pairs = parse_query(\"a=1&b=2\")\n    if pairs.len() == 2 && (lookup(pairs, \"b\") ?? \"\") == \"2\" { 0 } else { 1 }\n}\n\ntest \"parse_query splits keys and values\" {\n    let pairs = parse_query(\"host=localhost&port=8080\")\n    assert pairs.len() == 2\n    assert pairs[0].0 == \"host\" && pairs[0].1 == \"localhost\"\n    assert pairs[1].0 == \"port\" && pairs[1].1 == \"8080\"\n}\n\ntest \"parse_query keeps empty values and bare flags\" {\n    let pairs = parse_query(\"a=&flag&b=2\")\n    assert pairs.len() == 3\n    assert pairs[0].0 == \"a\" && pairs[0].1 == \"\"\n    assert pairs[1].0 == \"flag\" && pairs[1].1 == \"\"\n    assert pairs[2].1 == \"2\"\n}\n\ntest \"parse_query on an empty string has no pairs\" {\n    assert parse_query(\"\").len() == 0\n    assert parse_query(\"&&\").len() == 0\n}\n"
+}

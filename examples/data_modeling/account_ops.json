@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "account_ops",
+  "title": "Bank account struct with guarded updates",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "methods"
+  ],
+  "prompt": "Define `Account { id: u64, balance: i64 }` with `deposit(mut a, amount: i64)`, `withdraw(mut a, amount: i64) -> bool` that refuses overdrafts and negative amounts, and `total_after_interest(a, basis_points: i64) -> i64`. Test deposits, refused withdrawals and interest.",
+  "body": "pub struct Account {\n    pub id: u64,\n    pub balance: i64,\n}\n\npub fn deposit(mut a: Account, amount: i64) {\n    if amount > 0i64 {\n        a.balance += amount\n    }\n}\n\npub fn withdraw(mut a: Account, amount: i64) -> bool {\n    if amount <= 0i64 || amount > a.balance {\n        return false\n    }\n    a.balance -= amount\n    true\n}\n\npub fn total_after_interest(a: Account, basis_points: i64) -> i64 {\n    a.balance + a.balance * basis_points / 10000i64\n}\n\npub fn main() -> u8 {\n    let a = Account { id: 1, balance: 100 }\n    deposit(mut a, 50)\n    let ok = withdraw(mut a, 30) && !withdraw(mut a, 1000)\n    if ok && a.balance == 120 && total_after_interest(a, 500) == 126 { 0 } else { 1 }\n}\n\ntest \"deposit adds positive amounts only\" {\n    let a = Account { id: 1, balance: 100 }\n    deposit(mut a, 25)\n    assert a.balance == 125\n    deposit(mut a, -10)\n    assert a.balance == 125\n}\n\ntest \"withdraw guards against overdrafts and negatives\" {\n    let a = Account { id: 2, balance: 40 }\n    assert withdraw(mut a, 40)\n    assert a.balance == 0\n    assert !withdraw(mut a, 1)\n    let b = Account { id: 3, balance: 50 }\n    assert !withdraw(mut b, 0)\n    assert !withdraw(mut b, -5)\n    assert b.balance == 50\n}\n\ntest \"total_after_interest applies basis points\" {\n    let a = Account { id: 4, balance: 200 }\n    assert total_after_interest(a, 500) == 210\n    assert total_after_interest(a, 0) == 200\n}\n"
+}

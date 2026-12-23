@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "percent_ratio",
+  "title": "Percentages with integer rounding",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "arithmetic",
+    "rounding"
+  ],
+  "prompt": "Write `percent(part: u64, whole: u64) -> u64` returning the rounded whole-number percentage (0 when `whole == 0`) and `ratio_text(part: u64, whole: u64) -> str` rendering one decimal place (for example `\"25.0%\"`). Test rounding up, rounding down, zero whole and full percentages.",
+  "body": "pub fn percent(part: u64, whole: u64) -> u64 {\n    if whole == 0u64 {\n        return 0\n    }\n    (part * 100u64 + whole / 2u64) / whole\n}\n\npub fn ratio_text(part: u64, whole: u64) -> str {\n    if whole == 0u64 {\n        return \"0.0%\"\n    }\n    let tenths = (part * 1000u64 + whole / 2u64) / whole\n    \"${tenths / 10u64}.${tenths % 10u64}%\"\n}\n\npub fn main() -> u8 {\n    if percent(1, 4) == 25 && ratio_text(1, 4) == \"25.0%\" { 0 } else { 1 }\n}\n\ntest \"percent rounds to the nearest whole number\" {\n    assert percent(1, 4) == 25\n    assert percent(1, 3) == 33\n    assert percent(2, 3) == 67\n    assert percent(5, 5) == 100\n}\n\ntest \"percent returns zero for a zero whole\" {\n    assert percent(5, 0) == 0\n    assert ratio_text(5, 0) == \"0.0%\"\n}\n\ntest \"ratio_text renders one decimal place\" {\n    assert ratio_text(1, 4) == \"25.0%\"\n    assert ratio_text(1, 3) == \"33.3%\"\n    assert ratio_text(1, 8) == \"12.5%\"\n}\n"
+}

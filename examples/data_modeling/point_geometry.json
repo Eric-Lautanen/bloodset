@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "point_geometry",
+  "title": "Point struct with geometry helpers",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "math"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) struct Point { x: i64, y: i64 }` with `manhattan(a, b) -> u64`, `translate(p, dx, dy) -> Point` and `midpoint(a, b) -> Point`. Test the distance, translation and midpoint.",
+  "body": "@derive(Copy, Eq, Show)\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}\n\npub fn manhattan(a: Point, b: Point) -> u64 {\n    let dx = a.x - b.x\n    let dy = a.y - b.y\n    let ax = if dx < 0 { -dx } else { dx }\n    let ay = if dy < 0 { -dy } else { dy }\n    (ax + ay).to_u64()\n}\n\npub fn translate(p: Point, dx: i64, dy: i64) -> Point {\n    Point { x: p.x + dx, y: p.y + dy }\n}\n\npub fn midpoint(a: Point, b: Point) -> Point {\n    Point { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }\n}\n\npub fn main() -> u8 {\n    let a = Point { x: 0, y: 0 }\n    let b = Point { x: 3, y: 4 }\n    let mid = midpoint(a, b)\n    let moved = translate(a, 1, 2)\n    if manhattan(a, b) == 7 && mid.x == 1 && mid.y == 2 && moved.x == 1 && moved.y == 2 { 0 } else { 1 }\n}\n\ntest \"manhattan sums absolute coordinate differences\" {\n    let a = Point { x: 0, y: 0 }\n    let b = Point { x: 3, y: -4 }\n    assert manhattan(a, b) == 7\n    assert manhattan(b, a) == 7\n    assert manhattan(a, a) == 0\n}\n\ntest \"translate moves a point\" {\n    let p = Point { x: 2, y: 3 }\n    assert translate(p, 4, -1) == Point { x: 6, y: 2 }\n}\n\ntest \"midpoint averages the coordinates\" {\n    let a = Point { x: -2, y: 4 }\n    let b = Point { x: 4, y: 8 }\n    assert midpoint(a, b) == Point { x: 1, y: 6 }\n}\n"
+}

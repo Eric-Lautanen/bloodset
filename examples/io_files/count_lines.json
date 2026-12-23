@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "count_lines",
+  "title": "Count non-empty lines in a file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines"
+  ],
+  "prompt": "Write `count_lines(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads the file and counts non-empty trimmed lines. Test a multi-line file, a file with blank lines and an empty file under `MemFs`.",
+  "body": "pub fn count_lines(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    let count = 0u64\n    for line in text.split(\"\\n\") {\n        if line.trim().len() > 0 {\n            count += 1\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    provide { std.sys.MemFs } {\n        let n = try {\n            std.sys.write_text(\"/lines.txt\", \"a\\n\\nb\\n\")?\n            count_lines(\"/lines.txt\")?\n        } catch {\n            std.sys.IoError { .. } => 0,\n            std.Malformed { .. } => 0,\n        }\n        if n == 2 { 0 } else { 1 }\n    }\n}\n\ntest \"count_lines ignores blank lines\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/a.txt\", \"one\\n\\n  \\ntwo\\n\")?\n        assert count_lines(\"/a.txt\")? == 2\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        assert count_lines(\"/empty.txt\")? == 0\n    }\n}\n"
+}

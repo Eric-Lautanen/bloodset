@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "base64_urlsafe",
+  "title": "URL-safe base64 alphabet",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "base64",
+    "url"
+  ],
+  "prompt": "Write `to_standard(bytes: [u8]) -> str` and `to_url(bytes: [u8]) -> str` using `std.enc.base64_str` with `.Standard` and `.Url`. Test input whose encoding uses `+` and `/` in the standard alphabet so the URL alphabet differs.",
+  "body": "pub fn to_standard(bytes: [u8]) -> str {\n    std.enc.base64_str(bytes, .Standard)\n}\n\npub fn to_url(bytes: [u8]) -> str {\n    std.enc.base64_str(bytes, .Url)\n}\n\npub fn sample() -> std.bytes.Bytes {\n    let b = std.bytes.Bytes.new()\n    b.push_byte(0xfbu8)\n    b.push_byte(0xffu8)\n    b\n}\n\npub fn main() -> u8 {\n    let b = sample()\n    let std_text = to_standard(b.view_of())\n    let url_text = to_url(b.view_of())\n    if std_text == \"+/8=\" && url_text == \"-_8=\" { 0 } else { 1 }\n}\n\ntest \"standard and url alphabets differ on plus and slash\" {\n    let b = sample()\n    assert to_standard(b.view_of()) == \"+/8=\"\n    assert to_url(b.view_of()) == \"-_8=\"\n}\n\ntest \"alphabets agree on alphanumeric input\" {\n    let bytes: [u8] = \"hello\"\n    assert to_standard(bytes) == \"aGVsbG8=\"\n    assert to_url(bytes) == \"aGVsbG8=\"\n}\n"
+}

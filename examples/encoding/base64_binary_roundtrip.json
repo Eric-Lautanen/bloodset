@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "base64_binary_roundtrip",
+  "title": "Round-trip arbitrary bytes through base64",
+  "difficulty": "intermediate",
+  "tags": [
+    "encoding",
+    "base64",
+    "binary"
+  ],
+  "prompt": "Write `roundtrip(bytes: [u8]) -> Option<Vec<u8>>` that encodes with `std.enc.base64_str` and decodes with `std.enc.base64_decode_vec`, plus `is_identical(a: [u8], b: [u8]) -> bool`. Test binary bytes including zero and high values, and invalid base64 returning `None`.",
+  "body": "pub fn decode_base64(text: str) -> Option<Vec<u8>> {\n    try {\n        .Some(std.enc.base64_decode_vec(std.bytes.of_str(text), .Standard)?)\n    } catch {\n        std.Malformed { .. } => .None,\n    }\n}\n\npub fn roundtrip(bytes: [u8]) -> Option<Vec<u8>> {\n    decode_base64(std.enc.base64_str(bytes, .Standard))\n}\n\npub fn is_identical(a: [u8], b: [u8]) -> bool {\n    if a.len() != b.len() {\n        return false\n    }\n    let i = 0\n    while i < a.len() {\n        if a[i] != b[i] {\n            return false\n        }\n        i += 1\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let b = std.bytes.Bytes.new()\n    b.push_byte(0u8)\n    b.push_byte(255u8)\n    let bad_ok = match decode_base64(\"!!!!\") {\n        .None => true,\n        .Some(_) => false,\n    }\n    if !bad_ok {\n        return 1\n    }\n    match roundtrip(b.view_of()) {\n        .Some(back) => if is_identical(back.view_of(), b.view_of()) { 0 } else { 1 },\n        .None => 1,\n    }\n}\n\ntest \"binary bytes survive base64\" {\n    let b = std.bytes.Bytes.new()\n    b.push_byte(0u8)\n    b.push_byte(1u8)\n    b.push_byte(254u8)\n    b.push_byte(255u8)\n    match roundtrip(b.view_of()) {\n        .Some(back) => assert is_identical(back.view_of(), b.view_of()),\n        .None => assert false,\n    }\n}\n\ntest \"is_identical compares bytes and lengths\" {\n    let a: [u8] = \"abc\"\n    let b: [u8] = \"abc\"\n    let c: [u8] = \"abd\"\n    assert is_identical(a, b)\n    assert !is_identical(a, c)\n    assert !is_identical(a, \"ab\")\n}\n\ntest \"invalid base64 decodes to None\" {\n    assert decode_base64(\"!!!!\") is .None\n    assert decode_base64(\"A\") is .None\n}\n"
+}

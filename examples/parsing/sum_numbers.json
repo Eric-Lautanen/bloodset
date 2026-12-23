@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "sum_numbers",
+  "title": "Sum every integer embedded in text",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "scanner",
+    "numbers"
+  ],
+  "prompt": "Write `sum_numbers(text: str) -> u64` that scans bytes and sums every run of digits, ignoring other characters. Test mixed text, adjacent numbers, no numbers and a trailing number.",
+  "body": "pub fn sum_numbers(text: str) -> u64 {\n    let total = 0u64\n    let current = 0u64\n    let in_number = false\n    let i = 0\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= '0' && b <= '9' {\n            current = current * 10 + (b - '0').to_u64()\n            in_number = true\n        } else if in_number {\n            total += current\n            current = 0\n            in_number = false\n        }\n        i += 1\n    }\n    if in_number {\n        total += current\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if sum_numbers(\"x12 y30 z\") == 42 { 0 } else { 1 }\n}\n\ntest \"sum_numbers adds embedded integers\" {\n    assert sum_numbers(\"x12 y30 z\") == 42\n    assert sum_numbers(\"1,2,3\") == 6\n    assert sum_numbers(\"42\") == 42\n}\n\ntest \"sum_numbers handles text without numbers\" {\n    assert sum_numbers(\"no digits here\") == 0\n    assert sum_numbers(\"\") == 0\n}\n"
+}

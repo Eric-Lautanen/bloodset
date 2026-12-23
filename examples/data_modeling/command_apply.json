@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "command_apply",
+  "title": "Enum commands with payloads",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) enum Command { Add(u64), Sub(u64), Reset }` and `apply(total: u64, cmd: Command) -> u64` that adds, subtracts (saturating at 0) or resets the total. Test each variant and a sequence.",
+  "body": "@derive(Copy, Eq, Show)\npub enum Command {\n    Add(u64),\n    Sub(u64),\n    Reset,\n}\n\npub fn apply(total: u64, cmd: Command) -> u64 {\n    match cmd {\n        Command.Add(n) => total + n,\n        Command.Sub(n) => if n > total { 0 } else { total - n },\n        Command.Reset => 0,\n    }\n}\n\npub fn main() -> u8 {\n    let t = apply(10, Command.Add(5))\n    let t = apply(t, Command.Sub(3))\n    let t = apply(t, Command.Reset)\n    if t == 0 { 0 } else { 1 }\n}\n\ntest \"apply handles each command variant\" {\n    assert apply(10, Command.Add(5)) == 15\n    assert apply(10, Command.Sub(3)) == 7\n    assert apply(10, Command.Reset) == 0\n}\n\ntest \"apply saturates subtraction at zero\" {\n    assert apply(2, Command.Sub(9)) == 0\n    assert apply(0, Command.Sub(1)) == 0\n}\n\ntest \"apply chains commands\" {\n    let t = apply(0, Command.Add(8))\n    let t = apply(t, Command.Sub(2))\n    let t = apply(t, Command.Add(4))\n    assert t == 10\n}\n"
+}

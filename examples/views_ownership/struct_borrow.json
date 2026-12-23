@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "struct_borrow",
+  "title": "Borrow a struct then move it",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "move",
+    "structs"
+  ],
+  "prompt": "Define `User { name: str, age: u64 }` with `name_len(user: User) -> u64` (reads without consuming) and `into_name(move user: User) -> str` (consumes the struct and returns the owned name). Test that a borrow leaves the struct usable before it is moved.",
+  "body": "pub struct User {\n    pub name: str,\n    pub age: u64,\n}\n\npub fn name_len(user: User) -> u64 {\n    user.name.len()\n}\n\npub fn into_name(move user: User) -> str {\n    user.name\n}\n\npub fn main() -> u8 {\n    let u = User { name: \"ada\", age: 36 }\n    let n = name_len(u)\n    let name = into_name(move u)\n    if n == 3 && name == \"ada\" { 0 } else { 1 }\n}\n\ntest \"a read parameter borrows without consuming\" {\n    let u = User { name: \"grace\", age: 85 }\n    assert name_len(u) == 5\n    assert name_len(u) == 5\n    assert u.age == 85\n}\n\ntest \"a move parameter takes ownership\" {\n    let u = User { name: \"ada\", age: 36 }\n    assert into_name(move u) == \"ada\"\n}\n"
+}

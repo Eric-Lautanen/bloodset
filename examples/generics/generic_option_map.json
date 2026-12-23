@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_option_map",
+  "title": "Map over an Option with a closure",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "option",
+    "closures"
+  ],
+  "prompt": "Write `map_opt<T, U>(value: Option<T>, f: |T| -> U) -> Option<U>` that applies `f` to a present value and passes `None` through, plus `unwrap_or<T>(value: Option<T>, fallback: T) -> T`. Test both branches with closures.",
+  "body": "pub fn map_opt<T, U>(value: Option<T>, f: |T| -> U) -> Option<U> {\n    match value {\n        .Some(v) => .Some(f(v)),\n        .None => .None,\n    }\n}\n\npub fn unwrap_or<T>(move value: Option<T>, move fallback: T) -> T {\n    match move value {\n        .Some(v) => v,\n        .None => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    let doubled = map_opt(.Some(21u64), |x: u64| -> u64 { x * 2 })\n    let missing: Option<u64> = map_opt(.None, |x: u64| -> u64 { x * 2 })\n    let present: Option<u64> = .Some(5u64)\n    let zero = 0u64\n    let fallback = unwrap_or(move present, move zero)\n    if doubled == .Some(42u64) && missing is .None && fallback == 5u64 { 0 } else { 1 }\n}\n\ntest \"map_opt applies the closure to present values\" {\n    let text = map_opt(.Some(5u64), |x: u64| -> str { \"n=${x}\" })\n    assert text == .Some(\"n=5\")\n}\n\ntest \"map_opt passes None through\" {\n    let none: Option<u64> = .None\n    let out = map_opt(none, |x: u64| -> u64 { x + 1 })\n    assert out is .None\n}\n\ntest \"unwrap_or returns the value or fallback\" {\n    let present: Option<u64> = .Some(3u64)\n    let fb = 9u64\n    assert unwrap_or(move present, move fb) == 3\n    let absent: Option<u64> = .None\n    let fb2 = 9u64\n    assert unwrap_or(move absent, move fb2) == 9\n}\n"
+}

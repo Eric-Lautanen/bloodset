@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_from_parts",
+  "title": "Build byte buffers from mixed parts",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "builder"
+  ],
+  "prompt": "Write `build_key(prefix: str, id: u64, suffix: str) -> str` that assembles `prefix + id + suffix` in a `std.bytes.Bytes` using `push_str` and `push_u64`, plus `byte_len(text: str) -> u64`. Test the assembled key and its length.",
+  "body": "pub fn build_key(prefix: str, id: u64, suffix: str) -> str {\n    let out = std.bytes.Bytes.new()\n    out.push_str(prefix)\n    out.push_u64(id)\n    out.push_str(suffix)\n    out.to_str() ?? \"\"\n}\n\npub fn byte_len(text: str) -> u64 {\n    let out = std.bytes.Bytes.new()\n    out.push_str(text)\n    out.len()\n}\n\npub fn main() -> u8 {\n    if build_key(\"user:\", 42, \"/profile\") == \"user:42/profile\" && byte_len(\"blood\") == 5 { 0 } else { 1 }\n}\n\ntest \"build_key joins text and numbers\" {\n    assert build_key(\"user:\", 42, \"/profile\") == \"user:42/profile\"\n    assert build_key(\"\", 0, \"\") == \"0\"\n}\n\ntest \"byte_len counts bytes pushed into a builder\" {\n    assert byte_len(\"blood\") == 5\n    assert byte_len(\"\") == 0\n}\n"
+}

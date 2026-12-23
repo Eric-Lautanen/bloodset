@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "stack_struct",
+  "title": "Stack with peek and size",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "stack",
+    "vec"
+  ],
+  "prompt": "Implement `Stack { items: Vec<u64> }` with `new_stack`, `push(mut s, v)`, `pop(mut s) -> Option<u64>`, `peek(s) -> Option<u64>` and `size(s) -> u64`. Test LIFO order, peeking without removal and popping an empty stack.",
+  "body": "pub struct Stack {\n    pub items: Vec<u64>,\n}\n\npub fn new_stack() -> Stack {\n    Stack { items: Vec.new() }\n}\n\npub fn push(mut s: Stack, value: u64) {\n    s.items.push(value)\n}\n\npub fn pop(mut s: Stack) -> Option<u64> {\n    if s.items.len() == 0 {\n        return .None\n    }\n    .Some(s.items.pop() ?? 0u64)\n}\n\npub fn peek(s: Stack) -> Option<u64> {\n    if s.items.len() == 0 {\n        return .None\n    }\n    .Some(s.items[s.items.len() - 1])\n}\n\npub fn size(s: Stack) -> u64 {\n    s.items.len()\n}\n\npub fn main() -> u8 {\n    let s = new_stack()\n    push(mut s, 7)\n    let top = pop(mut s)\n    if top == .Some(7u64) && peek(s) is .None && size(s) == 0 { 0 } else { 1 }\n}\n\ntest \"stack pops in LIFO order\" {\n    let s = new_stack()\n    push(mut s, 1)\n    push(mut s, 2)\n    push(mut s, 3)\n    assert size(s) == 3\n    assert pop(mut s) == .Some(3u64)\n    assert pop(mut s) == .Some(2u64)\n    assert pop(mut s) == .Some(1u64)\n    assert pop(mut s) is .None\n}\n\ntest \"peek does not remove the top\" {\n    let s = new_stack()\n    assert peek(s) is .None\n    push(mut s, 9)\n    assert peek(s) == .Some(9u64)\n    assert peek(s) == .Some(9u64)\n    assert size(s) == 1\n}\n"
+}

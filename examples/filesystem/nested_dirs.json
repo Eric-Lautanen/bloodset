@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "nested_dirs",
+  "title": "Create nested directories under MemFs",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "memfs",
+    "directories"
+  ],
+  "prompt": "Write `ensure_dir(dir: str) needs { std.sys.Fs } fails { std.sys.IoError }` that calls `std.sys.Fs.make_dir_all`, then test under `MemFs` that nested directories exist and can hold files at several depths.",
+  "body": "pub fn ensure_dir(dir: str) needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.Fs.make_dir_all(dir)?\n}\n\npub fn main() -> u8 {\n    provide { std.sys.MemFs } {\n        let ok = try {\n            ensure_dir(\"/a/b/c\")?\n            std.sys.write_text(\"/a/b/c/leaf.txt\", \"x\")?\n            std.sys.Fs.exists(\"/a/b/c/leaf.txt\")?\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n        if ok { 0 } else { 1 }\n    }\n}\n\ntest \"ensure_dir creates every level\" {\n    provide { std.sys.MemFs } {\n        ensure_dir(\"/one/two/three\")?\n        assert std.sys.Fs.exists(\"/one\")?\n        assert std.sys.Fs.exists(\"/one/two\")?\n        assert std.sys.Fs.exists(\"/one/two/three\")?\n        std.sys.write_text(\"/one/two/three/f.txt\", \"ok\")?\n        assert std.sys.Fs.read_text(\"/one/two/three/f.txt\")? == \"ok\"\n    }\n}\n\ntest \"ensure_dir is idempotent\" {\n    provide { std.sys.MemFs } {\n        ensure_dir(\"/same\")?\n        ensure_dir(\"/same\")?\n        assert std.sys.Fs.exists(\"/same\")?\n    }\n}\n"
+}

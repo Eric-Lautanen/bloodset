@@ -55,7 +55,7 @@ drafts are grouped by `(engine, manifest)` and each group gets a single
 
 | field | required | notes |
 |---|---|---|
-| `category` | yes | folder/file name under `dataset/` — use one of the existing 29 (table below) |
+| `category` | yes | folder/file name under `dataset/` — use one of the existing 31 (table in §5) |
 | `slug` | yes | `lower_snake_case`, unique inside the category; `id = "<category>/<slug>"` |
 | `title` | yes | short human title |
 | `difficulty` | yes | `beginner` \| `intermediate` \| `advanced` \| `expert` |
@@ -240,7 +240,7 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31)
+## 5. Categories (31, 223 rows)
 
 | category | focus | rows |
 |---|---|---|

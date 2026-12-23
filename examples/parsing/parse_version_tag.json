@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_version_tag",
+  "title": "Parse a v-prefixed semantic version tag",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "semver",
+    "version"
+  ],
+  "prompt": "Write `parse_version_tag(text: str) -> Option<(u64, u64, u64)>` that accepts `v<major>.<minor>.<patch>` with non-empty decimal parts and rejects anything else. Test valid tags, a missing prefix, missing parts and non-numeric parts.",
+  "body": "priv fn part(text: str) -> Option<u64> {\n    if text.len() == 0 {\n        return .None\n    }\n    try {\n        .Some(std.num.parse_u64(text)?)\n    } catch {\n        std.Malformed { .. } => .None,\n        std.Overflow { .. } => .None,\n    }\n}\n\npub fn parse_version_tag(text: str) -> Option<(u64, u64, u64)> {\n    if !text.starts_with(\"v\") {\n        return .None\n    }\n    let body = text[1..text.len()].clone()\n    let parts = body.split(\".\")\n    if parts.len() != 3 {\n        return .None\n    }\n    let major = match part(parts[0]) {\n        .Some(v) => v,\n        .None => return .None,\n    }\n    let minor = match part(parts[1]) {\n        .Some(v) => v,\n        .None => return .None,\n    }\n    let patch = match part(parts[2]) {\n        .Some(v) => v,\n        .None => return .None,\n    }\n    .Some((major, minor, patch))\n}\n\npub fn main() -> u8 {\n    if parse_version_tag(\"v1.2.3\") == .Some((1u64, 2u64, 3u64)) { 0 } else { 1 }\n}\n\ntest \"parse_version_tag reads the three numbers\" {\n    assert parse_version_tag(\"v1.2.3\") == .Some((1u64, 2u64, 3u64))\n    assert parse_version_tag(\"v0.0.19\") == .Some((0u64, 0u64, 19u64))\n    assert parse_version_tag(\"v10.20.30\") == .Some((10u64, 20u64, 30u64))\n}\n\ntest \"parse_version_tag rejects malformed tags\" {\n    assert parse_version_tag(\"1.2.3\") is .None\n    assert parse_version_tag(\"v1.2\") is .None\n    assert parse_version_tag(\"v1.2.3.4\") is .None\n    assert parse_version_tag(\"v1.x.3\") is .None\n    assert parse_version_tag(\"v1..3\") is .None\n    assert parse_version_tag(\"\") is .None\n}\n"
+}

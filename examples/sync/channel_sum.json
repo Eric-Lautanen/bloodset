@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "channel_sum",
+  "title": "Sum values through a bounded channel",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "channel",
+    "producer-consumer"
+  ],
+  "prompt": "Write `drain_sum(ch: std.sync.Channel<u64>) -> u64` that receives until the channel is empty, and test sending several values, draining them and releasing the channel with `std.sync.Channel.release`. Test a full channel, draining and an empty channel.",
+  "body": "pub fn drain_sum(ch: std.sync.Channel<u64>) -> u64 {\n    let total = 0u64\n    let more = true\n    while more {\n        match ch.try_recv() {\n            .Ok(v) => total += v,\n            .Err(.Empty) => more = false,\n            .Err(.Closed) => more = false,\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ch = std.sync.Channel.new<u64>(4)\n    let _ = ch.try_send(1u64)\n    let _ = ch.try_send(2u64)\n    let total = drain_sum(ch)\n    std.sync.Channel.release(move ch)\n    if total == 3 { 0 } else { 1 }\n}\n\ntest \"drain_sum adds everything queued\" {\n    let ch = std.sync.Channel.new<u64>(4)\n    assert ch.try_send(10u64).is_ok()\n    assert ch.try_send(20u64).is_ok()\n    assert ch.try_send(30u64).is_ok()\n    assert drain_sum(ch) == 60\n    std.sync.Channel.release(move ch)\n}\n\ntest \"drain_sum on an empty channel is zero\" {\n    let ch = std.sync.Channel.new<u64>(1)\n    assert drain_sum(ch) == 0\n    std.sync.Channel.release(move ch)\n}\n"
+}

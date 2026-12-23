@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "join_twice",
+  "title": "Append to a builder without cloning",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "bytes",
+    "loops"
+  ],
+  "prompt": "Write `join_twice(words: Vec<str>, sep: str) -> str` that appends every word twice separated by `sep` using one `std.bytes.Bytes` builder (no per-iteration clones). Test an empty list, one word and several words.",
+  "body": "pub fn join_twice(words: Vec<str>, sep: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0\n    while i < words.len() {\n        if i > 0 {\n            out.push_str(sep)\n        }\n        out.push_str(words[i])\n        out.push_str(sep)\n        out.push_str(words[i])\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"a\", \"b\"]\n    if join_twice(words, \"-\") == \"a-a-b-b\" { 0 } else { 1 }\n}\n\ntest \"join_twice repeats each word\" {\n    let words: Vec<str> = [\"a\", \"b\"]\n    assert join_twice(words, \"-\") == \"a-a-b-b\"\n    let one: Vec<str> = [\"x\"]\n    assert join_twice(one, \",\") == \"x,x\"\n    let none: Vec<str> = []\n    assert join_twice(none, \",\") == \"\"\n}\n"
+}

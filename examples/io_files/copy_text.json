@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "copy_text",
+  "title": "Copy a file between paths",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "copy"
+  ],
+  "prompt": "Write `copy_text(from: str, to: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads `from`, writes the same text to `to` and returns it. Test copying, reading the copy back and copying a missing file.",
+  "body": "pub fn copy_text(from: str, to: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(from)?\n    std.sys.write_text(to, text.clone())?\n    text\n}\n\npub fn main() -> u8 {\n    provide { std.sys.MemFs } {\n        let ok = try {\n            std.sys.write_text(\"/src.txt\", \"payload\")?\n            let copied = copy_text(\"/src.txt\", \"/dst.txt\")?\n            copied == \"payload\" && std.sys.Fs.read_text(\"/dst.txt\")? == \"payload\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        if ok { 0 } else { 1 }\n    }\n}\n\ntest \"copy_text duplicates the contents\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/src.txt\", \"hello\")?\n        assert copy_text(\"/src.txt\", \"/dst.txt\")? == \"hello\"\n        assert std.sys.Fs.read_text(\"/dst.txt\")? == \"hello\"\n        assert std.sys.Fs.read_text(\"/src.txt\")? == \"hello\"\n    }\n}\n\ntest \"copy_text fails for a missing source\" {\n    provide { std.sys.MemFs } {\n        let missing = try {\n            let _ = copy_text(\"/missing.txt\", \"/dst.txt\")?\n            false\n        } catch {\n            std.sys.IoError { .. } => true,\n            std.Malformed { .. } => false,\n        }\n        assert missing\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "hex_decode_bytes",
+  "title": "Decode hex into raw bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hex",
+    "bytes"
+  ],
+  "prompt": "Write `decode_hex(text: str) -> Vec<u8> fails { std.Malformed }` using `std.enc.hex_decode_vec` and `hex_len(text: str) -> u64` that reports how many bytes the text decodes to. Test valid hex, empty input and invalid hex.",
+  "body": "pub fn decode_hex(text: str) -> Vec<u8> fails { std.Malformed } {\n    std.enc.hex_decode_vec(text)?\n}\n\npub fn hex_len(text: str) -> u64 {\n    let bytes: Option<Vec<u8>> = try {\n        .Some(decode_hex(text)?)\n    } catch {\n        std.Malformed { .. } => .None,\n    }\n    match bytes {\n        .Some(v) => v.len(),\n        .None => 0,\n    }\n}\n\npub fn main() -> u8 {\n    if hex_len(\"6869\") == 2 && hex_len(\"zz\") == 0 { 0 } else { 1 }\n}\n\ntest \"decode_hex returns the original bytes\" {\n    let bytes = decode_hex(\"626c6f6f64\")?\n    assert bytes.len() == 5\n    assert bytes[0] == 98u8 && bytes[4] == 100u8\n    assert decode_hex(\"\")?.len() == 0\n}\n\ntest \"hex_len reports decoded length and zero for bad hex\" {\n    assert hex_len(\"6869\") == 2\n    assert hex_len(\"\") == 0\n    assert hex_len(\"zz\") == 0\n    assert hex_len(\"abc\") == 0\n}\n"
+}

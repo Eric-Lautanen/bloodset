@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "graph_adjacency",
+  "title": "Adjacency lists with a Map",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "graph",
+    "map"
+  ],
+  "prompt": "Implement a directed graph as `Map<u64, Vec<u64>>`: `add_edge(mut g, from, to)` (deduplicating), `neighbors(g, node) -> Vec<u64>` and `has_edge(g, from, to) -> bool`. Test adding edges, duplicate edges, neighbors and missing nodes.",
+  "body": "pub fn add_edge(mut g: Map<u64, Vec<u64>>, from: u64, to: u64) {\n    let list = g.lookup(from) ?? Vec.new<u64>()\n    if !has_edge(g, from, to) {\n        list.push(to)\n    }\n    g.insert(from, list)\n}\n\npub fn has_edge(g: Map<u64, Vec<u64>>, from: u64, to: u64) -> bool {\n    let list = g.lookup(from) ?? Vec.new<u64>()\n    let i = 0\n    while i < list.len() {\n        if list[i] == to {\n            return true\n        }\n        i += 1\n    }\n    false\n}\n\npub fn neighbors(g: Map<u64, Vec<u64>>, node: u64) -> Vec<u64> {\n    g.lookup(node) ?? Vec.new<u64>()\n}\n\npub fn main() -> u8 {\n    let g: Map<u64, Vec<u64>> = Map.new()\n    add_edge(mut g, 1, 2)\n    add_edge(mut g, 1, 3)\n    add_edge(mut g, 1, 2)\n    if neighbors(g, 1).len() == 2 && has_edge(g, 1, 3) && !has_edge(g, 2, 1) { 0 } else { 1 }\n}\n\ntest \"edges are stored once per source\" {\n    let g: Map<u64, Vec<u64>> = Map.new()\n    add_edge(mut g, 1, 2)\n    add_edge(mut g, 1, 2)\n    add_edge(mut g, 1, 3)\n    let list = neighbors(g, 1)\n    assert list.len() == 2\n    assert list[0] == 2 && list[1] == 3\n    assert has_edge(g, 1, 2)\n    assert !has_edge(g, 1, 9)\n}\n\ntest \"missing nodes have no neighbors\" {\n    let g: Map<u64, Vec<u64>> = Map.new()\n    add_edge(mut g, 1, 2)\n    assert neighbors(g, 42).len() == 0\n    assert !has_edge(g, 42, 1)\n}\n"
+}

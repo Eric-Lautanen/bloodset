@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "hex_dump",
+  "title": "Format bytes as a spaced hex dump",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hex",
+    "formatting"
+  ],
+  "prompt": "Write `hex_dump(text: str) -> str` that renders each byte of `text` as two lowercase hex digits separated by single spaces (for example `\"ab\"` becomes `\"61 62\"`). Test empty input, one byte and multi-byte text.",
+  "body": "pub fn hex_dump(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0\n    while i < text.len() {\n        if i > 0 {\n            out.push_byte(' ')\n        }\n        let pair = std.enc.hex_str(text[i..i + 1])\n        out.push_str(pair)\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if hex_dump(\"ab\") == \"61 62\" { 0 } else { 1 }\n}\n\ntest \"hex_dump separates byte pairs\" {\n    assert hex_dump(\"ab\") == \"61 62\"\n    assert hex_dump(\"A\") == \"41\"\n    assert hex_dump(\"\") == \"\"\n}\n\ntest \"hex_dump renders newlines and punctuation\" {\n    assert hex_dump(\"\\n\") == \"0a\"\n    assert hex_dump(\"!\") == \"21\"\n}\n"
+}

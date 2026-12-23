@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "binary_tree",
+  "title": "Recursive binary tree sums and depth",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursive-enum",
+    "trees"
+  ],
+  "prompt": "Define `enum Tree { Leaf, Node { value: u64, left: Tree, right: Tree } }` with `tree_sum(t: Tree) -> u64` and `tree_depth(t: Tree) -> u64`. Test leaves, a balanced tree and a deep one-sided tree.",
+  "body": "pub enum Tree {\n    Leaf,\n    Node { value: u64, left: Tree, right: Tree },\n}\n\npub fn tree_sum(t: Tree) -> u64 {\n    match t {\n        Tree.Leaf => 0,\n        Tree.Node { value, left, right } => value + tree_sum(left) + tree_sum(right),\n    }\n}\n\npub fn tree_depth(t: Tree) -> u64 {\n    match t {\n        Tree.Leaf => 0,\n        Tree.Node { left, right, .. } => {\n            let l = tree_depth(left)\n            let r = tree_depth(right)\n            1 + if l > r { l } else { r }\n        },\n    }\n}\n\npub fn main() -> u8 {\n    let t = Tree.Node {\n        value: 1,\n        left: Tree.Node { value: 2, left: Tree.Leaf, right: Tree.Leaf },\n        right: Tree.Leaf,\n    }\n    if tree_sum(t) == 3 && tree_depth(t) == 2 { 0 } else { 1 }\n}\n\ntest \"tree_sum adds every node\" {\n    let t = Tree.Node {\n        value: 1,\n        left: Tree.Node { value: 2, left: Tree.Leaf, right: Tree.Leaf },\n        right: Tree.Node { value: 3, left: Tree.Leaf, right: Tree.Leaf },\n    }\n    assert tree_sum(t) == 6\n    assert tree_sum(Tree.Leaf) == 0\n}\n\ntest \"tree_depth finds the longest path\" {\n    let balanced = Tree.Node {\n        value: 1,\n        left: Tree.Node { value: 2, left: Tree.Leaf, right: Tree.Leaf },\n        right: Tree.Node { value: 3, left: Tree.Leaf, right: Tree.Leaf },\n    }\n    assert tree_depth(balanced) == 2\n    let chain = Tree.Node {\n        value: 1,\n        left: Tree.Node { value: 2, left: Tree.Node { value: 3, left: Tree.Leaf, right: Tree.Leaf }, right: Tree.Leaf },\n        right: Tree.Leaf,\n    }\n    assert tree_depth(chain) == 3\n    assert tree_depth(Tree.Leaf) == 0\n}\n"
+}

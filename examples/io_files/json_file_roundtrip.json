@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "json_file_roundtrip",
+  "title": "Persist a JSON struct through the filesystem",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "json",
+    "memfs"
+  ],
+  "prompt": "Define `@derive(std.Json, Eq) struct Settings { theme: str, font_size: u64 }` with `save_settings(path, s)` and `load_settings(path) -> Option<Settings>` using `std.json.encode`/`decode` and `std.sys.Fs`. Test saving and loading under `MemFs` and loading a missing file.",
+  "body": "@derive(std.Json, Eq)\npub struct Settings {\n    pub theme: str,\n    pub font_size: u64,\n}\n\npub fn save_settings(path: str, s: Settings) needs { std.sys.Fs } fails { std.sys.IoError } {\n    std.sys.write_text(path, std.json.encode(s))?\n}\n\npub fn load_settings(path: str) -> Option<Settings> needs { std.sys.Fs } {\n    let text: Option<str> = try {\n        .Some(std.sys.Fs.read_text(path)?)\n    } catch {\n        std.sys.IoError { .. } => .None,\n        std.Malformed { .. } => .None,\n    }\n    match text {\n        .Some(raw) => try {\n            .Some(std.json.decode<Settings>(raw)?)\n        } catch {\n            std.json.Bad { .. } => .None,\n        },\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    provide { std.sys.MemFs } {\n        let s = Settings { theme: \"dark\", font_size: 14 }\n        let ok = try {\n            save_settings(\"/settings.json\", s)?\n            load_settings(\"/settings.json\") == .Some(s)\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n        if ok { 0 } else { 1 }\n    }\n}\n\ntest \"settings survive a JSON file round-trip\" {\n    provide { std.sys.MemFs } {\n        let s = Settings { theme: \"dark\", font_size: 14 }\n        save_settings(\"/settings.json\", s)?\n        assert load_settings(\"/settings.json\") == .Some(s)\n    }\n}\n\ntest \"load_settings returns None for missing or broken files\" {\n    provide { std.sys.MemFs } {\n        assert load_settings(\"/missing.json\") is .None\n        std.sys.write_text(\"/broken.json\", \"not json\")?\n        assert load_settings(\"/broken.json\") is .None\n    }\n}\n"
+}

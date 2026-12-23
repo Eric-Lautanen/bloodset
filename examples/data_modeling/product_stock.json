@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "product_stock",
+  "title": "Struct with mutating stock operations",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "methods"
+  ],
+  "prompt": "Define `Product { name: str, price_cents: u64, stock: u64 }` with `restock(mut p, amount)`, `sell(mut p, amount) -> bool` (refusing to go negative) and `inventory_value(p) -> u64`. Test restocking, selling within stock, selling more than stock and the total value.",
+  "body": "pub struct Product {\n    pub name: str,\n    pub price_cents: u64,\n    pub stock: u64,\n}\n\npub fn restock(mut p: Product, amount: u64) {\n    p.stock += amount\n}\n\npub fn sell(mut p: Product, amount: u64) -> bool {\n    if amount > p.stock {\n        return false\n    }\n    p.stock -= amount\n    true\n}\n\npub fn inventory_value(p: Product) -> u64 {\n    p.stock * p.price_cents\n}\n\npub fn main() -> u8 {\n    let p = Product { name: \"pen\", price_cents: 250, stock: 4 }\n    restock(mut p, 2)\n    let sold = sell(mut p, 3)\n    if sold && p.stock == 3 && inventory_value(p) == 750 { 0 } else { 1 }\n}\n\ntest \"restock and sell adjust the stock\" {\n    let p = Product { name: \"pen\", price_cents: 250, stock: 4 }\n    restock(mut p, 2)\n    assert p.stock == 6\n    assert sell(mut p, 3)\n    assert p.stock == 3\n}\n\ntest \"sell refuses to oversell\" {\n    let p = Product { name: \"pen\", price_cents: 250, stock: 2 }\n    assert !sell(mut p, 5)\n    assert p.stock == 2\n    assert sell(mut p, 2)\n    assert p.stock == 0\n}\n\ntest \"inventory_value multiplies stock by price\" {\n    let p = Product { name: \"mug\", price_cents: 900, stock: 3 }\n    assert inventory_value(p) == 2700\n}\n"
+}

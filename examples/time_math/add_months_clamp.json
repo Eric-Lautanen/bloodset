@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "add_months_clamp",
+  "title": "Add months to a date with end-of-month clamping",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "dates",
+    "std.time"
+  ],
+  "prompt": "Write `add_months_iso(date: str, months: i64) -> str fails { std.Malformed }` using `std.time.parse_date`, `std.time.add_months` and `std.time.format_date`. Test clamping to February 28/29, year rollover and negative months.",
+  "body": "pub fn add_months_iso(date: str, months: i64) -> str fails { std.Malformed } {\n    let d = std.time.parse_date(date)?\n    std.time.format_date(std.time.add_months(d, months))\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        add_months_iso(\"2024-01-31\", 1)? == \"2024-02-29\"\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0 } else { 1 }\n}\n\ntest \"add_months clamps to the end of shorter months\" {\n    assert add_months_iso(\"2024-01-31\", 1)? == \"2024-02-29\"\n    assert add_months_iso(\"2023-01-31\", 1)? == \"2023-02-28\"\n    assert add_months_iso(\"2024-03-31\", 1)? == \"2024-04-30\"\n}\n\ntest \"add_months rolls over years\" {\n    assert add_months_iso(\"2024-11-15\", 3)? == \"2025-02-15\"\n    assert add_months_iso(\"2024-01-15\", 12)? == \"2025-01-15\"\n}\n\ntest \"add_months handles negative offsets\" {\n    assert add_months_iso(\"2024-03-31\", -1)? == \"2024-02-29\"\n    assert add_months_iso(\"2024-01-15\", -1)? == \"2023-12-15\"\n}\n"
+}

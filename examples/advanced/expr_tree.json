@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "expr_tree",
+  "title": "Evaluate an expression tree",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursive-enum",
+    "eval"
+  ],
+  "prompt": "Define a recursive enum `Expr { Num(i64), Add { left: Expr, right: Expr }, Mul { left: Expr, right: Expr } }` and `eval(e: Expr) -> i64`. Test a literal, nested arithmetic and a tree with negative numbers.",
+  "body": "pub enum Expr {\n    Num(i64),\n    Add { left: Expr, right: Expr },\n    Mul { left: Expr, right: Expr },\n}\n\npub fn eval(e: Expr) -> i64 {\n    match e {\n        Expr.Num(v) => v,\n        Expr.Add { left, right } => eval(left) + eval(right),\n        Expr.Mul { left, right } => eval(left) * eval(right),\n    }\n}\n\npub fn main() -> u8 {\n    let e = Expr.Add {\n        left: Expr.Num(2),\n        right: Expr.Mul { left: Expr.Num(3), right: Expr.Num(4) },\n    }\n    if eval(e) == 14 { 0 } else { 1 }\n}\n\ntest \"eval computes nested arithmetic\" {\n    let e = Expr.Add {\n        left: Expr.Num(2),\n        right: Expr.Mul { left: Expr.Num(3), right: Expr.Num(4) },\n    }\n    assert eval(e) == 14\n}\n\ntest \"eval handles literals and negatives\" {\n    assert eval(Expr.Num(7)) == 7\n    let e = Expr.Mul { left: Expr.Num(-2), right: Expr.Num(5) }\n    assert eval(e) == -10\n}\n"
+}

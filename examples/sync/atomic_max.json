@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_max",
+  "title": "Atomic maximum with compare-and-swap",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomic",
+    "cas"
+  ],
+  "prompt": "Write `raise_max(a: std.sync.Atomic<u64>, value: u64)` that atomically raises the stored value to `value` using a `compare_exchange` loop, and `current(a) -> u64`. Test raising, ignoring smaller values and repeated calls.",
+  "body": "pub fn raise_max(a: std.sync.Atomic<u64>, value: u64) {\n    let done = false\n    while !done {\n        let cur = a.load(.SeqCst)\n        if value <= cur {\n            return\n        }\n        let (_, ok) = a.compare_exchange(cur, value, .SeqCst, .SeqCst)\n        done = ok\n    }\n}\n\npub fn current(a: std.sync.Atomic<u64>) -> u64 {\n    a.load(.SeqCst)\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(0u64)\n    raise_max(a, 5u64)\n    raise_max(a, 3u64)\n    if current(a) == 5u64 { 0 } else { 1 }\n}\n\ntest \"raise_max keeps the largest value\" {\n    let a = std.sync.Atomic.new(0u64)\n    raise_max(a, 4u64)\n    raise_max(a, 9u64)\n    raise_max(a, 2u64)\n    assert current(a) == 9u64\n}\n\ntest \"raise_max leaves the value when it is already larger\" {\n    let a = std.sync.Atomic.new(10u64)\n    raise_max(a, 10u64)\n    assert current(a) == 10u64\n    raise_max(a, 11u64)\n    assert current(a) == 11u64\n}\n"
+}

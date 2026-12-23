@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "shape_areas",
+  "title": "Enum variants with named fields",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) enum Shape { Circle { radius: u64 }, Rect { width: u64, height: u64 } }` with `area(s) -> u64` (integer approximation `3 * r * r`) and `perimeter(s) -> u64`. Test both variants and equality.",
+  "body": "@derive(Copy, Eq, Show)\npub enum Shape {\n    Circle { radius: u64 },\n    Rect { width: u64, height: u64 },\n}\n\npub fn area(s: Shape) -> u64 {\n    match s {\n        Shape.Circle { radius } => 3u64 * radius * radius,\n        Shape.Rect { width, height } => width * height,\n    }\n}\n\npub fn perimeter(s: Shape) -> u64 {\n    match s {\n        Shape.Circle { radius } => 6u64 * radius,\n        Shape.Rect { width, height } => 2u64 * (width + height),\n    }\n}\n\npub fn main() -> u8 {\n    let c = Shape.Circle { radius: 2 }\n    let r = Shape.Rect { width: 3, height: 4 }\n    if area(c) == 12 && area(r) == 12 && perimeter(r) == 14 { 0 } else { 1 }\n}\n\ntest \"area handles circles and rectangles\" {\n    assert area(Shape.Circle { radius: 2 }) == 12\n    assert area(Shape.Rect { width: 3, height: 4 }) == 12\n    assert area(Shape.Rect { width: 0, height: 9 }) == 0\n}\n\ntest \"perimeter handles circles and rectangles\" {\n    assert perimeter(Shape.Circle { radius: 5 }) == 30\n    assert perimeter(Shape.Rect { width: 3, height: 4 }) == 14\n}\n\ntest \"shapes compare by value\" {\n    assert Shape.Circle { radius: 1 } == Shape.Circle { radius: 1 }\n    assert Shape.Rect { width: 1, height: 2 } != Shape.Rect { width: 2, height: 1 }\n}\n"
+}

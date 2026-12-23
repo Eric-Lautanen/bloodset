@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "nested_server",
+  "title": "Nested structs for configuration",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "nested"
+  ],
+  "prompt": "Define `Limits { max_conns: u64, max_body: u64 }` and `Server { port: u64, limits: Limits }` with `Server.tight() -> Server` and `Server.total_capacity() -> u64`. Test nested field access and struct-update on the inner struct.",
+  "body": "@derive(Copy, Eq, Show)\npub struct Limits {\n    pub max_conns: u64,\n    pub max_body: u64,\n}\n\n@derive(Copy, Eq, Show)\npub struct Server {\n    pub port: u64,\n    pub limits: Limits,\n}\n\npub fn Server.tight(port: u64) -> Server {\n    Server { port: port, limits: Limits { max_conns: 8, max_body: 1024 } }\n}\n\npub fn Server.with_max_body(s: Server, bytes: u64) -> Server {\n    Server { limits: Limits { max_body: bytes, ..s.limits }, ..s }\n}\n\npub fn Server.total_capacity(s: Server) -> u64 {\n    s.limits.max_conns * s.limits.max_body\n}\n\npub fn main() -> u8 {\n    let s = Server.tight(8080).with_max_body(2048)\n    if s.port == 8080 && s.limits.max_body == 2048 && Server.total_capacity(s) == 16384 { 0 } else { 1 }\n}\n\ntest \"tight builds a server with small limits\" {\n    let s = Server.tight(3000)\n    assert s.port == 3000\n    assert s.limits.max_conns == 8 && s.limits.max_body == 1024\n}\n\ntest \"with_max_body updates only the inner field\" {\n    let s = Server.tight(3000)\n    let bigger = s.with_max_body(4096)\n    assert bigger.limits.max_body == 4096\n    assert bigger.limits.max_conns == 8 && bigger.port == 3000\n    assert s.limits.max_body == 1024\n}\n\ntest \"total_capacity multiplies connections by body size\" {\n    let s = Server.tight(3000)\n    assert Server.total_capacity(s) == 8192\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "safe_head",
+  "title": "Slice a string view safely",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "slices",
+    "strings"
+  ],
+  "prompt": "Write `head(text: str, n: u64) -> str` returning the first `n` bytes as an owned copy (clamped to the length) and `tail(text: str, n: u64) -> str` returning the last `n` bytes. Test short, exact, oversized and zero counts.",
+  "body": "pub fn head(text: str, n: u64) -> str {\n    let take = if n < text.len() { n } else { text.len() }\n    text[0..take].clone()\n}\n\npub fn tail(text: str, n: u64) -> str {\n    let take = if n < text.len() { n } else { text.len() }\n    text[text.len() - take..text.len()].clone()\n}\n\npub fn main() -> u8 {\n    if head(\"blood\", 3) == \"blo\" && tail(\"blood\", 2) == \"od\" { 0 } else { 1 }\n}\n\ntest \"head keeps the leading bytes\" {\n    assert head(\"blood\", 3) == \"blo\"\n    assert head(\"blood\", 0) == \"\"\n    assert head(\"blood\", 99) == \"blood\"\n}\n\ntest \"tail keeps the trailing bytes\" {\n    assert tail(\"blood\", 2) == \"od\"\n    assert tail(\"blood\", 0) == \"\"\n    assert tail(\"blood\", 99) == \"blood\"\n}\n"
+}

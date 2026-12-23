@@ -1,0 +1,15 @@
+{
+  "category": "filesystem",
+  "slug": "temp_dir_native",
+  "title": "Native temporary directory round-trip",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "native",
+    "tempdir"
+  ],
+  "prompt": "Using the native engine (`ffi: Ffi {}` manifest), write a test that creates a `std.r#test.TempDir`, writes a file with `std.sys.write_text`, reads it back with `std.sys.Fs.read_text`, checks the contents and cleans up with `defer std.r#test.TempDir.close_quiet`.",
+  "body": "pub fn main() -> u8 {\n    0\n}\n\ntest \"a temp dir holds real files and is cleaned up\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_fs\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let path = std.path.join(std.r#test.TempDir.path(dir), \"hello.txt\")\n        std.sys.write_text(path, \"native file\")?\n        assert std.sys.Fs.read_text(path)? == \"native file\"\n        assert std.sys.Fs.exists(path)?\n    }\n}\n",
+  "manifest": "ffi: Ffi {}",
+  "engine": "native"
+}

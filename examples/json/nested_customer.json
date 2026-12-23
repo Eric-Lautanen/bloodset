@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "nested_customer",
+  "title": "Nested JSON structs with arrays",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "nested",
+    "std.Json"
+  ],
+  "prompt": "Define `@derive(std.Json) struct Address { city: str, zip: str }` and `@derive(std.Json) struct Customer { name: str, address: Address, tags: Vec<str> }`, then `decode_customer(text: str) -> Option<Customer>`. Test a full document, missing nested fields and an empty tag list.",
+  "body": "@derive(std.Json)\npub struct Address {\n    pub city: str,\n    pub zip: str,\n}\n\n@derive(std.Json)\npub struct Customer {\n    pub name: str,\n    pub address: Address,\n    pub tags: Vec<str>,\n}\n\npub fn decode_customer(text: str) -> Option<Customer> {\n    try {\n        .Some(std.json.decode<Customer>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let doc = \"{\\\"name\\\":\\\"ada\\\",\\\"address\\\":{\\\"city\\\":\\\"London\\\",\\\"zip\\\":\\\"N1\\\"},\\\"tags\\\":[\\\"vip\\\"]}\"\n    match decode_customer(doc) {\n        .Some(c) => if c.address.city == \"London\" && c.tags.len() == 1 { 0 } else { 1 },\n        .None => 1,\n    }\n}\n\ntest \"decode_customer reads nested objects and arrays\" {\n    let doc = \"{\\\"name\\\":\\\"ada\\\",\\\"address\\\":{\\\"city\\\":\\\"London\\\",\\\"zip\\\":\\\"N1\\\"},\\\"tags\\\":[\\\"vip\\\",\\\"beta\\\"]}\"\n    match decode_customer(doc) {\n        .Some(c) => {\n            assert c.name == \"ada\"\n            assert c.address.city == \"London\" && c.address.zip == \"N1\"\n            assert c.tags.len() == 2 && c.tags[1] == \"beta\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"decode_customer accepts an empty tag list\" {\n    let doc = \"{\\\"name\\\":\\\"grace\\\",\\\"address\\\":{\\\"city\\\":\\\"NYC\\\",\\\"zip\\\":\\\"10001\\\"},\\\"tags\\\":[]}\"\n    match decode_customer(doc) {\n        .Some(c) => assert c.tags.len() == 0,\n        .None => assert false,\n    }\n}\n\ntest \"decode_customer rejects incomplete documents\" {\n    assert decode_customer(\"{\\\"name\\\":\\\"ada\\\"}\") is .None\n    assert decode_customer(\"{\\\"name\\\":\\\"ada\\\",\\\"address\\\":{\\\"city\\\":\\\"London\\\"},\\\"tags\\\":[]}\") is .None\n}\n"
+}

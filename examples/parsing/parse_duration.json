@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_duration",
+  "title": "Parse compact durations like 1h30m",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "time",
+    "units"
+  ],
+  "prompt": "Write `parse_duration(text: str) -> Option<u64>` that parses a non-empty sequence of `<digits><unit>` where unit is `s`, `m` or `h`, returning seconds, or `None` on malformed input. Test hours and minutes, seconds only, bare digits and bad units.",
+  "body": "pub fn parse_duration(text: str) -> Option<u64> {\n    if text.len() == 0 {\n        return .None\n    }\n    let total = 0u64\n    let current = 0u64\n    let has_digits = false\n    let i = 0\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= '0' && b <= '9' {\n            current = current * 10 + (b - '0').to_u64()\n            has_digits = true\n        } else {\n            let unit = match b {\n                's' => 1u64,\n                'm' => 60u64,\n                'h' => 3600u64,\n                _ => return .None,\n            }\n            if !has_digits {\n                return .None\n            }\n            total += current * unit\n            current = 0\n            has_digits = false\n        }\n        i += 1\n    }\n    if has_digits {\n        return .None\n    }\n    .Some(total)\n}\n\npub fn main() -> u8 {\n    if parse_duration(\"1h30m\") == .Some(5400u64) { 0 } else { 1 }\n}\n\ntest \"parse_duration adds mixed units\" {\n    assert parse_duration(\"1h30m\") == .Some(5400u64)\n    assert parse_duration(\"2h\") == .Some(7200u64)\n    assert parse_duration(\"45s\") == .Some(45u64)\n    assert parse_duration(\"1m30s\") == .Some(90u64)\n}\n\ntest \"parse_duration rejects malformed input\" {\n    assert parse_duration(\"\") is .None\n    assert parse_duration(\"10\") is .None\n    assert parse_duration(\"h\") is .None\n    assert parse_duration(\"5x\") is .None\n    assert parse_duration(\"1h30\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "days_between",
+  "title": "Days between two ISO dates",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "dates",
+    "std.time"
+  ],
+  "prompt": "Write `days_between(a: str, b: str) -> i64 fails { std.Malformed }` that parses two `YYYY-MM-DD` dates with `std.time.parse_date` and returns `days_from_civil(b) - days_from_civil(a)`. Test same day, a positive span, a negative span and an invalid date.",
+  "body": "pub fn days_between(a: str, b: str) -> i64 fails { std.Malformed } {\n    let da = std.time.parse_date(a)?\n    let db = std.time.parse_date(b)?\n    std.time.days_from_civil(db) - std.time.days_from_civil(da)\n}\n\npub fn main() -> u8 {\n    let ok: bool = try {\n        days_between(\"2024-01-01\", \"2024-03-01\")? == 60\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0 } else { 1 }\n}\n\ntest \"days_between counts calendar days\" {\n    assert days_between(\"2024-01-01\", \"2024-01-01\")? == 0\n    assert days_between(\"2024-01-01\", \"2024-01-31\")? == 30\n    assert days_between(\"2024-01-01\", \"2024-03-01\")? == 60\n    assert days_between(\"2023-12-31\", \"2024-01-01\")? == 1\n}\n\ntest \"days_between is negative when the end is earlier\" {\n    assert days_between(\"2024-03-01\", \"2024-01-01\")? == -60\n}\n\ntest \"days_between rejects invalid dates\" {\n    let bad: bool = try {\n        let _ = days_between(\"2023-02-29\", \"2024-01-01\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert bad\n}\n"
+}

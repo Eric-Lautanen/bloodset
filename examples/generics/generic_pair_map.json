@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_pair_map",
+  "title": "Generic Pair struct with a mapping function",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "structs",
+    "closures"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) struct Pair<A, B> { first: A, second: B }` with `Pair.new`, `map_first<A, B, C>(p, f)` and `map_second<A, B, C>(p, f)`. Test mapping each side and keeping the other intact.",
+  "body": "@derive(Copy, Eq, Show)\npub struct Pair<A, B> {\n    pub first: A,\n    pub second: B,\n}\n\npub fn Pair.new<A, B>(move first: A, move second: B) -> Pair<A, B> {\n    Pair { first: first, second: second }\n}\n\npub fn map_first<A, B, C>(move p: Pair<A, B>, f: |A| -> C) -> Pair<C, B> {\n    Pair { first: f(p.first), second: p.second }\n}\n\npub fn map_second<A, B, C>(move p: Pair<A, B>, f: |B| -> C) -> Pair<A, C> {\n    Pair { first: p.first, second: f(p.second) }\n}\n\npub fn main() -> u8 {\n    let a = 2u64\n    let b = 3u64\n    let p = Pair.new(move a, move b)\n    let q = map_first(move p, |x: u64| -> u64 { x * 10 })\n    let r = map_second(move q, |y: u64| -> str { \"y=${y}\" })\n    if r.first == 20u64 && r.second == \"y=3\" { 0 } else { 1 }\n}\n\ntest \"map_first changes only the first value\" {\n    let n = 2u64\n    let s = \"two\"\n    let p = Pair.new(move n, move s)\n    let q = map_first(move p, |x: u64| -> u64 { x + 1 })\n    assert q.first == 3u64 && q.second == \"two\"\n}\n\ntest \"map_second changes only the second value\" {\n    let s = \"n\"\n    let n = 4u64\n    let p = Pair.new(move s, move n)\n    let q = map_second(move p, |x: u64| -> u64 { x * x })\n    assert q.first == \"n\" && q.second == 16u64\n}\n\ntest \"Pair.new keeps field order\" {\n    let n = 1u64\n    let flag = true\n    let p = Pair.new(move n, move flag)\n    assert p.first == 1u64 && p.second\n}\n"
+}

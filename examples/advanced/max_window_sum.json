@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "max_window_sum",
+  "title": "Maximum sum of a fixed-size window",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "sliding-window",
+    "vec"
+  ],
+  "prompt": "Write `max_window_sum(xs: Vec<u64>, k: u64) -> Option<u64>` returning the largest sum of any `k` consecutive elements, or `None` when `k == 0` or `k > xs.len()`. Test a mixed vector, `k == 1`, `k == len` and invalid `k`.",
+  "body": "pub fn max_window_sum(xs: Vec<u64>, k: u64) -> Option<u64> {\n    if k == 0 || k > xs.len() {\n        return .None\n    }\n    let sum = 0u64\n    let i = 0\n    while i < k {\n        sum += xs[i]\n        i += 1\n    }\n    let best = sum\n    let j = k\n    while j < xs.len() {\n        sum = sum + xs[j] - xs[j - k]\n        if sum > best {\n            best = sum\n        }\n        j += 1\n    }\n    .Some(best)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2, 1, 5, 1, 3, 2]\n    if max_window_sum(xs, 3) == .Some(9u64) { 0 } else { 1 }\n}\n\ntest \"max_window_sum finds the best window\" {\n    let xs: Vec<u64> = [2, 1, 5, 1, 3, 2]\n    assert max_window_sum(xs, 3) == .Some(9u64)\n    let again: Vec<u64> = [2, 1, 5, 1, 3, 2]\n    assert max_window_sum(again, 1) == .Some(5u64)\n    let whole: Vec<u64> = [2, 1, 5]\n    assert max_window_sum(whole, 3) == .Some(8u64)\n}\n\ntest \"max_window_sum rejects invalid window sizes\" {\n    let xs: Vec<u64> = [1, 2]\n    assert max_window_sum(xs, 0) is .None\n    let more: Vec<u64> = [1, 2]\n    assert max_window_sum(more, 3) is .None\n    let empty: Vec<u64> = []\n    assert max_window_sum(empty, 1) is .None\n}\n"
+}

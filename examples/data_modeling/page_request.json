@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "page_request",
+  "title": "Pagination struct with struct-update helpers",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "update-syntax"
+  ],
+  "prompt": "Define `Page { size: u64, offset: u64, descending: bool }` with `first_page()`, `with_size(p, n)` and `next_page(p)` using struct-update syntax. Test that helpers copy the other fields and that the original is unchanged.",
+  "body": "@derive(Copy, Eq)\npub struct Page {\n    pub size: u64,\n    pub offset: u64,\n    pub descending: bool,\n}\n\npub fn first_page() -> Page {\n    Page { size: 20, offset: 0, descending: false }\n}\n\npub fn Page.with_size(p: Page, n: u64) -> Page {\n    Page { size: n, ..p }\n}\n\npub fn Page.next_page(p: Page) -> Page {\n    Page { offset: p.offset + p.size, ..p }\n}\n\npub fn main() -> u8 {\n    let p = first_page().with_size(10)\n    let next = p.next_page()\n    if next.offset == 10 && next.size == 10 && !next.descending { 0 } else { 1 }\n}\n\ntest \"with_size keeps the other fields\" {\n    let p = first_page()\n    let tuned = p.with_size(50)\n    assert tuned.size == 50\n    assert tuned.offset == 0 && !tuned.descending\n    assert p.size == 20\n}\n\ntest \"next_page advances the offset by the size\" {\n    let p = Page { size: 25, offset: 50, descending: true }\n    let next = p.next_page()\n    assert next.offset == 75\n    assert next.size == 25 && next.descending\n}\n"
+}

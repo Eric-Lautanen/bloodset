@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "format_duration",
+  "title": "Format seconds as hours, minutes, seconds",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "formatting",
+    "integers"
+  ],
+  "prompt": "Write `format_duration(seconds: u64) -> str` that renders whole seconds as `\"<h>h <m>m <s>s\"` omitting zero leading units (for example 3661 becomes `\"1h 1m 1s\"`, 65 becomes `\"1m 5s\"`, 9 becomes `\"9s\"`, 0 becomes `\"0s\"`). Test each case.",
+  "body": "pub fn format_duration(seconds: u64) -> str {\n    if seconds == 0 {\n        return \"0s\"\n    }\n    let h = seconds / 3600u64\n    let m = (seconds % 3600u64) / 60u64\n    let s = seconds % 60u64\n    let parts: Vec<str> = []\n    if h > 0 {\n        parts.push(\"${h}h\")\n    }\n    if m > 0 {\n        parts.push(\"${m}m\")\n    }\n    if s > 0 {\n        parts.push(\"${s}s\")\n    }\n    std.text.join(parts, \" \")\n}\n\npub fn main() -> u8 {\n    if format_duration(3661) == \"1h 1m 1s\" { 0 } else { 1 }\n}\n\ntest \"format_duration keeps only non-zero units\" {\n    assert format_duration(3661) == \"1h 1m 1s\"\n    assert format_duration(3600) == \"1h\"\n    assert format_duration(65) == \"1m 5s\"\n    assert format_duration(9) == \"9s\"\n    assert format_duration(0) == \"0s\"\n}\n\ntest \"format_duration handles multi-hour values\" {\n    assert format_duration(7322) == \"2h 2m 2s\"\n    assert format_duration(86400) == \"24h\"\n}\n"
+}

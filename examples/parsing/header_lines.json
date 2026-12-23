@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "header_lines",
+  "title": "Parse \"Name: value\" header lines",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "headers",
+    "text"
+  ],
+  "prompt": "Define `Header { name: str, value: str }` and `parse_headers(text: str) -> Vec<Header>` that trims each line and splits on the first colon, skipping blank lines and lines without a colon. Test normal headers, whitespace, a missing colon and an empty input.",
+  "body": "pub struct Header {\n    pub name: str,\n    pub value: str,\n}\n\npub fn parse_headers(text: str) -> Vec<Header> {\n    let out: Vec<Header> = []\n    for line in text.split(\"\\n\") {\n        let trimmed = line.trim()\n        let colon = trimmed.find(\":\") ?? trimmed.len()\n        if trimmed.len() > 0 && colon < trimmed.len() {\n            let name = trimmed[0..colon].trim().clone()\n            let value = trimmed[colon + 1..trimmed.len()].trim().clone()\n            out.push(Header { name: name, value: value })\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let headers = parse_headers(\"Host: example.com\\nAccept: */*\")\n    if headers.len() == 2 && headers[0].name == \"Host\" { 0 } else { 1 }\n}\n\ntest \"parse_headers reads names and values\" {\n    let headers = parse_headers(\"Host: example.com\\nContent-Type: text/plain\\n\")\n    assert headers.len() == 2\n    assert headers[0].name == \"Host\" && headers[0].value == \"example.com\"\n    assert headers[1].name == \"Content-Type\" && headers[1].value == \"text/plain\"\n}\n\ntest \"parse_headers trims whitespace and skips junk\" {\n    let headers = parse_headers(\"  X-Trace :  abc  \\n\\nnot-a-header\\nX-Ok: 1\\n\")\n    assert headers.len() == 2\n    assert headers[0].name == \"X-Trace\" && headers[0].value == \"abc\"\n    assert headers[1].name == \"X-Ok\" && headers[1].value == \"1\"\n}\n\ntest \"parse_headers handles empty input\" {\n    assert parse_headers(\"\").len() == 0\n}\n"
+}

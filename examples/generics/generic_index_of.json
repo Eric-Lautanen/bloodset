@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_index_of",
+  "title": "Generic linear search with Eq",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "traits",
+    "search"
+  ],
+  "prompt": "Write `index_of<T: Eq>(xs: Vec<T>, target: T) -> Option<u64>` returning the first index equal to `target`. Test hits, misses and an empty vector with numbers and booleans.",
+  "body": "pub fn index_of<T: Eq>(xs: Vec<T>, target: T) -> Option<u64> {\n    let i = 0\n    while i < xs.len() {\n        if xs[i] == target {\n            return .Some(i)\n        }\n        i += 1\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4, 8, 15, 16]\n    if index_of(xs, 15) == .Some(2) { 0 } else { 1 }\n}\n\ntest \"index_of finds the first matching element\" {\n    let xs: Vec<u64> = [4, 8, 8, 15]\n    assert index_of(xs, 8) == .Some(1)\n    let flags: Vec<bool> = [false, true, true]\n    assert index_of(flags, true) == .Some(1)\n}\n\ntest \"index_of returns None when the target is missing\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert index_of(xs, 9) is .None\n    let empty: Vec<u64> = []\n    assert index_of(empty, 1) is .None\n}\n"
+}
