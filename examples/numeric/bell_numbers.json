@@ -1,0 +1,15 @@
+{
+  "category": "numeric",
+  "slug": "bell_numbers",
+  "title": "Generate Bell numbers with the Bell triangle",
+  "difficulty": "advanced",
+  "tags": [
+    "numeric",
+    "combinatorics",
+    "sequences",
+    "triangle"
+  ],
+  "prompt": "Write `bell_numbers(count)` that builds the Bell triangle and returns the first `count` Bell numbers. Test zero, one, the first eleven values, and a larger count. Wire `main` to check the last value.",
+  "body": "pub fn bell_numbers(count: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if count == 0u64 {\n        return out\n    }\n    let row: Vec<u64> = [1u64]\n    out.push(1u64)\n    let n = 1u64\n    while n < count {\n        let nxt: Vec<u64> = [row[row.len() - 1u64]]\n        let i = 1u64\n        while i <= n {\n            nxt.push(nxt[i - 1u64] + row[i - 1u64])\n            i += 1u64\n        }\n        out.push(nxt[0u64])\n        row = nxt\n        n += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let values = bell_numbers(11u64)\n    if values.len() == 11u64 && values[10u64] == 115975u64 { 0u8 } else { 1u8 }\n}\n\ntest \"first eleven Bell numbers\" {\n    let values = bell_numbers(11u64)\n    let expected: Vec<u64> = [1, 1, 2, 5, 15, 52, 203, 877, 4140, 21147, 115975]\n    assert values.len() == expected.len()\n    for i in 0..expected.len() {\n        assert values[i] == expected[i]\n    }\n}\n\ntest \"zero and one counts are handled\" {\n    let none = bell_numbers(0u64)\n    assert none.len() == 0u64\n    let one = bell_numbers(1u64)\n    assert one.len() == 1u64 && one[0u64] == 1u64\n    let two = bell_numbers(2u64)\n    assert two[1u64] == 1u64\n}\n",
+  "manifest": ""
+}

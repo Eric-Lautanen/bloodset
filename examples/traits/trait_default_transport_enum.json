@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "trait_default_transport_enum",
+  "title": "Set a default enum variant for transport modes",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "enums"
+  ],
+  "prompt": "Implement `std.Default` for a `Transport` enum so `std.Default.default()` returns `Walk`. Add `default_transport` and `transport_name` helpers. Test the default variant, every name mapping, and that changed values keep their names.",
+  "body": "@derive(Copy, Eq)\npub enum Transport {\n    Walk,\n    Bike,\n    Bus,\n    Train,\n}\n\nimpl std.Default for Transport {\n    fn default() -> Self {\n        Transport.Walk\n    }\n}\n\npub fn default_transport() -> Transport {\n    std.Default.default()\n}\n\npub fn transport_name(t: Transport) -> str {\n    match t {\n        .Walk => \"walk\",\n        .Bike => \"bike\",\n        .Bus => \"bus\",\n        .Train => \"train\",\n    }\n}\n\npub fn main() -> u8 {\n    let chosen = default_transport()\n    let name = transport_name(chosen)\n    let bike = transport_name(Transport.Bike)\n    let train = transport_name(Transport.Train)\n    if chosen == Transport.Walk && name == \"walk\" && bike == \"bike\" && train == \"train\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"default transport is Walk\" {\n    let t: Transport = std.Default.default()\n    assert t == Transport.Walk\n    assert default_transport() == Transport.Walk\n}\n\ntest \"every transport variant has a name\" {\n    assert transport_name(.Walk) == \"walk\"\n    assert transport_name(.Bike) == \"bike\"\n    assert transport_name(.Bus) == \"bus\"\n    assert transport_name(.Train) == \"train\"\n}\n",
+  "manifest": ""
+}

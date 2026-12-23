@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "btree_pop_extremes",
+  "title": "Pop smallest and largest keys from a BTreeMap",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "btree",
+    "std"
+  ],
+  "prompt": "Using `std.BTreeMap`, write `drain_extremes(pairs: Vec<(u64, str)>) -> Vec<str>` that inserts the pairs, then alternately pops the first and last entry until the map is empty, formatting each as `key:value`. Test odd counts, duplicate keys, and an empty map.",
+  "body": "pub fn drain_extremes(pairs: Vec<(u64, str)>) -> Vec<str> {\n    let m: std.BTreeMap<u64, str> = std.BTreeMap.new()\n    for pair in pairs {\n        let (key, value) = pair\n        m.insert(key, value.clone())\n    }\n    let out: Vec<str> = []\n    let take_first = true\n    while !m.is_empty() {\n        let picked: Option<(u64, str)> = if take_first { m.pop_first() } else { m.pop_last() }\n        match picked {\n            .Some(pair) => {\n                let (key, value) = pair\n                out.push(\"${key}:${value}\")\n            },\n            .None => {},\n        }\n        take_first = !take_first\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(u64, str)> = [(2, \"b\"), (1, \"a\"), (3, \"c\")]\n    let want: Vec<str> = [\"1:a\", \"3:c\", \"2:b\"]\n    if drain_extremes(pairs) == want { 0u8 } else { 1u8 }\n}\n\ntest \"extremes alternate first and last\" {\n    let pairs: Vec<(u64, str)> = [(2, \"b\"), (1, \"a\"), (3, \"c\")]\n    let want: Vec<str> = [\"1:a\", \"3:c\", \"2:b\"]\n    assert drain_extremes(pairs) == want\n}\n\ntest \"extremes keep the last duplicate key value\" {\n    let pairs: Vec<(u64, str)> = [(5, \"first\"), (1, \"low\"), (5, \"last\")]\n    let want: Vec<str> = [\"1:low\", \"5:last\"]\n    assert drain_extremes(pairs) == want\n}\n\ntest \"extremes on empty input returns empty\" {\n    let pairs: Vec<(u64, str)> = []\n    assert drain_extremes(pairs).len() == 0u64\n}\n"
+}

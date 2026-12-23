@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "bitset_permission_algebra",
+  "title": "Compare permission bitsets with set algebra",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "bitset",
+    "std"
+  ],
+  "prompt": "Using `std.BitSet`, write `permission_report(read_bits: Vec<u64>, write_bits: Vec<u64>) -> (bool, u64, u64, u64)` that builds two bitsets from bit positions and returns whether read is a subset of write, the union size, the intersection size, and the symmetric difference size. Test overlap, subset, disjoint, and identical sets.",
+  "body": "pub fn permission_report(read_bits: Vec<u64>, write_bits: Vec<u64>) -> (bool, u64, u64, u64) {\n    let r: std.BitSet = std.BitSet.new()\n    for bit in read_bits {\n        let _ = r.set(bit)\n    }\n    let w: std.BitSet = std.BitSet.new()\n    for bit in write_bits {\n        let _ = w.set(bit)\n    }\n    let union = r.union(w)\n    let inter = r.intersection(w)\n    let sym = r.symmetric_difference(w)\n    (r.is_subset(w), union.count_ones(), inter.count_ones(), sym.count_ones())\n}\n\npub fn main() -> u8 {\n    let read_bits: Vec<u64> = [1, 2, 3]\n    let write_bits: Vec<u64> = [2, 3, 4]\n    let got = permission_report(read_bits, write_bits)\n    if got == (false, 4u64, 2u64, 2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"overlapping permission sets report algebra counts\" {\n    let read_bits: Vec<u64> = [1, 2, 3]\n    let write_bits: Vec<u64> = [2, 3, 4]\n    assert permission_report(read_bits, write_bits) == (false, 4u64, 2u64, 2u64)\n}\n\ntest \"subset and disjoint permission sets\" {\n    let read_bits: Vec<u64> = [1, 2]\n    let write_bits: Vec<u64> = [1, 2, 3]\n    assert permission_report(read_bits, write_bits) == (true, 3u64, 2u64, 1u64)\n    let left: Vec<u64> = [1]\n    let right: Vec<u64> = [2]\n    assert permission_report(left, right) == (false, 2u64, 0u64, 2u64)\n}\n\ntest \"identical permission sets have no symmetric difference\" {\n    let both: Vec<u64> = [4, 9]\n    assert permission_report(both, both) == (true, 2u64, 2u64, 0u64)\n}\n"
+}

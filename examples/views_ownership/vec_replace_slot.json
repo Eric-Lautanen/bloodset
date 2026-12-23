@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "vec_replace_slot",
+  "title": "Swap a string in a vector slot with Vec.replace",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "strings",
+    "replace"
+  ],
+  "prompt": "Write `replace_slot(mut names: Vec<str>, index: u64, next: str) -> str fails { std.NotFound }` that swaps in an owned copy of `next` with `Vec.replace` and returns the old text. Test replacing a middle slot, replacing with an empty string, and an out-of-range index.",
+  "body": "pub fn replace_slot(mut names: Vec<str>, index: u64, next: str) -> str fails { std.NotFound } {\n    names.replace(index, next.clone())?\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    let old = replace_slot(mut names, 1u64, \"new\") ?? \"\"\n    if old == \"beta\" && names == [\"alpha\", \"new\", \"gamma\"] { 0u8 } else { 1u8 }\n}\n\ntest \"replace_slot returns the old string and stores the new one\" {\n    let names: Vec<str> = [\"a\", \"b\", \"c\"]\n    let old = replace_slot(mut names, 2u64, \"z\")?\n    assert old == \"c\"\n    assert names == [\"a\", \"b\", \"z\"]\n}\n\ntest \"replacing with an empty string clears only that slot\" {\n    let names: Vec<str> = [\"keep\", \"drop\", \"keep-too\"]\n    let old = replace_slot(mut names, 1u64, \"\")?\n    assert old == \"drop\"\n    assert names == [\"keep\", \"\", \"keep-too\"]\n}\n\ntest \"out-of-range replace fails without changing the vector\" {\n    let names: Vec<str> = [\"one\", \"two\"]\n    let failed = try {\n        let _ = replace_slot(mut names, 3u64, \"x\")?\n        false\n    } catch {\n        std.NotFound { .. } => true,\n    }\n    assert failed\n    assert names == [\"one\", \"two\"]\n}\n"
+}

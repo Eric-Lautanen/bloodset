@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "relative_path_guard",
+  "title": "Guard relative paths against unsafe segments",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "paths",
+    "validation"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) enum PathError { Empty, Absolute, EmptySegment, ParentSegment, TooLong { len: u64 } }`. Write `check_relative_path(path: str) -> str fails { PathError }` that accepts non-empty relative paths up to 64 bytes with no leading `/` or `\\`, no empty segments (including trailing or double slash), and no `..` segment, returning the path. Test valid paths and every error variant.",
+  "body": "@derive(Copy, Eq, Show)\npub enum PathError {\n    Empty,\n    Absolute,\n    EmptySegment,\n    ParentSegment,\n    TooLong { len: u64 },\n}\n\npub fn check_relative_path(path: str) -> str fails { PathError } {\n    if path.len() == 0u64 {\n        fail PathError.Empty\n    }\n    if path.len() > 64u64 {\n        fail PathError.TooLong { len: path.len() }\n    }\n    if path.byte(0u64) == '/' || path.byte(0u64) == '\\\\' {\n        fail PathError.Absolute\n    }\n    for part in path.split(\"/\") {\n        if part == \"\" {\n            fail PathError.EmptySegment\n        }\n        if part == \"..\" {\n            fail PathError.ParentSegment\n        }\n    }\n    path.clone()\n}\n\npriv fn path_failure(path: str) -> PathError {\n    try {\n        let _ = check_relative_path(path)?\n        PathError.Empty\n    } catch {\n        e => e\n    }\n}\n\npub fn main() -> u8 {\n    let ok = check_relative_path(\"src/main.blood\") ?? \"\"\n    let bad = path_failure(\"../secret\") == PathError.ParentSegment\n    if ok == \"src/main.blood\" && bad { 0u8 } else { 1u8 }\n}\n\ntest \"safe relative paths are returned\" {\n    assert check_relative_path(\"a.txt\")? == \"a.txt\"\n    assert check_relative_path(\"src/lib/util.blood\")? == \"src/lib/util.blood\"\n    assert check_relative_path(\"a..b/c\")? == \"a..b/c\"\n}\n\ntest \"empty and absolute paths fail\" {\n    assert path_failure(\"\") == PathError.Empty\n    assert path_failure(\"/etc/passwd\") == PathError.Absolute\n    assert path_failure(\"\\\\windows\") == PathError.Absolute\n}\n\ntest \"bad segments fail with matching variants\" {\n    assert path_failure(\"a//b\") == PathError.EmptySegment\n    assert path_failure(\"a/\") == PathError.EmptySegment\n    assert path_failure(\"a/../b\") == PathError.ParentSegment\n    assert path_failure(\"..\") == PathError.ParentSegment\n}\n\ntest \"long paths report their length\" {\n    let long = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n    assert path_failure(long) == PathError.TooLong { len: 65u64 }\n}\n",
+  "manifest": ""
+}

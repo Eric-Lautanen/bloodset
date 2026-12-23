@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_spinner_frames",
+  "title": "Cycle Braille and ASCII spinner glyphs",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "kit",
+    "spinner"
+  ],
+  "prompt": "Use `tui.kit.spinner_glyph` with `SpinnerStyle.Braille` and `SpinnerStyle.Ascii`. Track a frame counter in state, advance it with Tick, draw the current glyph beside `Syncing`, and wire the helpers from `main`. Test wrap-around frames and a TestApp button press.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Tick\n}\n\n@derive(Copy)\npub struct State {\n    pub frame: u64 = 0u64\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Tick => s.frame += 1u64,\n    }\n    .Redraw\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let glyph = tui.kit.spinner_glyph(s.frame, tui.kit.SpinnerStyle.Braille)\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"${glyph} Syncing\", .{ bold: true })\n        v.text(\"Frame ${s.frame}\", .{})\n        v.button(\"tick\", \"Tick\", .Tick)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    update(mut s, .Tick)\n    if tui.kit.spinner_glyph(s.frame, tui.kit.SpinnerStyle.Ascii) == \"/\" { 0u8 } else { 1u8 }\n}\n\ntest \"spinner glyph wraps in both styles\" {\n    assert tui.kit.spinner_glyph(0u64, tui.kit.SpinnerStyle.Ascii) == \"|\"\n    assert tui.kit.spinner_glyph(3u64, tui.kit.SpinnerStyle.Ascii) == \"\\\\\"\n    assert tui.kit.spinner_glyph(5u64, tui.kit.SpinnerStyle.Ascii) == \"/\"\n    assert tui.kit.spinner_glyph(0u64, tui.kit.SpinnerStyle.Braille) == \"⠋\"\n    assert tui.kit.spinner_glyph(9u64, tui.kit.SpinnerStyle.Braille) == \"⠏\"\n    assert tui.kit.spinner_glyph(10u64, tui.kit.SpinnerStyle.Braille) == \"⠋\"\n}\n\ntest \"tick advances the spinner and the next button works headless\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Syncing\") && app.contains(\"⠋\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        update(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert s.frame == 1u64\n    assert app.contains(\"⠙\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

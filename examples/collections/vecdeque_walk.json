@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "vecdeque_walk",
+  "title": "Walk values through a double-ended queue",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vecdeque",
+    "std"
+  ],
+  "prompt": "Using `std.VecDeque`, write `deque_walk(front: Vec<u64>, back: Vec<u64>) -> Vec<u64>` that pushes `front` values at the back, pushes `back` values at the front, then pops all values alternating from the front and back ends. Return the popped values in order. Test mixed ends, empty input, front/back access, and clear.",
+  "body": "pub fn deque_walk(front: Vec<u64>, back: Vec<u64>) -> Vec<u64> {\n    let d: std.VecDeque<u64> = std.VecDeque.new()\n    for x in front {\n        d.push_back(x)\n    }\n    for x in back {\n        d.push_front(x)\n    }\n    let out: Vec<u64> = []\n    let from_front = true\n    while !d.is_empty() {\n        let picked: Option<u64> = if from_front { d.pop_front() } else { d.pop_back() }\n        match picked {\n            .Some(x) => {\n                out.push(x)\n            },\n            .None => {},\n        }\n        from_front = !from_front\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let front: Vec<u64> = [1, 2, 3]\n    let back: Vec<u64> = [8, 9]\n    let want: Vec<u64> = [9, 3, 8, 2, 1]\n    if deque_walk(front, back) == want { 0u8 } else { 1u8 }\n}\n\ntest \"deque pops alternate front and back\" {\n    let front: Vec<u64> = [1, 2, 3]\n    let back: Vec<u64> = [8, 9]\n    let want: Vec<u64> = [9, 3, 8, 2, 1]\n    assert deque_walk(front, back) == want\n}\n\ntest \"deque front back and get inspect both ends\" {\n    let d: std.VecDeque<u64> = std.VecDeque.with_capacity(4u64)\n    d.push_back(1u64)\n    d.push_front(2u64)\n    d.push_back(3u64)\n    assert d.len() == 3u64\n    assert match d.front() { .Some(v) => v == 2u64, .None => false }\n    assert match d.back() { .Some(v) => v == 3u64, .None => false }\n    assert match d.get(1u64) { .Some(v) => v == 1u64, .None => false }\n    assert d.get(9u64) is .None\n    assert d.pop_front() == Option.Some(2u64)\n    assert d.pop_back() == Option.Some(3u64)\n    assert d.pop_back() == Option.Some(1u64)\n    assert d.is_empty() && d.pop_front() is .None\n}\n\ntest \"deque empty input and clear\" {\n    let none: Vec<u64> = []\n    let got: Vec<u64> = deque_walk(none, [])\n    assert got.len() == 0u64\n    let d: std.VecDeque<u64> = std.VecDeque.new()\n    d.push_back(7u64)\n    d.push_front(8u64)\n    d.clear()\n    assert d.is_empty() && d.len() == 0u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_outcome_bimap",
+  "title": "Map both sides of a generic Outcome enum",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "enums",
+    "closures"
+  ],
+  "prompt": "Define a generic two-parameter `Outcome<T, E>` enum with `Okay { value }` and `Failed { error }` variants. Write `map_ok` and `map_err` that transform only their matching variant, plus `unwrap_or` returning the value or a fallback. Wire and test both branches and chained mappings.",
+  "body": "@derive(Eq, Copy)\npub enum Outcome<T, E> {\n    Okay { value: T },\n    Failed { error: E },\n}\n\npub fn map_ok<T, E, U>(move out: Outcome<T, E>, f: |T| -> U) -> Outcome<U, E> {\n    match out {\n        .Okay { value } => Outcome.Okay { value: f(value) },\n        .Failed { error } => Outcome.Failed { error: error },\n    }\n}\n\npub fn map_err<T, E, F>(move out: Outcome<T, E>, f: |E| -> F) -> Outcome<T, F> {\n    match out {\n        .Okay { value } => Outcome.Okay { value: value },\n        .Failed { error } => Outcome.Failed { error: f(error) },\n    }\n}\n\npub fn unwrap_or<T: std.Copy, E>(move out: Outcome<T, E>, fallback: T) -> T {\n    match out {\n        .Okay { value } => value,\n        .Failed { .. } => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    let good: Outcome<u64, u64> = Outcome.Okay { value: 6u64 }\n    let bad: Outcome<u64, u64> = Outcome.Failed { error: 4u64 }\n    let doubled = map_ok(good, |x: u64| -> u64 { x * 2u64 })\n    let tagged = map_err(bad, |e: u64| -> u64 { e + 100u64 })\n    let kept = map_err(good, |e: u64| -> u64 { e + 100u64 })\n    let a = unwrap_or(doubled, 0u64)\n    let b = unwrap_or(tagged, 9u64)\n    let c = unwrap_or(kept, 0u64)\n    if a == 12u64 && b == 9u64 && c == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"map_ok transforms Okay and leaves Failed untouched\" {\n    let good: Outcome<u64, u64> = Outcome.Okay { value: 3u64 }\n    let bad: Outcome<u64, u64> = Outcome.Failed { error: 8u64 }\n    let mapped = map_ok(good, |x: u64| -> u64 { x + 4u64 })\n    assert mapped == Outcome.Okay { value: 7u64 }\n    assert map_ok(bad, |x: u64| -> u64 { x + 4u64 }) == Outcome.Failed { error: 8u64 }\n}\n\ntest \"map_err transforms Failed and leaves Okay untouched\" {\n    let good: Outcome<u64, u64> = Outcome.Okay { value: 5u64 }\n    let bad: Outcome<u64, u64> = Outcome.Failed { error: 2u64 }\n    assert map_err(bad, |e: u64| -> u64 { e * 10u64 }) == Outcome.Failed { error: 20u64 }\n    assert map_err(good, |e: u64| -> u64 { e * 10u64 }) == Outcome.Okay { value: 5u64 }\n}\n\ntest \"unwrap_or returns the fallback only for Failed\" {\n    let good: Outcome<u64, u64> = Outcome.Okay { value: 11u64 }\n    let bad: Outcome<u64, u64> = Outcome.Failed { error: 1u64 }\n    assert unwrap_or(good, 99u64) == 11u64\n    assert unwrap_or(bad, 99u64) == 99u64\n}\n",
+  "manifest": ""
+}

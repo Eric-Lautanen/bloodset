@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "filename_extension_split",
+  "title": "Split a filename at the last dot",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "path",
+    "split",
+    "std"
+  ],
+  "prompt": "Using `std.text.rsplit_once`, write `split_extension(path: str) -> (str, str)` that returns the base name and extension without the dot, splitting at the last dot. Return an empty extension when there is no dot or when the name starts with a dot. Test multi-dot names, plain names, and dotfiles.",
+  "body": "pub fn split_extension(path: str) -> (str, str) {\n    let pair: std.text.Pair = std.text.rsplit_once(path, \".\") ?? std.text.Pair { before: path.clone(), after: \"\" }\n    if pair.before.len == 0u64 || pair.before.ends_with(\"/\") {\n        return (path.clone(), \"\")\n    }\n    (pair.before.clone(), pair.after.clone())\n}\n\npub fn main() -> u8 {\n    if split_extension(\"dir/archive.tar.gz\") == (\"dir/archive.tar\", \"gz\") { 0u8 } else { 1u8 }\n}\n\ntest \"split extension uses the last dot\" {\n    assert split_extension(\"dir/archive.tar.gz\") == (\"dir/archive.tar\", \"gz\")\n    assert split_extension(\"a.b.c\") == (\"a.b\", \"c\")\n}\n\ntest \"split extension handles names without an extension\" {\n    assert split_extension(\"README\") == (\"README\", \"\")\n    assert split_extension(\"\") == (\"\", \"\")\n}\n\ntest \"split extension treats a leading dot as no extension\" {\n    assert split_extension(\".bashrc\") == (\".bashrc\", \"\")\n    assert split_extension(\"dir/.hidden\") == (\"dir/.hidden\", \"\")\n}\n"
+}

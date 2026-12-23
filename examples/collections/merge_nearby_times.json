@@ -1,0 +1,14 @@
+{
+  "category": "collections",
+  "slug": "merge_nearby_times",
+  "title": "Collapse timestamps that are close together",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vec",
+    "sort",
+    "std"
+  ],
+  "prompt": "Using `Vec.dedup_by`, write `merge_nearby(xs: Vec<u64>, gap: u64) -> Vec<u64>` that copies the timestamps, sorts them, and removes a later value when it is at most `gap` away from the kept value. Test unsorted input, the exact gap boundary, duplicates with `gap == 0`, and an empty list.",
+  "body": "pub fn merge_nearby(xs: Vec<u64>, gap: u64) -> Vec<u64> {\n    let times: Vec<u64> = []\n    for value in xs {\n        times.push(value)\n    }\n    times.sort()\n    times.dedup_by(|a: u64, b: u64| -> bool { b >= a && b - a <= gap })\n    times\n}\n\npub fn main() -> u8 {\n    let times: Vec<u64> = [14, 1, 3, 10, 12, 20]\n    let want: Vec<u64> = [1, 10, 14, 20]\n    if merge_nearby(times, 2u64) == want { 0u8 } else { 1u8 }\n}\n\ntest \"nearby times collapse into cluster leaders\" {\n    let times: Vec<u64> = [14, 1, 3, 10, 12, 20]\n    let want: Vec<u64> = [1, 10, 14, 20]\n    assert merge_nearby(times, 2u64) == want\n}\n\ntest \"gap boundary keeps or drops the later value\" {\n    let close: Vec<u64> = [5, 7, 10]\n    let want_close: Vec<u64> = [5, 10]\n    assert merge_nearby(close, 2u64) == want_close\n    let apart: Vec<u64> = [5, 8, 10]\n    let want_apart: Vec<u64> = [5, 8]\n    assert merge_nearby(apart, 2u64) == want_apart\n}\n\ntest \"zero gap removes exact duplicates only\" {\n    let times: Vec<u64> = [4, 4, 5, 5, 5, 9]\n    let want: Vec<u64> = [4, 5, 9]\n    assert merge_nearby(times, 0u64) == want\n    let empty: Vec<u64> = []\n    assert merge_nearby(empty, 5u64).len() == 0u64\n}\n"
+}

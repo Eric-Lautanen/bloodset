@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_chrome_panel_status",
+  "title": "Panel, card, status bar, and key hints screen",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "kit",
+    "chrome"
+  ],
+  "prompt": "Compose a TUI screen with `tui.kit.panel`, `tui.kit.card`, `tui.kit.status_bar`, and `tui.kit.key_hints`. Track online state with Toggle, render bold status text, and use TestApp to check the status text and that Enter toggles the only button.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Toggle\n}\n\n@derive(Copy)\npub struct State {\n    pub online: bool = true\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Toggle => s.online = !s.online,\n    }\n    .Redraw\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let hints: Vec<tui.kit.KeyHint> = [\n        tui.kit.KeyHint { key: \"t\", label: \"toggle\" },\n        tui.kit.KeyHint { key: \"q\", label: \"quit\" },\n    ]\n    let state_text = if s.online { \"State: ONLINE\" } else { \"State: OFFLINE\" }\n    let left = if s.online { \"Connected\" } else { \"Offline\" }\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, gap: 1) { mut v =>\n        tui.kit.panel(mut v, \"panel\", \"Service status\", width: .Fill, height: .fixed(10), border: .Rounded, padding: .x(1)) { mut v =>\n            tui.kit.card(mut v, \"card\", width: .Fill, height: .fixed(4)) { mut v =>\n                v.text(state_text, .{ bold: true })\n            }\n        }\n        tui.kit.status_bar(mut v, \"status\", left, \"v1\")\n        tui.kit.key_hints(mut v, \"hints\", hints)\n        v.button(\"toggle\", \"Toggle\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    update(mut s, .Toggle)\n    if !s.online { 0u8 } else { 1u8 }\n}\n\ntest \"toggle flips online state\" {\n    let s = State {}\n    update(mut s, .Toggle)\n    assert !s.online\n    update(mut s, .Toggle)\n    assert s.online\n}\n\ntest \"chrome widgets render and Enter toggles the service\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(50, 24)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Service status\")\n    assert app.contains(\"State: ONLINE\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        update(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"State: OFFLINE\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

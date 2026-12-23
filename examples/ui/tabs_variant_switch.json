@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "tabs_variant_switch",
+  "title": "Pill and underline tab variants in a kit strip",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "tabs"
+  ],
+  "prompt": "Use `ui.kit.tabs` with `TabVariant.Pill` and `TabVariant.Underline` to switch between three tabs. Keep `State { tab, pill }`, handle Pick and FlipVariant messages, ignore out-of-range picks, and render both variants headless.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Pick(u64)\n    FlipVariant\n}\n\n@derive(Copy)\npub struct State {\n    pub tab: u64 = 0u64\n    pub pill: bool = true\n}\n\npriv fn labels() -> [str; 3] {\n    [\"Overview\", \"Activity\", \"Settings\"]\n}\n\npriv fn variant(pill: bool) -> ui.kit.TabVariant {\n    if pill { .Pill } else { .Underline }\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Pick(ix) => {\n            if ix < 3u64 { s.tab = ix }\n        },\n        .FlipVariant => s.pill = !s.pill,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let ls = labels()\n    v.col(\"root\", ui.Box { h: .Fill, gap: 10.0 }) { mut v =>\n        ui.kit.tabs(mut v, \"tabs\", ls, s.tab, variant(s.pill), .Dark, |ix| .Pick(ix))\n        v.text(\"body\", \"Active tab: ${s.tab}\", ui.StyleId.none())\n        v.button(\"flip\", \"Switch variant\", .FlipVariant)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Pick(2u64))\n    apply(mut s, .FlipVariant)\n    if s.tab == 2u64 && !s.pill && variant(s.pill) is .Underline { 0u8 } else { 1u8 }\n}\n\ntest \"tab picks ignore out of range indexes and variant flips\" {\n    let s = State {}\n    apply(mut s, .Pick(9u64))\n    assert s.tab == 0u64 && s.pill\n    apply(mut s, .Pick(1u64))\n    assert s.tab == 1u64\n    apply(mut s, .FlipVariant)\n    assert !s.pill && variant(s.pill) is .Underline\n}\n\ntest \"pill and underline tab strips render headless\" {\n    let a = ui.Scene.open<Msg>(64, 380.0, 180.0)\n    let sh = ui.FakeShell {}\n    let _ = a.step_with(State { tab: 1u64, pill: true }, mut sh, ui.OutlineText {}, draw)\n    assert a.slab.v.decl.len() > 0u64\n    let b = ui.Scene.open<Msg>(64, 380.0, 180.0)\n    let sh2 = ui.FakeShell {}\n    let _ = b.step_with(State { tab: 1u64, pill: false }, mut sh2, ui.OutlineText {}, draw)\n    assert b.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

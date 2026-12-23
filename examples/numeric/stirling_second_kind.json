@@ -1,0 +1,15 @@
+{
+  "category": "numeric",
+  "slug": "stirling_second_kind",
+  "title": "Compute Stirling numbers of the second kind",
+  "difficulty": "advanced",
+  "tags": [
+    "numeric",
+    "combinatorics",
+    "recurrence",
+    "partitions"
+  ],
+  "prompt": "Write `stirling2(n, k)` using the recurrence S(n,k) = S(n-1,k-1) + k*S(n-1,k) with a one-dimensional table. Test S(4,2), S(5,2), S(5,3), S(6,3), diagonal values, and out-of-range columns.",
+  "body": "pub fn stirling2(n: u64, k: u64) -> u64 {\n    if k == 0u64 {\n        return if n == 0u64 { 1u64 } else { 0u64 }\n    }\n    if k > n {\n        return 0u64\n    }\n    let dp: Vec<u64> = []\n    let i = 0u64\n    while i <= n {\n        dp.push(0u64)\n        i += 1u64\n    }\n    dp[0u64] = 1u64\n    let row = 1u64\n    while row <= n {\n        let j = if row < k { row } else { k }\n        while j >= 1u64 {\n            dp[j] = dp[j - 1u64] + j * dp[j]\n            j -= 1u64\n        }\n        dp[0u64] = 0u64\n        row += 1u64\n    }\n    dp[k]\n}\n\npub fn main() -> u8 {\n    if stirling2(5u64, 2u64) == 15u64 && stirling2(6u64, 3u64) == 90u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small values match known Stirling numbers\" {\n    assert stirling2(4u64, 2u64) == 7u64\n    assert stirling2(5u64, 2u64) == 15u64\n    assert stirling2(5u64, 3u64) == 25u64\n    assert stirling2(6u64, 3u64) == 90u64\n}\n\ntest \"diagonal and boundary columns\" {\n    let n = 1u64\n    while n <= 8u64 {\n        assert stirling2(n, n) == 1u64\n        assert stirling2(n, 0u64) == 0u64\n        n += 1u64\n    }\n    assert stirling2(0u64, 0u64) == 1u64\n    assert stirling2(3u64, 4u64) == 0u64\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "word_view_summary",
+  "title": "Scan whitespace words as borrowed views",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "words",
+    "views",
+    "std"
+  ],
+  "prompt": "Using `std.text.words_views`, write `word_summary(text: str) -> (u64, u64, str)` that returns the number of words, the total byte length of all words, and the longest word (first wins ties). Test extra whitespace, an empty string, tied lengths, and punctuation kept inside words.",
+  "body": "pub fn word_summary(text: str) -> (u64, u64, str) {\n    let words = std.text.words_views(text)\n    let total = 0u64\n    let longest = \"\"\n    for word in words {\n        total += word.len\n        if word.len > longest.len {\n            longest.clear()\n            longest.push(word)\n        }\n    }\n    (words.len(), total, longest)\n}\n\npub fn main() -> u8 {\n    let got = word_summary(\"  alpha   beta alpha  \")\n    if got == (3u64, 14u64, \"alpha\") { 0u8 } else { 1u8 }\n}\n\ntest \"word summary counts bytes and picks longest word\" {\n    let got = word_summary(\"  alpha   beta alpha  \")\n    assert got == (3u64, 14u64, \"alpha\")\n}\n\ntest \"word summary handles empty and whitespace-only text\" {\n    let empty = word_summary(\"\")\n    assert empty == (0u64, 0u64, \"\")\n    let spaces = word_summary(\"   \\t\\n  \")\n    assert spaces == (0u64, 0u64, \"\")\n}\n\ntest \"word summary keeps first word on ties and keeps punctuation\" {\n    let tie = word_summary(\"one two six\")\n    assert tie == (3u64, 9u64, \"one\")\n    let punct = word_summary(\"hi, there!\")\n    assert punct == (2u64, 9u64, \"there!\")\n}\n"
+}

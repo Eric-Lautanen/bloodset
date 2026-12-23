@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "btree_set_window",
+  "title": "Filter active IDs with a BTreeSet range",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "btree",
+    "std"
+  ],
+  "prompt": "Using `std.BTreeSet`, write `active_window(ids: Vec<u64>, low: u64, high: u64) -> Vec<u64>` that inserts the IDs, removes `0`, and returns sorted members in `[low, high]`. Test duplicate IDs, removal of zero, inclusive bounds, and direct membership helpers.",
+  "body": "pub fn active_window(ids: Vec<u64>, low: u64, high: u64) -> Vec<u64> {\n    let s: std.BTreeSet<u64> = std.BTreeSet.new()\n    for id in ids {\n        let _ = s.insert(id)\n    }\n    let _ = s.remove(0u64)\n    s.range_cloned(std.Bound<u64>.Included(low), std.Bound<u64>.Included(high))\n}\n\npub fn main() -> u8 {\n    let ids: Vec<u64> = [5, 1, 0, 3, 3, 9]\n    let want: Vec<u64> = [1, 3, 5]\n    if active_window(ids, 1u64, 5u64) == want { 0u8 } else { 1u8 }\n}\n\ntest \"active window deduplicates sorts and drops zero\" {\n    let ids: Vec<u64> = [5, 1, 0, 3, 3, 9]\n    let want: Vec<u64> = [1, 3, 5]\n    assert active_window(ids, 1u64, 5u64) == want\n}\n\ntest \"active window handles empty and non-overlapping ranges\" {\n    let ids: Vec<u64> = [2, 4, 6]\n    assert active_window(ids, 7u64, 9u64).len() == 0u64\n    let empty: Vec<u64> = []\n    assert active_window(empty, 0u64, 10u64).len() == 0u64\n}\n\ntest \"btree set membership and order helpers\" {\n    let s: std.BTreeSet<u64> = std.BTreeSet.new()\n    assert s.insert(4u64)\n    assert s.insert(2u64)\n    assert !s.insert(2u64)\n    assert s.len() == 2u64\n    assert s.first_cloned() == Option.Some(2u64)\n    assert s.last_cloned() == Option.Some(4u64)\n    let want: Vec<u64> = [2, 4]\n    assert s.to_vec_cloned() == want\n    assert s.remove(2u64)\n    assert !s.contains(2u64)\n}\n"
+}

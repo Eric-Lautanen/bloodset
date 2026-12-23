@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "format_signed_fields",
+  "title": "Format signed and padded fields as text",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "format",
+    "padding",
+    "std"
+  ],
+  "prompt": "Using `std.text.push_pad_end`, `push_i64`, `push_u64_pad_start`, and `std.text.Char`, write `ledger_row(label: str, amount: i64, width: u64) -> str` that pads the label to `width` with spaces and appends a signed amount with an explicit `+` for non-negative values. Also write `padded_number(n: u64, width: u64) -> str` that zero-fills a number. Test positive, negative, wide labels, and pad edges.",
+  "body": "pub fn ledger_row(label: str, amount: i64, width: u64) -> str {\n    let out = \"\"\n    out.push_pad_end(label, width, std.text.Char(32u32))\n    out.push(\" \")\n    if amount >= 0i64 {\n        out.push(\"+\")\n    }\n    out.push_i64(amount)\n    out\n}\n\npub fn padded_number(n: u64, width: u64) -> str {\n    let out = \"\"\n    out.push_u64_pad_start(n, width, std.text.Char(48u32))\n    out\n}\n\npub fn main() -> u8 {\n    if ledger_row(\"rent\", 120i64, 6u64) == \"rent   +120\" && padded_number(42u64, 5u64) == \"00042\" { 0u8 } else { 1u8 }\n}\n\ntest \"ledger row pads labels and signs amounts\" {\n    assert ledger_row(\"rent\", 120i64, 6u64) == \"rent   +120\"\n    assert ledger_row(\"fee\", -7i64, 6u64) == \"fee    -7\"\n    assert ledger_row(\"longlabel\", 0i64, 3u64) == \"longlabel +0\"\n}\n\ntest \"padded number zero fills to width\" {\n    assert padded_number(42u64, 5u64) == \"00042\"\n    assert padded_number(0u64, 3u64) == \"000\"\n    assert padded_number(1234u64, 2u64) == \"1234\"\n}\n"
+}

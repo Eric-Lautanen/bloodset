@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "trait_eq_clock_minute",
+  "title": "Compare clock minutes modulo an hour",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "eq",
+    "time"
+  ],
+  "prompt": "Define `ClockFace { minute: u64 }` and implement `std.Eq` so equality compares `minute % 60`. Write `same_minute(a, b)`. Test values separated by whole hours compare equal, while neighboring minutes do not.",
+  "body": "@derive(Copy)\npub struct ClockFace {\n    pub minute: u64,\n}\n\nimpl std.Eq for ClockFace {\n    fn eq(a: Self, b: Self) -> bool {\n        (a.minute % 60u64) == (b.minute % 60u64)\n    }\n}\n\npub fn same_minute(a: u64, b: u64) -> bool {\n    let first = ClockFace { minute: a }\n    let second = ClockFace { minute: b }\n    first == second\n}\n\npub fn main() -> u8 {\n    let base = ClockFace { minute: 75u64 }\n    let wrapped = ClockFace { minute: 195u64 }\n    let other = ClockFace { minute: 76u64 }\n    if base == wrapped && base != other && same_minute(60u64, 0u64) && !same_minute(59u64, 0u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"minutes that differ by whole hours are equal\" {\n    assert same_minute(15u64, 135u64)\n    assert same_minute(0u64, 600u64)\n    assert same_minute(59u64, 59u64)\n}\n\ntest \"different positions in the hour are not equal\" {\n    assert !same_minute(0u64, 1u64)\n    assert !same_minute(59u64, 60u64)\n    assert !same_minute(14u64, 16u64)\n}\n\ntest \"equality uses wrapped minute values\" {\n    let a = ClockFace { minute: 125u64 }\n    let b = ClockFace { minute: 5u64 }\n    assert a == b\n    assert !(a != b)\n}\n",
+  "manifest": ""
+}

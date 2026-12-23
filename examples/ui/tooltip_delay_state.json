@@ -1,0 +1,16 @@
+{
+  "category": "ui",
+  "slug": "tooltip_delay_state",
+  "title": "Tooltip hover delay and cooldown machine",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "tooltip",
+    "timers"
+  ],
+  "prompt": "Use `ui.kit.TooltipState` with `TooltipConfig { open_delay_ms: 400, cooldown_ms: 250 }`. Write `tooltip_script()` that enters, ticks through the open delay, leaves into cooldown, cools down, and cancels on pointer down. Draw a button plus `ui.kit.tooltip_with` when visible, and test the state machine and headless overlay.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Show\n    Hide\n}\n\n@derive(Copy)\npub struct State {\n    pub visible: bool = false\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Show => s.visible = true,\n        .Hide => s.visible = false,\n    }\n}\n\npriv fn config() -> ui.kit.TooltipConfig {\n    ui.kit.TooltipConfig { open_delay_ms: 400u32, cooldown_ms: 250u32 }\n}\n\npub fn tooltip_script() -> (bool, bool, bool, bool) {\n    let cfg = config()\n    let s = ui.kit.TooltipState.new()\n    s.on_enter(cfg)\n    let early = s.tick(200u32, cfg)\n    let opened = s.tick(200u32, cfg)\n    let visible = s.is_visible()\n    s.on_leave(cfg)\n    let cooled = s.tick(250u32, cfg)\n    s.on_enter(cfg)\n    s.on_pointer_down()\n    (!early, opened, visible && cooled, !s.is_visible())\n}\n\npub fn main() -> u8 {\n    let got = tooltip_script()\n    if got.0 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.stack(\"root\", ui.Box { h: .Fill, w: .Fill }, |mut v| {\n        v.col(\"main\", ui.Box { h: .Fill, gap: 8.0 }, |mut v| {\n            v.text(\"label\", \"Sync status\", ui.StyleId.none())\n            v.button(\"show\", \"Show tip\", .Show)\n            v.button(\"hide\", \"Hide tip\", .Hide)\n        })\n        ui.kit.tooltip_with(mut v, \"tip\", s.visible, \"Sync complete\", .Dark, config())\n    })\n}\n\ntest \"tooltip waits for the open delay then cools down\" {\n    let cfg = config()\n    let s = ui.kit.TooltipState.new()\n    s.on_enter(cfg)\n    assert !s.tick(399u32, cfg)\n    assert !s.is_visible()\n    assert s.tick(1u32, cfg)\n    assert s.is_visible()\n    s.on_leave(cfg)\n    assert !s.is_visible()\n    assert !s.tick(249u32, cfg)\n    assert s.tick(1u32, cfg)\n    assert !s.is_visible()\n}\n\ntest \"warm cooldown reopens immediately and pointer down cancels\" {\n    let cfg = config()\n    let s = ui.kit.TooltipState.new()\n    s.on_enter(cfg)\n    assert s.tick(400u32, cfg)\n    s.on_leave(cfg)\n    s.on_enter(cfg)\n    assert s.is_visible()\n    s.on_pointer_down()\n    assert !s.is_visible()\n    s.on_enter(cfg)\n    s.reset()\n    assert !s.is_visible()\n}\n\ntest \"visible tooltip renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 360.0, 180.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { visible: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "btree_range_lookup",
+  "title": "Query an ordered map range",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "btree",
+    "std"
+  ],
+  "prompt": "Using `std.BTreeMap`, write `range_totals(xs: Vec<(u64, u64)>, lo: u64, hi: u64) -> Vec<(u64, u64)>` that inserts each key and value (later duplicate keys win) and returns entries with keys in `[lo, hi]` in ascending order using `range_cloned`. Test unsorted input, inclusive bounds, duplicate updates, and empty ranges.",
+  "body": "pub fn range_totals(xs: Vec<(u64, u64)>, lo: u64, hi: u64) -> Vec<(u64, u64)> {\n    let m: std.BTreeMap<u64, u64> = std.BTreeMap.new()\n    for pair in xs {\n        let (key, value) = pair\n        m.insert(key, value)\n    }\n    m.range_cloned(std.Bound<u64>.Included(lo), std.Bound<u64>.Included(hi))\n}\n\npub fn main() -> u8 {\n    let xs: Vec<(u64, u64)> = [(30, 3), (10, 1), (20, 2), (40, 4)]\n    let got: Vec<(u64, u64)> = range_totals(xs, 10u64, 30u64)\n    let want: Vec<(u64, u64)> = [(10, 1), (20, 2), (30, 3)]\n    if got == want { 0u8 } else { 1u8 }\n}\n\ntest \"range sorts keys and includes both bounds\" {\n    let xs: Vec<(u64, u64)> = [(45, 9), (15, 4), (25, 6), (5, 2)]\n    let got: Vec<(u64, u64)> = range_totals(xs, 15u64, 25u64)\n    let want: Vec<(u64, u64)> = [(15, 4), (25, 6)]\n    assert got == want\n}\n\ntest \"range uses the last value for duplicate keys\" {\n    let xs: Vec<(u64, u64)> = [(7, 1), (7, 8), (9, 3)]\n    let got: Vec<(u64, u64)> = range_totals(xs, 0u64, 10u64)\n    let want: Vec<(u64, u64)> = [(7, 8), (9, 3)]\n    assert got == want\n}\n\ntest \"range outside data is empty\" {\n    let xs: Vec<(u64, u64)> = [(1, 2), (3, 4)]\n    assert range_totals(xs, 100u64, 200u64).len() == 0u64\n    let empty: Vec<(u64, u64)> = []\n    assert range_totals(empty, 0u64, 9u64).len() == 0u64\n}\n"
+}

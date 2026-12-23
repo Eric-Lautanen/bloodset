@@ -1,0 +1,14 @@
+{
+  "category": "collections",
+  "slug": "map_plan_intersection",
+  "title": "Price shared plans with map intersection",
+  "difficulty": "advanced",
+  "tags": [
+    "collections",
+    "map",
+    "algebra",
+    "std"
+  ],
+  "prompt": "Using `std.Map` algebra helpers, write `shared_plan_cost(a: Map<str, u64>, b: Map<str, u64>) -> (u64, u64)` where keys present in both maps contribute `left + right` via `Map.intersection_with`, and the second value counts keys that exist only in `a` via `Map.difference`. Test partial overlap, disjoint maps, and a subset.",
+  "body": "priv fn price_map(pairs: Vec<(str, u64)>) -> Map<str, u64> {\n    let m: Map<str, u64> = Map.new()\n    for pair in pairs {\n        let (key, value) = pair\n        m.insert(key.clone(), value)\n    }\n    m\n}\n\npub fn shared_plan_cost(a: Map<str, u64>, b: Map<str, u64>) -> (u64, u64) {\n    let shared: Map<str, u64> = Map.intersection_with(a.clone(), b.clone(), |move l: u64, move r: u64| -> u64 { l + r })\n    let only_a: Map<str, u64> = Map.difference(a.clone(), b)\n    let shared_total = 0u64\n    for value in shared.values() {\n        shared_total += value\n    }\n    (shared_total, only_a.len())\n}\n\npub fn main() -> u8 {\n    let a: Map<str, u64> = price_map([(\"x\", 3), (\"y\", 4)])\n    let b: Map<str, u64> = price_map([(\"y\", 5), (\"z\", 7)])\n    if shared_plan_cost(a, b) == (9u64, 1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"shared plan cost sums overlapping keys and counts left-only keys\" {\n    let a: Map<str, u64> = price_map([(\"x\", 3), (\"y\", 4)])\n    let b: Map<str, u64> = price_map([(\"y\", 5), (\"z\", 7)])\n    assert shared_plan_cost(a, b) == (9u64, 1u64)\n}\n\ntest \"disjoint plans have no shared cost\" {\n    let a: Map<str, u64> = price_map([(\"a\", 2), (\"b\", 6)])\n    let b: Map<str, u64> = price_map([(\"c\", 8)])\n    assert shared_plan_cost(a, b) == (0u64, 2u64)\n}\n\ntest \"subset plan has no left-only keys\" {\n    let a: Map<str, u64> = price_map([(\"x\", 2)])\n    let b: Map<str, u64> = price_map([(\"x\", 3), (\"y\", 1)])\n    assert shared_plan_cost(a, b) == (5u64, 0u64)\n}\n"
+}

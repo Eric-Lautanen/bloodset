@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "select_dropdown_plan",
+  "title": "Plan dropdown with open and pick state",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "select"
+  ],
+  "prompt": "Build a plan selector using `ui.kit.select` with placeholder `Choose plan`, three options, and `State { selected, open }`. Handle Toggle and Pick messages, close on a valid pick, reject out-of-range picks, and render both closed and open dropdown states headless.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Toggle\n    Pick(u64)\n}\n\n@derive(Copy)\npub struct State {\n    pub selected: Option<u64> = .None\n    pub open: bool = false\n}\n\npriv fn options() -> [str; 3] {\n    [\"Free\", \"Pro\", \"Team\"]\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.open = !s.open,\n        .Pick(ix) => {\n            if ix < 3u64 {\n                s.selected = Option.Some(ix)\n                s.open = false\n            }\n        },\n    }\n}\n\npriv fn summary(s: State) -> str {\n    match s.selected {\n        .Some(ix) => match ix {\n            0u64 => \"Selected: Free\",\n            1u64 => \"Selected: Pro\",\n            _ => \"Selected: Team\",\n        },\n        .None => \"Selected: none\",\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let opts = options()\n    v.col(\"root\", ui.Box { gap: 10.0 }) { mut v =>\n        v.text(\"summary\", summary(s), ui.StyleId.none())\n        ui.kit.select(mut v, \"plan\", \"Choose plan\", opts, s.selected, s.open, .Dark, .Toggle, |ix| .Pick(ix))\n        v.text(\"hint\", \"Billing can change later\", ui.StyleId.none())\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Pick(1u64))\n    apply(mut s, .Pick(9u64))\n    if s.selected == Option.Some(1u64) && !s.open && summary(s) == \"Selected: Pro\" { 0u8 } else { 1u8 }\n}\n\ntest \"picking an option closes the dropdown and ignores bad indexes\" {\n    let s = State {}\n    apply(mut s, .Toggle)\n    assert s.open\n    apply(mut s, .Pick(9u64))\n    assert s.open && s.selected is .None\n    apply(mut s, .Pick(2u64))\n    assert !s.open && s.selected == Option.Some(2u64)\n    assert summary(s) == \"Selected: Team\"\n}\n\ntest \"open and closed dropdowns render headless\" {\n    let closed = ui.Scene.open<Msg>(64, 360.0, 200.0)\n    let sh = ui.FakeShell {}\n    let _ = closed.step_with(State {}, mut sh, ui.OutlineText {}, draw)\n    assert closed.slab.v.decl.len() > 0u64\n    let open = ui.Scene.open<Msg>(64, 360.0, 260.0)\n    let sh2 = ui.FakeShell {}\n    let _ = open.step_with(State { selected: Option.Some(1u64), open: true }, mut sh2, ui.OutlineText {}, draw)\n    assert open.slab.v.decl.len() > closed.slab.v.decl.len()\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "numeric",
+  "slug": "happy_number_cycle",
+  "title": "Detect happy numbers with digit-square cycles",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "digits",
+    "cycles",
+    "number_theory"
+  ],
+  "prompt": "Write `is_happy(n)` that repeatedly sums squared digits and uses a slow/fast pointer to stop on 1 or on a cycle. Test known happy and unhappy numbers, zero, and `main`.",
+  "body": "priv fn square_digit_sum(n: u64) -> u64 {\n    let x = n\n    let sum = 0u64\n    while x > 0u64 {\n        let digit = x % 10u64\n        sum += digit * digit\n        x /= 10u64\n    }\n    sum\n}\n\npub fn is_happy(n: u64) -> bool {\n    let slow = n\n    let fast = n\n    loop {\n        slow = square_digit_sum(slow)\n        fast = square_digit_sum(square_digit_sum(fast))\n        if slow == 1u64 {\n            return true\n        }\n        if slow == fast {\n            return false\n        }\n    }\n}\n\npub fn main() -> u8 {\n    if is_happy(19u64) && is_happy(100u64) && !is_happy(20u64) { 0u8 } else { 1u8 }\n}\n\ntest \"known happy numbers return true\" {\n    let hits: Vec<u64> = [1, 7, 10, 13, 19, 23, 28, 31, 44, 68, 79, 100]\n    for n in hits {\n        assert is_happy(n)\n    }\n}\n\ntest \"unhappy numbers and zero return false\" {\n    let misses: Vec<u64> = [0, 2, 3, 4, 5, 6, 8, 9, 20, 21]\n    for n in misses {\n        assert !is_happy(n)\n    }\n}\n",
+  "manifest": ""
+}

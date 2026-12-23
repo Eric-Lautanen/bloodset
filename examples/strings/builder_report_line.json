@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "builder_report_line",
+  "title": "Assemble a report with text Builder",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "builder",
+    "std"
+  ],
+  "prompt": "Using `std.text.Builder`, write `report_line(name: str, count: u64, delta: i64, ok: bool) -> str` that builds `name=<name> count=<count> delta=<delta> ok=<ok>` using `push_str`, `push_u64`, `push_i64`, and `push_bool`. Test positive and negative deltas, an empty name, and Builder reuse after `clear`.",
+  "body": "pub fn report_line(name: str, count: u64, delta: i64, ok: bool) -> str {\n    let b: std.text.Builder = std.text.Builder.with_capacity(64u64)\n    b.push_str(\"name=\")\n    b.push_str(name)\n    b.push_str(\" count=\")\n    b.push_u64(count)\n    b.push_str(\" delta=\")\n    b.push_i64(delta)\n    b.push_str(\" ok=\")\n    b.push_bool(ok)\n    b.finish()\n}\n\npub fn main() -> u8 {\n    if report_line(\"jobs\", 12u64, -3i64, true) == \"name=jobs count=12 delta=-3 ok=true\" { 0u8 } else { 1u8 }\n}\n\ntest \"report line formats positive and negative deltas\" {\n    assert report_line(\"jobs\", 12u64, -3i64, true) == \"name=jobs count=12 delta=-3 ok=true\"\n    assert report_line(\"idle\", 0u64, 5i64, false) == \"name=idle count=0 delta=5 ok=false\"\n}\n\ntest \"report line handles empty name\" {\n    assert report_line(\"\", 7u64, 0i64, true) == \"name= count=7 delta=0 ok=true\"\n}\n\ntest \"builder clear and append reuse capacity\" {\n    let b: std.text.Builder = std.text.Builder.from_str(\"head:\")\n    b.push_line(\"tail\")\n    assert b.len() == 10u64\n    b.clear()\n    assert b.is_empty()\n    b.push_str(\"ok\")\n    assert b.to_str() == \"ok\"\n}\n"
+}

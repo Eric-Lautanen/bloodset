@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "trait_bounded_limits",
+  "title": "Clamp values with a custom Bounded trait",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "bounds"
+  ],
+  "prompt": "Define a custom `Bounded` trait with `limits(x: Self) -> (u64, u64)`. Implement it for `Percent` with 0..100 and `Rating` with 1..5. Write generic `clamp_to` and `within_bounds`, then test inside, below, and above each range.",
+  "body": "pub trait Bounded {\n    fn limits(x: Self) -> (u64, u64)\n}\n\n@derive(Copy, Eq)\npub struct Percent {\n    pub value: u64,\n}\n\n@derive(Copy, Eq)\npub struct Rating {\n    pub value: u64,\n}\n\nimpl Bounded for Percent {\n    fn limits(_p: Self) -> (u64, u64) {\n        (0u64, 100u64)\n    }\n}\n\nimpl Bounded for Rating {\n    fn limits(_r: Self) -> (u64, u64) {\n        (1u64, 5u64)\n    }\n}\n\npub fn clamp_to<T: Bounded>(item: T, value: u64) -> u64 {\n    let (lo, hi) = Bounded.limits(item)\n    if value < lo {\n        lo\n    } else if value > hi {\n        hi\n    } else {\n        value\n    }\n}\n\npub fn within_bounds<T: Bounded>(item: T, value: u64) -> bool {\n    let (lo, hi) = Bounded.limits(item)\n    value >= lo && value <= hi\n}\n\npub fn main() -> u8 {\n    let p = Percent { value: 50u64 }\n    let r = Rating { value: 3u64 }\n    let low = clamp_to(p, 0u64)\n    let high = clamp_to(p, 250u64)\n    let mid = clamp_to(r, 3u64)\n    let below = clamp_to(r, 0u64)\n    let above = within_bounds(r, 6u64)\n    if low == 0u64 && high == 100u64 && mid == 3u64 && below == 1u64 && !above && within_bounds(p, 100u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"percent clamps to 0 through 100\" {\n    let p = Percent { value: 0u64 }\n    assert clamp_to(p, 50u64) == 50u64\n    assert clamp_to(p, 999u64) == 100u64\n    assert clamp_to(p, 0u64) == 0u64\n}\n\ntest \"rating clamps to 1 through 5\" {\n    let r = Rating { value: 0u64 }\n    assert clamp_to(r, 0u64) == 1u64\n    assert clamp_to(r, 5u64) == 5u64\n    assert clamp_to(r, 8u64) == 5u64\n}\n\ntest \"within_bounds checks inclusive limits\" {\n    let r = Rating { value: 0u64 }\n    assert within_bounds(r, 1u64)\n    assert within_bounds(r, 5u64)\n    assert !within_bounds(r, 0u64)\n    assert !within_bounds(r, 6u64)\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "quoted_escape_format",
+  "title": "Quote text with escaped quotes and control bytes",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "quote",
+    "escaping",
+    "std"
+  ],
+  "prompt": "Using `std.text.fmt_quoted` and `push_quoted`, write `quoted_list(items: Vec<str>) -> str` that joins each quoted item with a comma and space. Test plain and empty items, embedded quotes, backslashes, and newline escapes.",
+  "body": "pub fn quoted_list(items: Vec<str>) -> str {\n    let out = \"\"\n    let first = true\n    for item in items {\n        if !first {\n            out.push(\", \")\n        }\n        out.push_quoted(item)\n        first = false\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let items: Vec<str> = [\"red\", \"green\"]\n    if quoted_list(items) == \"\\\"red\\\", \\\"green\\\"\" { 0u8 } else { 1u8 }\n}\n\ntest \"quoted list wraps plain and empty items\" {\n    let items: Vec<str> = [\"red\", \"\", \"green\"]\n    assert quoted_list(items) == \"\\\"red\\\", \\\"\\\", \\\"green\\\"\"\n    let empty: Vec<str> = []\n    assert quoted_list(empty) == \"\"\n}\n\ntest \"quoted list escapes quotes and backslashes\" {\n    let items: Vec<str> = [\"say \\\"hi\\\"\", \"a\\\\b\"]\n    let got = quoted_list(items)\n    assert got.contains(\"\\\\\\\"\")\n    assert got.contains(\"\\\\\\\\\")\n    assert got.contains(\", \")\n}\n\ntest \"quoted list escapes newlines\" {\n    let item = \"line\\nbreak\"\n    let got = std.text.fmt_quoted(item)\n    assert got.contains(\"\\\\n\")\n    assert got.contains(\"\\\"\")\n}\n"
+}

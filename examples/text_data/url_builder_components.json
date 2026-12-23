@@ -1,0 +1,15 @@
+{
+  "category": "text_data",
+  "slug": "url_builder_components",
+  "title": "Build encoded URLs with the context-aware Builder",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "builder",
+    "encoding"
+  ],
+  "prompt": "Using `std.url.begin`, `lit`, `val`, and `finish`, write `search_url(term, page)` and `item_url(name)` so each hole is encoded for its URL zone. Test form encoding in the query, component encoding in the path, fragments, non-ASCII input, and that the input stays usable after `val`.",
+  "body": "pub fn search_url(term: str, page: u64) -> str fails { std.Malformed } {\n    let b = std.url.begin(2u64, 30u64)\n    b.lit(\"https://api.example.com/search?q=\")\n    b.val(term)\n    b.lit(\"&page=\")\n    b.val(page)\n    b.finish()?\n}\n\npub fn item_url(name: str) -> str fails { std.Malformed } {\n    let b = std.url.begin(1u64, 9u64)\n    b.lit(\"/items/\")\n    b.val(name)\n    b.lit(\"#details\")\n    b.finish()?\n}\n\npub fn main() -> u8 {\n    let query = search_url(\"a & b+c=1#x\", 2u64) ?? \"\"\n    let item = item_url(\"a b/c\") ?? \"\"\n    if query == \"https://api.example.com/search?q=a+%26+b%2Bc%3D1%23x&page=2\" && item == \"/items/a%20b%2Fc#details\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"query holes use form encoding\" {\n    assert search_url(\"red blue\", 3u64)? == \"https://api.example.com/search?q=red+blue&page=3\"\n    assert search_url(\"a&b=c\", 1u64)? == \"https://api.example.com/search?q=a%26b%3Dc&page=1\"\n}\n\ntest \"path holes encode slashes and keep fragments\" {\n    assert item_url(\"wood/glass\")? == \"/items/wood%2Fglass#details\"\n    assert item_url(\"café\")? == \"/items/caf%C3%A9#details\"\n}\n\ntest \"builder keeps input usable after a hole\" {\n    let term = \"keep me\"\n    let url = search_url(term, 9u64)?\n    assert term == \"keep me\"\n    assert url.ends_with(\"&page=9\")\n}\n",
+  "manifest": ""
+}

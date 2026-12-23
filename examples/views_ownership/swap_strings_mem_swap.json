@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "swap_strings_mem_swap",
+  "title": "Swap owned strings with std.mem.swap",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "strings",
+    "swap",
+    "mem"
+  ],
+  "prompt": "Write `swap_strings(mut a: str, mut b: str)` using `std.mem.swap` to exchange two owned strings without a temporary binding. Call it from `main` and test ordinary text, empty strings and swapping twice.",
+  "body": "pub fn swap_strings(mut a: str, mut b: str) {\n    std.mem.swap(mut a, mut b)\n}\n\npub fn main() -> u8 {\n    let left = \"north\"\n    let right = \"south\"\n    swap_strings(mut left, mut right)\n    if left == \"south\" && right == \"north\" { 0u8 } else { 1u8 }\n}\n\ntest \"std.mem.swap exchanges two owned strings\" {\n    let a = \"first\"\n    let b = \"second\"\n    swap_strings(mut a, mut b)\n    assert a == \"second\"\n    assert b == \"first\"\n}\n\ntest \"empty and non-empty strings swap cleanly\" {\n    let a = \"\"\n    let b = \"filled\"\n    swap_strings(mut a, mut b)\n    assert a == \"filled\"\n    assert b == \"\"\n}\n\ntest \"swapping twice restores the original order\" {\n    let a = \"alpha\"\n    let b = \"omega\"\n    swap_strings(mut a, mut b)\n    swap_strings(mut a, mut b)\n    assert a == \"alpha\"\n    assert b == \"omega\"\n}\n"
+}

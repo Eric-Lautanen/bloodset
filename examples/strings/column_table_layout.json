@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "column_table_layout",
+  "title": "Align rows into fixed-width columns",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "table",
+    "text",
+    "std"
+  ],
+  "prompt": "Using `std.text.column_widths` and `std.text.push_row`, write `table_text(rows: Vec<Vec<str>>) -> str` that computes each column's scalar width and appends every row with two spaces between columns. Test a two-column table, single-column rows, and empty input.",
+  "body": "pub fn table_text(rows: Vec<Vec<str>>) -> str {\n    let widths: Vec<u64> = std.text.column_widths(rows)\n    let out = \"\"\n    for row in rows {\n        out.push_row(row, widths)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let rows: Vec<Vec<str>> = [[\"name\", \"age\"], [\"alice\", \"7\"], [\"bob\", \"12\"]]\n    let want = \"name   age\\nalice  7\\nbob    12\\n\"\n    if table_text(rows) == want { 0u8 } else { 1u8 }\n}\n\ntest \"table pads columns to the widest cell\" {\n    let rows: Vec<Vec<str>> = [[\"name\", \"age\"], [\"alice\", \"7\"], [\"bob\", \"12\"]]\n    let want = \"name   age\\nalice  7\\nbob    12\\n\"\n    assert table_text(rows) == want\n}\n\ntest \"table handles single column\" {\n    let rows: Vec<Vec<str>> = [[\"id\"], [\"100\"]]\n    let want = \"id\\n100\\n\"\n    assert table_text(rows) == want\n}\n\ntest \"table handles empty input\" {\n    let rows: Vec<Vec<str>> = []\n    assert table_text(rows) == \"\"\n}\n"
+}

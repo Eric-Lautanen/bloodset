@@ -1,0 +1,15 @@
+{
+  "category": "text_data",
+  "slug": "idna_domain_conversion",
+  "title": "Convert international domains between Unicode and ASCII",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "idna",
+    "punycode"
+  ],
+  "prompt": "Write `ascii_domain(domain)` and `unicode_domain(domain)` around `std.url.domain_to_ascii` and `std.url.domain_to_unicode`. Test Unicode labels converted to Punycode and back, ASCII casing with a trailing dot, existing A-labels, and rejection of an empty label.",
+  "body": "pub fn ascii_domain(domain: str) -> str fails { std.Malformed } {\n    std.url.domain_to_ascii(domain)?\n}\n\npub fn unicode_domain(domain: str) -> str fails { std.Malformed } {\n    std.url.domain_to_unicode(domain)?\n}\n\npub fn main() -> u8 {\n    let ascii = ascii_domain(\"Bücher.Example\") ?? \"\"\n    let uni = unicode_domain(\"xn--bcher-kva.example\") ?? \"\"\n    if ascii == \"xn--bcher-kva.example\" && uni == \"bücher.example\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"Unicode labels convert to punycode and back\" {\n    assert ascii_domain(\"例え.jp\")? == \"xn--r8jz45g.jp\"\n    assert unicode_domain(\"xn--r8jz45g.jp\")? == \"例え.jp\"\n    assert ascii_domain(\"café.fr\")? == \"xn--caf-dma.fr\"\n    assert unicode_domain(\"xn--caf-dma.fr\")? == \"café.fr\"\n}\n\ntest \"ASCII domains lowercase and keep a trailing dot\" {\n    assert ascii_domain(\"Example.COM.\")? == \"example.com.\"\n    assert unicode_domain(\"Example.COM.\")? == \"example.com.\"\n    assert ascii_domain(\"XN--BCHER-KVA.EXAMPLE\")? == \"xn--bcher-kva.example\"\n}\n\ntest \"empty label is rejected\" {\n    assert try { let _ = ascii_domain(\"a..b\")?; false } catch { std.Malformed { .. } => true }\n}\n",
+  "manifest": ""
+}

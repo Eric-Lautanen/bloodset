@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "trait_shape_total_area",
+  "title": "Sum areas through a custom Shape trait",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "geometry"
+  ],
+  "prompt": "Define a custom `Shape` trait with `area(x: Self) -> u64`, implement it for `Rect` and `Square`, and write `total_area<T: Shape>` over a vector. Test each shape and mixed totals through separate typed vectors.",
+  "body": "pub trait Shape {\n    fn area(x: Self) -> u64\n}\n\n@derive(Copy, Eq)\npub struct Rect {\n    pub width: u64,\n    pub height: u64,\n}\n\n@derive(Copy, Eq)\npub struct Square {\n    pub side: u64,\n}\n\nimpl Shape for Rect {\n    fn area(r: Self) -> u64 {\n        r.width * r.height\n    }\n}\n\nimpl Shape for Square {\n    fn area(s: Self) -> u64 {\n        s.side * s.side\n    }\n}\n\npub fn total_area<T: Shape>(shapes: Vec<T>) -> u64 {\n    let total = 0u64\n    for shape in shapes {\n        total += Shape.area(shape)\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let rects: Vec<Rect> = [Rect { width: 2u64, height: 3u64 }, Rect { width: 4u64, height: 5u64 }]\n    let squares: Vec<Square> = [Square { side: 3u64 }, Square { side: 4u64 }]\n    let r = total_area(rects)\n    let s = total_area(squares)\n    if r == 26u64 && s == 25u64 { 0u8 } else { 1u8 }\n}\n\ntest \"rect area multiplies width and height\" {\n    assert Shape.area(Rect { width: 7u64, height: 6u64 }) == 42u64\n    assert Shape.area(Rect { width: 0u64, height: 9u64 }) == 0u64\n}\n\ntest \"square area squares its side\" {\n    assert Shape.area(Square { side: 5u64 }) == 25u64\n    assert Shape.area(Square { side: 1u64 }) == 1u64\n}\n\ntest \"total_area sums a typed vector\" {\n    let squares: Vec<Square> = [Square { side: 2u64 }, Square { side: 5u64 }, Square { side: 1u64 }]\n    assert total_area(squares) == 30u64\n    let empty: Vec<Rect> = []\n    assert total_area(empty) == 0u64\n}\n",
+  "manifest": ""
+}

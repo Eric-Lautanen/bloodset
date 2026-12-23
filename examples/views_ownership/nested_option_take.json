@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "nested_option_take",
+  "title": "Drill into nested Option slots with take",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "option",
+    "take",
+    "nested"
+  ],
+  "prompt": "Write `take_inner(mut outer: Option<Option<str>>) -> Option<str>` that takes the outer option, takes the inner string, and stores the emptied inner option back in the outer slot. Test extracting one payload, a second call returning `None`, and an empty outer slot.",
+  "body": "pub fn take_inner(mut outer: Option<Option<str>>) -> Option<str> {\n    match std.mem.take(mut outer) {\n        .Some(inner) => {\n            let taken = std.mem.take(mut inner)\n            let _ = std.mem.replace(mut outer, Option.Some(inner))\n            taken\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let outer: Option<Option<str>> = .Some(.Some(\"payload\"))\n    let first = take_inner(mut outer)\n    let second = take_inner(mut outer)\n    let inner_empty = match outer {\n        .Some(inner) => inner is .None,\n        .None => false,\n    }\n    if first == Option.Some(\"payload\") && second is .None && inner_empty { 0u8 } else { 1u8 }\n}\n\ntest \"taking an inner value leaves Some(None)\" {\n    let outer: Option<Option<str>> = .Some(.Some(\"alpha\"))\n    assert take_inner(mut outer) == Option.Some(\"alpha\")\n    let emptied = match outer {\n        .Some(inner) => inner is .None,\n        .None => false,\n    }\n    assert emptied\n}\n\ntest \"a second take finds nothing\" {\n    let outer: Option<Option<str>> = .Some(.Some(\"once\"))\n    assert take_inner(mut outer) == Option.Some(\"once\")\n    assert take_inner(mut outer) is .None\n}\n\ntest \"a missing outer option stays missing\" {\n    let outer: Option<Option<str>> = .None\n    assert take_inner(mut outer) is .None\n    assert outer is .None\n}\n"
+}

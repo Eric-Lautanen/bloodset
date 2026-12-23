@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "grid_dashboard",
+  "title": "Two-column grid layout for metrics",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "layout",
+    "grid"
+  ],
+  "prompt": "Use `v.grid` with `ui.GridTrack.Fr` and `ui.GridTrack.Fixed` to build a compact metrics dashboard. Track whether the layout is wide in state, toggle it with a message, render two metric cards in the grid, and test the reducer plus headless layout at both widths.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Toggle\n}\n\n@derive(Copy)\npub struct State {\n    pub wide: bool = true\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.wide = !s.wide,\n    }\n}\n\npriv fn label(s: State) -> str {\n    if s.wide { \"Wide layout\" } else { \"Narrow layout\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let t = ui.Theme.dark()\n    let card = v.style(ui.Style {\n        bg: .Some(t.surface)\n        pad: ui.Insets.all(10.0)\n        radius: 8.0\n        border_w: 1.0\n        border: .Some(t.border)\n    })\n    let tracks: [ui.GridTrack; 2] = if s.wide {\n        [.Fr { n: 1.0 }, .Fr { n: 1.0 }]\n    } else {\n        [.Fr { n: 1.0 }, .Fixed { pt: 72.0 }]\n    }\n    v.col(\"root\", ui.Box { h: .Fill, gap: 10.0 }) { mut v =>\n        v.text(\"mode\", label(s), ui.StyleId.none())\n        v.grid(\"metrics\", ui.Box { w: .Fill, h: .Hug, gap: 8.0 }, tracks, |mut v| {\n            v.col(\"cpu\", ui.Box { style: card }, |mut v| {\n                v.text(\"cpu_title\", \"CPU\", ui.StyleId.none())\n                v.text(\"cpu_value\", \"42%\", ui.StyleId.none())\n            })\n            v.col(\"mem\", ui.Box { style: card }, |mut v| {\n                v.text(\"mem_title\", \"Memory\", ui.StyleId.none())\n                v.text(\"mem_value\", \"6.2 GB\", ui.StyleId.none())\n            })\n        })\n        v.button(\"toggle\", \"Switch layout\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Toggle)\n    if !s.wide && label(s) == \"Narrow layout\" { 0u8 } else { 1u8 }\n}\n\ntest \"toggle switches the dashboard layout label\" {\n    let s = State {}\n    apply(mut s, .Toggle)\n    assert !s.wide && label(s) == \"Narrow layout\"\n    apply(mut s, .Toggle)\n    assert s.wide && label(s) == \"Wide layout\"\n}\n\ntest \"grid dashboard renders headless in both layouts\" {\n    let w = ui.Scene.open<Msg>(64, 360.0, 220.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { wide: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0u64\n    let w2 = ui.Scene.open<Msg>(16, 240.0, 220.0)\n    let sh2 = ui.FakeShell {}\n    let _ = w2.step_with(State { wide: false }, mut sh2, ui.OutlineText {}, draw)\n    assert w2.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

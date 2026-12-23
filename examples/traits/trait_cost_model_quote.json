@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "trait_cost_model_quote",
+  "title": "Quote costs through a custom CostModel trait",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "custom_trait",
+    "pricing"
+  ],
+  "prompt": "Define a custom `CostModel` trait with `cost(x: Self, units: u64) -> u64`. Implement `FlatFee` (fixed fee plus per-unit handling) and `PerUnit` (rate times units). Write generic `quote` and test both models at zero, small, and large unit counts.",
+  "body": "pub trait CostModel {\n    fn cost(x: Self, units: u64) -> u64\n}\n\n@derive(Copy, Eq)\npub struct FlatFee {\n    pub fee: u64,\n    pub handling: u64,\n}\n\n@derive(Copy, Eq)\npub struct PerUnit {\n    pub rate: u64,\n}\n\nimpl CostModel for FlatFee {\n    fn cost(f: Self, units: u64) -> u64 {\n        if units == 0u64 {\n            0u64\n        } else {\n            f.fee + f.handling * units\n        }\n    }\n}\n\nimpl CostModel for PerUnit {\n    fn cost(p: Self, units: u64) -> u64 {\n        p.rate * units\n    }\n}\n\npub fn quote<T: CostModel>(model: T, units: u64) -> u64 {\n    CostModel.cost(model, units)\n}\n\npub fn main() -> u8 {\n    let flat = FlatFee { fee: 100u64, handling: 5u64 }\n    let per = PerUnit { rate: 12u64 }\n    let none = quote(flat, 0u64)\n    let small = quote(flat, 3u64)\n    let bulk = quote(per, 10u64)\n    if none == 0u64 && small == 115u64 && bulk == 120u64 { 0u8 } else { 1u8 }\n}\n\ntest \"flat fee charges nothing for zero units\" {\n    let flat = FlatFee { fee: 50u64, handling: 2u64 }\n    assert quote(flat, 0u64) == 0u64\n    assert quote(flat, 1u64) == 52u64\n    assert quote(flat, 10u64) == 70u64\n}\n\ntest \"per unit multiplies rate and units\" {\n    let per = PerUnit { rate: 7u64 }\n    assert quote(per, 0u64) == 0u64\n    assert quote(per, 4u64) == 28u64\n}\n\ntest \"both models work through the same generic helper\" {\n    let flat = FlatFee { fee: 20u64, handling: 3u64 }\n    let per = PerUnit { rate: 8u64 }\n    assert quote(flat, 5u64) == 35u64\n    assert quote(per, 5u64) == 40u64\n}\n",
+  "manifest": ""
+}

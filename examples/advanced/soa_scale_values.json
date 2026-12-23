@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "soa_scale_values",
+  "title": "Scale one SoA column through a mutable view",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "soa",
+    "views",
+    "columns"
+  ],
+  "prompt": "Derive `std.SoA` for `pub struct Measurement { pub sensor: u64, pub value: u64 }`. Write `scale_values(mut cols: Measurement.SoA, factor: u64)` that takes `view_of_mut()` and multiplies only the `value` slice by `factor`. Test scaling, a zero factor, an empty store and unchanged sensor IDs.",
+  "body": "@derive(Copy, Eq, std.SoA)\npub struct Measurement {\n    pub sensor: u64,\n    pub value: u64,\n}\n\npub fn scale_values(mut cols: Measurement.SoA, factor: u64) {\n    let view = cols.view_of_mut()\n    let i = 0u64\n    while i < view.value.len {\n        view.value[i] = view.value[i] * factor\n        i += 1u64\n    }\n}\n\npub fn main() -> u8 {\n    let cols = Measurement.SoA.new()\n    cols.push(Measurement { sensor: 1u64, value: 4u64 })\n    cols.push(Measurement { sensor: 2u64, value: 7u64 })\n    scale_values(mut cols, 3u64)\n    if cols.sensor[0] == 1u64 && cols.sensor[1] == 2u64\n        && cols.value[0] == 12u64 && cols.value[1] == 21u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"scaling changes only the value column\" {\n    let cols = Measurement.SoA.new()\n    cols.push(Measurement { sensor: 8u64, value: 2u64 })\n    cols.push(Measurement { sensor: 9u64, value: 5u64 })\n    scale_values(mut cols, 10u64)\n    assert cols.sensor[0] == 8u64 && cols.sensor[1] == 9u64\n    assert cols.value[0] == 20u64 && cols.value[1] == 50u64\n}\n\ntest \"zero factor zeroes values and keeps sensor IDs\" {\n    let cols = Measurement.SoA.new()\n    cols.push(Measurement { sensor: 3u64, value: 9u64 })\n    scale_values(mut cols, 0u64)\n    assert cols.value[0] == 0u64\n    assert cols.sensor[0] == 3u64\n}\n\ntest \"scaling an empty store is safe\" {\n    let cols = Measurement.SoA.new()\n    scale_values(mut cols, 5u64)\n    assert cols.is_empty()\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "kit_accordion_flow",
+  "title": "Single-mode accordion sections with kit state",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "accordion"
+  ],
+  "prompt": "Use `ui.kit.AccordionState` in single mode and render sections with `ui.kit.accordion_section`. Write `accordion_script()` that opens sections, verifies only one stays open, and collapses all. Test single-mode switching, non-collapsible behavior, and headless section rendering.",
+  "body": "pub fn accordion_script() -> (bool, bool, bool, u64) {\n    let st = ui.kit.AccordionState.new(3u64, .Single, true)\n    let first = st.open(0u64)\n    let second = st.open(2u64)\n    let switched = !st.is_open(0u64) && st.is_open(2u64)\n    let all = st.collapse_all()\n    (first, second, switched && all, st.open_count())\n}\n\npub fn main() -> u8 {\n    let got = accordion_script()\n    if got.0 && got.1 && got.2 && got.3 == 0u64 { 0u8 } else { 1u8 }\n}\n\npriv fn draw(state: ui.kit.AccordionState, mut v: ui.View<u64>) {\n    v.col(\"root\", ui.Box { h: .Fill, gap: 8.0 }) { mut v =>\n        ui.kit.accordion_section(mut v, \"shipping\", \"Shipping\", 0u64, state, .Dark, 10u64, |mut v| {\n            v.text(\"shipbody\", \"Ships in two days\", ui.StyleId.none())\n        })\n        ui.kit.accordion_section(mut v, \"returns\", \"Returns\", 1u64, state, .Dark, 11u64, |mut v| {\n            v.text(\"returnbody\", \"Free within 30 days\", ui.StyleId.none())\n        })\n        ui.kit.accordion_section(mut v, \"warranty\", \"Warranty\", 2u64, state, .Dark, 12u64, |mut v| {\n            v.text(\"warrantybody\", \"Two years parts and labor\", ui.StyleId.none())\n        })\n    }\n}\n\ntest \"single mode swaps the open section\" {\n    let st = ui.kit.AccordionState.new(3u64, .Single, true)\n    assert st.open(0u64)\n    assert st.is_open(0u64) && st.open_count() == 1u64\n    assert st.open(2u64)\n    assert !st.is_open(0u64) && st.is_open(2u64) && st.open_count() == 1u64\n    assert !st.open(9u64)\n    assert st.toggle(2u64)\n    assert st.open_count() == 0u64\n}\n\ntest \"non-collapsible accordion keeps one section open\" {\n    let st = ui.kit.AccordionState.new(2u64, .Single, false)\n    assert st.open(0u64)\n    assert !st.close(0u64)\n    assert !st.collapse_all()\n    assert st.is_open(0u64) && st.open_count() == 1u64\n}\n\ntest \"accordion sections render headless\" {\n    let st = ui.kit.AccordionState.new(3u64, .Single, true)\n    let _ = st.open(1u64)\n    let w = ui.Scene.open<u64>(64, 360.0, 220.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(st, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

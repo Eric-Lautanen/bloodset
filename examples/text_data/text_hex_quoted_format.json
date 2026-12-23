@@ -1,0 +1,15 @@
+{
+  "category": "text_data",
+  "slug": "text_hex_quoted_format",
+  "title": "Format hexadecimal fields and quoted text",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "format",
+    "hex"
+  ],
+  "prompt": "Write `token_line(id, width, label)` using `std.text.fmt_hex_u64`, `fmt_hex_u64_upper`, and `fmt_quoted`. Test lowercase and uppercase padding, zero width, maximum values, quoted labels, quotes and backslashes escaped, and empty labels.",
+  "body": "pub fn token_line(id: u64, width: u64, label: str) -> str {\n    let out: str = std.text.with_capacity(48u64)\n    out.push(std.text.fmt_hex_u64(id, width))\n    out.push(\" \")\n    out.push(std.text.fmt_hex_u64_upper(id, width))\n    out.push(\" \")\n    out.push(std.text.fmt_quoted(label))\n    out\n}\n\npub fn main() -> u8 {\n    if token_line(31u64, 4u64, \"hi\") == \"001f 001F \\\"hi\\\"\" { 0u8 } else { 1u8 }\n}\n\ntest \"hex padding works for both cases and edge widths\" {\n    assert token_line(255u64, 6u64, \"x\") == \"0000ff 0000FF \\\"x\\\"\"\n    assert std.text.fmt_hex_u64(0u64, 0u64) == \"0\"\n    assert std.text.fmt_hex_u64(std.u64.MAX, 0u64) == \"ffffffffffffffff\"\n    assert std.text.fmt_hex_u64_upper(0xabcdu64, 8u64) == \"0000ABCD\"\n}\n\ntest \"quoted text escapes quotes and backslashes\" {\n    assert std.text.fmt_quoted(\"plain\") == \"\\\"plain\\\"\"\n    assert std.text.fmt_quoted(\"\") == \"\\\"\\\"\"\n    assert std.text.fmt_quoted(\"a\\\"b\") == \"\\\"a\\\\\\\"b\\\"\"\n    assert std.text.fmt_quoted(\"a\\\\b\") == \"\\\"a\\\\\\\\b\\\"\"\n}\n",
+  "manifest": ""
+}

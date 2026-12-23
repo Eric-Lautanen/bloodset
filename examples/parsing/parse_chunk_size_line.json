@@ -1,0 +1,14 @@
+{
+  "category": "parsing",
+  "slug": "parse_chunk_size_line",
+  "title": "Parse HTTP chunk size lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "http",
+    "hex"
+  ],
+  "prompt": "Write `parse_chunk_size(line: str) -> Option<(u64, bool)>` that parses an HTTP chunk-size line: trimmed hex digits, optionally followed by `;` and chunk extensions, returning the size and whether an extension is present. Reject empty input, missing size before `;`, non-hex digits, and u64 overflow. Test plain sizes, upper-case hex, extensions, zero, and bad lines.",
+  "body": "pub fn parse_chunk_size(line: str) -> Option<(u64, bool)> {\n    let text = line.trim()\n    if text.len() == 0u64 {\n        return Option.None\n    }\n    let semi = text.find(\";\") ?? text.len()\n    let digits = text[0u64..semi].trim()\n    if digits.len() == 0u64 {\n        return Option.None\n    }\n    let value = 0u64\n    let i = 0u64\n    while i < digits.len() {\n        let b = digits.byte(i)\n        let d = if b >= '0' && b <= '9' {\n            (b - '0').to_u64()\n        } else if b >= 'a' && b <= 'f' {\n            (b - 'a').to_u64() + 10u64\n        } else if b >= 'A' && b <= 'F' {\n            (b - 'A').to_u64() + 10u64\n        } else {\n            return Option.None\n        }\n        if value > (std.u64.MAX - d) / 16u64 {\n            return Option.None\n        }\n        value = value * 16u64 + d\n        i += 1u64\n    }\n    Option.Some((value, semi < text.len()))\n}\n\npub fn main() -> u8 {\n    let plain = parse_chunk_size(\"1A\") ?? (0u64, false)\n    let ext = parse_chunk_size(\"ff;name=value\") ?? (0u64, false)\n    let bad = parse_chunk_size(\";only-ext\")\n    if plain == (26u64, false) && ext == (255u64, true) && bad is .None { 0u8 } else { 1u8 }\n}\n\ntest \"plain hex sizes parse in upper and lower case\" {\n    assert parse_chunk_size(\"0\") == Option.Some((0u64, false))\n    assert parse_chunk_size(\"  a  \") == Option.Some((10u64, false))\n    assert parse_chunk_size(\"1A\") == Option.Some((26u64, false))\n    assert parse_chunk_size(\"deadBEEF\") == Option.Some((3735928559u64, false))\n}\n\ntest \"extensions are reported without parsing them\" {\n    assert parse_chunk_size(\"10;foo=bar\") == Option.Some((16u64, true))\n    assert parse_chunk_size(\"0;\") == Option.Some((0u64, true))\n    assert parse_chunk_size(\" 2a ; ext \") == Option.Some((42u64, true))\n}\n\ntest \"invalid or overflowing sizes return none\" {\n    assert parse_chunk_size(\"\") is .None\n    assert parse_chunk_size(\"   \") is .None\n    assert parse_chunk_size(\";x=1\") is .None\n    assert parse_chunk_size(\"1g\") is .None\n    assert parse_chunk_size(\"-1\") is .None\n    assert parse_chunk_size(\"10000000000000000\") is .None\n    assert parse_chunk_size(\"fffffffffffffffff\") is .None\n}\n",
+  "manifest": ""
+}

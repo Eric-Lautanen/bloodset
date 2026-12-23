@@ -1,0 +1,15 @@
+{
+  "category": "text_data",
+  "slug": "text_case_mapping_search",
+  "title": "Change text case and find folded matches",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "case",
+    "search"
+  ],
+  "prompt": "Write `fold_index(haystack, needle, from)`, `rename_identifier(name)`, `shout(text)`, and `whisper(text)` around `std.text.find_fold_from`, `camel_case`, `upper`, and `lower`. Test case-insensitive ASCII search offsets, missing matches, simple Unicode case mapping, and identifier renaming.",
+  "body": "pub fn fold_index(haystack: str, needle: str, from: u64) -> u64 {\n    std.text.find_fold_from(haystack, needle, from) ?? std.u64.MAX\n}\n\npub fn rename_identifier(name: str) -> str {\n    std.text.camel_case(name, '_')\n}\n\npub fn shout(text: str) -> str {\n    std.text.upper(text)\n}\n\npub fn whisper(text: str) -> str {\n    std.text.lower(text)\n}\n\npub fn main() -> u8 {\n    if fold_index(\"Hello World\", \"WORLD\", 0u64) == 6u64\n        && shout(\"äbc\") == \"ÄBC\"\n        && whisper(\"ÄBC\") == \"äbc\"\n        && rename_identifier(\"ByteSlice\") == \"byte_slice\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"folded search finds offsets and reports missing matches\" {\n    assert fold_index(\"one TWO two\", \"two\", 0u64) == 4u64\n    assert fold_index(\"one TWO two\", \"two\", 5u64) == 8u64\n    assert fold_index(\"one TWO two\", \"three\", 0u64) == std.u64.MAX\n    assert fold_index(\"ABC\", \"\", 0u64) == 0u64\n}\n\ntest \"simple Unicode case mapping changes letters\" {\n    assert whisper(\"ÄBC\") == \"äbc\"\n    assert shout(\"äbc\") == \"ÄBC\"\n    assert shout(\"straße\") == \"STRAßE\"\n}\n\ntest \"camel_case renames identifiers with the chosen separator\" {\n    assert rename_identifier(\"ByteSlice\") == \"byte_slice\"\n    assert std.text.camel_case(\"DeckLive\", '-') == \"deck-live\"\n    assert std.text.camel_case(\"already_snake\", '-') == \"already-snake\"\n}\n",
+  "manifest": ""
+}

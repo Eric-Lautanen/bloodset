@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_result_collect",
+  "title": "Collect a vector of Results into one Result",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "result",
+    "collections"
+  ],
+  "prompt": "Write a generic `collect_results` that turns a `Vec<Result<T, E>>` into `Result<Vec<T>, E>`. Keep all values when every item succeeds, and stop at the first error with that error. Test success, failure order, empty input, and typed values.",
+  "body": "pub fn collect_results<T: std.Clone, E: std.Clone>(items: Vec<Result<T, E>>) -> Result<Vec<T>, E> {\n    let out: Vec<T> = []\n    for item in items {\n        match item {\n            .Ok { value } => out.push(value.clone()),\n            .Err { error } => return Result.Err { error: error.clone() },\n        }\n    }\n    Result.Ok { value: out }\n}\n\npub fn main() -> u8 {\n    let good: Vec<Result<u64, u64>> = [\n        Result.Ok { value: 2u64 },\n        Result.Ok { value: 3u64 },\n    ]\n    let mixed: Vec<Result<u64, u64>> = [\n        Result.Ok { value: 1u64 },\n        Result.Err { error: 9u64 },\n        Result.Ok { value: 4u64 },\n    ]\n    let empty: Vec<Result<u64, u64>> = []\n    let sum = match collect_results(good) {\n        .Ok { value } => value[0u64] + value[1u64],\n        .Err { .. } => 0u64,\n    }\n    let kept_error = match collect_results(mixed) {\n        .Ok { .. } => 0u64,\n        .Err { error } => error,\n    }\n    let empty_ok = match collect_results(empty) {\n        .Ok { value } => value.len() == 0u64,\n        .Err { .. } => false,\n    }\n    if sum == 5u64 && kept_error == 9u64 && empty_ok { 0u8 } else { 1u8 }\n}\n\ntest \"all Ok values become one Ok vector\" {\n    let items: Vec<Result<u64, u64>> = [\n        Result.Ok { value: 3u64 },\n        Result.Ok { value: 4u64 },\n        Result.Ok { value: 5u64 },\n    ]\n    let got = collect_results(items)\n    assert got == Result.Ok { value: [3u64, 4u64, 5u64] }\n}\n\ntest \"first error stops collection and is preserved\" {\n    let items: Vec<Result<u64, u64>> = [\n        Result.Ok { value: 1u64 },\n        Result.Err { error: 7u64 },\n        Result.Err { error: 8u64 },\n    ]\n    assert collect_results(items) == Result.Err { error: 7u64 }\n}\n\ntest \"empty input returns an empty Ok vector\" {\n    let items: Vec<Result<str, u64>> = []\n    let got: Result<Vec<str>, u64> = collect_results(items)\n    assert got == Result.Ok { value: Vec.new<str>() }\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "text_data",
+  "slug": "text_table_column_layout",
+  "title": "Align text table cells using column widths",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "table",
+    "alignment"
+  ],
+  "prompt": "Write `render_table(rows)` using `std.text.column_widths` and `str.push_row` to lay out a table with two spaces between columns. Test header and body alignment, multibyte cells measured in scalars, and a short row with fewer cells.",
+  "body": "pub fn render_table(rows: Vec<Vec<str>>) -> str {\n    let widths = std.text.column_widths(rows)\n    let out: str = std.text.with_capacity(64u64)\n    for row in rows {\n        out.push_row(row, widths)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let rows: Vec<Vec<str>> = [\n        [\"id\", \"name\"],\n        [\"1\", \"Ada\"],\n        [\"20\", \"Wotan\"],\n    ]\n    if render_table(rows) == \"id  name\\n1   Ada\\n20  Wotan\\n\" { 0u8 } else { 1u8 }\n}\n\ntest \"column widths use scalar counts\" {\n    let rows: Vec<Vec<str>> = [\n        [\"é\", \"b\"],\n        [\"xx\", \"yyy\"],\n    ]\n    let widths = std.text.column_widths(rows)\n    assert widths.len() == 2u64\n    assert widths[0u64] == 2u64 && widths[1u64] == 3u64\n    assert render_table(rows) == \"é   b\\nxx  yyy\\n\"\n}\n\ntest \"rows with fewer cells still end with a newline\" {\n    let rows: Vec<Vec<str>> = [\n        [\"a\", \"bb\"],\n        [\"ccc\"],\n    ]\n    assert render_table(rows) == \"a    bb\\nccc\\n\"\n    let single: Vec<str> = [\"solo\"]\n    let widths: Vec<u64> = [9u64]\n    let out: str = \"\"\n    out.push_row(single, widths)\n    assert out == \"solo\\n\"\n}\n",
+  "manifest": ""
+}

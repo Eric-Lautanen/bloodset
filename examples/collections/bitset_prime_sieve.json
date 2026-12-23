@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "bitset_prime_sieve",
+  "title": "Sieve primes with a bitset",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "bitset",
+    "std"
+  ],
+  "prompt": "Using `std.BitSet`, write `primes_below(limit: u64) -> Vec<u64>` that marks composite bits from 2 through `limit - 1` and returns all unmarked candidates in ascending order. Test 30, small limits, and bitset set/get/toggle/first/next/last operations.",
+  "body": "pub fn primes_below(limit: u64) -> Vec<u64> {\n    let composite: std.BitSet = std.BitSet.with_capacity(limit)\n    if limit > 2u64 {\n        let p = 2u64\n        while p * p < limit {\n            if !composite.get(p) {\n                let multiple = p * p\n                while multiple < limit {\n                    let _ = composite.set(multiple)\n                    multiple += p\n                }\n            }\n            p += 1u64\n        }\n    }\n    let out: Vec<u64> = []\n    let candidate = 2u64\n    while candidate < limit {\n        if !composite.get(candidate) {\n            out.push(candidate)\n        }\n        candidate += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let got: Vec<u64> = primes_below(30u64)\n    let want: Vec<u64> = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]\n    if got == want { 0u8 } else { 1u8 }\n}\n\ntest \"prime sieve matches known primes under 30\" {\n    let got: Vec<u64> = primes_below(30u64)\n    let want: Vec<u64> = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]\n    assert got == want\n}\n\ntest \"prime sieve handles tiny limits\" {\n    assert primes_below(1u64).len() == 0u64\n    assert primes_below(2u64).len() == 0u64\n    let two: Vec<u64> = [2u64]\n    assert primes_below(3u64) == two\n}\n\ntest \"bitset set get toggle and scan\" {\n    let bits: std.BitSet = std.BitSet.new()\n    assert bits.set(3u64)\n    assert bits.set(70u64)\n    assert bits.toggle(5u64)\n    assert bits.count_ones() == 3u64\n    assert bits.first_set() == Option.Some(3u64)\n    assert bits.next_set(4u64) == Option.Some(5u64)\n    assert bits.last_set() == Option.Some(70u64)\n    assert bits.clear(5u64)\n    assert !bits.get(5u64)\n    assert bits.count_ones() == 2u64\n}\n"
+}

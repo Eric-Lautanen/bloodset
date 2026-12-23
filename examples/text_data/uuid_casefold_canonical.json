@@ -1,0 +1,15 @@
+{
+  "category": "text_data",
+  "slug": "uuid_casefold_canonical",
+  "title": "Normalize UUID input to canonical lowercase text",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "uuid",
+    "parse",
+    "format"
+  ],
+  "prompt": "Write `canonical_uuid(raw)` and `labelled_uuid(prefix, raw)` using `std.Uuid.parse`, `.text()`, and `.push_text()`. Test uppercase and mixed-case input, appending to an existing prefix, `Show` output, the parsed version, and exact parse-error offsets for short input.",
+  "body": "pub fn canonical_uuid(raw: str) -> str fails { std.Malformed } {\n    let u = std.Uuid.parse(raw)?\n    u.text()\n}\n\npub fn labelled_uuid(prefix: str, raw: str) -> str fails { std.Malformed } {\n    let u = std.Uuid.parse(raw)?\n    let out = prefix.clone()\n    u.push_text(mut out)\n    out\n}\n\npub fn main() -> u8 {\n    let raw = \"017F22E2-79B0-7CC3-98C4-DC0C0C07398F\"\n    let canonical = canonical_uuid(raw) ?? \"\"\n    let label = labelled_uuid(\"id=\", raw) ?? \"\"\n    if canonical == \"017f22e2-79b0-7cc3-98c4-dc0c0c07398f\" && label == \"id=017f22e2-79b0-7cc3-98c4-dc0c0c07398f\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"mixed case parses to the same UUID and canonical text\" {\n    let upper = std.Uuid.parse(\"017F22E2-79B0-7CC3-98C4-DC0C0C07398F\")?\n    let lower = std.Uuid.parse(\"017f22e2-79b0-7cc3-98c4-dc0c0c07398f\")?\n    assert upper == lower\n    assert upper.text() == \"017f22e2-79b0-7cc3-98c4-dc0c0c07398f\"\n    assert std.Uuid.version(upper) == 7u8\n}\n\ntest \"push_text and Show append canonical text\" {\n    let u = std.Uuid.parse(\"017F22E2-79B0-7CC3-98C4-DC0C0C07398F\")?\n    let out: str = \"urn:uuid:\"\n    u.push_text(mut out)\n    assert out == \"urn:uuid:017f22e2-79b0-7cc3-98c4-dc0c0c07398f\"\n    let shown: str = \"\"\n    std.Show.show(u, mut shown)\n    assert shown == u.text()\n}\n\ntest \"short UUID input reports the length offset\" {\n    assert try { let _ = canonical_uuid(\"abc\")?; 99u64 } catch { std.Malformed { at } => at } == 3u64\n    assert try { let _ = labelled_uuid(\"x=\", \"017f22e2\")?; 99u64 } catch { std.Malformed { at } => at } == 8u64\n}\n",
+  "manifest": ""
+}

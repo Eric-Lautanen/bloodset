@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_versioned_value",
+  "title": "Attach a revision number to a generic value",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "structs",
+    "state"
+  ],
+  "prompt": "Define a generic `Versioned<T>` struct with `version` and `payload` fields. Write `Versioned.new` starting at version 1, `Versioned.bump` replacing the payload at the next version, and `Versioned.map_payload` transforming the payload without changing the version. Test revisions and payload mapping.",
+  "body": "@derive(Eq, Copy)\npub struct Versioned<T> {\n    pub version: u64,\n    pub payload: T,\n}\n\npub fn Versioned.new<T>(move payload: T) -> Versioned<T> {\n    Versioned { version: 1u64, payload: payload }\n}\n\npub fn Versioned.bump<T: std.Copy>(v: Versioned<T>, move payload: T) -> Versioned<T> {\n    Versioned { version: v.version + 1u64, payload: payload }\n}\n\npub fn Versioned.map_payload<T, U>(v: Versioned<T>, f: |T| -> U) -> Versioned<U> {\n    let version = v.version\n    Versioned { version: version, payload: f(v.payload) }\n}\n\npub fn main() -> u8 {\n    let first = Versioned.new(7u64)\n    let second = first.bump(8u64)\n    let mapped = second.map_payload(|n: u64| -> bool { n > 7u64 })\n    if first.version == 1u64 && first.payload == 7u64 && second.version == 2u64 && second.payload == 8u64 && mapped.version == 2u64 && mapped.payload {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"new starts at version one\" {\n    let v = Versioned.new(\"draft\")\n    assert v.version == 1u64\n    assert v.payload == \"draft\"\n}\n\ntest \"bump replaces payload and increments version\" {\n    let v = Versioned.new(10u64)\n    let next = v.bump(20u64)\n    assert next.version == 2u64\n    assert next.payload == 20u64\n    assert v.version == 1u64\n    let again = next.bump(30u64)\n    assert again.version == 3u64\n}\n\ntest \"map_payload keeps the version\" {\n    let v = Versioned.new(4u64)\n    let doubled = v.map_payload(|n: u64| -> u64 { n * 2u64 })\n    assert doubled.version == 1u64\n    assert doubled.payload == 8u64\n}\n",
+  "manifest": ""
+}

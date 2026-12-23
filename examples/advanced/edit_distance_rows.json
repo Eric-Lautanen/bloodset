@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "edit_distance_rows",
+  "title": "Compute Levenshtein distance with rolling rows",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "dynamic-programming",
+    "strings",
+    "edit-distance"
+  ],
+  "prompt": "Write `edit_distance(a: [u8], b: [u8]) -> u64` that computes Levenshtein distance with two rolling `Vec<u64>` rows and a `min3` helper, plus `edit_distance_text(a: str, b: str) -> u64` for text calls. Test classic pairs, equal strings, empty strings and symmetry.",
+  "body": "priv fn min3(a: u64, b: u64, c: u64) -> u64 {\n    let best = if a < b { a } else { b }\n    if c < best { c } else { best }\n}\n\npub fn edit_distance(a: [u8], b: [u8]) -> u64 {\n    let cols = b.len() + 1u64\n    let prev: Vec<u64> = Vec.with_capacity(cols)\n    let j0 = 0u64\n    while j0 < cols {\n        prev.push(j0)\n        j0 += 1u64\n    }\n    let cur: Vec<u64> = Vec.filled(cols, 0u64)\n    let i = 1u64\n    while i <= a.len() {\n        cur[0] = i\n        let j = 1u64\n        while j <= b.len() {\n            let cost = if a[i - 1u64] == b[j - 1u64] { 0u64 } else { 1u64 }\n            let del = prev[j] + 1u64\n            let ins = cur[j - 1u64] + 1u64\n            let sub = prev[j - 1u64] + cost\n            cur[j] = min3(del, ins, sub)\n            j += 1u64\n        }\n        let old_prev = prev\n        prev = cur\n        cur = old_prev\n        i += 1u64\n    }\n    prev[b.len()]\n}\n\npub fn edit_distance_text(a: str, b: str) -> u64 {\n    let ab: [u8] = a\n    let bb: [u8] = b\n    edit_distance(ab, bb)\n}\n\npub fn main() -> u8 {\n    if edit_distance_text(\"kitten\", \"sitting\") == 3u64 && edit_distance_text(\"\", \"abc\") == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"classic edit distance pairs\" {\n    assert edit_distance_text(\"kitten\", \"sitting\") == 3u64\n    assert edit_distance_text(\"flaw\", \"lawn\") == 2u64\n    assert edit_distance_text(\"intention\", \"execution\") == 5u64\n}\n\ntest \"equal and empty inputs\" {\n    assert edit_distance_text(\"same\", \"same\") == 0u64\n    assert edit_distance_text(\"\", \"\") == 0u64\n    assert edit_distance_text(\"abc\", \"\") == 3u64\n    assert edit_distance_text(\"\", \"abcd\") == 4u64\n}\n\ntest \"distance is symmetric\" {\n    assert edit_distance_text(\"kitten\", \"sitting\") == edit_distance_text(\"sitting\", \"kitten\")\n    assert edit_distance_text(\"abc\", \"yabd\") == edit_distance_text(\"yabd\", \"abc\")\n}\n"
+}

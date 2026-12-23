@@ -1,0 +1,15 @@
+{
+  "category": "numeric",
+  "slug": "josephus_survivor",
+  "title": "Find the Josephus survivor for n people and k steps",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "simulation",
+    "modular",
+    "counting"
+  ],
+  "prompt": "Write `josephus(n, k)` that returns the zero-based survivor position using the iterative recurrence. Test n=5/k=2, n=7/k=3, n=1, k=1, zero edge cases, and a larger group. Wire it from `main`.",
+  "body": "pub fn josephus(n: u64, k: u64) -> u64 {\n    if n == 0u64 || k == 0u64 {\n        return 0u64\n    }\n    let survivor = 0u64\n    let people = 2u64\n    while people <= n {\n        survivor = (survivor + k) % people\n        people += 1u64\n    }\n    survivor\n}\n\npub fn main() -> u8 {\n    if josephus(5u64, 2u64) == 2u64 && josephus(7u64, 3u64) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small groups match the recurrence\" {\n    assert josephus(5u64, 2u64) == 2u64\n    assert josephus(7u64, 3u64) == 3u64\n    assert josephus(41u64, 3u64) == 30u64\n}\n\ntest \"edge cases return the remaining position\" {\n    assert josephus(1u64, 5u64) == 0u64\n    assert josephus(10u64, 1u64) == 9u64\n    assert josephus(0u64, 3u64) == 0u64\n    assert josephus(5u64, 0u64) == 0u64\n}\n",
+  "manifest": ""
+}

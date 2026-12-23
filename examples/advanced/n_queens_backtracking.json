@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "n_queens_backtracking",
+  "title": "Count N-Queens solutions by backtracking",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "backtracking",
+    "recursion",
+    "n-queens"
+  ],
+  "prompt": "Write `n_queens(n: u64) -> u64` that counts placements of `n` queens on an `n` by `n` board with a recursive backtracking helper and a `can_place` diagonal/column check. Test known counts for 0, 1, 4, 5, 6 and 8 queens.",
+  "body": "priv fn can_place(cols: Vec<u64>, row: u64, col: u64) -> bool {\n    let r = 0u64\n    while r < row {\n        let c = cols[r]\n        if c == col {\n            return false\n        }\n        let dr = row - r\n        let dc = if col > c { col - c } else { c - col }\n        if dr == dc {\n            return false\n        }\n        r += 1u64\n    }\n    true\n}\n\npriv fn place(mut cols: Vec<u64>, row: u64, n: u64) -> u64 {\n    if row == n {\n        return 1u64\n    }\n    let total = 0u64\n    let col = 0u64\n    while col < n {\n        if can_place(cols, row, col) {\n            cols.push(col)\n            total += place(mut cols, row + 1u64, n)\n            let _ = cols.pop() ?? 0u64\n        }\n        col += 1u64\n    }\n    total\n}\n\npub fn n_queens(n: u64) -> u64 {\n    let cols: Vec<u64> = []\n    place(mut cols, 0u64, n)\n}\n\npub fn main() -> u8 {\n    if n_queens(8u64) == 92u64 && n_queens(4u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small boards match known queen counts\" {\n    assert n_queens(0u64) == 1u64\n    assert n_queens(1u64) == 1u64\n    assert n_queens(2u64) == 0u64\n    assert n_queens(3u64) == 0u64\n    assert n_queens(4u64) == 2u64\n    assert n_queens(5u64) == 10u64\n}\n\ntest \"six and eight queens match the reference counts\" {\n    assert n_queens(6u64) == 4u64\n    assert n_queens(8u64) == 92u64\n}\n"
+}

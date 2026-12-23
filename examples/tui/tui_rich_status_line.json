@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_rich_status_line",
+  "title": "Rich styled spans and suffix text line",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "rich",
+    "style"
+  ],
+  "prompt": "Use `v.rich` with `v.span` and `v.text_with_suffix` to build a styled status line. Track build count with Bump, color the count with the theme accent, append an ok-colored suffix, and test the update, rich text output, and headless button press.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Bump\n}\n\n@derive(Copy)\npub struct State {\n    pub builds: u64 = 3u64\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Bump => s.builds += 1u64,\n    }\n    .Redraw\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let th = v.theme()\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.rich { v =>\n            v.span(\"Builds: \", .{ bold: true })\n            v.span(\"${s.builds}\", .{ foreground: th.accent.foreground, bold: true })\n            v.span(\" passed\", .{ foreground: th.ok.foreground })\n        }\n        v.text_with_suffix(\"Status\", \" READY\", .{ foreground: th.quiet.foreground })\n        v.button(\"bump\", \"Record build\", .Bump)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    update(mut s, .Bump)\n    if s.builds == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bump increments the build count\" {\n    let s = State {}\n    update(mut s, .Bump)\n    assert s.builds == 4u64\n    update(mut s, .Bump)\n    assert s.builds == 5u64\n}\n\ntest \"rich status line renders and button bumps the count\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(44, 8)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Builds: 3 passed\")\n    assert app.contains(\"Status READY\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        update(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Builds: 4 passed\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

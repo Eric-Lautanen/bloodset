@@ -1,0 +1,14 @@
+{
+  "category": "strings",
+  "slug": "splitn_bounded_fields",
+  "title": "Parse bounded fields with splitn",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "split",
+    "parse",
+    "std"
+  ],
+  "prompt": "Using `std.text.splitn`, write `version_parts(text: str) -> (str, str, str)` that splits on `.` into at most three pieces, keeps the remainder as the third piece, and fills missing pieces with empty strings. Test four-part text, two parts, one part, and empty text.",
+  "body": "pub fn version_parts(text: str) -> (str, str, str) {\n    let parts: Vec<str> = std.text.splitn(text, \".\", 3u64)\n    let first: str = if parts.len() > 0u64 { parts[0u64].clone() } else { \"\" }\n    let second: str = if parts.len() > 1u64 { parts[1u64].clone() } else { \"\" }\n    let third: str = if parts.len() > 2u64 { parts[2u64].clone() } else { \"\" }\n    (first, second, third)\n}\n\npub fn main() -> u8 {\n    if version_parts(\"1.2.3.4\") == (\"1\", \"2\", \"3.4\") { 0u8 } else { 1u8 }\n}\n\ntest \"splitn leaves extra fields in the last part\" {\n    assert version_parts(\"1.2.3.4\") == (\"1\", \"2\", \"3.4\")\n    assert version_parts(\"10.4.5\") == (\"10\", \"4\", \"5\")\n}\n\ntest \"splitn fills missing parts with empty strings\" {\n    assert version_parts(\"10.4\") == (\"10\", \"4\", \"\")\n    assert version_parts(\"single\") == (\"single\", \"\", \"\")\n}\n\ntest \"splitn on empty text returns three empty parts\" {\n    assert version_parts(\"\") == (\"\", \"\", \"\")\n}\n"
+}

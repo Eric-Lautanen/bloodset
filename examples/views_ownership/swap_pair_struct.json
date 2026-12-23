@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "swap_pair_struct",
+  "title": "Swap two whole struct values",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "structs",
+    "swap",
+    "mem"
+  ],
+  "prompt": "Define a `Copy` struct `Pair { pub left: u64, pub right: u64 }` and write `swap_pairs(mut a: Pair, mut b: Pair)` using `std.mem.swap`. Call it from `main` and test swapping distinct pairs, equal pairs and swapping back.",
+  "body": "@derive(Copy, Eq)\npub struct Pair {\n    pub left: u64,\n    pub right: u64,\n}\n\npub fn swap_pairs(mut a: Pair, mut b: Pair) {\n    std.mem.swap(mut a, mut b)\n}\n\npub fn main() -> u8 {\n    let a = Pair { left: 1u64, right: 2u64 }\n    let b = Pair { left: 3u64, right: 4u64 }\n    swap_pairs(mut a, mut b)\n    if a.left == 3u64 && a.right == 4u64 && b.left == 1u64 && b.right == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"distinct structs trade places\" {\n    let a = Pair { left: 10u64, right: 20u64 }\n    let b = Pair { left: 30u64, right: 40u64 }\n    swap_pairs(mut a, mut b)\n    assert a.left == 30u64 && a.right == 40u64\n    assert b.left == 10u64 && b.right == 20u64\n}\n\ntest \"swapping equal structs changes nothing\" {\n    let a = Pair { left: 7u64, right: 8u64 }\n    let b = Pair { left: 7u64, right: 8u64 }\n    swap_pairs(mut a, mut b)\n    assert a.left == 7u64 && a.right == 8u64\n    assert b.left == 7u64 && b.right == 8u64\n}\n\ntest \"swapping twice restores the original pair\" {\n    let a = Pair { left: 1u64, right: 9u64 }\n    let b = Pair { left: 4u64, right: 6u64 }\n    swap_pairs(mut a, mut b)\n    swap_pairs(mut a, mut b)\n    assert a.left == 1u64 && a.right == 9u64\n    assert b.left == 4u64 && b.right == 6u64\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "lcs_flat_table",
+  "title": "Longest common subsequence with a flat DP table",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "dynamic-programming",
+    "strings",
+    "lcs"
+  ],
+  "prompt": "Write `lcs_length(a: [u8], b: [u8]) -> u64` using a flat `Vec<u64>` DP table of width `b.len() + 1`, plus `lcs_text(a: str, b: str) -> u64`. Test shared letters, disjoint strings, identical strings, empty inputs and repeated letters.",
+  "body": "pub fn lcs_length(a: [u8], b: [u8]) -> u64 {\n    let cols = b.len() + 1u64\n    let table: Vec<u64> = Vec.filled((a.len() + 1u64) * cols, 0u64)\n    let i = 1u64\n    while i <= a.len() {\n        let j = 1u64\n        while j <= b.len() {\n            let at = i * cols + j\n            if a[i - 1u64] == b[j - 1u64] {\n                table[at] = table[(i - 1u64) * cols + (j - 1u64)] + 1u64\n            } else {\n                let up = table[(i - 1u64) * cols + j]\n                let left = table[i * cols + (j - 1u64)]\n                table[at] = if up > left { up } else { left }\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    table[a.len() * cols + b.len()]\n}\n\npub fn lcs_text(a: str, b: str) -> u64 {\n    let ab: [u8] = a\n    let bb: [u8] = b\n    lcs_length(ab, bb)\n}\n\npub fn main() -> u8 {\n    if lcs_text(\"abcde\", \"ace\") == 3u64 && lcs_text(\"abc\", \"def\") == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"common subsequences have the expected length\" {\n    assert lcs_text(\"abcde\", \"ace\") == 3u64\n    assert lcs_text(\"aggtab\", \"gxtxayb\") == 4u64\n    assert lcs_text(\"abcbdab\", \"bdcaba\") == 4u64\n}\n\ntest \"disjoint, identical and empty inputs\" {\n    assert lcs_text(\"abc\", \"def\") == 0u64\n    assert lcs_text(\"same\", \"same\") == 4u64\n    assert lcs_text(\"\", \"abc\") == 0u64\n    assert lcs_text(\"abc\", \"\") == 0u64\n}\n\ntest \"repeated letters are matched greedily by the table\" {\n    assert lcs_text(\"aab\", \"aba\") == 2u64\n    assert lcs_text(\"aaaa\", \"aa\") == 2u64\n}\n"
+}

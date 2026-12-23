@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_toast_kinds",
+  "title": "Render four compact toast severity kinds",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "kit",
+    "toast"
+  ],
+  "prompt": "Use `tui.kit.toast` with `ToastKind.Info`, `Ok`, `Warn`, and `Danger`. Show one toast of each kind with a kind counter, handle Next to cycle through the kinds, and test the update clamp plus headless rendering of all four messages.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Next\n}\n\n@derive(Copy)\npub struct State {\n    pub active: u64 = 0u64\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Next => if s.active < 3u64 { s.active += 1u64 },\n    }\n    .Redraw\n}\n\npriv fn kind_name(index: u64) -> str {\n    match index {\n        0u64 => \"Info\",\n        1u64 => \"Ok\",\n        2u64 => \"Warn\",\n        _ => \"Danger\",\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Notification board\", .{ bold: true })\n        tui.kit.toast(mut v, \"info\", tui.kit.ToastKind.Info, \"Info: build queued\")\n        tui.kit.toast(mut v, \"ok\", tui.kit.ToastKind.Ok, \"Ok: tests passed\")\n        tui.kit.toast(mut v, \"warn\", tui.kit.ToastKind.Warn, \"Warn: cache cold\")\n        tui.kit.toast(mut v, \"danger\", tui.kit.ToastKind.Danger, \"Danger: deploy failed\")\n        v.text(\"Active kind: ${kind_name(s.active)}\", .{})\n        v.button(\"next\", \"Next\", .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    update(mut s, .Next)\n    if s.active == 1u64 && kind_name(s.active) == \"Ok\" { 0u8 } else { 1u8 }\n}\n\ntest \"next advances the kind counter and stops at danger\" {\n    let s = State {}\n    update(mut s, .Next)\n    assert s.active == 1u64 && kind_name(s.active) == \"Ok\"\n    update(mut s, .Next)\n    update(mut s, .Next)\n    update(mut s, .Next)\n    assert s.active == 3u64 && kind_name(s.active) == \"Danger\"\n}\n\ntest \"four toast kinds render and Next updates the label\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(52, 12)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Info: build queued\")\n    assert app.contains(\"Ok: tests passed\")\n    assert app.contains(\"Warn: cache cold\")\n    assert app.contains(\"Danger: deploy failed\")\n    assert app.contains(\"Active kind: Info\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        update(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Active kind: Ok\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

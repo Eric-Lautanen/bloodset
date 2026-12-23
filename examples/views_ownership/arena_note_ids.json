@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "arena_note_ids",
+  "title": "Arena assigns typed IDs to owned strings",
+  "difficulty": "advanced",
+  "tags": [
+    "views_ownership",
+    "arena",
+    "typed-id",
+    "strings"
+  ],
+  "prompt": "Derive `std.arena.Ordinal` for `pub struct NoteId { pub index: u32 }`. Write `archive_notes() -> (u64, str) fails { std.NotFound }` that allocates two owned strings in `std.arena.Arena<NoteId, str>`, updates the first with `set`, and returns the length plus a cloned view of the second. Test IDs, replacement, missing views and `clear`.",
+  "body": "@derive(Copy, Eq, std.arena.Ordinal)\npub struct NoteId {\n    pub index: u32,\n}\n\npub fn archive_notes() -> (u64, str) fails { std.NotFound } {\n    let notes: std.arena.Arena<NoteId, str> = std.arena.Arena.new<NoteId, str>()\n    let first = notes.alloc(\"alpha\")\n    let second = notes.alloc(\"beta\")\n    notes.set(first, \"alpha-updated\")?\n    let viewed = \"\"\n    match notes.get_view(second) {\n        .Some(text) => {\n            viewed = \"${text}\"\n        },\n        .None => {},\n    }\n    (notes.len(), viewed)\n}\n\npub fn main() -> u8 {\n    let summary: (u64, str) = archive_notes() ?? (0u64, \"\")\n    if summary.0 == 2u64 && summary.1 == \"beta\" { 0u8 } else { 1u8 }\n}\n\ntest \"typed IDs stay stable while values change\" {\n    let notes: std.arena.Arena<NoteId, str> = std.arena.Arena.new<NoteId, str>()\n    let first = notes.alloc(\"one\")\n    let second = notes.alloc(\"two\")\n    assert first == NoteId { index: 0u32 }\n    assert second == NoteId { index: 1u32 }\n    assert std.arena.Ordinal.index(second) == 1u64\n    notes.set(first, \"one-updated\")?\n    assert notes.at(second) == \"two\"\n    assert notes.at(first) == \"one-updated\"\n}\n\ntest \"out-of-range IDs return none\" {\n    let notes: std.arena.Arena<NoteId, str> = std.arena.Arena.new<NoteId, str>()\n    let missing = NoteId { index: 7u32 }\n    assert notes.get_view(missing) is Option.None\n    assert notes.get(missing) is Option.None\n    assert !notes.contains(missing)\n}\n\ntest \"clear empties the arena and resets next ID\" {\n    let notes: std.arena.Arena<NoteId, str> = std.arena.Arena.new<NoteId, str>()\n    let _ = notes.alloc(\"a\")\n    let _ = notes.alloc(\"b\")\n    assert notes.len() == 2u64\n    notes.clear()\n    assert notes.is_empty()\n    assert notes.next_id() == NoteId { index: 0u32 }\n}\n"
+}

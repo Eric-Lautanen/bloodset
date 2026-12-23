@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_tally_counts",
+  "title": "Count repeated generic values in a Map",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "map",
+    "hash"
+  ],
+  "prompt": "Write a generic `tally<T: Copy + Eq + Hash>` that counts each value in a vector and returns a `Map<T, u64>`. Test repeated integers, distinct values, empty input, and lookup counts after counting.",
+  "body": "pub fn tally<T: std.Copy + std.Eq + std.Hash>(items: Vec<T>) -> Map<T, u64> {\n    let counts: Map<T, u64> = Map.new()\n    for item in items {\n        let next = (counts.lookup(item.clone()) ?? 0u64) + 1u64\n        counts.insert(item.clone(), next)\n    }\n    counts\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1, 2, 1, 3, 2, 1]\n    let flags: Vec<bool> = [true, false, true]\n    let empty: Vec<u64> = []\n    let num_counts = tally(nums)\n    let flag_counts = tally(flags)\n    let none = tally(empty)\n    if num_counts.lookup(1u64) == Option.Some(3u64)\n        && num_counts.lookup(2u64) == Option.Some(2u64)\n        && num_counts.lookup(3u64) == Option.Some(1u64)\n        && flag_counts.lookup(true) == Option.Some(2u64)\n        && flag_counts.lookup(false) == Option.Some(1u64)\n        && none.len() == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"tally counts repeated integers\" {\n    let nums: Vec<u64> = [4u64, 4u64, 5u64, 4u64]\n    let counts = tally(nums)\n    assert counts.len() == 2u64\n    assert counts.lookup(4u64) == Option.Some(3u64)\n    assert counts.lookup(5u64) == Option.Some(1u64)\n}\n\ntest \"tally handles booleans\" {\n    let flags: Vec<bool> = [false, true, false, false]\n    let counts = tally(flags)\n    assert counts.len() == 2u64\n    assert counts.lookup(false) == Option.Some(3u64)\n    assert counts.lookup(true) == Option.Some(1u64)\n}\n\ntest \"empty input produces an empty map\" {\n    let counts = tally(Vec.new<u64>())\n    assert counts.len() == 0u64\n    assert counts.lookup(1u64) is .None\n}\n",
+  "manifest": ""
+}

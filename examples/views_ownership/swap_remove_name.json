@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "swap_remove_name",
+  "title": "Swap-remove an owned string from a vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "strings",
+    "swap_remove"
+  ],
+  "prompt": "Write `swap_remove_name(mut names: Vec<str>, index: u64) -> str fails { std.NotFound }` that removes an owned string with `Vec.swap_remove`. Test removing from the middle, removing the last item, and an out-of-range index that leaves the vector unchanged.",
+  "body": "pub fn swap_remove_name(mut names: Vec<str>, index: u64) -> str fails { std.NotFound } {\n    names.swap_remove(index)?\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"alpha\", \"beta\", \"gamma\", \"delta\"]\n    let removed = swap_remove_name(mut names, 1u64) ?? \"\"\n    if removed == \"beta\" && names == [\"alpha\", \"delta\", \"gamma\"] { 0u8 } else { 1u8 }\n}\n\ntest \"middle removal fills the gap with the last string\" {\n    let names: Vec<str> = [\"a\", \"b\", \"c\", \"d\"]\n    assert swap_remove_name(mut names, 1u64)? == \"b\"\n    assert names == [\"a\", \"d\", \"c\"]\n}\n\ntest \"removing the last string is a simple shrink\" {\n    let names: Vec<str> = [\"red\", \"green\", \"blue\"]\n    assert swap_remove_name(mut names, 2u64)? == \"blue\"\n    assert names == [\"red\", \"green\"]\n}\n\ntest \"out-of-range removal fails without changing names\" {\n    let names: Vec<str> = [\"x\", \"y\"]\n    let failed = try {\n        let _ = swap_remove_name(mut names, 5u64)?\n        false\n    } catch {\n        std.NotFound { .. } => true,\n    }\n    assert failed\n    assert names == [\"x\", \"y\"]\n}\n"
+}

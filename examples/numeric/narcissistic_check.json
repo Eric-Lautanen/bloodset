@@ -1,0 +1,15 @@
+{
+  "category": "numeric",
+  "slug": "narcissistic_check",
+  "title": "Check narcissistic numbers by digit power sum",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "digits",
+    "powers",
+    "number_theory"
+  ],
+  "prompt": "Write `is_narcissistic(n)` that raises each digit to the number of digits and compares the sum with `n`. Test single digits, 0, 153, 370, 371, 407, 9474, and a nearby non-match, plus `main`.",
+  "body": "priv fn decimal_digits(n: u64) -> u64 {\n    let x = n\n    let count = 0u64\n    while x > 0u64 {\n        count += 1u64\n        x /= 10u64\n    }\n    if count == 0u64 { 1u64 } else { count }\n}\n\npriv fn digit_power(digit: u64, exponent: u64) -> u64 {\n    let result = 1u64\n    let i = 0u64\n    while i < exponent {\n        result *= digit\n        i += 1u64\n    }\n    result\n}\n\npub fn is_narcissistic(n: u64) -> bool {\n    let digits = decimal_digits(n)\n    let x = n\n    let sum = 0u64\n    while x > 0u64 {\n        sum += digit_power(x % 10u64, digits)\n        x /= 10u64\n    }\n    sum == n\n}\n\npub fn main() -> u8 {\n    if is_narcissistic(153u64) && is_narcissistic(9474u64) && !is_narcissistic(154u64) { 0u8 } else { 1u8 }\n}\n\ntest \"single digits and zero are narcissistic\" {\n    let i = 0u64\n    while i <= 9u64 {\n        assert is_narcissistic(i)\n        i += 1u64\n    }\n    assert !is_narcissistic(10u64)\n}\n\ntest \"classic three and four digit numbers\" {\n    let hits: Vec<u64> = [153, 370, 371, 407, 9474]\n    for n in hits {\n        assert is_narcissistic(n)\n    }\n    assert !is_narcissistic(154u64)\n    assert !is_narcissistic(9475u64)\n}\n",
+  "manifest": ""
+}

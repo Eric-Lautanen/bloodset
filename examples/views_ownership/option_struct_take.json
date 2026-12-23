@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "option_struct_take",
+  "title": "Shift a struct taken from an Option slot",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "option",
+    "structs",
+    "take"
+  ],
+  "prompt": "Define a `Copy` struct `Coord { pub x: u64, pub y: u64 }` with a zero `std.Default` impl. Write `shift_taken(mut slot: Option<Coord>, dx: u64, dy: u64) -> Option<Coord>` that moves the struct out with `std.mem.take`, shifts it, and puts the result back with `std.mem.replace`. Test a filled slot, an empty slot and the returned old value.",
+  "body": "@derive(Copy, Eq)\npub struct Coord {\n    pub x: u64,\n    pub y: u64,\n}\n\nimpl std.Default for Coord {\n    fn default() -> Self {\n        Coord { x: 0u64, y: 0u64 }\n    }\n}\n\npub fn shift_taken(mut slot: Option<Coord>, dx: u64, dy: u64) -> Option<Coord> {\n    match std.mem.take(mut slot) {\n        .Some(p) => {\n            let moved = Coord { x: p.x + dx, y: p.y + dy }\n            let _ = std.mem.replace(mut slot, Option.Some(moved))\n            Option.Some(p)\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let slot: Option<Coord> = .Some(Coord { x: 2u64, y: 3u64 })\n    let old = shift_taken(mut slot, 5u64, 7u64)\n    let old_ok = match old {\n        .Some(c) => c.x == 2u64 && c.y == 3u64,\n        .None => false,\n    }\n    let new_ok = match slot {\n        .Some(c) => c.x == 7u64 && c.y == 10u64,\n        .None => false,\n    }\n    if old_ok && new_ok { 0u8 } else { 1u8 }\n}\n\ntest \"shift_taken returns the old struct and stores the shifted one\" {\n    let slot: Option<Coord> = .Some(Coord { x: 1u64, y: 2u64 })\n    let old = shift_taken(mut slot, 5u64, 10u64)\n    let old_ok = match old {\n        .Some(c) => c.x == 1u64 && c.y == 2u64,\n        .None => false,\n    }\n    assert old_ok\n    match slot {\n        .Some(c) => assert c.x == 6u64 && c.y == 12u64,\n        .None => assert false,\n    }\n}\n\ntest \"shift_taken leaves an empty slot empty\" {\n    let slot: Option<Coord> = .None\n    assert shift_taken(mut slot, 9u64, 9u64) is .None\n    assert slot is .None\n}\n\ntest \"Coord default is the origin\" {\n    let origin: Coord = std.Default.default()\n    assert origin.x == 0u64 && origin.y == 0u64\n}\n"
+}

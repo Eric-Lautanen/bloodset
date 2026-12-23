@@ -1,0 +1,15 @@
+{
+  "category": "numeric",
+  "slug": "integer_partition_count",
+  "title": "Count integer partitions with dynamic programming",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "combinatorics",
+    "partitions",
+    "dynamic_programming"
+  ],
+  "prompt": "Write `partition_count(n)` that counts unordered partitions of `n` into positive parts using a one-dimensional DP over part sizes. Test p(0) through p(10), p(20), p(50), and `main`.",
+  "body": "pub fn partition_count(n: u64) -> u64 {\n    let dp: Vec<u64> = []\n    let i = 0u64\n    while i <= n {\n        dp.push(0u64)\n        i += 1u64\n    }\n    dp[0u64] = 1u64\n    let part = 1u64\n    while part <= n {\n        let total = part\n        while total <= n {\n            dp[total] = dp[total] + dp[total - part]\n            total += 1u64\n        }\n        part += 1u64\n    }\n    dp[n]\n}\n\npub fn main() -> u8 {\n    if partition_count(10u64) == 42u64 && partition_count(20u64) == 627u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small partition counts match the sequence\" {\n    let expected: Vec<u64> = [1, 1, 2, 3, 5, 7, 11, 15, 22, 30, 42]\n    for n in 0..expected.len() {\n        assert partition_count(n) == expected[n]\n    }\n}\n\ntest \"larger partition counts\" {\n    assert partition_count(20u64) == 627u64\n    assert partition_count(30u64) == 5604u64\n    assert partition_count(50u64) == 204226u64\n}\n",
+  "manifest": ""
+}

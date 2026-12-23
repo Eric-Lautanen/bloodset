@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "tree_inorder_values",
+  "title": "Collect tree values in inorder traversal",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursive-enum",
+    "tree",
+    "traversal"
+  ],
+  "prompt": "Define a recursive enum `Tree { Empty, Branch { value: u64, left: Tree, right: Tree } }`. Write `inorder_values(root: Tree) -> Vec<u64>` that visits the left branch, the value, then the right branch. Test a small binary search tree, an empty tree, a single node and duplicate values.",
+  "body": "pub enum Tree {\n    Empty,\n    Branch { value: u64, left: Tree, right: Tree },\n}\n\npriv fn collect(node: Tree, mut out: Vec<u64>) {\n    match node {\n        .Empty => {},\n        .Branch { value, left, right } => {\n            collect(left, mut out)\n            out.push(value)\n            collect(right, mut out)\n        },\n    }\n}\n\npub fn inorder_values(root: Tree) -> Vec<u64> {\n    let out: Vec<u64> = []\n    collect(root, mut out)\n    out\n}\n\npriv fn sample() -> Tree {\n    Tree.Branch {\n        value: 4u64,\n        left: Tree.Branch {\n            value: 2u64,\n            left: Tree.Empty,\n            right: Tree.Branch { value: 3u64, left: Tree.Empty, right: Tree.Empty },\n        },\n        right: Tree.Branch {\n            value: 6u64,\n            left: Tree.Branch { value: 5u64, left: Tree.Empty, right: Tree.Empty },\n            right: Tree.Branch { value: 7u64, left: Tree.Empty, right: Tree.Empty },\n        },\n    }\n}\n\npub fn main() -> u8 {\n    let values = inorder_values(sample())\n    if values == [2u64, 3u64, 4u64, 5u64, 6u64, 7u64] { 0u8 } else { 1u8 }\n}\n\ntest \"inorder traversal of a search tree is sorted\" {\n    assert inorder_values(sample()) == [2u64, 3u64, 4u64, 5u64, 6u64, 7u64]\n}\n\ntest \"empty and single-node trees\" {\n    let empty: Vec<u64> = inorder_values(Tree.Empty)\n    assert empty.len() == 0u64\n    let leaf = Tree.Branch { value: 9u64, left: Tree.Empty, right: Tree.Empty }\n    assert inorder_values(leaf) == [9u64]\n}\n\ntest \"duplicate values are all kept\" {\n    let root = Tree.Branch {\n        value: 2u64,\n        left: Tree.Branch { value: 2u64, left: Tree.Empty, right: Tree.Empty },\n        right: Tree.Branch { value: 1u64, left: Tree.Empty, right: Tree.Empty },\n    }\n    assert inorder_values(root) == [2u64, 2u64, 1u64]\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "views_ownership",
+  "slug": "defer_restore_status",
+  "title": "Restore a struct text field with defer",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "defer",
+    "struct",
+    "strings"
+  ],
+  "prompt": "Define `Device { pub name: str, pub status: str }` and write `with_status(mut device: Device, next: str) -> u64` that swaps `device.status` for an owned copy of `next` with `std.mem.replace`, schedules restoring the old value with `defer`, and returns the temporary status length. Test restoration after the call and an empty replacement.",
+  "body": "pub struct Device {\n    pub name: str,\n    pub status: str,\n}\n\npub fn with_status(mut device: Device, next: str) -> u64 {\n    let old = std.mem.replace(mut device.status, next.clone())\n    defer std.mem.replace(mut device.status, old)\n    device.status.len()\n}\n\npub fn main() -> u8 {\n    let device = Device { name: \"pump\", status: \"idle\" }\n    let during = with_status(mut device, \"running\")\n    if during == 7u64 && device.status == \"idle\" && device.name == \"pump\" { 0u8 } else { 1u8 }\n}\n\ntest \"status is restored after the temporary value is measured\" {\n    let device = Device { name: \"fan\", status: \"off\" }\n    let len = with_status(mut device, \"warming\")\n    assert len == 7u64\n    assert device.status == \"off\"\n    assert device.name == \"fan\"\n}\n\ntest \"an empty temporary status reports zero length and restores\" {\n    let device = Device { name: \"valve\", status: \"open\" }\n    assert with_status(mut device, \"\") == 0u64\n    assert device.status == \"open\"\n}\n\ntest \"an empty original status is restored too\" {\n    let device = Device { name: \"lamp\", status: \"\" }\n    assert with_status(mut device, \"blinking\") == 8u64\n    assert device.status == \"\"\n}\n"
+}

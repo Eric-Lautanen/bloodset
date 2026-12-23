@@ -1,0 +1,14 @@
+{
+  "category": "errors",
+  "slug": "utf8_char_boundary_slice",
+  "title": "Slice UTF-8 text on character boundaries",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "utf8",
+    "slicing"
+  ],
+  "prompt": "Define `@derive(Copy, Eq, Show) enum SliceError { Reversed { start: u64, end: u64 }, OutOfRange { index: u64 }, NotBoundary { index: u64 } }`. Write `char_slice(text: str, start: u64, end: u64) -> str fails { SliceError }` that returns the byte slice only when `start <= end <= text.len()` and both bounds fall on UTF-8 character boundaries (`index == len` or the byte is not a continuation byte). Test ASCII, multibyte text, empty slices, and each error.",
+  "body": "@derive(Copy, Eq, Show)\npub enum SliceError {\n    Reversed { start: u64, end: u64 },\n    OutOfRange { index: u64 },\n    NotBoundary { index: u64 },\n}\n\npriv fn is_boundary(text: str, index: u64) -> bool {\n    index == text.len() || (text.byte(index) & 192u8) != 128u8\n}\n\npub fn char_slice(text: str, start: u64, end: u64) -> str fails { SliceError } {\n    if start > end {\n        fail SliceError.Reversed { start: start, end: end }\n    }\n    if end > text.len() {\n        fail SliceError.OutOfRange { index: end }\n    }\n    if !is_boundary(text, start) {\n        fail SliceError.NotBoundary { index: start }\n    }\n    if !is_boundary(text, end) {\n        fail SliceError.NotBoundary { index: end }\n    }\n    text[start..end].clone()\n}\n\npriv fn slice_failure(text: str, start: u64, end: u64) -> SliceError {\n    try {\n        let _ = char_slice(text, start, end)?\n        SliceError.OutOfRange { index: 0u64 }\n    } catch {\n        e => e\n    }\n}\n\npub fn main() -> u8 {\n    let cut = char_slice(\"héllo\", 0u64, 3u64) ?? \"\"\n    let bad = slice_failure(\"héllo\", 0u64, 2u64) == SliceError.NotBoundary { index: 2u64 }\n    if cut == \"hé\" && bad { 0u8 } else { 1u8 }\n}\n\ntest \"ASCII and multibyte slices work on boundaries\" {\n    assert char_slice(\"abcdef\", 1u64, 4u64)? == \"bcd\"\n    assert char_slice(\"héllo\", 1u64, 3u64)? == \"é\"\n    assert char_slice(\"héllo\", 3u64, 6u64)? == \"llo\"\n}\n\ntest \"empty slices at boundaries are allowed\" {\n    assert char_slice(\"abc\", 0u64, 0u64)? == \"\"\n    assert char_slice(\"abc\", 3u64, 3u64)? == \"\"\n    assert char_slice(\"é\", 2u64, 2u64)? == \"\"\n}\n\ntest \"reversed and out of range bounds fail\" {\n    assert slice_failure(\"abc\", 2u64, 1u64) == SliceError.Reversed { start: 2u64, end: 1u64 }\n    assert slice_failure(\"abc\", 0u64, 4u64) == SliceError.OutOfRange { index: 4u64 }\n}\n\ntest \"cuts inside multibyte characters fail\" {\n    assert slice_failure(\"héllo\", 0u64, 2u64) == SliceError.NotBoundary { index: 2u64 }\n    assert slice_failure(\"héllo\", 2u64, 3u64) == SliceError.NotBoundary { index: 2u64 }\n}\n",
+  "manifest": ""
+}

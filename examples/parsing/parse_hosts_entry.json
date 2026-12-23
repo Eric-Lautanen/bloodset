@@ -1,0 +1,14 @@
+{
+  "category": "parsing",
+  "slug": "parse_hosts_entry",
+  "title": "Parse hosts file entries",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "hosts",
+    "whitespace"
+  ],
+  "prompt": "Write `parse_hosts_line(line: str) -> Option<(str, Vec<str>)>` that strips `#` comments, trims whitespace, splits the first token as the address and the remaining tokens as hostnames, and returns `None` when the address or hostname list is empty. Test alias lists, tabs, inline comments, blank lines, and comment-only lines.",
+  "body": "priv fn split_fields(text: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < text.len() {\n        while i < text.len() && (text.byte(i) == ' ' || text.byte(i) == '\\t') {\n            i += 1u64\n        }\n        let start = i\n        while i < text.len() && text.byte(i) != ' ' && text.byte(i) != '\\t' {\n            i += 1u64\n        }\n        if i > start {\n            out.push(text[start..i].clone())\n        }\n    }\n    out\n}\n\npub fn parse_hosts_line(line: str) -> Option<(str, Vec<str>)> {\n    let hash = line.find(\"#\") ?? line.len()\n    let body = line[0u64..hash].trim()\n    let fields = split_fields(body)\n    if fields.len() < 2u64 {\n        return Option.None\n    }\n    let hosts: Vec<str> = []\n    let i = 1u64\n    while i < fields.len() {\n        hosts.push(fields[i].clone())\n        i += 1u64\n    }\n    Option.Some((fields[0u64].clone(), hosts))\n}\n\npub fn main() -> u8 {\n    let entry = parse_hosts_line(\"127.0.0.1 localhost local dev # comment\") ?? (\"\", Vec.new<str>())\n    let blank = parse_hosts_line(\"   # only a comment\")\n    if entry.0 == \"127.0.0.1\"\n        && entry.1.len() == 3u64\n        && entry.1[2u64] == \"dev\"\n        && blank is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"address and host aliases are parsed in order\" {\n    let entry = parse_hosts_line(\"10.0.0.5\\tapp.local\\tapp\") ?? (\"\", Vec.new<str>())\n    assert entry.0 == \"10.0.0.5\"\n    assert entry.1.len() == 2u64\n    assert entry.1[0u64] == \"app.local\" && entry.1[1u64] == \"app\"\n}\n\ntest \"inline comments are removed\" {\n    let entry = parse_hosts_line(\"::1 loopback#tail\") ?? (\"\", Vec.new<str>())\n    assert entry.0 == \"::1\"\n    assert entry.1.len() == 1u64 && entry.1[0u64] == \"loopback\"\n}\n\ntest \"missing hosts or comments only return none\" {\n    assert parse_hosts_line(\"\") is .None\n    assert parse_hosts_line(\"   \") is .None\n    assert parse_hosts_line(\"# 127.0.0.1 localhost\") is .None\n    assert parse_hosts_line(\"192.0.2.1\") is .None\n}\n",
+  "manifest": ""
+}

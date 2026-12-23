@@ -1,0 +1,14 @@
+{
+  "category": "generics",
+  "slug": "generic_option_pair",
+  "title": "Zip two optional values into a generic pair",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "option",
+    "structs"
+  ],
+  "prompt": "Write a generic `Duo<A, B>` struct and `zip_options(left, right)` that returns `Some(Duo)` only when both optional inputs are present. Add `map_left` to transform the left side. Test all four presence combinations and mapping.",
+  "body": "@derive(Eq, Copy)\npub struct Duo<A, B> {\n    pub left: A,\n    pub right: B,\n}\n\npub fn zip_options<A: std.Copy, B: std.Copy>(move left: Option<A>, move right: Option<B>) -> Option<Duo<A, B>> {\n    match left {\n        .Some(l) => match right {\n            .Some(r) => Option.Some(Duo { left: l, right: r }),\n            .None => Option.None,\n        },\n        .None => Option.None,\n    }\n}\n\npub fn map_left<A: std.Copy, B: std.Copy, C: std.Copy>(move pair: Duo<A, B>, f: |A| -> C) -> Duo<C, B> {\n    Duo { left: f(pair.left), right: pair.right }\n}\n\npub fn main() -> u8 {\n    let both = zip_options(Option.Some(4u64), Option.Some(true))\n    let missing_left: Option<Duo<u64, bool>> = zip_options(Option<u64>.None, Option.Some(true))\n    let missing_right: Option<Duo<u64, bool>> = zip_options(Option.Some(1u64), Option<bool>.None)\n    let mapped: Option<Duo<u64, bool>> = match both {\n        Option.Some(pair) => Option.Some(map_left(pair, |x: u64| -> u64 { x * 3u64 })),\n        Option.None => Option.None,\n    }\n    if missing_left is .None && missing_right is .None && mapped == Option.Some(Duo { left: 12u64, right: true }) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zip_options returns Some only when both inputs exist\" {\n    let both: Option<Duo<u64, bool>> = zip_options(Option.Some(1u64), Option.Some(false))\n    assert both == Option.Some(Duo { left: 1u64, right: false })\n    let no_left: Option<Duo<u64, bool>> = zip_options(Option.None, Option.Some(false))\n    let no_right: Option<Duo<u64, bool>> = zip_options(Option.Some(1u64), Option.None)\n    assert no_left is .None\n    assert no_right is .None\n}\n\ntest \"map_left changes only the left field\" {\n    let pair = Duo { left: 5u64, right: true }\n    let changed = map_left(pair, |x: u64| -> u64 { x + 2u64 })\n    assert changed.left == 7u64\n    assert changed.right\n}\n",
+  "manifest": ""
+}
