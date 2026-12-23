@@ -330,7 +330,32 @@ Add new categories by writing `examples/<category>/<slug>.json` and running
 `add` — the pipeline creates `dataset/<category>.jsonl` on demand. Keep
 `slug`s unique inside a category and `category` names short `lower_snake_case`.
 
-## 6. Flags
+## 6. Housekeeping & spot-check duties (every agent)
+
+Every agent that adds rows owns the cleanliness of its batch:
+
+1. **No scratch in the repo.** Drafts go straight to `examples/<cat>/<slug>.json`.
+   If you need a probe package or temp file, put it under `%TEMP%` (or `/tmp`) and
+   delete it before you finish. Never leave `drafts_*`, `_probe*`, `*.tmp` or stray
+   binaries in the repo. `out/` and `.blood/` are git-ignored and stay uncommitted.
+2. **Sync check.** `examples/` and `dataset/` must match 1:1 — one example JSON per
+   appended row, same `category`/`slug`. Verify before committing:
+   `find examples -name '*.json' | wc -l` equals `cat dataset/*.jsonl | wc -l`.
+3. **Spot-check 5% of every batch (min 2 rows).** Pick rows at random from the batch and
+   (a) re-run `./out/dataset-pipeline.exe validate <example.json>` on them, (b) read the
+   appended `code` and `turns` in `dataset/<category>.jsonl` end-to-end: does the prompt
+   describe exactly what the code does, is the code idiomatic (no dead code, no filler),
+   are the tests meaningful (assert real behaviour, not `assert true`), is the difficulty
+   label honest? Fix or drop anything weak.
+4. **Duplicate check.** New `slug`s must not collide with existing ids in that category,
+   and new examples should not duplicate the idea of an existing row.
+5. **Commit hygiene.** Commit in slices of ~100 new rows. `git status` must show only
+   intended changes (`examples/`, `dataset/`, docs). Message format:
+   `data: add N rows (<categories>) -> total M rows`. Push after each commit.
+6. **Docs stay true.** If you add a category, change a gate, or hit a new toolchain
+   limitation, update this file and `README.md` in the same commit.
+
+## 7. Flags
 
 | flag | effect |
 |---|---|
@@ -342,7 +367,7 @@ Add new categories by writing `examples/<category>/<slug>.json` and running
 | `--quiet` | suppress per-row output (summary still printed) |
 | `--blood PATH`, `--cc PATH` | override toolchain discovery |
 
-## 7. Troubleshooting
+## 8. Troubleshooting
 
 | message | cause / fix |
 |---|---|
