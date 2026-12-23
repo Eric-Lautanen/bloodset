@@ -1,0 +1,16 @@
+{
+  "category": "ui",
+  "slug": "odometer_roll_counter",
+  "title": "Animate a rolling decimal odometer",
+  "difficulty": "advanced",
+  "tags": [
+    "ui",
+    "kit",
+    "odometer",
+    "animation"
+  ],
+  "prompt": "Use `ui.kit.Odometer`, `Odometer.set`, `Odometer.advance`, `Odometer.finish`, and `ui.kit.rolling_number` with `NumberType.from_theme`. Wire a next-value counter, test odometer transitions and clamping, and render the rolling number headless.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Next\n}\n\n@derive(Copy)\npub struct State {\n    pub shown: u64 = 199u64\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => if s.shown < 9999u64 { s.shown += 1u64 },\n    }\n}\n\npub fn roll_script() -> bool {\n    let o = ui.kit.Odometer.new(199u64, 4u64, 0.5)\n    let moved = o.set(200u64, false)\n    let ticking = o.advance(0.05)\n    let too_big = o.set(10000u64, false)\n    let settled = o.set(46u64, true)\n    o.finish(0.1)\n    moved && ticking && !too_big && settled\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let o = ui.kit.Odometer.new(s.shown, 4u64, 0.5)\n    let number_type = ui.kit.NumberType.from_theme(.Dark, 24.0)\n    v.col(\"root\", ui.Box { gap: 8.0, align: .Center, pad: ui.Insets.all(12.0) }) { mut v =>\n        v.text(\"caption\", \"Value: ${s.shown}\", ui.StyleId.none())\n        ui.kit.rolling_number(mut v, \"roll\", o, number_type)\n        v.button(\"next\", \"Next value\", .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Next)\n    if s.shown == 200u64 && roll_script() { 0u8 } else { 1u8 }\n}\n\ntest \"next increments the odometer value and clamps at four digits\" {\n    let s = State {}\n    apply(mut s, .Next)\n    assert s.shown == 200u64\n    let top = State { shown: 9999u64 }\n    apply(mut top, .Next)\n    assert top.shown == 9999u64\n}\n\ntest \"odometer transitions report movement bounds and settling\" {\n    assert roll_script()\n}\n\ntest \"rolling number renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 180.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { shown: 46u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

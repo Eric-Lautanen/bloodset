@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "config_derive_decode",
+  "title": "Decode layered settings into a typed config struct",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "config",
+    "derive"
+  ],
+  "prompt": "Using `pkg/config`, define a `@derive(config.Config)` struct with default host, port, and debug fields, then write `load_service_config(text)` using `config.Loader.new().with_toml_str(...).decode<ServiceConfig>()`. Test defaults, TOML overrides, and a malformed value accumulating an error.",
+  "body": "@derive(config.Config)\npriv struct ServiceConfig {\n    priv host: str = \"127.0.0.1\",\n    priv port: u16 = 8080u16,\n    priv debug: bool = false,\n}\n\npub fn load_service_config(text: str) -> (str, u16, bool) fails { config.Error } {\n    let loader = config.Loader.new().with_toml_str(text, \"service.toml\")\n    let cfg: ServiceConfig = loader.decode<ServiceConfig>()?\n    (cfg.host, cfg.port, cfg.debug)\n}\n\npub fn main() -> u8 {\n    let defaults = load_service_config(\"\") ?? (\"\", 0u16, false)\n    let custom = load_service_config(\"host = \\\"db\\\"\\nport = 9000\\ndebug = true\\n\") ?? (\"\", 0u16, false)\n    if defaults == (\"127.0.0.1\", 8080u16, false) && custom == (\"db\", 9000u16, true) { 0u8 } else { 1u8 }\n}\n\ntest \"defaults fill missing fields\" {\n    assert load_service_config(\"\")? == (\"127.0.0.1\", 8080u16, false)\n}\n\ntest \"TOML values override struct defaults\" {\n    assert load_service_config(\"host = \\\"db\\\"\\nport = 9000\\ndebug = true\\n\")? == (\"db\", 9000u16, true)\n}\n\ntest \"malformed typed values return a config error\" {\n    let outcome: Result<(str, u16, bool), config.Error> = try load_service_config(\"port = \\\"bad\\\"\\n\")\n    match outcome {\n        .Err(err) => assert err.len() >= 1u64,\n        .Ok(_) => assert false,\n    }\n}\n",
+  "manifest": "deps: [Dep { name: \"config\", source: .Blood, caps: [.Env, .Fs] }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_kit_tabs_strip",
+  "title": "Switch tabs in a TUI tab strip",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "kit",
+    "tabs"
+  ],
+  "prompt": "Use `tui.kit.tabs` with `TabItem` entries for Overview, Activity, and Settings. Cycle the active tab with a message, show the current tab label, and test wrapping, rendering, and button interaction in `tui.TestApp`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Next\n}\n\n@derive(Copy)\npub struct State {\n    pub active: u64 = 0u64\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => s.active = (s.active + 1u64) % 3u64,\n    }\n}\n\npriv fn items() -> Vec<tui.kit.TabItem> {\n    let tabs: Vec<tui.kit.TabItem> = [\n        tui.kit.TabItem { label: \"Overview\" },\n        tui.kit.TabItem { label: \"Activity\" },\n        tui.kit.TabItem { label: \"Settings\" },\n    ]\n    tabs\n}\n\npriv fn tab_name(index: u64) -> str {\n    match index {\n        0u64 => \"Overview\",\n        1u64 => \"Activity\",\n        _ => \"Settings\",\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        tui.kit.tabs(mut v, \"tabs\", items(), s.active)\n        v.text(\"Active tab: ${tab_name(s.active)}\", .{ bold: true })\n        v.button(\"next\", \"Next tab\", .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Next)\n    if s.active == 1u64 && tab_name(s.active) == \"Activity\" { 0u8 } else { 1u8 }\n}\n\ntest \"next cycles through the three tabs\" {\n    let s = State {}\n    apply(mut s, .Next)\n    assert s.active == 1u64 && tab_name(s.active) == \"Activity\"\n    apply(mut s, .Next)\n    assert tab_name(s.active) == \"Settings\"\n    apply(mut s, .Next)\n    assert s.active == 0u64 && tab_name(s.active) == \"Overview\"\n}\n\ntest \"tab strip renders and Enter advances the active tab\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(44, 8)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Overview\") && app.contains(\"Settings\")\n    assert app.contains(\"Active tab: Overview\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        apply(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Active tab: Activity\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

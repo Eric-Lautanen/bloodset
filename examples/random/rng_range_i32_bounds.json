@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_range_i32_bounds",
+  "title": "Draw signed 32-bit values inside a range",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "range_i32"
+  ],
+  "prompt": "Using `std.rand.seeded` and `Rng.range_i32`, write `i32_draws(seed, count, lo, hi)` returning values in `[lo, hi)` and `degenerate_i32(seed, value)` for an empty range. Call both from `main` and test bounds, determinism, and the empty-range result.",
+  "body": "pub fn i32_draws(seed: u64, count: u64, lo: i32, hi: i32) -> Vec<i32> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<i32> = []\n    let i = 0u64\n    while i < count {\n        out.push(rng.range_i32(lo, hi))\n        i += 1u64\n    }\n    out\n}\n\npub fn degenerate_i32(seed: u64, value: i32) -> i32 {\n    let rng = std.rand.seeded(seed)\n    rng.range_i32(value, value)\n}\n\npub fn main() -> u8 {\n    let values = i32_draws(11u64, 64u64, -100000i32, 100000i32)\n    let ok = 0u64\n    for x in values {\n        if x >= -100000i32 && x < 100000i32 {\n            ok += 1u64\n        }\n    }\n    if ok == 64u64 && degenerate_i32(3u64, -42i32) == -42i32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"i32 draws stay inside the half-open range\" {\n    for x in i32_draws(9u64, 100u64, -20i32, 31i32) {\n        assert x >= -20i32\n        assert x < 31i32\n    }\n}\n\ntest \"i32 draws repeat for the same seed and differ across seeds\" {\n    let a = i32_draws(17u64, 12u64, -50i32, 50i32)\n    assert a == i32_draws(17u64, 12u64, -50i32, 50i32)\n    assert a != i32_draws(18u64, 12u64, -50i32, 50i32)\n}\n\ntest \"degenerate i32 range returns the bound\" {\n    assert degenerate_i32(2u64, -7i32) == -7i32\n    assert degenerate_i32(2u64, 0i32) == 0i32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

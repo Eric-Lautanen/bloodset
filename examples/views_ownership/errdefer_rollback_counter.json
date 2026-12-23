@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "errdefer_rollback_counter",
+  "title": "Roll back a mutation with errdefer",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "errdefer",
+    "mut",
+    "failure"
+  ],
+  "prompt": "Write `apply_bump(mut counter, amount, accept)` that adds `amount` to a `Counter` and fails with `.Rejected` when `accept` is false. Use `errdefer` to restore the old count on failure. Test both the committed and rolled-back paths.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum UpdateError {\n    Rejected\n}\n\n@derive(Copy, Eq)\npub struct Counter {\n    pub value: u64,\n}\n\npriv fn restore(mut c: Counter, value: u64) {\n    c.value = value\n}\n\npub fn apply_bump(mut c: Counter, amount: u64, accept: bool) -> u64 fails { UpdateError } {\n    let before = c.value\n    c.value += amount\n    errdefer restore(mut c, before)\n    if !accept {\n        fail .Rejected\n    }\n    c.value\n}\n\npub fn main() -> u8 {\n    let c = Counter { value: 10u64 }\n    let accepted = apply_bump(mut c, 5u64, true) ?? 0u64\n    let rejected = apply_bump(mut c, 7u64, false) ?? 0u64\n    if accepted == 15u64 && rejected == 0u64 && c.value == 15u64 { 0u8 } else { 1u8 }\n}\n\ntest \"accepted bump keeps the added amount\" {\n    let c = Counter { value: 4u64 }\n    assert apply_bump(mut c, 3u64, true)? == 7u64\n    assert c.value == 7u64\n}\n\ntest \"rejected bump restores the original count\" {\n    let c = Counter { value: 9u64 }\n    let outcome: Result<u64, UpdateError> = try { apply_bump(mut c, 100u64, false)? }\n    assert outcome is .Err(.Rejected)\n    assert c.value == 9u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

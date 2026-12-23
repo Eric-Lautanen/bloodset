@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "struct_update_moves_fields",
+  "title": "Update one owned field and move the rest",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "struct",
+    "move",
+    "struct_update"
+  ],
+  "prompt": "Define a `Release` struct with two numeric fields and an owned `channel: str`. Write `next_minor(move old)` that returns a new `Release` with `minor` incremented and the remaining fields moved with `..old`. Test that `major` and an owned string field survive, including after a second update.",
+  "body": "pub struct Release {\n    pub major: u64,\n    pub minor: u64,\n    pub channel: str,\n}\n\npub fn next_minor(move old: Release) -> Release {\n    Release {\n        minor: old.minor + 1u64,\n        ..old\n    }\n}\n\npub fn main() -> u8 {\n    let release = Release { major: 1u64, minor: 4u64, channel: \"stable\" }\n    let next = next_minor(move release)\n    if next.major == 1u64 && next.minor == 5u64 && next.channel == \"stable\" { 0u8 } else { 1u8 }\n}\n\ntest \"increment minor and keep the owned channel\" {\n    let release = Release { major: 2u64, minor: 9u64, channel: \"nightly-canary-build\" }\n    let next = next_minor(move release)\n    assert next.major == 2u64\n    assert next.minor == 10u64\n    assert next.channel == \"nightly-canary-build\"\n}\n\ntest \"chained updates move the string through each value\" {\n    let release = Release { major: 3u64, minor: 0u64, channel: \"beta\" }\n    let once = next_minor(move release)\n    let twice = next_minor(move once)\n    assert twice.major == 3u64\n    assert twice.minor == 2u64\n    assert twice.channel == \"beta\"\n}\n\ntest \"empty channel stays empty\" {\n    let release = Release { major: 0u64, minor: 0u64, channel: \"\" }\n    let next = next_minor(move release)\n    assert next.channel == \"\"\n    assert next.minor == 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

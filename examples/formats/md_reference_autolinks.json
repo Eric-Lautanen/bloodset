@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_reference_autolinks",
+  "title": "Resolve deferred Markdown reference links",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "md",
+    "links"
+  ],
+  "prompt": "Using `pkg/md`, write `render_refs(src)` that calls `to_html_with` with `Options.gfm()`. Test full reference links with titles, unresolved references staying literal, shortcut references, and GFM bare URL and email autolinks versus CommonMark.",
+  "body": "pub fn render_refs(src: str) -> str {\n    md.to_html_with(src, md.Options.gfm())\n}\n\npub fn main() -> u8 {\n    let out = render_refs(\"[guide][g]\\n\\n[g]: https://example.com/guide \\\"Guide\\\"\\n\")\n    if out.contains(\"href=\\\"https://example.com/guide\\\"\")\n        && out.contains(\"title=\\\"Guide\\\"\")\n        && out.contains(\">guide<\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"reference definitions resolve with titles\" {\n    let out = render_refs(\"[docs][d]\\n\\n[d]: https://example.com \\\"Docs\\\"\\n\")\n    assert out.contains(\"href=\\\"https://example.com\\\"\")\n    assert out.contains(\"title=\\\"Docs\\\"\")\n    assert out.contains(\">docs<\")\n    assert !out.contains(\"[docs][d]\")\n}\n\ntest \"undefined references stay literal\" {\n    let out = render_refs(\"[missing][none]\\n\")\n    assert out.contains(\"[missing][none]\")\n}\n\ntest \"shortcut references resolve\" {\n    let out = render_refs(\"[d]\\n\\n[d]: /u\\n\")\n    assert out.contains(\"href=\\\"/u\\\"\")\n    assert out.contains(\">d<\")\n}\n\ntest \"GFM autolinks bare URLs and emails while CommonMark leaves them\" {\n    let gfm = render_refs(\"Visit https://example.com or mail a@b.co\\n\")\n    assert gfm.contains(\"href=\\\"https://example.com\\\"\")\n    assert gfm.contains(\"href=\\\"mailto:a@b.co\\\"\")\n    let common = md.to_html(\"Visit https://example.com\\n\")\n    assert !common.contains(\"href=\\\"https://example.com\\\"\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

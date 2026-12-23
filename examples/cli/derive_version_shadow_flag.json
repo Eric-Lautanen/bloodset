@@ -1,0 +1,15 @@
+{
+  "category": "cli",
+  "slug": "derive_version_shadow_flag",
+  "title": "Handle a custom -V flag beside --version",
+  "difficulty": "advanced",
+  "tags": [
+    "cli",
+    "derive",
+    "version",
+    "short-flag"
+  ],
+  "prompt": "Using `cli.parse_versioned` and `@derive(cli.Command)`, write a `viewer` command with a positional target and a custom `-V` verbose flag. Test that `-V` parses as verbose, `--version` reports `viewer 2.0` through a usage value with code 0, `--` keeps `-V` literal, and help shows `--version` alone.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"viewer\", about: \"Inspect entries\")\npub struct Args {\n    @cli.Command(short: \"V\", help: \"Verbose listing\")\n    verbose: bool,\n    @cli.Command(positional: true, help: \"Entry name\")\n    target: str,\n}\n\npub fn summarize(argv: Vec<str>) -> Option<str> {\n    let parsed: Result<Args, cli.Usage> = try { cli.parse_versioned<Args>(\"viewer\", \"viewer 2.0\", argv)? }\n    match parsed {\n        .Ok(a) => Option.Some(\"${a.verbose}:${a.target}\"),\n        .Err(cli.Usage { .. }) => Option.None,\n    }\n}\n\npub fn version_message(argv: Vec<str>) -> Option<(u8, str)> {\n    let parsed: Result<Args, cli.Usage> = try { cli.parse_versioned<Args>(\"viewer\", \"viewer 2.0\", argv)? }\n    match parsed {\n        .Ok(_) => Option.None,\n        .Err(cli.Usage { code, message, .. }) => Option.Some((code, message)),\n    }\n}\n\npub fn main() -> u8 {\n    let ok = summarize([\"-V\", \"item\"]) == Option.Some(\"true:item\")\n        && summarize([\"--\", \"-V\"]) == Option.Some(\"false:-V\")\n        && version_message([\"--version\"]) == Option.Some((0u8, \"viewer 2.0\\n\"))\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"custom -V parses as verbose instead of printing version\" {\n    let a: Args = cli.parse_versioned<Args>(\"viewer\", \"viewer 2.0\", [\"-V\", \"item\"])?\n    assert a.verbose && a.target == \"item\"\n    assert summarize([\"-V\", \"item\"]) == Option.Some(\"true:item\")\n}\n\ntest \"--version still exits with version text\" {\n    assert version_message([\"--version\"]) == Option.Some((0u8, \"viewer 2.0\\n\"))\n    assert version_message([\"item\"]) is .None\n}\n\ntest \"double dash keeps -V as a literal positional\" {\n    assert summarize([\"--\", \"-V\"]) == Option.Some(\"false:-V\")\n}\n\ntest \"version help shows --version separately from custom -V\" {\n    let spec = cli.with_version(cli.describe<Args>(\"viewer\"), \"viewer 2.0\")\n    let page = cli.help(spec, cli.ROOT_CMD, cli.HelpLevel.Long)\n    assert !page.contains(\"-V, --version\")\n    assert page.contains(\"--version\")\n}\n",
+  "manifest": ""
+}

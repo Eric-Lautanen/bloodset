@@ -1,0 +1,16 @@
+{
+  "category": "time_math",
+  "slug": "event_label_push_parts",
+  "title": "Append date and time parts to an event label",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "time",
+    "push_date",
+    "push_time"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339`, `std.time.utc`, and `std.time.push_date` / `std.time.push_time`, write `event_label(ts) -> Option<str>` that builds a `YYYY-MM-DD HH:MM:SS` label. Call it from `main` and test UTC conversion, offsets, fractional seconds, and invalid text.",
+  "body": "pub fn event_label(ts: str) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        let dt = std.time.utc(t)\n        let out: str = \"\"\n        std.time.push_date(mut out, dt.date)\n        out.push(\" \")\n        std.time.push_time(mut out, dt.time)\n        Option.Some(out)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if event_label(\"2024-02-29T13:05:09Z\") == Option.Some(\"2024-02-29 13:05:09\")\n        && event_label(\"2024-02-29T13:05:09+02:00\") == Option.Some(\"2024-02-29 11:05:09\")\n        && event_label(\"not-a-time\") is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"event label pads month day and clock fields\" {\n    assert (event_label(\"2024-01-02T03:04:05Z\") ?? \"\") == \"2024-01-02 03:04:05\"\n}\n\ntest \"event label converts offset timestamps to UTC\" {\n    assert (event_label(\"2024-03-01T00:30:00+01:00\") ?? \"\") == \"2024-02-29 23:30:00\"\n}\n\ntest \"event label drops fractional seconds in clock text\" {\n    assert (event_label(\"2024-05-06T07:08:09.125Z\") ?? \"\") == \"2024-05-06 07:08:09\"\n}\n\ntest \"event label rejects malformed timestamps\" {\n    assert event_label(\"2024-13-01T00:00:00Z\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

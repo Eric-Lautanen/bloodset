@@ -1,0 +1,14 @@
+{
+  "category": "tui",
+  "slug": "tui_progress_transfer_view",
+  "title": "Render a clamped TUI progress bar",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "progress"
+  ],
+  "prompt": "Use `v.progress` with permille progress for a transfer indicator. Clamp advances at 1000 permille, support reset, display the percentage, and test state clamping, rendering, and button dispatch in `tui.TestApp`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Advance,\n    Reset,\n}\n\n@derive(Copy)\npub struct State {\n    pub permille: u16 = 0u16,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Advance => {\n            let next = s.permille + 250u16\n            s.permille = if next > 1000u16 { 1000u16 } else { next }\n        },\n        .Reset => s.permille = 0u16,\n    }\n}\n\npriv fn percent(s: State) -> u64 {\n    s.permille.to_u64() / 10u64\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Transfer: ${percent(s)}%\", .{ bold: true })\n        v.progress(permille: s.permille, width: .fixed(20))\n        v.button(\"advance\", \"Advance\", .Advance)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Advance)\n    if s.permille == 250u16 && percent(s) == 25u64 { 0u8 } else { 1u8 }\n}\n\ntest \"progress advances in quarters and clamps at 1000 permille\" {\n    let s = State { permille: 900u16 }\n    apply(mut s, .Advance)\n    assert s.permille == 1000u16 && percent(s) == 100u64\n    apply(mut s, .Advance)\n    assert s.permille == 1000u16\n    apply(mut s, .Reset)\n    assert s.permille == 0u16 && percent(s) == 0u64\n}\n\ntest \"progress bar renders and Enter advances it\" {\n    let s = State { permille: 500u16 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Transfer: 50%\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        apply(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Transfer: 75%\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_context_key_hints",
+  "title": "Show mode-specific key hints in a TUI",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "kit",
+    "keyboard",
+    "status"
+  ],
+  "prompt": "Use `tui.kit.key_hints` and `tui.kit.status_bar` to show normal and insert mode hints. Toggle the mode with a message, switch the hint list and status label, and test state changes plus `tui.TestApp` rendering and button dispatch.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    ToggleMode\n}\n\n@derive(Copy)\npub struct State {\n    pub inserting: bool = false,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .ToggleMode => s.inserting = !s.inserting,\n    }\n}\n\npriv fn mode_label(s: State) -> str {\n    if s.inserting { \"Mode: INSERT\" } else { \"Mode: NORMAL\" }\n}\n\npriv fn hints(s: State) -> Vec<tui.kit.KeyHint> {\n    let hs: Vec<tui.kit.KeyHint> = if s.inserting {\n        [tui.kit.KeyHint { key: \"Esc\", label: \"cancel\" }, tui.kit.KeyHint { key: \"Enter\", label: \"apply\" }]\n    } else {\n        [tui.kit.KeyHint { key: \"i\", label: \"insert\" }, tui.kit.KeyHint { key: \"q\", label: \"quit\" }]\n    }\n    hs\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col_keyed(\"root\", width: .Fill, height: .Fill, gap: 1) { mut v =>\n        tui.kit.status_bar(mut v, \"status\", mode_label(s), \"buffers\")\n        v.text(\"Body line one\", .{})\n        v.text(\"Body line two\", .{})\n        tui.kit.key_hints(mut v, \"hints\", hints(s))\n        v.button(\"toggle\", \"Toggle mode\", .ToggleMode)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .ToggleMode)\n    if s.inserting && mode_label(s) == \"Mode: INSERT\" { 0u8 } else { 1u8 }\n}\n\ntest \"toggle switches mode label and hint set\" {\n    let s = State {}\n    assert !s.inserting && mode_label(s) == \"Mode: NORMAL\"\n    assert hints(s).len() == 2u64\n    apply(mut s, .ToggleMode)\n    assert s.inserting && mode_label(s) == \"Mode: INSERT\"\n    assert hints(s)[0u64].key == \"Esc\"\n}\n\ntest \"key hints switch after Enter toggles the mode\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(44, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Mode: NORMAL\")\n    assert app.contains(\"insert\") && app.contains(\"quit\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        apply(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Mode: INSERT\")\n    assert app.contains(\"cancel\") && app.contains(\"apply\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "clock_times_sort_ord",
+  "title": "Sort clock times chronologically across timestamps",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "time",
+    "sort"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339`, `std.time.utc`, `TimeOfDay` ordering, and `std.time.format_time`, write `sorted_clock_times(stamps) -> Option<Vec<str>>` that converts timestamps to UTC clock text in chronological time order. Call it from `main` and test unsorted times, offset normalization, invalid input, and empty input.",
+  "body": "pub fn sorted_clock_times(stamps: [str]) -> Option<Vec<str>> {\n    try {\n        let times: Vec<std.time.TimeOfDay> = []\n        for text in stamps {\n            let t = std.time.parse_rfc3339(text)?\n            times.push(std.time.utc(t).time)\n        }\n        times.sort()\n        let out: Vec<str> = []\n        for tm in times {\n            out.push(std.time.format_time(tm))\n        }\n        Option.Some(out)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let stamps: Vec<str> = [\n        \"2024-01-01T23:00:00Z\",\n        \"2024-01-01T01:30:00Z\",\n        \"2024-01-01T12:00:00Z\",\n    ]\n    let want: Vec<str> = [\"01:30:00\", \"12:00:00\", \"23:00:00\"]\n    if sorted_clock_times(stamps) == Option.Some(want) && sorted_clock_times([\"bad\"]) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"clock times sort by hour and minute\" {\n    let stamps: Vec<str> = [\n        \"2024-05-01T18:45:00Z\",\n        \"2024-05-01T06:05:00Z\",\n        \"2024-05-01T18:05:00Z\",\n    ]\n    let want: Vec<str> = [\"06:05:00\", \"18:05:00\", \"18:45:00\"]\n    assert sorted_clock_times(stamps) == Option.Some(want)\n}\n\ntest \"offset timestamps normalize before sorting\" {\n    let stamps: Vec<str> = [\n        \"2024-05-01T03:00:00+02:00\",\n        \"2024-05-01T01:30:00Z\",\n    ]\n    let want: Vec<str> = [\"01:00:00\", \"01:30:00\"]\n    assert sorted_clock_times(stamps) == Option.Some(want)\n}\n\ntest \"empty and invalid clock lists are handled\" {\n    let empty: Vec<str> = []\n    assert sorted_clock_times(empty) == Option.Some([])\n    assert sorted_clock_times([\"2024-01-01T25:00:00Z\"]) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

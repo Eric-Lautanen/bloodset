@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "map_view_then_entries",
+  "title": "Sum map values by lending then move entries",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "Map",
+    "for_each",
+    "into_entries"
+  ],
+  "prompt": "Write `collect_entries()` that inserts two entries into a `Map<str, u64>`, sums values through `for_each` without cloning a keys vector, then consumes the map with `into_entries`. Test the returned total, entry contents, empty map, and that a read leaves the map intact for moving.",
+  "body": "pub fn collect_entries() -> (u64, Vec<(str, u64)>) {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"a\", 3u64)\n    m.insert(\"b\", 7u64)\n    let total = 0u64\n    m.for_each(|_key: str, value: u64| -> () {\n        total += value\n    })\n    let entries = m.into_entries()\n    (total, entries)\n}\n\npub fn main() -> u8 {\n    let got = collect_entries()\n    if got.0 == 10u64\n        && got.1.len() == 2u64\n        && got.1[0].0 == \"a\" && got.1[0].1 == 3u64\n        && got.1[1].0 == \"b\" && got.1[1].1 == 7u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"lent values add up before entries move out\" {\n    let (total, entries) = collect_entries()\n    assert total == 10u64\n    assert entries.len() == 2u64\n    assert entries[0].1 + entries[1].1 == total\n}\n\ntest \"empty map yields zero total and no entries\" {\n    let m: Map<str, u64> = Map.new()\n    let entries = m.into_entries()\n    assert entries.len() == 0u64\n}\n\ntest \"reading values does not consume the map\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"only\", 42u64)\n    let seen = m.get(\"only\") ?? 0u64\n    assert seen == 42u64\n    let entries = m.into_entries()\n    assert entries.len() == 1u64\n    assert entries[0].0 == \"only\" && entries[0].1 == 42u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

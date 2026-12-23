@@ -1,0 +1,15 @@
+{
+  "category": "logging",
+  "slug": "syslog_priority_tag",
+  "title": "Map log levels to syslog priority tags",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "syslog",
+    "levels",
+    "format"
+  ],
+  "prompt": "Using `std.log.Level`, write `priority_prefix(level)` returning `<PQ>level-name` with user facility (8) plus syslog severity (Error 3, Warn 4, Info 6, Debug 7, Trace 7), and `format_line(level, message)`. Test every level and formatted lines with messages.",
+  "body": "pub fn priority_prefix(level: std.log.Level) -> str {\n    let severity: u8 = match level {\n        .Trace => 7u8,\n        .Debug => 7u8,\n        .Info => 6u8,\n        .Warn => 4u8,\n        .Error => 3u8,\n    }\n    let priority: u8 = 8u8 + severity\n    \"<${priority}>${level.as_str()}\"\n}\n\npub fn format_line(level: std.log.Level, message: str) -> str {\n    let prefix = priority_prefix(level)\n    \"${prefix} ${message}\"\n}\n\npub fn main() -> u8 {\n    let ok = priority_prefix(.Error) == \"<11>error\"\n        && priority_prefix(.Warn) == \"<12>warn\"\n        && format_line(.Info, \"ready\") == \"<14>info ready\"\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"each level maps to its syslog priority\" {\n    assert priority_prefix(.Error) == \"<11>error\"\n    assert priority_prefix(.Warn) == \"<12>warn\"\n    assert priority_prefix(.Info) == \"<14>info\"\n    assert priority_prefix(.Debug) == \"<15>debug\"\n    assert priority_prefix(.Trace) == \"<15>trace\"\n}\n\ntest \"format line joins priority prefix and message\" {\n    assert format_line(.Error, \"disk full\") == \"<11>error disk full\"\n    assert format_line(.Warn, \"retrying\") == \"<12>warn retrying\"\n    assert format_line(.Trace, \"\") == \"<15>trace \"\n}\n",
+  "manifest": ""
+}

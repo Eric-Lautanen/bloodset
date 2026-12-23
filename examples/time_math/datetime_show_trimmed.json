@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "datetime_show_trimmed",
+  "title": "Show civil DateTime and TimeOfDay with trimmed fractions",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "datetime",
+    "show"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339`, `std.time.utc`, and `std.text.show`, write `show_civil(ts) -> Option<(str, str)>` returning the civil DateTime and TimeOfDay text without a zone suffix. Call it from `main` and test integer seconds, trimmed fractions, offset conversion, midnight, and invalid input.",
+  "body": "pub fn show_civil(ts: str) -> Option<(str, str)> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        let dt = std.time.utc(t)\n        Option.Some((std.text.show(dt), std.text.show(dt.time)))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if show_civil(\"2024-02-29T13:05:09.25Z\")\n            == Option.Some((\"2024-02-29T13:05:09.25\", \"13:05:09.25\"))\n        && show_civil(\"2024-02-29T13:05:09Z\")\n            == Option.Some((\"2024-02-29T13:05:09\", \"13:05:09\")) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"whole seconds omit the fractional dot\" {\n    assert show_civil(\"2024-01-01T00:00:00Z\")\n        == Option.Some((\"2024-01-01T00:00:00\", \"00:00:00\"))\n}\n\ntest \"fractions trim trailing zeros in both fields\" {\n    assert show_civil(\"2024-06-01T09:07:05.120000000Z\")\n        == Option.Some((\"2024-06-01T09:07:05.12\", \"09:07:05.12\"))\n}\n\ntest \"offset timestamps show UTC civil fields\" {\n    assert show_civil(\"2024-06-01T11:07:05.5+02:00\")\n        == Option.Some((\"2024-06-01T09:07:05.5\", \"09:07:05.5\"))\n}\n\ntest \"nanosecond show preserves nine digits when nonzero\" {\n    assert show_civil(\"2024-06-01T09:07:05.000000001Z\")\n        == Option.Some((\"2024-06-01T09:07:05.000000001\", \"09:07:05.000000001\"))\n    assert show_civil(\"bad\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

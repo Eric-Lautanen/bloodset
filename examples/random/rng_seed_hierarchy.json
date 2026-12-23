@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_seed_hierarchy",
+  "title": "Derive distinct task seeds from one base seed",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "splitmix_mix",
+    "seeds"
+  ],
+  "prompt": "Using `std.rand.splitmix_mix` and `std.rand.seeded`, write `child_seeds(base, count)` to derive distinct child seeds and `child_first_draws(base, count)` to draw the first value from each child. Call both from `main` and test uniqueness, repeatability, and differing child streams.",
+  "body": "@overflow(wrap)\npriv fn derive_seed(base: u64, index: u64) -> u64 {\n    std.rand.splitmix_mix(base + (index + 1u64) * 0x9e37_79b9_7f4a_7c15u64)\n}\n\npub fn child_seeds(base: u64, count: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < count {\n        out.push(derive_seed(base, i))\n        i += 1u64\n    }\n    out\n}\n\npub fn child_first_draws(base: u64, count: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for seed in child_seeds(base, count) {\n        let rng = std.rand.seeded(seed)\n        out.push(rng.next())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let seeds = child_seeds(7u64, 6u64)\n    let draws = child_first_draws(7u64, 6u64)\n    let sorted = child_seeds(7u64, 6u64)\n    sorted.sort()\n    let unique = 0u64\n    let i = 1u64\n    while i < sorted.len() {\n        if sorted[i] != sorted[i - 1u64] {\n            unique += 1u64\n        }\n        i += 1u64\n    }\n    if seeds.len() == 6u64 && draws.len() == 6u64 && unique == 5u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"derived child seeds are distinct\" {\n    let seeds = child_seeds(19u64, 8u64)\n    assert seeds.len() == 8u64\n    seeds.sort()\n    let i = 1u64\n    while i < seeds.len() {\n        assert seeds[i] != seeds[i - 1u64]\n        i += 1u64\n    }\n}\n\ntest \"child streams repeat and differ from the base stream\" {\n    let a = child_first_draws(31u64, 4u64)\n    assert a == child_first_draws(31u64, 4u64)\n    let base_rng = std.rand.seeded(31u64)\n    let base_draw = base_rng.next()\n    assert a[0u64] != base_draw\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

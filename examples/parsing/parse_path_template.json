@@ -1,0 +1,14 @@
+{
+  "category": "parsing",
+  "slug": "parse_path_template",
+  "title": "Parse route path templates with placeholders",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "routes",
+    "templates"
+  ],
+  "prompt": "Write `parse_template(pattern)` that parses `/users/{id}/posts/{post}` into `Vec<(bool, str)>` segments where `true` marks a placeholder. Return `None` for an unclosed brace, empty placeholder, or repeated slash. Test literals, placeholders, root `/`, and invalid templates.",
+  "body": "pub fn parse_template(pattern: str) -> Option<Vec<(bool, str)>> {\n    if pattern.len() == 0u64 || pattern.byte(0u64) != '/' {\n        return Option.None\n    }\n    let parts = pattern.split(\"/\")\n    let out: Vec<(bool, str)> = []\n    let i = 1u64\n    while i < parts.len() {\n        let part = parts[i].clone()\n        if part.len() == 0u64 {\n            if i + 1u64 == parts.len() {\n                return Option.Some(out)\n            }\n            return Option.None\n        }\n        if part.byte(0u64) == '{' {\n            if part.len() < 3u64 || part.byte(part.len() - 1u64) != '}' {\n                return Option.None\n            }\n            let name: str = part[1u64..part.len() - 1u64].clone()\n            if name.len() == 0u64 || name.contains(\"{\") || name.contains(\"}\") {\n                return Option.None\n            }\n            out.push((true, name))\n        } else {\n            if part.contains(\"{\") || part.contains(\"}\") {\n                return Option.None\n            }\n            out.push((false, part))\n        }\n        i += 1u64\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    match parse_template(\"/users/{id}/posts/{post}\") {\n        .Some(parts) => if parts.len() == 4u64\n            && !parts[0].0 && parts[0].1 == \"users\"\n            && parts[1].0 && parts[1].1 == \"id\"\n            && !parts[2].0 && parts[2].1 == \"posts\"\n            && parts[3].0 && parts[3].1 == \"post\" {\n            0u8\n        } else {\n            1u8\n        },\n        .None => 2u8,\n    }\n}\n\ntest \"mixed literals and placeholders parse in order\" {\n    let parts = parse_template(\"/users/{id}/posts/{post}\") ?? []\n    assert parts.len() == 4u64\n    assert parts[0] == (false, \"users\")\n    assert parts[1] == (true, \"id\")\n    assert parts[2] == (false, \"posts\")\n    assert parts[3] == (true, \"post\")\n}\n\ntest \"root and trailing slash produce no segments\" {\n    assert parse_template(\"/\") == Option.Some([])\n    assert parse_template(\"/users/\") == Option.Some([(false, \"users\")])\n}\n\ntest \"invalid templates return none\" {\n    assert parse_template(\"users/{id}\") is .None\n    assert parse_template(\"/users/{id\") is .None\n    assert parse_template(\"/users/{}\") is .None\n    assert parse_template(\"/users//{id}\") is .None\n    assert parse_template(\"/users/x{id}\") is .None\n}\n",
+  "manifest": ""
+}

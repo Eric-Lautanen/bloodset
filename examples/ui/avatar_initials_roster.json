@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "avatar_initials_roster",
+  "title": "Render initial avatars in two shapes",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "kit",
+    "avatar"
+  ],
+  "prompt": "Using `ui.kit.avatar_initials`, build a small roster with circle and rounded avatars. Toggle the shape with a message, render one avatar at a custom size and one with the default fallback size, and test the reducer plus headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    ToggleShape\n}\n\n@derive(Copy)\npub struct State {\n    pub round: bool = false\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .ToggleShape => s.round = !s.round,\n    }\n}\n\npriv fn shape(round: bool) -> ui.kit.AvatarShape {\n    if round { .Rounded } else { .Circle }\n}\n\npriv fn caption(s: State) -> str {\n    if s.round { \"Rounded avatars\" } else { \"Circle avatars\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let bg = ui.Color.srgb(48u8, 92u8, 160u8, 1.0)\n    let fg = ui.Color.srgb(255u8, 255u8, 255u8, 1.0)\n    v.col(\"root\", ui.Box { gap: 8.0, align: .Center, pad: ui.Insets.all(12.0) }) { mut v =>\n        v.row(\"avatars\", ui.Box { gap: 8.0, align: .Center }) { mut v =>\n            ui.kit.avatar_initials(mut v, \"ada\", \"AL\", 36.0, bg, fg, shape(s.round))\n            ui.kit.avatar_initials(mut v, \"ken\", \"KM\", 0.0, bg, fg, shape(s.round))\n        }\n        v.text(\"mode\", caption(s), ui.StyleId.none())\n        v.button(\"toggle\", \"Toggle shape\", .ToggleShape)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .ToggleShape)\n    if s.round && shape(s.round) is .Rounded { 0u8 } else { 1u8 }\n}\n\ntest \"toggle switches avatar shape label\" {\n    let s = State {}\n    assert caption(s) == \"Circle avatars\"\n    apply(mut s, .ToggleShape)\n    assert s.round && shape(s.round) is .Rounded\n    assert caption(s) == \"Rounded avatars\"\n    apply(mut s, .ToggleShape)\n    assert !s.round && shape(s.round) is .Circle\n}\n\ntest \"avatar roster renders headless in both shapes\" {\n    let circle = ui.Scene.open<Msg>(64, 260.0, 180.0)\n    let sh1 = ui.FakeShell {}\n    let _ = circle.step_with(State { round: false }, mut sh1, ui.OutlineText {}, draw)\n    assert circle.slab.v.decl.len() > 0u64\n    let rounded = ui.Scene.open<Msg>(64, 260.0, 180.0)\n    let sh2 = ui.FakeShell {}\n    let _ = rounded.step_with(State { round: true }, mut sh2, ui.OutlineText {}, draw)\n    assert rounded.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

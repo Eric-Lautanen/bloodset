@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "custom_label_layers",
+  "title": "Choose between two custom label layers",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "provide"
+  ],
+  "prompt": "Define a `Label` service with `fn text() -> str`. Add `Label.Short` returning `short` and `Label.Long` returning `very long label`. Write `describe()` that needs `Label` and returns its text. Call it under both layers in tests and from `main`.",
+  "body": "pub service Label {\n    fn text() -> str\n}\n\npub layer Label.Short: Label {\n    fn text() -> str {\n        \"short\"\n    }\n}\n\npub layer Label.Long: Label {\n    fn text() -> str {\n        \"very long label\"\n    }\n}\n\npub fn describe() -> str needs { Label } {\n    Label.text()\n}\n\npub fn main() -> u8 {\n    let long = provide { Label.Long } { describe() }\n    if long == \"very long label\" { 0u8 } else { 1u8 }\n}\n\ntest \"short layer returns the compact label\" {\n    let got = provide { Label.Short } { describe() }\n    assert got == \"short\"\n}\n\ntest \"long layer returns the verbose label\" {\n    let got = provide { Label.Long } { describe() }\n    assert got == \"very long label\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

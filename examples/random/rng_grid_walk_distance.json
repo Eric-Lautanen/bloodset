@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_grid_walk_distance",
+  "title": "Simulate a two-dimensional grid random walk",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "walk",
+    "grid"
+  ],
+  "prompt": "Using `std.rand.seeded` and `Rng.below(4)`, write `grid_walk_end(seed, steps)` for four-way moves on a 2D grid and `grid_max_radius(seed, steps)` for the farthest Manhattan distance reached. Call both from `main` and test zero steps, parity, bounds, determinism, and seed sensitivity.",
+  "body": "priv fn step_grid(mut rng: std.rand.Rng, x: i64, y: i64) -> (i64, i64) {\n    match rng.below(4u64) {\n        0u64 => (x + 1i64, y),\n        1u64 => (x - 1i64, y),\n        2u64 => (x, y + 1i64),\n        _ => (x, y - 1i64),\n    }\n}\n\npub fn grid_walk_end(seed: u64, steps: u64) -> (i64, i64) {\n    let rng = std.rand.seeded(seed)\n    let x = 0i64\n    let y = 0i64\n    let i = 0u64\n    while i < steps {\n        let next = step_grid(mut rng, x, y)\n        x = next.0\n        y = next.1\n        i += 1u64\n    }\n    (x, y)\n}\n\npub fn grid_max_radius(seed: u64, steps: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let x = 0i64\n    let y = 0i64\n    let best = 0u64\n    let i = 0u64\n    while i < steps {\n        let next = step_grid(mut rng, x, y)\n        x = next.0\n        y = next.1\n        let ax = if x < 0i64 { -x } else { x }\n        let ay = if y < 0i64 { -y } else { y }\n        let radius = (ax + ay).to_u64()\n        if radius > best {\n            best = radius\n        }\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let end = grid_walk_end(14u64, 100u64)\n    let parity = (end.0 + end.1) & 1i64\n    let radius = grid_max_radius(14u64, 100u64)\n    if grid_walk_end(14u64, 0u64) == (0i64, 0i64) && parity == 0i64 && radius <= 100u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"grid walk has parity matching its step count\" {\n    let end = grid_walk_end(8u64, 37u64)\n    let manhattan = (if end.0 < 0i64 { -end.0 } else { end.0 }) + (if end.1 < 0i64 { -end.1 } else { end.1 })\n    assert manhattan <= 37i64\n    assert ((end.0 + end.1) & 1i64) == 1i64\n}\n\ntest \"grid walk repeats and changes with the seed\" {\n    assert grid_walk_end(21u64, 60u64) == grid_walk_end(21u64, 60u64)\n    assert grid_walk_end(21u64, 60u64) != grid_walk_end(22u64, 60u64)\n}\n\ntest \"extreme grid radius stays inside the step budget\" {\n    assert grid_max_radius(1u64, 0u64) == 0u64\n    assert grid_max_radius(1u64, 80u64) <= 80u64\n    assert grid_max_radius(1u64, 80u64) >= 1u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

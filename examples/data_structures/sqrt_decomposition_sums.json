@@ -1,0 +1,15 @@
+{
+  "category": "data_structures",
+  "slug": "sqrt_decomposition_sums",
+  "title": "Square-root decomposition for point updates and sums",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "sqrt_decomposition",
+    "range_sum"
+  ],
+  "prompt": "Write `SqrtSums` over a vector with block sums. Support `new(values, block_size)`, `point_add(index, delta)`, `range_sum(left, right)`, and `total()`. Test partial blocks, aligned full blocks, updates that cross blocks, and zero or large block sizes.",
+  "body": "pub struct SqrtSums {\n    pub values: Vec<i64>\n    pub blocks: Vec<i64>\n    pub block_size: u64\n}\n\npub fn SqrtSums.new(move values: Vec<i64>, block_size: u64) -> SqrtSums {\n    let bs = if block_size == 0u64 { 1u64 } else { block_size }\n    let count = (values.len() + bs - 1u64) / bs\n    let blocks: Vec<i64> = []\n    let b = 0u64\n    while b < count {\n        blocks.push(0i64)\n        b += 1u64\n    }\n    let i = 0u64\n    while i < values.len() {\n        blocks[i / bs] += values[i]\n        i += 1u64\n    }\n    SqrtSums { values, blocks, block_size: bs }\n}\n\npub fn SqrtSums.point_add(mut s: SqrtSums, index: u64, delta: i64) -> bool {\n    if index >= s.values.len() {\n        return false\n    }\n    s.values[index] += delta\n    s.blocks[index / s.block_size] += delta\n    true\n}\n\npub fn SqrtSums.range_sum(s: SqrtSums, left: u64, right: u64) -> i64 {\n    if left >= right || right > s.values.len() {\n        return 0i64\n    }\n    let total = 0i64\n    let l = left\n    let r = right\n    let bs = s.block_size\n    let pos = l\n    let end = r\n    while pos < end && pos % bs != 0u64 {\n        total += s.values[pos]\n        pos += 1u64\n    }\n    while pos + bs <= end {\n        total += s.blocks[pos / bs]\n        pos += bs\n    }\n    while pos < end {\n        total += s.values[pos]\n        pos += 1u64\n    }\n    total\n}\n\npub fn SqrtSums.total(s: SqrtSums) -> i64 {\n    s.range_sum(0u64, s.values.len())\n}\n\npub fn main() -> u8 {\n    let vals: Vec<i64> = [1, 2, 3, 4, 5, 6, 7, 8]\n    let s = SqrtSums.new(vals, 3u64)\n    let updated = s.point_add(0u64, 2i64)\n    if updated && s.total() == 38i64 && s.range_sum(2u64, 7u64) == 25i64 { 0u8 } else { 1u8 }\n}\n\ntest \"range sums combine partial and full blocks\" {\n    let vals: Vec<i64> = [1, 2, 3, 4, 5, 6, 7, 8]\n    let s = SqrtSums.new(vals, 3u64)\n    assert s.range_sum(0u64, 8u64) == 36i64\n    assert s.range_sum(1u64, 2u64) == 2i64\n    assert s.range_sum(2u64, 7u64) == 25i64\n    assert s.range_sum(0u64, 3u64) == 6i64\n    assert s.range_sum(3u64, 6u64) == 15i64\n}\n\ntest \"point updates adjust blocks and total\" {\n    let vals: Vec<i64> = [1, 2, 3, 4, 5, 6, 7, 8]\n    let s = SqrtSums.new(vals, 3u64)\n    assert s.point_add(4u64, 10i64)\n    assert !s.point_add(99u64, 1i64)\n    assert s.total() == 46i64\n    assert s.range_sum(3u64, 6u64) == 25i64\n    assert s.point_add(4u64, -10i64)\n    assert s.total() == 36i64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_input_replace_and_scroll",
+  "title": "Replace input ranges and sync scroll",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "input",
+    "text"
+  ],
+  "prompt": "Use `tui.TextInputState` with `replace_range`, `sync_scroll`, `line_count`, `caret`, and `cursor_coords`. Test replacing a word in multiline text, clearing the buffer, and scrolling a viewport, then render the edited text in an `input_box` through `tui.TestApp`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Clear\n}\n\npub struct State {\n    pub text: str = \"omega\\nbeta\",\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Clear => s.text = \"\",\n    }\n}\n\npub fn edit_script() -> (bool, bool, bool, bool) {\n    let s = tui.TextInputState.multiline().with_text(\"alpha\\nbeta\")\n    let replaced = s.replace_range(0u64, 5u64, \"omega\")\n    s.sync_scroll(10u16, 2u16)\n    let (_, row) = s.cursor_coords()\n    let text_ok = s.text() == \"omega\\nbeta\"\n    let lines_ok = s.line_count() == 2u64\n    let caret_ok = s.caret() >= 5u64 && s.caret() <= 10u64\n    (replaced, text_ok && lines_ok && caret_ok, row <= 1u64, !s.is_empty())\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Editor\", .{ bold: true })\n        v.input_box(\"editor\", s.text, width: .fixed(28), height: .fixed(4), border: .Single)\n        v.button(\"clear\", \"Clear\", .Clear)\n    }\n}\n\npub fn main() -> u8 {\n    let got = edit_script()\n    if got.0 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"replace_range updates multiline text and caret\" {\n    let got = edit_script()\n    assert got.0 && got.1 && got.2 && got.3\n}\n\ntest \"clear empties the input state\" {\n    let s = tui.TextInputState.single_line().with_text(\"draft\")\n    s.clear()\n    assert s.is_empty() && s.text() == \"\" && s.line_count() == 1u64\n    let st = State {}\n    apply(mut st, .Clear)\n    assert st.text == \"\"\n}\n\ntest \"edited text renders in an input box\" {\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(State {}, mut v) }\n    assert app.contains(\"omega\")\n    assert app.contains(\"Editor\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

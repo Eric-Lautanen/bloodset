@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "stdio_relay_both_streams",
+  "title": "Relay captured stdin to stdout and stderr",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "Stdio",
+    "Capture",
+    "stdin"
+  ],
+  "prompt": "Use `Stdio.Capture` to feed stdin text into a helper that reads all stdin, writes it to stdout, writes `bytes=<len>` to stderr, and returns the byte count. Test stdout and stderr contents, `stdin_left()` reaching zero, and a second round after clearing both streams.",
+  "body": "priv fn relay() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError } {\n    let buf = std.bytes.Bytes.new()\n    let _ = std.sys.Stdio.read_in(mut buf)?\n    let text = std.text.from_utf8_lossy(buf.view_of())\n    std.sys.Stdio.write_out(text)?\n    std.sys.Stdio.eprintln(\"bytes=${text.len()}\")\n    text.len()\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"alpha\\n\")\n        let n = relay() ?? 0u64\n        let out = std.sys.Stdio.Capture.stdout_text() ?? \"\"\n        let err = std.sys.Stdio.Capture.stderr_text() ?? \"\"\n        n == 6u64 && out == \"alpha\\n\" && err == \"bytes=6\\n\" && std.sys.Stdio.Capture.stdin_left() == 0u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"captured stdin is relayed to both output streams\" {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"alpha\\n\")\n        let n = relay()?\n        n == 6u64\n            && std.sys.Stdio.Capture.stdout_text()? == \"alpha\\n\"\n            && std.sys.Stdio.Capture.stderr_text()? == \"bytes=6\\n\"\n            && std.sys.Stdio.Capture.stdin_left() == 0u64\n    }\n    assert ok\n}\n\ntest \"second relay runs after clearing previous output\" {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"one\\n\")\n        let first = relay()?\n        std.sys.Stdio.Capture.clear_stdout()\n        std.sys.Stdio.Capture.clear_stderr()\n        std.sys.Stdio.Capture.feed_text(\"two\\n\")\n        let second = relay()?\n        first == 4u64\n            && second == 4u64\n            && std.sys.Stdio.Capture.stdout_text()? == \"two\\n\"\n            && std.sys.Stdio.Capture.stderr_text()? == \"bytes=4\\n\"\n    }\n    assert ok\n}\n\ntest \"empty stdin relays zero bytes\" {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        let n = relay()?\n        n == 0u64\n            && std.sys.Stdio.Capture.stdout_text()? == \"\"\n            && std.sys.Stdio.Capture.stderr_text()? == \"bytes=0\\n\"\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

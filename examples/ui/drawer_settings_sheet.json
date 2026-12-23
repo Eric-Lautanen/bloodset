@@ -1,0 +1,16 @@
+{
+  "category": "ui",
+  "slug": "drawer_settings_sheet",
+  "title": "Open a settings drawer over the page",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "drawer",
+    "overlay"
+  ],
+  "prompt": "Use `ui.kit.drawer` with a right-edge `DrawerSpec` to show a settings sheet. Track open state and density with messages, render a page behind the drawer, and test opening, closing, density toggle, and open/closed headless layouts.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Open,\n    Close,\n    ToggleDensity,\n}\n\n@derive(Copy)\npub struct State {\n    pub open: bool = false,\n    pub compact: bool = true,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Open => s.open = true,\n        .Close => s.open = false,\n        .ToggleDensity => s.compact = !s.compact,\n    }\n}\n\npriv fn spec() -> ui.kit.DrawerSpec {\n    ui.kit.DrawerSpec { edge: .Right, size: 260.0, dismiss_on_scrim: true, dismiss_on_escape: true }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.stack(\"root\", ui.Box.fill(), |mut v| {\n        v.col(\"page\", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0) }) { mut v =>\n            v.text(\"page_title\", \"Preferences\", ui.StyleId.none())\n            v.button(\"open\", \"Open settings\", .Open)\n        }\n        ui.kit.drawer(mut v, \"settings\", s.open, \"Settings\", .Dark, spec(), .Close, |mut v| {\n            let density = if s.compact { \"Compact rows\" } else { \"Comfortable rows\" }\n            v.text(\"density\", density, ui.StyleId.none())\n            v.button(\"density_toggle\", \"Toggle density\", .ToggleDensity)\n            v.button(\"close\", \"Close settings\", .Close)\n        })\n    })\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Open)\n    apply(mut s, .ToggleDensity)\n    if s.open && !s.compact { 0u8 } else { 1u8 }\n}\n\ntest \"drawer state opens closes and toggles density\" {\n    let s = State {}\n    apply(mut s, .Open)\n    assert s.open && spec().edge is .Right\n    apply(mut s, .ToggleDensity)\n    assert !s.compact\n    apply(mut s, .Close)\n    assert !s.open\n}\n\ntest \"open drawer adds overlay nodes over the closed page\" {\n    let closed = ui.Scene.open<Msg>(64, 360.0, 240.0)\n    let sh1 = ui.FakeShell {}\n    let _ = closed.step_with(State {}, mut sh1, ui.OutlineText {}, draw)\n    let open = ui.Scene.open<Msg>(64, 360.0, 240.0)\n    let sh2 = ui.FakeShell {}\n    let _ = open.step_with(State { open: true }, mut sh2, ui.OutlineText {}, draw)\n    assert closed.slab.v.decl.len() > 0u64\n    assert open.slab.v.decl.len() > closed.slab.v.decl.len()\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_raw_html_heading_options",
+  "title": "Control Markdown raw HTML and heading IDs",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "md",
+    "options"
+  ],
+  "prompt": "Using `pkg/md`, write `render_flags(src, raw_html, heading_ids)` that calls `to_html_with` with explicit `Options` fields. Test escaped versus raw HTML, heading IDs added and de-duplicated, disabled IDs, and raw HTML inside code spans staying escaped.",
+  "body": "priv fn render_flags(src: str, raw_html: bool, heading_ids: bool) -> str {\n    md.to_html_with(src, md.Options { flavor: .Gfm, unsafe_html: raw_html, heading_ids: heading_ids })\n}\n\npub fn main() -> u8 {\n    let safe = render_flags(\"<b>hi</b>\", false, false)\n    let raw = render_flags(\"<b>hi</b>\", true, false)\n    let heads = render_flags(\"# Dup\\n# Dup\\n\", false, true)\n    if safe.contains(\"&lt;b&gt;hi&lt;/b&gt;\")\n        && raw.contains(\"<b>hi</b>\")\n        && heads.contains(\"id=\\\"dup\\\"\")\n        && heads.contains(\"id=\\\"dup-1\\\"\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"raw HTML is escaped unless enabled\" {\n    assert render_flags(\"<b>hi</b>\", false, false).contains(\"&lt;b&gt;hi&lt;/b&gt;\")\n    assert render_flags(\"<b>hi</b>\", true, false).contains(\"<b>hi</b>\")\n    assert render_flags(\"<!-- note -->\", true, false).contains(\"<!-- note -->\")\n}\n\ntest \"heading IDs are added, de-duplicated, and optional\" {\n    let with_ids = render_flags(\"# Intro\\n# Intro\\n\", false, true)\n    assert with_ids.contains(\"id=\\\"intro\\\"\")\n    assert with_ids.contains(\"id=\\\"intro-1\\\"\")\n    let plain = render_flags(\"# Intro\\n\", false, false)\n    assert plain == \"<h1>Intro</h1>\\n\"\n}\n\ntest \"raw HTML inside code spans stays escaped\" {\n    let out = render_flags(\"`<b>x</b>`\", true, false)\n    assert out.contains(\"&lt;b&gt;x&lt;/b&gt;\")\n    assert !out.contains(\"<b>x</b>\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

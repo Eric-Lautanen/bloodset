@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "negative_epoch_roundtrip",
+  "title": "Round-trip pre-1970 timestamps across offsets",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "timestamp",
+    "rfc3339"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339` and `std.time.format_rfc3339`, write `normalize_ts(ts) -> Option<str>` that normalizes timestamps before the Unix epoch to UTC. Call it from `main` and test pre-1970 dates, offset rollover, fractional seconds, and invalid input.",
+  "body": "pub fn normalize_ts(ts: str) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        Option.Some(std.time.format_rfc3339(t))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if normalize_ts(\"1969-12-31T23:59:59Z\") == Option.Some(\"1969-12-31T23:59:59Z\")\n        && normalize_ts(\"1970-01-01T00:30:00+01:00\") == Option.Some(\"1969-12-31T23:30:00Z\")\n        && normalize_ts(\"bad\") is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"pre-epoch dates round-trip unchanged in UTC\" {\n    assert normalize_ts(\"1900-01-01T00:00:00Z\") == Option.Some(\"1900-01-01T00:00:00Z\")\n    assert normalize_ts(\"1969-12-31T12:34:56Z\") == Option.Some(\"1969-12-31T12:34:56Z\")\n}\n\ntest \"offsets cross the epoch boundary\" {\n    assert normalize_ts(\"1969-12-31T23:30:00-01:00\") == Option.Some(\"1970-01-01T00:30:00Z\")\n    assert normalize_ts(\"1970-01-01T00:30:00+01:00\") == Option.Some(\"1969-12-31T23:30:00Z\")\n}\n\ntest \"fractional seconds survive pre-epoch normalization\" {\n    assert normalize_ts(\"1969-12-31T23:59:59.25Z\") == Option.Some(\"1969-12-31T23:59:59.25Z\")\n}\n\ntest \"flag digit errors return none\" {\n    assert normalize_ts(\"1969-12-31T24:00:00Z\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "custom_stateful_ticker",
+  "title": "Keep state inside a ticker layer",
+  "difficulty": "advanced",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "state"
+  ],
+  "prompt": "Define a `Ticker` service with `fn next() -> u64` and a layer `Ticker.From(start)` that stores `current` and increments it on each call. Write `two_reads()` that calls `next` twice. Test that state persists within one `provide`, separate provides start fresh, and different start values work.",
+  "body": "pub service Ticker {\n    fn next() -> u64\n}\n\npub layer Ticker.From(start: u64): Ticker {\n    let current: std.sync.Atomic<u64> = std.sync.Atomic.new(start)\n    fn next() -> u64 {\n        current.fetch_add(1u64, std.sync.Ordering.Relaxed) + 1u64\n    }\n}\n\npub fn two_reads() -> (u64, u64) needs { Ticker } {\n    (Ticker.next(), Ticker.next())\n}\n\npub fn main() -> u8 {\n    let pair = provide { Ticker.From(10u64) } { two_reads() }\n    if pair == (11u64, 12u64) { 0u8 } else { 1u8 }\n}\n\ntest \"ticker state advances across calls in one provide\" {\n    let pair = provide { Ticker.From(3u64) } { two_reads() }\n    assert pair == (4u64, 5u64)\n}\n\ntest \"separate provides get fresh ticker state\" {\n    let first = provide { Ticker.From(0u64) } { Ticker.next() }\n    let second = provide { Ticker.From(0u64) } { Ticker.next() }\n    assert first == 1u64\n    assert second == 1u64\n}\n\ntest \"different start values shift the sequence\" {\n    let pair = provide { Ticker.From(100u64) } { two_reads() }\n    assert pair == (101u64, 102u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

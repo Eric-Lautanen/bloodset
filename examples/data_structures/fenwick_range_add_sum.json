@@ -1,0 +1,15 @@
+{
+  "category": "data_structures",
+  "slug": "fenwick_range_add_sum",
+  "title": "Range-add range-sum Fenwick tree",
+  "difficulty": "advanced",
+  "tags": [
+    "data_structures",
+    "fenwick",
+    "range_sum"
+  ],
+  "prompt": "Using two Fenwick trees, write `RangeFenwick` with `new(n)`, `range_add(left, right, delta)` for half-open ranges, `prefix_sum(count)`, and `range_sum(left, right)`. Test overlapping updates, negative deltas, and full-range sums.",
+  "body": "pub struct RangeFenwick {\n    pub n: u64\n    pub bit1: Vec<i64>\n    pub bit2: Vec<i64>\n}\n\npriv fn bit_add(mut bit: Vec<i64>, n: u64, index: u64, delta: i64) {\n    let i = index + 1u64\n    while i <= n {\n        bit[i - 1u64] += delta\n        i += i & ((~i) + 1u64)\n    }\n}\n\npriv fn bit_sum(bit: Vec<i64>, count: u64) -> i64 {\n    let total = 0i64\n    let i = count\n    while i > 0u64 {\n        total += bit[i - 1u64]\n        i -= i & ((~i) + 1u64)\n    }\n    total\n}\n\npub fn RangeFenwick.new(n: u64) -> RangeFenwick {\n    let bit1: Vec<i64> = []\n    let bit2: Vec<i64> = []\n    let i = 0u64\n    while i < n {\n        bit1.push(0i64)\n        bit2.push(0i64)\n        i += 1u64\n    }\n    RangeFenwick { n, bit1, bit2 }\n}\n\npub fn RangeFenwick.range_add(mut f: RangeFenwick, left: u64, right: u64, delta: i64) {\n    if left >= right || right > f.n {\n        return\n    }\n    bit_add(mut f.bit1, f.n, left, delta)\n    bit_add(mut f.bit1, f.n, right, -delta)\n    bit_add(mut f.bit2, f.n, left, delta * left.to_i64())\n    bit_add(mut f.bit2, f.n, right, -delta * right.to_i64())\n}\n\npub fn RangeFenwick.prefix_sum(f: RangeFenwick, count: u64) -> i64 {\n    if count == 0u64 {\n        return 0i64\n    }\n    let c = if count > f.n { f.n } else { count }\n    bit_sum(f.bit1, c) * c.to_i64() - bit_sum(f.bit2, c)\n}\n\npub fn RangeFenwick.range_sum(f: RangeFenwick, left: u64, right: u64) -> i64 {\n    if left >= right || right > f.n {\n        return 0i64\n    }\n    f.prefix_sum(right) - f.prefix_sum(left)\n}\n\npub fn main() -> u8 {\n    let f = RangeFenwick.new(8u64)\n    f.range_add(1u64, 5u64, 3i64)\n    f.range_add(3u64, 7u64, 2i64)\n    if f.prefix_sum(8u64) == 20i64 && f.range_sum(2u64, 5u64) == 13i64 { 0u8 } else { 1u8 }\n}\n\ntest \"overlapping range additions combine\" {\n    let f = RangeFenwick.new(8u64)\n    f.range_add(1u64, 5u64, 3i64)\n    f.range_add(3u64, 7u64, 2i64)\n    assert f.range_sum(0u64, 1u64) == 0i64\n    assert f.range_sum(1u64, 3u64) == 6i64\n    assert f.range_sum(3u64, 5u64) == 10i64\n    assert f.range_sum(5u64, 7u64) == 4i64\n    assert f.range_sum(5u64, 8u64) == 4i64\n}\n\ntest \"negative deltas remove values\" {\n    let f = RangeFenwick.new(6u64)\n    f.range_add(0u64, 6u64, 5i64)\n    f.range_add(2u64, 4u64, -3i64)\n    assert f.range_sum(0u64, 6u64) == 24i64\n    assert f.range_sum(2u64, 4u64) == 4i64\n    assert f.range_sum(0u64, 2u64) == 10i64\n    assert f.range_sum(4u64, 6u64) == 10i64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

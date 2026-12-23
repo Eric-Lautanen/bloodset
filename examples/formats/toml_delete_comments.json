@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_delete_comments",
+  "title": "Delete a TOML key and keep nearby comments",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "edit"
+  ],
+  "prompt": "Using `pkg/toml`, write `remove_key(text, path)` with `toml.delete_path` and `remove_if_present(text, path)` with `delete_path_with(..., true, .V1_1)`. Test removing a middle key, fixing commas after removing an array element, and the missing-path error versus optional deletion.",
+  "body": "pub fn remove_key(text: str, path: str) -> str fails { toml.EditError } {\n    toml.delete_path(text, path)?\n}\n\npub fn remove_if_present(text: str, path: str) -> str fails { toml.EditError } {\n    toml.delete_path_with(text, path, true, .V1_1)?\n}\n\npub fn main() -> u8 {\n    let src = \"# Header\\nfirst = 1 # keep 1\\nsecond = 2 # drop 2\\nthird = 3 # keep 3\\n\"\n    let edited = remove_key(src, \"second\") ?? \"\"\n    let missing = remove_if_present(\"a = 1\\n\", \"missing\") ?? \"\"\n    if edited.contains(\"# Header\")\n        && edited.contains(\"first = 1 # keep 1\")\n        && !edited.contains(\"second\")\n        && edited.contains(\"third = 3 # keep 3\")\n        && missing == \"a = 1\\n\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"deleting a key keeps neighboring comments\" {\n    let src = \"# Header\\nfirst = 1 # keep 1\\nsecond = 2 # drop 2\\nthird = 3 # keep 3\\n\"\n    assert remove_key(src, \"second\")? == \"# Header\\nfirst = 1 # keep 1\\nthird = 3 # keep 3\\n\"\n}\n\ntest \"deleting an array element fixes commas\" {\n    assert remove_key(\"a = [1, 2, 3]\\n\", \"a[1]\")? == \"a = [1, 3]\\n\"\n}\n\ntest \"missing paths fail unless optional deletion is requested\" {\n    let failed = try {\n        let _ = remove_key(\"a = 1\\n\", \"missing\")?\n        false\n    } catch {\n        toml.EditError.NotFound { .. } => true,\n        toml.EditError.Parse { .. } | toml.EditError.Conflict { .. } => false,\n    }\n    assert failed\n    assert remove_if_present(\"a = 1\\n\", \"missing\")? == \"a = 1\\n\"\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

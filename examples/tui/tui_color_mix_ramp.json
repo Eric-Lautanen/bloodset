@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_color_mix_ramp",
+  "title": "Mix terminal colors with tint endpoints",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "color",
+    "tint"
+  ],
+  "prompt": "Use `tui.Color.rgb`, `Color.hex`, `Color.tint`, `Color.from_raw`, `Color.raw`, and `to_term_style`. Test tint at alpha 0, 128, and 255, raw round trips, and default color semantics, then render a small color step panel in `tui.TestApp`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Next\n}\n\n@derive(Copy)\npub struct State {\n    pub step: u64 = 0u64\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => s.step = (s.step + 1u64) % 4u64,\n    }\n}\n\npub fn color_report() -> (bool, bool, bool, bool) {\n    let base = tui.Color.rgb(20u8, 40u8, 80u8)\n    let overlay = tui.Color.hex(0x00aa00u32)\n    let zero = tui.Color.tint(base, overlay, 0u8)\n    let full = tui.Color.tint(base, overlay, 255u8)\n    let middle = tui.Color.tint(base, overlay, 128u8)\n    let round_trip = tui.Color.from_raw(tui.Color.raw(middle))\n    let styled = tui.to_term_style(base, tui.Color.default(), ui.tokens.ATTR_BOLD)\n    (zero.raw() == base.raw(),\n        full.raw() == overlay.raw(),\n        middle.raw() != base.raw() && middle.raw() != overlay.raw(),\n        styled.attr.bits == ui.tokens.ATTR_BOLD && round_trip.raw() == middle.raw())\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let base = tui.Color.rgb(20u8, 40u8, 80u8)\n    let overlay = tui.Color.hex(0x00aa00u32)\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Color tint ramp\", .{ bold: true })\n        v.badge(\"BASE\", foreground: base)\n        v.badge(\"HALF\", foreground: tui.Color.tint(base, overlay, 128u8))\n        v.badge(\"FULL\", foreground: overlay)\n        v.text(\"Step: ${s.step}\", .{})\n        v.button(\"next\", \"Next step\", .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let got = color_report()\n    if got.0 && got.1 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"tint endpoints and raw round trip match\" {\n    let got = color_report()\n    assert got.0 && got.1 && got.2 && got.3\n    assert tui.Color.default().is_default()\n    assert !tui.Color.rgb(1u8, 2u8, 3u8).is_default()\n}\n\ntest \"color ramp renders and Next advances the step\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(44, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Color tint ramp\")\n    assert app.contains(\"BASE\") && app.contains(\"HALF\") && app.contains(\"FULL\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        apply(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Step: 1\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

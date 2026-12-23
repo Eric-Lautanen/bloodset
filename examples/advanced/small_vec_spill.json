@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "small_vec_spill",
+  "title": "Small vector with inline storage and heap spill",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "small_vec",
+    "ownership"
+  ],
+  "prompt": "Write `SmallVec` that stores up to four `u64` values inline in a fixed array and spills later values to a `Vec<u64>`. Support `new()`, `push(value)`, `get(index) -> Option<u64>`, `len()`, `spill_len()`, and `to_vec()`. Test inline-only use, spill boundary, order, and missing indices.",
+  "body": "pub struct SmallVec {\n    inline: [u64; 4],\n    spill: Vec<u64>,\n    len: u64,\n}\n\npub fn SmallVec.new() -> SmallVec {\n    SmallVec { inline: [0u64; 4], spill: [], len: 0u64 }\n}\n\npub fn SmallVec.push(mut v: SmallVec, value: u64) {\n    if v.len < 4u64 {\n        v.inline[v.len] = value\n    } else {\n        v.spill.push(value)\n    }\n    v.len += 1u64\n}\n\npub fn SmallVec.get(v: SmallVec, index: u64) -> Option<u64> {\n    if index >= v.len {\n        return Option.None\n    }\n    if index < 4u64 {\n        Option.Some(v.inline[index])\n    } else {\n        Option.Some(v.spill[index - 4u64])\n    }\n}\n\npub fn SmallVec.len(v: SmallVec) -> u64 {\n    v.len\n}\n\npub fn SmallVec.spill_len(v: SmallVec) -> u64 {\n    v.spill.len()\n}\n\npub fn SmallVec.to_vec(v: SmallVec) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = 0u64\n    while i < v.len {\n        let value = v.get(i) ?? 0u64\n        out.push(value)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let v = SmallVec.new()\n    v.push(1u64)\n    v.push(2u64)\n    v.push(3u64)\n    v.push(4u64)\n    v.push(5u64)\n    let copied = v.to_vec()\n    if v.len() == 5u64 && v.spill_len() == 1u64 && v.get(4u64) == Option.Some(5u64) && copied.len() == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"values stay inline until the fifth push\" {\n    let v = SmallVec.new()\n    v.push(10u64)\n    v.push(20u64)\n    v.push(30u64)\n    v.push(40u64)\n    assert v.len() == 4u64\n    assert v.spill_len() == 0u64\n    assert v.get(0u64) == Option.Some(10u64)\n    assert v.get(3u64) == Option.Some(40u64)\n    assert v.get(4u64) is .None\n}\n\ntest \"spilled values preserve order and convert to vec\" {\n    let v = SmallVec.new()\n    let i = 0u64\n    while i < 7u64 {\n        v.push(i + 100u64)\n        i += 1u64\n    }\n    assert v.len() == 7u64\n    assert v.spill_len() == 3u64\n    assert v.get(4u64) == Option.Some(104u64)\n    assert v.get(6u64) == Option.Some(106u64)\n    assert v.get(7u64) is .None\n    assert v.to_vec() == [100u64, 101u64, 102u64, 103u64, 104u64, 105u64, 106u64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

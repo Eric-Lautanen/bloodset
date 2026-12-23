@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "fractional_seconds_roundtrip",
+  "title": "Preserve fractional seconds across RFC 3339 round trips",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "timestamp",
+    "fractional"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339` and `std.time.format_rfc3339`, write `roundtrip_fraction(ts) -> Option<str>` that keeps nanosecond precision and normalizes offsets. Call it from `main` and test short fractions, nine-digit fractions, zero fractions, offset normalization, and invalid text.",
+  "body": "pub fn roundtrip_fraction(ts: str) -> Option<str> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        Option.Some(std.time.format_rfc3339(t))\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if roundtrip_fraction(\"2024-01-01T00:00:00.123456789Z\") == Option.Some(\"2024-01-01T00:00:00.123456789Z\")\n        && roundtrip_fraction(\"2024-01-01T00:00:00.5Z\") == Option.Some(\"2024-01-01T00:00:00.5Z\")\n        && roundtrip_fraction(\"2024-01-01T00:00:00.000Z\") == Option.Some(\"2024-01-01T00:00:00Z\")\n        && roundtrip_fraction(\"bad\") is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"short and long fractional seconds are preserved\" {\n    assert roundtrip_fraction(\"2024-06-15T12:00:00.25Z\") == Option.Some(\"2024-06-15T12:00:00.25Z\")\n    assert roundtrip_fraction(\"2024-06-15T12:00:00.000001Z\") == Option.Some(\"2024-06-15T12:00:00.000001Z\")\n}\n\ntest \"fractional seconds normalize with an offset\" {\n    assert roundtrip_fraction(\"2024-06-15T14:00:00.75+02:00\") == Option.Some(\"2024-06-15T12:00:00.75Z\")\n}\n\ntest \"zero fractional seconds drop the dot\" {\n    assert roundtrip_fraction(\"2024-06-15T12:00:00.000000000Z\") == Option.Some(\"2024-06-15T12:00:00Z\")\n}\n\ntest \"invalid fraction digits return none\" {\n    assert roundtrip_fraction(\"2024-06-15T12:00:00.Z\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

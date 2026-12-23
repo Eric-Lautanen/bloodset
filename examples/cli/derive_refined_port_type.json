@@ -1,0 +1,15 @@
+{
+  "category": "cli",
+  "slug": "derive_refined_port_type",
+  "title": "Validate a derived option with a refined integer type",
+  "difficulty": "advanced",
+  "tags": [
+    "cli",
+    "derive",
+    "refined",
+    "port"
+  ],
+  "prompt": "Define `type Port = u16 where 1 <= self`, use it as the `-p/--port` field of a derived `listen` command with a `--host` default, and add `render`, `summarize`, and `error_code` helpers. Test the default, explicit host and port, boundary port 1, and rejection of 0 and 70000.",
+  "body": "pub type Port = u16 where 1 <= self\n\n@derive(cli.Command)\n@cli.Command(name: \"listen\", about: \"Configure a listener\")\npub struct Args {\n    @cli.Command(short: \"p\", default: \"8080\", help: \"Port to bind\")\n    port: Port,\n    @cli.Command(long: \"host\", default: \"127.0.0.1\", help: \"Bind address\")\n    host: str,\n}\n\npub fn render(a: Args) -> str {\n    \"${a.host}:${a.port.to_u64()}\"\n}\n\npub fn summarize(argv: Vec<str>) -> Option<str> {\n    let parsed: Result<Args, cli.Usage> = try { cli.parse<Args>(argv)? }\n    match parsed {\n        .Ok(a) => Option.Some(render(a)),\n        .Err(cli.Usage { .. }) => Option.None,\n    }\n}\n\npub fn error_code(argv: Vec<str>) -> Option<u8> {\n    let parsed: Result<Args, cli.Usage> = try { cli.parse<Args>(argv)? }\n    match parsed {\n        .Ok(_) => Option.None,\n        .Err(cli.Usage { code, .. }) => Option.Some(code),\n    }\n}\n\npub fn main() -> u8 {\n    let ok = summarize([]) == Option.Some(\"127.0.0.1:8080\")\n        && summarize([\"--port\", \"443\", \"--host\", \"0.0.0.0\"]) == Option.Some(\"0.0.0.0:443\")\n        && error_code([\"--port\", \"0\"]) == Option.Some(2u8)\n        && error_code([\"--port\", \"70000\"]) == Option.Some(2u8)\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"defaults and explicit host and port parse\" {\n    assert summarize([]) == Option.Some(\"127.0.0.1:8080\")\n    assert summarize([\"--port\", \"443\", \"--host\", \"0.0.0.0\"]) == Option.Some(\"0.0.0.0:443\")\n    assert summarize([\"-p\", \"1\", \"--host\", \"localhost\"]) == Option.Some(\"localhost:1\")\n}\n\ntest \"refined bounds reject zero and out-of-range ports\" {\n    assert error_code([\"--port\", \"0\"]) == Option.Some(2u8)\n    assert error_code([\"--port\", \"70000\"]) == Option.Some(2u8)\n    assert error_code([\"--port\", \"1\"]) == Option.None\n    assert error_code([\"--port\", \"65535\"]) == Option.None\n}\n\ntest \"non-numeric port is a usage error\" {\n    assert error_code([\"--port\", \"http\"]) == Option.Some(2u8)\n}\n",
+  "manifest": ""
+}

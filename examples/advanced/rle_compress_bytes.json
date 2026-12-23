@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "rle_compress_bytes",
+  "title": "Run-length encoding for byte slices",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "bytes",
+    "run_length"
+  ],
+  "prompt": "Write `rle_encode(input: [u8]) -> Vec<u8>` emitting `(count, byte)` pairs with runs capped at 255, and `rle_decode(encoded: [u8]) -> Option<Vec<u8>>` rejecting odd lengths and zero counts. Test short runs, long runs split at 255, empty input, and malformed data.",
+  "body": "pub fn rle_encode(input: [u8]) -> Vec<u8> {\n    let out: Vec<u8> = []\n    let i = 0u64\n    while i < input.len() {\n        let value = input[i]\n        let run = 1u64\n        while i + run < input.len() && input[i + run] == value && run < 255u64 {\n            run += 1u64\n        }\n        out.push(run.to_u8())\n        out.push(value)\n        i += run\n    }\n    out\n}\n\npub fn rle_decode(encoded: [u8]) -> Option<Vec<u8>> {\n    if encoded.len() % 2u64 != 0u64 {\n        return Option.None\n    }\n    let out: Vec<u8> = []\n    let i = 0u64\n    while i < encoded.len() {\n        let count = encoded[i].to_u64()\n        if count == 0u64 {\n            return Option.None\n        }\n        let value = encoded[i + 1u64]\n        let j = 0u64\n        while j < count {\n            out.push(value)\n            j += 1u64\n        }\n        i += 2u64\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    let input: Vec<u8> = [1u8, 1u8, 2u8, 3u8, 3u8, 3u8]\n    let encoded = rle_encode(input)\n    let decoded = rle_decode(encoded) ?? []\n    if encoded.len() == 6u64 && decoded == input { 0u8 } else { 1u8 }\n}\n\ntest \"runs split at the byte limit and round trip\" {\n    let input: Vec<u8> = []\n    let i = 0u64\n    while i < 300u64 {\n        input.push(7u8)\n        i += 1u64\n    }\n    let encoded = rle_encode(input)\n    assert encoded.len() == 4u64\n    assert encoded[0u64] == 255u8\n    assert encoded[1u64] == 7u8\n    assert encoded[2u64] == 45u8\n    let decoded = rle_decode(encoded) ?? []\n    assert decoded.len() == 300u64\n    assert decoded == input\n}\n\ntest \"malformed encodings are rejected\" {\n    assert rle_encode([]).len() == 0u64\n    let empty = rle_decode([]) ?? []\n    assert empty.len() == 0u64\n    assert rle_decode([1u8, 2u8, 3u8]) is .None\n    assert rle_decode([0u8, 9u8]) is .None\n    let ok = rle_decode([2u8, 4u8]) ?? []\n    assert ok == [4u8, 4u8]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

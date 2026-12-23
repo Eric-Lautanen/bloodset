@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_randomized_quickselect",
+  "title": "Find order statistics with randomized quickselect",
+  "difficulty": "advanced",
+  "tags": [
+    "random",
+    "rng",
+    "quickselect",
+    "selection"
+  ],
+  "prompt": "Using `std.rand.seeded` and `Rng.range_u64`, write `quickselect(seed, values, k)` that partitions by a random pivot and returns the k-th smallest element without fully sorting. Call it from `main` and test minimum, median, maximum, repeatability, and a reversed input.",
+  "body": "priv fn swap_value(mut values: Vec<u64>, i: u64, j: u64) {\n    let tmp = values[i]\n    values[i] = values[j]\n    values[j] = tmp\n}\n\npub fn quickselect(seed: u64, mut values: Vec<u64>, k: u64) -> u64 {\n    if values.is_empty() {\n        return 0u64\n    }\n    let target = if k >= values.len() { values.len() - 1u64 } else { k }\n    let rng = std.rand.seeded(seed)\n    let lo = 0u64\n    let hi = values.len() - 1u64\n    loop {\n        if lo == hi {\n            break values[lo]\n        }\n        let pivot_at = rng.range_u64(lo, hi + 1u64)\n        swap_value(mut values, pivot_at, hi)\n        let pivot = values[hi]\n        let store = lo\n        let i = lo\n        while i < hi {\n            if values[i] < pivot {\n                swap_value(mut values, i, store)\n                store += 1u64\n            }\n            i += 1u64\n        }\n        swap_value(mut values, store, hi)\n        if store == target {\n            break values[store]\n        } else if target < store {\n            hi = store - 1u64\n        } else {\n            lo = store + 1u64\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let data: Vec<u64> = [9, 1, 7, 3, 5, 2, 8, 4, 6]\n    let low = quickselect(7u64, mut data, 0u64)\n    let data2: Vec<u64> = [9, 1, 7, 3, 5, 2, 8, 4, 6]\n    let mid = quickselect(7u64, mut data2, 4u64)\n    let data3: Vec<u64> = [9, 1, 7, 3, 5, 2, 8, 4, 6]\n    let high = quickselect(7u64, mut data3, 8u64)\n    if low == 1u64 && mid == 5u64 && high == 9u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"quickselect returns reversed bounds and median\" {\n    let values: Vec<u64> = [5, 4, 3, 2, 1]\n    assert quickselect(3u64, mut values, 0u64) == 1u64\n    let values2: Vec<u64> = [5, 4, 3, 2, 1]\n    assert quickselect(3u64, mut values2, 2u64) == 3u64\n    let values3: Vec<u64> = [5, 4, 3, 2, 1]\n    assert quickselect(3u64, mut values3, 4u64) == 5u64\n}\n\ntest \"quickselect repeats for the same seed and input\" {\n    let a: Vec<u64> = [12, 4, 9, 1, 7, 3, 8]\n    let b: Vec<u64> = [12, 4, 9, 1, 7, 3, 8]\n    let ra = quickselect(41u64, mut a, 3u64)\n    let rb = quickselect(41u64, mut b, 3u64)\n    assert ra == rb\n}\n\ntest \"quickselect clamps oversized k and empty input\" {\n    let empty: Vec<u64> = []\n    assert quickselect(1u64, mut empty, 0u64) == 0u64\n    let values: Vec<u64> = [4, 2, 9]\n    assert quickselect(1u64, mut values, 99u64) == 9u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

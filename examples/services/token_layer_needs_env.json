@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "token_layer_needs_env",
+  "title": "Provide a token layer that reads the environment",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "Env"
+  ],
+  "prompt": "Define a `Token` service with `fn value() -> str` and a `Token.FromEnv` layer that needs `std.sys.Env` and returns `API_TOKEN` or `missing`. Write `token_source()` needing `Token`. Test under `Env.Test` with unset, set, and unset-again values.",
+  "body": "pub service Token {\n    fn value() -> str\n}\n\npub layer Token.FromEnv: Token needs { std.sys.Env } {\n    fn value() -> str {\n        std.sys.Env.var(\"API_TOKEN\") ?? \"missing\"\n    }\n}\n\npub fn token_source() -> str needs { Token } {\n    Token.value()\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test, Token.FromEnv } {\n        std.sys.Env.Test.set(\"API_TOKEN\", \"secret-1\")\n        token_source() == \"secret-1\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"token layer reads a set environment value\" {\n    let ok: bool = provide { std.sys.Env.Test, Token.FromEnv } {\n        std.sys.Env.Test.set(\"API_TOKEN\", \"abc\")\n        token_source() == \"abc\"\n    }\n    assert ok\n}\n\ntest \"token layer falls back when the variable is missing or removed\" {\n    let ok: bool = provide { std.sys.Env.Test, Token.FromEnv } {\n        let missing = token_source() == \"missing\"\n        std.sys.Env.Test.set(\"API_TOKEN\", \"temp\")\n        let present = token_source() == \"temp\"\n        std.sys.Env.Test.unset(\"API_TOKEN\")\n        missing && present && token_source() == \"missing\"\n    }\n    assert ok\n}\n\ntest \"empty token value returns the empty string\" {\n    let ok: bool = provide { std.sys.Env.Test, Token.FromEnv } {\n        std.sys.Env.Test.set(\"API_TOKEN\", \"\")\n        token_source() == \"\"\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

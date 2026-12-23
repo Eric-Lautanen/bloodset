@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "ordered_map_mutate_entries",
+  "title": "Mutate ordered map values then move entries",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "OrderedMap",
+    "for_each_mut",
+    "into_entries"
+  ],
+  "prompt": "Build an `OrderedMap<str, u64>`, remove one entry, scale the remaining values in place with `for_each_mut`, and return owned `(str, u64)` pairs using `into_entries`. Test insertion order after removal, value scaling, and an empty map.",
+  "body": "pub fn scaled_entries(base: u64) -> Vec<(str, u64)> {\n    let m: std.OrderedMap<str, u64> = std.OrderedMap.new<str, u64>()\n    m.insert(\"first\", base)\n    m.insert(\"second\", base + 1u64)\n    m.insert(\"third\", base + 2u64)\n    let _ = m.remove(\"second\")\n    m.for_each_mut(|_key: str, mut value: u64| -> () {\n        value *= 10u64\n    })\n    m.into_entries()\n}\n\npub fn main() -> u8 {\n    let entries = scaled_entries(2u64)\n    if entries.len() == 2u64\n        && entries[0].0 == \"first\" && entries[0].1 == 20u64\n        && entries[1].0 == \"third\" && entries[1].1 == 40u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"removal keeps insertion order and scaling edits in place\" {\n    let entries = scaled_entries(1u64)\n    assert entries.len() == 2u64\n    assert entries[0].0 == \"first\" && entries[0].1 == 10u64\n    assert entries[1].0 == \"third\" && entries[1].1 == 30u64\n}\n\ntest \"empty map moves no entries\" {\n    let m: std.OrderedMap<str, u64> = std.OrderedMap.new<str, u64>()\n    let entries = m.into_entries()\n    assert entries.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

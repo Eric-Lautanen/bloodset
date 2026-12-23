@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_theme_token_probe",
+  "title": "Probe light and dark TUI theme tokens",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "theme",
+    "tokens"
+  ],
+  "prompt": "Use `tui.Theme.dark`, `Theme.light`, `Theme.ink`, `Theme.tone`, and `to_term_style`. Test dark/light modes, accent ink differences, inherited tone defaults, and styled attributes, then toggle a theme label in `tui.TestApp`.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Toggle\n}\n\n@derive(Copy)\npub struct State {\n    pub light: bool = false,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.light = !s.light,\n    }\n}\n\npriv fn mode_name(s: State) -> str {\n    if s.light { \"Light\" } else { \"Dark\" }\n}\n\npub fn theme_probe() -> (bool, bool, bool, bool) {\n    let dark = tui.Theme.dark(terminal.ColorDepth.Truecolor)\n    let light = tui.Theme.light(terminal.ColorDepth.Truecolor)\n    let dark_accent = dark.ink(ui.tokens.Ink.Accent)\n    let light_accent = light.ink(ui.tokens.Ink.Accent)\n    let overlay = dark.tone(ui.tokens.Tone.Overlay)\n    let inherited = dark.tone(ui.tokens.Tone.Inherit)\n    let styled = tui.to_term_style(dark_accent.foreground, dark.base, dark_accent.attributes)\n    (dark.mode is ui.tokens.Theme.Dark,\n        light.mode is ui.tokens.Theme.Light,\n        dark_accent.foreground.raw() != light_accent.foreground.raw(),\n        inherited.is_default() && !overlay.is_default() && styled.attr.bits == dark_accent.attributes)\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Theme: ${mode_name(s)}\", .{ bold: true })\n        let th = v.theme()\n        v.rich { v =>\n            v.span(\"Accent sample\", tui.Style.from_pen(th.ink(ui.tokens.Ink.Accent)))\n            v.span(\" \", tui.Style.plain())\n            v.span(\"Warning sample\", tui.Style.from_pen(th.ink(ui.tokens.Ink.Warn)))\n        }\n        v.button(\"toggle\", \"Toggle theme label\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let got = theme_probe()\n    let s = State {}\n    apply(mut s, .Toggle)\n    if got.0 && got.1 && got.2 && got.3 && mode_name(s) == \"Light\" { 0u8 } else { 1u8 }\n}\n\ntest \"theme probe checks modes accents and tones\" {\n    let got = theme_probe()\n    assert got.0 && got.1 && got.2 && got.3\n}\n\ntest \"theme label toggles and renders in a TestApp\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(48, 10)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Theme: Dark\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        apply(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Theme: Light\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

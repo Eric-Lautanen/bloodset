@@ -1,0 +1,15 @@
+{
+  "category": "cli",
+  "slug": "derive_arity_pair_options",
+  "title": "Parse repeated two-value options with arity",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "derive",
+    "arity",
+    "pairs"
+  ],
+  "prompt": "Using `@derive(cli.Command)`, write a command `kvctl` with a repeated `-D/--define` option of `arity: 2` that collects `(key, value)` pairs, plus positional names. Add `render`, `summarize`, and `first_error` helpers. Test short and long forms, order, custom value names in help, and a missing second value.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"kvctl\", about: \"Set key/value entries\")\npub struct Args {\n    @cli.Command(short: \"D\", long: \"define\", arity: 2, value_name: \"KEY VALUE\", help: \"Add an entry\")\n    defs: Vec<(str, str)>,\n    @cli.Command(positional: true, value_name: \"NAME\", help: \"Names to print\")\n    names: Vec<str>,\n}\n\npub fn render(a: Args) -> str {\n    let count = a.defs.len()\n    let first_key = if count > 0u64 { a.defs[0u64].0.clone() } else { \"none\" }\n    let first_value = if count > 0u64 { a.defs[0u64].1.clone() } else { \"\" }\n    let last_key = if count > 0u64 { a.defs[count - 1u64].0.clone() } else { \"\" }\n    \"${count}:${first_key}=${first_value}:${last_key}:${a.names.len()}\"\n}\n\npub fn summarize(argv: Vec<str>) -> Option<str> {\n    let parsed: Result<Args, cli.Usage> = try { cli.parse<Args>(argv)? }\n    match parsed {\n        .Ok(a) => Option.Some(render(a)),\n        .Err(cli.Usage { .. }) => Option.None,\n    }\n}\n\npub fn first_error(argv: Vec<str>) -> str {\n    let parsed: Result<Args, cli.Usage> = try { cli.parse<Args>(argv)? }\n    match parsed {\n        .Ok(_) => \"ok\",\n        .Err(cli.Usage { message, .. }) => message,\n    }\n}\n\npub fn main() -> u8 {\n    let got = summarize([\"-D\", \"host\", \"db\", \"--define\", \"port\", \"5432\", \"prod\"]) ?? \"\"\n    let missing = first_error([\"-D\", \"host\"])\n    if got == \"2:host=db:port:1\" && missing.contains(\"2 values are required\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"repeated pair options keep order and count positionals\" {\n    assert summarize([\"-D\", \"host\", \"db\", \"--define\", \"port\", \"5432\", \"prod\"]) == Option.Some(\"2:host=db:port:1\")\n    assert summarize([\"--define\", \"a\", \"1\", \"--define\", \"b\", \"2\"]) == Option.Some(\"2:a=1:b:0\")\n}\n\ntest \"short and long pair forms parse together\" {\n    assert summarize([\"-D\", \"k\", \"v\", \"name\"]) == Option.Some(\"1:k=v:k:1\")\n    assert summarize([\"only-name\"]) == Option.Some(\"0:none=::1\")\n}\n\ntest \"missing pair value reports the arity error\" {\n    let message = first_error([\"-D\", \"host\"])\n    assert message.contains(\"2 values are required\")\n    assert first_error([\"-D\", \"host\"]).contains(\"--define\")\n}\n\ntest \"long help shows both value names\" {\n    let spec = cli.describe<Args>(\"kvctl\")\n    let page = cli.help(spec, cli.ROOT_CMD, cli.HelpLevel.Long)\n    assert page.contains(\"--define <KEY> <VALUE>\")\n    assert page.contains(\"[NAME]...\")\n}\n",
+  "manifest": ""
+}

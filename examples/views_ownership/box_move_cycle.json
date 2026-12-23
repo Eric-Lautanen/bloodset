@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "box_move_cycle",
+  "title": "Move values in and out of a heap box",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "Box",
+    "take",
+    "set"
+  ],
+  "prompt": "Use `Box` to hold an owned string. Write `box_cycle()` that reads its length through `view`, replaces the value with `set`, moves the value out with `take`, checks `is_empty`, then sets a new value and measures it again. Test taking, replacing, and a second box holding a Copy number.",
+  "body": "pub fn box_cycle() -> (u64, str, bool, u64) {\n    let b: Box<str> = Box.new(\"cargo\")\n    let viewed_len = b.view().len()\n    b.set(\"boxed\")\n    let taken = b.take()\n    let empty = b.is_empty()\n    b.set(\"again\")\n    let again_len = b.view().len()\n    (viewed_len, taken, empty, again_len)\n}\n\npub fn main() -> u8 {\n    let got = box_cycle()\n    if got.0 == 5u64\n        && got.1 == \"boxed\"\n        && got.2\n        && got.3 == 5u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"view measures before set and take moves the value out\" {\n    let b: Box<str> = Box.new(\"cargo\")\n    assert b.view().len() == 5u64\n    assert !b.is_empty()\n    b.set(\"boxed\")\n    let out = b.take()\n    assert out == \"boxed\"\n    assert b.is_empty()\n}\n\ntest \"box can be refilled after take\" {\n    let b: Box<u64> = Box.new(7u64)\n    assert b.get() == 7u64\n    b.set(9u64)\n    assert b.view() == 9u64\n    assert b.take() == 9u64\n    assert b.is_empty()\n    b.set(11u64)\n    assert b.get() == 11u64\n}\n\ntest \"box cycle summary matches each stage\" {\n    assert box_cycle() == (5u64, \"boxed\", true, 5u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

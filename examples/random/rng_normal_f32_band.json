@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_normal_f32_band",
+  "title": "Sample f32 normal draws in a sigma band",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "normal_f32"
+  ],
+  "prompt": "Using `std.rand.seeded`, write `f32_normal_draws(seed, count)` with `Rng.normal_f32` and `f32_band_count(seed, count)` that counts draws in `-1.0..=1.0`. Call both from `main` and test determinism, finite bounds, and a plausible band count.",
+  "body": "pub fn f32_normal_draws(seed: u64, count: u64) -> Vec<f32> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<f32> = []\n    let i = 0u64\n    while i < count {\n        out.push(rng.normal_f32())\n        i += 1u64\n    }\n    out\n}\n\npub fn f32_band_count(seed: u64, count: u64) -> u64 {\n    let inside = 0u64\n    for x in f32_normal_draws(seed, count) {\n        if x >= -1.0f32 && x <= 1.0f32 {\n            inside += 1u64\n        }\n    }\n    inside\n}\n\npub fn main() -> u8 {\n    let values = f32_normal_draws(23u64, 300u64)\n    let inside = f32_band_count(23u64, 300u64)\n    if values.len() == 300u64 && inside > 100u64 && inside < 260u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"f32 normal draws are finite and deterministic\" {\n    let a = f32_normal_draws(5u64, 40u64)\n    assert a == f32_normal_draws(5u64, 40u64)\n    for x in a {\n        assert x > -6.0f32 && x < 6.0f32\n    }\n}\n\ntest \"f32 band count stays plausible around one sigma\" {\n    let inside = f32_band_count(23u64, 300u64)\n    assert inside > 100u64\n    assert inside < 260u64\n}\n\ntest \"zero f32 draws produce an empty band\" {\n    assert f32_normal_draws(1u64, 0u64).is_empty()\n    assert f32_band_count(1u64, 0u64) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

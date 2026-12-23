@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_select_json_path",
+  "title": "Stream selected TOML paths into JSON",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "json"
+  ],
+  "prompt": "Using `pkg/toml`, write `selected_json(text, path)` that parses path segments with `parse_segments` and appends the selected value with `select_json_into` into a `Bytes` buffer. Return `(found, json)` or `None` on a TOML error. Test a negative array index, a missing path leaving the buffer empty, and malformed TOML.",
+  "body": "pub fn selected_json(text: str, path: str) -> Option<(bool, str)> {\n    try {\n        let segs = toml.parse_segments(path)?\n        let data = std.bytes.of_str(text)\n        let out = std.bytes.Bytes.new()\n        let found = toml.select_json_into(data.view_of(), segs, mut out)?\n        let json = out.to_str() ?? \"\"\n        Option.Some((found is .Found, json))\n    } catch {\n        toml.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let src = \"items = [10, 20, 30]\\nname = 'blood'\\n\"\n    let hit = selected_json(src, \"items[-1]\") ?? (false, \"\")\n    let miss = selected_json(src, \"items[9]\") ?? (true, \"unexpected\")\n    if hit.0 && hit.1 == \"30\" && !miss.0 && miss.1 == \"\" { 0u8 } else { 1u8 }\n}\n\ntest \"negative bracket index selects the last element\" {\n    assert selected_json(\"items = [10, 20, 30]\\n\", \"items[-1]\") == Option.Some((true, \"30\"))\n}\n\ntest \"missing path leaves the output buffer empty\" {\n    assert selected_json(\"items = [10]\\n\", \"items[5]\") == Option.Some((false, \"\"))\n    assert selected_json(\"name = 'blood'\\n\", \"missing\") == Option.Some((false, \"\"))\n}\n\ntest \"malformed TOML returns none\" {\n    assert selected_json(\"broken =\", \"broken\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

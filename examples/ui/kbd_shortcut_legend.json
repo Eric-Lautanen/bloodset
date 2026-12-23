@@ -1,0 +1,15 @@
+{
+  "category": "ui",
+  "slug": "kbd_shortcut_legend",
+  "title": "Show keyboard shortcut chips for two platforms",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "kit",
+    "kbd"
+  ],
+  "prompt": "Use `ui.kit.kbd` to render a shortcut legend. Switch between Mac and PC modifier labels with a message, show three key chips in rows, and test the platform switch and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    TogglePlatform\n}\n\n@derive(Copy)\npub struct State {\n    pub mac: bool = true\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .TogglePlatform => s.mac = !s.mac,\n    }\n}\n\npriv fn mod_key(s: State) -> str {\n    if s.mac { \"Cmd\" } else { \"Ctrl\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    let key = mod_key(s)\n    v.col(\"root\", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0) }) { mut v =>\n        v.text(\"title\", \"Shortcut legend\", ui.StyleId.none())\n        v.row(\"save\", ui.Box { gap: 8.0, align: .Center }) { mut v =>\n            v.text(\"save_label\", \"Save file\", ui.StyleId.none())\n            ui.kit.kbd(mut v, \"save_key\", \"${key}+S\", .Dark)\n        }\n        v.row(\"palette\", ui.Box { gap: 8.0, align: .Center }) { mut v =>\n            v.text(\"palette_label\", \"Command palette\", ui.StyleId.none())\n            ui.kit.kbd(mut v, \"palette_key\", \"${key}+K\", .Dark)\n        }\n        v.row(\"quit\", ui.Box { gap: 8.0, align: .Center }) { mut v =>\n            v.text(\"quit_label\", \"Quit app\", ui.StyleId.none())\n            ui.kit.kbd(mut v, \"quit_key\", \"${key}+Q\", .Dark)\n        }\n        v.button(\"toggle\", \"Switch platform\", .TogglePlatform)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .TogglePlatform)\n    if !s.mac && mod_key(s) == \"Ctrl\" { 0u8 } else { 1u8 }\n}\n\ntest \"platform toggle switches the modifier label\" {\n    let s = State {}\n    assert s.mac && mod_key(s) == \"Cmd\"\n    apply(mut s, .TogglePlatform)\n    assert !s.mac && mod_key(s) == \"Ctrl\"\n}\n\ntest \"shortcut legend renders headless for both platforms\" {\n    let mac = ui.Scene.open<Msg>(64, 320.0, 200.0)\n    let sh1 = ui.FakeShell {}\n    let _ = mac.step_with(State { mac: true }, mut sh1, ui.OutlineText {}, draw)\n    assert mac.slab.v.decl.len() > 0u64\n    let pc = ui.Scene.open<Msg>(64, 320.0, 200.0)\n    let sh2 = ui.FakeShell {}\n    let _ = pc.step_with(State { mac: false }, mut sh2, ui.OutlineText {}, draw)\n    assert pc.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

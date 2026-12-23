@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "tui_badge_style_swatches",
+  "title": "Render styled badges from theme pens",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "badge",
+    "style"
+  ],
+  "prompt": "Use `v.badge` with styles built from `tui.Style.from_pen` and `tui.Style.plain`. Show accent, warning, success, and plain badges, test style attribute resolution, and verify `tui.TestApp` rendering and button dispatch.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Next\n}\n\n@derive(Copy)\npub struct State {\n    pub slot: u64 = 0u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => s.slot = (s.slot + 1u64) % 4u64,\n    }\n}\n\npub fn style_probe() -> (u16, u16, bool) {\n    let th = tui.Theme.dark(terminal.ColorDepth.Truecolor)\n    let accent = tui.Style.from_pen(th.ink(ui.tokens.Ink.Accent))\n    let plain = tui.Style.plain()\n    (accent.resolved_attributes(), plain.resolved_attributes(), accent.foreground.raw() != plain.foreground.raw())\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    let th = v.theme()\n    let accent = tui.Style.from_pen(th.ink(ui.tokens.Ink.Accent))\n    let warn = tui.Style.from_pen(th.ink(ui.tokens.Ink.Warn))\n    let ok = tui.Style.from_pen(th.ink(ui.tokens.Ink.Ok))\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Badge gallery\", .{ bold: true })\n        v.badge(\"NEW\", accent)\n        v.badge(\"WARN\", warn)\n        v.badge(\"OK\", ok)\n        v.badge(\"PLAIN\", tui.Style.plain())\n        v.text(\"Selected slot: ${s.slot}\", .{})\n        v.button(\"next\", \"Next slot\", .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let got = style_probe()\n    let s = State {}\n    apply(mut s, .Next)\n    if got.2 && s.slot == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"style probe resolves pen attributes and plain defaults\" {\n    let got = style_probe()\n    assert got.1 == 0u16\n    assert got.2\n}\n\ntest \"badge gallery renders and Next advances the slot\" {\n    let s = State {}\n    let app = tui.TestApp.new<Msg>(44, 12)\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Badge gallery\")\n    assert app.contains(\"NEW\") && app.contains(\"WARN\") && app.contains(\"OK\") && app.contains(\"PLAIN\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) {\n        apply(mut s, app.rt.view.msgs[i])\n    }\n    app.draw { mut v => draw(s, mut v) }\n    assert app.contains(\"Selected slot: 1\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

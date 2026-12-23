@@ -1,0 +1,15 @@
+{
+  "category": "logging",
+  "slug": "gzip_log_archive",
+  "title": "Archive log lines with a gzip round trip",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "gzip",
+    "archive",
+    "compression"
+  ],
+  "prompt": "Write `archive_lines(lines)` that joins log lines with newlines, compresses them with `std.compress.gzip.compress`, and returns the packed bytes with raw byte count. Add `restore_text(packed, max_out)` using `decompress` and return `None` on gzip errors. Test round trips, size reduction for repetitive logs, empty input, and a too-small output cap.",
+  "body": "pub fn archive_lines(lines: [str]) -> (Vec<u8>, u64) {\n    let joined: str = \"\"\n    for line in lines {\n        joined.push(line)\n        joined.push(\"\\n\")\n    }\n    let raw = std.bytes.of_str(joined)\n    let packed = std.compress.gzip.compress(raw.view_of())\n    (packed, raw.len())\n}\n\npub fn restore_text(packed: [u8], max_out: u64) -> Option<str> {\n    let outcome: Result<Vec<u8>, std.compress.gzip.Error> = try { std.compress.gzip.decompress(packed, max_out)? }\n    match outcome {\n        .Ok(plain) => Option.Some(std.bytes.to_str(plain.view_of()) ?? \"\"),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = [\n        \"2026-01-01T00:00:00Z level=info msg=started\",\n        \"2026-01-01T00:00:01Z level=info msg=started\",\n        \"2026-01-01T00:00:02Z level=warn msg=slow request\",\n    ]\n    let expected = \"2026-01-01T00:00:00Z level=info msg=started\\n2026-01-01T00:00:01Z level=info msg=started\\n2026-01-01T00:00:02Z level=warn msg=slow request\\n\"\n    let (packed, raw_len) = archive_lines(lines)\n    let restored = restore_text(packed.view_of(), 4096u64) ?? \"\"\n    if restored == expected && packed.len() < raw_len { 0u8 } else { 1u8 }\n}\n\ntest \"repetitive log lines round trip and get smaller\" {\n    let lines: Vec<str> = [\n        \"level=info msg=heartbeat service=api\",\n        \"level=info msg=heartbeat service=api\",\n        \"level=info msg=heartbeat service=api\",\n        \"level=info msg=heartbeat service=api\",\n    ]\n    let (packed, raw_len) = archive_lines(lines)\n    assert packed.len() < raw_len\n    assert restore_text(packed.view_of(), 4096u64) == Option.Some(\"level=info msg=heartbeat service=api\\nlevel=info msg=heartbeat service=api\\nlevel=info msg=heartbeat service=api\\nlevel=info msg=heartbeat service=api\\n\")\n}\n\ntest \"empty input and small output cap are handled\" {\n    let lines: Vec<str> = []\n    let (packed, raw_len) = archive_lines(lines)\n    assert raw_len == 0u64\n    assert restore_text(packed.view_of(), 64u64) == Option.Some(\"\")\n    let one: Vec<str> = [\"a long line that will not fit in a tiny cap\"]\n    let (small, _) = archive_lines(one)\n    assert restore_text(small.view_of(), 4u64) is .None\n}\n",
+  "manifest": ""
+}

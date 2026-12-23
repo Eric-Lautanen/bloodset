@@ -1,0 +1,16 @@
+{
+  "category": "random",
+  "slug": "rng_poisson_counts",
+  "title": "Draw Poisson-distributed counts with seeded RNG",
+  "difficulty": "advanced",
+  "tags": [
+    "random",
+    "rng",
+    "poisson",
+    "sampling"
+  ],
+  "prompt": "Using `std.rand.seeded`, `Rng.unit`, and `std.f64.exp`, write `poisson_draws(seed, count, lambda)` with the Knuth product method. Call it from `main` and test zero lambda, lambda two bounds and mean, determinism, and empty input.",
+  "body": "pub fn poisson_draws(seed: u64, count: u64, lambda: f64) -> Vec<u64> {\n    let rng = std.rand.seeded(seed)\n    let out: Vec<u64> = []\n    let limit = std.f64.exp(-lambda)\n    let i = 0u64\n    while i < count {\n        let p = 1.0f64\n        let k = 0u64\n        loop {\n            p *= rng.unit()\n            if p <= limit {\n                break k\n            }\n            k += 1u64\n        }\n        out.push(k)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let draws = poisson_draws(13u64, 400u64, 2.0f64)\n    let total = 0u64\n    for v in draws {\n        total += v\n    }\n    if draws == poisson_draws(13u64, 400u64, 2.0f64) && total > 500u64 && total < 1100u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero lambda always draws zero\" {\n    let values = poisson_draws(4u64, 20u64, 0.0f64)\n    for v in values {\n        assert v == 0u64\n    }\n}\n\ntest \"poisson draws repeat and stay bounded\" {\n    let a = poisson_draws(6u64, 100u64, 2.0f64)\n    assert a == poisson_draws(6u64, 100u64, 2.0f64)\n    let total = 0u64\n    for v in a {\n        assert v <= 20u64\n        total += v\n    }\n    assert total > 110u64 && total < 300u64\n}\n\ntest \"empty poisson request returns no draws\" {\n    assert poisson_draws(1u64, 0u64, 5.0f64).is_empty()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

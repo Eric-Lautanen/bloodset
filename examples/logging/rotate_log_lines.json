@@ -1,0 +1,15 @@
+{
+  "category": "logging",
+  "slug": "rotate_log_lines",
+  "title": "Rotate log text into size-bounded chunks",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "rotation",
+    "chunks",
+    "files"
+  ],
+  "prompt": "Write `rotate_chunks(text, max_bytes)` that groups whole log lines into joined chunks no larger than `max_bytes` unless a single line is longer than the cap. Preserve line order and all line endings. Test exact boundary, splitting, a long single line, and empty input.",
+  "body": "pub fn rotate_chunks(text: str, max_bytes: u64) -> Vec<str> {\n    let chunks: Vec<str> = []\n    if text.len() == 0u64 {\n        return chunks\n    }\n    let cur = std.bytes.Bytes.new()\n    for line in text.lines() {\n        let needed = line.len() + 1u64\n        if cur.len() > 0u64 && cur.len() + needed > max_bytes {\n            chunks.push(cur.to_str() ?? \"\")\n            cur.clear()\n        }\n        cur.push_str(line)\n        cur.push_byte('\\n')\n    }\n    if cur.len() > 0u64 {\n        chunks.push(cur.to_str() ?? \"\")\n    }\n    chunks\n}\n\npub fn main() -> u8 {\n    let text = \"a\\nbb\\nccc\\n\"\n    let chunks = rotate_chunks(text, 6u64)\n    if chunks.len() == 2u64 && chunks[0u64] == \"a\\nbb\\n\" && chunks[1u64] == \"ccc\\n\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"lines fill chunks up to the exact cap\" {\n    let chunks = rotate_chunks(\"aa\\nbb\\n\", 6u64)\n    assert chunks.len() == 1u64\n    assert chunks[0u64] == \"aa\\nbb\\n\"\n    let split = rotate_chunks(\"aa\\nbb\\ncc\\n\", 6u64)\n    assert split.len() == 2u64\n    assert split[0u64] == \"aa\\nbb\\n\" && split[1u64] == \"cc\\n\"\n}\n\ntest \"single long line gets its own oversized chunk\" {\n    let chunks = rotate_chunks(\"ok\\nabcdef\\nnext\\n\", 4u64)\n    assert chunks.len() == 3u64\n    assert chunks[0u64] == \"ok\\n\"\n    assert chunks[1u64] == \"abcdef\\n\"\n    assert chunks[2u64] == \"next\\n\"\n}\n\ntest \"all lines survive rotation in order\" {\n    let chunks = rotate_chunks(\"one\\ntwo\\nthree\\nfour\\nfive\\n\", 9u64)\n    let joined = std.text.join(chunks, \"\")\n    assert joined == \"one\\ntwo\\nthree\\nfour\\nfive\\n\"\n    assert rotate_chunks(\"\", 8u64).len() == 0u64\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "digit_service_failure",
+  "title": "Return a structured failure from a digit service",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "failure"
+  ],
+  "prompt": "Define a `Digits` service with `fn parse(text: str) -> u64 fails { BadDigit }`, where `BadDigit` records the failing byte index. Implement `Digits.Ascii` to parse ASCII digits and fail on the first non-digit. Write `parse_digits(text)` that needs `Digits`; test valid input, leading zeros, empty input, and the failure position.",
+  "body": "@derive(Copy, Eq, std.Show)\npub struct BadDigit {\n    pub at: u64,\n}\n\npub service Digits {\n    fn parse(text: str) -> u64 fails { BadDigit }\n}\n\npub layer Digits.Ascii: Digits {\n    fn parse(text: str) -> u64 fails { BadDigit } {\n        let value = 0u64\n        let i = 0u64\n        while i < text.len() {\n            let c = text.byte(i)\n            if c < '0' || c > '9' {\n                fail BadDigit { at: i }\n            }\n            value = value * 10u64 + (c - '0').to_u64()\n            i += 1u64\n        }\n        value\n    }\n}\n\npub fn parse_digits(text: str) -> u64 needs { Digits } fails { BadDigit } {\n    Digits.parse(text)?\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { Digits.Ascii } {\n        let good = parse_digits(\"123\") ?? 0u64\n        let bad = parse_digits(\"12x\") ?? 999u64\n        good == 123u64 && bad == 999u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"digit service parses ascii numbers and leading zeros\" {\n    let ok: bool = provide { Digits.Ascii } {\n        let a = parse_digits(\"42\") ?? 0u64\n        let b = parse_digits(\"007\") ?? 0u64\n        let c = parse_digits(\"\") ?? 1u64\n        a == 42u64 && b == 7u64 && c == 0u64\n    }\n    assert ok\n}\n\ntest \"digit service reports the failing byte position\" {\n    let outcome: Result<u64, BadDigit> = provide { Digits.Ascii } {\n        try { parse_digits(\"12x\")? }\n    }\n    match outcome {\n        .Ok(_) => assert false,\n        .Err(BadDigit { at }) => assert at == 2u64,\n    }\n}\n\ntest \"digit service rejects a leading sign\" {\n    let outcome: Result<u64, BadDigit> = provide { Digits.Ascii } {\n        try { parse_digits(\"-5\")? }\n    }\n    match outcome {\n        .Ok(_) => assert false,\n        .Err(BadDigit { at }) => assert at == 0u64,\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "ui",
+  "slug": "popover_release_notes",
+  "title": "Toggle a release-notes popover",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "popover",
+    "overlay"
+  ],
+  "prompt": "Use `ui.kit.popover` and `PopoverState` for a release-notes panel. Toggle open and close with messages, render a close button inside the popover, and test state helpers plus open/closed headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Toggle,\n    Close,\n}\n\n@derive(Copy)\npub struct State {\n    pub open: bool = false,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.open = !s.open,\n        .Close => s.open = false,\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.stack(\"root\", ui.Box.fill(), |mut v| {\n        v.col(\"page\", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0) }) { mut v =>\n            v.text(\"title\", \"Release center\", ui.StyleId.none())\n            v.button(\"toggle\", \"Release notes\", .Toggle)\n        }\n        ui.kit.popover(mut v, \"notes\", s.open, .Dark, ui.kit.PopoverConfig {}, .Close, |mut v| {\n            v.text(\"notes_body\", \"Version 1.4 adds faster indexing.\", ui.StyleId.none())\n            v.button(\"close\", \"Got it\", .Close)\n        })\n    })\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Toggle)\n    if s.open { 0u8 } else { 1u8 }\n}\n\ntest \"popover state helpers toggle and close\" {\n    let p = ui.kit.PopoverState.new()\n    assert !p.open\n    p.toggle()\n    assert p.open\n    p.close()\n    assert !p.open\n    let s = State {}\n    apply(mut s, .Toggle)\n    assert s.open\n    apply(mut s, .Close)\n    assert !s.open\n}\n\ntest \"open popover adds nodes over the closed page\" {\n    let closed = ui.Scene.open<Msg>(64, 360.0, 240.0)\n    let sh1 = ui.FakeShell {}\n    let _ = closed.step_with(State {}, mut sh1, ui.OutlineText {}, draw)\n    let open = ui.Scene.open<Msg>(64, 360.0, 240.0)\n    let sh2 = ui.FakeShell {}\n    let _ = open.step_with(State { open: true }, mut sh2, ui.OutlineText {}, draw)\n    assert closed.slab.v.decl.len() > 0u64\n    assert open.slab.v.decl.len() > closed.slab.v.decl.len()\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

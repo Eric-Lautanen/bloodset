@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_stratified_bins",
+  "title": "Draw one sample per stratum",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "stratified"
+  ],
+  "prompt": "Using `std.rand.seeded` and `Rng.below`, write `stratified_draws(seed, bins, width)` that draws exactly one value from each bin `[i * width, (i + 1) * width)`. Return an empty list for zero bins or zero width. Call it from `main` and test one value per bin, bounds, determinism, and empty cases.",
+  "body": "pub fn stratified_draws(seed: u64, bins: u64, width: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if bins == 0u64 || width == 0u64 {\n        return out\n    }\n    let rng = std.rand.seeded(seed)\n    let bin = 0u64\n    while bin < bins {\n        out.push(bin * width + rng.below(width))\n        bin += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let width = 10u64\n    let values = stratified_draws(9u64, 8u64, width)\n    let ok = values.len() == 8u64\n    let i = 0u64\n    while i < values.len() {\n        if values[i] < i * width || values[i] >= (i + 1u64) * width {\n            ok = false\n        }\n        i += 1u64\n    }\n    if ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"each stratum contributes exactly one value\" {\n    let width = 25u64\n    let values = stratified_draws(4u64, 5u64, width)\n    assert values.len() == 5u64\n    let i = 0u64\n    while i < values.len() {\n        assert values[i] >= i * width\n        assert values[i] < (i + 1u64) * width\n        i += 1u64\n    }\n}\n\ntest \"stratified draws repeat deterministically\" {\n    let a = stratified_draws(12u64, 4u64, 100u64)\n    assert a == stratified_draws(12u64, 4u64, 100u64)\n    assert a != stratified_draws(13u64, 4u64, 100u64)\n}\n\ntest \"zero bins or width produce no draws\" {\n    assert stratified_draws(1u64, 0u64, 10u64).is_empty()\n    assert stratified_draws(1u64, 4u64, 0u64).is_empty()\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

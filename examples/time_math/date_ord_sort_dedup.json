@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "date_ord_sort_dedup",
+  "title": "Sort and deduplicate ISO dates using Date ordering",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "date",
+    "sort"
+  ],
+  "prompt": "Using `std.time.parse_date`, `std.time.Date` ordering, and `std.time.format_date`, write `ordered_unique_dates(input) -> Option<Vec<str>>` that rejects invalid input, sorts chronologically, and removes duplicates. Call it from `main` and test unsorted input, duplicates, empty input, and malformed dates.",
+  "body": "pub fn ordered_unique_dates(input: [str]) -> Option<Vec<str>> {\n    try {\n        let dates: Vec<std.time.Date> = []\n        for text in input {\n            dates.push(std.time.parse_date(text)?)\n        }\n        dates.sort()\n        let out: Vec<str> = []\n        for d in dates {\n            let text = std.time.format_date(d)\n            if out.len() == 0u64 || out[out.len() - 1u64] != text {\n                out.push(text)\n            }\n        }\n        Option.Some(out)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let input: Vec<str> = [\"2024-03-01\", \"2023-12-31\", \"2024-02-29\", \"2024-03-01\"]\n    let want: Vec<str> = [\"2023-12-31\", \"2024-02-29\", \"2024-03-01\"]\n    if ordered_unique_dates(input) == Option.Some(want) && ordered_unique_dates([\"bad\"]) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"dates sort across years and leap days\" {\n    let input: Vec<str> = [\"2025-01-01\", \"2024-12-31\", \"2024-02-29\", \"2023-12-31\"]\n    let want: Vec<str> = [\"2023-12-31\", \"2024-02-29\", \"2024-12-31\", \"2025-01-01\"]\n    assert ordered_unique_dates(input) == Option.Some(want)\n}\n\ntest \"duplicates collapse after sorting\" {\n    let input: Vec<str> = [\"2024-06-01\", \"2024-01-01\", \"2024-06-01\"]\n    assert ordered_unique_dates(input) == Option.Some([\"2024-01-01\", \"2024-06-01\"])\n}\n\ntest \"empty input stays empty and invalid dates fail\" {\n    let empty: Vec<str> = []\n    assert ordered_unique_dates(empty) == Option.Some([])\n    assert ordered_unique_dates([\"2023-02-29\"]) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

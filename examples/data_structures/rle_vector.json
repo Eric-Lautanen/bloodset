@@ -1,0 +1,15 @@
+{
+  "category": "data_structures",
+  "slug": "rle_vector",
+  "title": "Run-length encoded value sequence",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "run_length",
+    "compression"
+  ],
+  "prompt": "Write `RleVec` storing runs of equal `u64` values with `new()`, `push(value)`, `get(index) -> Option<u64>`, `len()`, and `run_count()`. Test empty state, repeated pushes, value changes, boundaries between runs, and growth past the last index.",
+  "body": "pub struct RleVec {\n    pub runs: Vec<(u64, u64)>\n}\n\npub fn RleVec.new() -> RleVec {\n    RleVec { runs: [] }\n}\n\npub fn RleVec.push(mut r: RleVec, value: u64) {\n    if r.runs.len() > 0u64 {\n        let last = r.runs.len() - 1u64\n        if r.runs[last].0 == value {\n            r.runs[last].1 += 1u64\n            return\n        }\n    }\n    r.runs.push((value, 1u64))\n}\n\npub fn RleVec.len(r: RleVec) -> u64 {\n    let total = 0u64\n    for run in r.runs {\n        total += run.1\n    }\n    total\n}\n\npub fn RleVec.run_count(r: RleVec) -> u64 {\n    r.runs.len()\n}\n\npub fn RleVec.get(r: RleVec, index: u64) -> Option<u64> {\n    let start = 0u64\n    for run in r.runs {\n        let end = start + run.1\n        if index >= start && index < end {\n            return Option.Some(run.0)\n        }\n        start = end\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let r = RleVec.new()\n    r.push(1u64)\n    r.push(1u64)\n    r.push(2u64)\n    if r.len() == 3u64 && r.run_count() == 2u64 && r.get(2u64) == Option.Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"repeated values merge into one run\" {\n    let r = RleVec.new()\n    r.push(1u64)\n    r.push(1u64)\n    r.push(1u64)\n    r.push(2u64)\n    r.push(2u64)\n    r.push(3u64)\n    r.push(1u64)\n    assert r.len() == 7u64\n    assert r.run_count() == 4u64\n    assert r.get(0u64) == Option.Some(1u64)\n    assert r.get(2u64) == Option.Some(1u64)\n    assert r.get(3u64) == Option.Some(2u64)\n    assert r.get(5u64) == Option.Some(3u64)\n    assert r.get(6u64) == Option.Some(1u64)\n    assert r.get(7u64) is .None\n}\n\ntest \"empty runs and adjacent different values\" {\n    let r = RleVec.new()\n    assert r.len() == 0u64\n    assert r.run_count() == 0u64\n    assert r.get(0u64) is .None\n    r.push(4u64)\n    r.push(5u64)\n    r.push(4u64)\n    assert r.run_count() == 3u64\n    assert r.len() == 3u64\n    assert r.get(1u64) == Option.Some(5u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "env_raw_bytes_decode",
+  "title": "Read raw environment bytes and reject bad UTF-8",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "Env",
+    "var_bytes",
+    "utf8"
+  ],
+  "prompt": "Write `raw_len(name)` and `raw_text(name)` helpers using `std.sys.Env.var_bytes`. `raw_len` returns the byte length; `raw_text` converts bytes with `std.bytes.to_str` and returns `None` for missing or malformed values. Test text values, invalid UTF-8 bytes via `Env.Test.set_bytes`, missing keys, and empty values.",
+  "body": "pub fn raw_len(name: str) -> Option<u64> needs { std.sys.Env } {\n    match std.sys.Env.var_bytes(name) {\n        .Some(bytes) => Option.Some(bytes.len()),\n        .None => Option.None,\n    }\n}\n\npub fn raw_text(name: str) -> Option<str> needs { std.sys.Env } {\n    let bytes = std.sys.Env.var_bytes(name) ?? return Option.None\n    match (try std.bytes.to_str(bytes.view_of())) {\n        .Ok(text) => Option.Some(text),\n        .Err(std.Malformed { .. }) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test } {\n        let setup: bool = match (try std.sys.Env.Test.set_bytes(\"RAW\", [0xffu8, 0xfeu8])) {\n            .Ok(_) => true,\n            .Err(std.Malformed { .. }) => false,\n        }\n        std.sys.Env.Test.set(\"TEXT\", \"hello\")\n        setup\n            && raw_len(\"RAW\") == Option.Some(2u64)\n            && raw_text(\"RAW\") is .None\n            && raw_len(\"TEXT\") == Option.Some(5u64)\n            && raw_text(\"TEXT\") == Option.Some(\"hello\")\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"text environment values decode to owned strings\" {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"TEXT\", \"hello\")\n        raw_len(\"TEXT\") == Option.Some(5u64) && raw_text(\"TEXT\") == Option.Some(\"hello\")\n    }\n    assert ok\n}\n\ntest \"invalid UTF-8 bytes keep length but reject text\" {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set_bytes(\"RAW\", [0xffu8, 0xfeu8])?\n        raw_len(\"RAW\") == Option.Some(2u64) && raw_text(\"RAW\") is .None\n    }\n    assert ok\n}\n\ntest \"missing and empty values are distinguished\" {\n    let ok: bool = provide { std.sys.Env.Test } {\n        std.sys.Env.Test.set(\"EMPTY\", \"\")\n        raw_len(\"MISSING\") is .None\n            && raw_text(\"MISSING\") is .None\n            && raw_len(\"EMPTY\") == Option.Some(0u64)\n            && raw_text(\"EMPTY\") == Option.Some(\"\")\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

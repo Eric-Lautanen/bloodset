@@ -1,0 +1,15 @@
+{
+  "category": "cli",
+  "slug": "derive_negatable_bools",
+  "title": "Derive negatable boolean flags with defaults",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "derive",
+    "negatable",
+    "boolean"
+  ],
+  "prompt": "Using `@derive(cli.Command)`, write a `publish` command with two negatable boolean flags (`checksums` and `cache`, both default true) and a positional path. Add a `state(a)` helper and test defaults, `--no-` forms, repeated flags taking the last value, and combined flags.",
+  "body": "@derive(cli.Command)\n@cli.Command(name: \"publish\", about: \"Publish a bundle\")\npub struct Args {\n    @cli.Command(negatable: true, default: \"true\", help: \"Include checksums\")\n    checksums: bool,\n    @cli.Command(long: \"cache\", negatable: true, default: \"true\", help: \"Use build cache\")\n    cache: bool,\n    @cli.Command(positional: true, help: \"Bundle path\")\n    path: str,\n}\n\npub fn state(a: Args) -> str {\n    let sums = if a.checksums { \"sums\" } else { \"nosums\" }\n    let cache = if a.cache { \"cache\" } else { \"nocache\" }\n    \"${sums}:${cache}:${a.path}\"\n}\n\npub fn summarize(argv: Vec<str>) -> Option<str> {\n    let parsed: Result<Args, cli.Usage> = try { cli.parse<Args>(argv)? }\n    match parsed {\n        .Ok(a) => Option.Some(state(a)),\n        .Err(cli.Usage { .. }) => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = summarize([\"app.tar\"]) == Option.Some(\"sums:cache:app.tar\")\n        && summarize([\"--no-checksums\", \"app.tar\"]) == Option.Some(\"nosums:cache:app.tar\")\n        && summarize([\"--no-cache\", \"--no-checksums\", \"app.tar\"]) == Option.Some(\"nosums:nocache:app.tar\")\n        && summarize([\"--no-cache\", \"--cache\", \"app.tar\"]) == Option.Some(\"sums:cache:app.tar\")\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"defaults are true when flags are absent\" {\n    let a: Args = cli.parse<Args>([\"app.tar\"])?\n    assert a.checksums && a.cache\n    assert state(a) == \"sums:cache:app.tar\"\n}\n\ntest \"no- prefix turns each negatable flag off\" {\n    assert summarize([\"--no-checksums\", \"app.tar\"]) == Option.Some(\"nosums:cache:app.tar\")\n    assert summarize([\"--no-cache\", \"app.tar\"]) == Option.Some(\"sums:nocache:app.tar\")\n    assert summarize([\"--no-cache\", \"--no-checksums\", \"app.tar\"]) == Option.Some(\"nosums:nocache:app.tar\")\n}\n\ntest \"repeated flags take the last value\" {\n    assert summarize([\"--no-cache\", \"--cache\", \"app.tar\"]) == Option.Some(\"sums:cache:app.tar\")\n    assert summarize([\"--no-checksums\", \"--checksums\", \"app.tar\"]) == Option.Some(\"sums:cache:app.tar\")\n    assert summarize([\"--checksums\", \"--no-checksums\", \"app.tar\"]) == Option.Some(\"nosums:cache:app.tar\")\n}\n\ntest \"unknown negated flag is rejected\" {\n    assert summarize([\"--no-missing\", \"app.tar\"]) is .None\n}\n",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "datetime_numeric_parts",
+  "title": "Extract numeric date and time fields from a timestamp",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "datetime",
+    "fields"
+  ],
+  "prompt": "Using `std.time.parse_rfc3339` and `std.time.at_offset`, write `datetime_parts(ts, offset) -> Option<(i32, u64, u64, u64, u64, u64, u64)>` returning year, month, day, hour, minute, second, and nanosecond fields. Call it from `main` and test UTC, positive and negative offsets, leap-day rollover, and invalid input.",
+  "body": "@derive(Copy, Eq)\npub struct Parts {\n    pub year: i32,\n    pub month: u64,\n    pub day: u64,\n    pub hour: u64,\n    pub minute: u64,\n    pub second: u64,\n    pub nano: u64,\n}\n\npub fn datetime_parts(ts: str, offset: i64) -> Option<Parts> {\n    try {\n        let t = std.time.parse_rfc3339(ts)?\n        let dt = std.time.at_offset(t, offset)\n        Option.Some(Parts {\n            year: dt.date.year,\n            month: dt.date.month.to_u64(),\n            day: dt.date.day.to_u64(),\n            hour: dt.time.hour.to_u64(),\n            minute: dt.time.minute.to_u64(),\n            second: dt.time.second.to_u64(),\n            nano: dt.time.nano.to_u64(),\n        })\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if datetime_parts(\"2024-02-29T23:30:15.5Z\", 3600i64)\n            == Option.Some(Parts { year: 2024i32, month: 3u64, day: 1u64, hour: 0u64, minute: 30u64, second: 15u64, nano: 500000000u64 })\n        && datetime_parts(\"2024-02-29T23:30:15.5Z\", -28800i64)\n            == Option.Some(Parts { year: 2024i32, month: 2u64, day: 29u64, hour: 15u64, minute: 30u64, second: 15u64, nano: 500000000u64 }) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"UTC fields match the calendar date and clock\" {\n    assert datetime_parts(\"2024-12-31T23:59:59Z\", 0i64)\n        == Option.Some(Parts { year: 2024i32, month: 12u64, day: 31u64, hour: 23u64, minute: 59u64, second: 59u64, nano: 0u64 })\n}\n\ntest \"positive offset rolls into the next day\" {\n    assert datetime_parts(\"2024-12-31T22:00:00Z\", 7200i64)\n        == Option.Some(Parts { year: 2025i32, month: 1u64, day: 1u64, hour: 0u64, minute: 0u64, second: 0u64, nano: 0u64 })\n}\n\ntest \"negative offset rolls back into the previous year\" {\n    assert datetime_parts(\"2024-01-01T02:00:00Z\", -10800i64)\n        == Option.Some(Parts { year: 2023i32, month: 12u64, day: 31u64, hour: 23u64, minute: 0u64, second: 0u64, nano: 0u64 })\n}\n\ntest \"nanoseconds and invalid input are handled\" {\n    assert datetime_parts(\"2024-01-01T00:00:00.000000001Z\", 0i64)\n        == Option.Some(Parts { year: 2024i32, month: 1u64, day: 1u64, hour: 0u64, minute: 0u64, second: 0u64, nano: 1u64 })\n    assert datetime_parts(\"2024-01-01\", 0i64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

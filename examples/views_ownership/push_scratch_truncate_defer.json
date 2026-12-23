@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "push_scratch_truncate_defer",
+  "title": "Use defer to restore a vector after scratch pushes",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "defer",
+    "Vec",
+    "truncate"
+  ],
+  "prompt": "Write `scratch_count(mut xs, extra, mut reported)` that records the old length, pushes every item of `extra`, writes the new length to `reported`, and returns how many items were added. Use `defer` with `truncate` so `xs` is restored on exit. Test restoration, empty extra, and repeated calls.",
+  "body": "priv fn truncate_to(mut xs: Vec<u64>, len: u64) {\n    xs.truncate(len)\n}\n\npub fn scratch_count(mut xs: Vec<u64>, extra: [u64], mut reported: u64) -> u64 {\n    let saved = xs.len()\n    defer truncate_to(mut xs, saved)\n    for item in extra {\n        xs.push(item)\n    }\n    reported = xs.len()\n    xs.len() - saved\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    let reported = 0u64\n    let added = scratch_count(mut xs, [7u64, 8u64], mut reported)\n    if added == 2u64 && reported == 5u64 && xs == [1u64, 2u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"scratch pushes are visible inside and removed on return\" {\n    let xs: Vec<u64> = [4u64, 5u64]\n    let reported = 0u64\n    assert scratch_count(mut xs, [9u64, 10u64, 11u64], mut reported) == 3u64\n    assert reported == 5u64\n    assert xs == [4u64, 5u64]\n}\n\ntest \"empty extra leaves the vector and report unchanged in length\" {\n    let xs: Vec<u64> = [1u64]\n    let reported = 99u64\n    assert scratch_count(mut xs, [], mut reported) == 0u64\n    assert reported == 1u64\n    assert xs == [1u64]\n}\n\ntest \"repeated scratch calls restore each time\" {\n    let xs: Vec<u64> = []\n    let reported = 0u64\n    assert scratch_count(mut xs, [1u64, 2u64], mut reported) == 2u64\n    assert scratch_count(mut xs, [3u64], mut reported) == 1u64\n    assert reported == 1u64\n    assert xs.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "tui",
+  "slug": "tui_modal_publish_sheet",
+  "title": "Confirm publishing in a TUI modal",
+  "difficulty": "intermediate",
+  "tags": [
+    "tui",
+    "kit",
+    "modal",
+    "dialog"
+  ],
+  "prompt": "Use `tui.kit.modal` for a publish-release confirmation sheet. Track open and published state, support Open, Cancel, and Publish messages, render the modal over the draft page, and test state transitions plus `tui.TestApp` rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Open,\n    Cancel,\n    Publish,\n}\n\n@derive(Copy)\npub struct State {\n    pub open: bool = false,\n    pub published: bool = false,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Open => s.open = true,\n        .Cancel => s.open = false,\n        .Publish => {\n            s.open = false\n            s.published = true\n        },\n    }\n}\n\npriv fn status_text(s: State) -> str {\n    if s.published { \"Published\" } else { \"Not published\" }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1), gap: 1 }) { mut v =>\n        v.text(\"Draft release\", .{ bold: true })\n        v.text(status_text(s), .{})\n        v.button(\"open\", \"Publish...\", .Open)\n        if s.open {\n            tui.kit.modal(mut v, \"sheet\", \"Publish release\", width: .fixed(34), height: .fixed(7)) { mut v =>\n                v.text(\"Publish version 1.4?\", .{})\n                v.button(\"cancel\", \"Cancel\", .Cancel)\n                v.button(\"confirm\", \"Publish\", .Publish)\n            }\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Open)\n    apply(mut s, .Publish)\n    if s.published && !s.open && status_text(s) == \"Published\" { 0u8 } else { 1u8 }\n}\n\ntest \"open cancel and publish transition the modal state\" {\n    let s = State {}\n    apply(mut s, .Open)\n    assert s.open && !s.published\n    apply(mut s, .Cancel)\n    assert !s.open && !s.published\n    apply(mut s, .Open)\n    apply(mut s, .Publish)\n    assert !s.open && s.published && status_text(s) == \"Published\"\n}\n\ntest \"publish modal renders in a TestApp\" {\n    let app = tui.TestApp.new<Msg>(50, 20)\n    app.draw { mut v => draw(State { open: true }, mut v) }\n    assert app.contains(\"Publish release\")\n    assert app.contains(\"Publish version 1.4?\")\n    assert app.contains(\"Cancel\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

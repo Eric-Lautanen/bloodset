@@ -1,0 +1,15 @@
+{
+  "category": "time_math",
+  "slug": "duration_unit_order",
+  "title": "Compare durations built from seconds, milliseconds, and nanoseconds",
+  "difficulty": "beginner",
+  "tags": [
+    "time_math",
+    "duration",
+    "ordering"
+  ],
+  "prompt": "Using `std.time.seconds`, `std.time.millis`, and `std.time.nanos`, write `compare_durations(a, b, c) -> (bool, bool, i8)` that checks equality and ordering of three durations and reports their order. Call it from `main` and test equal units, negative durations, saturation, and ordering.",
+  "body": "pub fn compare_durations(a_secs: i64, b_millis: i64, c_nanos: u64) -> (bool, bool, i8) {\n    let d1 = std.time.seconds(a_secs)\n    let d2 = std.time.millis(b_millis)\n    let d3 = std.time.nanos(c_nanos)\n    let same = d1 == d2\n    let before = d2 < d3\n    let order = if d1 < d2 {\n        -1i8\n    } else if d1 > d2 {\n        1i8\n    } else {\n        0i8\n    }\n    (same, before, order)\n}\n\npub fn main() -> u8 {\n    let got = compare_durations(2i64, 2000i64, 2_500_000_000u64)\n    if got == (true, true, 0i8) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"seconds and milliseconds compare equal across units\" {\n    assert std.time.seconds(1i64) == std.time.millis(1000i64)\n    assert std.time.millis(1i64) == std.time.nanos(1_000_000u64)\n    assert std.time.seconds(0i64) == std.time.nanos(0u64)\n}\n\ntest \"duration ordering handles negative and fractional values\" {\n    assert std.time.seconds(-1i64) < std.time.millis(999i64)\n    assert std.time.millis(1500i64) > std.time.seconds(1i64)\n    assert std.time.millis(1500i64) < std.time.seconds(2i64)\n}\n\ntest \"nanoseconds saturate at the signed maximum\" {\n    assert std.time.nanos(std.u64.MAX) == std.time.nanos(std.i64.MAX.to_u64())\n    assert std.time.nanos(std.u64.MAX) > std.time.seconds(1i64)\n}\n\ntest \"compare durations reports equality and strict order\" {\n    assert compare_durations(1i64, 500i64, 600_000_000u64) == (false, true, 1i8)\n    assert compare_durations(-1i64, -1000i64, 0u64) == (true, true, 0i8)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

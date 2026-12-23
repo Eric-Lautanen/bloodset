@@ -1,0 +1,16 @@
+{
+  "category": "ui",
+  "slug": "skeleton_loading_panel",
+  "title": "Swap skeleton placeholders for loaded content",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "kit",
+    "skeleton",
+    "loading"
+  ],
+  "prompt": "Use `ui.kit.skeleton` and `ui.kit.skeleton_lines` for a loading panel. Toggle between skeleton placeholders and loaded text with a message, and test the reducer plus both headless states.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    ToggleLoad\n}\n\n@derive(Copy)\npub struct State {\n    pub loading: bool = true\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .ToggleLoad => s.loading = !s.loading,\n    }\n}\n\npriv fn heading(s: State) -> str {\n    if s.loading { \"Loading report\" } else { \"Report ready\" }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0) }) { mut v =>\n        v.text(\"heading\", heading(s), ui.StyleId.none())\n        if s.loading {\n            ui.kit.skeleton(mut v, \"headline\", .Fixed { pt: 160.0 }, .Fixed { pt: 18.0 }, 4.0, .Dark)\n            ui.kit.skeleton_lines(mut v, \"lines\", 3u64, 10.0, 6.0, .Dark)\n        } else {\n            v.text(\"body\", \"All checks passed\", ui.StyleId.none())\n        }\n        v.button(\"toggle\", \"Toggle loading\", .ToggleLoad)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .ToggleLoad)\n    if !s.loading && heading(s) == \"Report ready\" { 0u8 } else { 1u8 }\n}\n\ntest \"loading toggle switches heading and flag\" {\n    let s = State {}\n    assert s.loading && heading(s) == \"Loading report\"\n    apply(mut s, .ToggleLoad)\n    assert !s.loading && heading(s) == \"Report ready\"\n    apply(mut s, .ToggleLoad)\n    assert s.loading\n}\n\ntest \"skeleton and loaded panels both render headless\" {\n    let loading = ui.Scene.open<Msg>(64, 320.0, 200.0)\n    let sh1 = ui.FakeShell {}\n    let _ = loading.step_with(State { loading: true }, mut sh1, ui.OutlineText {}, draw)\n    assert loading.slab.v.decl.len() > 0u64\n    let loaded = ui.Scene.open<Msg>(64, 320.0, 200.0)\n    let sh2 = ui.FakeShell {}\n    let _ = loaded.step_with(State { loading: false }, mut sh2, ui.OutlineText {}, draw)\n    assert loaded.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

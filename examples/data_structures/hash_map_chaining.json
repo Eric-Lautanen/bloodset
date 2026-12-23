@@ -1,0 +1,15 @@
+{
+  "category": "data_structures",
+  "slug": "hash_map_chaining",
+  "title": "Separate-chaining hash map over fixed buckets",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "hash_map",
+    "chaining"
+  ],
+  "prompt": "Write `ChainMap` with a fixed number of buckets and separate chaining using `Vec<Vec<(u64, u64)>>`. Support `new(buckets)`, `put(key, value) -> bool` (true when inserted new), `get(key) -> Option<u64>`, `remove(key) -> Option<u64>`, and `len()`. Test collisions, replacement, removal, and missing keys.",
+  "body": "pub struct ChainMap {\n    pub buckets: Vec<Vec<(u64, u64)>>\n    pub count: u64\n}\n\npub fn ChainMap.new(bucket_count: u64) -> ChainMap {\n    let n = if bucket_count == 0u64 { 1u64 } else { bucket_count }\n    let buckets: Vec<Vec<(u64, u64)>> = []\n    let i = 0u64\n    while i < n {\n        buckets.push(Vec.new<(u64, u64)>())\n        i += 1u64\n    }\n    ChainMap { buckets, count: 0u64 }\n}\n\npub fn ChainMap.put(mut m: ChainMap, key: u64, value: u64) -> bool {\n    let h = key % m.buckets.len()\n    let i = 0u64\n    while i < m.buckets[h].len() {\n        if m.buckets[h][i].0 == key {\n            m.buckets[h][i].1 = value\n            return false\n        }\n        i += 1u64\n    }\n    m.buckets[h].push((key, value))\n    m.count += 1u64\n    true\n}\n\npub fn ChainMap.get(m: ChainMap, key: u64) -> Option<u64> {\n    let h = key % m.buckets.len()\n    for entry in m.buckets[h] {\n        if entry.0 == key {\n            return Option.Some(entry.1)\n        }\n    }\n    Option.None\n}\n\npub fn ChainMap.remove(mut m: ChainMap, key: u64) -> Option<u64> {\n    let h = key % m.buckets.len()\n    let i = 0u64\n    while i < m.buckets[h].len() {\n        if m.buckets[h][i].0 == key {\n            let removed = m.buckets[h].swap_remove(i) ?? (key, 0u64)\n            m.count -= 1u64\n            return Option.Some(removed.1)\n        }\n        i += 1u64\n    }\n    Option.None\n}\n\npub fn ChainMap.len(m: ChainMap) -> u64 {\n    m.count\n}\n\npub fn main() -> u8 {\n    let m = ChainMap.new(7u64)\n    m.put(1u64, 10u64)\n    m.put(8u64, 80u64)\n    if m.get(8u64) == Option.Some(80u64) && m.len() == 2u64 && m.remove(1u64) == Option.Some(10u64) { 0u8 } else { 1u8 }\n}\n\ntest \"colliding keys stay separate in one bucket\" {\n    let m = ChainMap.new(7u64)\n    assert m.put(1u64, 10u64)\n    assert m.put(8u64, 80u64)\n    assert m.put(15u64, 150u64)\n    assert m.len() == 3u64\n    assert m.buckets[1u64].len() == 3u64\n    assert m.get(8u64) == Option.Some(80u64)\n    assert m.get(15u64) == Option.Some(150u64)\n    assert m.get(2u64) is .None\n}\n\ntest \"put replaces and remove deletes one entry\" {\n    let m = ChainMap.new(5u64)\n    assert m.put(4u64, 1u64)\n    assert !m.put(4u64, 9u64)\n    assert m.len() == 1u64\n    assert m.get(4u64) == Option.Some(9u64)\n    assert m.remove(4u64) == Option.Some(9u64)\n    assert m.remove(4u64) is .None\n    assert m.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

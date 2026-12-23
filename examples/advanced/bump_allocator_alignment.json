@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "bump_allocator_alignment",
+  "title": "Bump allocator with alignment padding",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "allocator",
+    "alignment"
+  ],
+  "prompt": "Write `BumpArena` over a zero-filled `Vec<u8>` with `new(capacity)`, `alloc(size, align) -> Option<(offset, size)>`, `write_u8(offset, value)`, and `read_u8(offset) -> Option<u8>`. Test alignment padding, overlapping prevention, buffer exhaustion, and out-of-range writes.",
+  "body": "pub struct BumpArena {\n    pub bytes: Vec<u8>,\n    pub used: u64,\n}\n\npub fn BumpArena.new(capacity: u64) -> BumpArena {\n    let bytes: Vec<u8> = []\n    let i = 0u64\n    while i < capacity {\n        bytes.push(0u8)\n        i += 1u64\n    }\n    BumpArena { bytes, used: 0u64 }\n}\n\npub fn BumpArena.alloc(mut a: BumpArena, size: u64, align: u64) -> Option<(u64, u64)> {\n    if align == 0u64 {\n        return Option.None\n    }\n    let rem = a.used % align\n    let pad = if rem == 0u64 { 0u64 } else { align - rem }\n    let offset = a.used + pad\n    if offset + size > a.bytes.len() {\n        return Option.None\n    }\n    a.used = offset + size\n    Option.Some((offset, size))\n}\n\npub fn BumpArena.write_u8(mut a: BumpArena, offset: u64, value: u8) -> bool {\n    if offset >= a.used || offset >= a.bytes.len() {\n        return false\n    }\n    a.bytes[offset] = value\n    true\n}\n\npub fn BumpArena.read_u8(a: BumpArena, offset: u64) -> Option<u8> {\n    if offset >= a.used || offset >= a.bytes.len() {\n        Option.None\n    } else {\n        Option.Some(a.bytes[offset])\n    }\n}\n\npub fn main() -> u8 {\n    let a = BumpArena.new(16u64)\n    let first = a.alloc(1u64, 4u64) ?? (99u64, 0u64)\n    let second = a.alloc(4u64, 8u64) ?? (99u64, 0u64)\n    let wrote = a.write_u8(0u64, 55u8)\n    let read = a.read_u8(0u64) ?? 0u8\n    if first == (0u64, 1u64) && second == (8u64, 4u64) && a.used == 12u64 && wrote && read == 55u8 { 0u8 } else { 1u8 }\n}\n\ntest \"alignment pads offsets without overlap\" {\n    let a = BumpArena.new(32u64)\n    assert a.alloc(1u64, 8u64) == Option.Some((0u64, 1u64))\n    assert a.alloc(3u64, 4u64) == Option.Some((4u64, 3u64))\n    assert a.used == 7u64\n    assert a.alloc(1u64, 8u64) == Option.Some((8u64, 1u64))\n    assert a.used == 9u64\n    assert a.alloc(1u64, 0u64) is .None\n    assert a.alloc(24u64, 1u64) is .None\n}\n\ntest \"writes stay inside allocated spans\" {\n    let a = BumpArena.new(8u64)\n    let span = a.alloc(3u64, 1u64) ?? (99u64, 0u64)\n    assert span.0 == 0u64\n    assert a.write_u8(0u64, 42u8)\n    assert a.write_u8(2u64, 7u8)\n    assert !a.write_u8(3u64, 1u8)\n    assert a.read_u8(0u64) == Option.Some(42u8)\n    assert a.read_u8(2u64) == Option.Some(7u8)\n    assert a.read_u8(3u64) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

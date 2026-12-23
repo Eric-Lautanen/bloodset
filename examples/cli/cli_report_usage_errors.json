@@ -1,0 +1,15 @@
+{
+  "category": "cli",
+  "slug": "cli_report_usage_errors",
+  "title": "Report parse failures directly with cli.report",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "report",
+    "errors",
+    "capture"
+  ],
+  "prompt": "Derive a `sum` command with two positional integers and write `parse_or_report(argv)` that returns 0 on success and calls `cli.report` on a caught `cli.Usage`. Test that a bad option returns code 2 with stderr text, a missing positional returns 2, a valid call returns 0, and `--help` writes usage to stdout with code 0.",
+  "body": "@derive(cli.Command, Copy)\n@cli.Command(name: \"sum\", about: \"Add two integers\")\npub struct Args {\n    @cli.Command(positional: true, help: \"First addend\")\n    left: u64,\n    @cli.Command(positional: true, help: \"Second addend\")\n    right: u64,\n}\n\npub fn parse_or_report(argv: Vec<str>) -> u8 needs { std.sys.Stdio } {\n    let outcome: Result<Args, cli.Usage> = try { cli.parse<Args>(argv)? }\n    match outcome {\n        .Ok(_) => 0u8,\n        .Err(usage) => cli.report(move usage),\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        let code = parse_or_report([\"--bogus\"])\n        let err = std.sys.Stdio.Capture.stderr_text() ?? \"\"\n        code == 2u8 && err.contains(\"unexpected argument\") && err.contains(\"Usage:\")\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"unknown option reports code two to stderr\" {\n    provide { std.sys.Stdio.Capture } {\n        let code = parse_or_report([\"--bogus\"])\n        assert code == 2u8\n        let err = std.sys.Stdio.Capture.stderr_text()?\n        assert err.contains(\"unexpected argument '--bogus'\")\n        assert err.contains(\"Usage:\")\n    }\n}\n\ntest \"missing positional reports usage error\" {\n    provide { std.sys.Stdio.Capture } {\n        let code = parse_or_report([\"4\"])\n        assert code == 2u8\n        let err = std.sys.Stdio.Capture.stderr_text()?\n        assert err.contains(\"Usage:\")\n    }\n}\n\ntest \"valid parse returns zero without reporting\" {\n    provide { std.sys.Stdio.Capture } {\n        assert parse_or_report([\"2\", \"3\"]) == 0u8\n    }\n}\n\ntest \"help goes to stdout with code zero\" {\n    provide { std.sys.Stdio.Capture } {\n        assert parse_or_report([\"--help\"]) == 0u8\n        let out = std.sys.Stdio.Capture.stdout_text()?\n        assert out.contains(\"Add two integers\")\n        assert out.contains(\"Usage: sum\")\n    }\n}\n",
+  "manifest": ""
+}

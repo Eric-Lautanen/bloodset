@@ -1,0 +1,15 @@
+{
+  "category": "random",
+  "slug": "rng_markov_weather",
+  "title": "Simulate a three-state Markov weather chain",
+  "difficulty": "advanced",
+  "tags": [
+    "random",
+    "rng",
+    "markov"
+  ],
+  "prompt": "Using `std.rand.seeded` and `Rng.below(100)`, write `weather_visits(seed, steps)` that starts sunny and counts visits to sunny, cloudy, and rainy states across a three-state chain. Call it from `main` and test total visits, determinism, seed sensitivity, and zero steps.",
+  "body": "priv fn next_weather(state: u64, roll: u64) -> u64 {\n    if state == 0u64 {\n        if roll < 70u64 {\n            0u64\n        } else if roll < 90u64 {\n            1u64\n        } else {\n            2u64\n        }\n    } else if state == 1u64 {\n        if roll < 25u64 {\n            0u64\n        } else if roll < 70u64 {\n            1u64\n        } else {\n            2u64\n        }\n    } else if roll < 35u64 {\n        0u64\n    } else if roll < 65u64 {\n        1u64\n    } else {\n        2u64\n    }\n}\n\npub fn weather_visits(seed: u64, steps: u64) -> (u64, u64, u64) {\n    let sunny = 0u64\n    let cloudy = 0u64\n    let rainy = 0u64\n    if steps == 0u64 {\n        return (sunny, cloudy, rainy)\n    }\n    let rng = std.rand.seeded(seed)\n    let state = 0u64\n    sunny += 1u64\n    let step = 1u64\n    while step < steps {\n        let roll = rng.below(100u64)\n        state = next_weather(state, roll)\n        if state == 0u64 {\n            sunny += 1u64\n        } else if state == 1u64 {\n            cloudy += 1u64\n        } else {\n            rainy += 1u64\n        }\n        step += 1u64\n    }\n    (sunny, cloudy, rainy)\n}\n\npub fn main() -> u8 {\n    let got = weather_visits(42u64, 200u64)\n    if got.0 + got.1 + got.2 == 200u64 && got == weather_visits(42u64, 200u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"weather visits sum to the step count\" {\n    for seed in [1u64, 2u64, 3u64, 99u64] {\n        let got = weather_visits(seed, 50u64)\n        assert got.0 + got.1 + got.2 == 50u64\n        assert got.0 >= 1u64\n    }\n}\n\ntest \"zero weather steps have no visits\" {\n    assert weather_visits(5u64, 0u64) == (0u64, 0u64, 0u64)\n}\n\ntest \"different seeds sample different weather paths\" {\n    assert weather_visits(1u64, 40u64) != weather_visits(2u64, 40u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

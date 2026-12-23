@@ -1,0 +1,16 @@
+{
+  "category": "ui",
+  "slug": "kit_workspace_name_field",
+  "title": "Theme a workspace name field and save it",
+  "difficulty": "intermediate",
+  "tags": [
+    "ui",
+    "kit",
+    "field",
+    "form"
+  ],
+  "prompt": "Use `ui.kit.field` to wrap a themed text field for a workspace name. Keep `State { name, saved }`, preview the field value, save the current name, and test saving, empty-name handling, and headless rendering.",
+  "body": "pub enum Msg {\n    Change { change: ui.FieldChange },\n    Save,\n}\n\npub struct State {\n    pub name: ui.TextField = ui.TextField { value: \"api\" },\n    pub saved: str = \"\",\n}\n\npriv fn changed(move change: ui.FieldChange) -> Msg {\n    .Change { change }\n}\n\npriv fn apply(mut s: State, move msg: Msg) {\n    match msg {\n        .Change { change } => {\n            let _ = s.name.apply_change(change)\n        },\n        .Save => s.saved = if s.name.value.is_empty() { \"\" } else { s.name.value.clone() },\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0) }) { mut v =>\n        v.text(\"preview\", \"Workspace: ${s.name.value}\", ui.StyleId.none())\n        ui.kit.field(mut v, \"workspace\", \"Workspace name\", s.name, .Dark, changed)\n        v.button(\"save\", \"Save name\", .Save)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Save)\n    if s.saved == \"api\" { 0u8 } else { 1u8 }\n}\n\ntest \"save copies the current field value\" {\n    let s = State {}\n    s.name.set(\"billing\")\n    apply(mut s, .Save)\n    assert s.saved == \"billing\"\n    s.name.set(\"\")\n    apply(mut s, .Save)\n    assert s.saved == \"\"\n}\n\ntest \"themed name field renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 180.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State {}, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0u64\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

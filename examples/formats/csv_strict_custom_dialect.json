@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "csv_strict_custom_dialect",
+  "title": "Parse strict semicolon CSV with custom limits",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "csv",
+    "dialect"
+  ],
+  "prompt": "Using `pkg/csv`, write `parse_pipe_rows(text)` with a semicolon delimiter, `strict_quotes: true`, and small field/row caps. Walk all records with `Cursor.next_row`, counting rows, fields, and whether any field was quoted. Test valid quoted delimiters, the bare-quote error line, and the field-size error.",
+  "body": "pub fn parse_pipe_rows(text: str) -> (u64, u64, bool) fails { csv.Error } {\n    let opts = csv.Options { delimiter: ';', strict_quotes: true, max_field_bytes: 8u64, max_fields_per_row: 4u64 }\n    let data = std.bytes.of_str(text)\n    let cur = csv.Cursor.new(csv.bom_len(data.view_of()), 1u64)\n    let spans: Vec<csv.FieldSpan> = []\n    let rows = 0u64\n    let fields = 0u64\n    let saw_quoted = false\n    loop {\n        let rec = cur.next_row(data.view_of(), opts, mut spans)?\n        if rec is .None { break }\n        rows += 1u64\n        fields += spans.len()\n        for span in spans {\n            if span.quoting is .Quoted { saw_quoted = true }\n        }\n    }\n    (rows, fields, saw_quoted)\n}\n\npub fn main() -> u8 {\n    let got = parse_pipe_rows(\"\\\"a;b\\\";c\\n1;2\\n\") ?? (0u64, 0u64, false)\n    if got == (2u64, 4u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"semicolon delimiter and quoted fields are counted\" {\n    assert parse_pipe_rows(\"\\\"a;b\\\";c\\n1;2\\n\")? == (2u64, 4u64, true)\n    assert parse_pipe_rows(\"1;2;3\\n\")? == (1u64, 3u64, false)\n}\n\ntest \"strict quotes report the bare quote line\" {\n    let outcome: Result<(u64, u64, bool), csv.Error> = try parse_pipe_rows(\"ok;1\\na;b\\\"c\\n\")\n    match outcome {\n        .Err(csv.Error.BareQuote { line, .. }) => assert line == 2u64,\n        _ => assert false,\n    }\n}\n\ntest \"field cap rejects oversized fields\" {\n    let outcome: Result<(u64, u64, bool), csv.Error> = try parse_pipe_rows(\"123456789;x\\n\")\n    assert outcome is .Err(csv.Error.FieldTooLarge { .. })\n}\n",
+  "manifest": "deps: [Dep { name: \"csv\", source: .Blood }]"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "runtime_context_bundle",
+  "title": "Group Env and Clock into a runtime bundle",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "bundle",
+    "Env",
+    "Clock"
+  ],
+  "prompt": "Define a `Runtime` bundle containing `std.sys.Env` and `std.sys.Clock`. Write `startup_summary()` that needs `Runtime` and returns `${APP_NAME}@${Clock.now()}` with `anonymous` as the env default. Test under fixed and advancing test clocks, and with missing and present env values.",
+  "body": "pub bundle Runtime = { std.sys.Env, std.sys.Clock }\n\npub fn startup_summary() -> str needs { Runtime } {\n    let name = std.sys.Env.var(\"APP_NAME\") ?? \"anonymous\"\n    let now = std.sys.Clock.now()\n    \"${name}@${now}\"\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Env.Test, std.sys.Clock.Fixed } {\n        std.sys.Env.Test.set(\"APP_NAME\", \"demo\")\n        startup_summary() == \"demo@0\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"bundle reads env and fixed clock together\" {\n    let ok: bool = provide { std.sys.Env.Test, std.sys.Clock.Fixed } {\n        let fallback = startup_summary() == \"anonymous@0\"\n        std.sys.Env.Test.set(\"APP_NAME\", \"svc\")\n        fallback && startup_summary() == \"svc@0\"\n    }\n    assert ok\n}\n\ntest \"advancing the test clock changes the summary\" {\n    let ok: bool = provide { std.sys.Env.Test, std.sys.Clock.Test } {\n        std.sys.Env.Test.set(\"APP_NAME\", \"queue\")\n        std.sys.Clock.Test.advance(std.time.nanos(250u64))\n        startup_summary() == \"queue@250\"\n    }\n    assert ok\n}\n\ntest \"empty env name falls back to anonymous\" {\n    let ok: bool = provide { std.sys.Env.Empty, std.sys.Clock.Fixed } {\n        startup_summary() == \"anonymous@0\"\n    }\n    assert ok\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

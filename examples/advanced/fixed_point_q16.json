@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "fixed_point_q16",
+  "title": "Scale signed ratios using binary fractions",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "fixed_point",
+    "math"
+  ],
+  "prompt": "Implement signed 16-bit fractional helpers `q16_from_int`, `q16_mul`, `q16_div`, `q16_round`, and `q16_to_f64` over `i64`, with 65536 as one whole unit and truncating division. Test fractional products, division by zero, negative rounding, and conversion to f64.",
+  "body": "pub const Q16_SCALE: i64 = 65536i64\n\npub fn q16_from_int(value: i64) -> i64 {\n    value * Q16_SCALE\n}\n\npub fn q16_mul(a: i64, b: i64) -> i64 {\n    (a * b) / Q16_SCALE\n}\n\npub fn q16_div(a: i64, b: i64) -> Option<i64> {\n    if b == 0i64 {\n        Option.None\n    } else {\n        Option.Some((a * Q16_SCALE) / b)\n    }\n}\n\npub fn q16_round(a: i64) -> i64 {\n    if a >= 0i64 {\n        (a + Q16_SCALE / 2i64) / Q16_SCALE\n    } else {\n        (a - Q16_SCALE / 2i64) / Q16_SCALE\n    }\n}\n\npub fn q16_to_f64(a: i64) -> f64 {\n    a.to_f64() / Q16_SCALE.to_f64()\n}\n\npub fn main() -> u8 {\n    let one_half = q16_div(q16_from_int(3i64), q16_from_int(2i64)) ?? 0i64\n    let product = q16_mul(one_half, q16_from_int(2i64))\n    let rounded = q16_round(product)\n    let ratio = q16_to_f64(product)\n    if product == q16_from_int(3i64) && rounded == 3i64 && ratio > 2.9 && q16_div(1i64, 0i64) is .None { 0u8 } else { 1u8 }\n}\n\ntest \"multiplication and division keep fractional precision\" {\n    let a = q16_from_int(3i64) / 2i64\n    let b = q16_from_int(9i64) / 4i64\n    assert q16_mul(a, b) == 221184i64\n    assert q16_div(q16_mul(a, b), a) == Option.Some(b)\n    assert q16_round(160_000i64) == 2i64\n    assert q16_round(-160_000i64) == -2i64\n}\n\ntest \"negative values and float conversion\" {\n    let neg = q16_mul(-q16_from_int(3i64), q16_from_int(2i64))\n    assert neg == q16_from_int(-6i64)\n    let f = q16_to_f64(q16_from_int(5i64) / 2i64)\n    assert (f - 2.5).abs() < 0.000001\n    assert q16_div(-q16_from_int(3i64), q16_from_int(2i64)) == Option.Some(-98304i64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

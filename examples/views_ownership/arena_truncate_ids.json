@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "arena_truncate_ids",
+  "title": "Shrink an arena with truncate and inspect IDs",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "arena",
+    "truncate",
+    "Ordinal"
+  ],
+  "prompt": "Use `std.arena.Arena` with a typed `Ordinal` id. Write `shrink_summary()` that allocates three values, truncates to two, and returns remaining values, whether the kept and removed IDs are present, and the next id index. Test truncation, boundary IDs, and an empty arena.",
+  "body": "@derive(Copy, Eq, std.arena.Ordinal)\npub struct RowId {\n    pub index: u32,\n}\n\npub fn shrink_summary() -> (Vec<u64>, bool, bool, u32) {\n    let rows: std.arena.Arena<RowId, u64> = std.arena.Arena.new<RowId, u64>()\n    let _ = rows.alloc(10u64)\n    let kept = rows.alloc(20u64)\n    let removed = rows.alloc(30u64)\n    rows.truncate(2u64)\n    let next = rows.next_id()\n    (rows.values(), rows.contains(kept), rows.contains(removed), next.index)\n}\n\npub fn main() -> u8 {\n    let got = shrink_summary()\n    if got.0 == [10u64, 20u64] && got.1 && !got.2 && got.3 == 2u32 { 0u8 } else { 1u8 }\n}\n\ntest \"truncate drops later ids and keeps earlier values\" {\n    let rows: std.arena.Arena<RowId, u64> = std.arena.Arena.new<RowId, u64>()\n    let a = rows.alloc(1u64)\n    let b = rows.alloc(2u64)\n    let c = rows.alloc(3u64)\n    rows.truncate(2u64)\n    assert rows.len() == 2u64\n    assert rows.contains(a) && rows.contains(b) && !rows.contains(c)\n    assert rows.values() == [1u64, 2u64]\n    assert rows.first_id() == Option.Some(RowId { index: 0u32 })\n    assert rows.last_id() == Option.Some(RowId { index: 1u32 })\n}\n\ntest \"truncating to zero clears ids\" {\n    let rows: std.arena.Arena<RowId, u64> = std.arena.Arena.new<RowId, u64>()\n    let _ = rows.alloc(8u64)\n    rows.truncate(0u64)\n    assert rows.len() == 0u64\n    assert rows.values().len() == 0u64\n    assert rows.first_id() is .None\n}\n\ntest \"empty arena exposes no ids\" {\n    let rows: std.arena.Arena<RowId, u64> = std.arena.Arena.new<RowId, u64>()\n    assert rows.next_id() == RowId { index: 0u32 }\n    assert rows.last_id() is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

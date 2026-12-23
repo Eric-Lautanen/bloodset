@@ -1,0 +1,15 @@
+{
+  "category": "logging",
+  "slug": "severity_rank_sort_lines",
+  "title": "Sort log lines by severity while keeping order",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "severity",
+    "sorting",
+    "stable"
+  ],
+  "prompt": "Write `sort_by_severity(lines)` that ranks lines prefixed `[ERROR]`, `[WARN]`, `[INFO]`, `[DEBUG]`, or `[TRACE]` (highest first, untagged last) and returns a stable sorted copy. Use rank buckets or a stable insertion sort. Test ordering, stability within a level, untagged lines, and mixed whitespace.",
+  "body": "priv fn rank_line(line: str) -> u64 {\n    let t = line.trim()\n    if t.starts_with(\"[ERROR]\") {\n        5u64\n    } else if t.starts_with(\"[WARN]\") {\n        4u64\n    } else if t.starts_with(\"[INFO]\") {\n        3u64\n    } else if t.starts_with(\"[DEBUG]\") {\n        2u64\n    } else if t.starts_with(\"[TRACE]\") {\n        1u64\n    } else {\n        0u64\n    }\n}\n\npub fn sort_by_severity(lines: [str]) -> Vec<str> {\n    let buckets: Vec<Vec<str>> = Vec.new()\n    let b = 0u64\n    while b < 6u64 {\n        buckets.push(Vec.new<str>())\n        b += 1u64\n    }\n    for line in lines {\n        let rank = rank_line(line)\n        buckets[rank].push(line.clone())\n    }\n    let out: Vec<str> = []\n    let r = 6u64\n    while r > 0u64 {\n        r -= 1u64\n        for line in buckets[r] {\n            out.push(line.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = [\n        \"[INFO] start\",\n        \"[ERROR] boom\",\n        \"[WARN] slow\",\n        \"plain\",\n        \"[ERROR] second\",\n    ]\n    let sorted = sort_by_severity(lines)\n    if sorted.len() == 5u64\n        && sorted[0u64] == \"[ERROR] boom\"\n        && sorted[1u64] == \"[ERROR] second\"\n        && sorted[2u64] == \"[WARN] slow\"\n        && sorted[3u64] == \"[INFO] start\"\n        && sorted[4u64] == \"plain\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"severity order places errors before warnings before info\" {\n    let lines: Vec<str> = [\"[INFO] i\", \"[WARN] w\", \"[ERROR] e\", \"[DEBUG] d\", \"[TRACE] t\"]\n    let sorted = sort_by_severity(lines)\n    assert sorted[0u64] == \"[ERROR] e\"\n    assert sorted[1u64] == \"[WARN] w\"\n    assert sorted[2u64] == \"[INFO] i\"\n    assert sorted[3u64] == \"[DEBUG] d\"\n    assert sorted[4u64] == \"[TRACE] t\"\n}\n\ntest \"same-severity lines keep original order\" {\n    let lines: Vec<str> = [\"[WARN] first\", \"[INFO] middle\", \"[WARN] second\"]\n    let sorted = sort_by_severity(lines)\n    assert sorted[0u64] == \"[WARN] first\"\n    assert sorted[1u64] == \"[WARN] second\"\n    assert sorted[2u64] == \"[INFO] middle\"\n}\n\ntest \"untagged lines sort last and whitespace before tags is ignored\" {\n    let lines: Vec<str> = [\"plain\", \"  [TRACE] low\", \"[ERROR] high\"]\n    let sorted = sort_by_severity(lines)\n    assert sorted[0u64] == \"[ERROR] high\"\n    assert sorted[1u64] == \"  [TRACE] low\"\n    assert sorted[2u64] == \"plain\"\n}\n",
+  "manifest": ""
+}

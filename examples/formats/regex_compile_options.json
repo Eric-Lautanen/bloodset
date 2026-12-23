@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_compile_options",
+  "title": "Match regexes with word and Unicode POSIX modes",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "options"
+  ],
+  "prompt": "Using `pkg/regex`, write `option_matches(pattern, text, word, ucp)` that builds `CompileOptions { word, ucp }` and compiles with `Matcher.compile`. Test whole-word boundaries, Unicode `[[:alpha:]]` behavior with `ucp`, and an invalid pattern returning a refusal.",
+  "body": "priv fn option_matches(pattern: str, text: str, word: bool, ucp: bool) -> bool fails { regex.Refused } {\n    let opts = regex.CompileOptions { word: word, ucp: ucp }\n    let m = regex.Matcher.compile(pattern, opts)?\n    regex.find(m, text) is .Some(_)\n}\n\npub fn main() -> u8 {\n    let inside = option_matches(\"caf\", \"café\", true, false) ?? true\n    let bounded = option_matches(\"caf\", \"a caf!\", true, false) ?? false\n    let unicode_class = option_matches(\"^[[:alpha:]]+$\", \"é\", false, true) ?? false\n    if !inside && bounded && unicode_class { 0u8 } else { 1u8 }\n}\n\ntest \"word mode refuses partial word matches\" {\n    assert !option_matches(\"caf\", \"café\", true, false)?\n    assert option_matches(\"caf\", \"a caf!\", true, false)?\n    assert option_matches(\"caf\", \"café\", false, false)?\n}\n\ntest \"ucp turns POSIX classes into Unicode properties\" {\n    assert option_matches(\"^[[:alpha:]]+$\", \"é\", false, true)?\n    assert !option_matches(\"^[[:alpha:]]+$\", \"é\", false, false)?\n}\n\ntest \"invalid patterns return refused\" {\n    let outcome: Result<bool, regex.Refused> = try option_matches(\"(\", \"x\", false, false)\n    assert outcome is .Err(regex.Refused { .. })\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

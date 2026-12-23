@@ -1,0 +1,16 @@
+{
+  "category": "services",
+  "slug": "custom_wrapping_layer",
+  "title": "Wrap a service layer to add brackets",
+  "difficulty": "advanced",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "wrapper"
+  ],
+  "prompt": "Define a `Tag` service with `fn text() -> str`, a base layer `Tag.Base` returning `raw`, and a wrapping layer `Tag.Brackets: Tag needs { Tag }` returning its inner text inside square brackets. Test providing only the base layer and providing base plus wrapper.",
+  "body": "pub service Tag {\n    fn text() -> str\n}\n\npub layer Tag.Base: Tag {\n    fn text() -> str {\n        \"raw\"\n    }\n}\n\npub layer Tag.Brackets: Tag needs { Tag } {\n    fn text() -> str {\n        \"[${Tag.text()}]\"\n    }\n}\n\npub fn rendered() -> str needs { Tag } {\n    Tag.text()\n}\n\npub fn main() -> u8 {\n    let bracketed = provide { Tag.Base, Tag.Brackets } { rendered() }\n    if bracketed == \"[raw]\" { 0u8 } else { 1u8 }\n}\n\ntest \"base layer renders raw text\" {\n    let got = provide { Tag.Base } { rendered() }\n    assert got == \"raw\"\n}\n\ntest \"wrapper layer decorates the base service\" {\n    let got = provide { Tag.Base, Tag.Brackets } { rendered() }\n    assert got == \"[raw]\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

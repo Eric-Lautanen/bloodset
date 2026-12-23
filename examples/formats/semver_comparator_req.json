@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "semver_comparator_req",
+  "title": "Build version requirements from comparator objects",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "semver",
+    "requirements"
+  ],
+  "prompt": "Using `pkg/semver`, write `canonical_req(input)` with `VersionReq.parse` and `to_str`, and `build_range(tags)` that combines `Comparator.parse` values with `VersionReq.from_comparators` and counts matching `Version.parse` values. Test canonical formatting, a prerelease lower bound, and the upper bound exclusion.",
+  "body": "pub fn canonical_req(input: str) -> str fails { semver.Error } {\n    let req = semver.VersionReq.parse(input)?\n    req.to_str()\n}\n\npub fn build_range(tags: [str]) -> u64 fails { semver.Error } {\n    let low = semver.Comparator.parse(\">= 1.0.0-alpha.1\")?\n    let high = semver.Comparator.parse(\"< 2.0.0\")?\n    let req = semver.VersionReq.from_comparators([low, high])\n    let hits = 0u64\n    for tag in tags {\n        let v = semver.Version.parse(tag)?\n        if req.matches(v) { hits += 1u64 }\n    }\n    hits\n}\n\npub fn main() -> u8 {\n    let canon = canonical_req(\" ^ 1.2.3 \") ?? \"\"\n    let hits = build_range([\"0.9.0\", \"1.0.0-alpha.1\", \"1.2.0\", \"2.0.0\"]) ?? 0u64\n    if canon == \"^1.2.3\" && hits == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"canonical requirement formatting strips spaces and build metadata\" {\n    assert canonical_req(\" >= 1.2.3 ,  < 2.0.0+sha.1 \")? == \">=1.2.3, <2.0.0\"\n    assert canonical_req(\"1.2.x\")? == \"1.2.*\"\n    assert canonical_req(\"x\")? == \"*\"\n}\n\ntest \"comparator range includes prerelease start and excludes upper bound\" {\n    assert build_range([\"1.0.0-alpha.1\", \"1.0.0\", \"1.9.9\", \"2.0.0\", \"2.0.0-alpha.1\"])? == 3u64\n}\n\ntest \"from_comparators preserves both bounds and star is empty\" {\n    let low = semver.Comparator.parse(\">=1.0.0\")?\n    let high = semver.Comparator.parse(\"<2.0.0\")?\n    let req = semver.VersionReq.from_comparators([low, high])\n    assert req.comparators().len() == 2u64\n    assert req.to_str() == \">=1.0.0, <2.0.0\"\n    let star = semver.VersionReq.parse(\"*\")?\n    assert star.is_any() && star.len() == 0u64\n}\n",
+  "manifest": "deps: [Dep { name: \"semver\", source: .Blood }]"
+}

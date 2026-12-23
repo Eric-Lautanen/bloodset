@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "slice_mut_window_edit",
+  "title": "Edit only a vector window through slice_mut",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "Vec",
+    "slice_mut",
+    "mut"
+  ],
+  "prompt": "Write `bump_window(mut xs, from, to, delta)` that takes `xs.slice_mut(from, to)` and adds `delta` to every item in that borrowed window. Test that only the selected range changes, empty windows are unchanged, and a full-range edit updates all items.",
+  "body": "pub fn bump_window(mut xs: Vec<u64>, from: u64, to: u64, delta: u64) {\n    let window = xs.slice_mut(from, to)\n    for item in mut window {\n        item += delta\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    bump_window(mut xs, 1u64, 4u64, 10u64)\n    if xs == [1u64, 12u64, 13u64, 14u64, 5u64] { 0u8 } else { 1u8 }\n}\n\ntest \"editing a middle window leaves neighbours alone\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    bump_window(mut xs, 1u64, 4u64, 10u64)\n    assert xs == [1u64, 12u64, 13u64, 14u64, 5u64]\n}\n\ntest \"empty window changes nothing\" {\n    let xs: Vec<u64> = [5u64, 6u64, 7u64]\n    bump_window(mut xs, 1u64, 1u64, 100u64)\n    assert xs == [5u64, 6u64, 7u64]\n}\n\ntest \"full window edits every element\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    bump_window(mut xs, 0u64, 3u64, 2u64)\n    assert xs == [3u64, 4u64, 5u64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

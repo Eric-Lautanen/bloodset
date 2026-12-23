@@ -1,0 +1,15 @@
+{
+  "category": "logging",
+  "slug": "json_log_level_counts",
+  "title": "Count severity levels in JSON log lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "json",
+    "levels",
+    "counts"
+  ],
+  "prompt": "Write `level_counts(lines)` that parses each JSON log line with `std.json.Value.parse`, reads its `level` string with `get_view`/`as_str_view`, and counts `info`, `warn`, and `error` entries. Skip malformed lines and other levels. Test mixed lines, missing fields, invalid JSON, and nested objects.",
+  "body": "pub fn level_counts(lines: [str]) -> (u64, u64, u64) {\n    let info = 0u64\n    let warn = 0u64\n    let err = 0u64\n    for line in lines {\n        let level: Option<str> = try {\n            let value = std.json.Value.parse(line)?\n            match value.get_view(\"level\") {\n                .Some(field) => field.as_str(),\n                .None => Option.None,\n            }\n        } catch {\n            std.json.Bad { .. } => Option.None,\n        }\n        if level is .Some(text) {\n            if text == \"info\" {\n                info += 1u64\n            } else if text == \"warn\" {\n                warn += 1u64\n            } else if text == \"error\" {\n                err += 1u64\n            }\n        }\n    }\n    (info, warn, err)\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = [\n        \"{\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"started\\\"}\",\n        \"{\\\"level\\\":\\\"warn\\\",\\\"msg\\\":\\\"slow\\\"}\",\n        \"{\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"failed\\\"}\",\n        \"{\\\"level\\\":\\\"debug\\\",\\\"msg\\\":\\\"trace\\\"}\",\n    ]\n    if level_counts(lines) == (1u64, 1u64, 1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"mixed JSON lines count matching levels only\" {\n    let lines: Vec<str> = [\n        \"{\\\"level\\\":\\\"info\\\",\\\"msg\\\":\\\"a\\\"}\",\n        \"{\\\"level\\\":\\\"warn\\\",\\\"msg\\\":\\\"b\\\"}\",\n        \"{\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"c\\\"}\",\n        \"{\\\"level\\\":\\\"error\\\",\\\"msg\\\":\\\"d\\\"}\",\n        \"{\\\"level\\\":\\\"debug\\\",\\\"msg\\\":\\\"e\\\"}\",\n    ]\n    assert level_counts(lines) == (1u64, 1u64, 2u64)\n}\n\ntest \"malformed lines and non-string levels are skipped\" {\n    let lines: Vec<str> = [\n        \"not json\",\n        \"{\\\"level\\\":7}\",\n        \"{\\\"msg\\\":\\\"missing\\\"}\",\n        \"{\\\"level\\\":\\\"info\\\"}\",\n    ]\n    assert level_counts(lines) == (1u64, 0u64, 0u64)\n}\n\ntest \"nested fields do not count as the top-level level\" {\n    let lines: Vec<str> = [\n        \"{\\\"context\\\":{\\\"level\\\":\\\"error\\\"},\\\"level\\\":\\\"warn\\\"}\",\n        \"{\\\"level\\\":\\\"info\\\",\\\"extra\\\":{\\\"level\\\":\\\"error\\\"}}\",\n    ]\n    assert level_counts(lines) == (1u64, 1u64, 0u64)\n}\n",
+  "manifest": ""
+}

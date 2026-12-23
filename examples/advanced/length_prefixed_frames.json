@@ -1,0 +1,15 @@
+{
+  "category": "advanced",
+  "slug": "length_prefixed_frames",
+  "title": "Decode length-prefixed frames with bounds checks",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "bytes",
+    "framing"
+  ],
+  "prompt": "Write `encode_frame(payload)` with a big-endian u16 length prefix and `decode_frame(input, offset, max_len) -> (Vec<u8>, u64)` failing with `FrameError.Truncated` or `FrameError.TooLarge`. Test one frame, concatenated frames, empty payload, truncation, oversized length, and an offset past the end.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum FrameError {\n    Truncated\n    TooLarge\n}\n\npub fn encode_frame(payload: [u8]) -> Vec<u8> {\n    let out: Vec<u8> = []\n    let len = payload.len()\n    out.push(((len >> 8u64) & 255u64).to_u8())\n    out.push((len & 255u64).to_u8())\n    for b in payload {\n        out.push(b)\n    }\n    out\n}\n\npub fn decode_frame(input: [u8], offset: u64, max_len: u64) -> (Vec<u8>, u64) fails { FrameError } {\n    if offset + 2u64 > input.len() {\n        fail FrameError.Truncated\n    }\n    let len = input[offset].to_u64() * 256u64 + input[offset + 1u64].to_u64()\n    if len > max_len {\n        fail FrameError.TooLarge\n    }\n    if offset + 2u64 + len > input.len() {\n        fail FrameError.Truncated\n    }\n    let payload: Vec<u8> = []\n    let i = 0u64\n    while i < len {\n        payload.push(input[offset + 2u64 + i])\n        i += 1u64\n    }\n    (payload, offset + 2u64 + len)\n}\n\npub fn main() -> u8 {\n    let encoded = encode_frame([1u8, 2u8, 3u8])\n    let got = decode_frame(encoded, 0u64, 16u64) ?? (Vec.new<u8>(), 0u64)\n    if encoded.len() == 5u64 && got.0 == [1u8, 2u8, 3u8] && got.1 == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"concatenated frames decode in sequence\" {\n    let first = encode_frame([9u8, 8u8])\n    let second = encode_frame([])\n    let third = encode_frame([1u8])\n    let stream: Vec<u8> = []\n    for b in first { stream.push(b) }\n    for b in second { stream.push(b) }\n    for b in third { stream.push(b) }\n    let (a, off1) = decode_frame(stream, 0u64, 8u64)?\n    assert a == [9u8, 8u8] && off1 == 4u64\n    let (b, off2) = decode_frame(stream, off1, 8u64)?\n    assert b.len() == 0u64 && off2 == 6u64\n    let (c, off3) = decode_frame(stream, off2, 8u64)?\n    assert c == [1u8] && off3 == stream.len()\n}\n\ntest \"truncated and oversized frames fail with named errors\" {\n    let bad: Result<(Vec<u8>, u64), FrameError> = try decode_frame([0u8, 2u8, 9u8], 0u64, 10u64)\n    assert bad is .Err(FrameError.Truncated)\n    let big: Result<(Vec<u8>, u64), FrameError> = try decode_frame([0u8, 5u8, 1u8, 2u8, 3u8, 4u8, 5u8], 0u64, 2u64)\n    assert big is .Err(FrameError.TooLarge)\n    let short: Result<(Vec<u8>, u64), FrameError> = try decode_frame([1u8], 0u64, 10u64)\n    assert short is .Err(FrameError.Truncated)\n    let past: Result<(Vec<u8>, u64), FrameError> = try decode_frame([0u8, 0u8], 2u64, 10u64)\n    assert past is .Err(FrameError.Truncated)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

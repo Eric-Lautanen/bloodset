@@ -1,0 +1,16 @@
+{
+  "category": "ui",
+  "slug": "callout_severity_cycle",
+  "title": "Cycle callout severities in a status banner",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "kit",
+    "callout",
+    "feedback"
+  ],
+  "prompt": "Use `ui.kit.callout` with `FeedbackTone` values Info, Ok, Warn, and Danger. Cycle severity with a message, map each level to a title and message, and test cycling, tone mapping, and headless rendering at every level.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Next\n}\n\n@derive(Copy)\npub struct State {\n    pub level: u64 = 0u64\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Next => s.level = (s.level + 1u64) % 4u64,\n    }\n}\n\npriv fn tone(level: u64) -> ui.kit.FeedbackTone {\n    match level {\n        0u64 => .Info,\n        1u64 => .Ok,\n        2u64 => .Warn,\n        _ => .Danger,\n    }\n}\n\npriv fn title(level: u64) -> str {\n    match level {\n        0u64 => \"Heads up\",\n        1u64 => \"All good\",\n        2u64 => \"Slow disk\",\n        _ => \"Build failed\",\n    }\n}\n\npriv fn message(level: u64) -> str {\n    match level {\n        0u64 => \"Indexing workspace.\",\n        1u64 => \"Checks passed.\",\n        2u64 => \"Cache took two seconds.\",\n        _ => \"Connection refused.\",\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0) }) { mut v =>\n        ui.kit.callout(mut v, \"banner\", tone(s.level), title(s.level), message(s.level), .Dark)\n        v.button(\"next\", \"Next severity\", .Next)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State {}\n    apply(mut s, .Next)\n    if s.level == 1u64 && tone(s.level) is .Ok { 0u8 } else { 1u8 }\n}\n\ntest \"severity cycles through all four tones\" {\n    let s = State {}\n    assert tone(0u64) is .Info\n    apply(mut s, .Next)\n    assert s.level == 1u64 && tone(s.level) is .Ok\n    apply(mut s, .Next)\n    assert tone(s.level) is .Warn\n    apply(mut s, .Next)\n    assert tone(s.level) is .Danger\n    apply(mut s, .Next)\n    assert s.level == 0u64 && tone(s.level) is .Info\n}\n\ntest \"every callout severity renders headless\" {\n    let i = 0u64\n    while i < 4u64 {\n        let w = ui.Scene.open<Msg>(64, 340.0, 140.0)\n        let sh = ui.FakeShell {}\n        let _ = w.step_with(State { level: i }, mut sh, ui.OutlineText {}, draw)\n        assert w.slab.v.decl.len() > 0u64\n        i += 1u64\n    }\n}\n",
+  "engine": "native",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "logging",
+  "slug": "trace_group_first_event",
+  "title": "Keep the first log line per trace id",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "trace",
+    "dedupe",
+    "events"
+  ],
+  "prompt": "Write `trace_value(line)` and `first_events(lines)` to scan lines for a `trace=<id>` token and keep only the first event for each trace id in original order. Skip lines without a non-empty trace token. Test repeated traces, interleaving, missing and empty trace fields, and preservation of the full line.",
+  "body": "priv fn trace_value(line: str) -> Option<str> {\n    for part in line.split(\" \") {\n        if part.starts_with(\"trace=\") {\n            let value = part[6u64..part.len()].trim()\n            if value.len() > 0u64 {\n                return Option.Some(value.clone())\n            }\n        }\n    }\n    Option.None\n}\n\npub fn first_events(lines: [str]) -> Vec<str> {\n    let seen: std.Set<str> = std.Set.new<str>()\n    let out: Vec<str> = []\n    for line in lines {\n        let id = trace_value(line) ?? continue\n        if seen.contains(id) {\n            continue\n        }\n        seen.insert(id)\n        out.push(line.clone())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = [\n        \"trace=b level=info msg=start\",\n        \"trace=a level=warn msg=retry\",\n        \"trace=b level=info msg=finish\",\n        \"level=info msg=untraced\",\n    ]\n    let out = first_events(lines)\n    if out.len() == 2u64\n        && out[0u64] == \"trace=b level=info msg=start\"\n        && out[1u64] == \"trace=a level=warn msg=retry\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"first event per trace id is kept in input order\" {\n    let lines: Vec<str> = [\n        \"trace=t1 a\",\n        \"trace=t2 b\",\n        \"trace=t1 c\",\n        \"trace=t2 d\",\n        \"trace=t3 e\",\n    ]\n    let out = first_events(lines)\n    assert out.len() == 3u64\n    assert out[0u64] == \"trace=t1 a\"\n    assert out[1u64] == \"trace=t2 b\"\n    assert out[2u64] == \"trace=t3 e\"\n}\n\ntest \"lines without a trace id or with an empty one are skipped\" {\n    let lines: Vec<str> = [\n        \"level=info msg=hello\",\n        \"trace= level=warn msg=missing\",\n        \"trace=t1 ok\",\n        \"notrace=t2 skip\",\n    ]\n    let out = first_events(lines)\n    assert out.len() == 1u64\n    assert out[0u64] == \"trace=t1 ok\"\n}\n\ntest \"trace token can appear after other fields\" {\n    let lines: Vec<str> = [\n        \"level=info trace=t1 msg=one extra=value\",\n        \"msg=two trace=t2 level=warn\",\n        \"trace=t1 msg=three\",\n    ]\n    let out = first_events(lines)\n    assert out.len() == 2u64\n    assert out[0u64] == \"level=info trace=t1 msg=one extra=value\"\n    assert out[1u64] == \"msg=two trace=t2 level=warn\"\n}\n",
+  "manifest": ""
+}

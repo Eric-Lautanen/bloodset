@@ -1,0 +1,15 @@
+{
+  "category": "data_structures",
+  "slug": "prefix_sum_grid_2d",
+  "title": "2D prefix sums for rectangle queries",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "prefix_sum",
+    "grid"
+  ],
+  "prompt": "Write `PrefixGrid` that builds a 2D prefix-sum table from row-major values and answers half-open rectangle sums with `rect_sum(r1, c1, r2, c2)`. Test corner rectangles, full-grid sums, single cells, and empty rectangles.",
+  "body": "pub struct PrefixGrid {\n    pub rows: u64\n    pub cols: u64\n    pub table: Vec<u64>\n}\n\npriv fn cell(table: Vec<u64>, cols: u64, row: u64, col: u64) -> u64 {\n    table[row * (cols + 1u64) + col]\n}\n\npub fn PrefixGrid.new(data: Vec<u64>, rows: u64, cols: u64) -> PrefixGrid {\n    let table: Vec<u64> = []\n    let total = (rows + 1u64) * (cols + 1u64)\n    let z = 0u64\n    while z < total {\n        table.push(0u64)\n        z += 1u64\n    }\n    let r = 0u64\n    while r < rows {\n        let c = 0u64\n        while c < cols {\n            let value = data[r * cols + c]\n            let top = cell(table, cols, r, c + 1u64)\n            let left = cell(table, cols, r + 1u64, c)\n            let diag = cell(table, cols, r, c)\n            table[(r + 1u64) * (cols + 1u64) + c + 1u64] = value + top + left - diag\n            c += 1u64\n        }\n        r += 1u64\n    }\n    PrefixGrid { rows, cols, table }\n}\n\npub fn PrefixGrid.rect_sum(g: PrefixGrid, r1: u64, c1: u64, r2: u64, c2: u64) -> u64 {\n    if r1 >= r2 || c1 >= c2 || r2 > g.rows || c2 > g.cols {\n        return 0u64\n    }\n    let a = cell(g.table, g.cols, r2, c2)\n    let b = cell(g.table, g.cols, r1, c2)\n    let c = cell(g.table, g.cols, r2, c1)\n    let d = cell(g.table, g.cols, r1, c1)\n    a - b - c + d\n}\n\npub fn main() -> u8 {\n    let data: Vec<u64> = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n    let g = PrefixGrid.new(data, 3u64, 3u64)\n    if g.rect_sum(0u64, 0u64, 2u64, 2u64) == 12u64 && g.rect_sum(0u64, 0u64, 3u64, 3u64) == 45u64 { 0u8 } else { 1u8 }\n}\n\ntest \"rectangle queries cover corners and rows\" {\n    let data: Vec<u64> = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n    let g = PrefixGrid.new(data, 3u64, 3u64)\n    assert g.rect_sum(0u64, 0u64, 2u64, 2u64) == 12u64\n    assert g.rect_sum(2u64, 0u64, 3u64, 3u64) == 24u64\n    assert g.rect_sum(0u64, 2u64, 2u64, 3u64) == 9u64\n    assert g.rect_sum(1u64, 1u64, 2u64, 2u64) == 5u64\n}\n\ntest \"empty and invalid rectangles return zero\" {\n    let data: Vec<u64> = [1, 2, 3, 4]\n    let g = PrefixGrid.new(data, 2u64, 2u64)\n    assert g.rect_sum(1u64, 1u64, 1u64, 2u64) == 0u64\n    assert g.rect_sum(2u64, 0u64, 3u64, 1u64) == 0u64\n    assert g.rect_sum(0u64, 0u64, 1u64, 1u64) == 1u64\n    assert g.rect_sum(0u64, 0u64, 2u64, 2u64) == 10u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
