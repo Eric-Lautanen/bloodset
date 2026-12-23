@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_toggle_flag",
+  "title": "Toggle atomic bit flags",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "atomic",
+    "bits"
+  ],
+  "prompt": "Write `toggle(a: std.sync.Atomic<u64>, mask: u64) -> bool` using a `compare_exchange` loop that flips the bits in `mask` and returns true when the flag became set, plus `is_on(a: std.sync.Atomic<u64>, mask: u64) -> bool`. Test toggling on and off, independent bits and repeated calls.",
+  "body": "pub fn toggle(a: std.sync.Atomic<u64>, mask: u64) -> bool {\n    let done = false\n    let became_on = false\n    while !done {\n        let cur = a.load(.SeqCst)\n        let was_on = (cur & mask) != 0u64\n        let next = cur ^ mask\n        let (_, ok) = a.compare_exchange(cur, next, .SeqCst, .SeqCst)\n        if ok {\n            became_on = !was_on\n            done = true\n        }\n    }\n    became_on\n}\n\npub fn is_on(a: std.sync.Atomic<u64>, mask: u64) -> bool {\n    (a.load(.SeqCst) & mask) != 0u64\n}\n\npub fn main() -> u8 {\n    let flags = std.sync.Atomic.new(0u64)\n    let first = toggle(flags, 1u64)\n    let second = toggle(flags, 1u64)\n    if first && !second && !is_on(flags, 1u64) { 0u8 } else { 1u8 }\n}\n\ntest \"toggle turns a flag on and then off\" {\n    let a = std.sync.Atomic.new(0u64)\n    assert toggle(a, 4u64)\n    assert is_on(a, 4u64)\n    assert !toggle(a, 4u64)\n    assert !is_on(a, 4u64)\n}\n\ntest \"bits toggle independently\" {\n    let a = std.sync.Atomic.new(0u64)\n    assert toggle(a, 1u64)\n    assert toggle(a, 2u64)\n    assert is_on(a, 1u64) && is_on(a, 2u64)\n    assert !toggle(a, 1u64)\n    assert !is_on(a, 1u64) && is_on(a, 2u64)\n    assert a.load(.SeqCst) == 2u64\n}\n\ntest \"toggling a combined mask flips every bit in it\" {\n    let a = std.sync.Atomic.new(3u64)\n    assert !toggle(a, 3u64)\n    assert a.load(.SeqCst) == 0u64\n    assert toggle(a, 3u64)\n    assert a.load(.SeqCst) == 3u64\n}\n"
+}

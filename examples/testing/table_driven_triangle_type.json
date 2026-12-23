@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_triangle_type",
+  "title": "Table-driven triangle classification",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "classification"
+  ],
+  "prompt": "Write `triangle_kind(a: u64, b: u64, c: u64) -> str` classifying side lengths as `equilateral`, `isosceles`, `scalene` or `invalid` (zero sides or failing the triangle inequality). Test with a table of cases in a loop and from `main`.",
+  "body": "pub fn triangle_kind(a: u64, b: u64, c: u64) -> str {\n    if a == 0u64 || b == 0u64 || c == 0u64 {\n        return \"invalid\"\n    }\n    if a + b <= c || a + c <= b || b + c <= a {\n        return \"invalid\"\n    }\n    if a == b && b == c {\n        \"equilateral\"\n    } else if a == b || b == c || a == c {\n        \"isosceles\"\n    } else {\n        \"scalene\"\n    }\n}\n\npub fn main() -> u8 {\n    let cases: Vec<(u64, u64, u64, str)> = [\n        (3u64, 3u64, 3u64, \"equilateral\"),\n        (3u64, 3u64, 4u64, \"isosceles\"),\n        (3u64, 4u64, 5u64, \"scalene\"),\n        (1u64, 2u64, 3u64, \"invalid\"),\n    ]\n    let ok = true\n    for entry in cases {\n        if triangle_kind(entry.0, entry.1, entry.2) != entry.3 {\n            ok = false\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"equal sides classify as equilateral\" {\n    assert triangle_kind(1u64, 1u64, 1u64) == \"equilateral\"\n    assert triangle_kind(9u64, 9u64, 9u64) == \"equilateral\"\n}\n\ntest \"exactly two equal sides classify as isosceles\" {\n    assert triangle_kind(3u64, 3u64, 4u64) == \"isosceles\"\n    assert triangle_kind(4u64, 5u64, 5u64) == \"isosceles\"\n    assert triangle_kind(5u64, 4u64, 5u64) == \"isosceles\"\n}\n\ntest \"distinct valid sides classify as scalene\" {\n    assert triangle_kind(3u64, 4u64, 5u64) == \"scalene\"\n    assert triangle_kind(5u64, 6u64, 7u64) == \"scalene\"\n}\n\ntest \"zero sides and broken inequalities are invalid\" {\n    assert triangle_kind(0u64, 1u64, 1u64) == \"invalid\"\n    assert triangle_kind(1u64, 2u64, 3u64) == \"invalid\"\n    assert triangle_kind(2u64, 2u64, 5u64) == \"invalid\"\n    assert triangle_kind(10u64, 1u64, 1u64) == \"invalid\"\n}\n"
+}

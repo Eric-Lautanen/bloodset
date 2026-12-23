@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_rotate_vec",
+  "title": "Rotate a shared vector under a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "rotate"
+  ],
+  "prompt": "Write `rotate(m: Mutex<Vec<u64>>, k: u64) -> u64` that rotates the guarded vector left by `k` positions in place and returns its length, handling empty vectors and `k` larger than the length. Test rotation, zero shift, wrapping and an empty vector.",
+  "body": "pub fn rotate(m: Mutex<Vec<u64>>, k: u64) -> u64 {\n    m.with { mut xs => {\n        let n = xs.len()\n        if n == 0u64 {\n            0u64\n        } else {\n            let shift = k % n\n            if shift == 0u64 {\n                n\n            } else {\n                let copy: Vec<u64> = []\n                let i = 0u64\n                while i < n {\n                    copy.push(xs[(i + shift) % n])\n                    i += 1u64\n                }\n                let j = 0u64\n                while j < n {\n                    xs[j] = copy[j]\n                    j += 1u64\n                }\n                n\n            }\n        }\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Vec<u64>> = Mutex.new([1u64, 2u64, 3u64, 4u64, 5u64])\n    let n = rotate(m, 2u64)\n    let xs = Mutex.into_inner(move m)\n    if n == 5u64 && xs == [3u64, 4u64, 5u64, 1u64, 2u64] { 0u8 } else { 1u8 }\n}\n\ntest \"rotate shifts the vector left\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([1u64, 2u64, 3u64, 4u64])\n    assert rotate(m, 1u64) == 4u64\n    let xs = Mutex.into_inner(move m)\n    assert xs == [2u64, 3u64, 4u64, 1u64]\n}\n\ntest \"zero and multiple-of-length shifts leave the vector alone\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([7u64, 8u64, 9u64])\n    assert rotate(m, 0u64) == 3u64\n    assert rotate(m, 6u64) == 3u64\n    let xs = Mutex.into_inner(move m)\n    assert xs == [7u64, 8u64, 9u64]\n}\n\ntest \"shifts larger than the length wrap around\" {\n    let m: Mutex<Vec<u64>> = Mutex.new([1u64, 2u64, 3u64, 4u64, 5u64])\n    assert rotate(m, 7u64) == 5u64\n    let xs = Mutex.into_inner(move m)\n    assert xs == [3u64, 4u64, 5u64, 1u64, 2u64]\n}\n\ntest \"rotating an empty vector returns zero\" {\n    let empty: Vec<u64> = []\n    let m: Mutex<Vec<u64>> = Mutex.new(empty)\n    assert rotate(m, 3u64) == 0u64\n    let xs = Mutex.into_inner(move m)\n    assert xs.len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_count_vowels",
+  "title": "Count vowels per word in parallel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "strings"
+  ],
+  "prompt": "Using `std.tasks.par_map`, write `vowel_counts(words: Vec<str>) -> Vec<u64> needs { std.tasks.Tasks }` counting lowercase a, e, i, o and u bytes in each word, and `total_vowels(words: Vec<str>) -> u64`. Test with `std.tasks.Tasks.Deterministic` for ordering, totals, uppercase input and empty input.",
+  "body": "priv fn vowel_count(word: str) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < word.len() {\n        let c = word.byte(i)\n        if c == 97u8 || c == 101u8 || c == 105u8 || c == 111u8 || c == 117u8 {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npub fn vowel_counts(words: Vec<str>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(words) { w => vowel_count(w) }\n}\n\npub fn total_vowels(words: Vec<str>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for n in vowel_counts(words) {\n        total += n\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"blood\", \"set\"]\n        let counts = vowel_counts(words)\n        let more: Vec<str> = [\"blood\", \"set\"]\n        counts == [2u64, 1u64] && total_vowels(more) == 3u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"vowel_counts keeps input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"aaa\", \"bcd\", \"aeiou\", \"x\"]\n        let counts = vowel_counts(words)\n        assert counts.len() == 4u64\n        assert counts[0] == 3u64 && counts[1] == 0u64 && counts[2] == 5u64 && counts[3] == 0u64\n    }\n}\n\ntest \"total_vowels adds every word\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let words: Vec<str> = [\"blood\", \"is\", \"fast\"]\n        assert total_vowels(words) == 4u64\n    }\n}\n\ntest \"uppercase letters are not counted and empty input gives zero\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let upper: Vec<str> = [\"AEIOU\"]\n        assert total_vowels(upper) == 0u64\n        let none: Vec<str> = []\n        assert total_vowels(none) == 0u64\n    }\n}\n"
+}

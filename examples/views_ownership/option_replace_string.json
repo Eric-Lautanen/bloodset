@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "option_replace_string",
+  "title": "Replace an owned string slot and return the old value",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "option",
+    "replace"
+  ],
+  "prompt": "Write `swap_text(mut slot: Option<str>, next: str) -> Option<str>` that stores an owned copy of `next` in `slot` using `std.mem.replace` and returns the previous value. Test an empty slot, successive replacements and that the final slot holds the last text.",
+  "body": "pub fn swap_text(mut slot: Option<str>, next: str) -> Option<str> {\n    std.mem.replace(mut slot, Option.Some(next.clone()))\n}\n\npub fn main() -> u8 {\n    let slot: Option<str> = Option.None\n    let first = swap_text(mut slot, \"alpha\")\n    let second = swap_text(mut slot, \"beta\")\n    if first is .None && second is .Some(\"alpha\") && slot is .Some(\"beta\") { 0u8 } else { 1u8 }\n}\n\ntest \"the first replacement returns None\" {\n    let slot: Option<str> = Option.None\n    let old = swap_text(mut slot, \"first\")\n    assert old is .None\n    assert slot is .Some(\"first\")\n}\n\ntest \"later replacements return the previous text\" {\n    let slot: Option<str> = Option.Some(\"one\")\n    let old = swap_text(mut slot, \"two\")\n    assert old is .Some(\"one\")\n    assert slot is .Some(\"two\")\n    let again = swap_text(mut slot, \"three\")\n    assert again is .Some(\"two\")\n    assert slot is .Some(\"three\")\n}\n\ntest \"the slot keeps the last value across many swaps\" {\n    let slot: Option<str> = Option.None\n    let _ = swap_text(mut slot, \"a\")\n    let _ = swap_text(mut slot, \"b\")\n    let _ = swap_text(mut slot, \"c\")\n    assert slot is .Some(\"c\")\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_outline_depths",
+  "title": "Parse indented outline depths",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "outline",
+    "indentation"
+  ],
+  "prompt": "Write `outline_depths(text: str) -> Vec<(u64, str)>` turning each non-blank line into a `(depth, text)` pair where depth is leading spaces divided by two (a tab counts as four spaces) and the text is trimmed. Test nested outlines, tabs, blank lines and empty input.",
+  "body": "priv fn leading_spaces(raw: str) -> u64 {\n    let count = 0u64\n    let i = 0u64\n    let done = false\n    while i < raw.len() && !done {\n        let b = raw.byte(i)\n        if b == 32u8 {\n            count += 1u64\n            i += 1u64\n        } else if b == 9u8 {\n            count += 4u64\n            i += 1u64\n        } else {\n            done = true\n        }\n    }\n    count\n}\n\npub fn outline_depths(text: str) -> Vec<(u64, str)> {\n    let out: Vec<(u64, str)> = []\n    for raw in text.split(\"\\n\") {\n        let body = raw.trim()\n        if body.len() > 0u64 {\n            out.push((leading_spaces(raw) / 2u64, body.clone()))\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let items = outline_depths(\"root\\n  child\\n    grand\\n  sibling\\n\")\n    if items.len() == 4u64 && items[2].0 == 2u64 && items[2].1 == \"grand\" && items[3].0 == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"two spaces add one depth level\" {\n    let items = outline_depths(\"root\\n  child\\n    grand\\n  sibling\")\n    assert items.len() == 4u64\n    assert items[0] == (0u64, \"root\")\n    assert items[1] == (1u64, \"child\")\n    assert items[2] == (2u64, \"grand\")\n    assert items[3] == (1u64, \"sibling\")\n}\n\ntest \"tabs count as four spaces and blank lines are skipped\" {\n    let items = outline_depths(\"\\n  a\\n\\n\\tb\\n\\t\\tc\\n\")\n    assert items.len() == 3u64\n    assert items[0] == (1u64, \"a\")\n    assert items[1] == (2u64, \"b\")\n    assert items[2] == (4u64, \"c\")\n}\n\ntest \"empty and whitespace-only input give no items\" {\n    assert outline_depths(\"\").len() == 0u64\n    assert outline_depths(\"   \\n\\t\\n\").len() == 0u64\n}\n\ntest \"odd indentation rounds down\" {\n    let items = outline_depths(\"a\\n   b\\n     c\")\n    assert items.len() == 3u64\n    assert items[1].0 == 1u64\n    assert items[2].0 == 2u64\n}\n"
+}

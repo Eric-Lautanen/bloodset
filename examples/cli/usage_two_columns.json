@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "usage_two_columns",
+  "title": "Render a two-column flag usage table",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "usage",
+    "format"
+  ],
+  "prompt": "Write `render_usage(flags: Vec<(str, str)>, gap: u64) -> str` that pads each flag name to the width of the longest name plus `gap` spaces before its description, one entry per line. Test alignment, a single entry, an empty list and a zero gap.",
+  "body": "pub fn render_usage(flags: Vec<(str, str)>, gap: u64) -> str {\n    let width = 0u64\n    let i = 0u64\n    while i < flags.len() {\n        if flags[i].0.len() > width {\n            width = flags[i].0.len()\n        }\n        i += 1u64\n    }\n    let out = \"\"\n    let j = 0u64\n    while j < flags.len() {\n        if j > 0u64 {\n            out.push(\"\\n\")\n        }\n        let name = flags[j].0.clone()\n        out.push(name.clone())\n        let base = width - name.len() + gap\n        let pad = if base == 0u64 { 1u64 } else { base }\n        let k = 0u64\n        while k < pad {\n            out.push(\" \")\n            k += 1u64\n        }\n        out.push(flags[j].1.clone())\n        j += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let flags: Vec<(str, str)> = [(\"--verbose\", \"print more\"), (\"-o\", \"output file\")]\n    let text = render_usage(flags, 2u64)\n    let lines = text.split(\"\\n\")\n    if lines.len() == 2u64 && lines[0] == \"--verbose  print more\" { 0u8 } else { 1u8 }\n}\n\ntest \"short flags are padded to the widest name\" {\n    let flags: Vec<(str, str)> = [(\"--verbose\", \"print more\"), (\"-o\", \"output\")]\n    let text = render_usage(flags, 2u64)\n    let lines = text.split(\"\\n\")\n    assert lines.len() == 2u64\n    assert lines[0] == \"--verbose  print more\"\n    assert lines[1] == \"-o         output\"\n}\n\ntest \"a zero gap leaves no extra spaces beyond alignment\" {\n    let flags: Vec<(str, str)> = [(\"--alpha\", \"one\"), (\"--b\", \"two\")]\n    let text = render_usage(flags, 0u64)\n    let lines = text.split(\"\\n\")\n    assert lines[0] == \"--alpha one\"\n    assert lines[1] == \"--b    two\"\n}\n\ntest \"single entries and empty lists render cleanly\" {\n    let one: Vec<(str, str)> = [(\"-h\", \"help\")]\n    assert render_usage(one, 4u64) == \"-h    help\"\n    let none: Vec<(str, str)> = []\n    assert render_usage(none, 2u64) == \"\"\n}\n"
+}

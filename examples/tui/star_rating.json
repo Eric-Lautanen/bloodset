@@ -1,0 +1,14 @@
+{
+  "category": "tui",
+  "slug": "star_rating",
+  "title": "Cycle a star rating with buttons",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "state",
+    "rating"
+  ],
+  "prompt": "Build a terminal UI with `State { stars: u64 }` and `Msg { Three, Five, Reset }` that renders `Rating: <stars text>` using `*` for filled and `-` for empty positions out of five, with buttons for 3 stars, 5 stars and Clear. Test updates, rendering and pressing a button in `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { Three, Five, Reset }\n\n@derive(Copy)\npub struct State { pub stars: u64 }\n\npriv fn stars_text(n: u64) -> str {\n    let out = \"\"\n    let i = 0u64\n    while i < 5u64 {\n        if i < n {\n            out.push(\"*\")\n        } else {\n            out.push(\"-\")\n        }\n        i += 1u64\n    }\n    out\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Rating: ${stars_text(s.stars)}\", .{ bold: true })\n        v.button(\"three\", \"3 stars\", .Three)\n        v.button(\"five\", \"5 stars\", .Five)\n        v.button(\"clear\", \"Clear\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Three => s.stars = 3u64,\n        .Five => s.stars = 5u64,\n        .Reset => s.stars = 0u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"update sets and clears the rating\" {\n    let s = State { stars: 0u64 }\n    update(mut s, .Three)\n    assert s.stars == 3u64\n    update(mut s, .Five)\n    assert s.stars == 5u64\n    update(mut s, .Reset)\n    assert s.stars == 0u64\n    assert stars_text(2u64) == \"**---\"\n    assert stars_text(5u64) == \"*****\"\n}\n\ntest \"the frame shows the rating and reacts to a press\" {\n    let state = State { stars: 0u64 }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Rating: -----\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Rating: ***--\")\n}\n",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

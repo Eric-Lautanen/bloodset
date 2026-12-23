@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "copy_if_absent",
+  "title": "Copy a file only when the destination is missing",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "copy",
+    "memfs"
+  ],
+  "prompt": "Write `copy_if_absent(from: str, to: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError }` that copies `from` to `to` only when `to` does not already exist, returning true when a copy happened. Test a fresh copy, an existing destination left untouched and a missing source raising IoError.",
+  "body": "pub fn copy_if_absent(from: str, to: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {\n    if std.sys.Fs.exists(to)? {\n        return false\n    }\n    let _ = std.sys.Fs.copy_file(from, to)?\n    true\n}\n\npub fn main() -> u8 {\n    provide { std.sys.MemFs } {\n        let ok = try {\n            std.sys.write_text(\"/src.txt\", \"payload\")?\n            let first = copy_if_absent(\"/src.txt\", \"/dst.txt\")?\n            std.sys.write_text(\"/src.txt\", \"changed\")?\n            let second = copy_if_absent(\"/src.txt\", \"/dst.txt\")?\n            let kept = std.sys.Fs.read_text(\"/dst.txt\")?\n            first && !second && kept == \"payload\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        if ok { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"a fresh destination is copied\" {\n    provide { std.sys.MemFs } {\n        let ok = try {\n            std.sys.write_text(\"/a.txt\", \"alpha\")?\n            let copied = copy_if_absent(\"/a.txt\", \"/b.txt\")?\n            copied && std.sys.Fs.read_text(\"/b.txt\")? == \"alpha\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        assert ok\n    }\n}\n\ntest \"an existing destination is left alone\" {\n    provide { std.sys.MemFs } {\n        let ok = try {\n            std.sys.write_text(\"/a.txt\", \"new\")?\n            std.sys.write_text(\"/b.txt\", \"old\")?\n            let copied = copy_if_absent(\"/a.txt\", \"/b.txt\")?\n            !copied && std.sys.Fs.read_text(\"/b.txt\")? == \"old\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        assert ok\n    }\n}\n\ntest \"a missing source raises IoError\" {\n    provide { std.sys.MemFs } {\n        let failed = try {\n            let _ = copy_if_absent(\"/missing.txt\", \"/dst.txt\")?\n            false\n        } catch {\n            std.sys.IoError { .. } => true,\n        }\n        assert failed\n    }\n}\n"
+}

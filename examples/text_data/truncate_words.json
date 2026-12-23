@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "truncate_words",
+  "title": "Truncate text at a word boundary with ellipsis",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "truncate",
+    "words"
+  ],
+  "prompt": "Write `truncate_words(text: str, width: u64) -> str` that trims `text` and returns it unchanged when it fits in `width`; otherwise it cuts at the last space within `width - 3` characters and appends `...`, falling back to a hard cut at `width - 3` when there is no space. Return `...` when `width <= 3`. Test exact fits, word boundaries, hard cuts and trimming.",
+  "body": "pub fn truncate_words(text: str, width: u64) -> str {\n    let trimmed = text.trim()\n    if trimmed.len() <= width {\n        return trimmed.clone()\n    }\n    if width <= 3u64 {\n        return \"...\"\n    }\n    let budget = width - 3u64\n    let end = budget\n    let found = false\n    let i = budget\n    while i > 0u64 && !found {\n        if trimmed[i..i + 1u64] == \" \" {\n            end = i\n            found = true\n        }\n        i -= 1u64\n    }\n    let head = trimmed[0..end].clone()\n    \"${head}...\"\n}\n\npub fn main() -> u8 {\n    if truncate_words(\"hello world\", 8u64) == \"hello...\" && truncate_words(\"hello\", 10u64) == \"hello\" { 0u8 } else { 1u8 }\n}\n\ntest \"short text is returned trimmed and unchanged\" {\n    assert truncate_words(\"hello\", 10u64) == \"hello\"\n    assert truncate_words(\"  padded  \", 20u64) == \"padded\"\n    assert truncate_words(\"exact\", 5u64) == \"exact\"\n}\n\ntest \"long text cuts at the last space that fits\" {\n    assert truncate_words(\"hello world\", 8u64) == \"hello...\"\n    assert truncate_words(\"the quick brown fox\", 12u64) == \"the quick...\"\n}\n\ntest \"a single long word is hard cut\" {\n    assert truncate_words(\"abcdefgh\", 5u64) == \"ab...\"\n    assert truncate_words(\"abcdefgh\", 4u64) == \"a...\"\n}\n\ntest \"tiny widths return just the ellipsis\" {\n    assert truncate_words(\"hello\", 3u64) == \"...\"\n    assert truncate_words(\"hello\", 2u64) == \"...\"\n    assert truncate_words(\"hello\", 0u64) == \"...\"\n}\n"
+}

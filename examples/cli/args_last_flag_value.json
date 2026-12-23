@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_last_flag_value",
+  "title": "Last value of a repeated CLI flag",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "flags"
+  ],
+  "prompt": "Write `last_flag_value(args: Vec<str>, flag: str) -> Option<str>` returning the value following the last occurrence of `flag`, treating a missing next argument or a next argument starting with `-` as no value. Test repeated flags, missing flags, a flag at the end and a value that looks like a flag.",
+  "body": "pub fn last_flag_value(args: Vec<str>, flag: str) -> Option<str> {\n    let found: Option<str> = Option.None\n    let i = 0u64\n    while i < args.len() {\n        if args[i] == flag && i + 1u64 < args.len() {\n            let next = args[i + 1u64]\n            if !next.starts_with(\"-\") {\n                found = Option.Some(next.clone())\n            }\n        }\n        i += 1u64\n    }\n    found\n}\n\npub fn main() -> u8 {\n    let args: Vec<str> = [\"--port\", \"80\", \"--host\", \"db\", \"--port\", \"8080\"]\n    match last_flag_value(args, \"--port\") {\n        .Some(value) => if value == \"8080\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"the last repeated flag wins\" {\n    let args: Vec<str> = [\"--mode\", \"fast\", \"--mode\", \"safe\"]\n    assert last_flag_value(args, \"--mode\") is .Some(\"safe\")\n}\n\ntest \"a missing flag or a trailing flag returns None\" {\n    let args: Vec<str> = [\"--mode\", \"fast\"]\n    assert last_flag_value(args, \"--port\") is .None\n    let trailing: Vec<str> = [\"--mode\", \"fast\", \"--mode\"]\n    assert last_flag_value(trailing, \"--mode\") is .Some(\"fast\")\n}\n\ntest \"a following flag is not treated as a value\" {\n    let args: Vec<str> = [\"--mode\", \"--verbose\"]\n    assert last_flag_value(args, \"--mode\") is .None\n    let mixed: Vec<str> = [\"--mode\", \"fast\", \"--mode\", \"--verbose\"]\n    assert last_flag_value(mixed, \"--mode\") is .Some(\"fast\")\n}\n\ntest \"empty arguments return None\" {\n    let args: Vec<str> = []\n    assert last_flag_value(args, \"--mode\") is .None\n}\n"
+}

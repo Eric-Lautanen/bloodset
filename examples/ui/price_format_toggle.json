@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "price_format_toggle",
+  "title": "Toggle between cents and USD price display",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "formatting",
+    "toggle"
+  ],
+  "prompt": "Build a headless `ui` screen with `State { cents: u64, dollars: bool }` and `Msg { Toggle }` that shows `4.50 USD` or `450 cents` depending on the mode. Write `format_cents(cents: u64) -> str` with two fractional digits. Test formatting, toggling and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Toggle }\n\n@derive(Copy)\npub struct State {\n    pub cents: u64,\n    pub dollars: bool,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Toggle => s.dollars = !s.dollars,\n    }\n}\n\npriv fn format_cents(cents: u64) -> str {\n    let whole = cents / 100u64\n    let frac = cents % 100u64\n    if frac < 10u64 {\n        \"${whole}.0${frac}\"\n    } else {\n        \"${whole}.${frac}\"\n    }\n}\n\npriv fn label(s: State) -> str {\n    if s.dollars {\n        \"${format_cents(s.cents)} USD\"\n    } else {\n        \"${s.cents} cents\"\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"price\", label(s), ui.StyleId.none())\n        v.button(\"toggle\", \"Switch format\", .Toggle)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { cents: 450u64, dollars: false }\n    apply(mut s, .Toggle)\n    if label(s) == \"4.50 USD\" { 0u8 } else { 1u8 }\n}\n\ntest \"format_cents always shows two fractional digits\" {\n    assert format_cents(5u64) == \"0.05\"\n    assert format_cents(100u64) == \"1.00\"\n    assert format_cents(450u64) == \"4.50\"\n    assert format_cents(999u64) == \"9.99\"\n}\n\ntest \"toggle switches the label format\" {\n    let s = State { cents: 999u64, dollars: false }\n    assert label(s) == \"999 cents\"\n    apply(mut s, .Toggle)\n    assert label(s) == \"9.99 USD\"\n    apply(mut s, .Toggle)\n    assert label(s) == \"999 cents\"\n}\n\ntest \"the price view renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { cents: 1200u64, dollars: true }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

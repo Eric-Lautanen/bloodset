@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "score_summary",
+  "title": "Summarize JSON entries above a score",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "decode",
+    "struct"
+  ],
+  "prompt": "Define `@derive(std.Json) struct Entry { name: str, score: u64 }` and write `score_summary(text: str, min: u64) -> Option<(u64, u64)>` decoding a JSON array of entries and returning the count and total score of entries at or above `min`, or `None` on bad JSON or missing fields. Test filtering, empty arrays and malformed input.",
+  "body": "@derive(std.Json)\npub struct Entry {\n    pub name: str,\n    pub score: u64,\n}\n\npub fn score_summary(text: str, min: u64) -> Option<(u64, u64)> {\n    try {\n        let entries: Vec<Entry> = std.json.decode<Vec<Entry>>(text)?\n        let count = 0u64\n        let total = 0u64\n        for e in entries {\n            if e.score >= min {\n                count += 1u64\n                total += e.score\n            }\n        }\n        Option.Some((count, total))\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"[{\\\"name\\\":\\\"a\\\",\\\"score\\\":4},{\\\"name\\\":\\\"b\\\",\\\"score\\\":9}]\"\n    match score_summary(text, 5u64) {\n        .Some(summary) => if summary.0 == 1u64 && summary.1 == 9u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"entries at or above the minimum are counted and summed\" {\n    let text = \"[{\\\"name\\\":\\\"a\\\",\\\"score\\\":4},{\\\"name\\\":\\\"b\\\",\\\"score\\\":9},{\\\"name\\\":\\\"c\\\",\\\"score\\\":5}]\"\n    match score_summary(text, 5u64) {\n        .Some(summary) => {\n            assert summary.0 == 2u64\n            assert summary.1 == 14u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"empty arrays and high thresholds give zero totals\" {\n    match score_summary(\"[]\", 1u64) {\n        .Some(summary) => assert summary.0 == 0u64 && summary.1 == 0u64,\n        .None => assert false,\n    }\n    let text = \"[{\\\"name\\\":\\\"a\\\",\\\"score\\\":4}]\"\n    match score_summary(text, 10u64) {\n        .Some(summary) => assert summary.0 == 0u64 && summary.1 == 0u64,\n        .None => assert false,\n    }\n}\n\ntest \"malformed JSON and missing fields return None\" {\n    assert score_summary(\"not json\", 1u64) is .None\n    assert score_summary(\"[{\\\"name\\\":\\\"a\\\"}]\", 1u64) is .None\n    assert score_summary(\"{\\\"name\\\":\\\"a\\\",\\\"score\\\":1}\", 1u64) is .None\n}\n"
+}

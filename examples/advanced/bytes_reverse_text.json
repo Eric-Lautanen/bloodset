@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_reverse_text",
+  "title": "Reverse text byte by byte with Bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "reverse"
+  ],
+  "prompt": "Write `reverse_bytes(text: str) -> str` using `std.bytes.Bytes` that walks the input bytes from the end and pushes them into a builder, plus `is_byte_palindrome(text: str) -> bool`. Test words, single characters, empty input and palindromes.",
+  "body": "pub fn reverse_bytes(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = text.len()\n    while i > 0u64 {\n        i -= 1u64\n        out.push_byte(text.byte(i))\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn is_byte_palindrome(text: str) -> bool {\n    reverse_bytes(text) == text\n}\n\npub fn main() -> u8 {\n    if reverse_bytes(\"blood\") == \"doolb\" && is_byte_palindrome(\"level\") && !is_byte_palindrome(\"blood\") { 0u8 } else { 1u8 }\n}\n\ntest \"reverse_bytes flips the characters\" {\n    assert reverse_bytes(\"blood\") == \"doolb\"\n    assert reverse_bytes(\"a\") == \"a\"\n    assert reverse_bytes(\"\") == \"\"\n}\n\ntest \"reversing twice returns the original\" {\n    assert reverse_bytes(reverse_bytes(\"blood set\")) == \"blood set\"\n    assert reverse_bytes(reverse_bytes(\"12345\")) == \"12345\"\n}\n\ntest \"is_byte_palindrome checks the reversed text\" {\n    assert is_byte_palindrome(\"level\")\n    assert is_byte_palindrome(\"\")\n    assert is_byte_palindrome(\"x\")\n    assert !is_byte_palindrome(\"leveL\")\n    assert !is_byte_palindrome(\"ab\")\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "hex_tag_compare",
+  "title": "Constant-time comparison of hex tags",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "constant-time",
+    "hex"
+  ],
+  "prompt": "Write `hex_of(data: [u8]) -> str` encoding bytes as lowercase hex and `verify_hex(tag_hex: str, expected: [u8]) -> bool` that decodes the hex string and compares it with `std.crypto.ct_eq`, returning false for malformed hex. Test round-trips, wrong tags, wrong lengths and invalid hex.",
+  "body": "pub fn hex_of(data: [u8]) -> str {\n    std.enc.hex_str(data)\n}\n\npub fn verify_hex(tag_hex: str, expected: [u8]) -> bool {\n    let decoded: Option<Vec<u8>> = try {\n        .Some(std.enc.hex_decode_vec(tag_hex)?)\n    } catch {\n        std.Malformed { .. } => .None,\n    }\n    match decoded {\n        .Some(bytes) => std.crypto.ct_eq(bytes.view_of(), expected),\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let tag = std.crypto.sha256(\"payload\")\n    let encoded = hex_of(tag)\n    if verify_hex(encoded, tag) && !verify_hex(\"zz\", tag) { 0u8 } else { 1u8 }\n}\n\ntest \"a digest round-trips through hex\" {\n    let tag = std.crypto.sha256(\"blood\")\n    let encoded = hex_of(tag)\n    assert encoded.len() == 64u64\n    assert verify_hex(encoded, tag)\n}\n\ntest \"a different digest fails verification\" {\n    let tag = std.crypto.sha256(\"blood\")\n    let other = std.crypto.sha256(\"blood!\")\n    assert !verify_hex(hex_of(other), tag)\n}\n\ntest \"malformed hex and length mismatches return false\" {\n    let tag = std.crypto.sha256(\"blood\")\n    assert !verify_hex(\"xyz\", tag)\n    assert !verify_hex(\"\", tag)\n    assert !verify_hex(\"00\", tag)\n    let raw: [u8] = \"tag\"\n    assert verify_hex(\"746167\", raw)\n    assert !verify_hex(\"7461\", raw)\n}\n"
+}

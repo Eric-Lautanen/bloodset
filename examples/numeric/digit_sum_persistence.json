@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "digit_sum_persistence",
+  "title": "Digit sums and additive persistence",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "digits",
+    "persistence"
+  ],
+  "prompt": "Write `digit_sum(n: u64) -> u64` adding the decimal digits of `n`, and `additive_persistence(n: u64) -> u64` counting how many digit-sum steps it takes to reach a single digit (zero for single digits). Test digit sums, single-digit inputs, zeros and known persistence values.",
+  "body": "pub fn digit_sum(n: u64) -> u64 {\n    let x = n\n    let total = 0u64\n    while x > 0u64 {\n        total += x % 10u64\n        x = x / 10u64\n    }\n    total\n}\n\npub fn additive_persistence(n: u64) -> u64 {\n    let steps = 0u64\n    let cur = n\n    while cur >= 10u64 {\n        cur = digit_sum(cur)\n        steps += 1u64\n    }\n    steps\n}\n\npub fn main() -> u8 {\n    if digit_sum(12345u64) == 15u64 && additive_persistence(199u64) == 3u64 && additive_persistence(7u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"digit_sum adds all decimal digits\" {\n    assert digit_sum(12345u64) == 15u64\n    assert digit_sum(9u64) == 9u64\n    assert digit_sum(0u64) == 0u64\n    assert digit_sum(1000u64) == 1u64\n}\n\ntest \"single digits already have zero persistence\" {\n    assert additive_persistence(0u64) == 0u64\n    assert additive_persistence(4u64) == 0u64\n    assert additive_persistence(9u64) == 0u64\n}\n\ntest \"known persistence values\" {\n    assert additive_persistence(10u64) == 1u64\n    assert additive_persistence(39u64) == 2u64\n    assert additive_persistence(199u64) == 3u64\n    assert additive_persistence(999u64) == 2u64\n}\n"
+}

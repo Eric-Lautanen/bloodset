@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_draw_until_sum",
+  "title": "Draw until the running sum reaches a target",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "dice",
+    "loop"
+  ],
+  "prompt": "Write `draws_until_sum(seed: u64, sides: u64, target: u64) -> u64` drawing values in `1..=sides` from `std.rand.seeded(seed)` until their running sum reaches or passes `target`, returning the number of draws. Return 0 for a zero target or zero sides and bound the loop defensively. Test the single-sided case, determinism and range.",
+  "body": "pub fn draws_until_sum(seed: u64, sides: u64, target: u64) -> u64 {\n    if sides == 0u64 || target == 0u64 {\n        return 0u64\n    }\n    let rng = std.rand.seeded(seed)\n    let total = 0u64\n    let count = 0u64\n    let limit = target + 16u64\n    while total < target && count < limit {\n        total += 1u64 + rng.below(sides)\n        count += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let n = draws_until_sum(7u64, 6u64, 20u64)\n    if n >= 1u64 && n <= 20u64 && n == draws_until_sum(7u64, 6u64, 20u64) { 0u8 } else { 1u8 }\n}\n\ntest \"a one-sided die needs exactly target draws\" {\n    assert draws_until_sum(1u64, 1u64, 5u64) == 5u64\n    assert draws_until_sum(9u64, 1u64, 1u64) == 1u64\n}\n\ntest \"counts stay between one and the target\" {\n    let n = draws_until_sum(3u64, 6u64, 50u64)\n    assert n >= 1u64 && n <= 50u64\n}\n\ntest \"the same seed repeats the count\" {\n    assert draws_until_sum(11u64, 20u64, 100u64) == draws_until_sum(11u64, 20u64, 100u64)\n}\n\ntest \"zero target or zero sides yields zero\" {\n    assert draws_until_sum(1u64, 6u64, 0u64) == 0u64\n    assert draws_until_sum(1u64, 0u64, 10u64) == 0u64\n}\n"
+}

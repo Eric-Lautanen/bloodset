@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_numbered_lines",
+  "title": "Emit numbered lines to stdout",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "capture"
+  ],
+  "prompt": "Write `emit_numbered(lines: Vec<str>) -> u64 needs { std.sys.Stdio } fails { std.sys.IoError }` that writes each line as `<n>. <line>` followed by a newline and returns how many lines were written. Test with `std.sys.Stdio.Capture` for numbering, return value and empty input.",
+  "body": "pub fn emit_numbered(lines: Vec<str>) -> u64 needs { std.sys.Stdio } fails { std.sys.IoError } {\n    let n = 0u64\n    for line in lines {\n        n += 1u64\n        std.sys.Stdio.write_out(\"${n}. ${line}\\n\")?\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            let lines: Vec<str> = [\"first\", \"second\"]\n            emit_numbered(lines)? == 2u64 && std.sys.Stdio.Capture.stdout_text()? == \"1. first\\n2. second\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"lines are numbered from one\" {\n    provide { std.sys.Stdio.Capture } {\n        let lines: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n        let n = emit_numbered(lines)?\n        assert n == 3u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"1. alpha\\n2. beta\\n3. gamma\\n\"\n    }\n}\n\ntest \"an empty list writes nothing\" {\n    provide { std.sys.Stdio.Capture } {\n        let lines: Vec<str> = []\n        let n = emit_numbered(lines)?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n    }\n}\n\ntest \"blank lines still take a number\" {\n    provide { std.sys.Stdio.Capture } {\n        let lines: Vec<str> = [\"a\", \"\", \"c\"]\n        let n = emit_numbered(lines)?\n        assert n == 3u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"1. a\\n2. \\n3. c\\n\"\n    }\n}\n"
+}

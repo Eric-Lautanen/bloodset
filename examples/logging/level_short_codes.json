@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "level_short_codes",
+  "title": "Single-letter log level codes",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "levels",
+    "format"
+  ],
+  "prompt": "Write `short_code(level: std.log.Level) -> str` mapping trace/debug/info/warn/error to the letters T, D, I, W and E, `format_entry(level: std.log.Level, message: str) -> str` producing `[X] message`, and `format_all(entries: Vec<(std.log.Level, str)>) -> Vec<str>`. Test every level and a mixed batch of entries.",
+  "body": "pub fn short_code(level: std.log.Level) -> str {\n    match level {\n        .Trace => \"T\",\n        .Debug => \"D\",\n        .Info => \"I\",\n        .Warn => \"W\",\n        .Error => \"E\",\n    }\n}\n\npub fn format_entry(level: std.log.Level, message: str) -> str {\n    \"[${short_code(level)}] ${message}\"\n}\n\npub fn format_all(entries: Vec<(std.log.Level, str)>) -> Vec<str> {\n    let out: Vec<str> = []\n    for entry in entries {\n        out.push(format_entry(entry.0, entry.1))\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let entries: Vec<(std.log.Level, str)> = [\n        (.Info, \"started\"),\n        (.Warn, \"disk low\"),\n        (.Error, \"crashed\"),\n    ]\n    let lines = format_all(entries)\n    if format_entry(.Warn, \"disk low\") == \"[W] disk low\" && lines.len() == 3u64 && lines[2] == \"[E] crashed\" { 0u8 } else { 1u8 }\n}\n\ntest \"short_code maps every level to one letter\" {\n    assert short_code(.Trace) == \"T\"\n    assert short_code(.Debug) == \"D\"\n    assert short_code(.Info) == \"I\"\n    assert short_code(.Warn) == \"W\"\n    assert short_code(.Error) == \"E\"\n}\n\ntest \"format_entry brackets the code before the message\" {\n    assert format_entry(.Info, \"ready\") == \"[I] ready\"\n    assert format_entry(.Error, \"\") == \"[E] \"\n}\n\ntest \"format_all keeps the input order\" {\n    let entries: Vec<(std.log.Level, str)> = [\n        (.Trace, \"a\"),\n        (.Debug, \"b\"),\n        (.Info, \"c\"),\n        (.Warn, \"d\"),\n        (.Error, \"e\"),\n    ]\n    let lines = format_all(entries)\n    assert lines.len() == 5u64\n    assert lines[0] == \"[T] a\"\n    assert lines[1] == \"[D] b\"\n    assert lines[2] == \"[I] c\"\n    assert lines[3] == \"[W] d\"\n    assert lines[4] == \"[E] e\"\n}\n\ntest \"format_all on an empty batch returns an empty vector\" {\n    let none: Vec<(std.log.Level, str)> = []\n    assert format_all(none).len() == 0u64\n}\n"
+}
