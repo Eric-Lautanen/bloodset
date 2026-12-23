@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "log_line_badge",
+  "title": "Short level badges for log lines",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "formatting",
+    "levels"
+  ],
+  "prompt": "Write `badge(level: std.log.Level, message: str) -> str` that maps each level to a three-letter tag (`TRC`, `DBG`, `INF`, `WRN`, `ERR`) with a `match` and returns `\"[TAG] message\"`. Wire it from `main` and test every level and that the message stays intact.",
+  "body": "pub fn badge(level: std.log.Level, message: str) -> str {\n    let tag = match level {\n        std.log.Level.Trace => \"TRC\",\n        std.log.Level.Debug => \"DBG\",\n        std.log.Level.Info => \"INF\",\n        std.log.Level.Warn => \"WRN\",\n        std.log.Level.Error => \"ERR\",\n    }\n    \"[${tag}] ${message}\"\n}\n\npub fn main() -> u8 {\n    if badge(.Warn, \"slow\") == \"[WRN] slow\" { 0u8 } else { 1u8 }\n}\n\ntest \"badge prefixes every level with its tag\" {\n    assert badge(.Trace, \"start\") == \"[TRC] start\"\n    assert badge(.Info, \"ok\") == \"[INF] ok\"\n    assert badge(.Error, \"boom\") == \"[ERR] boom\"\n}\n\ntest \"badge keeps the message intact\" {\n    assert badge(.Debug, \"x = 1\") == \"[DBG] x = 1\"\n    assert badge(.Warn, \"\") == \"[WRN] \"\n}\n"
+}

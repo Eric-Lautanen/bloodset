@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "split_double_dash",
+  "title": "Splitting arguments at the double dash",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "parsing"
+  ],
+  "prompt": "Write `split_double_dash(args: Vec<str>) -> (Vec<str>, Vec<str>)` that collects arguments before `--` in the first vector and everything after `--` in the second, leaving later `--` tokens untouched. Wire it from `main` and test with and without a separator.",
+  "body": "pub fn split_double_dash(args: Vec<str>) -> (Vec<str>, Vec<str>) {\n    let head: Vec<str> = []\n    let tail: Vec<str> = []\n    let seen = false\n    for a in args {\n        if seen {\n            tail.push(a.clone())\n        } else if a == \"--\" {\n            seen = true\n        } else {\n            head.push(a.clone())\n        }\n    }\n    (head, tail)\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"run\", \"--\", \"--literal\", \"-v\"]\n    let (head, tail) = split_double_dash(argv)\n    if head.len() == 1u64 && tail.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"everything after the double dash passes through untouched\" {\n    let (head, tail) = split_double_dash([\"build\", \"--\", \"-o\", \"out\", \"--\", \"x\"])\n    assert head.len() == 1u64 && head[0] == \"build\"\n    assert tail.len() == 4u64\n    assert tail[0] == \"-o\" && tail[1] == \"out\" && tail[2] == \"--\" && tail[3] == \"x\"\n}\n\ntest \"without a separator every argument stays in the head\" {\n    let (head, tail) = split_double_dash([\"a\", \"b\"])\n    assert head.len() == 2u64\n    assert tail.len() == 0u64\n}\n\ntest \"an empty argument list yields two empty vectors\" {\n    let none: Vec<str> = []\n    let (head, tail) = split_double_dash(none)\n    assert head.len() == 0u64 && tail.len() == 0u64\n}\n"
+}

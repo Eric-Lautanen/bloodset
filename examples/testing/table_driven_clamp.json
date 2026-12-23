@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_clamp",
+  "title": "A table-driven clamp test",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "clamp"
+  ],
+  "prompt": "Write `clamp(value: i64, lo: i64, hi: i64) -> i64` that returns `lo` below the range, `hi` above it and `value` inside it. Wire it from `main` and test it with a `Vec<(i64, i64, i64, i64)>` table of `(value, lo, hi, want)` rows.",
+  "body": "pub fn clamp(value: i64, lo: i64, hi: i64) -> i64 {\n    if value < lo {\n        lo\n    } else if value > hi {\n        hi\n    } else {\n        value\n    }\n}\n\npub fn main() -> u8 {\n    if clamp(5i64, 0i64, 10i64) == 5i64 && clamp(-3i64, 0i64, 10i64) == 0i64 { 0u8 } else { 1u8 }\n}\n\ntest \"clamp keeps in-range values and bounds the rest\" {\n    let cases: Vec<(i64, i64, i64, i64)> = [\n        (5i64, 0i64, 10i64, 5i64),\n        (-3i64, 0i64, 10i64, 0i64),\n        (42i64, 0i64, 10i64, 10i64),\n        (0i64, 0i64, 10i64, 0i64),\n        (10i64, 0i64, 10i64, 10i64),\n        (7i64, 7i64, 7i64, 7i64),\n    ]\n    for c in cases {\n        let (value, lo, hi, want) = c\n        assert clamp(value, lo, hi) == want\n    }\n}\n"
+}

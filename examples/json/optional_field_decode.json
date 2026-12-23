@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "optional_field_decode",
+  "title": "Decoding JSON with optional fields",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "derive",
+    "defaults"
+  ],
+  "prompt": "Define `@derive(std.Json)` struct `Profile { name: str, nickname: str = \"\", age: u64 = 0 }` and `decode_profile(text: str) -> Option<Profile>` that returns `.None` on `std.json.Bad`. Wire it from `main` and test missing optional fields, present fields and malformed JSON.",
+  "body": "@derive(std.Json)\npub struct Profile {\n    pub name: str,\n    pub nickname: str = \"\",\n    pub age: u64 = 0,\n}\n\npub fn decode_profile(text: str) -> Option<Profile> {\n    try {\n        Option.Some(std.json.decode<Profile>(text)?)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let p = decode_profile(\"{\\\"name\\\":\\\"ada\\\"}\")\n    match p {\n        .Some(profile) => if profile.name == \"ada\" && profile.nickname == \"\" && profile.age == 0u64 { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"missing optional fields fall back to defaults\" {\n    let p = decode_profile(\"{\\\"name\\\":\\\"grace\\\"}\")\n    match p {\n        .Some(profile) => {\n            assert profile.name == \"grace\"\n            assert profile.nickname == \"\"\n            assert profile.age == 0u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"present fields override the defaults\" {\n    let p = decode_profile(\"{\\\"name\\\":\\\"linus\\\",\\\"nickname\\\":\\\"l\\\",\\\"age\\\":54}\")\n    match p {\n        .Some(profile) => {\n            assert profile.nickname == \"l\"\n            assert profile.age == 54u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"malformed JSON returns None\" {\n    assert decode_profile(\"{\") is .None\n    assert decode_profile(\"[]\") is .None\n}\n"
+}

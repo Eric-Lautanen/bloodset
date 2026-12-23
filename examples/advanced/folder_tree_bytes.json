@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "folder_tree_bytes",
+  "title": "Totals over a recursive folder enum",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "enums"
+  ],
+  "prompt": "Model a directory tree with `enum FsNode { File { name: str, size: u64 }, Dir { name: str, children: Vec<FsNode> } }`. Write recursive `total_bytes(node: FsNode) -> u64` and `count_files(node: FsNode) -> u64` that consume the tree. Wire both from `main` and test nested and empty folders.",
+  "body": "pub enum FsNode {\n    File { name: str, size: u64 },\n    Dir { name: str, children: Vec<FsNode> },\n}\n\npub fn total_bytes(node: FsNode) -> u64 {\n    match node {\n        FsNode.File { size, .. } => size,\n        FsNode.Dir { children, .. } => {\n            let sum = 0u64\n            for child in children {\n                sum += total_bytes(child)\n            }\n            sum\n        },\n    }\n}\n\npub fn count_files(node: FsNode) -> u64 {\n    match node {\n        FsNode.File { .. } => 1u64,\n        FsNode.Dir { children, .. } => {\n            let n = 0u64\n            for child in children {\n                n += count_files(child)\n            }\n            n\n        },\n    }\n}\n\npriv fn sample_tree() -> FsNode {\n    FsNode.Dir {\n        name: \"root\",\n        children: [\n            FsNode.File { name: \"a.txt\", size: 10u64 },\n            FsNode.Dir {\n                name: \"sub\",\n                children: [\n                    FsNode.File { name: \"b.txt\", size: 32u64 },\n                    FsNode.File { name: \"c.txt\", size: 8u64 },\n                ],\n            },\n        ],\n    }\n}\n\npub fn main() -> u8 {\n    if total_bytes(sample_tree()) == 50u64 && count_files(sample_tree()) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"total_bytes sums files across nested folders\" {\n    assert total_bytes(sample_tree()) == 50u64\n    let empty = FsNode.Dir { name: \"empty\", children: [] }\n    assert total_bytes(empty) == 0u64\n}\n\ntest \"count_files counts only file leaves\" {\n    assert count_files(sample_tree()) == 3u64\n    let lone = FsNode.File { name: \"only.bin\", size: 1u64 }\n    assert count_files(lone) == 1u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "sliding_max",
+  "title": "Maximum of every sliding window",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "windows",
+    "vec"
+  ],
+  "prompt": "Write `sliding_max(xs: Vec<u64>, k: u64) -> Vec<u64>` that returns the maximum of every contiguous window of length `k`, in order. Return an empty vector when `k` is zero or larger than `xs.len()`. Wire it from `main` and test a mixed sequence, `k = 1`, and out-of-range `k`.",
+  "body": "pub fn sliding_max(xs: Vec<u64>, k: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if k == 0u64 || xs.len() < k {\n        return out\n    }\n    let i = 0u64\n    while i + k <= xs.len() {\n        let best = xs[i]\n        let j = i + 1u64\n        while j < i + k {\n            if xs[j] > best {\n                best = xs[j]\n            }\n            j += 1u64\n        }\n        out.push(best)\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 3u64, 2u64, 5u64, 4u64, 1u64]\n    if sliding_max(xs, 3u64) == [3u64, 5u64, 5u64, 5u64] { 0u8 } else { 1u8 }\n}\n\ntest \"sliding_max reports the max of each window\" {\n    let xs: Vec<u64> = [4u64, 2u64, 12u64, 11u64, 5u64]\n    assert sliding_max(xs, 3u64) == [12u64, 12u64, 12u64]\n}\n\ntest \"sliding_max handles k equal to one and invalid k\" {\n    let xs: Vec<u64> = [7u64, 1u64, 9u64]\n    assert sliding_max(xs, 1u64) == [7u64, 1u64, 9u64]\n    let again: Vec<u64> = [7u64, 1u64, 9u64]\n    assert sliding_max(again, 0u64).len() == 0u64\n    let third: Vec<u64> = [7u64, 1u64, 9u64]\n    assert sliding_max(third, 4u64).len() == 0u64\n}\n"
+}

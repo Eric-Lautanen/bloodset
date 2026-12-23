@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "tax_bracket_calc",
+  "title": "Progressive tax bracket calculator",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "finance",
+    "tax"
+  ],
+  "prompt": "Write `tax_owed(income: u64) -> u64` using progressive brackets: 10% on the first 15000, 20% on the next 25000 (15000..40000) and 30% above 40000, with integer division. Wire it from `main` and test zero, each bracket boundary and a high income.",
+  "body": "pub fn tax_owed(income: u64) -> u64 {\n    let tax = 0u64\n    if income > 40000u64 {\n        tax += (income - 40000u64) * 30u64 / 100u64\n    }\n    if income > 15000u64 {\n        let middle = if income > 40000u64 { 40000u64 - 15000u64 } else { income - 15000u64 }\n        tax += middle * 20u64 / 100u64\n    }\n    if income > 0u64 {\n        let low = if income > 15000u64 { 15000u64 } else { income }\n        tax += low * 10u64 / 100u64\n    }\n    tax\n}\n\npub fn main() -> u8 {\n    if tax_owed(20000u64) == 2500u64 && tax_owed(50000u64) == 9500u64 { 0u8 } else { 1u8 }\n}\n\ntest \"tax_owed applies each bracket progressively\" {\n    assert tax_owed(0u64) == 0u64\n    assert tax_owed(10000u64) == 1000u64\n    assert tax_owed(15000u64) == 1500u64\n    assert tax_owed(20000u64) == 2500u64\n    assert tax_owed(40000u64) == 6500u64\n    assert tax_owed(50000u64) == 9500u64\n}\n"
+}

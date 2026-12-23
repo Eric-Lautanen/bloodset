@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "days_in_month",
+  "title": "Days in a month with leap years",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "calendar",
+    "leap-year"
+  ],
+  "prompt": "Write `days_in_month(year: u64, month: u64) -> u64` returning 28-31 for valid months (29 for February in leap years: divisible by 4 and not 100 unless divisible by 400) and 0 for months outside 1..12. Wire it from `main` and test month lengths and century leap-year rules.",
+  "body": "pub fn days_in_month(year: u64, month: u64) -> u64 {\n    if month == 2u64 {\n        let leap = (year % 4u64 == 0u64 && year % 100u64 != 0u64) || year % 400u64 == 0u64\n        if leap { 29u64 } else { 28u64 }\n    } else if month == 4u64 || month == 6u64 || month == 9u64 || month == 11u64 {\n        30u64\n    } else if month >= 1u64 && month <= 12u64 {\n        31u64\n    } else {\n        0u64\n    }\n}\n\npub fn main() -> u8 {\n    if days_in_month(2024u64, 2u64) == 29u64 && days_in_month(2023u64, 2u64) == 28u64 { 0u8 } else { 1u8 }\n}\n\ntest \"month lengths follow the calendar\" {\n    assert days_in_month(2024u64, 1u64) == 31u64\n    assert days_in_month(2024u64, 4u64) == 30u64\n    assert days_in_month(2024u64, 12u64) == 31u64\n}\n\ntest \"february depends on the leap-year rule\" {\n    assert days_in_month(2024u64, 2u64) == 29u64\n    assert days_in_month(2023u64, 2u64) == 28u64\n    assert days_in_month(1900u64, 2u64) == 28u64\n    assert days_in_month(2000u64, 2u64) == 29u64\n}\n\ntest \"months outside 1..12 have zero days\" {\n    assert days_in_month(2024u64, 0u64) == 0u64\n    assert days_in_month(2024u64, 13u64) == 0u64\n}\n"
+}

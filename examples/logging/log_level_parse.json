@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "log_level_parse",
+  "title": "Parsing log level names",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "levels",
+    "parsing"
+  ],
+  "prompt": "Write `parse_level(raw: str) -> Option<std.log.Level>` that trims `raw`, matches trace/debug/info/warn/error case-insensitively with `std.text.eq_fold`, and returns `.None` for anything else. Wire it from `main` and test mixed case, surrounding spaces and unknown names.",
+  "body": "pub fn parse_level(raw: str) -> Option<std.log.Level> {\n    let s = raw.trim()\n    if std.text.eq_fold(s, \"trace\") {\n        Option.Some(std.log.Level.Trace)\n    } else if std.text.eq_fold(s, \"debug\") {\n        Option.Some(std.log.Level.Debug)\n    } else if std.text.eq_fold(s, \"info\") {\n        Option.Some(std.log.Level.Info)\n    } else if std.text.eq_fold(s, \"warn\") {\n        Option.Some(std.log.Level.Warn)\n    } else if std.text.eq_fold(s, \"error\") {\n        Option.Some(std.log.Level.Error)\n    } else {\n        Option.None\n    }\n}\n\npub fn main() -> u8 {\n    if parse_level(\"WARN\") == .Some(std.log.Level.Warn) { 0u8 } else { 1u8 }\n}\n\ntest \"level names parse regardless of case and padding\" {\n    assert parse_level(\"trace\") == .Some(std.log.Level.Trace)\n    assert parse_level(\"  DEBUG \") == .Some(std.log.Level.Debug)\n    assert parse_level(\"Info\") == .Some(std.log.Level.Info)\n    assert parse_level(\"warning\") == .None\n}\n\ntest \"unknown level names return None\" {\n    assert parse_level(\"\") is .None\n    assert parse_level(\"fatal\") is .None\n    assert parse_level(\"warn!\") is .None\n}\n"
+}

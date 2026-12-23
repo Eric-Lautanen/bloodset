@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "theme_cycle",
+  "title": "Cycling through TUI themes",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "cycle",
+    "state"
+  ],
+  "prompt": "Build a TUI with `State { theme: u64 }` and `Msg { Cycle }` that shows `Theme: light|dark|auto` and a `Cycle theme` button. `update` should advance `theme` modulo 3. Test the rotation and that the rendered frame shows the active theme.",
+  "body": "@derive(Copy)\npub enum Msg {\n    Cycle,\n}\n\n@derive(Copy)\npub struct State {\n    pub theme: u64,\n}\n\npriv fn theme_name(theme: u64) -> str {\n    if theme == 0u64 {\n        \"light\"\n    } else if theme == 1u64 {\n        \"dark\"\n    } else {\n        \"auto\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Theme: ${theme_name(s.theme)}\", .{ bold: true })\n        v.button(\"cycle\", \"Cycle theme\", .Cycle)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .Cycle => s.theme = (s.theme + 1u64) % 3u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"cycle rotates through the three themes\" {\n    let state = State { theme: 0 }\n    update(mut state, .Cycle)\n    assert state.theme == 1u64\n    update(mut state, .Cycle)\n    assert state.theme == 2u64\n    update(mut state, .Cycle)\n    assert state.theme == 0u64\n}\n\ntest \"the frame shows the active theme\" {\n    let state = State { theme: 1 }\n    let app = tui.TestApp.new<Msg>(40, 8)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Theme: dark\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

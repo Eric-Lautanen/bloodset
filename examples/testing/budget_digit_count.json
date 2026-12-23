@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "budget_digit_count",
+  "title": "Counting decimal digits without allocating",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "budget",
+    "u64"
+  ],
+  "prompt": "Write `@budget(max_heap_allocs: 0) priv fn digit_count(n: u64) -> u64` that divides a copy of `n` by 10 until it reaches zero and counts the steps, returning 1 for zero. Wire it from `main` and test single digits, boundaries and long numbers.",
+  "body": "@budget(max_heap_allocs: 0)\npriv fn digit_count(n: u64) -> u64 {\n    let cur = n\n    if cur == 0u64 {\n        return 1u64\n    }\n    let digits = 0u64\n    while cur > 0u64 {\n        cur = cur / 10u64\n        digits += 1u64\n    }\n    digits\n}\n\npub fn main() -> u8 {\n    if digit_count(12345u64) == 5u64 && digit_count(0u64) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"digit_count counts single digits\" {\n    assert digit_count(0u64) == 1u64\n    assert digit_count(7u64) == 1u64\n    assert digit_count(9u64) == 1u64\n}\n\ntest \"digit_count handles boundaries and larger numbers\" {\n    assert digit_count(10u64) == 2u64\n    assert digit_count(99u64) == 2u64\n    assert digit_count(100u64) == 3u64\n    assert digit_count(1000000u64) == 7u64\n}\n"
+}

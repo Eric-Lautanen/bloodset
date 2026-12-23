@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "option_pairs",
+  "title": "Parsing `--key value` pairs",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "args",
+    "flags"
+  ],
+  "prompt": "Write `parse_pairs(args: Vec<str>) -> Option<Vec<(str, str)>>` that accepts an even-length list of `--name value` tokens, trims both parts, rejects keys not starting with `--` or bare `--`, and returns the pairs in order. Wire it from `main` and test valid input, odd length and bad keys.",
+  "body": "pub fn parse_pairs(args: Vec<str>) -> Option<Vec<(str, str)>> {\n    if args.len() % 2u64 != 0u64 {\n        return Option.None\n    }\n    let out: Vec<(str, str)> = []\n    let i = 0u64\n    while i < args.len() {\n        let key = args[i].trim().clone()\n        let value = args[i + 1u64].trim().clone()\n        if !key.starts_with(\"--\") || key.len() <= 2u64 {\n            return Option.None\n        }\n        out.push((key, value))\n        i += 2u64\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    match parse_pairs([\"--host\", \"localhost\", \"--port\", \"80\"]) {\n        .Some(pairs) => if pairs.len() == 2u64 && pairs[1].1 == \"80\" { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"parse_pairs trims keys and values\" {\n    match parse_pairs([\"--host \", \" value \"]) {\n        .Some(pairs) => {\n            assert pairs.len() == 1u64\n            assert pairs[0].0 == \"--host\" && pairs[0].1 == \"value\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"parse_pairs rejects odd counts and non-flag keys\" {\n    assert parse_pairs([\"--host\"]) is .None\n    assert parse_pairs([\"--host\", \"a\", \"--port\"]) is .None\n    assert parse_pairs([\"--\", \"x\"]) is .None\n    assert parse_pairs([\"host\", \"x\"]) is .None\n}\n"
+}

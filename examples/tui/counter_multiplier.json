@@ -1,0 +1,15 @@
+{
+  "category": "tui",
+  "slug": "counter_multiplier",
+  "title": "A counter with additive and doubling buttons",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "counter",
+    "buttons"
+  ],
+  "prompt": "Build a TUI with `State { value: u64 }` and `Msg { AddOne, AddTen, Double, Reset }`. Draw `Value: N` plus buttons `+1`, `+10`, `Double` and `Reset`. Test the state transitions and that the frame renders the current value.",
+  "body": "@derive(Copy)\npub enum Msg {\n    AddOne,\n    AddTen,\n    Double,\n    Reset,\n}\n\n@derive(Copy)\npub struct State {\n    pub value: u64,\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Value: ${s.value}\", .{ bold: true })\n        v.button(\"one\", \"+1\", .AddOne)\n        v.button(\"ten\", \"+10\", .AddTen)\n        v.button(\"dbl\", \"Double\", .Double)\n        v.button(\"reset\", \"Reset\", .Reset)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .AddOne => s.value += 1u64,\n        .AddTen => s.value += 10u64,\n        .Double => s.value *= 2u64,\n        .Reset => s.value = 0u64,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"multiplier buttons transform the value\" {\n    let state = State { value: 3 }\n    update(mut state, .AddTen)\n    assert state.value == 13u64\n    update(mut state, .Double)\n    assert state.value == 26u64\n    update(mut state, .AddOne)\n    assert state.value == 27u64\n    update(mut state, .Reset)\n    assert state.value == 0u64\n}\n\ntest \"the frame renders the current value\" {\n    let state = State { value: 42 }\n    let app = tui.TestApp.new<Msg>(40, 12)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Value: 42\")\n    assert app.contains(\"Double\")\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

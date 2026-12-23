@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_heading_counts",
+  "title": "Counting Markdown headings and rendering HTML",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "md"
+  ],
+  "prompt": "Using the `md` package, write `heading_counts(markdown: str) -> (u64, u64)` that counts lines starting with `# ` and `## ` after trimming, and `heading_html(markdown: str) -> str` that wraps `md.to_html`. Wire both from `main` and test heading counts and rendered tags.",
+  "body": "pub fn heading_counts(markdown: str) -> (u64, u64) {\n    let h1 = 0u64\n    let h2 = 0u64\n    for line in markdown.split(\"\\n\") {\n        let t = line.trim()\n        if t.starts_with(\"# \") {\n            h1 += 1u64\n        } else if t.starts_with(\"## \") {\n            h2 += 1u64\n        }\n    }\n    (h1, h2)\n}\n\npub fn heading_html(markdown: str) -> str {\n    md.to_html(markdown)\n}\n\npub fn main() -> u8 {\n    let doc = \"# Title\\n\\n## One\\n\\ntext\\n\\n## Two\\n\"\n    let (h1, h2) = heading_counts(doc)\n    let html = heading_html(doc)\n    if h1 == 1u64 && h2 == 2u64 && html.contains(\"<h1\") && html.contains(\"<h2\") { 0u8 } else { 1u8 }\n}\n\ntest \"heading_counts counts h1 and h2 lines\" {\n    let (h1, h2) = heading_counts(\"# A\\n## B\\n### C\\ntext\\n  ## D\\n\")\n    assert h1 == 1u64\n    assert h2 == 2u64\n}\n\ntest \"heading_counts returns zeros for plain text\" {\n    let (h1, h2) = heading_counts(\"just text\\n#nospace\\n\")\n    assert h1 == 0u64 && h2 == 0u64\n}\n\ntest \"heading_html renders headings\" {\n    let html = heading_html(\"# Title\\n\\n## Section\\n\")\n    assert html.contains(\"Title\")\n    assert html.contains(\"<h2\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

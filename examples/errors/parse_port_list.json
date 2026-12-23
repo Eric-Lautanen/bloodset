@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "parse_port_list",
+  "title": "Parsing a comma-separated port list",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "parsing",
+    "options"
+  ],
+  "prompt": "Write `parse_port(text: str) -> Option<u64>` that parses a trimmed number with `std.num.parse_u64` (catching `std.Malformed` and `std.Overflow`) and keeps only 1..=65535, plus `parse_port_list(text: str) -> Option<Vec<u64>>` that splits on `,`, skips empty segments, rejects the whole list on the first bad port and returns `.None` for an empty result. Wire both from `main` and test valid lists, out-of-range ports and bad input.",
+  "body": "pub fn parse_port(text: str) -> Option<u64> {\n    let parsed: Option<u64> = try {\n        Option.Some(std.num.parse_u64(text.trim())?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n    match parsed {\n        .Some(port) => if port >= 1u64 && port <= 65535u64 { Option.Some(port) } else { Option.None },\n        .None => Option.None,\n    }\n}\n\npub fn parse_port_list(text: str) -> Option<Vec<u64>> {\n    let out: Vec<u64> = []\n    for raw in text.split(\",\") {\n        let part = raw.trim()\n        if part.len() > 0u64 {\n            match parse_port(part) {\n                .Some(port) => out.push(port),\n                .None => return Option.None,\n            }\n        }\n    }\n    if out.len() == 0u64 {\n        Option.None\n    } else {\n        Option.Some(out)\n    }\n}\n\npub fn main() -> u8 {\n    match parse_port_list(\"80, 443, 8080\") {\n        .Some(ports) => if ports.len() == 3u64 && ports[2] == 8080u64 { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"parse_port_list reads ports separated by commas and spaces\" {\n    match parse_port_list(\"80,443,, 8080\") {\n        .Some(ports) => {\n            assert ports.len() == 3u64\n            assert ports[0] == 80u64 && ports[1] == 443u64 && ports[2] == 8080u64\n        },\n        .None => assert false,\n    }\n}\n\ntest \"parse_port_list rejects bad, zero and oversized ports\" {\n    assert parse_port_list(\"80,0\") is .None\n    assert parse_port_list(\"80,70000\") is .None\n    assert parse_port_list(\"80,http\") is .None\n    assert parse_port_list(\"\") is .None\n    assert parse_port(\"65535\") == .Some(65535u64)\n    assert parse_port(\"65536\") is .None\n}\n"
+}

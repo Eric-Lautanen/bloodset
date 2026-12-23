@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "retain_above_in_place",
+  "title": "Compacting a vector in place",
+  "difficulty": "intermediate",
+  "tags": [
+    "ownership",
+    "vec",
+    "in-place"
+  ],
+  "prompt": "Write `retain_above(mut xs: Vec<u64>, floor: u64) -> u64` that compacts `xs` in place, keeping values `>= floor` in their original order and popping the tail with `xs.pop()` (handle `std.NotFound`). Return the number of kept elements. Test ordering, emptying the vector and keeping everything.",
+  "body": "pub fn retain_above(mut xs: Vec<u64>, floor: u64) -> u64 {\n    let write = 0u64\n    let read = 0u64\n    while read < xs.len() {\n        if xs[read] >= floor {\n            xs[write] = xs[read]\n            write += 1u64\n        }\n        read += 1u64\n    }\n    while xs.len() > write {\n        let _ = xs.pop() catch {\n            std.NotFound { .. } => 0u64,\n        }\n    }\n    xs.len()\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3u64, 9u64, 1u64, 7u64, 2u64, 8u64]\n    let kept = retain_above(mut xs, 5u64)\n    if kept == 3u64 && xs == [9u64, 7u64, 8u64] { 0u8 } else { 1u8 }\n}\n\ntest \"retain_above keeps values at or above the floor in order\" {\n    let xs: Vec<u64> = [3u64, 9u64, 1u64, 7u64, 2u64, 8u64]\n    let kept = retain_above(mut xs, 5u64)\n    assert kept == 3u64\n    assert xs == [9u64, 7u64, 8u64]\n}\n\ntest \"retain_above can empty a vector\" {\n    let xs: Vec<u64> = [1u64, 2u64]\n    assert retain_above(mut xs, 10u64) == 0u64\n    assert xs.len() == 0u64\n}\n"
+}

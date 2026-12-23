@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "quarter_of_month",
+  "title": "Mapping months to quarters",
+  "difficulty": "beginner",
+  "tags": [
+    "time",
+    "calendar",
+    "match"
+  ],
+  "prompt": "Write `quarter(month: u64) -> Option<u64>` returning 1 for Jan-Mar, 2 for Apr-Jun, 3 for Jul-Sep, 4 for Oct-Dec and `.None` for anything outside 1..12. Wire it from `main` and test every quarter and invalid months.",
+  "body": "pub fn quarter(month: u64) -> Option<u64> {\n    if month >= 1u64 && month <= 3u64 {\n        Option.Some(1u64)\n    } else if month >= 4u64 && month <= 6u64 {\n        Option.Some(2u64)\n    } else if month >= 7u64 && month <= 9u64 {\n        Option.Some(3u64)\n    } else if month >= 10u64 && month <= 12u64 {\n        Option.Some(4u64)\n    } else {\n        Option.None\n    }\n}\n\npub fn main() -> u8 {\n    if quarter(2u64) == .Some(1u64) && quarter(11u64) == .Some(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"each quarter starts and ends on its boundary months\" {\n    assert quarter(1u64) == .Some(1u64)\n    assert quarter(3u64) == .Some(1u64)\n    assert quarter(4u64) == .Some(2u64)\n    assert quarter(6u64) == .Some(2u64)\n    assert quarter(7u64) == .Some(3u64)\n    assert quarter(9u64) == .Some(3u64)\n    assert quarter(10u64) == .Some(4u64)\n    assert quarter(12u64) == .Some(4u64)\n}\n\ntest \"out-of-range months return None\" {\n    assert quarter(0u64) is .None\n    assert quarter(13u64) is .None\n    assert quarter(100u64) is .None\n}\n"
+}

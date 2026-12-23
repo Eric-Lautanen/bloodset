@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "point_shift_mut",
+  "title": "Mutating a struct through a mut parameter",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "structs",
+    "mut"
+  ],
+  "prompt": "Define `@derive(Copy, Eq)` struct `Point { x: i64, y: i64 }` and `shift(mut p: Point, dx: i64, dy: i64)` that moves the point in place. Call it with `mut` from `main` and test positive, negative and zero shifts.",
+  "body": "@derive(Copy, Eq)\npub struct Point {\n    pub x: i64,\n    pub y: i64,\n}\n\npub fn shift(mut p: Point, dx: i64, dy: i64) {\n    p.x += dx\n    p.y += dy\n}\n\npub fn main() -> u8 {\n    let p = Point { x: 1i64, y: 2i64 }\n    shift(mut p, 3i64, -1i64)\n    if p.x == 4i64 && p.y == 1i64 { 0u8 } else { 1u8 }\n}\n\ntest \"shift moves the point in place\" {\n    let p = Point { x: 0i64, y: 0i64 }\n    shift(mut p, 5i64, 7i64)\n    let want = Point { x: 5i64, y: 7i64 }\n    assert p == want\n}\n\ntest \"shift by zero leaves the point unchanged\" {\n    let p = Point { x: -3i64, y: 4i64 }\n    shift(mut p, 0i64, 0i64)\n    assert p.x == -3i64 && p.y == 4i64\n}\n"
+}

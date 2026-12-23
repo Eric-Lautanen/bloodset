@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "count_vowels_slice",
+  "title": "Borrowed scanning and owned slicing",
+  "difficulty": "beginner",
+  "tags": [
+    "ownership",
+    "strings",
+    "views"
+  ],
+  "prompt": "Write `count_vowels_bytes(text: str) -> u64` that scans bytes without allocating and counts ASCII vowels in either case, plus `slice_tail(text: str, from: u64) -> str` that returns an owned copy of `text[from..]`. Wire both from `main` and test scanning, slicing and the empty tail.",
+  "body": "pub fn count_vowels_bytes(text: str) -> u64 {\n    let n = 0u64\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 97u8 || b == 101u8 || b == 105u8 || b == 111u8 || b == 117u8 || b == 65u8 || b == 69u8 || b == 73u8 || b == 79u8 || b == 85u8 {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npub fn slice_tail(text: str, from: u64) -> str {\n    if from >= text.len() {\n        return \"\"\n    }\n    text[from..text.len()].clone()\n}\n\npub fn main() -> u8 {\n    if count_vowels_bytes(\"Blood Set\") == 3u64 && slice_tail(\"abcdef\", 2u64) == \"cdef\" { 0u8 } else { 1u8 }\n}\n\ntest \"count_vowels_bytes counts both cases\" {\n    assert count_vowels_bytes(\"AEIOU aeiou\") == 10u64\n    assert count_vowels_bytes(\"rhythm\") == 0u64\n    assert count_vowels_bytes(\"\") == 0u64\n}\n\ntest \"slice_tail returns an owned tail\" {\n    assert slice_tail(\"hello\", 1u64) == \"ello\"\n    assert slice_tail(\"hello\", 5u64) == \"\"\n    assert slice_tail(\"hello\", 99u64) == \"\"\n}\n"
+}

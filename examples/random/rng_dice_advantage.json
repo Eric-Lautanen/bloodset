@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_dice_advantage",
+  "title": "Advantage rolls with a seeded RNG",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "seeded",
+    "dice"
+  ],
+  "prompt": "Use `std.rand.seeded(seed)` to roll two d20s per round with `rng.below(20u64) + 1u64`. Write `advantage_high_count(seed: u64, rounds: u64) -> u64` returning how many rounds had at least one roll of 15 or more. Wire it from `main` and test determinism, zero rounds, and a large-sample range.",
+  "body": "pub fn advantage_high_count(seed: u64, rounds: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let hits = 0u64\n    let i = 0u64\n    while i < rounds {\n        let first = rng.below(20u64) + 1u64\n        let second = rng.below(20u64) + 1u64\n        if first >= 15u64 || second >= 15u64 {\n            hits += 1u64\n        }\n        i += 1u64\n    }\n    hits\n}\n\npub fn main() -> u8 {\n    let hits = advantage_high_count(7u64, 200u64)\n    if hits <= 200u64 && hits > 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the same seed repeats the same hit count\" {\n    assert advantage_high_count(7u64, 50u64) == advantage_high_count(7u64, 50u64)\n}\n\ntest \"zero rounds produce zero hits\" {\n    assert advantage_high_count(11u64, 0u64) == 0u64\n}\n\ntest \"about half of the rounds reach fifteen or more\" {\n    let hits = advantage_high_count(42u64, 1000u64)\n    assert hits > 420u64 && hits < 600u64\n}\n"
+}

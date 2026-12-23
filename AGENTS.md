@@ -248,41 +248,41 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31, 1003 rows)
+## 5. Categories (31, 1028 rows)
 
 | category | focus | rows |
 |---|---|---|
 | `basics` | variables, functions, if/else, loops, match, tuples | 41 |
-| `collections` | `Vec`, `Map`, `Set`, transforms | 37 |
+| `collections` | `Vec`, `Map`, `Set`, transforms | 38 |
 | `strings` | chars/bytes, parsing, split/join, string ops | 43 |
 | `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 43 |
 | `generics` | generic structs/fns, higher-order functions, closures | 36 |
-| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 42 |
-| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 34 |
+| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 43 |
+| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 35 |
 | `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 33 |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 25 |
-| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 40 |
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 27 |
+| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 41 |
 | `io_files` | MemFs round-trips, dir listing, path join | 34 |
-| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 40 |
+| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 41 |
 | `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 34 |
 | `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 35 |
-| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 24 |
+| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 27 |
 | `sync` | `Mutex`, `Atomic`, `Channel` | 32 |
 | `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 35 |
-| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 23 |
+| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 27 |
 | `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 28 |
 | `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 34 |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 27 |
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 29 |
 | `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 27 |
 | `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 27 |
-| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 26 |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 24 |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 35 |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 23 |
+| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 28 |
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 26 |
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 36 |
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 25 |
 | `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 33 |
 | `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 33 |
 | `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 33 |
-| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 22 |
+| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 24 |
 
 ### API cheat sheet (verified on Blood 0.0.19)
 

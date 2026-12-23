@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "spiral_matrix",
+  "title": "Spiral order of a matrix",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "matrix",
+    "iteration"
+  ],
+  "prompt": "Write `spiral_order(matrix: Vec<Vec<u64>>) -> Vec<u64>` that walks the matrix clockwise from the top-left, peeling the top row, right column, bottom row and left column with shrinking exclusive bounds. Handle empty matrices and single rows or columns without underflow. Wire it from `main` and test 3x3, 2x2 and 1x3 grids.",
+  "body": "pub fn spiral_order(matrix: Vec<Vec<u64>>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if matrix.len() == 0u64 {\n        return out\n    }\n    let rows = matrix.len()\n    let cols = matrix[0].len()\n    if cols == 0u64 {\n        return out\n    }\n    let top = 0u64\n    let bottom = rows\n    let left = 0u64\n    let right = cols\n    while top < bottom && left < right {\n        let c = left\n        while c < right {\n            out.push(matrix[top][c])\n            c += 1u64\n        }\n        let r = top + 1u64\n        while r < bottom {\n            out.push(matrix[r][right - 1u64])\n            r += 1u64\n        }\n        if bottom - top > 1u64 {\n            let c2 = right - 1u64\n            while c2 > left {\n                c2 -= 1u64\n                out.push(matrix[bottom - 1u64][c2])\n            }\n        }\n        if right - left > 1u64 {\n            let r2 = bottom - 1u64\n            while r2 > top + 1u64 {\n                r2 -= 1u64\n                out.push(matrix[r2][left])\n            }\n        }\n        top += 1u64\n        bottom -= 1u64\n        left += 1u64\n        right -= 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let grid: Vec<Vec<u64>> = [\n        [1u64, 2u64, 3u64],\n        [4u64, 5u64, 6u64],\n        [7u64, 8u64, 9u64],\n    ]\n    if spiral_order(grid) == [1u64, 2u64, 3u64, 6u64, 9u64, 8u64, 7u64, 4u64, 5u64] { 0u8 } else { 1u8 }\n}\n\ntest \"spiral_order walks a square grid clockwise\" {\n    let grid: Vec<Vec<u64>> = [\n        [1u64, 2u64, 3u64],\n        [4u64, 5u64, 6u64],\n        [7u64, 8u64, 9u64],\n    ]\n    assert spiral_order(grid) == [1u64, 2u64, 3u64, 6u64, 9u64, 8u64, 7u64, 4u64, 5u64]\n}\n\ntest \"spiral_order handles small and degenerate shapes\" {\n    let two: Vec<Vec<u64>> = [[1u64, 2u64], [3u64, 4u64]]\n    assert spiral_order(two) == [1u64, 2u64, 4u64, 3u64]\n    let row: Vec<Vec<u64>> = [[1u64, 2u64, 3u64]]\n    assert spiral_order(row) == [1u64, 2u64, 3u64]\n    let col: Vec<Vec<u64>> = [[1u64], [2u64], [3u64]]\n    assert spiral_order(col) == [1u64, 2u64, 3u64]\n    let none: Vec<Vec<u64>> = []\n    assert spiral_order(none).len() == 0u64\n}\n"
+}
