@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_lower_min",
+  "title": "Track a minimum with an Atomic compare-exchange loop",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomics",
+    "compare-exchange"
+  ],
+  "prompt": "Write `lower_min(a: Atomic<u64>, v: u64)` that repeatedly loads the current value and uses `compare_exchange` to replace it with `v` only when `v` is smaller, stopping when `v` is not smaller or the swap succeeds. Call it from `main` and test lowering, ignoring larger and equal values, and lowering to zero.",
+  "body": "pub fn lower_min(a: Atomic<u64>, v: u64) {\n    let done = false\n    while !done {\n        let cur = a.load(.SeqCst)\n        if v >= cur {\n            done = true\n        } else {\n            let (_seen, ok) = a.compare_exchange(cur, v, .SeqCst, .SeqCst)\n            if ok {\n                done = true\n            }\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new(100u64)\n    lower_min(a, 40u64)\n    lower_min(a, 70u64)\n    let out = a.load(.SeqCst)\n    if out == 40u64 { 0u8 } else { 1u8 }\n}\n\ntest \"lower_min keeps only smaller values\" {\n    let a = std.sync.Atomic.new(100u64)\n    lower_min(a, 60u64)\n    assert a.load(.SeqCst) == 60u64\n    lower_min(a, 80u64)\n    assert a.load(.SeqCst) == 60u64\n    lower_min(a, 60u64)\n    assert a.load(.SeqCst) == 60u64\n}\n\ntest \"lower_min sets zero and never increases\" {\n    let a = std.sync.Atomic.new(5u64)\n    lower_min(a, 0u64)\n    assert a.load(.SeqCst) == 0u64\n    lower_min(a, 3u64)\n    assert a.load(.SeqCst) == 0u64\n}\n"
+}

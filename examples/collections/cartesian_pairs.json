@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "cartesian_pairs",
+  "title": "Cartesian product of two vectors",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "nested-loops"
+  ],
+  "prompt": "Write `cartesian_pairs(xs: Vec<u64>, ys: Vec<u64>) -> Vec<(u64, u64)>` that returns every ordered pair `(x, y)` in row-major order. Call it from `main` and test non-empty inputs and cases with an empty side.",
+  "body": "pub fn cartesian_pairs(xs: Vec<u64>, ys: Vec<u64>) -> Vec<(u64, u64)> {\n    let out: Vec<(u64, u64)> = []\n    for x in xs {\n        for y in ys {\n            out.push((x, y))\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let a: Vec<u64> = [1, 2]\n    let b: Vec<u64> = [3, 4]\n    let pairs = cartesian_pairs(a, b)\n    if pairs.len() == 4u64 && pairs[0].0 == 1u64 && pairs[3].1 == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"cartesian_pairs lists every ordered pair\" {\n    let a: Vec<u64> = [1, 2]\n    let b: Vec<u64> = [3, 4]\n    let pairs = cartesian_pairs(a, b)\n    assert pairs.len() == 4u64\n    assert pairs[0].0 == 1u64 && pairs[0].1 == 3u64\n    assert pairs[1].0 == 1u64 && pairs[1].1 == 4u64\n    assert pairs[2].0 == 2u64 && pairs[2].1 == 3u64\n    assert pairs[3].0 == 2u64 && pairs[3].1 == 4u64\n}\n\ntest \"cartesian_pairs is empty when either side is empty\" {\n    let a: Vec<u64> = [1, 2]\n    let none: Vec<u64> = []\n    assert cartesian_pairs(a, none).len() == 0u64\n    let none2: Vec<u64> = []\n    let b: Vec<u64> = [3]\n    assert cartesian_pairs(none2, b).len() == 0u64\n}\n"
+}

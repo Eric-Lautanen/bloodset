@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "countdown_list",
+  "title": "Build a countdown list",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "vec"
+  ],
+  "prompt": "Write `countdown_from(n: u64) -> Vec<u64>` that returns `n, n-1, ..., 1`. Call it from `main` and test the length, endpoints and zero.",
+  "body": "pub fn countdown_from(n: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let i = n\n    while i > 0u64 {\n        out.push(i)\n        i -= 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs = countdown_from(3)\n    if xs.len() == 3u64 && xs[0] == 3u64 && xs[2] == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"countdown_from counts down to one\" {\n    let xs = countdown_from(5)\n    assert xs.len() == 5u64\n    assert xs[0] == 5u64\n    assert xs[4] == 1u64\n}\n\ntest \"countdown_from handles zero and one\" {\n    assert countdown_from(0).len() == 0u64\n    let one = countdown_from(1)\n    assert one.len() == 1u64 && one[0] == 1u64\n}\n"
+}

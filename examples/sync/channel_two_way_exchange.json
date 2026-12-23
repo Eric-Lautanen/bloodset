@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "channel_two_way_exchange",
+  "title": "Move values between two bounded channels",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "channels",
+    "options"
+  ],
+  "prompt": "Write two helpers over `std.sync.Channel<u64>`: `push(ch, v) -> bool` using `try_send` and `pop(ch) -> Option<u64>` using `try_recv`. Use them to move values from channel `a` to channel `b`, report when a full channel refuses a push, and drain to `None`. Release both channels with `Channel.release`.",
+  "body": "priv fn push(ch: std.sync.Channel<u64>, v: u64) -> bool {\n    match ch.try_send(v) {\n        .Ok(()) => true,\n        .Err(.Full { .. }) => false,\n        .Err(.Closed { .. }) => false,\n    }\n}\n\npriv fn pop(ch: std.sync.Channel<u64>) -> Option<u64> {\n    match ch.try_recv() {\n        .Ok(v) => .Some(v),\n        .Err(.Empty) => .None,\n        .Err(.Closed) => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Channel.new<u64>(1)\n    let b = std.sync.Channel.new<u64>(1)\n    let first = push(a, 10u64)\n    let ok = match pop(a) {\n        .Some(v) => push(b, v),\n        .None => false,\n    }\n    let back = pop(b)\n    std.sync.Channel.release(move a)\n    std.sync.Channel.release(move b)\n    if first && ok && back == .Some(10u64) { 0u8 } else { 1u8 }\n}\n\ntest \"a value moves from one channel to another\" {\n    let a = std.sync.Channel.new<u64>(2)\n    let b = std.sync.Channel.new<u64>(2)\n    assert push(a, 7u64)\n    assert push(a, 8u64)\n    assert pop(a) == .Some(7u64)\n    let moved = match pop(a) {\n        .Some(v) => push(b, v),\n        .None => false,\n    }\n    assert moved\n    assert pop(b) == .Some(8u64)\n    assert pop(b) == .None\n    std.sync.Channel.release(move a)\n    std.sync.Channel.release(move b)\n}\n\ntest \"a full channel reports that push failed\" {\n    let ch = std.sync.Channel.new<u64>(1)\n    assert push(ch, 1u64)\n    assert !push(ch, 2u64)\n    assert pop(ch) == .Some(1u64)\n    std.sync.Channel.release(move ch)\n}\n"
+}

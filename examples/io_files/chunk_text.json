@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "chunk_text",
+  "title": "Split text into fixed-width chunks",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "strings",
+    "chunks"
+  ],
+  "prompt": "Write `chunk_text(text: str, width: u64) -> Vec<str>` that splits a string into pieces of at most `width` bytes, with the last piece shorter when needed, and `chunk_count(text, width) -> u64` returning the number of pieces. Call both from `main` and test exact division, a remainder, a width wider than the text, zero width and empty text.",
+  "body": "pub fn chunk_text(text: str, width: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    if width == 0u64 || text.len() == 0u64 {\n        return out\n    }\n    let i = 0u64\n    while i < text.len() {\n        let end = if i + width < text.len() { i + width } else { text.len() }\n        out.push(text[i..end].clone())\n        i = end\n    }\n    out\n}\n\npub fn chunk_count(text: str, width: u64) -> u64 {\n    chunk_text(text, width).len()\n}\n\npub fn main() -> u8 {\n    let parts = chunk_text(\"abcdefg\", 3u64)\n    if parts.len() == 3u64 && parts[0] == \"abc\" && parts[2] == \"g\" && chunk_count(\"abcdefg\", 4u64) == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"chunk_text splits into fixed width pieces\" {\n    let parts = chunk_text(\"abcdefg\", 3u64)\n    assert parts.len() == 3u64\n    assert parts[0] == \"abc\"\n    assert parts[1] == \"def\"\n    assert parts[2] == \"g\"\n}\n\ntest \"exact division fills every chunk\" {\n    let parts = chunk_text(\"abcdef\", 2u64)\n    assert parts.len() == 3u64\n    assert parts[0] == \"ab\" && parts[1] == \"cd\" && parts[2] == \"ef\"\n}\n\ntest \"wide and zero widths behave\" {\n    let whole = chunk_text(\"abc\", 10u64)\n    assert whole.len() == 1u64 && whole[0] == \"abc\"\n    assert chunk_text(\"abc\", 0u64).len() == 0u64\n    assert chunk_text(\"\", 3u64).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_step_reset",
+  "title": "Increment or reset a locked counter from a step list",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "state"
+  ],
+  "prompt": "Write `apply_steps(m: Mutex<u64>, steps: Vec<bool>)` that adds one when a step is `true` and resets the locked counter to zero when it is `false`, plus `run_steps(initial: u64, steps: Vec<bool>) -> u64` that runs the steps and returns the final value with `Mutex.into_inner`. Call both from `main` and test streaks, resets and empty steps.",
+  "body": "pub fn apply_steps(m: Mutex<u64>, steps: Vec<bool>) {\n    for inc in steps {\n        m.with { mut n => {\n            if inc {\n                n += 1u64\n            } else {\n                n = 0u64\n            }\n        } }\n    }\n}\n\npub fn run_steps(initial: u64, steps: Vec<bool>) -> u64 {\n    let m = Mutex.new(initial)\n    apply_steps(m, steps)\n    Mutex.into_inner(move m)\n}\n\npub fn main() -> u8 {\n    let steps: Vec<bool> = [true, true, false, true]\n    if run_steps(0u64, steps) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"false steps reset the counter to zero\" {\n    let steps: Vec<bool> = [true, true, true]\n    assert run_steps(0u64, steps) == 3u64\n    let mixed: Vec<bool> = [true, false, true, true]\n    assert run_steps(5u64, mixed) == 2u64\n}\n\ntest \"empty steps keep the starting value\" {\n    let none: Vec<bool> = []\n    assert run_steps(4u64, none) == 4u64\n}\n"
+}

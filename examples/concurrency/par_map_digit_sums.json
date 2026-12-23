@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_digit_sums",
+  "title": "Sum digits in parallel with par_map",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "numeric"
+  ],
+  "prompt": "Write `digit_sums(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to sum the decimal digits of each number, and `total_digit_sum(xs) -> u64` that adds the results. Call both from `main` inside `provide { std.tasks.Tasks.Deterministic }` and test order, zeros and empty input.",
+  "body": "pub fn digit_sums(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs, |n: u64| -> u64 {\n        let x = n\n        let sum = 0u64\n        while x > 0u64 {\n            sum += x % 10u64\n            x = x / 10u64\n        }\n        sum\n    })\n}\n\npub fn total_digit_sum(xs: Vec<u64>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for v in digit_sums(xs) {\n        total += v\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [12, 305]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        total_digit_sum(xs) == 11u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"digit_sums keeps input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [12, 305, 9]\n        let out = digit_sums(xs)\n        assert out.len() == 3u64\n        assert out[0] == 3u64 && out[1] == 8u64 && out[2] == 9u64\n    }\n}\n\ntest \"zero and empty inputs give zero sums\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let zeros: Vec<u64> = [0, 1000]\n        let out = digit_sums(zeros)\n        assert out[0] == 0u64 && out[1] == 1u64\n        let none: Vec<u64> = []\n        assert digit_sums(none).len() == 0u64\n    }\n}\n"
+}

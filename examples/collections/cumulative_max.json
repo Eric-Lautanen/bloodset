@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "cumulative_max",
+  "title": "Running maximum of a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "scan"
+  ],
+  "prompt": "Write `cumulative_max(xs: Vec<u64>) -> Vec<u64>` that returns the running maximum at each position, and an empty vector for empty input. Call it from `main` and test a rise-and-fall sequence, a decreasing one and empty input.",
+  "body": "pub fn cumulative_max(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let current = 0u64\n    let started = false\n    for x in xs {\n        if !started || x > current {\n            current = x\n            started = true\n        }\n        out.push(current)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 1, 4, 1, 5]\n    let out = cumulative_max(xs)\n    if out.len() == 5u64 && out[2] == 4u64 && out[4] == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"cumulative_max keeps the highest value so far\" {\n    let xs: Vec<u64> = [3, 1, 4, 1, 5]\n    let out = cumulative_max(xs)\n    assert out.len() == 5u64\n    assert out[0] == 3u64\n    assert out[1] == 3u64\n    assert out[2] == 4u64\n    assert out[3] == 4u64\n    assert out[4] == 5u64\n}\n\ntest \"cumulative_max handles decreasing and empty input\" {\n    let xs: Vec<u64> = [9, 7, 5]\n    let out = cumulative_max(xs)\n    assert out[0] == 9u64 && out[2] == 9u64\n    let empty: Vec<u64> = []\n    assert cumulative_max(empty).len() == 0u64\n}\n"
+}

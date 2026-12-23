@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "backup_file",
+  "title": "Copy a file to a .bak sibling",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "backup"
+  ],
+  "prompt": "Write `backup_path(path: str) -> str` that appends `.bak`, and `backup_file(path: str) -> Option<str>` that copies the current file contents to the backup path and returns it, or returns `None` when the source is missing. Call both from `main` and test copying, overwriting an old backup, and a missing source.",
+  "body": "pub fn backup_path(path: str) -> str {\n    \"${path}.bak\"\n}\n\npub fn backup_file(path: str) -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    if !std.sys.Fs.exists(path)? {\n        return .None\n    }\n    let text = std.sys.Fs.read_text(path)?\n    let dst = backup_path(path)\n    std.sys.write_text(dst, text)?\n    .Some(dst)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/data.txt\", \"v1\")?\n            let dst = backup_file(\"/data.txt\")?\n            let first = dst == .Some(\"/data.txt.bak\")\n            std.sys.write_text(\"/data.txt\", \"v2\")?\n            let second = std.sys.Fs.read_text(\"/data.txt.bak\")? == \"v1\"\n            let missing = try {\n                backup_file(\"/nope.txt\")?\n            } catch {\n                std.sys.IoError { .. } => .None,\n                std.Malformed { .. } => .None,\n            }\n            first && second && missing is .None\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"backup_file copies the current contents\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/notes.txt\", \"alpha\")?\n        let dst = backup_file(\"/notes.txt\")?\n        assert dst == .Some(\"/notes.txt.bak\")\n        assert std.sys.Fs.read_text(\"/notes.txt.bak\")? == \"alpha\"\n        assert std.sys.Fs.read_text(\"/notes.txt\")? == \"alpha\"\n    }\n}\n\ntest \"a later backup replaces the previous one but not the source\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/cfg.txt\", \"old\")?\n        let _ = backup_file(\"/cfg.txt\")?\n        std.sys.write_text(\"/cfg.txt\", \"new\")?\n        let _ = backup_file(\"/cfg.txt\")?\n        assert std.sys.Fs.read_text(\"/cfg.txt.bak\")? == \"new\"\n        assert std.sys.Fs.read_text(\"/cfg.txt\")? == \"new\"\n    }\n}\n\ntest \"backup_file returns None when the source is missing\" {\n    provide { std.sys.MemFs } {\n        assert backup_file(\"/gone.txt\")? is .None\n        assert backup_path(\"x\") == \"x.bak\"\n    }\n}\n"
+}

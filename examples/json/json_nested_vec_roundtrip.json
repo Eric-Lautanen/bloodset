@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_nested_vec_roundtrip",
+  "title": "Round-trip an order with nested line items",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "derive",
+    "roundtrip",
+    "nested"
+  ],
+  "prompt": "Define `Line { sku: str, qty: u64 }` and `Order { id: u64, lines: Vec<Line> }` deriving `std.Json` and `Eq`. Write `to_json(order: Order) -> str` with `std.json.encode` and `from_json(text: str) -> Option<Order>` with `std.json.decode`. Call both from `main` and test nested round-trips, an empty item list, a missing field and malformed JSON.",
+  "body": "@derive(std.Json, Eq)\npub struct Line {\n    pub sku: str,\n    pub qty: u64,\n}\n\n@derive(std.Json, Eq)\npub struct Order {\n    pub id: u64,\n    pub lines: Vec<Line>,\n}\n\npub fn to_json(order: Order) -> str {\n    std.json.encode(order)\n}\n\npub fn from_json(text: str) -> Option<Order> {\n    try {\n        .Some(std.json.decode<Order>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let items: Vec<Line> = [Line { sku: \"a1\", qty: 2 }]\n    let order = Order { id: 7, lines: items }\n    let text = to_json(order)\n    if from_json(text) == .Some(order) { 0u8 } else { 1u8 }\n}\n\ntest \"nested orders survive a JSON round-trip\" {\n    let items: Vec<Line> = [\n        Line { sku: \"a1\", qty: 2 },\n        Line { sku: \"b2\", qty: 5 },\n    ]\n    let order = Order { id: 9, lines: items }\n    let decoded = from_json(to_json(order))\n    assert decoded == .Some(order)\n}\n\ntest \"an empty item list round-trips as an empty array\" {\n    let items: Vec<Line> = []\n    let order = Order { id: 1, lines: items }\n    let text = to_json(order)\n    assert text.contains(\"\\\"lines\\\":[]\")\n    assert from_json(text) == .Some(order)\n}\n\ntest \"missing fields and malformed JSON return None\" {\n    assert from_json(\"{\\\"id\\\":3}\") is .None\n    assert from_json(\"{\\\"id\\\":3,\\\"lines\\\":[{\\\"sku\\\":\\\"a1\\\"}]}\") is .None\n    assert from_json(\"not json\") is .None\n}\n"
+}

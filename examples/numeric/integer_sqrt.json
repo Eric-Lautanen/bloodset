@@ -1,0 +1,9 @@
+{
+  "category": "numeric",
+  "slug": "integer_sqrt",
+  "title": "Integer square root by Newton iteration",
+  "difficulty": "intermediate",
+  "tags": ["numeric", "isqrt", "iteration"],
+  "prompt": "Write `isqrt(n: u64) -> u64` returning the floor of the square root using Newton iteration, starting from `n / 2 + 1` so large inputs do not overflow. Call it from `main` and test small values around perfect squares, large inputs and `std.u64.MAX`.",
+  "body": "pub fn isqrt(n: u64) -> u64 {\n    if n < 2u64 {\n        return n\n    }\n    let x = n\n    let y = n / 2u64 + 1u64\n    while y < x {\n        x = y\n        y = (x + n / x) / 2u64\n    }\n    if x > n / x {\n        x - 1u64\n    } else {\n        x\n    }\n}\n\npub fn main() -> u8 {\n    if isqrt(144u64) == 12u64 && isqrt(150u64) == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"isqrt floors perfect and nearby squares\" {\n    assert isqrt(0u64) == 0u64\n    assert isqrt(1u64) == 1u64\n    assert isqrt(2u64) == 1u64\n    assert isqrt(3u64) == 1u64\n    assert isqrt(4u64) == 2u64\n    assert isqrt(15u64) == 3u64\n    assert isqrt(16u64) == 4u64\n    assert isqrt(17u64) == 4u64\n}\n\ntest \"isqrt stays exact near the top of u64\" {\n    assert isqrt(std.u64.MAX) == 4294967295u64\n    assert isqrt(4294967295u64) == 65535u64\n    let big = 4294967295u64 * 4294967295u64\n    assert isqrt(big) == 4294967295u64\n    assert isqrt(big - 1u64) == 4294967294u64\n}\n\ntest \"isqrt satisfies the square bounds\" {\n    let values: Vec<u64> = [99u64, 100u64, 123456u64, 1_000_000_000u64]\n    for n in values {\n        let r = isqrt(n)\n        assert r * r <= n\n        assert (r + 1u64) * (r + 1u64) > n\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "roman_to_int",
+  "title": "Parse Roman numerals to integers",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "strings",
+    "roman"
+  ],
+  "prompt": "Write `roman_to_int(s: str) -> u64` that parses a Roman numeral by comparing each symbol with the next: a smaller symbol before a larger one subtracts. Use a `priv fn` mapping bytes to values. Call it from `main` and test subtractive and additive forms.",
+  "body": "priv fn digit_value(ch: u8) -> u64 {\n    match ch {\n        'I' => 1u64,\n        'V' => 5u64,\n        'X' => 10u64,\n        'L' => 50u64,\n        'C' => 100u64,\n        'D' => 500u64,\n        'M' => 1000u64,\n        _ => 0u64,\n    }\n}\n\npub fn roman_to_int(s: str) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    let len = s.len()\n    while i < len {\n        let cur = digit_value(s.byte(i))\n        let next = if i + 1u64 < len { digit_value(s.byte(i + 1u64)) } else { 0u64 }\n        if cur < next {\n            total += next - cur\n            i += 2u64\n        } else {\n            total += cur\n            i += 1u64\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if roman_to_int(\"MCMXCIV\") == 1994u64 { 0u8 } else { 1u8 }\n}\n\ntest \"roman_to_int handles subtractive pairs\" {\n    assert roman_to_int(\"IV\") == 4u64\n    assert roman_to_int(\"IX\") == 9u64\n    assert roman_to_int(\"XL\") == 40u64\n    assert roman_to_int(\"CM\") == 900u64\n}\n\ntest \"roman_to_int handles larger numerals\" {\n    assert roman_to_int(\"I\") == 1u64\n    assert roman_to_int(\"XIV\") == 14u64\n    assert roman_to_int(\"MCMXCIV\") == 1994u64\n    assert roman_to_int(\"MMMCMXCIX\") == 3999u64\n}\n"
+}

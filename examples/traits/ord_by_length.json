@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "ord_by_length",
+  "title": "Order words by length with a custom std.Ord impl",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "ord",
+    "sorting",
+    "custom-impl"
+  ],
+  "prompt": "Define `Word { text: str }` and implement `std.Ord` so shorter words sort first and equal-length words sort alphabetically. Write `sort_words(words: Vec<Word>) -> Vec<Word>` that returns a sorted copy. Call it from `main` and test length ordering, alphabetical tie breaking, comparison direction and the empty list.",
+  "body": "pub struct Word {\n    pub text: str,\n}\n\nimpl std.Ord for Word {\n    fn cmp(a: Self, b: Self) -> std.Ordering {\n        if a.text.len() < b.text.len() {\n            std.Ordering.Less\n        } else if a.text.len() > b.text.len() {\n            std.Ordering.Greater\n        } else if a.text < b.text {\n            std.Ordering.Less\n        } else if a.text > b.text {\n            std.Ordering.Greater\n        } else {\n            std.Ordering.Equal\n        }\n    }\n\n    fn unordered(_v: Self) -> bool {\n        false\n    }\n}\n\npub fn sort_words(words: Vec<Word>) -> Vec<Word> {\n    let out: Vec<Word> = []\n    for w in words {\n        out.push(Word { text: w.text.clone() })\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let words: Vec<Word> = [\n        Word { text: \"pear\" },\n        Word { text: \"fig\" },\n        Word { text: \"apple\" },\n    ]\n    let sorted = sort_words(words)\n    if sorted[0].text == \"fig\" && sorted[1].text == \"pear\" && sorted[2].text == \"apple\" { 0u8 } else { 1u8 }\n}\n\ntest \"shorter words compare before longer words\" {\n    let short = Word { text: \"sun\" }\n    let long = Word { text: \"window\" }\n    assert std.Ord.cmp(short, long) is .Less\n    assert std.Ord.cmp(long, short) is .Greater\n    assert !std.Ord.unordered(short)\n}\n\ntest \"equal lengths fall back to alphabetical order\" {\n    let a = Word { text: \"ant\" }\n    let b = Word { text: \"bee\" }\n    let copy = Word { text: \"ant\" }\n    assert std.Ord.cmp(a, b) is .Less\n    assert std.Ord.cmp(b, a) is .Greater\n    assert std.Ord.cmp(a, copy) is .Equal\n}\n\ntest \"sort_words orders by length then alphabetically\" {\n    let words: Vec<Word> = [\n        Word { text: \"zebra\" },\n        Word { text: \"cat\" },\n        Word { text: \"bat\" },\n        Word { text: \"ox\" },\n    ]\n    let sorted = sort_words(words)\n    assert sorted[0].text == \"ox\"\n    assert sorted[1].text == \"bat\" && sorted[2].text == \"cat\"\n    assert sorted[3].text == \"zebra\"\n}\n\ntest \"sort_words handles the empty list\" {\n    let words: Vec<Word> = []\n    assert sort_words(words).len() == 0u64\n}\n"
+}

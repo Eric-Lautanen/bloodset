@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "uuid_classify",
+  "title": "Classify UUID text as nil, v7, other or invalid",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "uuid",
+    "parsing"
+  ],
+  "prompt": "Write `classify(raw: str) -> str` that parses a UUID with `std.Uuid.parse` and returns `\"nil\"` for the nil UUID, `\"v7\"` when `version()` is 7, `\"other\"` for any other valid version, and `\"invalid\"` on malformed input. Call it from `main` and test the nil id, generated v7 ids, a v4 id and bad text.",
+  "body": "pub fn classify(raw: str) -> str {\n    try {\n        let u = std.Uuid.parse(raw)?\n        if u.text() == std.Uuid.nil().text() {\n            return \"nil\"\n        }\n        if u.version() == 7u8 {\n            return \"v7\"\n        }\n        \"other\"\n    } catch {\n        std.Malformed { .. } => \"invalid\",\n    }\n}\n\npub fn main() -> u8 {\n    let v7 = std.Uuid.v7_from(1_700_000_000_000u64, 1u64, 2u64).text()\n    if classify(std.Uuid.nil().text()) == \"nil\" && classify(v7) == \"v7\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"the nil uuid is classified as nil\" {\n    assert classify(\"00000000-0000-0000-0000-000000000000\") == \"nil\"\n}\n\ntest \"generated ids are classified as v7\" {\n    let v7 = std.Uuid.v7_from(1_700_000_000_000u64, 1u64, 2u64).text()\n    assert classify(v7) == \"v7\"\n}\n\ntest \"other versions are valid but not v7\" {\n    assert classify(\"550e8400-e29b-41d4-a716-446655440000\") == \"other\"\n}\n\ntest \"malformed text is classified as invalid\" {\n    assert classify(\"not-a-uuid\") == \"invalid\"\n    assert classify(\"\") == \"invalid\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "meeting_room",
+  "title": "Meeting room booking state with mutating helpers",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "state"
+  ],
+  "prompt": "Define `Room { name: str, capacity: u64, occupied: bool }` with `book_room(mut r: Room, people: u64) -> bool` (fails when the room is taken, the group is empty, or it does not fit), `vacate_room(mut r: Room) -> bool`, and `room_status(r: Room) -> str` returning `name occupied` or `name free`. Call all three from `main` and test acceptance, capacity limits, double booking and vacating.",
+  "body": "pub struct Room {\n    pub name: str,\n    pub capacity: u64,\n    pub occupied: bool,\n}\n\npub fn book_room(mut r: Room, people: u64) -> bool {\n    if r.occupied || people == 0u64 || people > r.capacity {\n        return false\n    }\n    r.occupied = true\n    true\n}\n\npub fn vacate_room(mut r: Room) -> bool {\n    if !r.occupied {\n        return false\n    }\n    r.occupied = false\n    true\n}\n\npub fn room_status(r: Room) -> str {\n    if r.occupied {\n        \"${r.name} occupied\"\n    } else {\n        \"${r.name} free\"\n    }\n}\n\npub fn main() -> u8 {\n    let r = Room { name: \"Oak\", capacity: 8u64, occupied: false }\n    let first = book_room(mut r, 8u64)\n    let second = book_room(mut r, 1u64)\n    let label = room_status(r)\n    let freed = vacate_room(mut r)\n    if first && !second && label == \"Oak occupied\" && freed && room_status(r) == \"Oak free\" { 0u8 } else { 1u8 }\n}\n\ntest \"book_room accepts groups that fit\\n\" {\n    let r = Room { name: \"Pine\", capacity: 4u64, occupied: false }\n    assert book_room(mut r, 4u64)\n    assert r.occupied\n    assert room_status(r) == \"Pine occupied\"\n}\n\ntest \"book_room refuses empty, oversized and taken rooms\" {\n    let r = Room { name: \"Pine\", capacity: 4u64, occupied: false }\n    assert !book_room(mut r, 0u64)\n    assert !book_room(mut r, 5u64)\n    assert !r.occupied\n    assert book_room(mut r, 2u64)\n    assert !book_room(mut r, 2u64)\n    assert r.occupied\n}\n\ntest \"vacate_room frees a booked room once\" {\n    let r = Room { name: \"Pine\", capacity: 4u64, occupied: true }\n    assert vacate_room(mut r)\n    assert !r.occupied\n    assert !vacate_room(mut r)\n    assert room_status(r) == \"Pine free\"\n}\n"
+}

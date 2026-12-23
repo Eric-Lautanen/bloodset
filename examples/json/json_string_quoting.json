@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_string_quoting",
+  "title": "Quote and unquote JSON strings",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "strings",
+    "escaping"
+  ],
+  "prompt": "Write `quote(value: str) -> str` that encodes a string as a JSON string literal with `std.json.encode`, and `unquote(text: str) -> Option<str>` that decodes a JSON string literal with `std.json.decode<str>`, returning `None` on `std.json.Bad`. Call both from `main` and test escapes, quotes, newlines, empty strings and non-string input.",
+  "body": "pub fn quote(value: str) -> str {\n    std.json.encode(value)\n}\n\npub fn unquote(text: str) -> Option<str> {\n    try {\n        .Some(std.json.decode<str>(text)?)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let raw = \"hi \\\"there\\\"\"\n    if quote(raw) == \"\\\"hi \\\\\\\"there\\\\\\\"\\\"\" && unquote(quote(raw)) == .Some(raw) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"quoted strings round-trip through encode and decode\" {\n    assert unquote(quote(\"plain\")) == .Some(\"plain\")\n    assert unquote(quote(\"line1\\nline2\")) == .Some(\"line1\\nline2\")\n    assert unquote(quote(\"say \\\"ok\\\"\")) == .Some(\"say \\\"ok\\\"\")\n    assert unquote(quote(\"\")) == .Some(\"\")\n}\n\ntest \"quote wraps the text in double quotes\" {\n    assert quote(\"abc\") == \"\\\"abc\\\"\"\n    assert quote(\"a\\nb\").contains(\"\\\\n\")\n}\n\ntest \"non-string JSON values are rejected\" {\n    assert unquote(\"not quoted\") is .None\n    assert unquote(\"[]\") is .None\n    assert unquote(\"\\\"open\") is .None\n}\n"
+}

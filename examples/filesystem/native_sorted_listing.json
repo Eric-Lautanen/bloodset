@@ -1,0 +1,16 @@
+{
+  "category": "filesystem",
+  "slug": "native_sorted_listing",
+  "title": "List a real directory and sort entry names",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "native",
+    "tempdir",
+    "listing"
+  ],
+  "prompt": "Write tests that use a real `std.r#test.TempDir` under `provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc }`: create two files and a subdirectory, list directory entries with `std.sys.Fs.list(root)`, collect and sort their names, and verify the sorted names and a nested file's content. Use the native engine with an empty FFI manifest.",
+  "body": "pub fn main() -> u8 {\n    0\n}\n\ntest \"a real directory lists files and folders in sorted order\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_list\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        std.sys.write_text(std.path.join(root, \"b.txt\"), \"bb\")?\n        std.sys.write_text(std.path.join(root, \"a.txt\"), \"a\")?\n        std.sys.Fs.make_dir_all(std.path.join(root, \"sub\"))?\n        std.sys.write_text(std.path.join(std.path.join(root, \"sub\"), \"c.txt\"), \"ccc\")?\n        let names: Vec<str> = []\n        for e in std.sys.Fs.list(root)? {\n            names.push(e.name.clone())\n        }\n        names.sort()\n        assert names.len() == 3u64\n        assert names[0] == \"a.txt\" && names[1] == \"b.txt\" && names[2] == \"sub\"\n        assert std.sys.Fs.read_text(std.path.join(std.path.join(root, \"sub\"), \"c.txt\"))? == \"ccc\"\n    }\n}\n\ntest \"stat reports the byte length of each created file\" {\n    provide { std.sys.SystemFs, std.sys.SystemEnv, std.os.Libc } {\n        let dir = std.r#test.TempDir.with_prefix(\"blood_stat\")?\n        defer std.r#test.TempDir.close_quiet(move dir)\n        let root = std.r#test.TempDir.path(dir)\n        let path = std.path.join(root, \"size.txt\")\n        std.sys.write_text(path, \"12345\")?\n        assert std.sys.Fs.stat(path)?.len == 5u64\n    }\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi {}"
+}

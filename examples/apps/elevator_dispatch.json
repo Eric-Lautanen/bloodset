@@ -1,0 +1,9 @@
+{
+  "category": "apps",
+  "slug": "elevator_dispatch",
+  "title": "Elevator travel distance across a call queue",
+  "difficulty": "beginner",
+  "tags": ["apps", "simulation", "loops"],
+  "prompt": "Model `Elevator { floor, traveled }` and write `serve(mut e: Elevator, calls: Vec<u64>) -> u64` that visits each requested floor in order, adds the absolute floor distance to `e.traveled`, moves `e.floor` and returns the final floor. Call it from `main` and test upward, downward, repeated floors and an empty queue.",
+  "body": "@derive(Copy, Eq)\npub struct Elevator {\n    pub floor: u64,\n    pub traveled: u64,\n}\n\npub fn serve(mut e: Elevator, calls: Vec<u64>) -> u64 {\n    for target in calls {\n        if target > e.floor {\n            e.traveled += target - e.floor\n        } else {\n            e.traveled += e.floor - target\n        }\n        e.floor = target\n    }\n    e.floor\n}\n\npub fn main() -> u8 {\n    let e = Elevator { floor: 1u64, traveled: 0u64 }\n    let last = serve(mut e, [4u64, 2u64])\n    if last == 2u64 && e.traveled == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"serve walks the calls in order\" {\n    let e = Elevator { floor: 1u64, traveled: 0u64 }\n    assert serve(mut e, [4u64, 2u64, 2u64]) == 2u64\n    assert e.traveled == 5u64\n    assert e.floor == 2u64\n}\n\ntest \"an empty queue changes nothing\" {\n    let e = Elevator { floor: 7u64, traveled: 11u64 }\n    let none: Vec<u64> = []\n    assert serve(mut e, none) == 7u64\n    assert e.traveled == 11u64\n}\n\ntest \"traveled counts downward trips too\" {\n    let e = Elevator { floor: 10u64, traveled: 0u64 }\n    assert serve(mut e, [3u64, 1u64]) == 1u64\n    assert e.traveled == 9u64\n}\n"
+}

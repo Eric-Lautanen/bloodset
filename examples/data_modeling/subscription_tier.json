@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "subscription_tier",
+  "title": "Subscription tiers with pricing and seat lookup",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `enum Tier { Free, Pro, Team, Enterprise }` deriving `Copy, Eq` with `monthly_cents(t: Tier) -> u64`, `yearly_cents(t: Tier) -> u64`, `tier_name(t: Tier) -> str`, and `tier_for_seats(seats: u64) -> Tier` mapping up to 1 seat to Free, up to 10 to Pro, up to 50 to Team, and more to Enterprise. Call all four from `main` and test each tier and boundary.",
+  "body": "@derive(Copy, Eq)\npub enum Tier {\n    Free,\n    Pro,\n    Team,\n    Enterprise,\n}\n\npub fn monthly_cents(t: Tier) -> u64 {\n    match t {\n        .Free => 0u64,\n        .Pro => 1200u64,\n        .Team => 4900u64,\n        .Enterprise => 19900u64,\n    }\n}\n\npub fn yearly_cents(t: Tier) -> u64 {\n    monthly_cents(t) * 12u64\n}\n\npub fn tier_name(t: Tier) -> str {\n    match t {\n        .Free => \"free\",\n        .Pro => \"pro\",\n        .Team => \"team\",\n        .Enterprise => \"enterprise\",\n    }\n}\n\npub fn tier_for_seats(seats: u64) -> Tier {\n    if seats <= 1u64 {\n        .Free\n    } else if seats <= 10u64 {\n        .Pro\n    } else if seats <= 50u64 {\n        .Team\n    } else {\n        .Enterprise\n    }\n}\n\npub fn main() -> u8 {\n    if monthly_cents(.Pro) == 1200u64 && yearly_cents(.Team) == 58800u64 && tier_name(tier_for_seats(25u64)) == \"team\" { 0u8 } else { 1u8 }\n}\n\ntest \"monthly prices rise with each tier\" {\n    assert monthly_cents(.Free) == 0u64\n    assert monthly_cents(.Pro) == 1200u64\n    assert monthly_cents(.Team) == 4900u64\n    assert monthly_cents(.Enterprise) == 19900u64\n}\n\ntest \"yearly is twelve months and zero for free\" {\n    assert yearly_cents(.Free) == 0u64\n    assert yearly_cents(.Pro) == 14400u64\n    assert yearly_cents(.Enterprise) == 238800u64\n}\n\ntest \"tier_for_seats maps seat boundaries\" {\n    assert tier_for_seats(0u64) == .Free\n    assert tier_for_seats(1u64) == .Free\n    assert tier_for_seats(2u64) == .Pro\n    assert tier_for_seats(10u64) == .Pro\n    assert tier_for_seats(11u64) == .Team\n    assert tier_for_seats(50u64) == .Team\n    assert tier_for_seats(51u64) == .Enterprise\n}\n\ntest \"tier_name renders each variant\" {\n    assert tier_name(.Free) == \"free\"\n    assert tier_name(.Pro) == \"pro\"\n    assert tier_name(.Team) == \"team\"\n    assert tier_name(.Enterprise) == \"enterprise\"\n}\n"
+}

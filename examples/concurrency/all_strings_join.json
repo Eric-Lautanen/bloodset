@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "all_strings_join",
+  "title": "Join three string results from all arms",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "all",
+    "strings"
+  ],
+  "prompt": "Write `combine(a: str, b: str, c: str) -> str needs { std.tasks.Tasks }` that uses `all { ... }` to resolve three string expressions built from the parameters and joins the results with hyphens. Call it from `main` under `provide { std.tasks.Tasks.Deterministic }` and test normal and empty inputs.",
+  "body": "pub fn combine(a: str, b: str, c: str) -> str needs { std.tasks.Tasks } {\n    let (x, y, z) = all { \"${a}\", \"${b}\", \"${c}\" }\n    \"${x}-${y}-${z}\"\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        combine(\"red\", \"green\", \"blue\") == \"red-green-blue\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"combine joins three strings from all arms\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert combine(\"a\", \"b\", \"c\") == \"a-b-c\"\n        assert combine(\"\", \"mid\", \"\") == \"-mid-\"\n    }\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_has_key",
+  "title": "Check whether a TOML key exists",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "toml",
+    "config"
+  ],
+  "prompt": "Use `toml.parse` and the typed getters `get_str`, `get_int` and `get_bool` to write `has_key(text: str, key: str) -> Option<bool>` that reports whether a top-level key exists regardless of its type, returning `None` on invalid TOML. Call it from `main` and test string, integer and boolean keys, missing keys and invalid TOML.",
+  "body": "pub fn has_key(text: str, key: str) -> Option<bool> {\n    try {\n        let doc = toml.parse(text)?\n        let present = (doc.get_str(key) is .Some(_)) || (doc.get_int(key) is .Some(_)) || (doc.get_bool(key) is .Some(_))\n        Option.Some(present)\n    } catch {\n        toml.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"host = \\\"db\\\"\\nport = 5432\\n\"\n    if has_key(text, \"port\") == .Some(true) && has_key(text, \"missing\") == .Some(false) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"has_key finds keys of every scalar type\" {\n    let text = \"host = \\\"db\\\"\\nport = 5432\\ndebug = true\\n\"\n    assert has_key(text, \"host\") == .Some(true)\n    assert has_key(text, \"port\") == .Some(true)\n    assert has_key(text, \"debug\") == .Some(true)\n    assert has_key(text, \"missing\") == .Some(false)\n}\n\ntest \"empty documents have no keys\" {\n    assert has_key(\"\", \"host\") == .Some(false)\n}\n\ntest \"invalid TOML returns None\" {\n    assert has_key(\"port = \", \"port\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

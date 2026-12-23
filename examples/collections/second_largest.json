@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "second_largest",
+  "title": "Find the second largest distinct value",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "options"
+  ],
+  "prompt": "Write `second_largest(xs: Vec<u64>) -> Option<u64>` that returns the second largest distinct value, or `None` when there are fewer than two distinct values. Call it from `main` and test duplicates, one element and empty input.",
+  "body": "pub fn second_largest(xs: Vec<u64>) -> Option<u64> {\n    let best: Option<u64> = .None\n    let second: Option<u64> = .None\n    for x in xs {\n        match best {\n            .None => {\n                best = .Some(x)\n            },\n            .Some(b) => {\n                if x > b {\n                    second = .Some(b)\n                    best = .Some(x)\n                } else if x < b {\n                    match second {\n                        .None => {\n                            second = .Some(x)\n                        },\n                        .Some(s) => {\n                            if x > s {\n                                second = .Some(x)\n                            }\n                        },\n                    }\n                }\n            },\n        }\n    }\n    second\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [3, 1, 2]\n    if second_largest(xs) == .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"second_largest finds the runner-up\" {\n    let xs: Vec<u64> = [3, 1, 2]\n    assert second_largest(xs) == .Some(2u64)\n    let hs: Vec<u64> = [10, 40, 20, 30]\n    assert second_largest(hs) == .Some(30u64)\n}\n\ntest \"second_largest ignores duplicates of the maximum\" {\n    let xs: Vec<u64> = [5, 5, 4]\n    assert second_largest(xs) == .Some(4u64)\n    let same: Vec<u64> = [2, 2]\n    assert second_largest(same) is .None\n}\n\ntest \"second_largest returns none for short input\" {\n    let empty: Vec<u64> = []\n    assert second_largest(empty) is .None\n    let one: Vec<u64> = [7]\n    assert second_largest(one) is .None\n}\n"
+}

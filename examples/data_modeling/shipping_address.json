@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "shipping_address",
+  "title": "Format and compare shipping addresses",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "strings"
+  ],
+  "prompt": "Define `Address { street: str, city: str, postal: str }` with `one_line(a: Address) -> str` that formats it as `street, city postal` and `same_city(a: Address, b: Address) -> bool`. Call both from `main` and test formatting, matching cities and different cities.",
+  "body": "pub struct Address {\n    pub street: str,\n    pub city: str,\n    pub postal: str,\n}\n\npub fn one_line(a: Address) -> str {\n    \"${a.street}, ${a.city} ${a.postal}\"\n}\n\npub fn same_city(a: Address, b: Address) -> bool {\n    a.city == b.city\n}\n\npub fn main() -> u8 {\n    let home = Address { street: \"1 Main St\", city: \"Springfield\", postal: \"12345\" }\n    let work = Address { street: \"9 Oak Ave\", city: \"Springfield\", postal: \"54321\" }\n    let other = Address { street: \"2 Pine Rd\", city: \"Shelbyville\", postal: \"99999\" }\n    let related = same_city(home, work) && !same_city(home, other)\n    if related && one_line(home) == \"1 Main St, Springfield 12345\" { 0u8 } else { 1u8 }\n}\n\ntest \"one_line joins street, city and postal code\" {\n    let a = Address { street: \"77 Elm Blvd\", city: \"Riverdale\", postal: \"00501\" }\n    assert one_line(a) == \"77 Elm Blvd, Riverdale 00501\"\n}\n\ntest \"same_city compares only the city field\" {\n    let a = Address { street: \"1 Main St\", city: \"Springfield\", postal: \"12345\" }\n    let b = Address { street: \"9 Oak Ave\", city: \"Springfield\", postal: \"54321\" }\n    let c = Address { street: \"1 Main St\", city: \"Shelbyville\", postal: \"12345\" }\n    assert same_city(a, b)\n    assert !same_city(a, c)\n}\n"
+}

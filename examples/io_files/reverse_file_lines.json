@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "reverse_file_lines",
+  "title": "Reverse the order of lines in a file",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "memfs",
+    "lines"
+  ],
+  "prompt": "Write `reverse_lines(text: str) -> str` that returns the lines in opposite order, preserving a trailing newline, and `reverse_file(path: str) -> u64` that reads a MemFs file, rewrites it with reversed lines and returns the byte length of the new text. Call both from `main` and test single lines, several lines, empty text and a trailing newline.",
+  "body": "pub fn reverse_lines(text: str) -> str {\n    let has_tail = text.ends_with(\"\\n\")\n    let parts = text.split(\"\\n\")\n    let count = if has_tail { parts.len() - 1u64 } else { parts.len() }\n    let out: Vec<str> = []\n    let i = count\n    while i > 0u64 {\n        i -= 1u64\n        out.push(\"${parts[i]}\")\n    }\n    let joined = std.text.join(out, \"\\n\")\n    if has_tail && joined.len() > 0u64 { \"${joined}\\n\" } else { joined }\n}\n\npub fn reverse_file(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    let reversed = reverse_lines(text)\n    std.sys.write_text(path, reversed)?\n    reversed.len()\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/lines.txt\", \"a\\nb\\nc\")?\n            let _ = reverse_file(\"/lines.txt\")?\n            std.sys.Fs.read_text(\"/lines.txt\")? == \"c\\nb\\na\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"reverse_lines flips line order\" {\n    assert reverse_lines(\"one\\ntwo\\nthree\") == \"three\\ntwo\\none\"\n    assert reverse_lines(\"solo\") == \"solo\"\n    assert reverse_lines(\"\") == \"\"\n}\n\ntest \"reverse_lines preserves a trailing newline\" {\n    assert reverse_lines(\"a\\nb\\n\") == \"b\\na\\n\"\n    assert reverse_lines(\"a\\n\") == \"a\\n\"\n}\n\ntest \"reverse_file rewrites the file and returns its length\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/log.txt\", \"first\\nsecond\")?\n        let n = reverse_file(\"/log.txt\")?\n        assert n == 12u64\n        assert std.sys.Fs.read_text(\"/log.txt\")? == \"second\\nfirst\"\n    }\n}\n"
+}

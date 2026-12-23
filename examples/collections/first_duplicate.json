@@ -1,0 +1,14 @@
+{
+  "category": "collections",
+  "slug": "first_duplicate",
+  "title": "First repeated value in a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "map",
+    "options"
+  ],
+  "prompt": "Write `first_duplicate(xs: Vec<u64>) -> Option<u64>` that returns the first value seen twice while scanning left to right. Use a `Map<u64, bool>` of seen values. Call it from `main` and test repeats, unique input and empty input.",
+  "body": "pub fn first_duplicate(xs: Vec<u64>) -> Option<u64> {\n    let seen: Map<u64, bool> = Map.new()\n    for x in xs {\n        if (seen.lookup(x) ?? false) {\n            return .Some(x)\n        }\n        seen.insert(x, true)\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 2, 1]\n    if first_duplicate(xs) == .Some(2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"first_duplicate returns the earliest repeat\" {\n    let xs: Vec<u64> = [1, 2, 3, 2, 1]\n    assert first_duplicate(xs) == .Some(2u64)\n    let ys: Vec<u64> = [4, 4, 5, 5]\n    assert first_duplicate(ys) == .Some(4u64)\n}\n\ntest \"first_duplicate returns none without repeats\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert first_duplicate(xs) is .None\n    let empty: Vec<u64> = []\n    assert first_duplicate(empty) is .None\n}\n"
+}

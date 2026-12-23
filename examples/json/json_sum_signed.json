@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_sum_signed",
+  "title": "Sum a JSON array of signed integers",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "decode",
+    "numbers"
+  ],
+  "prompt": "Write `sum_signed(text: str) -> Option<i64>` that decodes a JSON array of signed integers with `std.json.decode<Vec<i64>>` and returns their sum, or `None` on `std.json.Bad`. Call it from `main` and test negative values, mixed signs, an empty array, fractional numbers and malformed input.",
+  "body": "pub fn sum_signed(text: str) -> Option<i64> {\n    try {\n        let nums: Vec<i64> = std.json.decode<Vec<i64>>(text)?\n        let total = 0i64\n        for n in nums {\n            total += n\n        }\n        .Some(total)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    if sum_signed(\"[-3,5,-2]\") == .Some(0i64) { 0u8 } else { 1u8 }\n}\n\ntest \"sum_signed adds negative and positive numbers\" {\n    assert sum_signed(\"[-3,5,-2]\") == .Some(0i64)\n    assert sum_signed(\"[10,-4]\") == .Some(6i64)\n    assert sum_signed(\"[-7,-8]\") == .Some(-15i64)\n}\n\ntest \"empty arrays sum to zero\" {\n    assert sum_signed(\"[]\") == .Some(0i64)\n}\n\ntest \"non-integers and malformed JSON return None\" {\n    assert sum_signed(\"[1.5,2]\") is .None\n    assert sum_signed(\"[1,\\\"2\\\"]\") is .None\n    assert sum_signed(\"not json\") is .None\n}\n"
+}

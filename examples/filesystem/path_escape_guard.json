@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "path_escape_guard",
+  "title": "Detect relative paths that escape their base directory",
+  "difficulty": "intermediate",
+  "tags": [
+    "filesystem",
+    "paths",
+    "security"
+  ],
+  "prompt": "Write `escapes_root(p: str) -> bool` for `/`-separated relative paths that tracks nesting depth and returns true when a `..` segment would climb above the base. Ignore empty segments and `.` segments. Call it from `main` and test safe paths, paths that climb out and paths that climb back inside.",
+  "body": "pub fn escapes_root(p: str) -> bool {\n    let depth: i64 = 0\n    for seg in p.split(\"/\") {\n        if seg == \"..\" {\n            depth -= 1\n            if depth < 0 {\n                return true\n            }\n        } else if seg.len() > 0u64 && seg != \".\" {\n            depth += 1\n        }\n    }\n    false\n}\n\npub fn main() -> u8 {\n    if !escapes_root(\"a/b\") && escapes_root(\"../a\") && !escapes_root(\"a/../b\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"escapes_root rejects paths that climb above the base\" {\n    assert escapes_root(\"..\")\n    assert escapes_root(\"../secret.txt\")\n    assert escapes_root(\"a/../../b\")\n}\n\ntest \"escapes_root allows paths that stay inside the base\" {\n    assert !escapes_root(\"\")\n    assert !escapes_root(\".\")\n    assert !escapes_root(\"a/b/c\")\n    assert !escapes_root(\"a/../b\")\n    assert !escapes_root(\"a/..\")\n}\n\ntest \"repeated and trailing segments do not cause false alarms\" {\n    assert !escapes_root(\"a//b/./c\")\n    assert escapes_root(\"a/../../..\")\n}\n"
+}

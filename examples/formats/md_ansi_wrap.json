@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_ansi_wrap",
+  "title": "Render Markdown for a narrow terminal",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "terminal"
+  ],
+  "prompt": "Use the `md` package's `md.to_ansi(text, width)` to write `terminal_page(markdown: str, width: u64) -> str` that renders Markdown for a fixed terminal column width. Call it from `main` and test that headings and emphasized words stay readable, long paragraphs wrap onto multiple lines, and empty input returns an empty string.",
+  "body": "pub fn terminal_page(markdown: str, width: u64) -> str {\n    md.to_ansi(markdown, width)\n}\n\npub fn main() -> u8 {\n    let out = terminal_page(\"**Ready** to ship\", 40u64)\n    if out.contains(\"Ready\") && out.contains(\"ship\") { 0u8 } else { 1u8 }\n}\n\ntest \"narrow widths wrap long paragraphs\" {\n    let out = terminal_page(\"alpha beta gamma delta epsilon\", 10u64)\n    assert out.contains(\"alpha\")\n    assert out.contains(\"epsilon\")\n    assert out.contains(\"\\n\")\n}\n\ntest \"headings and emphasis keep their words\" {\n    let out = terminal_page(\"# Title\\n\\nSome **bold** words\", 50u64)\n    assert out.contains(\"Title\")\n    assert out.contains(\"bold\")\n    assert out.contains(\"words\")\n}\n\ntest \"empty markdown renders to empty text\" {\n    assert terminal_page(\"\", 40u64) == \"\"\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

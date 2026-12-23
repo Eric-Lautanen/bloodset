@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_join_array_doc",
+  "title": "Join a JSON string array with the Doc DOM",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "dom",
+    "arrays"
+  ],
+  "prompt": "Use `std.json.Doc.parse`, `doc.root()`, `root.len()`, `root.at(i)` and `value.as_str()` to write `join_strings(text: str) -> Option<str>` that joins every string in a root JSON array with commas. Return `None` for malformed JSON, missing indexes or non-string elements. Call it from `main` and test arrays, empty arrays and invalid elements.",
+  "body": "pub fn join_strings(text: str) -> Option<str> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        let out = \"\"\n        let i = 0u64\n        while i < root.len() {\n            let part = root.at(i)?.as_str()?\n            if i > 0u64 {\n                out.push(\",\")\n            }\n            out.push(part)\n            i += 1u64\n        }\n        .Some(out)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    if join_strings(\"[\\\"a\\\",\\\"b\\\",\\\"c\\\"]\") == .Some(\"a,b,c\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"join_strings joins every element with commas\" {\n    assert join_strings(\"[\\\"alpha\\\",\\\"beta\\\"]\") == .Some(\"alpha,beta\")\n    assert join_strings(\"[\\\"solo\\\"]\") == .Some(\"solo\")\n}\n\ntest \"empty arrays join to an empty string\" {\n    assert join_strings(\"[]\") == .Some(\"\")\n}\n\ntest \"non-string elements and malformed JSON return None\" {\n    assert join_strings(\"[\\\"a\\\",2]\") is .None\n    assert join_strings(\"[null]\") is .None\n    assert join_strings(\"not json\") is .None\n}\n"
+}

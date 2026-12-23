@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_first_some",
+  "title": "Find the first present value in a list of options",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "option",
+    "vec"
+  ],
+  "prompt": "Write `first_some<T: std.Clone>(xs: Vec<Option<T>>) -> Option<T>` that returns the first `Some` value in order, or `None` when every entry is empty. Call it from `main` with numbers and test empty lists, all-None lists, and a single Some that comes late.",
+  "body": "pub fn first_some<T: std.Clone>(xs: Vec<Option<T>>) -> Option<T> {\n    for item in xs {\n        if item is .Some(v) {\n            return .Some(v.clone())\n        }\n    }\n    Option.None\n}\n\npub fn main() -> u8 {\n    let xs: Vec<Option<u64>> = [.None, .Some(4u64), .Some(9u64)]\n    if first_some(xs) == .Some(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"first_some skips empty entries until the first value\" {\n    let xs: Vec<Option<u64>> = [.None, .None, .Some(7u64), .Some(8u64)]\n    assert first_some(xs) == .Some(7u64)\n}\n\ntest \"first_some handles empty and all-empty lists\" {\n    let empty: Vec<Option<u64>> = []\n    assert first_some(empty) is .None\n    let none: Vec<Option<u64>> = [.None, .None]\n    assert first_some(none) is .None\n}\n\ntest \"first_some returns the leading value when present\" {\n    let xs: Vec<Option<u64>> = [.Some(1u64), .Some(2u64)]\n    assert first_some(xs) == .Some(1u64)\n}\n"
+}

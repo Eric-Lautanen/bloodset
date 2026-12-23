@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "digit_root",
+  "title": "Repeated digit sum (digital root)",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "numbers"
+  ],
+  "prompt": "Write `digit_root(n: u64) -> u64` that repeatedly sums the decimal digits of `n` until one digit remains. Call it from `main` and test single digits, multi-step reductions and `0`.",
+  "body": "pub fn digit_root(n: u64) -> u64 {\n    let x = n\n    while x >= 10u64 {\n        let sum = 0u64\n        let rest = x\n        while rest > 0u64 {\n            sum += rest % 10u64\n            rest /= 10u64\n        }\n        x = sum\n    }\n    x\n}\n\npub fn main() -> u8 {\n    if digit_root(9875) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"digit_root reduces to one digit\" {\n    assert digit_root(9875) == 2u64\n    assert digit_root(999) == 9u64\n    assert digit_root(10) == 1u64\n}\n\ntest \"digit_root keeps single digits unchanged\" {\n    assert digit_root(0) == 0u64\n    assert digit_root(7) == 7u64\n}\n"
+}

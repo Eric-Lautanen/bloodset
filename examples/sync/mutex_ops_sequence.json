@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_ops_sequence",
+  "title": "Apply a sequence of add and multiply steps under a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "enums"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) enum Step { Add(u64), Mul(u64) }` and `apply_steps(m: Mutex<u64>, steps: Vec<Step>)` that updates the locked value one step at a time using a `match` inside `m.with`. Call it from `main` with `Mutex.into_inner` and test step order, reversed order and an empty list.",
+  "body": "@derive(Copy, Eq)\npub enum Step {\n    Add(u64),\n    Mul(u64),\n}\n\npub fn apply_steps(m: Mutex<u64>, steps: Vec<Step>) {\n    for step in steps {\n        m.with { mut n => {\n            match step {\n                .Add(v) => n += v,\n                .Mul(v) => n = n * v,\n            }\n        } }\n    }\n}\n\npub fn main() -> u8 {\n    let m = Mutex.new(2u64)\n    let steps: Vec<Step> = [.Add(3u64), .Mul(4u64)]\n    apply_steps(m, steps)\n    let out = Mutex.into_inner(move m)\n    if out == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"steps run in order under the lock\" {\n    let m = Mutex.new(2u64)\n    let steps: Vec<Step> = [.Add(3u64), .Mul(4u64)]\n    apply_steps(m, steps)\n    assert Mutex.into_inner(move m) == 20u64\n}\n\ntest \"reversed order and empty lists behave\" {\n    let m = Mutex.new(2u64)\n    let steps: Vec<Step> = [.Mul(4u64), .Add(3u64)]\n    apply_steps(m, steps)\n    assert Mutex.into_inner(move m) == 11u64\n    let empty = Mutex.new(9u64)\n    let none: Vec<Step> = []\n    apply_steps(empty, none)\n    assert Mutex.into_inner(move empty) == 9u64\n}\n"
+}

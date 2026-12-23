@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_redact_digits",
+  "title": "Redact digit runs with regex spans",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "redaction"
+  ],
+  "prompt": "Using `pkg/regex`, write `compile(pattern: str) -> Option<regex.Matcher>`, and `redact(m: regex.Matcher, hay: str) -> str` that replaces every match span with the same number of `#` characters while keeping all other text. Call both from `main` and test phone-like numbers, text without matches, matches at the start and repeated matches.",
+  "body": "pub fn compile(pattern: str) -> Option<regex.Matcher> {\n    try {\n        Option.Some(regex.Matcher.compile(pattern, regex.CompileOptions {})?)\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn redact(m: regex.Matcher, hay: str) -> str {\n    let out = \"\"\n    let pos = 0u64\n    while pos < hay.len() {\n        let rest = hay[pos..hay.len()]\n        match regex.find(m, rest) {\n            .Some(span) => {\n                let lo = pos + span.lo\n                let hi = pos + span.hi\n                if hi <= pos {\n                    pos += 1u64\n                    continue\n                }\n                out.push(hay[pos..lo].clone())\n                let i = lo\n                while i < hi {\n                    out.push(\"#\")\n                    i += 1u64\n                }\n                pos = hi\n            },\n            .None => break,\n        }\n    }\n    if pos < hay.len() {\n        out.push(hay[pos..hay.len()].clone())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let m = match compile(\"[0-9]+\") {\n        .Some(m) => m,\n        .None => return 2u8,\n    }\n    let masked = redact(m, \"call 555-123\")\n    if masked == \"call ###-###\" { 0u8 } else { 1u8 }\n}\n\ntest \"digit runs are replaced with matching hashes\" {\n    match compile(\"[0-9]+\") {\n        .Some(m) => {\n            assert redact(m, \"call 555-123\") == \"call ###-###\"\n            assert redact(m, \"42 items\") == \"## items\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"text without matches is unchanged\" {\n    match compile(\"[0-9]+\") {\n        .Some(m) => {\n            assert redact(m, \"no digits here\") == \"no digits here\"\n            assert redact(m, \"\") == \"\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"adjacent and trailing matches are all redacted\" {\n    match compile(\"[0-9]+\") {\n        .Some(m) => {\n            assert redact(m, \"1 22 333\") == \"# ## ###\"\n            assert redact(m, \"x9\") == \"x#\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"bad patterns are refused\" {\n    assert compile(\"[\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

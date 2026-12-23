@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "timeout_returns_value",
+  "title": "Return a value or a timeout message",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "timeout"
+  ],
+  "prompt": "Write `fetch_or_default(delay_ms: i64, deadline_ms: i64) -> str needs { std.tasks.Tasks }` that runs `std.tasks.sleep` inside `with_timeout(std.time.millis(deadline_ms))`, returns `\"ready\"` when the sleep finishes, and catches `Timeout` and `Cancelled` to return `\"timed out\"` and `\"cancelled\"`. Call it from `main` and test fast and slow work under `std.tasks.Tasks.Deterministic`.",
+  "body": "pub fn fetch_or_default(delay_ms: i64, deadline_ms: i64) -> str needs { std.tasks.Tasks } {\n    try {\n        let value: str = with_timeout(std.time.millis(deadline_ms)) {\n            std.tasks.sleep(std.time.millis(delay_ms))?\n            \"ready\"\n        }\n        value\n    } catch {\n        std.tasks.Timeout {} => \"timed out\",\n        std.tasks.Cancelled {} => \"cancelled\",\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        fetch_or_default(0i64, 100i64) == \"ready\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"work within the deadline returns its value\" {\n    let out: str = provide { std.tasks.Tasks.Deterministic } {\n        fetch_or_default(0i64, 500i64)\n    }\n    assert out == \"ready\"\n}\n\ntest \"work past the deadline returns the timeout text\" {\n    let out: str = provide { std.tasks.Tasks.Deterministic } {\n        fetch_or_default(200i64, 20i64)\n    }\n    assert out == \"timed out\"\n}\n"
+}

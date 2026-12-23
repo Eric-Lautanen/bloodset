@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "parse_bool_word",
+  "title": "Parse yes/no words with a failure payload",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "parsing",
+    "booleans"
+  ],
+  "prompt": "Define `enum BoolFail { Unknown { text: str } }`. Write `parse_bool(text: str) -> bool fails { BoolFail }` that accepts `true`, `yes`, `on` and `1` as true, `false`, `no`, `off` and `0` as false, ignoring surrounding spaces, and fails with the trimmed input otherwise. Write `bool_or(text: str, fallback: bool) -> bool` that recovers. Call both from `main` and test all words, spaces, unknown input and the failure payload.",
+  "body": "pub enum BoolFail {\n    Unknown { text: str },\n}\n\npub fn parse_bool(text: str) -> bool fails { BoolFail } {\n    let word = text.trim()\n    if word == \"true\" || word == \"yes\" || word == \"on\" || word == \"1\" {\n        return true\n    }\n    if word == \"false\" || word == \"no\" || word == \"off\" || word == \"0\" {\n        return false\n    }\n    fail BoolFail.Unknown { text: word.clone() }\n}\n\npub fn bool_or(text: str, fallback: bool) -> bool {\n    try {\n        parse_bool(text)?\n    } catch {\n        BoolFail.Unknown { .. } => fallback,\n    }\n}\n\npub fn main() -> u8 {\n    let a = try {\n        parse_bool(\" yes \")?\n    } catch {\n        BoolFail.Unknown { .. } => false,\n    }\n    if a && !bool_or(\"off\", true) && bool_or(\"maybe\", true) { 0u8 } else { 1u8 }\n}\n\ntest \"parse_bool accepts truthy words\" {\n    assert parse_bool(\"true\")?\n    assert parse_bool(\" yes \")?\n    assert parse_bool(\" on \")?\n    assert parse_bool(\"1\")?\n}\n\ntest \"parse_bool accepts falsy words\" {\n    assert !parse_bool(\"false\")?\n    assert !parse_bool(\"no\")?\n    assert !parse_bool(\" off\")?\n    assert !parse_bool(\"0\")?\n}\n\ntest \"parse_bool reports the trimmed unknown word\" {\n    let seen = try {\n        parse_bool(\"  perhaps  \")?\n        \"parsed\"\n    } catch {\n        BoolFail.Unknown { text } => text,\n    }\n    assert seen == \"perhaps\"\n}\n\ntest \"bool_or returns the fallback for unknown words\" {\n    assert bool_or(\"on\", false)\n    assert !bool_or(\"nope\", false)\n    assert bool_or(\"nope\", true)\n}\n"
+}

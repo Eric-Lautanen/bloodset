@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "happy_number",
+  "title": "Happy number detection",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "numbers",
+    "loops"
+  ],
+  "prompt": "Write `is_happy(n: u64) -> bool` that repeatedly replaces `n` with the sum of the squares of its decimal digits and returns true if the process reaches 1, stopping after a bounded number of steps (or on 0). Use a `priv fn` for the digit-square sum. Call `is_happy` from `main` and test happy and unhappy numbers.",
+  "body": "priv fn square_digit_sum(n: u64) -> u64 {\n    let x = n\n    let sum = 0u64\n    while x > 0u64 {\n        let d = x % 10u64\n        sum += d * d\n        x /= 10u64\n    }\n    sum\n}\n\npub fn is_happy(n: u64) -> bool {\n    let x = n\n    let steps = 0u64\n    while x != 1u64 && x != 0u64 && steps < 100u64 {\n        x = square_digit_sum(x)\n        steps += 1u64\n    }\n    x == 1u64\n}\n\npub fn main() -> u8 {\n    if is_happy(19) { 0u8 } else { 1u8 }\n}\n\ntest \"happy numbers reach one\" {\n    assert is_happy(1)\n    assert is_happy(7)\n    assert is_happy(19)\n    assert is_happy(100)\n}\n\ntest \"unhappy numbers never reach one\" {\n    assert !is_happy(2)\n    assert !is_happy(4)\n    assert !is_happy(20)\n}\n"
+}

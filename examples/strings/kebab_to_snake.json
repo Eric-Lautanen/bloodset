@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "kebab_to_snake",
+  "title": "Convert kebab-case to snake_case",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "naming"
+  ],
+  "prompt": "Write `kebab_to_snake(s: str) -> str` that replaces every `-` byte with `_` using `std.bytes.Bytes`. Call it from `main` and test several words, already-snake input and the empty string.",
+  "body": "pub fn kebab_to_snake(s: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let len = s.len()\n    let i = 0u64\n    while i < len {\n        let b = s.byte(i)\n        out.push_byte(if b == '-' { '_' } else { b })\n        i += 1u64\n    }\n    out.to_str() ?? \"invalid\"\n}\n\npub fn main() -> u8 {\n    if kebab_to_snake(\"blood-set\") == \"blood_set\" { 0u8 } else { 1u8 }\n}\n\ntest \"kebab_to_snake replaces hyphens\" {\n    assert kebab_to_snake(\"hello-world\") == \"hello_world\"\n    assert kebab_to_snake(\"a-b-c\") == \"a_b_c\"\n}\n\ntest \"kebab_to_snake leaves other input alone\" {\n    assert kebab_to_snake(\"already_snake\") == \"already_snake\"\n    assert kebab_to_snake(\"\") == \"\"\n}\n"
+}

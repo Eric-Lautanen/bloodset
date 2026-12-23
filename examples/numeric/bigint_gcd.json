@@ -1,0 +1,9 @@
+{
+  "category": "numeric",
+  "slug": "bigint_gcd",
+  "title": "Greatest common divisor with BigInt",
+  "difficulty": "intermediate",
+  "tags": ["numeric", "bigint", "gcd"],
+  "prompt": "Write `bigint_gcd(a: std.bigint.BigInt, b: std.bigint.BigInt) -> std.bigint.BigInt` using Euclid's algorithm with `to_str()` zero checks and `div_rem`. Call it from `main` and test small pairs, a pair larger than `u64`, zero operands and equal operands.",
+  "body": "pub fn bigint_gcd(a: std.bigint.BigInt, b: std.bigint.BigInt) -> std.bigint.BigInt {\n    let x = a.clone()\n    let y = b.clone()\n    while y.to_str() != \"0\" {\n        let pair = x.div_rem(y) ?? (std.bigint.BigInt.zero(), std.bigint.BigInt.zero())\n        let next = pair.1\n        x = y\n        y = next\n    }\n    x\n}\n\npub fn main() -> u8 {\n    let g = bigint_gcd(std.bigint.BigInt.from_u64(48u64), std.bigint.BigInt.from_u64(18u64))\n    if g.to_str() == \"6\" { 0u8 } else { 1u8 }\n}\n\ntest \"bigint_gcd finds common factors of small numbers\" {\n    let g = bigint_gcd(std.bigint.BigInt.from_u64(1071u64), std.bigint.BigInt.from_u64(462u64))\n    assert g.to_str() == \"21\"\n    let same = bigint_gcd(std.bigint.BigInt.from_u64(97u64), std.bigint.BigInt.from_u64(97u64))\n    assert same.to_str() == \"97\"\n}\n\ntest \"bigint_gcd works past u64\" {\n    let two = std.bigint.BigInt.from_u64(2u64)\n    let a = two.pow(80u32)\n    let b = std.bigint.BigInt.from_u64(3u64).mul(two.pow(50u32))\n    let g = bigint_gcd(a, b)\n    assert g.to_str() == \"1125899906842624\"\n}\n\ntest \"zero operands return the other value\" {\n    let a = std.bigint.BigInt.from_u64(42u64)\n    let zero = std.bigint.BigInt.zero()\n    assert bigint_gcd(a, zero).to_str() == \"42\"\n    assert bigint_gcd(zero, std.bigint.BigInt.from_u64(42u64)).to_str() == \"42\"\n    assert bigint_gcd(zero, std.bigint.BigInt.zero()).to_str() == \"0\"\n}\n"
+}

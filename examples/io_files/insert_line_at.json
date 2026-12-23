@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "insert_line_at",
+  "title": "Insert a line at a given line index",
+  "difficulty": "intermediate",
+  "tags": [
+    "io_files",
+    "strings",
+    "lines"
+  ],
+  "prompt": "Write `insert_line_at(text: str, at: u64, line: str) -> str` that inserts `line` before line index `at` (0-based) and appends it when `at` is at or past the last line. Keep a trailing newline when the input has one, and return `line` plus a newline for empty text. Call it from `main` and test the start, middle, end, empty text and a trailing newline.",
+  "body": "pub fn insert_line_at(text: str, at: u64, line: str) -> str {\n    if text.len() == 0u64 {\n        return \"${line}\\n\"\n    }\n    let has_tail = text.ends_with(\"\\n\")\n    let parts = text.split(\"\\n\")\n    let count = if has_tail { parts.len() - 1u64 } else { parts.len() }\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < count {\n        if i == at {\n            out.push(\"${line}\")\n        }\n        out.push(\"${parts[i]}\")\n        i += 1u64\n    }\n    if at >= count {\n        out.push(\"${line}\")\n    }\n    let joined = std.text.join(out, \"\\n\")\n    if has_tail { \"${joined}\\n\" } else { joined }\n}\n\npub fn main() -> u8 {\n    let middle = insert_line_at(\"a\\nb\", 1u64, \"x\")\n    let start = insert_line_at(\"a\\nb\", 0u64, \"x\")\n    let end = insert_line_at(\"a\\nb\", 2u64, \"x\")\n    if middle == \"a\\nx\\nb\" && start == \"x\\na\\nb\" && end == \"a\\nb\\nx\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"insert_line_at places a line at the start, middle and end\" {\n    assert insert_line_at(\"a\\nb\\nc\", 0u64, \"top\") == \"top\\na\\nb\\nc\"\n    assert insert_line_at(\"a\\nb\\nc\", 1u64, \"mid\") == \"a\\nmid\\nb\\nc\"\n    assert insert_line_at(\"a\\nb\\nc\", 3u64, \"end\") == \"a\\nb\\nc\\nend\"\n}\n\ntest \"an index past the last line appends\" {\n    assert insert_line_at(\"a\", 9u64, \"tail\") == \"a\\ntail\"\n}\n\ntest \"insert_line_at handles empty and trailing newline text\" {\n    assert insert_line_at(\"\", 0u64, \"only\") == \"only\\n\"\n    assert insert_line_at(\"a\\n\", 1u64, \"b\") == \"a\\nb\\n\"\n}\n"
+}

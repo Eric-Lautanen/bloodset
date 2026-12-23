@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_enumerate",
+  "title": "Generic enumerate with indices",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "pairs"
+  ],
+  "prompt": "Write `enumerate<T: std.Clone>(xs: Vec<T>) -> Vec<(u64, T)>` that pairs each element with its zero-based index, preserving order. Call it from `main` on numbers and strings and test empty, single-element and multi-element inputs.",
+  "body": "pub fn enumerate<T: std.Clone>(xs: Vec<T>) -> Vec<(u64, T)> {\n    let out: Vec<(u64, T)> = []\n    let i = 0u64\n    while i < xs.len() {\n        out.push((i, xs[i].clone()))\n        i += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [40u64, 50u64, 60u64]\n    let indexed = enumerate(xs)\n    if indexed.len() == 3u64 && indexed[2].0 == 2u64 && indexed[2].1 == 60u64 { 0u8 } else { 1u8 }\n}\n\ntest \"enumerate pairs elements with increasing indices\" {\n    let xs: Vec<u64> = [7u64, 8u64, 9u64]\n    let indexed = enumerate(xs)\n    assert indexed.len() == 3u64\n    assert indexed[0].0 == 0u64 && indexed[0].1 == 7u64\n    assert indexed[1].0 == 1u64 && indexed[1].1 == 8u64\n    assert indexed[2].0 == 2u64 && indexed[2].1 == 9u64\n}\n\ntest \"enumerate handles empty and singleton lists\" {\n    let empty: Vec<u64> = []\n    assert enumerate(empty).len() == 0u64\n    let one: Vec<str> = [\"solo\"]\n    let indexed = enumerate(one)\n    assert indexed.len() == 1u64\n    assert indexed[0].0 == 0u64 && indexed[0].1 == \"solo\"\n}\n\ntest \"enumerate clones string elements\" {\n    let words: Vec<str> = [\"alpha\", \"beta\"]\n    let indexed = enumerate(words)\n    assert indexed[0].1 == \"alpha\"\n    assert indexed[1].1 == \"beta\"\n}\n"
+}

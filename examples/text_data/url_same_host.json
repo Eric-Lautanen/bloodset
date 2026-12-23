@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_same_host",
+  "title": "Compare URL hosts ignoring scheme and port",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "url",
+    "comparison"
+  ],
+  "prompt": "Use `std.url.parse` to write `same_host(a: str, b: str) -> Option<bool>` that reports whether two URLs have the same host, ignoring scheme, port, path and query. Return `None` when either URL is malformed. Call it from `main` and test case-insensitive hosts, different ports, different hosts and invalid input.",
+  "body": "pub fn same_host(a: str, b: str) -> Option<bool> {\n    try {\n        let ua = std.url.parse(a)?\n        let ub = std.url.parse(b)?\n        Option.Some(ua.host == ub.host)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let same = same_host(\"https://Example.com/a\", \"http://example.com:8080/b\")\n    if same == .Some(true) { 0u8 } else { 1u8 }\n}\n\ntest \"scheme, port and path do not affect host equality\" {\n    assert same_host(\"https://example.com/a\", \"http://example.com:8080/b\") == .Some(true)\n    assert same_host(\"https://EXAMPLE.COM\", \"https://example.com/path?q=1\") == .Some(true)\n}\n\ntest \"different hosts compare false\" {\n    assert same_host(\"https://example.com\", \"https://example.org\") == .Some(false)\n    assert same_host(\"https://a.example.com\", \"https://b.example.com\") == .Some(false)\n}\n\ntest \"malformed URLs return None\" {\n    assert same_host(\"not a url\", \"https://example.com\") is .None\n    assert same_host(\"https://example.com\", \"http://exa mple.com\") is .None\n}\n"
+}

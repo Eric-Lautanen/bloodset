@@ -1,0 +1,9 @@
+{
+  "category": "encoding",
+  "slug": "crc32c_table",
+  "title": "CRC-32C checksum with a lookup table",
+  "difficulty": "intermediate",
+  "tags": ["encoding", "checksum", "crc"],
+  "prompt": "Implement CRC-32C (Castagnoli, reflected polynomial `0x82F63B78`) without library helpers: build the 256-entry table, write `crc32c(data: [u8]) -> u32` that starts from `0xFFFFFFFF`, folds each byte through the table, and returns the final XOR with `0xFFFFFFFF`. Call it from `main` and test the empty input, the check value of `\"123456789\"` (`0xE3069283`) and a second input.",
+  "body": "priv fn table() -> Vec<u32> {\n    let t: Vec<u32> = []\n    let i = 0u32\n    while i < 256u32 {\n        let c = i\n        let k = 0u32\n        while k < 8u32 {\n            if (c & 1u32) != 0u32 {\n                c = (c >> 1u32) ^ 0x82F63B78u32\n            } else {\n                c >>= 1u32\n            }\n            k += 1u32\n        }\n        t.push(c)\n        i += 1u32\n    }\n    t\n}\n\npub fn crc32c(data: [u8]) -> u32 {\n    let t = table()\n    let crc = 0xFFFFFFFFu32\n    for b in data {\n        let idx = (crc ^ b.to_u32()) & 0xFFu32\n        crc = (crc >> 8u32) ^ t[idx.to_u64()]\n    }\n    crc ^ 0xFFFFFFFFu32\n}\n\npub fn main() -> u8 {\n    if crc32c(\"123456789\") == 0xE3069283u32 { 0u8 } else { 1u8 }\n}\n\ntest \"crc32c matches the standard check value\" {\n    assert crc32c(\"123456789\") == 0xE3069283u32\n}\n\ntest \"crc32c handles empty and binary input\" {\n    assert crc32c(\"\") == 0u32\n    let zero: Vec<u8> = [0u8]\n    assert crc32c(zero.view_of()) != 0u32\n    let a = crc32c(\"hello\")\n    let b = crc32c(\"hellp\")\n    assert a != b\n}\n"
+}

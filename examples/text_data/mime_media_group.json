@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "mime_media_group",
+  "title": "Group media types by their top-level kind",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "mime",
+    "files"
+  ],
+  "prompt": "Use `std.mime.from_path` to write `media_group(path: str) -> str` that returns `\"image\"`, `\"audio\"`, `\"video\"` or `\"text\"` for those media type families, and `\"other\"` for everything else including unknown extensions. Call it from `main` and test image, text, audio, generic binary and unknown files.",
+  "body": "pub fn media_group(path: str) -> str {\n    let media = std.mime.from_path(path) ?? \"application/octet-stream\"\n    let slash = media.find(\"/\") ?? 0u64\n    let group = media[0..slash]\n    if group == \"image\" || group == \"audio\" || group == \"video\" || group == \"text\" {\n        group.clone()\n    } else {\n        \"other\"\n    }\n}\n\npub fn main() -> u8 {\n    if media_group(\"photo.JPG\") == \"image\" && media_group(\"notes.md\") == \"text\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"known families map to their media group\" {\n    assert media_group(\"photo.JPG\") == \"image\"\n    assert media_group(\"icon.png\") == \"image\"\n    assert media_group(\"notes.md\") == \"text\"\n    assert media_group(\"readme.txt\") == \"text\"\n}\n\ntest \"binary and unknown files are grouped as other\" {\n    assert media_group(\"archive.unknownext\") == \"other\"\n    assert media_group(\"data.bin\") == \"other\"\n}\n"
+}

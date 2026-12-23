@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_pairs",
+  "title": "Multiply number pairs in parallel",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "par-map",
+    "pairs"
+  ],
+  "prompt": "Write `products(pairs: Vec<(u64, u64)>) -> Vec<u64> needs { std.tasks.Tasks }` that uses `std.tasks.par_map` to multiply each pair, and `sum_products(pairs) -> u64` that adds the products. Call both from `main` under `provide { std.tasks.Tasks.Deterministic }` and test order, zero factors and empty input.",
+  "body": "pub fn products(pairs: Vec<(u64, u64)>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(pairs, |p: (u64, u64)| -> u64 { p.0 * p.1 })\n}\n\npub fn sum_products(pairs: Vec<(u64, u64)>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for v in products(pairs) {\n        total += v\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(u64, u64)> = [(2, 3), (4, 5)]\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        sum_products(pairs) == 26u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"products keeps pair order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let pairs: Vec<(u64, u64)> = [(2, 3), (7, 1), (0, 9)]\n        let out = products(pairs)\n        assert out.len() == 3u64\n        assert out[0] == 6u64 && out[1] == 7u64 && out[2] == 0u64\n    }\n}\n\ntest \"empty pair list gives zero total\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<(u64, u64)> = []\n        assert products(none).len() == 0u64\n        let none2: Vec<(u64, u64)> = []\n        assert sum_products(none2) == 0u64\n    }\n}\n"
+}

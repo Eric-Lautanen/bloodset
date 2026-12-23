@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_apply_deltas",
+  "title": "Apply signed deltas behind a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "signed"
+  ],
+  "prompt": "Write `apply_deltas(m: Mutex<i64>, deltas: Vec<i64>)` that adds each signed value to the locked total with `m.with { mut n => n += d }`, and wire it from `main` with `Mutex.into_inner`. Test positive and negative deltas and an empty list.",
+  "body": "pub fn apply_deltas(m: Mutex<i64>, deltas: Vec<i64>) {\n    for d in deltas {\n        m.with { mut n => n += d }\n    }\n}\n\npub fn main() -> u8 {\n    let m = Mutex.new(10i64)\n    let deltas: Vec<i64> = [5i64, -3i64, -4i64]\n    apply_deltas(m, deltas)\n    let out = Mutex.into_inner(move m)\n    if out == 8i64 { 0u8 } else { 1u8 }\n}\n\ntest \"apply_deltas adds signed changes under the lock\" {\n    let m = Mutex.new(100i64)\n    let deltas: Vec<i64> = [-20i64, -30i64, 5i64]\n    apply_deltas(m, deltas)\n    assert Mutex.into_inner(move m) == 55i64\n}\n\ntest \"an empty delta list leaves the value unchanged\" {\n    let m = Mutex.new(7i64)\n    let none: Vec<i64> = []\n    apply_deltas(m, none)\n    assert Mutex.into_inner(move m) == 7i64\n}\n"
+}

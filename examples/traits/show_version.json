@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_version",
+  "title": "Format version numbers with a custom std.Show impl",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "versioning"
+  ],
+  "prompt": "Define `Version { major: u64, minor: u64, patch: u64 }` (deriving `Copy, Eq`) and implement `std.Show` to render `major.minor.patch`. Add `bump_patch(v: Version) -> Version`, `bump_minor(v: Version) -> Version` (resetting patch to zero), and `tag(v: Version) -> str` that prefixes `v` with `v`. Call all of them from `main` and test rendering and bumps.",
+  "body": "@derive(Copy, Eq)\npub struct Version {\n    pub major: u64,\n    pub minor: u64,\n    pub patch: u64,\n}\n\nimpl std.Show for Version {\n    fn show(x: Self, mut s: str) {\n        s.push_u64(x.major)\n        s.push(\".\")\n        s.push_u64(x.minor)\n        s.push(\".\")\n        s.push_u64(x.patch)\n    }\n}\n\npub fn bump_patch(v: Version) -> Version {\n    Version { major: v.major, minor: v.minor, patch: v.patch + 1u64 }\n}\n\npub fn bump_minor(v: Version) -> Version {\n    Version { major: v.major, minor: v.minor + 1u64, patch: 0u64 }\n}\n\npub fn tag(v: Version) -> str {\n    \"v${v}\"\n}\n\npub fn main() -> u8 {\n    let v = Version { major: 1u64, minor: 4u64, patch: 2u64 }\n    if tag(v) == \"v1.4.2\" && tag(bump_patch(v)) == \"v1.4.3\" && tag(bump_minor(v)) == \"v1.5.0\" { 0u8 } else { 1u8 }\n}\n\ntest \"custom Show prints dotted version fields\" {\n    assert std.text.show(Version { major: 2u64, minor: 0u64, patch: 1u64 }) == \"2.0.1\"\n    assert std.text.show(Version { major: 0u64, minor: 0u64, patch: 0u64 }) == \"0.0.0\"\n    assert std.text.show(Version { major: 10u64, minor: 20u64, patch: 30u64 }) == \"10.20.30\"\n}\n\ntest \"bump_patch increments only the patch field\" {\n    let v = Version { major: 1u64, minor: 2u64, patch: 9u64 }\n    let next = bump_patch(v)\n    assert next.major == 1u64 && next.minor == 2u64 && next.patch == 10u64\n}\n\ntest \"bump_minor increments minor and resets patch\" {\n    let v = Version { major: 3u64, minor: 7u64, patch: 4u64 }\n    let next = bump_minor(v)\n    assert next.major == 3u64 && next.minor == 8u64 && next.patch == 0u64\n    let first = bump_minor(Version { major: 0u64, minor: 0u64, patch: 0u64 })\n    assert first.minor == 1u64 && first.patch == 0u64\n}\n\ntest \"tag prefixes the rendered version\" {\n    assert tag(Version { major: 4u64, minor: 5u64, patch: 6u64 }) == \"v4.5.6\"\n}\n"
+}

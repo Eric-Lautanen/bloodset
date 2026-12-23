@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "armstrong_number",
+  "title": "Narcissistic (Armstrong) number check",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "numbers",
+    "digits"
+  ],
+  "prompt": "Write `is_armstrong(n: u64) -> bool` that returns true when `n` equals the sum of each digit raised to the number of digits. Use a `priv fn` for integer power. Call it from `main` and test three-digit Armstrong numbers and non-matches.",
+  "body": "priv fn pow_u64(base: u64, exp: u64) -> u64 {\n    let result = 1u64\n    let i = 0u64\n    while i < exp {\n        result *= base\n        i += 1u64\n    }\n    result\n}\n\npub fn is_armstrong(n: u64) -> bool {\n    let digits = 0u64\n    let t = n\n    while t > 0u64 {\n        digits += 1u64\n        t /= 10u64\n    }\n    let sum = 0u64\n    let x = n\n    while x > 0u64 {\n        let d = x % 10u64\n        sum += pow_u64(d, digits)\n        x /= 10u64\n    }\n    sum == n\n}\n\npub fn main() -> u8 {\n    if is_armstrong(153) { 0u8 } else { 1u8 }\n}\n\ntest \"armstrong numbers match their digit-power sum\" {\n    assert is_armstrong(153)\n    assert is_armstrong(370)\n    assert is_armstrong(371)\n    assert is_armstrong(407)\n}\n\ntest \"non-armstrong numbers are rejected\" {\n    assert !is_armstrong(100)\n    assert !is_armstrong(154)\n    assert !is_armstrong(9475)\n}\n"
+}

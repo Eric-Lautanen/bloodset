@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "remove_all_chars",
+  "title": "Remove every occurrence of a byte",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "filtering"
+  ],
+  "prompt": "Write `remove_all_chars(s: str, target: u8) -> str` that copies every byte of `s` except those equal to `target`. Call it from `main` and test removing a common letter, a missing byte and the empty string.",
+  "body": "pub fn remove_all_chars(s: str, target: u8) -> str {\n    let out = std.bytes.Bytes.new()\n    let len = s.len()\n    let i = 0u64\n    while i < len {\n        let b = s.byte(i)\n        if b != target {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"invalid\"\n}\n\npub fn main() -> u8 {\n    if remove_all_chars(\"banana\", 'a') == \"bnn\" { 0u8 } else { 1u8 }\n}\n\ntest \"remove_all_chars drops every matching byte\" {\n    assert remove_all_chars(\"banana\", 'a') == \"bnn\"\n    assert remove_all_chars(\"mississippi\", 's') == \"miiippi\"\n}\n\ntest \"remove_all_chars keeps text without the target\" {\n    assert remove_all_chars(\"abc\", 'z') == \"abc\"\n    assert remove_all_chars(\"\", 'a') == \"\"\n}\n"
+}

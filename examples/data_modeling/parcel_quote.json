@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "parcel_quote",
+  "title": "Parcel postage quote from an enum size and weight",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "structs"
+  ],
+  "prompt": "Define `enum Size { Small, Medium, Large }` and `struct Parcel { size: Size, weight_g: u64 }` (both deriving `Copy, Eq`). Write `base_cents(s: Size) -> u64` with 350, 550 and 900 cents and `postage_cents(p: Parcel) -> u64` that adds 25 cents per started 100 grams above 1000 grams. Call both from `main` and test base sizes, exact overage and rounding.",
+  "body": "@derive(Copy, Eq)\npub enum Size {\n    Small,\n    Medium,\n    Large,\n}\n\n@derive(Copy, Eq)\npub struct Parcel {\n    pub size: Size,\n    pub weight_g: u64,\n}\n\npub fn base_cents(s: Size) -> u64 {\n    match s {\n        .Small => 350u64,\n        .Medium => 550u64,\n        .Large => 900u64,\n    }\n}\n\npub fn postage_cents(p: Parcel) -> u64 {\n    let extra = if p.weight_g > 1000u64 {\n        let over = p.weight_g - 1000u64\n        ((over + 99u64) / 100u64) * 25u64\n    } else {\n        0u64\n    }\n    base_cents(p.size) + extra\n}\n\npub fn main() -> u8 {\n    let light = Parcel { size: .Small, weight_g: 400u64 }\n    let heavy = Parcel { size: .Large, weight_g: 1250u64 }\n    if postage_cents(light) == 350u64 && postage_cents(heavy) == 975u64 { 0u8 } else { 1u8 }\n}\n\ntest \"base_cents has one price per size\" {\n    assert base_cents(.Small) == 350u64\n    assert base_cents(.Medium) == 550u64\n    assert base_cents(.Large) == 900u64\n}\n\ntest \"weights up to one kilogram pay only the base price\" {\n    assert postage_cents(Parcel { size: .Medium, weight_g: 1u64 }) == 550u64\n    assert postage_cents(Parcel { size: .Medium, weight_g: 1000u64 }) == 550u64\n}\n\ntest \"each started hundred grams over one kilogram adds 25 cents\" {\n    assert postage_cents(Parcel { size: .Small, weight_g: 1001u64 }) == 375u64\n    assert postage_cents(Parcel { size: .Small, weight_g: 1100u64 }) == 375u64\n    assert postage_cents(Parcel { size: .Small, weight_g: 1101u64 }) == 400u64\n    assert postage_cents(Parcel { size: .Large, weight_g: 1500u64 }) == 1025u64\n}\n"
+}

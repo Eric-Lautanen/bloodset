@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "sum_of_squares",
+  "title": "Sum of squares with a while loop",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "functions"
+  ],
+  "prompt": "Write `sum_of_squares(n: u64) -> u64` that returns 1^2 + 2^2 + ... + n^2 with a while loop. Call it from `main` and test small inputs and zero.",
+  "body": "pub fn sum_of_squares(n: u64) -> u64 {\n    let total = 0u64\n    let i = 1u64\n    while i <= n {\n        total += i * i\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if sum_of_squares(4) == 30u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sum_of_squares adds squares up to n\" {\n    assert sum_of_squares(1) == 1u64\n    assert sum_of_squares(4) == 30u64\n    assert sum_of_squares(10) == 385u64\n}\n\ntest \"sum_of_squares of zero is zero\" {\n    assert sum_of_squares(0) == 0u64\n}\n"
+}

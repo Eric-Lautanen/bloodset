@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_path_segments",
+  "title": "Split URL paths into non-empty segments",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "url",
+    "paths"
+  ],
+  "prompt": "Use `std.url.parse` to write `path_segments(raw: str) -> Option<Vec<str>>` that returns the non-empty `/`-separated segments of the URL path, ignoring leading, trailing and repeated slashes. Return `None` for malformed URLs. Call it from `main` and test nested paths, the root path, trailing slashes and invalid input.",
+  "body": "pub fn path_segments(raw: str) -> Option<Vec<str>> {\n    try {\n        let u = std.url.parse(raw)?\n        let out: Vec<str> = []\n        for part in u.path.split(\"/\") {\n            if part.len() > 0u64 {\n                out.push(part.clone())\n            }\n        }\n        Option.Some(out)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let expected: Vec<str> = [\"api\", \"v1\", \"users\"]\n    if path_segments(\"https://example.com/api/v1/users\") == .Some(expected) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"path_segments splits nested paths in order\" {\n    match path_segments(\"https://example.com/api/v1/users\") {\n        .Some(segs) => {\n            assert segs.len() == 3u64\n            assert segs[0] == \"api\" && segs[1] == \"v1\" && segs[2] == \"users\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"root and trailing slashes produce no empty segments\" {\n    match path_segments(\"https://example.com/\") {\n        .Some(segs) => assert segs.len() == 0u64,\n        .None => assert false,\n    }\n    match path_segments(\"https://example.com//a//b/\") {\n        .Some(segs) => {\n            assert segs.len() == 2u64\n            assert segs[0] == \"a\" && segs[1] == \"b\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"malformed URLs return None\" {\n    assert path_segments(\"not a url\") is .None\n}\n"
+}

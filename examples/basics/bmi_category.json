@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "bmi_category",
+  "title": "BMI category with integer math",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "numbers"
+  ],
+  "prompt": "Write `bmi_category(weight_kg: u64, height_cm: u64) -> str` returning `\"underweight\"`, `\"normal\"`, `\"overweight\"`, `\"obese\"` or `\"invalid\"` for zero height. Use BMI times ten computed with integer division: `weight * 100000 / (height * height)`. Call it from `main` and test each band.",
+  "body": "pub fn bmi_category(weight_kg: u64, height_cm: u64) -> str {\n    if height_cm == 0u64 {\n        return \"invalid\"\n    }\n    let h = height_cm * height_cm\n    let bmi10 = weight_kg * 100_000u64 / h\n    if bmi10 < 185u64 {\n        \"underweight\"\n    } else if bmi10 < 250u64 {\n        \"normal\"\n    } else if bmi10 < 300u64 {\n        \"overweight\"\n    } else {\n        \"obese\"\n    }\n}\n\npub fn main() -> u8 {\n    if bmi_category(70, 175) == \"normal\" { 0u8 } else { 1u8 }\n}\n\ntest \"bmi_category classifies standard cases\" {\n    assert bmi_category(50, 170) == \"underweight\"\n    assert bmi_category(70, 175) == \"normal\"\n    assert bmi_category(85, 175) == \"overweight\"\n    assert bmi_category(95, 175) == \"obese\"\n}\n\ntest \"bmi_category rejects zero height\" {\n    assert bmi_category(70, 0) == \"invalid\"\n}\n"
+}

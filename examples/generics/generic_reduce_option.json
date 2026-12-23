@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_reduce_option",
+  "title": "Generic fold that returns None for empty input",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "option"
+  ],
+  "prompt": "Write `reduce_opt<T: std.Clone>(xs: Vec<T>, f: |T, T| -> T) -> Option<T>` that folds left, returning `None` for an empty vector and `Some` for a non-empty one. Call it from `main` and test summing numbers, joining strings, a single element and the empty case.",
+  "body": "pub fn reduce_opt<T: std.Clone>(xs: Vec<T>, f: |T, T| -> T) -> Option<T> {\n    if xs.len() == 0u64 {\n        return Option.None\n    }\n    let acc = xs[0].clone()\n    let i = 1u64\n    while i < xs.len() {\n        acc = f(acc, xs[i].clone())\n        i += 1u64\n    }\n    Option.Some(acc)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2u64, 3u64, 4u64]\n    let total = reduce_opt(xs, |a: u64, b: u64| -> u64 { a + b })\n    if total == .Some(9u64) { 0u8 } else { 1u8 }\n}\n\ntest \"reduce_opt folds numbers from the left\" {\n    let xs: Vec<u64> = [5u64, 2u64, 7u64]\n    assert reduce_opt(xs, |a: u64, b: u64| -> u64 { a + b }) == .Some(14u64)\n    let product: Vec<u64> = [3u64, 4u64, 2u64]\n    assert reduce_opt(product, |a: u64, b: u64| -> u64 { a * b }) == .Some(24u64)\n}\n\ntest \"reduce_opt joins strings\" {\n    let words: Vec<str> = [\"a\", \"b\", \"c\"]\n    let joined = reduce_opt(words, |a: str, b: str| -> str { \"${a}-${b}\" })\n    assert joined == .Some(\"a-b-c\")\n}\n\ntest \"reduce_opt returns None for empty input and the value for one element\" {\n    let empty: Vec<u64> = []\n    assert reduce_opt(empty, |a: u64, b: u64| -> u64 { a + b }) is .None\n    let one: Vec<u64> = [42u64]\n    assert reduce_opt(one, |a: u64, b: u64| -> u64 { a + b }) == .Some(42u64)\n}\n"
+}

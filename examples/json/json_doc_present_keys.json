@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_doc_present_keys",
+  "title": "Count present keys with the JSON Doc DOM",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "dom",
+    "keys"
+  ],
+  "prompt": "Use `std.json.Doc.parse`, `doc.root()` and `root.get(key)` to write `count_present(text: str, keys: Vec<str>) -> Option<u64>` that counts how many of the given keys exist on the root object. Call it from `main` and test present keys, null values that still count, missing keys, an empty key list and malformed JSON.",
+  "body": "pub fn count_present(text: str, keys: Vec<str>) -> Option<u64> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let root = doc.root()\n        let found = 0u64\n        for key in keys {\n            if root.get(key) is .Some(_) {\n                found += 1u64\n            }\n        }\n        .Some(found)\n    } catch {\n        std.json.Bad { .. } => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let doc = \"{\\\"a\\\":1,\\\"b\\\":null,\\\"c\\\":\\\"x\\\"}\"\n    let keys: Vec<str> = [\"a\", \"b\", \"missing\"]\n    if count_present(doc, keys) == .Some(2) { 0u8 } else { 1u8 }\n}\n\ntest \"count_present counts keys that exist on the root object\" {\n    let keys: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert count_present(\"{\\\"a\\\":1,\\\"b\\\":2,\\\"c\\\":3}\", keys) == .Some(3)\n    let some: Vec<str> = [\"a\", \"missing\"]\n    assert count_present(\"{\\\"a\\\":1}\", some) == .Some(1)\n}\n\ntest \"a null value still counts as a present key\" {\n    let keys: Vec<str> = [\"note\", \"other\"]\n    assert count_present(\"{\\\"note\\\":null}\", keys) == .Some(1)\n}\n\ntest \"empty key lists and malformed JSON\" {\n    let none: Vec<str> = []\n    assert count_present(\"{\\\"a\\\":1}\", none) == .Some(0)\n    let keys: Vec<str> = [\"a\"]\n    assert count_present(\"not json\", keys) is .None\n    assert count_present(\"\", keys) is .None\n}\n"
+}

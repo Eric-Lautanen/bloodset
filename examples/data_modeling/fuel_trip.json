@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "fuel_trip",
+  "title": "Fuel consumption and cost for a trip",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "math"
+  ],
+  "prompt": "Define a `@derive(Copy, Eq)` struct `Trip { km: u64, litres_ml: u64 }` with `consumption_ml_per_100km(t: Trip) -> u64` (0 when distance is 0) and `fuel_cost_cents(t: Trip, price_cents_per_litre: u64) -> u64` rounding to the nearest cent. Call both from `main` and test normal trips, rounding and zero distance.",
+  "body": "@derive(Copy, Eq)\npub struct Trip {\n    pub km: u64,\n    pub litres_ml: u64,\n}\n\npub fn consumption_ml_per_100km(t: Trip) -> u64 {\n    if t.km == 0u64 {\n        return 0u64\n    }\n    (t.litres_ml * 100u64) / t.km\n}\n\npub fn fuel_cost_cents(t: Trip, price_cents_per_litre: u64) -> u64 {\n    (t.litres_ml * price_cents_per_litre + 500u64) / 1000u64\n}\n\npub fn main() -> u8 {\n    let trip = Trip { km: 300u64, litres_ml: 15000u64 }\n    if consumption_ml_per_100km(trip) == 5000u64 && fuel_cost_cents(trip, 180u64) == 2700u64 { 0u8 } else { 1u8 }\n}\n\ntest \"consumption scales fuel to one hundred kilometres\" {\n    let a = Trip { km: 200u64, litres_ml: 12000u64 }\n    assert consumption_ml_per_100km(a) == 6000u64\n    let b = Trip { km: 50u64, litres_ml: 3000u64 }\n    assert consumption_ml_per_100km(b) == 6000u64\n}\n\ntest \"zero distance reports zero consumption\" {\n    let parked = Trip { km: 0u64, litres_ml: 25000u64 }\n    assert consumption_ml_per_100km(parked) == 0u64\n}\n\ntest \"fuel_cost_cents rounds to the nearest cent\" {\n    let trip = Trip { km: 100u64, litres_ml: 3333u64 }\n    assert fuel_cost_cents(trip, 150u64) == 500u64\n    let odd = Trip { km: 10u64, litres_ml: 1000u64 }\n    assert fuel_cost_cents(odd, 155u64) == 155u64\n}\n"
+}

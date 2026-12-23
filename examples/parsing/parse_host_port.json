@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_host_port",
+  "title": "Parse host:port strings",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "network",
+    "validation"
+  ],
+  "prompt": "Write `parse_host_port(text: str) -> Option<(str, u64)>` that accepts a non-empty host of ASCII letters, digits, `-`, `.` or `_` followed by one colon and a decimal port from 1 to 65535. Reject missing parts, extra colons, bad host bytes, non-numeric ports and out-of-range ports. Call it from `main` and test valid addresses, boundaries and malformed input.",
+  "body": "pub fn parse_host_port(text: str) -> Option<(str, u64)> {\n    let idx = text.find(\":\") ?? text.len()\n    if idx >= text.len() {\n        return .None\n    }\n    let host = text[0..idx]\n    let port_text = text[idx + 1u64..text.len()]\n    if host.len() == 0u64 || port_text.len() == 0u64 {\n        return .None\n    }\n    let i = 0u64\n    while i < host.len() {\n        let c = host.byte(i)\n        let ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '.' || c == '_'\n        if !ok {\n            return .None\n        }\n        i += 1u64\n    }\n    let parsed: Option<u64> = try {\n        Option.Some(std.num.parse_u64(port_text)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n    let port = match parsed {\n        .Some(p) => p,\n        .None => return .None,\n    }\n    if port < 1u64 || port > 65535u64 {\n        return .None\n    }\n    .Some((host.clone(), port))\n}\n\npub fn main() -> u8 {\n    if parse_host_port(\"example.com:8080\") == .Some((\"example.com\", 8080u64)) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"parse_host_port splits a host and decimal port\" {\n    assert parse_host_port(\"localhost:80\") == .Some((\"localhost\", 80u64))\n    assert parse_host_port(\"db_1.internal:5432\") == .Some((\"db_1.internal\", 5432u64))\n}\n\ntest \"parse_host_port accepts port boundaries\" {\n    assert parse_host_port(\"a:1\") == .Some((\"a\", 1u64))\n    assert parse_host_port(\"a:65535\") == .Some((\"a\", 65535u64))\n}\n\ntest \"parse_host_port rejects bad hosts and ports\" {\n    assert parse_host_port(\"host\") is .None\n    assert parse_host_port(\":80\") is .None\n    assert parse_host_port(\"host:\") is .None\n    assert parse_host_port(\"host:0\") is .None\n    assert parse_host_port(\"host:65536\") is .None\n    assert parse_host_port(\"host:abc\") is .None\n    assert parse_host_port(\"bad host:80\") is .None\n    assert parse_host_port(\"a:b:80\") is .None\n}\n"
+}

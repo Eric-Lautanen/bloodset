@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "matrix_transpose",
+  "title": "Transpose a matrix of numbers",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "matrix",
+    "vec"
+  ],
+  "prompt": "Write `transpose(rows: Vec<Vec<u64>>) -> Vec<Vec<u64>>` that swaps rows and columns, returning an empty vector for empty input. Call it from `main` and test a rectangular matrix, a single row and empty input.",
+  "body": "pub fn transpose(rows: Vec<Vec<u64>>) -> Vec<Vec<u64>> {\n    let out: Vec<Vec<u64>> = []\n    if rows.len() == 0u64 {\n        return out\n    }\n    let cols = rows[0].len()\n    let c = 0u64\n    while c < cols {\n        let row: Vec<u64> = []\n        for r in rows {\n            row.push(r[c])\n        }\n        out.push(row)\n        c += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let grid: Vec<Vec<u64>> = [[1, 2, 3], [4, 5, 6]]\n    let t = transpose(grid)\n    if t.len() == 3u64 && t[0][1] == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"transpose swaps rows and columns\" {\n    let grid: Vec<Vec<u64>> = [[1, 2, 3], [4, 5, 6]]\n    let t = transpose(grid)\n    assert t.len() == 3u64\n    assert t[0].len() == 2u64\n    assert t[0][0] == 1u64 && t[0][1] == 4u64\n    assert t[2][0] == 3u64 && t[2][1] == 6u64\n}\n\ntest \"transpose keeps a single row as columns\" {\n    let grid: Vec<Vec<u64>> = [[1, 2, 3, 4]]\n    let t = transpose(grid)\n    assert t.len() == 4u64\n    assert t[0].len() == 1u64 && t[3][0] == 4u64\n    let empty: Vec<Vec<u64>> = []\n    assert transpose(empty).len() == 0u64\n}\n"
+}

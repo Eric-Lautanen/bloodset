@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "truncate_lines_width",
+  "title": "Trim each line of text to a maximum width",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "strings",
+    "truncate"
+  ],
+  "prompt": "Write `truncate_lines_width(text: str, width: u64) -> str` that keeps at most the first `width` bytes of each line and rejoins the lines with newlines, preserving trailing newlines. Call it from `main` and test long and short lines, a multi-line block and a zero width.",
+  "body": "pub fn truncate_lines_width(text: str, width: u64) -> str {\n    let out: Vec<str> = []\n    for line in text.split(\"\\n\") {\n        if line.len() > width {\n            out.push(line[0..width].clone())\n        } else {\n            out.push(\"${line}\")\n        }\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn main() -> u8 {\n    let trimmed = truncate_lines_width(\"abcdef\\nxy\\nhello\", 4u64)\n    if trimmed == \"abcd\\nxy\\nhell\" { 0u8 } else { 1u8 }\n}\n\ntest \"truncate_lines_width cuts long lines and keeps short ones\" {\n    assert truncate_lines_width(\"abcdef\\nxy\\nhello\", 4u64) == \"abcd\\nxy\\nhell\"\n    assert truncate_lines_width(\"12345\", 5u64) == \"12345\"\n    assert truncate_lines_width(\"12345\", 1u64) == \"1\"\n}\n\ntest \"truncate_lines_width keeps trailing newlines\" {\n    assert truncate_lines_width(\"abcd\\n\", 2u64) == \"ab\\n\"\n    assert truncate_lines_width(\"abcd\\nefgh\\n\", 3u64) == \"abc\\nefg\\n\"\n}\n\ntest \"zero width and empty text produce empty lines\" {\n    assert truncate_lines_width(\"abc\", 0u64) == \"\"\n    assert truncate_lines_width(\"\", 3u64) == \"\"\n}\n"
+}

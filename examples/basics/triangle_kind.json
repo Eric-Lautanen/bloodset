@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "triangle_kind",
+  "title": "Classify a triangle from its side lengths",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "geometry"
+  ],
+  "prompt": "Write `triangle_kind(a: u64, b: u64, c: u64) -> str` that returns `\"equilateral\"`, `\"isosceles\"`, `\"scalene\"` or `\"invalid\"` when a side is zero or the triangle inequality fails. Call it from `main` and test each kind.",
+  "body": "pub fn triangle_kind(a: u64, b: u64, c: u64) -> str {\n    if a == 0u64 || b == 0u64 || c == 0u64 {\n        return \"invalid\"\n    }\n    if a + b <= c || a + c <= b || b + c <= a {\n        return \"invalid\"\n    }\n    if a == b && b == c {\n        \"equilateral\"\n    } else if a == b || b == c || a == c {\n        \"isosceles\"\n    } else {\n        \"scalene\"\n    }\n}\n\npub fn main() -> u8 {\n    if triangle_kind(3, 3, 3) == \"equilateral\" { 0u8 } else { 1u8 }\n}\n\ntest \"triangle_kind names valid triangles\" {\n    assert triangle_kind(5, 5, 5) == \"equilateral\"\n    assert triangle_kind(5, 5, 8) == \"isosceles\"\n    assert triangle_kind(3, 4, 5) == \"scalene\"\n}\n\ntest \"triangle_kind rejects degenerate triangles\" {\n    assert triangle_kind(1, 2, 3) == \"invalid\"\n    assert triangle_kind(0, 2, 2) == \"invalid\"\n    assert triangle_kind(10, 1, 1) == \"invalid\"\n}\n"
+}

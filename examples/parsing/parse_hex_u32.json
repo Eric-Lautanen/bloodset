@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_hex_u32",
+  "title": "Parse hexadecimal integers",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "numbers",
+    "hex"
+  ],
+  "prompt": "Write `parse_hex_u32(text: str) -> Option<u64>` that accepts an optional `0x` or `0X` prefix followed by 1 to 8 hexadecimal digits and returns the value, or `None` for an empty body, an invalid digit or more than 8 digits. Call it from `main` and test both letter cases, the prefix forms, the maximum value and malformed input.",
+  "body": "priv fn hex_digit(c: u8) -> Option<u64> {\n    if c >= '0' && c <= '9' {\n        return .Some((c - '0').to_u64())\n    }\n    if c >= 'a' && c <= 'f' {\n        return .Some((c - 'a').to_u64() + 10u64)\n    }\n    if c >= 'A' && c <= 'F' {\n        return .Some((c - 'A').to_u64() + 10u64)\n    }\n    .None\n}\n\npub fn parse_hex_u32(text: str) -> Option<u64> {\n    if text.len() == 0u64 {\n        return .None\n    }\n    let body = text[0..text.len()]\n    if text.starts_with(\"0x\") || text.starts_with(\"0X\") {\n        body = text[2..text.len()]\n    }\n    if body.len() == 0u64 || body.len() > 8u64 {\n        return .None\n    }\n    let value = 0u64\n    let i = 0u64\n    while i < body.len() {\n        let digit = match hex_digit(body.byte(i)) {\n            .Some(d) => d,\n            .None => return .None,\n        }\n        value = value * 16u64 + digit\n        i += 1u64\n    }\n    .Some(value)\n}\n\npub fn main() -> u8 {\n    if parse_hex_u32(\"ff\") == .Some(255u64) && parse_hex_u32(\"0x1A\") == .Some(26u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"parse_hex_u32 reads digits in both cases\" {\n    assert parse_hex_u32(\"0\") == .Some(0u64)\n    assert parse_hex_u32(\"ff\") == .Some(255u64)\n    assert parse_hex_u32(\"FF\") == .Some(255u64)\n    assert parse_hex_u32(\"deadBEEF\") == .Some(3735928559u64)\n}\n\ntest \"parse_hex_u32 accepts optional prefixes\" {\n    assert parse_hex_u32(\"0x10\") == .Some(16u64)\n    assert parse_hex_u32(\"0X10\") == .Some(16u64)\n    assert parse_hex_u32(\"0xffffffff\") == .Some(4294967295u64)\n}\n\ntest \"parse_hex_u32 rejects invalid input\" {\n    assert parse_hex_u32(\"\") is .None\n    assert parse_hex_u32(\"0x\") is .None\n    assert parse_hex_u32(\"12g\") is .None\n    assert parse_hex_u32(\"-1\") is .None\n    assert parse_hex_u32(\"0x123456789\") is .None\n}\n"
+}
