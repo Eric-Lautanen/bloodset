@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "amicable_pair_check",
+  "title": "Check whether two numbers are amicable",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "divisors",
+    "pairs"
+  ],
+  "prompt": "Write `sum_proper_divisors(n: u64) -> u64` summing divisors below `n` by checking candidates up to `n / 2`, and `are_amicable(a: u64, b: u64) -> bool` that is true when `a != b`, the proper divisors of `a` sum to `b` and the proper divisors of `b` sum to `a`. Call both from `main` and test known amicable pairs, self-pairs and non-pairs.",
+  "body": "pub fn sum_proper_divisors(n: u64) -> u64 {\n    if n <= 1u64 {\n        return 0u64\n    }\n    let sum = 1u64\n    let d = 2u64\n    while d <= n / 2u64 {\n        if n % d == 0u64 {\n            sum += d\n        }\n        d += 1u64\n    }\n    sum\n}\n\npub fn are_amicable(a: u64, b: u64) -> bool {\n    if a == b {\n        return false\n    }\n    sum_proper_divisors(a) == b && sum_proper_divisors(b) == a\n}\n\npub fn main() -> u8 {\n    if are_amicable(220u64, 284u64) && !are_amicable(220u64, 220u64) && !are_amicable(10u64, 12u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"proper divisor sums for small numbers\" {\n    assert sum_proper_divisors(1u64) == 0u64\n    assert sum_proper_divisors(2u64) == 1u64\n    assert sum_proper_divisors(6u64) == 6u64\n    assert sum_proper_divisors(10u64) == 8u64\n    assert sum_proper_divisors(220u64) == 284u64\n}\n\ntest \"known amicable pairs\" {\n    assert are_amicable(220u64, 284u64)\n    assert are_amicable(284u64, 220u64)\n    assert are_amicable(1184u64, 1210u64)\n    assert are_amicable(2620u64, 2924u64)\n}\n\ntest \"self pairs and non-pairs are rejected\" {\n    assert !are_amicable(220u64, 220u64)\n    assert !are_amicable(6u64, 6u64)\n    assert !are_amicable(220u64, 285u64)\n    assert !are_amicable(1u64, 2u64)\n    assert !are_amicable(0u64, 0u64)\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "trim_trailing_whitespace_lines",
+  "title": "Trim trailing spaces and tabs from each line",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "whitespace",
+    "lines"
+  ],
+  "prompt": "Write `trim_trailing_spaces(text: str) -> str` that splits on `\"\\n\"`, removes trailing spaces and tabs from every line while preserving leading indentation and blank lines, and rejoins with `\"\\n\"`. Call it from `main` and test indented lines, blank lines, lines with only whitespace and already-clean text.",
+  "body": "pub fn trim_trailing_spaces(text: str) -> str {\n    let out: Vec<str> = []\n    for raw in text.split(\"\\n\") {\n        let end = raw.len()\n        let trimming = true\n        while end > 0u64 && trimming {\n            let b = raw.byte(end - 1u64)\n            if b == ' ' || b == '\\t' {\n                end -= 1u64\n            } else {\n                trimming = false\n            }\n        }\n        out.push(raw[0u64..end].clone())\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn main() -> u8 {\n    if trim_trailing_spaces(\"a  \\nb\\t\\n  c  \\n\") == \"a\\nb\\n  c\\n\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"leading indentation survives while trailing spaces go\" {\n    let text = \"  indented  \\n    deeper\\t\\t\\nplain \"\n    assert trim_trailing_spaces(text) == \"  indented\\n    deeper\\nplain\"\n}\n\ntest \"whitespace-only lines become empty lines\" {\n    assert trim_trailing_spaces(\"a\\n   \\n\\t\\t\\nb\") == \"a\\n\\n\\nb\"\n    assert trim_trailing_spaces(\"   \") == \"\"\n    assert trim_trailing_spaces(\"\") == \"\"\n}\n\ntest \"clean text is unchanged\" {\n    assert trim_trailing_spaces(\"one\\ntwo\\nthree\") == \"one\\ntwo\\nthree\"\n    assert trim_trailing_spaces(\"a\\n\\nb\") == \"a\\n\\nb\"\n}\n"
+}

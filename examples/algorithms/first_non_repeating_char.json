@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "first_non_repeating_char",
+  "title": "Find the first non-repeating character",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "strings",
+    "counting"
+  ],
+  "prompt": "Write `first_non_repeating(text: str) -> Option<str>` that counts each byte of `text` in a 256-entry count vector, then scans the text again and returns a one-character owned string for the first byte whose count is 1, or `.None` when every byte repeats or the string is empty. Call it from `main` and test mixed case, repeated characters, single characters and empty input.",
+  "body": "pub fn first_non_repeating(text: str) -> Option<str> {\n    let counts: Vec<u64> = []\n    let i = 0u64\n    while i < 256u64 {\n        counts.push(0u64)\n        i += 1u64\n    }\n    let k = 0u64\n    while k < text.len() {\n        let b = text.byte(k)\n        counts[b.to_u64()] += 1u64\n        k += 1u64\n    }\n    let j = 0u64\n    while j < text.len() {\n        let b = text.byte(j)\n        if counts[b.to_u64()] == 1u64 {\n            let out = std.bytes.Bytes.new()\n            out.push_byte(b)\n            return .Some(out.to_str() ?? \"\")\n        }\n        j += 1u64\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    if first_non_repeating(\"aabbccd\") == .Some(\"d\") && first_non_repeating(\"abcabc\") is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"first unique character is returned\" {\n    match first_non_repeating(\"swiss\") {\n        .Some(c) => assert c == \"w\",\n        .None => assert false,\n    }\n    match first_non_repeating(\"Blood\") {\n        .Some(c) => assert c == \"B\",\n        .None => assert false,\n    }\n    match first_non_repeating(\"aabbc\") {\n        .Some(c) => assert c == \"c\",\n        .None => assert false,\n    }\n}\n\ntest \"all-repeated and empty inputs return none\" {\n    assert first_non_repeating(\"aabbcc\") is .None\n    assert first_non_repeating(\"\") is .None\n    assert first_non_repeating(\"xx\") is .None\n}\n\ntest \"single character input is unique\" {\n    match first_non_repeating(\"z\") {\n        .Some(c) => assert c == \"z\",\n        .None => assert false,\n    }\n}\n"
+}

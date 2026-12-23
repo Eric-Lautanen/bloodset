@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_flatten_vecs",
+  "title": "Generic flatten of a vector of vectors",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "flatten",
+    "vec"
+  ],
+  "prompt": "Write `flatten_vecs<T: std.Clone>(xs: Vec<Vec<T>>) -> Vec<T>` that concatenates all inner vectors into one output vector in order, cloning each element. Call it from `main` and test nested numbers, empty inner vectors, empty outer input and strings.",
+  "body": "pub fn flatten_vecs<T: std.Clone>(xs: Vec<Vec<T>>) -> Vec<T> {\n    let out: Vec<T> = []\n    for row in xs {\n        for item in row {\n            out.push(item.clone())\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let a: Vec<u64> = [1u64, 2u64]\n    let b: Vec<u64> = []\n    let c: Vec<u64> = [3u64]\n    let rows: Vec<Vec<u64>> = [a, b, c]\n    let flat = flatten_vecs(rows)\n    if flat == [1u64, 2u64, 3u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"nested vectors flatten in order\" {\n    let a: Vec<u64> = [1u64, 2u64]\n    let b: Vec<u64> = [3u64, 4u64, 5u64]\n    let rows: Vec<Vec<u64>> = [a, b]\n    let flat = flatten_vecs(rows)\n    assert flat.len() == 5u64\n    assert flat[0] == 1u64 && flat[4] == 5u64\n}\n\ntest \"empty inner and outer vectors\" {\n    let a: Vec<u64> = [7u64]\n    let b: Vec<u64> = []\n    let c: Vec<u64> = [8u64]\n    let rows: Vec<Vec<u64>> = [b, a, c]\n    let flat = flatten_vecs(rows)\n    assert flat == [7u64, 8u64]\n    let none: Vec<Vec<u64>> = []\n    assert flatten_vecs(none).len() == 0u64\n}\n\ntest \"strings flatten with clones\" {\n    let a: Vec<str> = [\"x\", \"y\"]\n    let b: Vec<str> = [\"z\"]\n    let rows: Vec<Vec<str>> = [a, b]\n    let flat = flatten_vecs(rows)\n    assert flat == [\"x\", \"y\", \"z\"]\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_min_insertions_palindrome",
+  "title": "Memoized minimum insertions to make a palindrome",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "memoization"
+  ],
+  "prompt": "Write `min_insertions(text: str) -> u64` returning the minimum number of characters that must be inserted to turn `text` into a palindrome. Use a recursive helper on indices `(lo, hi)` with a flat `Vec<i64>` memo initialized to `-1`: if the end bytes match, recurse inward; otherwise take `1 + min` of dropping the left or the right character. Call it from `main` and test palindromes, pairs, longer examples and empty input.",
+  "body": "priv fn insertions_at(text: str, lo: u64, hi: u64, mut memo: Vec<i64>) -> u64 {\n    if lo >= hi {\n        return 0u64\n    }\n    let idx = lo * text.len() + hi\n    let cached = memo[idx]\n    if cached >= 0i64 {\n        return cached.to_u64()\n    }\n    let result = 0u64\n    if text.byte(lo) == text.byte(hi) {\n        result = insertions_at(text, lo + 1u64, hi - 1u64, mut memo)\n    } else {\n        let a = 1u64 + insertions_at(text, lo + 1u64, hi, mut memo)\n        let b = 1u64 + insertions_at(text, lo, hi - 1u64, mut memo)\n        if a < b {\n            result = a\n        } else {\n            result = b\n        }\n    }\n    memo[idx] = result.to_i64()\n    result\n}\n\npub fn min_insertions(text: str) -> u64 {\n    let n = text.len()\n    if n <= 1u64 {\n        return 0u64\n    }\n    let memo: Vec<i64> = []\n    let i = 0u64\n    let total = n * n\n    while i < total {\n        memo.push(-1i64)\n        i += 1u64\n    }\n    insertions_at(text, 0u64, n - 1u64, mut memo)\n}\n\npub fn main() -> u8 {\n    if min_insertions(\"racecar\") == 0u64 && min_insertions(\"abca\") == 1u64 && min_insertions(\"abcd\") == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"palindromes need no insertions\" {\n    assert min_insertions(\"racecar\") == 0u64\n    assert min_insertions(\"a\") == 0u64\n    assert min_insertions(\"\") == 0u64\n    assert min_insertions(\"abba\") == 0u64\n}\n\ntest \"short non-palindromes\" {\n    assert min_insertions(\"ab\") == 1u64\n    assert min_insertions(\"abca\") == 1u64\n    assert min_insertions(\"abcda\") == 2u64\n    assert min_insertions(\"abcd\") == 3u64\n    assert min_insertions(\"abab\") == 1u64\n}\n\ntest \"longer examples\" {\n    assert min_insertions(\"aacecaaa\") == 1u64\n    assert min_insertions(\"abcde\") == 4u64\n    assert min_insertions(\"aaabbb\") == 3u64\n}\n"
+}

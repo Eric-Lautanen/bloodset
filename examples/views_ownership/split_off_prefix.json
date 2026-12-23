@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "split_off_prefix",
+  "title": "Split a prefix off a vector in place",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "in-place",
+    "vec"
+  ],
+  "prompt": "Write `split_off_prefix(mut xs: Vec<u64>, n: u64) -> Vec<u64>` that copies the first `min(n, xs.len())` elements into a new vector, shifts the remaining elements to the front of `xs`, shrinks `xs` with `pop()`, and returns the copied prefix. Call it from `main` and test a middle split, zero, more than the length and an empty vector.",
+  "body": "pub fn split_off_prefix(mut xs: Vec<u64>, n: u64) -> Vec<u64> {\n    let take = if n < xs.len() { n } else { xs.len() }\n    let prefix: Vec<u64> = []\n    let i = 0u64\n    while i < take {\n        prefix.push(xs[i])\n        i += 1u64\n    }\n    let remaining = xs.len() - take\n    let j = take\n    let w = 0u64\n    while j < xs.len() {\n        xs[w] = xs[j]\n        w += 1u64\n        j += 1u64\n    }\n    while xs.len() > remaining {\n        let _ = xs.pop() catch {\n            std.NotFound { .. } => 0u64,\n        }\n    }\n    prefix\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64]\n    let prefix = split_off_prefix(mut xs, 2u64)\n    if prefix == [1u64, 2u64] && xs == [3u64, 4u64, 5u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"middle split moves the rest to the front\" {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64, 40u64, 50u64]\n    let prefix = split_off_prefix(mut xs, 3u64)\n    assert prefix == [10u64, 20u64, 30u64]\n    assert xs == [40u64, 50u64]\n}\n\ntest \"zero and oversized counts\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    let none = split_off_prefix(mut xs, 0u64)\n    assert none.len() == 0u64\n    assert xs == [1u64, 2u64, 3u64]\n    let all = split_off_prefix(mut xs, 10u64)\n    assert all == [1u64, 2u64, 3u64]\n    assert xs.len() == 0u64\n}\n\ntest \"empty vectors stay empty\" {\n    let empty: Vec<u64> = []\n    let prefix = split_off_prefix(mut empty, 2u64)\n    assert prefix.len() == 0u64\n    assert empty.len() == 0u64\n}\n"
+}

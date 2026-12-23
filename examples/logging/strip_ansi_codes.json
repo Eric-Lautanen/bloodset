@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "strip_ansi_codes",
+  "title": "Strip ANSI color escape sequences from log text",
+  "difficulty": "intermediate",
+  "tags": [
+    "logging",
+    "ansi",
+    "bytes"
+  ],
+  "prompt": "Write `strip_ansi(text: str) -> str` that removes ANSI CSI escape sequences: byte 27 followed by `[` and parameter bytes `48..63`, ending at the first byte in `64..126`. Bytes outside escape sequences are copied unchanged using `std.bytes.Bytes`. Call it from `main` and test colored text built with byte 27, multiple sequences, unterminated sequences and plain text.",
+  "body": "pub fn strip_ansi(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 27u8 && i + 1u64 < text.len() && text.byte(i + 1u64) == '[' {\n            let j = i + 2u64\n            let done = false\n            while j < text.len() && !done {\n                let c = text.byte(j)\n                if c >= 64u8 && c <= 126u8 {\n                    done = true\n                    j += 1u64\n                } else if c >= 48u8 && c <= 63u8 {\n                    j += 1u64\n                } else {\n                    done = true\n                }\n            }\n            i = j\n        } else {\n            out.push_byte(b)\n            i += 1u64\n        }\n    }\n    out.to_str() ?? \"\"\n}\n\npriv fn colored(prefix: str, body: str, suffix: str) -> str {\n    let b = std.bytes.Bytes.new()\n    b.push_byte(27u8)\n    b.push_str(prefix)\n    b.push_str(body)\n    b.push_byte(27u8)\n    b.push_str(suffix)\n    b.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let raw = colored(\"[31m\", \"error\", \"[0m\")\n    if strip_ansi(raw) == \"error\" && strip_ansi(\"plain\") == \"plain\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"color codes are removed around text\" {\n    let raw = colored(\"[31m\", \"error\", \"[0m\")\n    assert strip_ansi(raw) == \"error\"\n    let bold = colored(\"[1;32m\", \"ok\", \"[39m\")\n    assert strip_ansi(bold) == \"ok\"\n}\n\ntest \"multiple sequences and plain segments\" {\n    let b = std.bytes.Bytes.new()\n    b.push_str(\"start \")\n    b.push_byte(27u8)\n    b.push_str(\"[33m\")\n    b.push_str(\"warn\")\n    b.push_byte(27u8)\n    b.push_str(\"[0m\")\n    b.push_str(\" end\")\n    let raw = b.to_str() ?? \"\"\n    assert strip_ansi(raw) == \"start warn end\"\n}\n\ntest \"plain text and empty input are unchanged\" {\n    assert strip_ansi(\"\") == \"\"\n    assert strip_ansi(\"no escapes here\") == \"no escapes here\"\n    let lone = std.bytes.Bytes.new()\n    lone.push_byte(27u8)\n    lone.push_str(\"[31\")\n    assert strip_ansi(lone.to_str() ?? \"\") == \"\"\n}\n"
+}

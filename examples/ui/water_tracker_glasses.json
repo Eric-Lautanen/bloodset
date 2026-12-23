@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "water_tracker_glasses",
+  "title": "Water intake tracker with clamped counters",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "tracker",
+    "state"
+  ],
+  "prompt": "Build a water tracker with `Msg { Add, Remove, Reset }` and `State { glasses, goal }`. `apply` increments and decrements `glasses` clamped to `0..goal` and resets to zero. Draw `\"<glasses>/<goal> glasses\"` plus Add, Remove and Reset buttons. Call `apply` from `main` and test clamping, reset, a zero goal and a headless render.",
+  "body": "@derive(Copy, Eq)\npub enum Msg {\n    Add,\n    Remove,\n    Reset,\n}\n\n@derive(Copy)\npub struct State {\n    pub glasses: u64,\n    pub goal: u64,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Add => {\n            if s.glasses < s.goal {\n                s.glasses += 1u64\n            }\n        },\n        .Remove => {\n            if s.glasses > 0u64 {\n                s.glasses -= 1u64\n            }\n        },\n        .Reset => {\n            s.glasses = 0u64\n        },\n    }\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"count\", \"${s.glasses}/${s.goal} glasses\", ui.StyleId.none())\n        v.row(\"buttons\", ui.Box { gap: 8.0 }) { mut v =>\n            v.button(\"add\", \"Add\", .Add)\n            v.button(\"remove\", \"Remove\", .Remove)\n            v.button(\"reset\", \"Reset\", .Reset)\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { glasses: 0u64, goal: 8u64 }\n    apply(mut s, .Add)\n    apply(mut s, .Add)\n    apply(mut s, .Remove)\n    if s.glasses == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"glasses clamp between zero and the goal\" {\n    let s = State { glasses: 0u64, goal: 3u64 }\n    apply(mut s, .Remove)\n    assert s.glasses == 0u64\n    apply(mut s, .Add)\n    apply(mut s, .Add)\n    apply(mut s, .Add)\n    apply(mut s, .Add)\n    assert s.glasses == 3u64\n    apply(mut s, .Reset)\n    assert s.glasses == 0u64\n}\n\ntest \"a zero goal blocks additions\" {\n    let s = State { glasses: 0u64, goal: 0u64 }\n    apply(mut s, .Add)\n    assert s.glasses == 0u64\n    let full = State { glasses: 5u64, goal: 5u64 }\n    apply(mut full, .Add)\n    assert full.glasses == 5u64\n    apply(mut full, .Remove)\n    assert full.glasses == 4u64\n}\n\ntest \"the tracker renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 200.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { glasses: 3u64, goal: 8u64 }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0u64\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

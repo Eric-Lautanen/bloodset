@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "redact_emails_from_line",
+  "title": "Redact email local parts in log lines",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "redaction",
+    "text"
+  ],
+  "prompt": "Write `redact_token(token: str) -> str` that replaces everything before `@` with `\"***\"` when the token contains `@` not at index zero and has a `.` after the `@`; otherwise return the token unchanged. Write `redact_emails(line: str) -> str` that splits on spaces, redacts each token and joins with single spaces. Call both from `main` and test single and multiple emails, non-email tokens and empty input.",
+  "body": "priv fn redact_token(token: str) -> str {\n    let at = 999999u64\n    let i = 0u64\n    while i < token.len() {\n        if token.byte(i) == '@' && at == 999999u64 {\n            at = i\n        }\n        i += 1u64\n    }\n    if at == 999999u64 || at == 0u64 {\n        return \"${token}\"\n    }\n    let has_dot = false\n    let k = at + 1u64\n    while k < token.len() {\n        if token.byte(k) == '.' {\n            has_dot = true\n        }\n        k += 1u64\n    }\n    if !has_dot {\n        return \"${token}\"\n    }\n    let out = std.bytes.Bytes.new()\n    out.push_str(\"***\")\n    let j = at\n    while j < token.len() {\n        out.push_byte(token.byte(j))\n        j += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn redact_emails(line: str) -> str {\n    let out: Vec<str> = []\n    for raw in line.split(\" \") {\n        out.push(redact_token(raw))\n    }\n    std.text.join(out, \" \")\n}\n\npub fn main() -> u8 {\n    if redact_emails(\"contact ada@example.com now\") == \"contact ***@example.com now\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"email local parts are replaced with three stars\" {\n    let line = \"user grace@example.org failed from alan@test.io\"\n    assert redact_emails(line) == \"user ***@example.org failed from ***@test.io\"\n}\n\ntest \"non-email tokens are unchanged\" {\n    assert redact_emails(\"no emails here\") == \"no emails here\"\n    assert redact_emails(\"@handle user@host.com name@\") == \"@handle ***@host.com name@\"\n    assert redact_emails(\"\") == \"\"\n}\n\ntest \"redact_token handles single tokens\" {\n    assert redact_token(\"bob@mail.com\") == \"***@mail.com\"\n    assert redact_token(\"plain\") == \"plain\"\n    assert redact_token(\"@start.com\") == \"@start.com\"\n}\n"
+}

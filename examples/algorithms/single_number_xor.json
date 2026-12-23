@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "single_number_xor",
+  "title": "Find the unpaired number with XOR",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "xor",
+    "arrays"
+  ],
+  "prompt": "Write `single_number(xs: Vec<u64>) -> u64` that XORs every element so that values appearing twice cancel out and the one value appearing once remains; an empty vector returns 0. Call it from `main` and test a single pair set, multiple pairs, a lone element and repeated values.",
+  "body": "pub fn single_number(xs: Vec<u64>) -> u64 {\n    let acc = 0u64\n    for x in xs {\n        acc ^= x\n    }\n    acc\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4u64, 1u64, 2u64, 1u64, 2u64]\n    if single_number(xs) == 4u64 && single_number([]) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"pairs cancel and the single value remains\" {\n    let a: Vec<u64> = [4u64, 1u64, 2u64, 1u64, 2u64]\n    assert single_number(a) == 4u64\n    let b: Vec<u64> = [2u64, 2u64, 1u64]\n    assert single_number(b) == 1u64\n    let c: Vec<u64> = [7u64, 3u64, 5u64, 3u64, 7u64]\n    assert single_number(c) == 5u64\n}\n\ntest \"lone and empty inputs\" {\n    let one: Vec<u64> = [99u64]\n    assert single_number(one) == 99u64\n    let none: Vec<u64> = []\n    assert single_number(none) == 0u64\n}\n\ntest \"zero values and large numbers\" {\n    let a: Vec<u64> = [0u64, 0u64, 8u64]\n    assert single_number(a) == 8u64\n    let b: Vec<u64> = [1000000u64, 1000000u64, 123456789u64]\n    assert single_number(b) == 123456789u64\n}\n"
+}

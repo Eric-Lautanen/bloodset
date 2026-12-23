@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_replace_all",
+  "title": "Replace every regex match with a replacement",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "replace"
+  ],
+  "prompt": "Write `replace_all(pattern: str, text: str, replacement: str) -> Option<str>` that compiles the regex with `regex.Matcher.compile`, walks all matches with `regex.find_all`, copies unmatched text slices and inserts `replacement` for each match using `std.text.push`, and returns `.None` when the pattern is refused. Call it from `main` and test digits, words, removal with an empty replacement, no matches and an invalid pattern.",
+  "body": "pub fn replace_all(pattern: str, text: str, replacement: str) -> Option<str> {\n    try {\n        let m = regex.Matcher.compile(pattern, regex.CompileOptions {})?\n        let out = \"\"\n        let at = 0u64\n        let spans = regex.find_all(m, text)\n        let i = 0u64\n        while i < spans.len() {\n            let span = spans.get(i)\n            std.text.push(mut out, text[at..span.lo])\n            std.text.push(mut out, replacement)\n            at = span.hi\n            i += 1u64\n        }\n        std.text.push(mut out, text[at..text.len()])\n        Option.Some(out)\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if replace_all(\"[0-9]+\", \"a12b345c\", \"#\") == .Some(\"a#b#c\") && replace_all(\"cat\", \"cat catalog\", \"dog\") == .Some(\"dog dogalog\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"digit runs are replaced\" {\n    match replace_all(\"[0-9]+\", \"a12b345c\", \"#\") {\n        .Some(out) => assert out == \"a#b#c\",\n        .None => assert false,\n    }\n    match replace_all(\"o\", \"foo boo\", \"0\") {\n        .Some(out) => assert out == \"f00 b00\",\n        .None => assert false,\n    }\n}\n\ntest \"empty replacement removes matches\" {\n    match replace_all(\"x\", \"axbxc\", \"\") {\n        .Some(out) => assert out == \"abc\",\n        .None => assert false,\n    }\n    match replace_all(\"[aeiou]\", \"bloodset\", \"\") {\n        .Some(out) => assert out == \"bldst\",\n        .None => assert false,\n    }\n}\n\ntest \"no matches and invalid patterns\" {\n    match replace_all(\"zzz\", \"abc\", \"y\") {\n        .Some(out) => assert out == \"abc\",\n        .None => assert false,\n    }\n    assert replace_all(\"[\", \"abc\", \"y\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

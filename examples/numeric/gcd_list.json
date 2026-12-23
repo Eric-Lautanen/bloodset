@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "gcd_list",
+  "title": "Greatest common divisor of a list",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "gcd",
+    "fold"
+  ],
+  "prompt": "Write `gcd_pair(a: u64, b: u64) -> u64` with the Euclidean algorithm and `gcd_list(xs: Vec<u64>) -> u64` folding it across a vector, where `gcd(0, x) = x` and an empty list returns 0. Call both from `main` and test several numbers, coprime inputs, zeros, single elements and an empty vector.",
+  "body": "pub fn gcd_pair(a0: u64, b0: u64) -> u64 {\n    let a = a0\n    let b = b0\n    while b != 0u64 {\n        let t = a % b\n        a = b\n        b = t\n    }\n    a\n}\n\npub fn gcd_list(xs: Vec<u64>) -> u64 {\n    let g = 0u64\n    for x in xs {\n        g = gcd_pair(g, x)\n    }\n    g\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [12u64, 18u64, 24u64]\n    if gcd_list(xs) == 6u64 && gcd_pair(0u64, 9u64) == 9u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"gcd of several numbers\" {\n    let xs: Vec<u64> = [12u64, 18u64, 24u64]\n    assert gcd_list(xs) == 6u64\n    let more: Vec<u64> = [30u64, 42u64, 70u64, 105u64]\n    assert gcd_list(more) == 1u64\n    let powers: Vec<u64> = [16u64, 32u64, 64u64]\n    assert gcd_list(powers) == 16u64\n}\n\ntest \"zeros, single elements and empty lists\" {\n    let zeros: Vec<u64> = [0u64, 0u64]\n    assert gcd_list(zeros) == 0u64\n    let with_zero: Vec<u64> = [0u64, 5u64, 10u64]\n    assert gcd_list(with_zero) == 5u64\n    let one: Vec<u64> = [8u64]\n    assert gcd_list(one) == 8u64\n    let none: Vec<u64> = []\n    assert gcd_list(none) == 0u64\n}\n\ntest \"gcd_pair is symmetric\" {\n    assert gcd_pair(48u64, 18u64) == 6u64\n    assert gcd_pair(18u64, 48u64) == 6u64\n    assert gcd_pair(7u64, 13u64) == 1u64\n}\n"
+}

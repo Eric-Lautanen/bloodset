@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "peak_element_find",
+  "title": "Binary search for a peak element",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "binary-search",
+    "arrays"
+  ],
+  "prompt": "Write `find_peak(xs: Vec<u64>) -> Option<u64>` returning the index of an element strictly greater than its neighbors (treating positions outside the array as negative infinity). Use binary search: while `lo < hi`, compare the middle element with its right neighbor and move `lo` right when the slope rises, otherwise move `hi` left. Return `.None` for an empty vector. Call it from `main` and test rising, falling, multi-peak and single-element arrays.",
+  "body": "pub fn find_peak(xs: Vec<u64>) -> Option<u64> {\n    let n = xs.len()\n    if n == 0u64 {\n        return .None\n    }\n    let lo = 0u64\n    let hi = n - 1u64\n    let done = false\n    while lo < hi && !done {\n        let mid = (lo + hi) / 2u64\n        if xs[mid] < xs[mid + 1u64] {\n            lo = mid + 1u64\n        } else {\n            hi = mid\n        }\n    }\n    .Some(lo)\n}\n\npriv fn is_peak(xs: Vec<u64>, i: u64) -> bool {\n    if i >= xs.len() {\n        return false\n    }\n    let left_ok = i == 0u64 || xs[i] > xs[i - 1u64]\n    let right_ok = i + 1u64 >= xs.len() || xs[i] > xs[i + 1u64]\n    left_ok && right_ok\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 1u64]\n    let idx = find_peak(xs)\n    if idx == .Some(2u64) && is_peak(xs, 2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"peaks in rising, falling and mixed arrays\" {\n    let rising: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert find_peak(rising) == .Some(3u64)\n    let falling: Vec<u64> = [9u64, 7u64, 5u64, 2u64]\n    assert find_peak(falling) == .Some(0u64)\n    let mixed: Vec<u64> = [1u64, 2u64, 1u64, 3u64, 5u64, 6u64, 4u64]\n    let idx = find_peak(mixed)\n    match idx {\n        .Some(i) => assert is_peak(mixed, i),\n        .None => assert false,\n    }\n    let single: Vec<u64> = [42u64]\n    assert find_peak(single) == .Some(0u64)\n}\n\ntest \"empty input has no peak\" {\n    let none: Vec<u64> = []\n    assert find_peak(none) is .None\n    assert !is_peak(none, 0u64)\n}\n\ntest \"two-element arrays pick the larger side\" {\n    let up: Vec<u64> = [1u64, 5u64]\n    assert find_peak(up) == .Some(1u64)\n    let down: Vec<u64> = [5u64, 1u64]\n    assert find_peak(down) == .Some(0u64)\n}\n"
+}

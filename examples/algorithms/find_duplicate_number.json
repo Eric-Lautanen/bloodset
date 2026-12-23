@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "find_duplicate_number",
+  "title": "Find the duplicate with Floyd cycle detection",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "cycle-detection",
+    "arrays"
+  ],
+  "prompt": "Write `find_duplicate(xs: Vec<u64>) -> Option<u64>` for an array of length `n + 1` whose values are all in `1..n` with exactly one duplicate. Validate that every value is between `1` and `xs.len() - 1`, then use Floyd's tortoise-and-hare algorithm treating values as next indices to find the cycle entry, returning `.None` when the array is too short or contains out-of-range values. Call it from `main` and test several duplicate positions and invalid inputs.",
+  "body": "pub fn find_duplicate(xs: Vec<u64>) -> Option<u64> {\n    let n = xs.len()\n    if n < 2u64 {\n        return .None\n    }\n    let i = 0u64\n    while i < n {\n        if xs[i] == 0u64 || xs[i] >= n {\n            return .None\n        }\n        i += 1u64\n    }\n    let slow = xs[0]\n    let fast = xs[0]\n    let met = false\n    while !met {\n        slow = xs[slow]\n        let next_fast = xs[fast]\n        fast = xs[next_fast]\n        if slow == fast {\n            met = true\n        }\n    }\n    slow = xs[0]\n    while slow != fast {\n        slow = xs[slow]\n        fast = xs[fast]\n    }\n    .Some(slow)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 3u64, 4u64, 2u64, 2u64]\n    if find_duplicate(xs) == .Some(2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"duplicates in different positions\" {\n    let a: Vec<u64> = [1u64, 3u64, 4u64, 2u64, 2u64]\n    assert find_duplicate(a) == .Some(2u64)\n    let b: Vec<u64> = [3u64, 1u64, 3u64, 4u64, 2u64]\n    assert find_duplicate(b) == .Some(3u64)\n    let c: Vec<u64> = [1u64, 1u64]\n    assert find_duplicate(c) == .Some(1u64)\n    let d: Vec<u64> = [2u64, 2u64, 2u64]\n    assert find_duplicate(d) == .Some(2u64)\n}\n\ntest \"out-of-range values and short arrays return none\" {\n    let zero: Vec<u64> = [0u64, 1u64]\n    assert find_duplicate(zero) is .None\n    let big: Vec<u64> = [1u64, 5u64]\n    assert find_duplicate(big) is .None\n    let one: Vec<u64> = [1u64]\n    assert find_duplicate(one) is .None\n    let none: Vec<u64> = []\n    assert find_duplicate(none) is .None\n}\n\ntest \"larger array with duplicate in the middle\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64, 5u64, 3u64]\n    assert find_duplicate(xs) == .Some(3u64)\n}\n"
+}

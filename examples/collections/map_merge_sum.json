@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "map_merge_sum",
+  "title": "Merge two string maps by summing values",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "map",
+    "merge"
+  ],
+  "prompt": "Write `merge_counts(a: Map<str, u64>, b: Map<str, u64>) -> Map<str, u64>` that copies every entry of `a` into a new map and then adds each entry of `b`, summing values for keys present in both. Call it from `main` and test overlapping keys, disjoint keys, an empty map on either side and duplicate totals.",
+  "body": "pub fn merge_counts(a: Map<str, u64>, b: Map<str, u64>) -> Map<str, u64> {\n    let out: Map<str, u64> = Map.new()\n    for k in a.keys_view() {\n        let v = a.lookup(k) ?? 0u64\n        out.insert(k.clone(), v)\n    }\n    for k in b.keys_view() {\n        let v = b.lookup(k) ?? 0u64\n        let prev = out.lookup(k) ?? 0u64\n        out.insert(k.clone(), prev + v)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let a: Map<str, u64> = Map.new()\n    a.insert(\"x\", 2u64)\n    a.insert(\"y\", 3u64)\n    let b: Map<str, u64> = Map.new()\n    b.insert(\"y\", 4u64)\n    b.insert(\"z\", 5u64)\n    let merged = merge_counts(a, b)\n    if merged.len() == 3u64 && merged.lookup(\"y\") == .Some(7u64) && merged.lookup(\"x\") == .Some(2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"overlapping keys are summed\" {\n    let a: Map<str, u64> = Map.new()\n    a.insert(\"red\", 3u64)\n    a.insert(\"blue\", 1u64)\n    let b: Map<str, u64> = Map.new()\n    b.insert(\"red\", 2u64)\n    b.insert(\"green\", 5u64)\n    let merged = merge_counts(a, b)\n    assert merged.len() == 3u64\n    assert (merged.lookup(\"red\") ?? 0u64) == 5u64\n    assert (merged.lookup(\"blue\") ?? 0u64) == 1u64\n    assert (merged.lookup(\"green\") ?? 0u64) == 5u64\n}\n\ntest \"empty maps on either side\" {\n    let a: Map<str, u64> = Map.new()\n    a.insert(\"k\", 9u64)\n    let empty: Map<str, u64> = Map.new()\n    let left = merge_counts(a, empty)\n    assert left.len() == 1u64 && left.lookup(\"k\") == .Some(9u64)\n    let right = merge_counts(empty, a)\n    assert right.len() == 1u64 && right.lookup(\"k\") == .Some(9u64)\n    let both = merge_counts(empty, empty)\n    assert both.len() == 0u64\n}\n\ntest \"original maps are not mutated\" {\n    let a: Map<str, u64> = Map.new()\n    a.insert(\"x\", 1u64)\n    let b: Map<str, u64> = Map.new()\n    b.insert(\"x\", 2u64)\n    let merged = merge_counts(a, b)\n    assert (merged.lookup(\"x\") ?? 0u64) == 3u64\n    assert (a.lookup(\"x\") ?? 0u64) == 1u64\n    assert (b.lookup(\"x\") ?? 0u64) == 2u64\n}\n"
+}

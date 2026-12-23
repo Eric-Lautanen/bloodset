@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_even_number_sum",
+  "title": "Sum even numbers read from stdin",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "numbers"
+  ],
+  "prompt": "Write `even_sum_stdin() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong }` that reads stdin line by line, parses unsigned integers with `std.num.parse_u64`, skips blank and unparseable lines, adds only even values to the total, writes `\"even_sum=<total>\\n\"` and returns the total. Call it from `main` and test mixed numbers, odd-only input and empty input with `std.sys.Stdio.Capture`.",
+  "body": "priv fn even_sum_stdin() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let total = 0u64\n    while reader.next_line()? is .Some(line) {\n        let t = line.trim()\n        if t.len() > 0u64 {\n            let value: Option<u64> = try {\n                .Some(std.num.parse_u64(t)?)\n            } catch {\n                std.Malformed { .. } => .None,\n                std.Overflow { .. } => .None,\n            }\n            if value is .Some(_) {\n                let n = match value { .Some(v) => v, .None => 0u64 }\n                if n % 2u64 == 0u64 {\n                    total += n\n                }\n            }\n        }\n    }\n    std.sys.Stdio.write_out(\"even_sum=${total}\\n\")?\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"1\\n2\\n4\\nabc\\n7\\n\")\n            let n = even_sum_stdin()?\n            n == 6u64 && std.sys.Stdio.Capture.stdout_text()? == \"even_sum=6\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"only even values are added\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"2\\n3\\n4\\n5\\n6\\n\")\n        let n = even_sum_stdin()?\n        assert n == 12u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"even_sum=12\\n\"\n    }\n}\n\ntest \"odd-only and empty input give zero\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"1\\n3\\n5\\n\")\n        let n = even_sum_stdin()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"even_sum=0\\n\"\n    }\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        let n = even_sum_stdin()?\n        assert n == 0u64\n    }\n}\n"
+}

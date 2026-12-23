@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "sort_lines_file",
+  "title": "Sort the non-empty lines of a text file",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "sorting"
+  ],
+  "prompt": "Write `sort_lines_file(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads the file, keeps its non-empty lines, sorts them lexicographically, writes them back joined with `\"\\n\"`, and returns the number of lines kept. Call it from `main` and test unsorted lines, blank lines, already-sorted input and an empty file under `provide { std.sys.MemFs }`.",
+  "body": "pub fn sort_lines_file(path: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    let lines: Vec<str> = []\n    for raw in text.split(\"\\n\") {\n        let line = raw.trim()\n        if line.len() > 0u64 {\n            lines.push(line.clone())\n        }\n    }\n    lines.sort()\n    let count = lines.len()\n    let joined = std.text.join(lines, \"\\n\")\n    std.sys.write_text(path, joined)?\n    count\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/list.txt\", \"banana\\napple\\ncherry\")?\n            sort_lines_file(\"/list.txt\")? == 3u64 && std.sys.Fs.read_text(\"/list.txt\")? == \"apple\\nbanana\\ncherry\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"lines are trimmed, sorted and rewritten\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/list.txt\", \"  delta \\n\\nalpha\\ncharlie\\nbeta\\n\")?\n        assert sort_lines_file(\"/list.txt\")? == 4u64\n        assert std.sys.Fs.read_text(\"/list.txt\")? == \"alpha\\nbeta\\ncharlie\\ndelta\"\n    }\n}\n\ntest \"duplicates are kept and sorted input is unchanged\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/dup.txt\", \"b\\na\\nb\\n\")?\n        assert sort_lines_file(\"/dup.txt\")? == 3u64\n        assert std.sys.Fs.read_text(\"/dup.txt\")? == \"a\\nb\\nb\"\n        std.sys.write_text(\"/sorted.txt\", \"a\\nb\\nc\")?\n        assert sort_lines_file(\"/sorted.txt\")? == 3u64\n        assert std.sys.Fs.read_text(\"/sorted.txt\")? == \"a\\nb\\nc\"\n    }\n}\n\ntest \"empty files stay empty\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        assert sort_lines_file(\"/empty.txt\")? == 0u64\n        assert std.sys.Fs.read_text(\"/empty.txt\")? == \"\"\n    }\n}\n"
+}
