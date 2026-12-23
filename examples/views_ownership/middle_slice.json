@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "middle_slice",
+  "title": "Copy the middle of a string as an owned value",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "str",
+    "slice"
+  ],
+  "prompt": "Write `middle_slice(text: str, drop: u64) -> str` that returns an owned copy of `text` with `drop` bytes removed from both ends, or an empty string when nothing remains (including when `drop` is at least half the length). Call it from `main` and test an even and odd middle, zero drop, overlapping drops and an empty input.",
+  "body": "pub fn middle_slice(text: str, drop: u64) -> str {\n    let n = text.len()\n    if drop >= n {\n        return \"\"\n    }\n    if drop >= n - drop {\n        return \"\"\n    }\n    \"${text[drop..n - drop]}\"\n}\n\npub fn main() -> u8 {\n    if middle_slice(\"abcdef\", 2u64) == \"cd\" && middle_slice(\"abcde\", 2u64) == \"c\" && middle_slice(\"abc\", 5u64) == \"\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"even and odd middles\" {\n    assert middle_slice(\"abcdef\", 1u64) == \"bcde\"\n    assert middle_slice(\"abcdef\", 2u64) == \"cd\"\n    assert middle_slice(\"abcdefg\", 2u64) == \"cde\"\n    assert middle_slice(\"abcdefg\", 3u64) == \"d\"\n}\n\ntest \"zero drop copies the whole string\" {\n    assert middle_slice(\"runtime\", 0u64) == \"runtime\"\n    assert middle_slice(\"x\", 0u64) == \"x\"\n}\n\ntest \"overlapping drops return an empty string\" {\n    assert middle_slice(\"abcd\", 2u64) == \"\"\n    assert middle_slice(\"abc\", 2u64) == \"\"\n    assert middle_slice(\"abc\", 5u64) == \"\"\n    assert middle_slice(\"\", 0u64) == \"\"\n}\n"
+}

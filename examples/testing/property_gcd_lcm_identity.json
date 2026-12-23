@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "property_gcd_lcm_identity",
+  "title": "Property test for the gcd and lcm identity",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "property",
+    "number-theory"
+  ],
+  "prompt": "Write `gcd(a, b)`, `lcm(a, b)` and `identity_holds(a, b) -> bool` that verifies `gcd(a, b) * lcm(a, b) == a * b` for positive pairs (and trivially holds when either side is zero). Add a property test that loops over every pair from 1 to 30 and asserts the identity, plus tests for known values and zero handling. Call the helpers from `main`.",
+  "body": "priv fn gcd(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    x\n}\n\npub fn lcm(a: u64, b: u64) -> u64 {\n    if a == 0u64 || b == 0u64 {\n        return 0u64\n    }\n    a / gcd(a, b) * b\n}\n\npub fn identity_holds(a: u64, b: u64) -> bool {\n    if a == 0u64 || b == 0u64 {\n        return true\n    }\n    gcd(a, b) * lcm(a, b) == a * b\n}\n\npub fn main() -> u8 {\n    if identity_holds(12u64, 18u64) && lcm(4u64, 6u64) == 12u64 && gcd(48u64, 18u64) == 6u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"gcd times lcm equals the product for all small pairs\" {\n    let a = 1u64\n    while a <= 30u64 {\n        let b = 1u64\n        while b <= 30u64 {\n            assert identity_holds(a, b)\n            assert gcd(a, b) * lcm(a, b) == a * b\n            b += 1u64\n        }\n        a += 1u64\n    }\n}\n\ntest \"known gcd and lcm values\" {\n    assert gcd(48u64, 18u64) == 6u64\n    assert gcd(17u64, 5u64) == 1u64\n    assert gcd(81u64, 27u64) == 27u64\n    assert lcm(4u64, 6u64) == 12u64\n    assert lcm(21u64, 6u64) == 42u64\n    assert lcm(7u64, 13u64) == 91u64\n}\n\ntest \"zero inputs are handled without division by zero\" {\n    assert lcm(0u64, 5u64) == 0u64\n    assert lcm(5u64, 0u64) == 0u64\n    assert lcm(0u64, 0u64) == 0u64\n    assert identity_holds(0u64, 7u64)\n    assert identity_holds(7u64, 0u64)\n}\n"
+}

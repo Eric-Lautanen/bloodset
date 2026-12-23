@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "next_greater_index",
+  "title": "Next greater element with a monotonic stack",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "stack",
+    "monotonic"
+  ],
+  "prompt": "Write `next_greater(xs: Vec<u64>) -> Vec<i64>` that returns for each position the index of the nearest later element that is strictly greater, or `-1` when none exists. Use a monotonic stack of indices. Call it from `main` and test mixed values, increasing and decreasing runs, equal values, and an empty vector.",
+  "body": "pub fn next_greater(xs: Vec<u64>) -> Vec<i64> {\n    let n = xs.len()\n    let out: Vec<i64> = []\n    let i = 0u64\n    while i < n {\n        out.push(-1i64)\n        i += 1u64\n    }\n    let stack: Vec<u64> = []\n    let sp = 0u64\n    let j = 0u64\n    while j < n {\n        let keep = true\n        while keep && sp > 0u64 {\n            let top = stack[sp - 1u64]\n            if xs[top] < xs[j] {\n                out[top] = j.to_i64()\n                sp -= 1u64\n            } else {\n                keep = false\n            }\n        }\n        if sp < stack.len() {\n            stack[sp] = j\n        } else {\n            stack.push(j)\n        }\n        sp += 1u64\n        j += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2u64, 1u64, 2u64, 4u64, 3u64]\n    if next_greater(xs) == [3i64, 2i64, 3i64, -1i64, -1i64] { 0u8 } else { 1u8 }\n}\n\ntest \"mixed values resolve to the nearest greater index\" {\n    let xs: Vec<u64> = [4u64, 2u64, 7u64, 1u64, 3u64, 6u64]\n    assert next_greater(xs) == [2i64, 2i64, -1i64, 4i64, 5i64, -1i64]\n}\n\ntest \"increasing and decreasing runs\" {\n    let up: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert next_greater(up) == [1i64, 2i64, 3i64, -1i64]\n    let down: Vec<u64> = [4u64, 3u64, 2u64, 1u64]\n    assert next_greater(down) == [-1i64, -1i64, -1i64, -1i64]\n}\n\ntest \"equal values are not greater\" {\n    let xs: Vec<u64> = [3u64, 3u64, 4u64]\n    assert next_greater(xs) == [2i64, 2i64, -1i64]\n    let flat: Vec<u64> = [5u64, 5u64, 5u64]\n    assert next_greater(flat) == [-1i64, -1i64, -1i64]\n}\n\ntest \"empty and single element inputs\" {\n    let none: Vec<u64> = []\n    assert next_greater(none).len() == 0u64\n    let one: Vec<u64> = [9u64]\n    assert next_greater(one) == [-1i64]\n}\n"
+}

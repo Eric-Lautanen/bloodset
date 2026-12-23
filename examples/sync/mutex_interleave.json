@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_interleave",
+  "title": "Interleave two vectors under a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "merge"
+  ],
+  "prompt": "Write `interleave_locked(a: Vec<u64>, b: Vec<u64>) -> Vec<u64>` that appends elements alternately from `a` and `b` into a `Mutex<Vec<u64>>` guard (a[0], b[0], a[1], b[1], ...) and returns the unlocked vector. When one side runs out, the remaining elements of the other are appended in order. Call it from `main` and test equal lengths, unequal lengths, one empty side and both empty.",
+  "body": "pub fn interleave_locked(a: Vec<u64>, b: Vec<u64>) -> Vec<u64> {\n    let m: Mutex<Vec<u64>> = Mutex.new(Vec.new())\n    let i = 0u64\n    while i < a.len() || i < b.len() {\n        if i < a.len() {\n            let v = a[i]\n            m.with { mut items => items.push(v) }\n        }\n        if i < b.len() {\n            let v = b[i]\n            m.with { mut items => items.push(v) }\n        }\n        i += 1u64\n    }\n    Mutex.into_inner(move m)\n}\n\npub fn main() -> u8 {\n    let a: Vec<u64> = [1u64, 3u64, 5u64]\n    let b: Vec<u64> = [2u64, 4u64, 6u64]\n    if interleave_locked(a, b) == [1u64, 2u64, 3u64, 4u64, 5u64, 6u64] { 0u8 } else { 1u8 }\n}\n\ntest \"equal lengths alternate perfectly\" {\n    let a: Vec<u64> = [10u64, 20u64]\n    let b: Vec<u64> = [11u64, 21u64]\n    assert interleave_locked(a, b) == [10u64, 11u64, 20u64, 21u64]\n}\n\ntest \"the longer side keeps its tail\" {\n    let a: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let b: Vec<u64> = [9u64]\n    assert interleave_locked(a, b) == [1u64, 9u64, 2u64, 3u64, 4u64]\n    let c: Vec<u64> = [7u64]\n    let d: Vec<u64> = [5u64, 6u64, 8u64]\n    assert interleave_locked(c, d) == [7u64, 5u64, 6u64, 8u64]\n}\n\ntest \"empty sides behave like identity and empty\" {\n    let none: Vec<u64> = []\n    let xs: Vec<u64> = [4u64, 5u64]\n    assert interleave_locked(none, xs) == [4u64, 5u64]\n    assert interleave_locked(xs, none) == [4u64, 5u64]\n    assert interleave_locked(none, none).len() == 0u64\n}\n"
+}

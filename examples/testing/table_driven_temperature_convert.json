@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_temperature_convert",
+  "title": "Table-driven temperature conversion tests",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "math"
+  ],
+  "prompt": "Write `c_to_f(celsius: i64) -> i64` and `f_to_c(fahrenheit: i64) -> i64` using integer arithmetic that truncates toward zero. Then write table-driven tests over parallel vectors of inputs and expected values covering freezing, boiling, body temperature and negative values. Call both functions from `main` and include a test that round-trips multiples of five degrees.",
+  "body": "pub fn c_to_f(celsius: i64) -> i64 {\n    celsius * 9i64 / 5i64 + 32i64\n}\n\npub fn f_to_c(fahrenheit: i64) -> i64 {\n    (fahrenheit - 32i64) * 5i64 / 9i64\n}\n\npub fn main() -> u8 {\n    if c_to_f(0i64) == 32i64 && c_to_f(100i64) == 212i64 && f_to_c(212i64) == 100i64 && c_to_f(-40i64) == -40i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"celsius inputs map to the expected fahrenheit table\" {\n    let inputs: Vec<i64> = [-40i64, -10i64, 0i64, 10i64, 20i64, 37i64, 100i64]\n    let expected: Vec<i64> = [-40i64, 14i64, 32i64, 50i64, 68i64, 98i64, 212i64]\n    assert inputs.len() == 7u64 && expected.len() == 7u64\n    let i = 0u64\n    while i < inputs.len() {\n        assert c_to_f(inputs[i]) == expected[i]\n        i += 1u64\n    }\n}\n\ntest \"fahrenheit inputs map to the expected celsius table\" {\n    let inputs: Vec<i64> = [-40i64, 32i64, 41i64, 50i64, 68i64, 98i64, 212i64]\n    let expected: Vec<i64> = [-40i64, 0i64, 5i64, 10i64, 20i64, 36i64, 100i64]\n    assert inputs.len() == 7u64 && expected.len() == 7u64\n    let i = 0u64\n    while i < inputs.len() {\n        assert f_to_c(inputs[i]) == expected[i]\n        i += 1u64\n    }\n}\n\ntest \"multiples of five round-trip through both conversions\" {\n    let c = -40i64\n    while c <= 100i64 {\n        assert f_to_c(c_to_f(c)) == c\n        c += 5i64\n    }\n}\n"
+}

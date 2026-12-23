@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "divisor_count",
+  "title": "Count the positive divisors of an integer",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "number-theory",
+    "divisors"
+  ],
+  "prompt": "Write `divisor_count(n: u64) -> u64` that returns the number of positive divisors of `n`, returning 0 for `n == 0`. Loop only up to the square root using `i <= n / i` so large inputs cannot overflow. Call it from `main` and test primes, perfect squares, highly composite numbers and zero.",
+  "body": "pub fn divisor_count(n: u64) -> u64 {\n    if n == 0u64 {\n        return 0u64\n    }\n    let count = 0u64\n    let i = 1u64\n    while i <= n / i {\n        if n % i == 0u64 {\n            if i == n / i {\n                count += 1u64\n            } else {\n                count += 2u64\n            }\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if divisor_count(1u64) == 1u64 && divisor_count(12u64) == 6u64 && divisor_count(36u64) == 9u64 && divisor_count(0u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"small values and primes\" {\n    assert divisor_count(1u64) == 1u64\n    assert divisor_count(2u64) == 2u64\n    assert divisor_count(3u64) == 2u64\n    assert divisor_count(17u64) == 2u64\n    assert divisor_count(97u64) == 2u64\n}\n\ntest \"composites and perfect squares\" {\n    assert divisor_count(4u64) == 3u64\n    assert divisor_count(12u64) == 6u64\n    assert divisor_count(36u64) == 9u64\n    assert divisor_count(100u64) == 9u64\n    assert divisor_count(720u64) == 30u64\n}\n\ntest \"large perfect square and zero\" {\n    assert divisor_count(1000000u64) == 49u64\n    assert divisor_count(0u64) == 0u64\n}\n"
+}

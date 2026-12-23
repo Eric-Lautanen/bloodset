@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "hmac_nonce",
+  "title": "Bind a nonce and counter with an HMAC tag",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "hmac",
+    "nonce"
+  ],
+  "prompt": "Write `nonce_tag(secret: str, nonce: str, counter: u64) -> str` that returns the hex HMAC-SHA256 of the message `nonce:<nonce>:<counter>`, and `verify_nonce_tag(secret, nonce, counter, tag_hex) -> bool` that recomputes the tag and compares it in constant time. Call them from `main` and test a known vector, round-trip verification, wrong secrets, wrong counters, tampered tags and different nonces producing different tags.",
+  "body": "pub fn nonce_tag(secret: str, nonce: str, counter: u64) -> str {\n    let message = \"nonce:${nonce}:${counter}\"\n    let tag = std.crypto.hmac_sha256(std.bytes.of_str(secret), std.bytes.of_str(message))\n    std.enc.hex_str(tag)\n}\n\npub fn verify_nonce_tag(secret: str, nonce: str, counter: u64, tag_hex: str) -> bool {\n    let expected = nonce_tag(secret, nonce, counter)\n    std.crypto.ct_eq(std.bytes.of_str(expected), std.bytes.of_str(tag_hex))\n}\n\npub fn main() -> u8 {\n    let tag = nonce_tag(\"secret\", \"n1\", 7u64)\n    if tag == \"81f185a9dc82d410bc51e6322ce614f64921e5e1f339906dbe356a70f58039a7\" && verify_nonce_tag(\"secret\", \"n1\", 7u64, tag) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"known HMAC vector for nonce, counter and secret\" {\n    assert nonce_tag(\"secret\", \"n1\", 7u64) == \"81f185a9dc82d410bc51e6322ce614f64921e5e1f339906dbe356a70f58039a7\"\n}\n\ntest \"a freshly generated tag verifies\" {\n    let tag = nonce_tag(\"top-secret\", \"abc123\", 42u64)\n    assert verify_nonce_tag(\"top-secret\", \"abc123\", 42u64, tag)\n}\n\ntest \"wrong secret, nonce or counter fail verification\" {\n    let tag = nonce_tag(\"k1\", \"nonce-a\", 1u64)\n    assert !verify_nonce_tag(\"k2\", \"nonce-a\", 1u64, tag)\n    assert !verify_nonce_tag(\"k1\", \"nonce-b\", 1u64, tag)\n    assert !verify_nonce_tag(\"k1\", \"nonce-a\", 2u64, tag)\n}\n\ntest \"tampered tags fail and different inputs differ\" {\n    let tag = nonce_tag(\"k\", \"n\", 9u64)\n    let flipped = if tag.starts_with(\"0\") { \"1${tag[1u64..tag.len()]}\" } else { \"0${tag[1u64..tag.len()]}\" }\n    assert !verify_nonce_tag(\"k\", \"n\", 9u64, flipped)\n    assert !verify_nonce_tag(\"k\", \"n\", 9u64, \"\")\n    assert nonce_tag(\"k\", \"n\", 10u64) != tag\n    assert nonce_tag(\"k\", \"n\", 9u64) == tag\n}\n"
+}

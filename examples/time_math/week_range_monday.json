@@ -1,0 +1,13 @@
+{
+  "category": "time_math",
+  "slug": "week_range_monday",
+  "title": "Monday to Sunday bounds for an epoch day",
+  "difficulty": "intermediate",
+  "tags": [
+    "time_math",
+    "calendar",
+    "week"
+  ],
+  "prompt": "Define `WeekBounds { start: i64, end: i64 }` and write `week_bounds(day: i64) -> WeekBounds` where `day` is a count of days since 1970-01-01 (a Thursday). Return the day numbers of the Monday and Sunday of that week, handling negative days correctly. Call it from `main` and test epoch days, Sunday and Monday boundaries, negative days and a sweep asserting every day falls inside its own bounds.",
+  "body": "@derive(Copy, Eq)\npub struct WeekBounds {\n    pub start: i64,\n    pub end: i64,\n}\n\npub fn week_bounds(day: i64) -> WeekBounds {\n    let rem = ((day % 7i64) + 7i64 + 3i64) % 7i64\n    let start = day - rem\n    WeekBounds { start, end: start + 6i64 }\n}\n\npub fn main() -> u8 {\n    let epoch = week_bounds(0i64)\n    let monday = week_bounds(4i64)\n    if epoch.start == -3i64 && epoch.end == 3i64 && monday.start == 4i64 && monday.end == 10i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"epoch week runs from Monday December 29 to Sunday January 4\" {\n    let epoch = week_bounds(0i64)\n    assert epoch.start == -3i64\n    assert epoch.end == 3i64\n    let sunday = week_bounds(3i64)\n    assert sunday == epoch\n}\n\ntest \"monday starts a fresh week\" {\n    let monday = week_bounds(4i64)\n    assert monday.start == 4i64\n    assert monday.end == 10i64\n    let next_monday = week_bounds(11i64)\n    assert next_monday.start == 11i64\n    assert next_monday.end == 17i64\n}\n\ntest \"negative days map to the correct earlier week\" {\n    let last_day = week_bounds(-1i64)\n    assert last_day.start == -3i64\n    assert last_day.end == 3i64\n    let prev_monday = week_bounds(-4i64)\n    assert prev_monday.start == -10i64\n    assert prev_monday.end == -4i64\n}\n\ntest \"every day is bracketed by its week bounds\" {\n    let d = -30i64\n    while d <= 30i64 {\n        let b = week_bounds(d)\n        assert b.start <= d && d <= b.end\n        assert b.end - b.start == 6i64\n        d += 1i64\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "prefix_tags",
+  "title": "Rename owned struct fields inside a vector",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "struct",
+    "owned-string"
+  ],
+  "prompt": "Define `Tag { name: str, weight: u64 }` and write `prefix_tags(mut tags: Vec<Tag>, prefix: str) -> u64` that replaces each tag's owned name with `prefix` followed by the old name, increments each weight by one, and returns how many tags were updated. Call it from `main` and test renaming, an empty prefix, an empty vector and that the old names are fully replaced.",
+  "body": "pub struct Tag {\n    pub name: str,\n    pub weight: u64,\n}\n\npub fn prefix_tags(mut tags: Vec<Tag>, prefix: str) -> u64 {\n    let changed = 0u64\n    let i = 0u64\n    while i < tags.len() {\n        let old = \"${tags[i].name}\"\n        tags[i].name = \"${prefix}${old}\"\n        tags[i].weight += 1u64\n        changed += 1u64\n        i += 1u64\n    }\n    changed\n}\n\npub fn main() -> u8 {\n    let tags: Vec<Tag> = [\n        Tag { name: \"rust\", weight: 2u64 },\n        Tag { name: \"blood\", weight: 5u64 },\n    ]\n    let n = prefix_tags(mut tags, \"lang:\")\n    if n == 2u64 && tags[0].name == \"lang:rust\" && tags[1].name == \"lang:blood\" && tags[1].weight == 6u64 { 0u8 } else { 1u8 }\n}\n\ntest \"every tag is renamed and reweighted\" {\n    let tags: Vec<Tag> = [\n        Tag { name: \"a\", weight: 0u64 },\n        Tag { name: \"b\", weight: 9u64 },\n    ]\n    assert prefix_tags(mut tags, \"x-\") == 2u64\n    assert tags[0].name == \"x-a\"\n    assert tags[0].weight == 1u64\n    assert tags[1].name == \"x-b\"\n    assert tags[1].weight == 10u64\n}\n\ntest \"an empty prefix keeps the names and still counts\" {\n    let tags: Vec<Tag> = [Tag { name: \"solo\", weight: 1u64 }]\n    assert prefix_tags(mut tags, \"\") == 1u64\n    assert tags[0].name == \"solo\"\n    assert tags[0].weight == 2u64\n}\n\ntest \"an empty vector changes nothing\" {\n    let none: Vec<Tag> = []\n    assert prefix_tags(mut none, \"p-\") == 0u64\n}\n\ntest \"prefixing twice stacks the prefix\" {\n    let tags: Vec<Tag> = [Tag { name: \"core\", weight: 3u64 }]\n    assert prefix_tags(mut tags, \"v1-\") == 1u64\n    assert prefix_tags(mut tags, \"v2-\") == 1u64\n    assert tags[0].name == \"v2-v1-core\"\n    assert tags[0].weight == 5u64\n}\n"
+}

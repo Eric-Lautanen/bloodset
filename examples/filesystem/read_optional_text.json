@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "read_optional_text",
+  "title": "Read a file or fall back to a default",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "fs",
+    "fallback"
+  ],
+  "prompt": "Write `read_optional_text(path: str, fallback: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that returns the file's text when it exists and an owned copy of `fallback` when it does not. Use `std.sys.Fs.stat` to test existence so an empty file still returns its empty content instead of the fallback. Call it from `main` and test existing, missing, empty and rewritten files using the in-memory filesystem.",
+  "body": "pub fn read_optional_text(path: str, fallback: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let exists = try {\n        let _ = std.sys.Fs.stat(path)?\n        true\n    } catch {\n        std.sys.IoError { .. } => false,\n    }\n    if exists {\n        let content = std.sys.Fs.read_text(path)?\n        \"${content}\"\n    } else {\n        \"${fallback}\"\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/cfg.txt\", \"v=1\")?\n            read_optional_text(\"/cfg.txt\", \"none\")? == \"v=1\" && read_optional_text(\"/gone.txt\", \"none\")? == \"none\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"existing file content is returned\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/cfg.txt\", \"port=8080\")?\n        assert read_optional_text(\"/cfg.txt\", \"default\")? == \"port=8080\"\n    }\n}\n\ntest \"missing file returns the fallback\" {\n    provide { std.sys.MemFs } {\n        assert read_optional_text(\"/missing.txt\", \"fallback\")? == \"fallback\"\n    }\n}\n\ntest \"empty file is not replaced by the fallback\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        assert read_optional_text(\"/empty.txt\", \"fallback\")? == \"\"\n    }\n}\n\ntest \"later writes are observed on the next read\" {\n    provide { std.sys.MemFs } {\n        assert read_optional_text(\"/a.txt\", \"x\")? == \"x\"\n        std.sys.write_text(\"/a.txt\", \"one\")?\n        assert read_optional_text(\"/a.txt\", \"x\")? == \"one\"\n        std.sys.write_text(\"/a.txt\", \"two\")?\n        assert read_optional_text(\"/a.txt\", \"x\")? == \"two\"\n    }\n}\n"
+}

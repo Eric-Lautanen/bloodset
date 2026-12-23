@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "lcm_list",
+  "title": "Least common multiple of a list",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "number-theory",
+    "lcm"
+  ],
+  "prompt": "Write `lcm_list(xs: Vec<u64>) -> u64` that returns the least common multiple of all values, using a private gcd helper. An empty list has LCM 1, and any zero in the list makes the result 0. Divide before multiplying to keep intermediates small. Call it from `main` and test two-element, multi-element, zero and single-element lists.",
+  "body": "priv fn gcd_u64(a: u64, b: u64) -> u64 {\n    let x = a\n    let y = b\n    while y != 0u64 {\n        let t = x % y\n        x = y\n        y = t\n    }\n    x\n}\n\npub fn lcm_list(xs: Vec<u64>) -> u64 {\n    if xs.len() == 0u64 {\n        return 1u64\n    }\n    let acc = 1u64\n    for x in xs {\n        if x == 0u64 {\n            return 0u64\n        }\n        acc = acc / gcd_u64(acc, x) * x\n    }\n    acc\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [6u64, 10u64, 15u64]\n    if lcm_list(xs) == 30u64 && lcm_list([4u64, 6u64]) == 12u64 && lcm_list([0u64, 5u64]) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"pairs and triples combine correctly\" {\n    assert lcm_list([4u64, 6u64]) == 12u64\n    assert lcm_list([3u64, 4u64, 5u64]) == 60u64\n    assert lcm_list([6u64, 10u64, 15u64]) == 30u64\n    assert lcm_list([21u64, 6u64]) == 42u64\n}\n\ntest \"single, repeated and empty lists\" {\n    assert lcm_list([7u64]) == 7u64\n    assert lcm_list([2u64, 2u64, 2u64]) == 2u64\n    assert lcm_list([1u64, 1u64]) == 1u64\n    let none: Vec<u64> = []\n    assert lcm_list(none) == 1u64\n}\n\ntest \"any zero yields zero\" {\n    assert lcm_list([0u64, 5u64]) == 0u64\n    assert lcm_list([5u64, 0u64]) == 0u64\n    assert lcm_list([0u64, 0u64]) == 0u64\n    assert lcm_list([4u64, 0u64, 6u64]) == 0u64\n}\n"
+}

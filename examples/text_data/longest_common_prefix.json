@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "longest_common_prefix",
+  "title": "Longest common prefix of a list of words",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "strings",
+    "prefix"
+  ],
+  "prompt": "Write `longest_common_prefix(words: Vec<str>) -> str` that returns the longest shared byte prefix of all words as an owned string. An empty list, an empty first word or words with nothing in common return an empty string. Call it from `main` and test shared prefixes, divergent words, a single word, empty inputs and identical words.",
+  "body": "pub fn longest_common_prefix(words: Vec<str>) -> str {\n    if words.len() == 0u64 {\n        return \"\"\n    }\n    let first = \"${words[0]}\"\n    let limit = first.len()\n    let i = 1u64\n    while i < words.len() {\n        let w = \"${words[i]}\"\n        let cap = if w.len() < limit { w.len() } else { limit }\n        let j = 0u64\n        while j < cap && first.byte(j) == w.byte(j) {\n            j += 1u64\n        }\n        limit = j\n        i += 1u64\n    }\n    \"${first[0u64..limit]}\"\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"flower\", \"flow\", \"flight\"]\n    if longest_common_prefix(words) == \"fl\" && longest_common_prefix([\"dog\", \"car\"]) == \"\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"shared prefix across several words\" {\n    let words: Vec<str> = [\"flower\", \"flow\", \"flight\"]\n    assert longest_common_prefix(words) == \"fl\"\n    let names: Vec<str> = [\"prefix\", \"pre\", \"prelude\"]\n    assert longest_common_prefix(names) == \"pre\"\n}\n\ntest \"divergent words share nothing\" {\n    let words: Vec<str> = [\"dog\", \"racecar\", \"car\"]\n    assert longest_common_prefix(words) == \"\"\n    let pair: Vec<str> = [\"alpha\", \"beta\"]\n    assert longest_common_prefix(pair) == \"\"\n}\n\ntest \"single word and identical words\" {\n    let solo: Vec<str> = [\"solo\"]\n    assert longest_common_prefix(solo) == \"solo\"\n    let same: Vec<str> = [\"same\", \"same\", \"same\"]\n    assert longest_common_prefix(same) == \"same\"\n}\n\ntest \"empty inputs and empty words\" {\n    let none: Vec<str> = []\n    assert longest_common_prefix(none) == \"\"\n    let leading_empty: Vec<str> = [\"\", \"abc\"]\n    assert longest_common_prefix(leading_empty) == \"\"\n    let later_empty: Vec<str> = [\"abc\", \"\"]\n    assert longest_common_prefix(later_empty) == \"\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "collapse_repeated_lines",
+  "title": "Collapse consecutive duplicate log lines",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "dedupe",
+    "lines"
+  ],
+  "prompt": "Write `collapse_repeated(lines: Vec<str>) -> Vec<str>` that collapses each run of consecutive identical log lines into one line with a ` (xN)` suffix when the run length is greater than one, leaving single lines unchanged. Call it from `main` and test a triple repeat, already-unique input, multiple runs, all-identical input and an empty list.",
+  "body": "pub fn collapse_repeated(lines: Vec<str>) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < lines.len() {\n        let current = \"${lines[i]}\"\n        let j = i + 1u64\n        while j < lines.len() && lines[j] == lines[i] {\n            j += 1u64\n        }\n        let run = j - i\n        if run > 1u64 {\n            out.push(\"${current} (x${run})\")\n        } else {\n            out.push(current)\n        }\n        i = j\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let lines: Vec<str> = [\"boot\", \"retry\", \"retry\", \"retry\", \"ready\"]\n    let got = collapse_repeated(lines)\n    if got == [\"boot\", \"retry (x3)\", \"ready\"] { 0u8 } else { 1u8 }\n}\n\ntest \"a run of three collapses with a count\" {\n    let lines: Vec<str> = [\"a\", \"a\", \"a\", \"b\"]\n    assert collapse_repeated(lines) == [\"a (x3)\", \"b\"]\n}\n\ntest \"unique lines are unchanged\" {\n    let lines: Vec<str> = [\"start\", \"work\", \"done\"]\n    assert collapse_repeated(lines) == [\"start\", \"work\", \"done\"]\n}\n\ntest \"separate runs collapse independently\" {\n    let lines: Vec<str> = [\"x\", \"x\", \"y\", \"y\", \"y\", \"x\"]\n    assert collapse_repeated(lines) == [\"x (x2)\", \"y (x3)\", \"x\"]\n}\n\ntest \"all identical and empty inputs\" {\n    let same: Vec<str> = [\"err\", \"err\", \"err\", \"err\"]\n    assert collapse_repeated(same) == [\"err (x4)\"]\n    let pair: Vec<str> = [\"warn\", \"warn\"]\n    assert collapse_repeated(pair) == [\"warn (x2)\"]\n    let none: Vec<str> = []\n    assert collapse_repeated(none).len() == 0u64\n    let one: Vec<str> = [\"solo\"]\n    assert collapse_repeated(one) == [\"solo\"]\n}\n"
+}

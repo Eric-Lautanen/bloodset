@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_subsequence_count",
+  "title": "Count subsequences with recursive branching",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "strings"
+  ],
+  "prompt": "Write `count_subsequences(haystack: str, needle: str) -> u64` that counts how many index subsequences of `haystack` spell `needle`, using a recursive helper over positions: at each byte either skip it or, when it matches the next needle byte, take it. An empty needle counts as one subsequence. Call it from `main` and test repeated letters, interleaved matches, no matches and empty inputs.",
+  "body": "priv fn count_from(hay: str, needle: str, i: u64, j: u64) -> u64 {\n    if j == needle.len() {\n        return 1u64\n    }\n    if i == hay.len() {\n        return 0u64\n    }\n    let skip = count_from(hay, needle, i + 1u64, j)\n    if hay.byte(i) == needle.byte(j) {\n        skip + count_from(hay, needle, i + 1u64, j + 1u64)\n    } else {\n        skip\n    }\n}\n\npub fn count_subsequences(haystack: str, needle: str) -> u64 {\n    count_from(haystack, needle, 0u64, 0u64)\n}\n\npub fn main() -> u8 {\n    if count_subsequences(\"rabbbit\", \"rabbit\") == 3u64 && count_subsequences(\"babgbag\", \"bag\") == 5u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"repeated letters multiply the choices\" {\n    assert count_subsequences(\"aaa\", \"aa\") == 3u64\n    assert count_subsequences(\"aaaa\", \"aa\") == 6u64\n    assert count_subsequences(\"abab\", \"ab\") == 3u64\n}\n\ntest \"classic interleaved matches\" {\n    assert count_subsequences(\"rabbbit\", \"rabbit\") == 3u64\n    assert count_subsequences(\"babgbag\", \"bag\") == 5u64\n    assert count_subsequences(\"abcabc\", \"abc\") == 4u64\n}\n\ntest \"empty needle counts once and impossible needles count zero\" {\n    assert count_subsequences(\"abc\", \"\") == 1u64\n    assert count_subsequences(\"\", \"\") == 1u64\n    assert count_subsequences(\"\", \"a\") == 0u64\n    assert count_subsequences(\"abc\", \"abcd\") == 0u64\n    assert count_subsequences(\"abc\", \"d\") == 0u64\n    assert count_subsequences(\"abc\", \"cba\") == 0u64\n}\n"
+}

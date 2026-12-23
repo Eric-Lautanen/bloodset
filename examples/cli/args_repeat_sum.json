@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_repeat_sum",
+  "title": "Sum repeated numeric CLI flag values",
+  "difficulty": "intermediate",
+  "tags": [
+    "cli",
+    "args",
+    "numeric"
+  ],
+  "prompt": "Write `sum_flag_values(argv: Vec<str>, flag: str) -> u64` that adds every numeric value given for `flag`, accepting repeated occurrences in both `-n 3` and `-n=3` forms. Non-numeric values are consumed and contribute zero, and an empty or overflowing number also contributes zero. Call it from `main` and test repeated values, mixed forms, missing flags, junk values and an empty argv.",
+  "body": "priv fn parse_u64_or_none(text: str) -> Option<u64> {\n    let parsed: Option<u64> = try {\n        Option.Some(std.num.parse_u64(text.trim())?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n    parsed\n}\n\npub fn sum_flag_values(argv: Vec<str>, flag: str) -> u64 {\n    let total = 0u64\n    let eq_prefix = \"${flag}=\"\n    let i = 0u64\n    while i < argv.len() {\n        let arg = \"${argv[i]}\"\n        if arg == flag && i + 1u64 < argv.len() {\n            match parse_u64_or_none(argv[i + 1u64]) {\n                .Some(v) => { total += v },\n                .None => {},\n            }\n            i += 2u64\n        } else if arg.starts_with(eq_prefix) {\n            let raw = \"${arg[eq_prefix.len()..arg.len()]}\"\n            match parse_u64_or_none(raw) {\n                .Some(v) => { total += v },\n                .None => {},\n            }\n            i += 1u64\n        } else {\n            i += 1u64\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let argv: Vec<str> = [\"app\", \"-n\", \"3\", \"-n=4\", \"-n\", \"5\"]\n    if sum_flag_values(argv, \"-n\") == 12u64 { 0u8 } else { 1u8 }\n}\n\ntest \"repeated values are summed in both forms\" {\n    let argv: Vec<str> = [\"app\", \"--count\", \"10\", \"--count=20\", \"--count\", \"30\"]\n    assert sum_flag_values(argv, \"--count\") == 60u64\n}\n\ntest \"junk values contribute zero\" {\n    let argv: Vec<str> = [\"app\", \"-n\", \"3\", \"-n\", \"oops\", \"-n\", \"5\", \"-n=\", \"-n=-2\"]\n    assert sum_flag_values(argv, \"-n\") == 8u64\n}\n\ntest \"missing flags and dangling flags add nothing\" {\n    let none: Vec<str> = [\"app\", \"--other\", \"5\"]\n    assert sum_flag_values(none, \"-n\") == 0u64\n    let dangling: Vec<str> = [\"app\", \"-n\"]\n    assert sum_flag_values(dangling, \"-n\") == 0u64\n    let empty: Vec<str> = []\n    assert sum_flag_values(empty, \"-n\") == 0u64\n}\n\ntest \"overflowing values are ignored\" {\n    let argv: Vec<str> = [\"app\", \"-n\", \"7\", \"-n=99999999999999999999999999\"]\n    assert sum_flag_values(argv, \"-n\") == 7u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "triangle_path_sum",
+  "title": "Minimum path sum through a triangle",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "dynamic-programming",
+    "grid"
+  ],
+  "prompt": "Write `min_triangle_path(tri: Vec<u64>, levels: u64) -> u64` where `tri` lists the triangle rows back to back (row 0 has one value, row 1 two values, and so on). Return the smallest sum of a top-to-bottom path that moves to an adjacent position on each row. Return 0 when `levels` is 0 or `tri` is too short. Call it from `main` and test the classic four-row triangle, a single level, two levels and truncated input.",
+  "body": "pub fn min_triangle_path(tri: Vec<u64>, levels: u64) -> u64 {\n    if levels == 0u64 {\n        return 0u64\n    }\n    if tri.len() < levels * (levels + 1u64) / 2u64 {\n        return 0u64\n    }\n    let cur: Vec<u64> = []\n    let bottom = levels * (levels - 1u64) / 2u64\n    let b = 0u64\n    while b < levels {\n        cur.push(tri[bottom + b])\n        b += 1u64\n    }\n    let r = levels - 1u64\n    while r > 0u64 {\n        r -= 1u64\n        let start = r * (r + 1u64) / 2u64\n        let j = 0u64\n        while j <= r {\n            let left = cur[j]\n            let right = cur[j + 1u64]\n            let best = if left < right { left } else { right }\n            cur[j] = tri[start + j] + best\n            j += 1u64\n        }\n    }\n    cur[0]\n}\n\npub fn main() -> u8 {\n    let tri: Vec<u64> = [2u64, 3u64, 4u64, 6u64, 5u64, 7u64, 4u64, 1u64, 8u64, 3u64]\n    if min_triangle_path(tri, 4u64) == 11u64 { 0u8 } else { 1u8 }\n}\n\ntest \"classic four level triangle\" {\n    let tri: Vec<u64> = [2u64, 3u64, 4u64, 6u64, 5u64, 7u64, 4u64, 1u64, 8u64, 3u64]\n    assert min_triangle_path(tri, 4u64) == 11u64\n}\n\ntest \"single and two level triangles\" {\n    let one: Vec<u64> = [5u64]\n    assert min_triangle_path(one, 1u64) == 5u64\n    let two: Vec<u64> = [1u64, 2u64, 3u64]\n    assert min_triangle_path(two, 2u64) == 3u64\n    let two_other: Vec<u64> = [9u64, 4u64, 2u64]\n    assert min_triangle_path(two_other, 2u64) == 11u64\n}\n\ntest \"three levels prefer the cheaper branch\" {\n    let tri: Vec<u64> = [1u64, 9u64, 2u64, 7u64, 3u64, 4u64]\n    assert min_triangle_path(tri, 3u64) == 6u64\n}\n\ntest \"zero levels and truncated triangles return zero\" {\n    let tri: Vec<u64> = [1u64, 2u64, 3u64]\n    assert min_triangle_path(tri, 0u64) == 0u64\n    assert min_triangle_path(tri, 3u64) == 0u64\n    let none: Vec<u64> = []\n    assert min_triangle_path(none, 2u64) == 0u64\n}\n"
+}
