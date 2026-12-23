@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "double_sha256_vector",
+  "title": "Double SHA-256 against known vectors",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha256",
+    "hashing"
+  ],
+  "prompt": "Write `double_sha256_hex(text: str) -> str` that hashes the UTF-8 bytes with `std.crypto.sha256`, hashes the 32-byte digest again and returns the lowercase hex with `std.enc.hex_str`. Also write `single_sha256_hex(text: str) -> str`. Call both from `main` and test the known vectors for `\"abc\"`, the empty string and `\"blood\"`, plus the fact that double hashing differs from single hashing.",
+  "body": "pub fn double_sha256_hex(text: str) -> str {\n    let d: [u8] = text\n    let first = std.crypto.sha256(d)\n    let second = std.crypto.sha256(first)\n    std.enc.hex_str(second)\n}\n\npub fn single_sha256_hex(text: str) -> str {\n    let d: [u8] = text\n    std.enc.hex_str(std.crypto.sha256(d))\n}\n\npub fn main() -> u8 {\n    let single = single_sha256_hex(\"abc\")\n    if double_sha256_hex(\"abc\") == \"4f8b42c22dd3729b519ba6f68d2da7cc5b2d606d05daed5ad5128cc03e6c6358\" && single.len() == 64u64 && double_sha256_hex(\"abc\") != single {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"known double sha256 vectors\" {\n    assert double_sha256_hex(\"abc\") == \"4f8b42c22dd3729b519ba6f68d2da7cc5b2d606d05daed5ad5128cc03e6c6358\"\n    assert double_sha256_hex(\"\") == \"5df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456\"\n}\n\ntest \"single sha256 vector for abc\" {\n    assert single_sha256_hex(\"abc\") == \"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"\n    assert single_sha256_hex(\"abc\").len() == 64u64\n}\n\ntest \"double hashing is not the same as single hashing\" {\n    assert double_sha256_hex(\"blood\") != single_sha256_hex(\"blood\")\n    assert double_sha256_hex(\"blood\").len() == 64u64\n    assert double_sha256_hex(\"blood\") == double_sha256_hex(\"blood\")\n}\n"
+}

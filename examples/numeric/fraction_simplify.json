@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "fraction_simplify",
+  "title": "Reduce a fraction to lowest terms",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "fractions",
+    "gcd"
+  ],
+  "prompt": "Write `simplify(num: u64, den: u64) -> (u64, u64)` that divides numerator and denominator by their greatest common divisor using an iterative Euclidean helper. Return `(0, 1)` for a zero numerator, keep `(num, 0)` for a zero denominator, and return the pair in lowest terms otherwise. Call it from `main` and test reducible, irreducible, zero and equal inputs.",
+  "body": "priv fn gcd(a0: u64, b0: u64) -> u64 {\n    let a = a0\n    let b = b0\n    while b != 0u64 {\n        let t = a % b\n        a = b\n        b = t\n    }\n    a\n}\n\npub fn simplify(num: u64, den: u64) -> (u64, u64) {\n    if den == 0u64 {\n        return (num, 0u64)\n    }\n    if num == 0u64 {\n        return (0u64, 1u64)\n    }\n    let g = gcd(num, den)\n    (num / g, den / g)\n}\n\npub fn main() -> u8 {\n    let (a, b) = simplify(6u64, 8u64)\n    let (c, d) = simplify(0u64, 5u64)\n    if a == 3u64 && b == 4u64 && c == 0u64 && d == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"reducible fractions divide by the gcd\" {\n    let (a, b) = simplify(6u64, 8u64)\n    assert a == 3u64 && b == 4u64\n    let (c, d) = simplify(9u64, 12u64)\n    assert c == 3u64 && d == 4u64\n    let (e, f) = simplify(10u64, 10u64)\n    assert e == 1u64 && f == 1u64\n}\n\ntest \"irreducible fractions are unchanged\" {\n    let (a, b) = simplify(7u64, 3u64)\n    assert a == 7u64 && b == 3u64\n    let (c, d) = simplify(17u64, 5u64)\n    assert c == 17u64 && d == 5u64\n}\n\ntest \"zero numerator and zero denominator\" {\n    let (a, b) = simplify(0u64, 5u64)\n    assert a == 0u64 && b == 1u64\n    let (c, d) = simplify(0u64, 0u64)\n    assert c == 0u64 && d == 0u64\n    let (e, f) = simplify(5u64, 0u64)\n    assert e == 5u64 && f == 0u64\n}\n"
+}

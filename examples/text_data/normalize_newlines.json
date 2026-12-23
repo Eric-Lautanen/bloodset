@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "normalize_newlines",
+  "title": "Normalize CRLF and CR line endings",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "newlines",
+    "text"
+  ],
+  "prompt": "Write `normalize_newlines(text: str) -> str` that first replaces every `\"\\r\\n\"` with `\"\\n\"` using `std.text.replace`, then replaces any remaining `\"\\r\"` with `\"\\n\"`. Write `crlf_count(text: str) -> u64` that scans bytes and counts `\"\\r\\n\"` pairs. Call both from `main` and test mixed endings, lone carriage returns, already-normalized text and empty input.",
+  "body": "pub fn normalize_newlines(text: str) -> str {\n    let lf = std.text.replace(text, \"\\r\\n\", \"\\n\")\n    std.text.replace(lf, \"\\r\", \"\\n\")\n}\n\npub fn crlf_count(text: str) -> u64 {\n    let count = 0u64\n    let i = 0u64\n    while i + 1u64 < text.len() {\n        if text.byte(i) == '\\r' && text.byte(i + 1u64) == '\\n' {\n            count += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if normalize_newlines(\"a\\r\\nb\\r\\nc\") == \"a\\nb\\nc\" && crlf_count(\"a\\r\\nb\\r\\n\") == 2u64 && normalize_newlines(\"a\\rb\") == \"a\\nb\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"CRLF pairs become LF\" {\n    assert normalize_newlines(\"one\\r\\ntwo\\r\\n\") == \"one\\ntwo\\n\"\n    assert normalize_newlines(\"\\r\\n\") == \"\\n\"\n}\n\ntest \"lone carriage returns also become LF\" {\n    assert normalize_newlines(\"a\\rb\\rc\") == \"a\\nb\\nc\"\n    assert normalize_newlines(\"a\\r\\r\\nb\") == \"a\\n\\nb\"\n}\n\ntest \"already-normalized text is unchanged\" {\n    assert normalize_newlines(\"a\\nb\\nc\") == \"a\\nb\\nc\"\n    assert normalize_newlines(\"\") == \"\"\n    assert normalize_newlines(\"plain\") == \"plain\"\n}\n\ntest \"crlf_count counts only paired endings\" {\n    assert crlf_count(\"a\\r\\nb\\r\\nc\") == 2u64\n    assert crlf_count(\"a\\nb\\rc\\r\\n\") == 1u64\n    assert crlf_count(\"a\\nb\") == 0u64\n    assert crlf_count(\"\") == 0u64\n    assert crlf_count(\"\\r\\n\\r\\n\") == 2u64\n}\n"
+}

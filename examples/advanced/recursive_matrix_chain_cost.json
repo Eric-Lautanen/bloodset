@@ -1,0 +1,14 @@
+{
+  "category": "advanced",
+  "slug": "recursive_matrix_chain_cost",
+  "title": "Memoized matrix chain multiplication cost",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursion",
+    "memoization",
+    "dynamic-programming"
+  ],
+  "prompt": "Write `min_chain_cost(dims: Vec<u64>) -> i64` where `dims` holds the dimensions of a chain of matrices (matrix `i` is `dims[i] x dims[i+1]`). Use a recursive helper with a flat memo initialized to `-1` that tries every split point `k` between `i` and `j` and adds `dims[i] * dims[k] * dims[j]` to the two sub-costs. Call it from `main` and test the standard examples, a single matrix and an empty dimension list.",
+  "body": "priv fn chain_cost(mut dims: Vec<u64>, mut memo: Vec<i64>, i: u64, j: u64) -> i64 {\n    if j <= i + 1u64 {\n        return 0i64\n    }\n    let idx = i * dims.len() + j\n    if memo[idx] >= 0i64 {\n        return memo[idx]\n    }\n    let best = -1i64\n    let k = i + 1u64\n    while k < j {\n        let left = chain_cost(mut dims, mut memo, i, k)\n        let right = chain_cost(mut dims, mut memo, k, j)\n        let cost = left + right + dims[i].to_i64() * dims[k].to_i64() * dims[j].to_i64()\n        if best < 0i64 || cost < best {\n            best = cost\n        }\n        k += 1u64\n    }\n    memo[idx] = best\n    best\n}\n\npub fn min_chain_cost(mut dims: Vec<u64>) -> i64 {\n    let n = dims.len()\n    if n < 2u64 {\n        return 0i64\n    }\n    let memo: Vec<i64> = []\n    let total = n * n\n    let i = 0u64\n    while i < total {\n        memo.push(-1i64)\n        i += 1u64\n    }\n    chain_cost(mut dims, mut memo, 0u64, n - 1u64)\n}\n\npub fn main() -> u8 {\n    let a: Vec<u64> = [10u64, 30u64, 5u64, 60u64]\n    let b: Vec<u64> = [40u64, 20u64, 30u64, 10u64, 30u64]\n    if min_chain_cost(mut a) == 4500i64 && min_chain_cost(mut b) == 26000i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"classic four matrix chain costs 4500 multiplications\" {\n    let dims: Vec<u64> = [10u64, 30u64, 5u64, 60u64]\n    assert min_chain_cost(mut dims) == 4500i64\n}\n\ntest \"five matrix chain costs 26000 multiplications\" {\n    let dims: Vec<u64> = [40u64, 20u64, 30u64, 10u64, 30u64]\n    assert min_chain_cost(mut dims) == 26000i64\n}\n\ntest \"short chains need no multiplications\" {\n    let empty: Vec<u64> = []\n    assert min_chain_cost(mut empty) == 0i64\n    let one: Vec<u64> = [10u64]\n    assert min_chain_cost(mut one) == 0i64\n    let pair: Vec<u64> = [10u64, 20u64]\n    assert min_chain_cost(mut pair) == 0i64\n}\n\ntest \"three matrices pick the cheaper split\" {\n    let dims: Vec<u64> = [5u64, 4u64, 6u64, 2u64]\n    assert min_chain_cost(mut dims) == 88i64\n    let skewed: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert min_chain_cost(mut skewed) == 18i64\n}\n"
+}

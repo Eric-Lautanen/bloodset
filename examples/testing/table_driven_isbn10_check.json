@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_isbn10_check",
+  "title": "Table-driven ISBN-10 checksum validation",
+  "difficulty": "intermediate",
+  "tags": [
+    "testing",
+    "table-driven",
+    "checksum"
+  ],
+  "prompt": "Write `is_valid_isbn10(raw: str) -> bool` that strips hyphens and spaces with `std.text.replace`, requires exactly ten characters, sums `(10 - index) * digit` with `X`/`x` allowed as 10 only in the final position, and checks the total is divisible by 11. Drive a table of valid and invalid cases in one test with a length assertion before the loop, and call the helper from `main`.",
+  "body": "pub fn is_valid_isbn10(raw: str) -> bool {\n    let compact = std.text.replace(raw, \"-\", \"\")\n    let s = std.text.replace(compact, \" \", \"\")\n    if s.len() != 10u64 {\n        return false\n    }\n    let sum = 0u64\n    let i = 0u64\n    while i < 10u64 {\n        let b = s.byte(i)\n        let v = 0u64\n        if i == 9u64 && (b == 'X' || b == 'x') {\n            v = 10u64\n        } else if b >= '0' && b <= '9' {\n            v = b.to_u64() - 48u64\n        } else {\n            return false\n        }\n        sum += (10u64 - i) * v\n        i += 1u64\n    }\n    sum % 11u64 == 0u64\n}\n\npub fn main() -> u8 {\n    if is_valid_isbn10(\"0306406152\") && is_valid_isbn10(\"0-306-40615-2\") && !is_valid_isbn10(\"0306406153\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"isbn10 table of valid and invalid codes\" {\n    let inputs: Vec<str> = [\n        \"0306406152\",\n        \"080442957X\",\n        \"0-306-40615-2\",\n        \"123456789X\",\n        \"080442957x\",\n        \"0306406153\",\n        \"1234567890\",\n        \"030640615\",\n        \"03064061521\",\n        \"03064061XX\",\n    ]\n    let expected: Vec<bool> = [true, true, true, true, true, false, false, false, false, false]\n    assert inputs.len() == 10u64 && expected.len() == 10u64\n    let i = 0u64\n    while i < inputs.len() {\n        assert is_valid_isbn10(inputs[i]) == expected[i]\n        i += 1u64\n    }\n}\n\ntest \"empty and whitespace inputs are rejected\" {\n    assert !is_valid_isbn10(\"\")\n    assert !is_valid_isbn10(\"   \")\n    assert !is_valid_isbn10(\"0-306-40615\")\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_hanoi_move_count",
+  "title": "Recursive Tower of Hanoi move plan",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "recursion",
+    "hanoi"
+  ],
+  "prompt": "Write `hanoi_plan(n: u64) -> Vec<str>` using a recursive helper `plan(n, from, to, via, mut out)` that appends moves formatted as `\"A->C\"` for moving `n` disks between pegs `A`, `B` and `C`. Call it from `main` and test zero disks, one disk, the exact two- and three-disk sequences, and the `2^n - 1` move count for larger `n`.",
+  "body": "priv fn plan(n: u64, from: str, to: str, via: str, mut out: Vec<str>) {\n    if n > 0u64 {\n        plan(n - 1u64, from, via, to, mut out)\n        out.push(\"${from}->${to}\")\n        plan(n - 1u64, via, to, from, mut out)\n    }\n}\n\npub fn hanoi_plan(n: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    plan(n, \"A\", \"C\", \"B\", mut out)\n    out\n}\n\npub fn main() -> u8 {\n    let p = hanoi_plan(3u64)\n    if p.len() == 7u64 && p[0] == \"A->C\" && p[6] == \"A->C\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero and one disk plans\" {\n    assert hanoi_plan(0u64).len() == 0u64\n    assert hanoi_plan(1u64) == [\"A->C\"]\n}\n\ntest \"two disks move through the spare peg\" {\n    assert hanoi_plan(2u64) == [\"A->B\", \"A->C\", \"B->C\"]\n}\n\ntest \"three disks produce the classic sequence\" {\n    let p = hanoi_plan(3u64)\n    assert p.len() == 7u64\n    assert p[0] == \"A->C\"\n    assert p[1] == \"A->B\"\n    assert p[2] == \"C->B\"\n    assert p[3] == \"A->C\"\n    assert p[4] == \"B->A\"\n    assert p[5] == \"B->C\"\n    assert p[6] == \"A->C\"\n}\n\ntest \"move counts follow two to the n minus one\" {\n    assert hanoi_plan(4u64).len() == 15u64\n    assert hanoi_plan(8u64).len() == 255u64\n    assert hanoi_plan(10u64).len() == 1023u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "ascii_case_toggle",
+  "title": "Toggle ASCII letter case in a byte buffer",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "ascii",
+    "bytes"
+  ],
+  "prompt": "Write `toggle_case(text: str) -> str` that flips the case of ASCII letters using `std.bytes.Bytes`, converting `a-z` to uppercase by subtracting 32 and `A-Z` to lowercase by adding 32 while copying all other bytes unchanged. Call it from `main` and test mixed text, punctuation and digits, empty input, and that toggling twice restores the original.",
+  "body": "pub fn toggle_case(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 97u8 && b <= 122u8 {\n            out.push_byte(b - 32u8)\n        } else if b >= 65u8 && b <= 90u8 {\n            out.push_byte(b + 32u8)\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if toggle_case(\"Hello, World! 123\") == \"hELLO, wORLD! 123\" && toggle_case(toggle_case(\"Blood 2026\")) == \"Blood 2026\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"letters flip case and other bytes are unchanged\" {\n    assert toggle_case(\"Hello, World! 123\") == \"hELLO, wORLD! 123\"\n    assert toggle_case(\"abcXYZ\") == \"ABCxyz\"\n    assert toggle_case(\"0123456789 !?.-_\") == \"0123456789 !?.-_\"\n}\n\ntest \"empty and single-character inputs\" {\n    assert toggle_case(\"\") == \"\"\n    assert toggle_case(\"a\") == \"A\"\n    assert toggle_case(\"Z\") == \"z\"\n}\n\ntest \"toggling twice is the identity\" {\n    let samples: Vec<str> = [\"Blood\", \"mixed Case 42\", \"ALL CAPS\", \"lower case\"]\n    assert samples.len() == 4u64\n    let i = 0u64\n    while i < samples.len() {\n        assert toggle_case(toggle_case(samples[i])) == samples[i]\n        i += 1u64\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "property_rot13_involution",
+  "title": "Property test: ROT13 applied twice is identity",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "property",
+    "rot13"
+  ],
+  "prompt": "Write `shift13(text: str) -> str` that rotates ASCII letters by 13 using `std.bytes.Bytes` while leaving digits, spaces and punctuation untouched. In a property test over a fixed list of sample strings, assert that applying `shift13` twice returns the original and that one pass changes every letter. Call `shift13` from `main` and test empty and non-letter input.",
+  "body": "pub fn shift13(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 65u8 && b <= 90u8 {\n            out.push_byte(((b - 65u8 + 13u8) % 26u8) + 65u8)\n        } else if b >= 97u8 && b <= 122u8 {\n            out.push_byte(((b - 97u8 + 13u8) % 26u8) + 97u8)\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if shift13(\"Hello\") == \"Uryyb\" && shift13(shift13(\"Hello\")) == \"Hello\" && shift13(\"123!\") == \"123!\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"property: shifting twice restores every sample\" {\n    let samples: Vec<str> = [\n        \"Hello, World!\",\n        \"The quick brown fox jumps over 13 lazy dogs.\",\n        \"Blood 2026\",\n        \"abcXYZ\",\n        \"\",\n        \"12345 !?.-_\",\n    ]\n    assert samples.len() == 6u64\n    let i = 0u64\n    while i < samples.len() {\n        let original = samples[i]\n        let once = shift13(original)\n        let twice = shift13(once)\n        assert twice == original\n        i += 1u64\n    }\n}\n\ntest \"letters shift by thirteen and other bytes stay put\" {\n    assert shift13(\"a\") == \"n\"\n    assert shift13(\"n\") == \"a\"\n    assert shift13(\"A\") == \"N\"\n    assert shift13(\"Z\") == \"M\"\n    assert shift13(\"\") == \"\"\n    assert shift13(\"0123456789 !?\") == \"0123456789 !?\"\n}\n"
+}

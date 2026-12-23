@@ -248,7 +248,7 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31, 2131 rows)
+## 5. Categories (31, 2156 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -258,31 +258,31 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
 | `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 83 |
 | `generics` | generic structs/fns, higher-order functions, closures | 69 |
 | `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 75 |
-| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 68 |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 68 |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 66 |
+| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 69 |
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 69 |
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 68 |
 | `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 74 |
 | `io_files` | MemFs round-trips, dir listing, path join | 69 |
 | `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 79 |
 | `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 69 |
-| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 68 |
-| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 67 |
+| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 69 |
+| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 68 |
 | `sync` | `Mutex`, `Atomic`, `Channel` | 69 |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 67 |
-| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 67 |
-| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 67 |
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 68 |
+| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 68 |
+| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 69 |
 | `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 68 |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 63 |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 64 |
-| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 63 |
-| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 63 |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 67 |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 67 |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 62 |
-| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 68 |
-| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 68 |
-| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 68 |
-| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 64 |
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 65 |
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 66 |
+| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 64 |
+| `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 64 |
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 69 |
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 68 |
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 64 |
+| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 69 |
+| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 69 |
+| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 69 |
+| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 65 |
 
 ### API cheat sheet (verified on Blood 0.0.19)
 

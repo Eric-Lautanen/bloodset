@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_collatz_steps",
+  "title": "Parallel Collatz step counts with par_map",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "collatz"
+  ],
+  "prompt": "Write `steps_for(nums: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks }` using `std.tasks.par_map` to compute the number of Collatz steps each number needs to reach 1, and `total_steps(nums: Vec<u64>) -> u64 needs { std.tasks.Tasks }` summing the results. Call both from `main` under `provide { std.tasks.Tasks.Deterministic }` and test known step counts, order preservation and empty input.",
+  "body": "priv fn collatz_steps(start: u64) -> u64 {\n    let n = start\n    let steps = 0u64\n    while n != 1u64 && steps < 1000u64 {\n        if n % 2u64 == 0u64 {\n            n = n / 2u64\n        } else {\n            n = 3u64 * n + 1u64\n        }\n        steps += 1u64\n    }\n    steps\n}\n\npub fn steps_for(nums: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(nums) { n => collatz_steps(n) }\n}\n\npub fn total_steps(nums: Vec<u64>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for s in steps_for(nums) {\n        total += s\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [1u64, 2u64, 3u64]\n        let out = steps_for(nums)\n        let pair: Vec<u64> = [6u64, 7u64]\n        out == [0u64, 1u64, 7u64] && total_steps(pair) == 24u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"known collatz step counts preserve input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [1u64, 2u64, 3u64, 6u64, 7u64, 27u64]\n        let out = steps_for(nums)\n        assert out.len() == 6u64\n        assert out[0] == 0u64\n        assert out[1] == 1u64\n        assert out[2] == 7u64\n        assert out[3] == 8u64\n        assert out[4] == 16u64\n        assert out[5] == 111u64\n    }\n}\n\ntest \"total_steps sums every mapped result\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [6u64, 7u64]\n        assert total_steps(nums) == 24u64\n        let one: Vec<u64> = [27u64]\n        assert total_steps(one) == 111u64\n    }\n}\n\ntest \"empty input maps to an empty vector and zero total\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert steps_for(none).len() == 0u64\n        let more: Vec<u64> = []\n        assert total_steps(more) == 0u64\n    }\n}\n"
+}

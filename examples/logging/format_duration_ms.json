@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "format_duration_ms",
+  "title": "Format millisecond durations compactly",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "duration",
+    "formatting"
+  ],
+  "prompt": "Write `format_duration_ms(ms: u64) -> str` that renders `\"350ms\"` under one second, `\"1.50s\"` under a minute with two fractional digits (truncated, zero-padded), and `\"2m05s\"` from one minute upward with the seconds zero-padded. Call it from `main` and test sub-second, second, boundary and minute values including zero padding.",
+  "body": "pub fn format_duration_ms(ms: u64) -> str {\n    if ms < 1000u64 {\n        \"${ms}ms\"\n    } else if ms < 60000u64 {\n        let whole = ms / 1000u64\n        let frac = (ms % 1000u64) / 10u64\n        let pad = \"\"\n        if frac < 10u64 {\n            pad = \"0\"\n        }\n        \"${whole}.${pad}${frac}s\"\n    } else {\n        let mins = ms / 60000u64\n        let rem = (ms % 60000u64) / 1000u64\n        let pad = \"\"\n        if rem < 10u64 {\n            pad = \"0\"\n        }\n        \"${mins}m${pad}${rem}s\"\n    }\n}\n\npub fn main() -> u8 {\n    if format_duration_ms(0u64) == \"0ms\" && format_duration_ms(350u64) == \"350ms\" && format_duration_ms(1500u64) == \"1.50s\" && format_duration_ms(61000u64) == \"1m01s\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"sub-second durations are plain milliseconds\" {\n    assert format_duration_ms(0u64) == \"0ms\"\n    assert format_duration_ms(7u64) == \"7ms\"\n    assert format_duration_ms(999u64) == \"999ms\"\n}\n\ntest \"seconds show two fractional digits\" {\n    assert format_duration_ms(1000u64) == \"1.00s\"\n    assert format_duration_ms(1050u64) == \"1.05s\"\n    assert format_duration_ms(1500u64) == \"1.50s\"\n    assert format_duration_ms(59999u64) == \"59.99s\"\n}\n\ntest \"minutes and seconds are zero padded\" {\n    assert format_duration_ms(60000u64) == \"1m00s\"\n    assert format_duration_ms(65000u64) == \"1m05s\"\n    assert format_duration_ms(125000u64) == \"2m05s\"\n    assert format_duration_ms(3600000u64) == \"60m00s\"\n}\n"
+}

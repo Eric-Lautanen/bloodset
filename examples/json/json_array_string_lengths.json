@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "json_array_string_lengths",
+  "title": "Decode a JSON string array into lengths",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "decode",
+    "arrays"
+  ],
+  "prompt": "Write `string_lengths(text: str) -> Option<Vec<u64>>` that decodes a JSON array of strings with `std.json.decode<Vec<str>>` and returns each string's byte length, mapping decode errors to `.None`. Write `total_length(text: str) -> Option<u64>` summing those lengths. Call both from `main` and test mixed strings, an empty array and malformed or wrongly typed input.",
+  "body": "pub fn string_lengths(text: str) -> Option<Vec<u64>> {\n    try {\n        let items = std.json.decode<Vec<str>>(text)?\n        let out: Vec<u64> = []\n        let i = 0u64\n        while i < items.len() {\n            out.push(items[i].len())\n            i += 1u64\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn total_length(text: str) -> Option<u64> {\n    match string_lengths(text) {\n        .Some(xs) => {\n            let total = 0u64\n            for x in xs {\n                total += x\n            }\n            Option.Some(total)\n        },\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if total_length(\"[\\\"ab\\\",\\\"cde\\\"]\") == .Some(5u64) && total_length(\"[]\") == .Some(0u64) && total_length(\"nope\") is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"string lengths match each element\" {\n    match string_lengths(\"[\\\"ab\\\",\\\"c\\\",\\\"\\\"]\") {\n        .Some(xs) => {\n            assert xs.len() == 3u64\n            assert xs[0] == 2u64 && xs[1] == 1u64 && xs[2] == 0u64\n        },\n        .None => assert false,\n    }\n    assert total_length(\"[\\\"blood\\\",\\\"is\\\",\\\"fast\\\"]\") == .Some(11u64)\n}\n\ntest \"empty array decodes to an empty length list\" {\n    assert string_lengths(\"[]\") == .Some([])\n    assert total_length(\"[]\") == .Some(0u64)\n}\n\ntest \"malformed or wrongly typed JSON yields none\" {\n    assert string_lengths(\"not json\") is .None\n    assert string_lengths(\"{\\\"a\\\":1}\") is .None\n    assert string_lengths(\"[1,2]\") is .None\n    assert string_lengths(\"[\\\"ok\\\",null]\") is .None\n    assert total_length(\"[\\\"unterminated\") is .None\n}\n"
+}

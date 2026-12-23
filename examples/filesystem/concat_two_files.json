@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "concat_two_files",
+  "title": "Concatenate two text files into a third",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "memfs",
+    "files"
+  ],
+  "prompt": "Write `concat_files(a: str, b: str, out: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }` that reads both input files with `std.sys.Fs.read_text`, joins their text in order, writes it to `out` with `std.sys.write_text` and returns the joined byte length. Call it from `main` and test normal inputs, empty files, overwriting and nested output directories under `provide { std.sys.MemFs }`.",
+  "body": "pub fn concat_files(a: str, b: str, out: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let first = std.sys.Fs.read_text(a)?\n    let second = std.sys.Fs.read_text(b)?\n    let joined = \"${first}${second}\"\n    std.sys.write_text(out, joined)?\n    joined.len()\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/a.txt\", \"hello \")?\n            std.sys.write_text(\"/b.txt\", \"world\")?\n            concat_files(\"/a.txt\", \"/b.txt\", \"/c.txt\")? == 11u64 && std.sys.Fs.read_text(\"/c.txt\")? == \"hello world\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"files are joined in argument order\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/one.txt\", \"first\\n\")?\n        std.sys.write_text(\"/two.txt\", \"second\\n\")?\n        assert concat_files(\"/one.txt\", \"/two.txt\", \"/both.txt\")? == 13u64\n        assert std.sys.Fs.read_text(\"/both.txt\")? == \"first\\nsecond\\n\"\n    }\n}\n\ntest \"empty inputs and existing outputs work\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/empty.txt\", \"\")?\n        std.sys.write_text(\"/word.txt\", \"blood\")?\n        std.sys.write_text(\"/out.txt\", \"old content\")?\n        assert concat_files(\"/empty.txt\", \"/word.txt\", \"/out.txt\")? == 5u64\n        assert std.sys.Fs.read_text(\"/out.txt\")? == \"blood\"\n        assert concat_files(\"/empty.txt\", \"/empty.txt\", \"/out.txt\")? == 0u64\n        assert std.sys.Fs.read_text(\"/out.txt\")? == \"\"\n    }\n}\n\ntest \"nested output paths need the directory first\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/logs\")?\n        std.sys.write_text(\"/a.txt\", \"x\")?\n        std.sys.write_text(\"/b.txt\", \"y\")?\n        assert concat_files(\"/a.txt\", \"/b.txt\", \"/logs/xy.txt\")? == 2u64\n        assert std.sys.Fs.read_text(\"/logs/xy.txt\")? == \"xy\"\n    }\n}\n"
+}

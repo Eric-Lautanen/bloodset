@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_deck_deal_hands",
+  "title": "Deterministic deck shuffle and hand dealing",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "shuffle",
+    "cards"
+  ],
+  "prompt": "Write `deal_hands(seed: u64, hands: u64, per_hand: u64) -> Vec<Vec<u64>>` that builds a 52-card deck numbered `0..51`, shuffles it with `std.rand.seeded(seed)`, and deals consecutive slices into each hand, stopping early if the deck runs out. Call it from `main` and test hand sizes, disjointness, determinism for a fixed seed and a request larger than the deck.",
+  "body": "pub fn deal_hands(seed: u64, hands: u64, per_hand: u64) -> Vec<Vec<u64>> {\n    let deck: Vec<u64> = []\n    let i = 0u64\n    while i < 52u64 {\n        deck.push(i)\n        i += 1u64\n    }\n    let rng = std.rand.seeded(seed)\n    rng.shuffle(mut deck)\n    let out: Vec<Vec<u64>> = []\n    let h = 0u64\n    while h < hands {\n        let hand: Vec<u64> = []\n        let c = 0u64\n        while c < per_hand {\n            let idx = h * per_hand + c\n            if idx < deck.len() {\n                hand.push(deck[idx])\n            }\n            c += 1u64\n        }\n        out.push(hand)\n        h += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let hands = deal_hands(5u64, 2u64, 3u64)\n    if hands.len() == 2u64 && hands[0].len() == 3u64 && hands[1].len() == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"four hands of five are disjoint\" {\n    let hands = deal_hands(9u64, 4u64, 5u64)\n    assert hands.len() == 4u64\n    let seen: Vec<bool> = []\n    let i = 0u64\n    while i < 52u64 {\n        seen.push(false)\n        i += 1u64\n    }\n    let dup = false\n    let h = 0u64\n    while h < hands.len() {\n        assert hands[h].len() == 5u64\n        let c = 0u64\n        while c < hands[h].len() {\n            let card = hands[h][c]\n            if seen[card] {\n                dup = true\n            }\n            seen[card] = true\n            c += 1u64\n        }\n        h += 1u64\n    }\n    assert !dup\n}\n\ntest \"the same seed repeats the same deal\" {\n    let a = deal_hands(21u64, 3u64, 4u64)\n    let b = deal_hands(21u64, 3u64, 4u64)\n    assert a == b\n    let c = deal_hands(22u64, 3u64, 4u64)\n    assert a != c\n}\n\ntest \"dealing stops when the deck runs out\" {\n    let hands = deal_hands(1u64, 1u64, 60u64)\n    assert hands.len() == 1u64\n    assert hands[0].len() == 52u64\n    let none = deal_hands(1u64, 0u64, 5u64)\n    assert none.len() == 0u64\n}\n"
+}
