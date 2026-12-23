@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "survey_response",
+  "title": "Averaging optional star ratings in survey answers",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "option",
+    "structs"
+  ],
+  "prompt": "Define `Answer { question: u64, stars: Option<u64> }`. Write `average_scored(answers: Vec<Answer>) -> u64` that averages the present ratings (stars are 1 to 5, zero means skipped) and returns zero when none were scored, and `unanswered(answers: Vec<Answer>) -> u64` that counts answers with no rating. Call both from `main` and test scored, skipped and mixed lists.",
+  "body": "@derive(Copy, Eq)\npub struct Answer {\n    pub question: u64,\n    pub stars: Option<u64>,\n}\n\npub fn average_scored(answers: Vec<Answer>) -> u64 {\n    let sum = 0u64\n    let count = 0u64\n    for a in answers {\n        let value = a.stars ?? 0u64\n        if value > 0u64 {\n            sum += value\n            count += 1u64\n        }\n    }\n    if count == 0u64 {\n        0u64\n    } else {\n        sum / count\n    }\n}\n\npub fn unanswered(answers: Vec<Answer>) -> u64 {\n    let skipped = 0u64\n    for a in answers {\n        if (a.stars ?? 0u64) == 0u64 {\n            skipped += 1u64\n        }\n    }\n    skipped\n}\n\npub fn main() -> u8 {\n    let answers: Vec<Answer> = [\n        Answer { question: 1u64, stars: .Some(5u64) },\n        Answer { question: 2u64, stars: .None },\n        Answer { question: 3u64, stars: .Some(3u64) },\n    ]\n    if average_scored(answers) == 4u64 && unanswered(answers) == 1u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"average_scored ignores unanswered items\" {\n    let answers: Vec<Answer> = [\n        Answer { question: 1u64, stars: .Some(4u64) },\n        Answer { question: 2u64, stars: .None },\n        Answer { question: 3u64, stars: .Some(5u64) },\n        Answer { question: 4u64, stars: .Some(5u64) },\n    ]\n    assert average_scored(answers) == 4u64\n}\n\ntest \"average_scored returns zero when nothing was scored\" {\n    let answers: Vec<Answer> = [Answer { question: 1u64, stars: .None }]\n    assert average_scored(answers) == 0u64\n    let none: Vec<Answer> = []\n    assert average_scored(none) == 0u64\n}\n\ntest \"unanswered counts missing ratings\" {\n    let answers: Vec<Answer> = [\n        Answer { question: 1u64, stars: .None },\n        Answer { question: 2u64, stars: .Some(2u64) },\n        Answer { question: 3u64, stars: .None },\n    ]\n    assert unanswered(answers) == 2u64\n}\n"
+}

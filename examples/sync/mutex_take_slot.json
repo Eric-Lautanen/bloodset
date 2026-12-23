@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_take_slot",
+  "title": "Drain an Option slot behind a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "options"
+  ],
+  "prompt": "Write `take_slot(m: Mutex<Option<u64>>) -> Option<u64>` that removes and returns the stored value using `std.mem.take` inside `m.with { mut slot => ... }`, and `put_slot(m: Mutex<Option<u64>>, value: u64) -> Option<u64>` that replaces the slot and returns the previous contents. Call both from `main` and test a filled slot, an empty slot, and a refill.",
+  "body": "pub fn take_slot(m: Mutex<Option<u64>>) -> Option<u64> {\n    m.with { mut slot => std.mem.take(mut slot) }\n}\n\npub fn put_slot(m: Mutex<Option<u64>>, value: u64) -> Option<u64> {\n    m.with { mut slot => std.mem.replace(mut slot, Option.Some(value)) }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Option<u64>> = Mutex.new(Option.None)\n    let none = put_slot(m, 4u64)\n    let taken = take_slot(m)\n    let previous = put_slot(m, 9u64)\n    let again = take_slot(m)\n    let _ = Mutex.into_inner(move m)\n    if none is .None && taken == .Some(4u64) && previous is .None && again == .Some(9u64) { 0u8 } else { 1u8 }\n}\n\ntest \"take_slot empties the slot after one use\" {\n    let m: Mutex<Option<u64>> = Mutex.new(Option.Some(9u64))\n    assert take_slot(m) == .Some(9u64)\n    assert take_slot(m) is .None\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"put_slot reports the previous value\" {\n    let m: Mutex<Option<u64>> = Mutex.new(Option.None)\n    assert put_slot(m, 2u64) is .None\n    assert put_slot(m, 7u64) == .Some(2u64)\n    assert take_slot(m) == .Some(7u64)\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

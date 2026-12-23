@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "bcd_roundtrip",
+  "title": "Encode and decode binary-coded decimal",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bcd",
+    "encoding"
+  ],
+  "prompt": "Write `to_bcd(value: u64) -> Option<u64>` that stores each decimal digit in one 4-bit nibble, low digit first, and returns `None` when the value needs more than 16 digits. Write `from_bcd(bcd: u64) -> Option<u64>` that rejects any nibble above 9. Test zero, round-trips of several values, all-nines input and invalid nibbles.",
+  "body": "pub fn to_bcd(value: u64) -> Option<u64> {\n    let out = 0u64\n    let n = value\n    let shift = 0u64\n    if n == 0u64 {\n        return Option.Some(0u64)\n    }\n    while n > 0u64 {\n        if shift >= 64u64 {\n            return Option.None\n        }\n        let digit = n % 10u64\n        out |= digit << shift\n        n /= 10u64\n        shift += 4u64\n    }\n    Option.Some(out)\n}\n\npub fn from_bcd(bcd: u64) -> Option<u64> {\n    let out = 0u64\n    let place = 1u64\n    let i = 0u64\n    while i < 16u64 {\n        let nibble = (bcd >> (i * 4u64)) & 15u64\n        if nibble > 9u64 {\n            return Option.None\n        }\n        out += nibble * place\n        if i < 15u64 {\n            place *= 10u64\n        }\n        i += 1u64\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    let bcd = to_bcd(1234u64)\n    if bcd is .Some(0x1234) && from_bcd(0x1234u64) is .Some(1234) { 0u8 } else { 1u8 }\n}\n\ntest \"to_bcd packs digits into nibbles\" {\n    assert to_bcd(0u64) is .Some(0)\n    assert to_bcd(9u64) is .Some(9)\n    assert to_bcd(42u64) is .Some(0x42)\n    assert to_bcd(1234u64) is .Some(0x1234)\n    assert to_bcd(1_000_000_000u64) is .Some(0x1000000000)\n}\n\ntest \"from_bcd unpacks valid nibbles\" {\n    assert from_bcd(0u64) is .Some(0)\n    assert from_bcd(0x42u64) is .Some(42)\n    assert from_bcd(0x1234u64) is .Some(1234)\n    assert from_bcd(0x9999999999999999u64) is .Some(9_999_999_999_999_999)\n}\n\ntest \"bcd round-trips decimal values\" {\n    let xs: Vec<u64> = [0u64, 7u64, 10u64, 987654321u64, 9999999999999999u64]\n    for x in xs {\n        match to_bcd(x) {\n            .Some(enc) => match from_bcd(enc) {\n                .Some(back) => assert back == x,\n                .None => assert false,\n            },\n            .None => assert false,\n        }\n    }\n}\n\ntest \"from_bcd rejects nibbles above nine\" {\n    assert from_bcd(0xAu64) is .None\n    assert from_bcd(0x1Fu64) is .None\n    assert from_bcd(0x100u64) is .Some(100)\n}\n",
+  "engine": "vm"
+}

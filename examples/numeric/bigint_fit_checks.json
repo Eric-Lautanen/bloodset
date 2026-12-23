@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "bigint_fit_checks",
+  "title": "Checking BigInt values against u64 limits",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bigint",
+    "overflow"
+  ],
+  "prompt": "Write `sub_one(text: str) -> Option<str>` that parses a `std.bigint.BigInt`, subtracts one and returns the decimal text, and `fits_u64(text: str) -> Option<u64>` that parses and calls `to_u64_checked`. Call both from `main` and test values at the u64 boundary, big values and invalid text.",
+  "body": "pub fn sub_one(text: str) -> Option<str> {\n    try {\n        let a = std.bigint.BigInt.parse(text)?\n        Option.Some(a.sub(std.bigint.BigInt.one()).to_str())\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn fits_u64(text: str) -> Option<u64> {\n    try {\n        let a = std.bigint.BigInt.parse(text)?\n        Option.Some(a.to_u64_checked()?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.Overflow { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if sub_one(\"100000000000000000000\") == .Some(\"99999999999999999999\") && fits_u64(\"42\") == .Some(42u64) { 0u8 } else { 1u8 }\n}\n\ntest \"sub_one handles values far above u64\" {\n    assert sub_one(\"100000000000000000000\") == .Some(\"99999999999999999999\")\n    assert sub_one(\"1\") == .Some(\"0\")\n    assert sub_one(\"2\") == .Some(\"1\")\n}\n\ntest \"fits_u64 accepts up to the u64 maximum\" {\n    assert fits_u64(\"0\") == .Some(0u64)\n    assert fits_u64(\"42\") == .Some(42u64)\n    assert fits_u64(\"18446744073709551615\") == .Some(std.u64.MAX)\n    assert fits_u64(\"18446744073709551616\") is .None\n    assert fits_u64(\"999999999999999999999999999999\") is .None\n}\n\ntest \"invalid text returns None\" {\n    assert fits_u64(\"abc\") is .None\n    assert fits_u64(\"\") is .None\n    assert sub_one(\"twelve\") is .None\n    assert sub_one(\"\") is .None\n}\n"
+}

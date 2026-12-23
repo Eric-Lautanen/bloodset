@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "sum_two_fields",
+  "title": "Summing two JSON number fields with cursors",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "cursor",
+    "numbers"
+  ],
+  "prompt": "Write `sum_pair(doc: str) -> Option<u64>` that uses two `std.json.Cursor.new(std.bytes.of_str(doc))` instances to read the top-level fields `a` and `b` with `.field(...)?.as_u64()?` and returns their sum, or `None` when either field is missing or not a number. Call it from `main` and test valid objects, missing fields, string numbers and invalid JSON.",
+  "body": "pub fn sum_pair(doc: str) -> Option<u64> {\n    try {\n        let c1 = std.json.Cursor.new(std.bytes.of_str(doc))\n        let a = c1.field(\"a\")?.as_u64()?\n        let c2 = std.json.Cursor.new(std.bytes.of_str(doc))\n        let b = c2.field(\"b\")?.as_u64()?\n        Option.Some(a + b)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if sum_pair(\"{\\\"a\\\":2,\\\"b\\\":40}\") == .Some(42u64) { 0u8 } else { 1u8 }\n}\n\ntest \"present numeric fields are added\" {\n    assert sum_pair(\"{\\\"a\\\":1,\\\"b\\\":2}\") == .Some(3u64)\n    assert sum_pair(\"{\\\"a\\\":0,\\\"b\\\":0}\") == .Some(0u64)\n    assert sum_pair(\"{\\\"b\\\":10,\\\"a\\\":5,\\\"c\\\":99}\") == .Some(15u64)\n}\n\ntest \"missing or mistyped fields yield None\" {\n    assert sum_pair(\"{\\\"a\\\":1}\") is .None\n    assert sum_pair(\"{\\\"b\\\":1}\") is .None\n    assert sum_pair(\"{\\\"a\\\":\\\"1\\\",\\\"b\\\":2}\") is .None\n    assert sum_pair(\"{}\") is .None\n}\n\ntest \"invalid JSON yields None\" {\n    assert sum_pair(\"not json\") is .None\n    assert sum_pair(\"\") is .None\n    assert sum_pair(\"[1,2]\") is .None\n}\n"
+}

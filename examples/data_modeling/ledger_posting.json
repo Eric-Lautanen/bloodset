@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "ledger_posting",
+  "title": "Posting credit and debit entries to a balance",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `Entry { Credit(u64), Debit(u64) }` and write `apply_entry(balance: u64, entry: Entry) -> u64` that adds credits and subtracts debits, clamping debits that exceed the balance to zero. Write `apply_all(start: u64, entries: Vec<Entry>) -> u64` that folds a list of entries. Call both from `main` and test credits, debits, overdrafts and an empty list.",
+  "body": "@derive(Copy, Eq)\npub enum Entry {\n    Credit(u64),\n    Debit(u64),\n}\n\npub fn apply_entry(balance: u64, entry: Entry) -> u64 {\n    match entry {\n        .Credit(amount) => balance + amount,\n        .Debit(amount) => {\n            if amount > balance {\n                0u64\n            } else {\n                balance - amount\n            }\n        },\n    }\n}\n\npub fn apply_all(start: u64, entries: Vec<Entry>) -> u64 {\n    let balance = start\n    for e in entries {\n        balance = apply_entry(balance, e)\n    }\n    balance\n}\n\npub fn main() -> u8 {\n    let entries: Vec<Entry> = [.Credit(50u64), .Debit(20u64), .Debit(100u64)]\n    if apply_all(10u64, entries) == 40u64 && apply_entry(5u64, .Debit(8u64)) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"credit adds and debit subtracts\" {\n    assert apply_entry(100u64, .Credit(25u64)) == 125u64\n    assert apply_entry(100u64, .Debit(25u64)) == 75u64\n    assert apply_entry(100u64, .Debit(100u64)) == 0u64\n}\n\ntest \"debits beyond the balance clamp to zero\" {\n    assert apply_entry(30u64, .Debit(31u64)) == 0u64\n    assert apply_entry(0u64, .Debit(1u64)) == 0u64\n}\n\ntest \"apply_all folds a list of entries in order\" {\n    let entries: Vec<Entry> = [.Credit(10u64), .Credit(15u64), .Debit(5u64)]\n    assert apply_all(0u64, entries) == 20u64\n    let none: Vec<Entry> = []\n    assert apply_all(42u64, none) == 42u64\n}\n"
+}

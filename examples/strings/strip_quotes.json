@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "strip_quotes",
+  "title": "Remove matching quotes from a string",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "quotes",
+    "trim"
+  ],
+  "prompt": "Write `strip_quotes(text: str) -> str` that removes one pair of matching surrounding double quotes or single quotes and returns the text unchanged when there is no matching pair. Call it from `main` and test double quotes, single quotes, mismatched quotes and short input.",
+  "body": "pub fn strip_quotes(text: str) -> str {\n    let n = text.len()\n    if n >= 2u64 {\n        let first = text.byte(0u64)\n        let last = text.byte(n - 1u64)\n        if (first == 34u8 && last == 34u8) || (first == 39u8 && last == 39u8) {\n            return text[1..n - 1u64].clone()\n        }\n    }\n    text.clone()\n}\n\npub fn main() -> u8 {\n    if strip_quotes(\"\\\"hi\\\"\") == \"hi\" && strip_quotes(\"plain\") == \"plain\" { 0u8 } else { 1u8 }\n}\n\ntest \"matching quotes are removed\" {\n    assert strip_quotes(\"\\\"hello\\\"\") == \"hello\"\n    assert strip_quotes(\"'world'\") == \"world\"\n    assert strip_quotes(\"\\\"\\\"\") == \"\"\n}\n\ntest \"unquoted and mismatched text is unchanged\" {\n    assert strip_quotes(\"plain\") == \"plain\"\n    assert strip_quotes(\"\\\"open\") == \"\\\"open\"\n    assert strip_quotes(\"\\\"mixed'\") == \"\\\"mixed'\"\n    assert strip_quotes(\"\\\"\") == \"\\\"\"\n}\n"
+}

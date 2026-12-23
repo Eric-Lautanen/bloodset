@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_bucket_histogram",
+  "title": "Bucketing seeded draws into a histogram",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "histogram"
+  ],
+  "prompt": "Write `histogram(seed: u64, draws: u64) -> Vec<u64>` that returns ten buckets counting how many `rng.below(100)` values land in each range of ten. Call it from `main` and test the total count, determinism and empty input.",
+  "body": "pub fn histogram(seed: u64, draws: u64) -> Vec<u64> {\n    let buckets: Vec<u64> = []\n    let b = 0u64\n    while b < 10u64 {\n        buckets.push(0u64)\n        b += 1u64\n    }\n    let rng = std.rand.seeded(seed)\n    let i = 0u64\n    while i < draws {\n        let slot = rng.below(100u64) / 10u64\n        buckets[slot] += 1u64\n        i += 1u64\n    }\n    buckets\n}\n\npub fn total_counts(buckets: Vec<u64>) -> u64 {\n    let total = 0u64\n    for c in buckets {\n        total += c\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let h = histogram(11u64, 40u64)\n    if h.len() == 10u64 && total_counts(h) == 40u64 { 0u8 } else { 1u8 }\n}\n\ntest \"every draw lands in exactly one bucket\" {\n    let h = histogram(5u64, 123u64)\n    assert h.len() == 10u64\n    assert total_counts(h) == 123u64\n}\n\ntest \"same seed produces the same histogram\" {\n    assert histogram(2u64, 60u64) == histogram(2u64, 60u64)\n}\n\ntest \"zero draws leave every bucket empty\" {\n    let h = histogram(1u64, 0u64)\n    assert h.len() == 10u64\n    assert total_counts(h) == 0u64\n    let empty: Vec<u64> = []\n    assert total_counts(empty) == 0u64\n}\n"
+}

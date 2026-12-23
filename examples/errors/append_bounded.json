@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "append_bounded",
+  "title": "Bounded vector append with a capacity failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "custom-errors",
+    "vec"
+  ],
+  "prompt": "Define a failure `Capacity { max: u64 }`. Write `append_bounded(mut xs: Vec<u64>, value: u64, max: u64) -> u64 fails { Capacity }` that appends when the length is below `max` and returns the new length, else fails with the limit. Write `try_append(mut xs, value, max) -> bool` that catches the failure and returns false. Call both from `main` and test appending up to the limit and the failure payload.",
+  "body": "pub struct Capacity {\n    pub max: u64,\n}\n\npub fn append_bounded(mut xs: Vec<u64>, value: u64, max: u64) -> u64 fails { Capacity } {\n    if xs.len() >= max {\n        fail Capacity { max }\n    }\n    xs.push(value)\n    xs.len()\n}\n\npub fn try_append(mut xs: Vec<u64>, value: u64, max: u64) -> bool {\n    try {\n        let n = append_bounded(mut xs, value, max)?\n        n > 0u64\n    } catch {\n        Capacity { .. } => false,\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = []\n    let first = try {\n        append_bounded(mut xs, 5u64, 2u64)?\n    } catch {\n        Capacity { .. } => 0u64,\n    }\n    if first == 1u64 && try_append(mut xs, 6u64, 2u64) && !try_append(mut xs, 7u64, 2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"append_bounded grows until the limit\" {\n    let xs: Vec<u64> = []\n    assert append_bounded(mut xs, 1u64, 3u64)? == 1u64\n    assert append_bounded(mut xs, 2u64, 3u64)? == 2u64\n    assert append_bounded(mut xs, 3u64, 3u64)? == 3u64\n    assert xs.len() == 3u64\n    assert xs[2] == 3u64\n}\n\ntest \"append_bounded fails at the limit with the max payload\" {\n    let xs: Vec<u64> = [1u64, 2u64]\n    let seen = try {\n        append_bounded(mut xs, 3u64, 2u64)?\n        0u64\n    } catch {\n        Capacity { max } => max,\n    }\n    assert seen == 2u64\n    assert xs.len() == 2u64\n}\n\ntest \"try_append reports whether the value fit\" {\n    let xs: Vec<u64> = []\n    assert try_append(mut xs, 9u64, 1u64)\n    assert !try_append(mut xs, 10u64, 1u64)\n    assert xs.len() == 1u64\n    assert xs[0] == 9u64\n}\n"
+}

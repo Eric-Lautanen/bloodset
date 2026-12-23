@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_max_quantity",
+  "title": "Pick the largest quantity from a JSON array",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "decode",
+    "structs"
+  ],
+  "prompt": "Define `LineItem { name: str, qty: u64 }` with `@derive(std.Json)` and write `max_quantity(text: str) -> Option<str>` that decodes a JSON array of line items and returns the name of the item with the largest quantity, keeping the first on ties. Return `None` for an empty array or bad JSON. Test several items, a tie, an empty array and malformed input.",
+  "body": "@derive(std.Json)\npub struct LineItem {\n    pub name: str,\n    pub qty: u64,\n}\n\npub fn max_quantity(text: str) -> Option<str> {\n    try {\n        let items: Vec<LineItem> = std.json.decode<Vec<LineItem>>(text)?\n        if items.len() == 0u64 {\n            return Option.None\n        }\n        let best = 0u64\n        let i = 1u64\n        while i < items.len() {\n            if items[i].qty > items[best].qty {\n                best = i\n            }\n            i += 1u64\n        }\n        Option.Some(items[best].name.clone())\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    match max_quantity(\"[{\\\"name\\\":\\\"pen\\\",\\\"qty\\\":4},{\\\"name\\\":\\\"book\\\",\\\"qty\\\":9}]\") {\n        .Some(name) => if name == \"book\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"max_quantity returns the name with the largest count\" {\n    let text = \"[{\\\"name\\\":\\\"pen\\\",\\\"qty\\\":4},{\\\"name\\\":\\\"book\\\",\\\"qty\\\":9},{\\\"name\\\":\\\"ink\\\",\\\"qty\\\":2}]\"\n    assert max_quantity(text) is .Some(\"book\")\n    let one = \"[{\\\"name\\\":\\\"solo\\\",\\\"qty\\\":1}]\"\n    assert max_quantity(one) is .Some(\"solo\")\n}\n\ntest \"max_quantity keeps the first item on a tie\" {\n    let text = \"[{\\\"name\\\":\\\"first\\\",\\\"qty\\\":5},{\\\"name\\\":\\\"second\\\",\\\"qty\\\":5}]\"\n    assert max_quantity(text) is .Some(\"first\")\n}\n\ntest \"max_quantity rejects empty and malformed input\" {\n    assert max_quantity(\"[]\") is .None\n    assert max_quantity(\"not json\") is .None\n    assert max_quantity(\"[{\\\"name\\\":\\\"pen\\\"}]\") is .None\n}\n",
+  "engine": "vm"
+}

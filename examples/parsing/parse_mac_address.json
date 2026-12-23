@@ -1,0 +1,14 @@
+{
+  "category": "parsing",
+  "slug": "parse_mac_address",
+  "title": "Parse colon or dash separated MAC addresses",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "hex",
+    "validation"
+  ],
+  "prompt": "Write `parse_mac(text: str) -> Option<Vec<u8>>` that parses six two-digit hex octets separated by `:` or `-` (all separators must match), in upper or lower case. Reject wrong lengths, mixed separators and bad hex digits. Test valid addresses in both formats and malformed input.",
+  "body": "priv fn hex_digit(c: u8) -> Option<u8> {\n    if c >= '0' && c <= '9' {\n        Option.Some(c - '0')\n    } else if c >= 'a' && c <= 'f' {\n        Option.Some(c - 'a' + 10u8)\n    } else if c >= 'A' && c <= 'F' {\n        Option.Some(c - 'A' + 10u8)\n    } else {\n        Option.None\n    }\n}\n\npriv fn parse_octet(pair: str) -> Option<u8> {\n    if pair.len() != 2u64 {\n        return Option.None\n    }\n    match hex_digit(pair.byte(0u64)) {\n        .Some(hi) => match hex_digit(pair.byte(1u64)) {\n            .Some(lo) => Option.Some(hi * 16u8 + lo),\n            .None => Option.None,\n        },\n        .None => Option.None,\n    }\n}\n\npub fn parse_mac(text: str) -> Option<Vec<u8>> {\n    if text.len() != 17u64 {\n        return Option.None\n    }\n    let parts = if text.byte(2u64) == ':' {\n        text.split(\":\")\n    } else if text.byte(2u64) == '-' {\n        text.split(\"-\")\n    } else {\n        return Option.None\n    }\n    if parts.len() != 6u64 {\n        return Option.None\n    }\n    let out: Vec<u8> = []\n    let i = 0u64\n    while i < 6u64 {\n        match parse_octet(parts[i]) {\n            .Some(value) => out.push(value),\n            .None => return Option.None,\n        }\n        i += 1u64\n    }\n    Option.Some(out)\n}\n\npub fn main() -> u8 {\n    match parse_mac(\"AA:BB:CC:DD:EE:FF\") {\n        .Some(octets) => if octets.len() == 6u64 && octets[0] == 170u8 && octets[5] == 255u8 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"parse_mac reads colon and dash formats\" {\n    match parse_mac(\"00:1a:2b:3c:4d:5e\") {\n        .Some(octets) => assert octets[0] == 0u8 && octets[1] == 26u8 && octets[5] == 94u8,\n        .None => assert false,\n    }\n    match parse_mac(\"00-1A-2B-3C-4D-5E\") {\n        .Some(octets) => assert octets[0] == 0u8 && octets[1] == 26u8 && octets[5] == 94u8,\n        .None => assert false,\n    }\n}\n\ntest \"parse_mac rejects wrong shapes and mixed separators\" {\n    assert parse_mac(\"00:1a:2b:3c:4d\") is .None\n    assert parse_mac(\"00:1a:2b:3c:4d:5e:6f\") is .None\n    assert parse_mac(\"00:1a:2b-3c:4d:5e\") is .None\n    assert parse_mac(\"001a2b3c4d5e\") is .None\n}\n\ntest \"parse_mac rejects bad hex digits\" {\n    assert parse_mac(\"00:1a:2b:3c:4d:zz\") is .None\n    assert parse_mac(\"0g:1a:2b:3c:4d:5e\") is .None\n    assert parse_mac(\":1a:2b:3c:4d:5e\") is .None\n}\n",
+  "engine": "vm"
+}

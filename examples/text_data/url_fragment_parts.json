@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "url_fragment_parts",
+  "title": "Extracting URL fragments and query flags",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "url",
+    "fragment"
+  ],
+  "prompt": "Write `fragment_of(raw: str) -> Option<str>` that parses the URL with `std.url.parse` and returns the fragment or an empty string, and `has_query(raw: str) -> Option<bool>`. Call both from `main` and test fragments, absent fragments, query flags and malformed input.",
+  "body": "pub fn fragment_of(raw: str) -> Option<str> {\n    try {\n        let u = std.url.parse(raw)?\n        match u.fragment {\n            .Some(f) => Option.Some(f.clone()),\n            .None => Option.Some(\"\"),\n        }\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn has_query(raw: str) -> Option<bool> {\n    try {\n        let u = std.url.parse(raw)?\n        match u.query {\n            .Some(_) => Option.Some(true),\n            .None => Option.Some(false),\n        }\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if fragment_of(\"https://x.test/doc#top\") == .Some(\"top\") && has_query(\"https://x.test/doc?a=1\") == .Some(true) { 0u8 } else { 1u8 }\n}\n\ntest \"fragments are returned when present\" {\n    assert fragment_of(\"https://x.test/doc#top\") == .Some(\"top\")\n    assert fragment_of(\"https://x.test/doc#section-2\") == .Some(\"section-2\")\n}\n\ntest \"absent fragments come back as empty text\" {\n    assert fragment_of(\"https://x.test/doc\") == .Some(\"\")\n    assert fragment_of(\"https://x.test/doc?a=1\") == .Some(\"\")\n}\n\ntest \"has_query reports query strings and malformed URLs yield None\" {\n    assert has_query(\"https://x.test/doc?a=1\") == .Some(true)\n    assert has_query(\"https://x.test/doc\") == .Some(false)\n    assert has_query(\"not a url\") is .None\n    assert fragment_of(\"not a url\") is .None\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "parking_fee_calc",
+  "title": "Parking fee with free minutes and hourly rounding",
+  "difficulty": "intermediate",
+  "tags": [
+    "apps",
+    "billing",
+    "rounding"
+  ],
+  "prompt": "Write `fee_cents(minutes: u64) -> u64` for a garage that charges nothing for the first 15 minutes and then 250 cents per started hour after that. Add `format_fee(minutes: u64) -> str` rendering `\"free\"` or `\"$N.NN\"`. Call both from `main` and test free, partial hours, exact hours and multi-hour stays.",
+  "body": "pub fn fee_cents(minutes: u64) -> u64 {\n    if minutes <= 15u64 {\n        return 0u64\n    }\n    let billable = minutes - 15u64\n    let hours = (billable + 59u64) / 60u64\n    hours * 250u64\n}\n\npub fn format_fee(minutes: u64) -> str {\n    let cents = fee_cents(minutes)\n    if cents == 0u64 {\n        return \"free\"\n    }\n    let dollars = cents / 100u64\n    let rest = cents % 100u64\n    let out = std.bytes.Bytes.new()\n    out.push_byte(36u8)\n    out.push_u64(dollars)\n    out.push_byte(46u8)\n    if rest < 10u64 {\n        out.push_byte(48u8)\n    }\n    out.push_u64(rest)\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if fee_cents(15u64) == 0u64 && fee_cents(16u64) == 250u64 && format_fee(80u64) == \"$2.50\" { 0u8 } else { 1u8 }\n}\n\ntest \"short stays are free\" {\n    assert fee_cents(0u64) == 0u64\n    assert fee_cents(15u64) == 0u64\n    assert format_fee(10u64) == \"free\"\n}\n\ntest \"each started hour after the grace period costs 250 cents\" {\n    assert fee_cents(16u64) == 250u64\n    assert fee_cents(75u64) == 250u64\n    assert fee_cents(76u64) == 500u64\n    assert fee_cents(135u64) == 500u64\n    assert fee_cents(136u64) == 750u64\n}\n\ntest \"format_fee renders dollars and padded cents\" {\n    assert format_fee(16u64) == \"$2.50\"\n    assert format_fee(76u64) == \"$5.00\"\n    assert format_fee(136u64) == \"$7.50\"\n}\n"
+}

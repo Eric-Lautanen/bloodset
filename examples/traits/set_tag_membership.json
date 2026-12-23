@@ -1,0 +1,14 @@
+{
+  "category": "traits",
+  "slug": "set_tag_membership",
+  "title": "Deduplicating enum tags in a Set with derived Hash",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "hash",
+    "set",
+    "derive"
+  ],
+  "prompt": "Define `Tag { Docs, Tests, Release }` with `@derive(Eq, Hash, Copy)` and write `unique_tags(tags: Vec<Tag>) -> u64` that inserts each tag into a `Set<Tag>` and returns the number of distinct tags. Write `has_release(tags: Vec<Tag>) -> bool` that builds the set and checks membership. Call both from `main` and test duplicates, empty input and each variant.",
+  "body": "@derive(Eq, Hash, Copy)\npub enum Tag {\n    Docs,\n    Tests,\n    Release,\n}\n\npub fn unique_tags(tags: Vec<Tag>) -> u64 {\n    let seen: Set<Tag> = Set.new()\n    for t in tags {\n        let _ = seen.insert(t)\n    }\n    seen.len()\n}\n\npub fn has_release(tags: Vec<Tag>) -> bool {\n    let seen: Set<Tag> = Set.new()\n    for t in tags {\n        let _ = seen.insert(t)\n    }\n    seen.contains(.Release)\n}\n\npub fn main() -> u8 {\n    let tags: Vec<Tag> = [.Docs, .Tests, .Docs, .Release]\n    if unique_tags(tags) == 3u64 && has_release(tags) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"unique_tags counts distinct tags\" {\n    let tags: Vec<Tag> = [.Docs, .Docs, .Docs]\n    assert unique_tags(tags) == 1u64\n    let mixed: Vec<Tag> = [.Tests, .Release, .Tests]\n    assert unique_tags(mixed) == 2u64\n}\n\ntest \"unique_tags returns zero for an empty list\" {\n    let none: Vec<Tag> = []\n    assert unique_tags(none) == 0u64\n}\n\ntest \"has_release checks set membership\" {\n    let with_release: Vec<Tag> = [.Docs, .Release]\n    let without: Vec<Tag> = [.Docs, .Tests, .Tests]\n    assert has_release(with_release)\n    assert !has_release(without)\n    let none: Vec<Tag> = []\n    assert !has_release(none)\n}\n"
+}

@@ -1,0 +1,11 @@
+{
+  "category": "apps",
+  "slug": "parking_tariff",
+  "title": "Parking garage fee with a daily cap",
+  "difficulty": "beginner",
+  "tags": ["apps", "math", "billing"],
+  "prompt": "Write `parking_fee(minutes: u64) -> u64` returning the fee in cents: the first 30 minutes are free, each started hour after that costs 250 cents, and the day is capped at 2000 cents. Call it from `main` and test the free window, hourly rounding and the cap.",
+  "body": "pub fn parking_fee(minutes: u64) -> u64 {\n    if minutes <= 30u64 {\n        return 0u64\n    }\n    let billable = minutes - 30u64\n    let hours = (billable + 59u64) / 60u64\n    let fee = hours * 250u64\n    if fee > 2000u64 { 2000u64 } else { fee }\n}\n\npub fn main() -> u8 {\n    if parking_fee(30u64) == 0u64 && parking_fee(31u64) == 250u64 && parking_fee(600u64) == 2000u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"first half hour is free\" {\n    assert parking_fee(0u64) == 0u64\n    assert parking_fee(30u64) == 0u64\n}\n\ntest \"each started hour costs 250 cents\" {\n    assert parking_fee(31u64) == 250u64\n    assert parking_fee(90u64) == 250u64\n    assert parking_fee(91u64) == 500u64\n}\n\ntest \"daily cap limits the fee\" {\n    assert parking_fee(600u64) == 2000u64\n    assert parking_fee(1440u64) == 2000u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

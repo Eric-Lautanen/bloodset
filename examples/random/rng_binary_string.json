@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_binary_string",
+  "title": "Building a random bit string",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "strings"
+  ],
+  "prompt": "Write `random_bits(seed: u64, len: u64) -> str` that seeds `std.rand.seeded(seed)` and appends `'0'` or `'1'` for each `rng.below(2)` draw using `std.bytes.Bytes`. Call it from `main` and test length, alphabet and seed determinism.",
+  "body": "pub fn random_bits(seed: u64, len: u64) -> str {\n    let rng = std.rand.seeded(seed)\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < len {\n        let bit = rng.below(2u64)\n        out.push_byte(if bit == 0u64 { 48u8 } else { 49u8 })\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn count_ones(bits: str) -> u64 {\n    let n = 0u64\n    for i in 0..bits.len() {\n        if bits[i..i + 1u64] == \"1\" {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let bits = random_bits(7u64, 16u64)\n    if bits.len() == 16u64 && count_ones(bits) <= 16u64 { 0u8 } else { 1u8 }\n}\n\ntest \"random_bits builds a string of the requested length\" {\n    assert random_bits(1u64, 0u64) == \"\"\n    assert random_bits(1u64, 1u64).len() == 1u64\n    assert random_bits(1u64, 32u64).len() == 32u64\n}\n\ntest \"same seed repeats the same bits\" {\n    let a = random_bits(42u64, 24u64)\n    let b = random_bits(42u64, 24u64)\n    assert a == b\n    assert random_bits(43u64, 24u64) != a\n}\n\ntest \"every character is a zero or one\" {\n    let bits = random_bits(99u64, 64u64)\n    let ones = count_ones(bits)\n    assert ones <= 64u64\n    let zeros = 0u64\n    for i in 0..bits.len() {\n        if bits[i..i + 1u64] == \"0\" {\n            zeros += 1u64\n        }\n    }\n    assert zeros + ones == 64u64\n}\n"
+}

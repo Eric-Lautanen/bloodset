@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_coin_streak",
+  "title": "Longest run of heads in seeded coin flips",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "rng",
+    "loops"
+  ],
+  "prompt": "Write `longest_heads(seed: u64, flips: u64) -> u64` that seeds `std.rand.seeded(seed)`, treats `rng.below(2) == 1` as heads and returns the longest consecutive run of heads. Call it from `main` and test bounds, empty input and seed determinism.",
+  "body": "pub fn longest_heads(seed: u64, flips: u64) -> u64 {\n    let rng = std.rand.seeded(seed)\n    let best = 0u64\n    let run = 0u64\n    let i = 0u64\n    while i < flips {\n        if rng.below(2u64) == 1u64 {\n            run += 1u64\n            if run > best {\n                best = run\n            }\n        } else {\n            run = 0u64\n        }\n        i += 1u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let streak = longest_heads(7u64, 100u64)\n    if streak <= 100u64 && longest_heads(7u64, 100u64) == streak { 0u8 } else { 1u8 }\n}\n\ntest \"the streak never exceeds the number of flips\" {\n    assert longest_heads(1u64, 0u64) == 0u64\n    assert longest_heads(1u64, 1u64) <= 1u64\n    assert longest_heads(42u64, 200u64) <= 200u64\n}\n\ntest \"same seed gives the same streak\" {\n    assert longest_heads(9u64, 50u64) == longest_heads(9u64, 50u64)\n}\n\ntest \"a long run of flips almost surely has a streak\" {\n    assert longest_heads(3u64, 500u64) >= 1u64\n}\n"
+}

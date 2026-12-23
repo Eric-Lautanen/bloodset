@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "stem_of",
+  "title": "File name stem without its extension",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "strings"
+  ],
+  "prompt": "Write `stem_of(path: str) -> str` that returns the last path segment without its final extension, using `std.path.file_name` and `std.path.extension_view`. Call it from `main` and test single extensions, double extensions, extensionless names, and paths with directories.",
+  "body": "pub fn stem_of(path: str) -> str {\n    let name = std.path.file_name(path) ?? \"\"\n    if name.len() == 0u64 {\n        return \"\"\n    }\n    match std.path.extension_view(name) {\n        .Some(ext) => {\n            if name.len() <= ext.len() + 1u64 {\n                \"${name}\"\n            } else {\n                let cut = name.len() - ext.len() - 1u64\n                \"${name[0u64..cut]}\"\n            }\n        }\n        .None => \"${name}\",\n    }\n}\n\npub fn main() -> u8 {\n    if stem_of(\"notes.md\") == \"notes\" && stem_of(\"archive.tar.gz\") == \"archive.tar\" && stem_of(\"Makefile\") == \"Makefile\" { 0u8 } else { 1u8 }\n}\n\ntest \"stem_of removes only the final extension\" {\n    assert stem_of(\"report.pdf\") == \"report\"\n    assert stem_of(\"data.v2.json\") == \"data.v2\"\n    assert stem_of(\"dir/sub/config.toml\") == \"config\"\n}\n\ntest \"stem_of keeps extensionless names whole\" {\n    assert stem_of(\"README\") == \"README\"\n    assert stem_of(\"/etc/hosts\") == \"hosts\"\n    assert stem_of(\"\") == \"\"\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_team_scorers",
+  "title": "Filter nested team members by points",
+  "difficulty": "intermediate",
+  "tags": [
+    "json",
+    "decode",
+    "filtering"
+  ],
+  "prompt": "Define `Member { name: str, points: u64 }` and `Team { title: str, members: Vec<Member> }` with `@derive(std.Json)`. Write `top_scorers(text: str, min: u64) -> Option<Vec<str>>` that decodes a team and returns the names of members with at least `min` points in input order. Return `None` on bad JSON or bad shapes. Call it from `main` and test filtering, equal scores and malformed input.",
+  "body": "@derive(std.Json)\npub struct Member {\n    pub name: str,\n    pub points: u64,\n}\n\n@derive(std.Json)\npub struct Team {\n    pub title: str,\n    pub members: Vec<Member>,\n}\n\npub fn top_scorers(text: str, min: u64) -> Option<Vec<str>> {\n    try {\n        let team: Team = std.json.decode<Team>(text)?\n        let out: Vec<str> = []\n        for m in team.members {\n            if m.points >= min {\n                out.push(m.name.clone())\n            }\n        }\n        Option.Some(out)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"{\\\"title\\\":\\\"a\\\",\\\"members\\\":[{\\\"name\\\":\\\"ada\\\",\\\"points\\\":8},{\\\"name\\\":\\\"bo\\\",\\\"points\\\":3}]}\"\n    match top_scorers(text, 5u64) {\n        .Some(names) => if names.len() == 1u64 && names[0] == \"ada\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"top_scorers keeps qualifying members in order\" {\n    let text = \"{\\\"title\\\":\\\"t\\\",\\\"members\\\":[{\\\"name\\\":\\\"ada\\\",\\\"points\\\":9},{\\\"name\\\":\\\"bo\\\",\\\"points\\\":4},{\\\"name\\\":\\\"cy\\\",\\\"points\\\":7}]}\"\n    let got = top_scorers(text, 7u64)\n    match got {\n        .Some(names) => {\n            assert names.len() == 2u64\n            assert names[0] == \"ada\" && names[1] == \"cy\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"top_scorers returns an empty list when nobody qualifies\" {\n    let text = \"{\\\"title\\\":\\\"t\\\",\\\"members\\\":[{\\\"name\\\":\\\"ada\\\",\\\"points\\\":1}]}\"\n    match top_scorers(text, 5u64) {\n        .Some(names) => assert names.len() == 0u64,\n        .None => assert false,\n    }\n}\n\ntest \"top_scorers rejects malformed and mistyped json\" {\n    assert top_scorers(\"not json\", 1u64) is .None\n    assert top_scorers(\"{\\\"title\\\":\\\"t\\\"}\", 1u64) is .None\n    assert top_scorers(\"{\\\"title\\\":\\\"t\\\",\\\"members\\\":[{\\\"name\\\":1,\\\"points\\\":2}]}\", 1u64) is .None\n}\n",
+  "engine": "vm"
+}

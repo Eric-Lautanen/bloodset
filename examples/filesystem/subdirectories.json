@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "subdirectories",
+  "title": "List direct subdirectory names sorted",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "memfs",
+    "directories"
+  ],
+  "prompt": "Write `subdirs(root: str) -> Vec<str>` that walks a tree and returns the sorted base names of directories one level below `root`, ignoring deeper nested directories and regular files. Test nested directories, files only, and an empty root.",
+  "body": "priv fn depth(path: str) -> u64 {\n    let n = 0u64\n    for c: u32 in path.chars() {\n        if c == 47u32 || c == 92u32 {\n            n += 1u64\n        }\n    }\n    n\n}\n\npriv fn leaf(path: str) -> str {\n    let start = 0u64\n    let i = 0u64\n    for c: u32 in path.chars() {\n        i += 1u64\n        if c == 47u32 || c == 92u32 {\n            start = i\n        }\n    }\n    \"${path[start..path.len()]}\"\n}\n\npub fn subdirs(root: str) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError } {\n    let entries = std.fs_ops.walk_dir(root)?\n    let limit = depth(root) + 1u64\n    let out: Vec<str> = []\n    for e in entries {\n        if e.is_dir && depth(e.path) == limit {\n            let name = leaf(e.path)\n            if name.len() > 0u64 {\n                out.push(name)\n            }\n        }\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.Fs.make_dir_all(\"/pkg/tests/unit\")?\n            std.sys.Fs.make_dir_all(\"/pkg/docs\")?\n            subdirs(\"/pkg\")?.len() == 2u64\n        } catch {\n            std.sys.IoError { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"subdirs returns only immediate children once each\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/app/ui/linux\")?\n        std.sys.Fs.make_dir_all(\"/app/audio\")?\n        std.sys.write_text(\"/app/readme.md\", \"r\")?\n        let names = subdirs(\"/app\")?\n        assert names.len() == 2u64\n        assert names[0] == \"audio\" && names[1] == \"ui\"\n    }\n}\n\ntest \"files only yield no subdirectories\" {\n    provide { std.sys.MemFs } {\n        std.sys.Fs.make_dir_all(\"/flat\")?\n        std.sys.write_text(\"/flat/a.txt\", \"a\")?\n        assert subdirs(\"/flat\")?.len() == 0u64\n    }\n}\n"
+}

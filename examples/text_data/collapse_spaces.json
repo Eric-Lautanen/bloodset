@@ -1,0 +1,11 @@
+{
+  "category": "text_data",
+  "slug": "collapse_spaces",
+  "title": "Collapse whitespace runs to single spaces",
+  "difficulty": "beginner",
+  "tags": ["text_data", "strings", "normalization"],
+  "prompt": "Write `collapse_spaces(raw: str) -> str` that replaces each run of spaces, tabs, newlines and carriage returns with one space, drops leading and trailing whitespace, and returns the flattened text. Call it from `main` and test mixed whitespace, repeated spaces, leading and trailing runs, plain text and empty or whitespace-only input.",
+  "body": "pub fn collapse_spaces(raw: str) -> str {\n    let buf = std.bytes.Bytes.new()\n    let started = false\n    let pending = false\n    let i = 0u64\n    while i < raw.len() {\n        let b = raw.byte(i)\n        let space = b == ' ' || b == '\\t' || b == '\\n' || b == '\\r'\n        if space {\n            if started {\n                pending = true\n            }\n        } else {\n            if pending {\n                buf.push_byte(' ')\n                pending = false\n            }\n            buf.push_byte(b)\n            started = true\n        }\n        i += 1u64\n    }\n    buf.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if collapse_spaces(\"  a   b\\tc\\n\") == \"a b c\" && collapse_spaces(\"   \") == \"\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"collapse_spaces flattens mixed whitespace\" {\n    assert collapse_spaces(\"  a   b\\tc\\n\") == \"a b c\"\n    assert collapse_spaces(\"one\\r\\n\\n two  three\") == \"one two three\"\n    assert collapse_spaces(\"single\") == \"single\"\n}\n\ntest \"blank and empty input collapse to nothing\" {\n    assert collapse_spaces(\"   \") == \"\"\n    assert collapse_spaces(\"\\t\\n\\r \") == \"\"\n    assert collapse_spaces(\"\") == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

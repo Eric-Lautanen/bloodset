@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "all_triple_values",
+  "title": "Join three expressions with all",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "all"
+  ],
+  "prompt": "Write `triple_stats(a: u64, b: u64) -> (u64, u64, u64) needs { std.tasks.Tasks }` that joins three expressions in one `all { ... }` block returning `a + b`, `a * b` and the larger value, and wire it from `main`. Test equal, zero and unequal inputs under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn triple_stats(a: u64, b: u64) -> (u64, u64, u64) needs { std.tasks.Tasks } {\n    all {\n        a + b,\n        a * b,\n        if a > b { a } else { b },\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let (sum, product, largest) = triple_stats(3u64, 4u64)\n        sum == 7u64 && product == 12u64 && largest == 4u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"all computes three arms at once\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (sum, product, largest) = triple_stats(6u64, 2u64)\n        assert sum == 8u64 && product == 12u64 && largest == 6u64\n    }\n}\n\ntest \"zeros and equal inputs behave predictably\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let (sum, product, largest) = triple_stats(0u64, 5u64)\n        assert sum == 5u64 && product == 0u64 && largest == 5u64\n        let (s2, p2, l2) = triple_stats(4u64, 4u64)\n        assert s2 == 8u64 && p2 == 16u64 && l2 == 4u64\n    }\n}\n"
+}

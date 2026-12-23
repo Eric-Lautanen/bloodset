@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_triangular_sum",
+  "title": "Parallel map of triangular numbers and total",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "math"
+  ],
+  "prompt": "Write `triangular_values(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks }` mapping each `x` to `x * (x + 1) / 2` with `std.tasks.par_map`, and `triangular_sum(xs)` adding the results. Call both from `main` and test ordering, empty input and a longer vector under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn triangular_values(xs: Vec<u64>) -> Vec<u64> needs { std.tasks.Tasks } {\n    std.tasks.par_map(xs) { x => x * (x + 1u64) / 2u64 }\n}\n\npub fn triangular_sum(xs: Vec<u64>) -> u64 needs { std.tasks.Tasks } {\n    let total = 0u64\n    for v in triangular_values(xs) {\n        total += v\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1, 2, 3, 4]\n        triangular_sum(xs) == 20u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"triangular_values preserves input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [5, 1, 4, 2]\n        let out = triangular_values(xs)\n        assert out.len() == 4u64\n        assert out[0] == 15u64 && out[1] == 1u64\n        assert out[2] == 10u64 && out[3] == 3u64\n    }\n}\n\ntest \"zero and empty inputs give a zero sum\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let zero: Vec<u64> = [0]\n        assert triangular_sum(zero) == 0u64\n        let empty: Vec<u64> = []\n        assert triangular_sum(empty) == 0u64\n        assert triangular_values(empty).len() == 0u64\n    }\n}\n\ntest \"triangular_sum adds every mapped value\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]\n        assert triangular_sum(xs) == 56u64\n    }\n}\n"
+}

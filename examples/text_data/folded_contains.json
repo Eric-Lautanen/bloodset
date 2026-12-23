@@ -1,0 +1,11 @@
+{
+  "category": "text_data",
+  "slug": "folded_contains",
+  "title": "Case-insensitive ASCII substring search",
+  "difficulty": "beginner",
+  "tags": ["text_data", "strings", "search"],
+  "prompt": "Write `folded_contains(haystack: str, needle: str) -> bool` that reports whether `needle` appears anywhere in `haystack`, ignoring ASCII case, by sliding an equal-length window and comparing with `std.text.eq_fold`. An empty needle matches everything. Call it from `main` and test hits in different cases, misses, empty needles, longer needles and matches at both ends.",
+  "body": "pub fn folded_contains(haystack: str, needle: str) -> bool {\n    if needle.len() == 0u64 {\n        return true\n    }\n    if needle.len() > haystack.len() {\n        return false\n    }\n    let i = 0u64\n    while i + needle.len() <= haystack.len() {\n        if std.text.eq_fold(haystack[i..i + needle.len()], needle) {\n            return true\n        }\n        i += 1u64\n    }\n    false\n}\n\npub fn main() -> u8 {\n    if folded_contains(\"Hello World\", \"WORLD\") && !folded_contains(\"Hello World\", \"word\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"folded_contains ignores ASCII case\" {\n    assert folded_contains(\"Hello World\", \"WORLD\")\n    assert folded_contains(\"Hello World\", \"hello\")\n    assert folded_contains(\"Hello World\", \"lo Wo\")\n    assert !folded_contains(\"Hello World\", \"word\")\n}\n\ntest \"folded_contains handles edge inputs\" {\n    assert folded_contains(\"anything\", \"\")\n    assert !folded_contains(\"\", \"a\")\n    assert !folded_contains(\"abc\", \"abcd\")\n    assert folded_contains(\"abc\", \"abc\")\n    assert folded_contains(\"abc\", \"c\")\n    assert folded_contains(\"abc\", \"a\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_encode_invoice",
+  "title": "Encode and round-trip a nested invoice",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "encode",
+    "nested"
+  ],
+  "prompt": "Define `InvoiceRow { sku: str, qty: u64 }` and `Invoice { id: u64, rows: Vec<InvoiceRow> }` with `@derive(std.Json)`. Write `encode_invoice(inv: Invoice) -> str` using `std.json.encode`. Call it from `main` and test that nested rows appear in the text and that decoding the encoded text restores the same id and rows.",
+  "body": "@derive(std.Json)\npub struct InvoiceRow {\n    pub sku: str,\n    pub qty: u64,\n}\n\n@derive(std.Json)\npub struct Invoice {\n    pub id: u64,\n    pub rows: Vec<InvoiceRow>,\n}\n\npub fn encode_invoice(inv: Invoice) -> str {\n    std.json.encode(inv)\n}\n\npub fn main() -> u8 {\n    let inv = Invoice {\n        id: 7u64,\n        rows: [InvoiceRow { sku: \"pen\", qty: 2u64 }],\n    }\n    let text = encode_invoice(inv)\n    if text.contains(\"\\\"id\\\":7\") && text.contains(\"\\\"sku\\\":\\\"pen\\\"\") { 0u8 } else { 1u8 }\n}\n\ntest \"encode_invoice renders nested rows\" {\n    let inv = Invoice {\n        id: 12u64,\n        rows: [\n            InvoiceRow { sku: \"pen\", qty: 2u64 },\n            InvoiceRow { sku: \"book\", qty: 1u64 },\n        ],\n    }\n    let text = encode_invoice(inv)\n    assert text.starts_with(\"{\") && text.ends_with(\"}\")\n    assert text.contains(\"\\\"id\\\":12\")\n    assert text.contains(\"\\\"sku\\\":\\\"pen\\\"\")\n    assert text.contains(\"\\\"qty\\\":2\")\n    assert text.contains(\"\\\"sku\\\":\\\"book\\\"\")\n}\n\ntest \"encoded invoices decode back to the same values\" {\n    let inv = Invoice {\n        id: 3u64,\n        rows: [InvoiceRow { sku: \"ink\", qty: 5u64 }],\n    }\n    let text = encode_invoice(inv)\n    let back: Invoice = std.json.decode<Invoice>(text)?\n    assert back.id == 3u64\n    assert back.rows.len() == 1u64\n    assert back.rows[0].sku == \"ink\"\n    assert back.rows[0].qty == 5u64\n}\n\ntest \"empty invoices round-trip\" {\n    let inv = Invoice { id: 0u64, rows: [] }\n    let text = encode_invoice(inv)\n    let back: Invoice = std.json.decode<Invoice>(text)?\n    assert back.id == 0u64\n    assert back.rows.len() == 0u64\n}\n",
+  "engine": "vm"
+}

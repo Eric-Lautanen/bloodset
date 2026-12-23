@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_clear_reuse",
+  "title": "Clearing and reusing a byte builder",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "buffers"
+  ],
+  "prompt": "Write `build_twice(prefix: str, suffix: str) -> str` that pushes both strings into one `std.bytes.Bytes`, records `len()`, calls `clear()` and then pushes `suffix` alone. Call it from `main` and test lengths and reuse with empty strings.",
+  "body": "pub fn build_twice(prefix: str, suffix: str) -> str {\n    let out = std.bytes.Bytes.new()\n    out.push_str(prefix)\n    out.push_str(suffix)\n    let full = out.len()\n    out.clear()\n    if full == 0u64 {\n        return \"\"\n    }\n    out.push_str(suffix)\n    out.to_str() ?? \"\"\n}\n\npub fn cleared_len(text: str) -> u64 {\n    let out = std.bytes.Bytes.new()\n    out.push_str(text)\n    out.clear()\n    out.len()\n}\n\npub fn main() -> u8 {\n    if build_twice(\"blood\", \"set\") == \"set\" && cleared_len(\"blood\") == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"clear empties the builder and keeps it usable\" {\n    assert cleared_len(\"anything\") == 0u64\n    assert cleared_len(\"\") == 0u64\n    assert build_twice(\"ab\", \"cd\") == \"cd\"\n}\n\ntest \"empty inputs round-trip through the builder\" {\n    assert build_twice(\"\", \"\") == \"\"\n    assert build_twice(\"only\", \"\") == \"\"\n    assert build_twice(\"\", \"tail\") == \"tail\"\n}\n"
+}

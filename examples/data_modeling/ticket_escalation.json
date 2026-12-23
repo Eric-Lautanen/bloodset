@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "ticket_escalation",
+  "title": "Escalating support tickets by priority",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "structs"
+  ],
+  "prompt": "Define `Priority { Low, Medium, High }` and `Ticket { id: u64, priority: Priority, open: bool }`. Write `escalate(mut t: Ticket)` that raises the priority one step and stops at `High`, and `reopen(t: Ticket) -> Ticket` that returns a copy with `open` set. Call both from `main` and test escalation, the ceiling and reopening.",
+  "body": "@derive(Copy, Eq, Ord)\npub enum Priority {\n    Low,\n    Medium,\n    High,\n}\n\n@derive(Copy, Eq)\npub struct Ticket {\n    pub id: u64,\n    pub priority: Priority,\n    pub open: bool,\n}\n\npub fn escalate(mut t: Ticket) {\n    t.priority = match t.priority {\n        .Low => .Medium,\n        .Medium => .High,\n        .High => .High,\n    }\n}\n\npub fn reopen(t: Ticket) -> Ticket {\n    Ticket { open: true, ..t }\n}\n\npub fn main() -> u8 {\n    let t = Ticket { id: 1u64, priority: .Low, open: false }\n    escalate(mut t)\n    let closed = Ticket { id: 2u64, priority: .High, open: false }\n    let r = reopen(closed)\n    if t.priority == .Medium && r.open && r.priority == .High && closed.open == false {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"escalate moves low to medium and medium to high\" {\n    let t = Ticket { id: 1u64, priority: .Low, open: true }\n    escalate(mut t)\n    assert t.priority == .Medium\n    escalate(mut t)\n    assert t.priority == .High\n}\n\ntest \"escalate stops at high\" {\n    let t = Ticket { id: 2u64, priority: .High, open: true }\n    escalate(mut t)\n    assert t.priority == .High\n}\n\ntest \"reopen sets the open flag on a copy\" {\n    let closed = Ticket { id: 3u64, priority: .Medium, open: false }\n    let reopened = reopen(closed)\n    assert reopened.open\n    assert reopened.id == 3u64\n    assert reopened.priority == .Medium\n    assert !closed.open\n}\n"
+}

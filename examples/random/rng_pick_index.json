@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_pick_index",
+  "title": "Picking an index from a seeded RNG",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "options"
+  ],
+  "prompt": "Write `pick_index(seed: u64, len: u64) -> Option<u64>` that returns `Some(rng.below(len))` when `len > 0` and `None` otherwise, and `pick_item(seed: u64, items: Vec<str>) -> Option<str>` that picks a clone of one item. Call both from `main` and test bounds, determinism and empty inputs.",
+  "body": "pub fn pick_index(seed: u64, len: u64) -> Option<u64> {\n    if len == 0u64 {\n        return Option.None\n    }\n    let rng = std.rand.seeded(seed)\n    Option.Some(rng.below(len))\n}\n\npub fn pick_item(seed: u64, items: Vec<str>) -> Option<str> {\n    match pick_index(seed, items.len()) {\n        .Some(i) => Option.Some(items[i].clone()),\n        .None => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let items: Vec<str> = [\"red\", \"green\", \"blue\"]\n    if pick_item(8u64, items) is .Some(s) { if s.len() >= 3u64 { 0u8 } else { 1u8 } } else { 1u8 }\n}\n\ntest \"pick_index stays inside the length\" {\n    let seed = 0u64\n    while seed < 40u64 {\n        let i = pick_index(seed, 7u64)\n        assert i is .Some(_)\n        if i is .Some(v) {\n            assert v < 7u64\n        }\n        seed += 1u64\n    }\n}\n\ntest \"pick_index of an empty range is None\" {\n    assert pick_index(1u64, 0u64) is .None\n    let none: Vec<str> = []\n    assert pick_item(1u64, none) is .None\n}\n\ntest \"pick_item repeats for the same seed\" {\n    let items: Vec<str> = [\"a\", \"b\", \"c\", \"d\"]\n    assert pick_item(12u64, items) == pick_item(12u64, items)\n    assert pick_item(12u64, items) is .Some(_)\n}\n"
+}

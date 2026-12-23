@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "hmac_message_binding",
+  "title": "Verifying an HMAC tag against a message",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "hmac",
+    "verify"
+  ],
+  "prompt": "Write `tag_hex(key: str, data: str) -> str` using `std.crypto.hmac_sha256` and `std.enc.hex_str`, and `verify_tag(key: str, data: str, tag: str) -> bool` that decodes the hex with `std.text.from_hex` and calls `std.crypto.hmac_sha256_verify` on `view_of()`. Call both from `main` and test valid tags, tampered messages, wrong keys and bad hex.",
+  "body": "pub fn tag_hex(key: str, data: str) -> str {\n    let k: [u8] = key\n    let d: [u8] = data\n    std.enc.hex_str(std.crypto.hmac_sha256(k, d))\n}\n\npub fn verify_tag(key: str, data: str, tag: str) -> bool {\n    let k: [u8] = key\n    let d: [u8] = data\n    let bytes: Option<Vec<u8>> = try {\n        Option.Some(std.text.from_hex(tag)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n    match bytes {\n        .Some(t) => std.crypto.hmac_sha256_verify(k, d, t.view_of()),\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let tag = tag_hex(\"secret\", \"transfer 10\")\n    if verify_tag(\"secret\", \"transfer 10\", tag) && !verify_tag(\"secret\", \"transfer 99\", tag) { 0u8 } else { 1u8 }\n}\n\ntest \"a tag verifies only the exact message and key\" {\n    let tag = tag_hex(\"k1\", \"hello\")\n    assert verify_tag(\"k1\", \"hello\", tag)\n    assert !verify_tag(\"k1\", \"hello!\", tag)\n    assert !verify_tag(\"k2\", \"hello\", tag)\n    assert tag.len() == 64u64\n}\n\ntest \"empty messages and empty keys still produce tags\" {\n    let tag = tag_hex(\"\", \"\")\n    assert tag.len() == 64u64\n    assert verify_tag(\"\", \"\", tag)\n    assert !verify_tag(\"\", \"x\", tag)\n}\n\ntest \"malformed hex tags never verify\" {\n    assert !verify_tag(\"k\", \"m\", \"zz\")\n    assert !verify_tag(\"k\", \"m\", \"\")\n    assert !verify_tag(\"k\", \"m\", \"abc\")\n}\n"
+}

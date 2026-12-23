@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "matching_lines",
+  "title": "Count lines containing a substring",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "memfs",
+    "search"
+  ],
+  "prompt": "Write `count_matching(text: str, needle: str) -> u64` that counts lines containing `needle`, and `count_in_file(path: str, needle: str) -> u64` that reads a MemFs file first. Test matches on several lines, case sensitivity, blank input, and reading a stored file.",
+  "body": "pub fn count_matching(text: str, needle: str) -> u64 {\n    let n = 0u64\n    for line in text.split(\"\\n\") {\n        if line.contains(needle) {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn count_in_file(path: str, needle: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let text = std.sys.Fs.read_text(path)?\n    count_matching(text, needle)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            std.sys.write_text(\"/log.txt\", \"error one\\nok\\nerror two\\n\")?\n            count_in_file(\"/log.txt\", \"error\")? == 2u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"count_matching counts every line with the needle\" {\n    let text = \"red apple\\ngreen pear\\nred cherry\\nbanana\"\n    assert count_matching(text, \"red\") == 2u64\n    assert count_matching(text, \"pear\") == 1u64\n    assert count_matching(text, \"plum\") == 0u64\n}\n\ntest \"matching is case sensitive and handles empty input\" {\n    let text = \"Error\\nerror\\nERROR\"\n    assert count_matching(text, \"error\") == 1u64\n    assert count_matching(\"\", \"x\") == 0u64\n}\n\ntest \"count_in_file scans the stored text\" {\n    provide { std.sys.MemFs } {\n        std.sys.write_text(\"/data.txt\", \"alpha\\nbeta alpha\\n\")?\n        assert count_in_file(\"/data.txt\", \"alpha\")? == 2u64\n        assert count_in_file(\"/data.txt\", \"gamma\")? == 0u64\n    }\n}\n"
+}

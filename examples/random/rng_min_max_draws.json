@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_min_max_draws",
+  "title": "Min and max of seeded random draws",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "stats"
+  ],
+  "prompt": "Write `draw_stats(seed: u64, count: u64, bound: u64) -> (u64, u64)` that draws `count` values with `rng.below(bound)` and returns `(min, max)`, plus `all_below(seed, count, bound) -> bool`. Call both from `main` and test range, determinism and empty input.",
+  "body": "pub fn draw_stats(seed: u64, count: u64, bound: u64) -> (u64, u64) {\n    if count == 0u64 || bound == 0u64 {\n        return (0u64, 0u64)\n    }\n    let rng = std.rand.seeded(seed)\n    let lo = bound\n    let hi = 0u64\n    let i = 0u64\n    while i < count {\n        let v = rng.below(bound)\n        if v < lo {\n            lo = v\n        }\n        if v > hi {\n            hi = v\n        }\n        i += 1u64\n    }\n    (lo, hi)\n}\n\npub fn all_below(seed: u64, count: u64, bound: u64) -> bool {\n    let (lo, hi) = draw_stats(seed, count, bound)\n    if count == 0u64 || bound == 0u64 {\n        return lo == 0u64 && hi == 0u64\n    }\n    lo < bound && hi < bound && lo <= hi\n}\n\npub fn main() -> u8 {\n    if all_below(5u64, 50u64, 10u64) && draw_stats(5u64, 50u64, 10u64) == draw_stats(5u64, 50u64, 10u64) { 0u8 } else { 1u8 }\n}\n\ntest \"draws stay within the bound and min never exceeds max\" {\n    let (lo, hi) = draw_stats(11u64, 100u64, 6u64)\n    assert lo < 6u64 && hi < 6u64 && lo <= hi\n}\n\ntest \"same seed gives the same stats\" {\n    assert draw_stats(3u64, 20u64, 100u64) == draw_stats(3u64, 20u64, 100u64)\n    assert draw_stats(4u64, 20u64, 100u64) != draw_stats(3u64, 20u64, 100u64)\n}\n\ntest \"empty draws and zero bounds report zeros\" {\n    assert draw_stats(1u64, 0u64, 10u64) == (0u64, 0u64)\n    assert draw_stats(1u64, 5u64, 0u64) == (0u64, 0u64)\n    assert all_below(1u64, 0u64, 10u64)\n    assert all_below(1u64, 5u64, 0u64)\n}\n"
+}

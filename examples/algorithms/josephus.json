@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "josephus",
+  "title": "Josephus survivor with the iterative recurrence",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "recurrence",
+    "loops"
+  ],
+  "prompt": "Write `josephus(n: u64, k: u64) -> u64` that returns the zero-based position of the person who survives when `n` people in a circle eliminate every `k`-th person, using the recurrence `r = (r + k) % i` for `i` from 2 through `n`. Call it from `main` and test small circles, step one and a single person.",
+  "body": "pub fn josephus(n: u64, k: u64) -> u64 {\n    let result = 0u64\n    let i = 2u64\n    while i <= n {\n        result = (result + k) % i\n        i += 1u64\n    }\n    result\n}\n\npub fn main() -> u8 {\n    if josephus(5u64, 2u64) == 2u64 && josephus(1u64, 9u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small circles match the classic survivor positions\" {\n    assert josephus(5u64, 2u64) == 2u64\n    assert josephus(7u64, 3u64) == 3u64\n    assert josephus(10u64, 3u64) == 3u64\n}\n\ntest \"step one leaves the last position and one person survives at zero\" {\n    assert josephus(6u64, 1u64) == 5u64\n    assert josephus(1u64, 1u64) == 0u64\n    assert josephus(1u64, 9u64) == 0u64\n}\n"
+}

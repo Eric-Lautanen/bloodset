@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "join_words_builder",
+  "title": "Joining borrowed words into one owned string",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "str",
+    "bytes"
+  ],
+  "prompt": "Write `join_words(words: Vec<str>, sep: str) -> str` that appends each word and separator to a `std.bytes.Bytes` without cloning the input, and `join_twice(words: Vec<str>, sep: str) -> (str, str)` proving the vector is still usable. Call both from `main` and test empty lists, single words and repeated calls.",
+  "body": "pub fn join_words(words: Vec<str>, sep: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let first = true\n    for w in words {\n        if !first {\n            out.push_str(sep)\n        }\n        out.push_str(w)\n        first = false\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn join_twice(words: Vec<str>, sep: str) -> (str, str) {\n    let a = join_words(words, sep)\n    let b = join_words(words, sep)\n    (a, b)\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"blood\", \"set\"]\n    let (a, b) = join_twice(words, \"-\")\n    if a == \"blood-set\" && b == \"blood-set\" && words.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"join_words inserts separators only between words\" {\n    let words: Vec<str> = [\"a\", \"b\", \"c\"]\n    assert join_words(words, \", \") == \"a, b, c\"\n    assert join_words(words, \"\") == \"abc\"\n}\n\ntest \"empty and single word lists\" {\n    let none: Vec<str> = []\n    assert join_words(none, \"-\") == \"\"\n    let one: Vec<str> = [\"solo\"]\n    assert join_words(one, \"-\") == \"solo\"\n}\n\ntest \"words can be read again after joining\" {\n    let words: Vec<str> = [\"x\", \"y\"]\n    let (a, b) = join_twice(words, \"+\")\n    assert a == \"x+y\" && b == \"x+y\"\n    assert words[0] == \"x\" && words[1] == \"y\"\n}\n"
+}

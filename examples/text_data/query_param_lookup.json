@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "query_param_lookup",
+  "title": "Looking up one URL query parameter",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "url",
+    "query"
+  ],
+  "prompt": "Write `get_param(url: str, key: str) -> Option<str>` that parses the URL with `std.url.parse`, takes its query string and calls `std.url.query_param(query, key)`, returning `None` for missing keys, missing queries, malformed URLs or bad escapes. Call it from `main` and test plus-encoding, percent escapes and missing values.",
+  "body": "pub fn get_param(url: str, key: str) -> Option<str> {\n    try {\n        let u = std.url.parse(url)?\n        let query: str = match u.query {\n            .Some(raw) => raw.clone(),\n            .None => \"\",\n        }\n        if query.len() == 0u64 {\n            return Option.None\n        }\n        Option.Some(std.url.query_param(query, key)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n        std.NotFound { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    if get_param(\"https://x.test/search?q=blood+lang&page=2\", \"q\") == .Some(\"blood lang\") { 0u8 } else { 1u8 }\n}\n\ntest \"plus signs and percent escapes are decoded\" {\n    assert get_param(\"https://x.test/?q=blood+lang\", \"q\") == .Some(\"blood lang\")\n    assert get_param(\"https://x.test/?q=a%20b%21\", \"q\") == .Some(\"a b!\")\n    assert get_param(\"https://x.test/?page=2\", \"page\") == .Some(\"2\")\n}\n\ntest \"missing keys and missing queries return None\" {\n    assert get_param(\"https://x.test/?a=1&b=2\", \"c\") is .None\n    assert get_param(\"https://x.test/path\", \"a\") is .None\n    assert get_param(\"https://x.test/path?\", \"a\") is .None\n}\n\ntest \"malformed URLs and bad escapes return None\" {\n    assert get_param(\"not a url\", \"q\") is .None\n    assert get_param(\"https://x.test/?q=%ZZ\", \"q\") is .None\n    assert get_param(\"http://bad host/?q=1\", \"q\") is .None\n}\n"
+}

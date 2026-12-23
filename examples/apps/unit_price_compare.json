@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "unit_price_compare",
+  "title": "Comparing two offers by unit price",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "comparison",
+    "integer_math"
+  ],
+  "prompt": "Write `better_deal(a_qty: u64, a_cents: u64, b_qty: u64, b_cents: u64) -> str` returning `\"a\"` or `\"b\"` by comparing `a_cents * b_qty` against `b_cents * a_qty` (ties go to `\"a\"`), treating a zero quantity on one side as that side losing. Call it from `main` and test cheaper-per-unit offers, ties and zero quantities.",
+  "body": "pub fn better_deal(a_qty: u64, a_cents: u64, b_qty: u64, b_cents: u64) -> str {\n    if a_qty == 0u64 && b_qty == 0u64 {\n        return \"a\"\n    }\n    if a_qty == 0u64 {\n        return \"b\"\n    }\n    if b_qty == 0u64 {\n        return \"a\"\n    }\n    if a_cents * b_qty <= b_cents * a_qty {\n        \"a\"\n    } else {\n        \"b\"\n    }\n}\n\npub fn main() -> u8 {\n    if better_deal(500u64, 300u64, 1000u64, 550u64) == \"b\" && better_deal(1000u64, 550u64, 500u64, 300u64) == \"a\" { 0u8 } else { 1u8 }\n}\n\ntest \"the cheaper unit price wins\" {\n    assert better_deal(500u64, 300u64, 1000u64, 550u64) == \"b\"\n    assert better_deal(1000u64, 550u64, 500u64, 300u64) == \"a\"\n    assert better_deal(250u64, 200u64, 500u64, 390u64) == \"b\"\n}\n\ntest \"ties favor the first offer\" {\n    assert better_deal(500u64, 300u64, 1000u64, 600u64) == \"a\"\n    assert better_deal(1u64, 10u64, 1u64, 10u64) == \"a\"\n}\n\ntest \"zero quantities lose\" {\n    assert better_deal(0u64, 0u64, 10u64, 50u64) == \"b\"\n    assert better_deal(10u64, 50u64, 0u64, 0u64) == \"a\"\n    assert better_deal(0u64, 0u64, 0u64, 0u64) == \"a\"\n}\n"
+}

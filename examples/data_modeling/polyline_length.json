@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "polyline_length",
+  "title": "Manhattan path length through points",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "geometry"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) pub struct Point { pub x: u64, pub y: u64 }`, `manhattan(a: Point, b: Point) -> u64` using absolute differences without underflow, and `path_length(points: Vec<Point>) -> u64` summing consecutive distances. Call both from `main` and test two-point paths, multi-segment paths and fewer than two points.",
+  "body": "@derive(Copy, Eq)\npub struct Point {\n    pub x: u64,\n    pub y: u64,\n}\n\npub fn manhattan(a: Point, b: Point) -> u64 {\n    let dx = if a.x >= b.x { a.x - b.x } else { b.x - a.x }\n    let dy = if a.y >= b.y { a.y - b.y } else { b.y - a.y }\n    dx + dy\n}\n\npub fn path_length(points: Vec<Point>) -> u64 {\n    if points.len() < 2u64 {\n        return 0u64\n    }\n    let total = 0u64\n    let i = 1u64\n    while i < points.len() {\n        total += manhattan(points[i - 1u64], points[i])\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let pts: Vec<Point> = [Point { x: 0, y: 0 }, Point { x: 1, y: 0 }, Point { x: 1, y: 2 }]\n    if manhattan(pts[0], pts[2]) == 3u64 && path_length(pts) == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"manhattan distance is symmetric and absolute\" {\n    let a = Point { x: 2, y: 9 }\n    let b = Point { x: 7, y: 4 }\n    assert manhattan(a, b) == 10u64\n    assert manhattan(b, a) == 10u64\n    assert manhattan(a, a) == 0u64\n}\n\ntest \"path_length sums consecutive segments\" {\n    let pts: Vec<Point> = [Point { x: 0, y: 0 }, Point { x: 3, y: 0 }, Point { x: 3, y: 4 }, Point { x: 0, y: 4 }]\n    assert path_length(pts) == 10u64\n}\n\ntest \"fewer than two points have zero length\" {\n    let none: Vec<Point> = []\n    assert path_length(none) == 0u64\n    let one: Vec<Point> = [Point { x: 5, y: 5 }]\n    assert path_length(one) == 0u64\n}\n"
+}

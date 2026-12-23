@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_fenced_code_html",
+  "title": "Rendering fenced code blocks from Markdown",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "md",
+    "html"
+  ],
+  "prompt": "Using `pkg/md`, write `render(text: str) -> str` returning `md.to_html(text)` and `has_code_block(text: str) -> bool` checking whether the HTML contains `<pre`. Call both from `main` and test fenced blocks with a language tag, plain paragraphs and inline code.",
+  "body": "pub fn render(text: str) -> str {\n    md.to_html(text)\n}\n\npub fn has_code_block(text: str) -> bool {\n    render(text).contains(\"<pre\")\n}\n\npub fn main() -> u8 {\n    let html = render(\"```blood\\nfn main() {}\\n```\\n\")\n    if html.contains(\"<pre\") && html.contains(\"fn main\") && has_code_block(\"```\\nx\\n```\") { 0u8 } else { 1u8 }\n}\n\ntest \"fenced blocks render inside pre tags\" {\n    let html = render(\"```blood\\nlet x = 1\\n```\\n\")\n    assert html.contains(\"<pre\")\n    assert html.contains(\"let x = 1\")\n    assert html.contains(\"<code\")\n}\n\ntest \"plain paragraphs have no code block\" {\n    let html = render(\"just a paragraph\")\n    assert html.contains(\"just a paragraph\")\n    assert !has_code_block(\"just a paragraph\")\n}\n\ntest \"inline code stays inline and fenced code is detected\" {\n    let inline = render(\"run `blood test` now\")\n    assert inline.contains(\"<code>blood test</code>\")\n    assert !has_code_block(\"run `blood test` now\")\n    assert has_code_block(\"```\\nx\\n```\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

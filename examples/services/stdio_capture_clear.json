@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_capture_clear",
+  "title": "Clearing captured stdout between writes",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "stdio",
+    "capture"
+  ],
+  "prompt": "Write `greet(names: Vec<str>) needs { std.sys.Stdio } fails { std.sys.IoError }` that writes `\"hi <name>\\n\"` for each name. Call it from `main` under `provide { std.sys.Stdio.Capture }`, read `stdout_text()?`, clear it with `clear_stdout()`, greet again and compare both captures. Test clearing, empty name lists and stderr staying empty.",
+  "body": "pub fn greet(names: Vec<str>) needs { std.sys.Stdio } fails { std.sys.IoError } {\n    for n in names {\n        std.sys.Stdio.write_out(\"hi ${n}\\n\")?\n    }\n}\n\npub fn main() -> u8 {\n    provide { std.sys.Stdio.Capture } {\n        let ok: bool = try {\n            greet([\"ada\"])?\n            let first = std.sys.Stdio.Capture.stdout_text()?\n            std.sys.Stdio.Capture.clear_stdout()\n            greet([\"grace\", \"linus\"])?\n            let second = std.sys.Stdio.Capture.stdout_text()?\n            first == \"hi ada\\n\" && second == \"hi grace\\nhi linus\\n\" && std.sys.Stdio.Capture.stderr_text()? == \"\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n        if ok { 0u8 } else { 1u8 }\n    }\n}\n\ntest \"clear_stdout resets the captured output\" {\n    provide { std.sys.Stdio.Capture } {\n        greet([\"a\"])?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"hi a\\n\"\n        std.sys.Stdio.Capture.clear_stdout()\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n        greet([\"b\"])?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"hi b\\n\"\n    }\n}\n\ntest \"greeting nobody writes nothing\" {\n    provide { std.sys.Stdio.Capture } {\n        let none: Vec<str> = []\n        greet(none)?\n        assert std.sys.Stdio.Capture.stdout_text()? == \"\"\n        assert std.sys.Stdio.Capture.stderr_text()? == \"\"\n    }\n}\n"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "is_power_of_two",
+  "title": "Test whether a u64 is a power of two",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "u64",
+    "bits"
+  ],
+  "prompt": "Write `is_power_of_two(x: u64) -> bool` using `std.u64.popcount` that returns true only for 1, 2, 4, 8 and other powers of two, and false for 0. Call it from `main` and test powers across the bit width, zero and non-powers.",
+  "body": "pub fn is_power_of_two(x: u64) -> bool {\n    x != 0u64 && std.u64.popcount(x) == 1u64\n}\n\npub fn main() -> u8 {\n    if is_power_of_two(64u64) && !is_power_of_two(63u64) { 0u8 } else { 1u8 }\n}\n\ntest \"is_power_of_two accepts single set bits\" {\n    assert is_power_of_two(1u64)\n    assert is_power_of_two(2u64)\n    assert is_power_of_two(1024u64)\n    assert is_power_of_two(1u64 << 63u64)\n}\n\ntest \"is_power_of_two rejects zero and multi-bit values\" {\n    assert !is_power_of_two(0u64)\n    assert !is_power_of_two(3u64)\n    assert !is_power_of_two(100u64)\n    assert !is_power_of_two(std.u64.MAX)\n}\n",
+  "engine": "vm"
+}

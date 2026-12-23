@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_collect_matches",
+  "title": "Collecting every regex match as text",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "spans"
+  ],
+  "prompt": "Using `pkg/regex`, write `compile(pattern: str) -> Option<regex.Matcher>`, `collect(m: regex.Matcher, hay: str) -> Vec<str>` that slices `hay[span.lo..span.hi]` for every span returned by `regex.find_all` and clones it, and `count_matches` is covered by `collect(...).len()`. Call them from `main` and test numbers, words, no matches and refused patterns.",
+  "body": "pub fn compile(pattern: str) -> Option<regex.Matcher> {\n    try {\n        Option.Some(regex.Matcher.compile(pattern, regex.CompileOptions {})?)\n    } catch {\n        regex.Refused { .. } => Option.None,\n    }\n}\n\npub fn collect(m: regex.Matcher, hay: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let pos = 0u64\n    while pos < hay.len() {\n        let rest = hay[pos..hay.len()]\n        match regex.find(m, rest) {\n            .Some(span) => {\n                let lo = pos + span.lo\n                let hi = pos + span.hi\n                out.push(hay[lo..hi].clone())\n                if hi <= pos {\n                    pos += 1u64\n                } else {\n                    pos = hi\n                }\n            },\n            .None => break,\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let m = match compile(\"[0-9]+\") {\n        .Some(m) => m,\n        .None => {\n            return 2u8\n        },\n    }\n    let nums = collect(m, \"a1 b22 c333\")\n    if nums.len() == 3u64 && nums[0] == \"1\" && nums[2] == \"333\" { 0u8 } else { 1u8 }\n}\n\ntest \"numeric matches are returned in order\" {\n    let m = match compile(\"[0-9]+\") {\n        .Some(m) => m,\n        .None => {\n            assert false\n            return\n        },\n    }\n    let nums = collect(m, \"v1.2.3\")\n    assert nums == [\"1\", \"2\", \"3\"]\n}\n\ntest \"word matches skip digits and punctuation\" {\n    let m = match compile(\"[a-z]+\") {\n        .Some(m) => m,\n        .None => {\n            assert false\n            return\n        },\n    }\n    let words = collect(m, \"hello, world 42\")\n    assert words.len() == 2u64\n    assert words[0] == \"hello\" && words[1] == \"world\"\n}\n\ntest \"no matches yield an empty list and bad patterns are refused\" {\n    let m = match compile(\"[0-9]+\") {\n        .Some(m) => m,\n        .None => {\n            assert false\n            return\n        },\n    }\n    let none = collect(m, \"no digits\")\n    assert none.len() == 0u64\n    assert compile(\"(\") is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

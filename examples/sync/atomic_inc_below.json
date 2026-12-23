@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "atomic_inc_below",
+  "title": "Increment an Atomic only while below a limit",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "atomics",
+    "compare-exchange"
+  ],
+  "prompt": "Write `inc_below(a: Atomic<u64>, limit: u64) -> bool` that uses a `load` and `compare_exchange` loop to add one only when the current value is below `limit`, returning whether it incremented. Call it from `main` and test incrementing up to the limit, increments at the limit, and a zero limit.",
+  "body": "pub fn inc_below(a: Atomic<u64>, limit: u64) -> bool {\n    let done = false\n    let incremented = false\n    while !done {\n        let cur = a.load(.SeqCst)\n        if cur >= limit {\n            done = true\n        } else {\n            let (_seen, swapped) = a.compare_exchange(cur, cur + 1u64, .SeqCst, .SeqCst)\n            if swapped {\n                incremented = true\n                done = true\n            }\n        }\n    }\n    incremented\n}\n\npub fn main() -> u8 {\n    let a = std.sync.Atomic.new<u64>(0u64)\n    let first = inc_below(a, 2u64)\n    let second = inc_below(a, 2u64)\n    let third = inc_below(a, 2u64)\n    if first && second && !third && a.load(.SeqCst) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"inc_below stops at the limit\" {\n    let a = std.sync.Atomic.new<u64>(0u64)\n    assert inc_below(a, 3u64)\n    assert inc_below(a, 3u64)\n    assert inc_below(a, 3u64)\n    assert !inc_below(a, 3u64)\n    assert a.load(.SeqCst) == 3u64\n}\n\ntest \"a zero limit refuses every increment\" {\n    let a = std.sync.Atomic.new<u64>(0u64)\n    assert !inc_below(a, 0u64)\n    assert a.load(.SeqCst) == 0u64\n}\n\ntest \"an existing value at the limit is left alone\" {\n    let a = std.sync.Atomic.new<u64>(5u64)\n    assert !inc_below(a, 5u64)\n    assert inc_below(a, 6u64)\n    assert a.load(.SeqCst) == 6u64\n}\n"
+}

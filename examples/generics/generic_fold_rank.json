@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_fold_rank",
+  "title": "Generic fold that builds a ranked report",
+  "difficulty": "intermediate",
+  "tags": [
+    "generics",
+    "closures",
+    "fold"
+  ],
+  "prompt": "Write `fold_ranked<T>(xs: Vec<T>, pred: |T| -> bool, initial: u64) -> u64` that folds with a custom two-argument step: when `pred` matches it adds 10, otherwise it adds 1, starting from `initial`. Implement the fold through a private generic `fold_state<T, A>(xs, start, step)`. Call both from `main` and test mixed, all-matching and empty inputs.",
+  "body": "priv fn fold_state<T, A>(xs: Vec<T>, move start: A, step: |A, T| -> A) -> A {\n    let acc = move start\n    for x in xs {\n        acc = step(acc, x)\n    }\n    acc\n}\n\npub fn fold_ranked<T>(xs: Vec<T>, pred: |T| -> bool, initial: u64) -> u64 {\n    fold_state(xs, initial, |acc: u64, x: T| -> u64 {\n        if pred(x) {\n            acc + 10u64\n        } else {\n            acc + 1u64\n        }\n    })\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    if fold_ranked(nums, |n: u64| -> bool { n % 2u64 == 0u64 }, 0u64) == 22u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"fold_ranked weights matching elements by ten\" {\n    let nums: Vec<u64> = [2u64, 4u64, 5u64]\n    assert fold_ranked(nums, |n: u64| -> bool { n % 2u64 == 0u64 }, 0u64) == 21u64\n}\n\ntest \"fold_ranked starts from the initial value\" {\n    let nums: Vec<u64> = [3u64, 7u64]\n    assert fold_ranked(nums, |n: u64| -> bool { n > 100u64 }, 5u64) == 7u64\n}\n\ntest \"fold_ranked works on strings and empty input\" {\n    let words: Vec<str> = [\"ok\", \"best\", \"ok\"]\n    assert fold_ranked(words, |w: str| -> bool { w.len() > 2u64 }, 1u64) == 13u64\n    let empty: Vec<u64> = []\n    assert fold_ranked(empty, |n: u64| -> bool { n > 0u64 }, 9u64) == 9u64\n}\n"
+}

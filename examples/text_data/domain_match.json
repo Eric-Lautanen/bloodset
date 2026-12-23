@@ -1,0 +1,11 @@
+{
+  "category": "text_data",
+  "slug": "domain_match",
+  "title": "Case-insensitive host matching for exact and wildcard patterns",
+  "difficulty": "beginner",
+  "tags": ["text_data", "url", "hosts"],
+  "prompt": "Write `domain_match(host: str, pattern: str) -> bool` that compares a host with a pattern using `std.text.eq_fold`. A pattern starting with `*.` matches only when the host ends with `.<rest>` and is longer than it; any other pattern must equal the whole host. Call it from `main` and test exact matches, wildcard subdomains, the bare domain against a wildcard, different case and similar-looking suffixes.",
+  "body": "pub fn domain_match(host: str, pattern: str) -> bool {\n    if pattern.starts_with(\"*.\") {\n        let suffix = pattern[1u64..pattern.len()]\n        if host.len() <= suffix.len() {\n            return false\n        }\n        let tail = host[host.len() - suffix.len()..host.len()]\n        return std.text.eq_fold(tail, suffix)\n    }\n    std.text.eq_fold(host, pattern)\n}\n\npub fn main() -> u8 {\n    if domain_match(\"api.example.com\", \"*.example.com\") && !domain_match(\"example.com\", \"*.example.com\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"exact patterns compare whole hosts\" {\n    assert domain_match(\"example.com\", \"example.com\")\n    assert domain_match(\"EXAMPLE.COM\", \"example.com\")\n    assert !domain_match(\"api.example.com\", \"example.com\")\n}\n\ntest \"wildcards match subdomains only\" {\n    assert domain_match(\"api.example.com\", \"*.example.com\")\n    assert domain_match(\"API.Example.COM\", \"*.example.com\")\n    assert domain_match(\"deep.api.example.com\", \"*.api.example.com\")\n    assert !domain_match(\"example.com\", \"*.example.com\")\n    assert !domain_match(\"badexample.com\", \"*.example.com\")\n}\n\ntest \"unrelated hosts do not match\" {\n    assert !domain_match(\"evil.org\", \"*.example.com\")\n    assert !domain_match(\"\", \"*.example.com\")\n    assert domain_match(\"\", \"\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

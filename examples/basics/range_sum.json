@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "range_sum",
+  "title": "Sum an inclusive integer range with a loop",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "arithmetic"
+  ],
+  "prompt": "Write `range_sum(lo: u64, hi: u64) -> u64` that adds every integer from `lo` through `hi` inclusive using a loop, returning `0` when `lo > hi`. Call it from `main` and test single values, multi-value ranges and empty ranges.",
+  "body": "pub fn range_sum(lo: u64, hi: u64) -> u64 {\n    if lo > hi {\n        return 0u64\n    }\n    let total = 0u64\n    let i = lo\n    while i <= hi {\n        total += i\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if range_sum(1u64, 5u64) == 15u64 && range_sum(7u64, 3u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"range_sum includes both endpoints\" {\n    assert range_sum(1u64, 5u64) == 15u64\n    assert range_sum(10u64, 12u64) == 33u64\n    assert range_sum(4u64, 4u64) == 4u64\n}\n\ntest \"range_sum gives zero for reversed or empty ranges\" {\n    assert range_sum(7u64, 3u64) == 0u64\n    assert range_sum(0u64, 0u64) == 0u64\n    assert range_sum(100u64, 99u64) == 0u64\n}\n"
+}

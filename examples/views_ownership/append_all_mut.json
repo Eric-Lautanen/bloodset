@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "append_all_mut",
+  "title": "Appending borrowed elements into a mutable vector",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "mut",
+    "vec"
+  ],
+  "prompt": "Write `append_all(mut dst: Vec<u64>, src: Vec<u64>)` that copies every element of `src` onto the end of `dst`, and `extended_len(dst_len: u64, src_len: u64) -> u64` is not needed \u2014 instead add `merge_copy(dst: Vec<u64>, src: Vec<u64>) -> Vec<u64>` that clones `dst` and appends `src`. Call both from `main` and test that `src` and the original `dst` stay unchanged.",
+  "body": "pub fn append_all(mut dst: Vec<u64>, src: Vec<u64>) {\n    for x in src {\n        dst.push(x)\n    }\n}\n\npub fn merge_copy(dst: Vec<u64>, src: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in dst {\n        out.push(x)\n    }\n    append_all(mut out, src)\n    out\n}\n\npub fn main() -> u8 {\n    let dst: Vec<u64> = [1, 2]\n    let src: Vec<u64> = [3, 4]\n    let out = merge_copy(dst, src)\n    if out.len() == 4u64 && out[3] == 4u64 && dst.len() == 2u64 && src.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"append_all grows the destination in place\" {\n    let dst: Vec<u64> = [1]\n    let src: Vec<u64> = [2, 3]\n    append_all(mut dst, src)\n    assert dst.len() == 3u64\n    assert dst[0] == 1u64 && dst[1] == 2u64 && dst[2] == 3u64\n    assert src.len() == 2u64\n}\n\ntest \"merge_copy leaves both inputs untouched\" {\n    let dst: Vec<u64> = [10]\n    let src: Vec<u64> = [20, 30]\n    let out = merge_copy(dst, src)\n    assert out == [10, 20, 30]\n    assert dst.len() == 1u64 && src.len() == 2u64\n}\n\ntest \"appending nothing changes nothing\" {\n    let dst: Vec<u64> = [7]\n    let none: Vec<u64> = []\n    append_all(mut dst, none)\n    assert dst.len() == 1u64 && dst[0] == 7u64\n}\n"
+}

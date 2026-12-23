@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "discounted_price",
+  "title": "Apply a clamped percentage discount",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "clamping"
+  ],
+  "prompt": "Write `discounted_price(cents: u64, percent: u64) -> u64` that returns `cents` reduced by `percent` percent, rounds down, and clamps `percent` at 100 so the price never goes negative. Call it from `main` and test zero, partial, full and over-100 discounts.",
+  "body": "pub fn discounted_price(cents: u64, percent: u64) -> u64 {\n    let p = if percent > 100u64 { 100u64 } else { percent }\n    cents - (cents * p) / 100u64\n}\n\npub fn main() -> u8 {\n    if discounted_price(1000u64, 25u64) == 750u64 && discounted_price(999u64, 150u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"discounted_price subtracts the percentage\" {\n    assert discounted_price(1000u64, 25u64) == 750u64\n    assert discounted_price(500u64, 10u64) == 450u64\n    assert discounted_price(999u64, 33u64) == 670u64\n}\n\ntest \"zero and full discounts are exact\" {\n    assert discounted_price(750u64, 0u64) == 750u64\n    assert discounted_price(750u64, 100u64) == 0u64\n}\n\ntest \"discounts above 100 are clamped\" {\n    assert discounted_price(400u64, 101u64) == 0u64\n    assert discounted_price(400u64, 999u64) == 0u64\n    assert discounted_price(0u64, 50u64) == 0u64\n}\n"
+}

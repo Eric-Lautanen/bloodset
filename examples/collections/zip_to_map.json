@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "zip_to_map",
+  "title": "Build a map from parallel key and value vectors",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "map",
+    "zip"
+  ],
+  "prompt": "Write `zip_to_map(keys: Vec<str>, vals: Vec<u64>) -> Map<str, u64>` that pairs elements up to the shorter vector and stores them in a map, where a repeated key keeps the later value. Call it from `main` and test equal lengths, unequal lengths and duplicate keys.",
+  "body": "pub fn zip_to_map(keys: Vec<str>, vals: Vec<u64>) -> Map<str, u64> {\n    let m: Map<str, u64> = Map.new()\n    let n = if keys.len() < vals.len() { keys.len() } else { vals.len() }\n    let i = 0u64\n    while i < n {\n        m.insert(keys[i].clone(), vals[i])\n        i += 1u64\n    }\n    m\n}\n\npub fn main() -> u8 {\n    let keys: Vec<str> = [\"a\", \"b\"]\n    let vals: Vec<u64> = [1, 2]\n    let m = zip_to_map(keys, vals)\n    if m.len() == 2u64 && (m.lookup(\"b\") ?? 0u64) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"parallel vectors become keyed entries\" {\n    let keys: Vec<str> = [\"one\", \"two\", \"three\"]\n    let vals: Vec<u64> = [1, 2, 3]\n    let m = zip_to_map(keys, vals)\n    assert m.len() == 3u64\n    assert (m.lookup(\"one\") ?? 0u64) == 1u64\n    assert (m.lookup(\"three\") ?? 0u64) == 3u64\n}\n\ntest \"shorter vector stops the pairing\" {\n    let keys: Vec<str> = [\"a\", \"b\", \"c\"]\n    let vals: Vec<u64> = [10]\n    let m = zip_to_map(keys, vals)\n    assert m.len() == 1u64\n    assert m.lookup(\"a\") == .Some(10u64)\n    assert m.lookup(\"b\") is .None\n}\n\ntest \"a repeated key keeps the last value\" {\n    let keys: Vec<str> = [\"k\", \"k\", \"j\"]\n    let vals: Vec<u64> = [1, 9, 4]\n    let m = zip_to_map(keys, vals)\n    assert m.len() == 2u64\n    assert (m.lookup(\"k\") ?? 0u64) == 9u64\n    assert (m.lookup(\"j\") ?? 0u64) == 4u64\n}\n"
+}

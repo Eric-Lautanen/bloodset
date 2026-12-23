@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "grid_position",
+  "title": "Moving a grid position with struct updates",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "structs",
+    "struct-update"
+  ],
+  "prompt": "Define `GridPos { row: u64, col: u64 }` with `move_right(p) -> GridPos` and `move_down(p) -> GridPos` that shift one coordinate using struct-update syntax, plus `same_row(a, b) -> bool` and `same_diagonal(a, b) -> bool`. Call all helpers from `main` and test movement, row checks and diagonal equality.",
+  "body": "@derive(Copy, Eq)\npub struct GridPos {\n    pub row: u64,\n    pub col: u64,\n}\n\npub fn move_right(p: GridPos) -> GridPos {\n    GridPos { col: p.col + 1u64, ..p }\n}\n\npub fn move_down(p: GridPos) -> GridPos {\n    GridPos { row: p.row + 1u64, ..p }\n}\n\npub fn same_row(a: GridPos, b: GridPos) -> bool {\n    a.row == b.row\n}\n\npub fn same_diagonal(a: GridPos, b: GridPos) -> bool {\n    a.row + b.col == b.row + a.col\n}\n\npub fn main() -> u8 {\n    let start = GridPos { row: 2u64, col: 3u64 }\n    let right = move_right(start)\n    let down = move_down(start)\n    if right.col == 4u64 && right.row == 2u64 && down.row == 3u64 && same_row(right, start) && !same_diagonal(right, down) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"move_right shifts only the column\" {\n    let p = GridPos { row: 1u64, col: 1u64 }\n    let q = move_right(p)\n    assert q.row == 1u64 && q.col == 2u64\n    assert p.col == 1u64\n}\n\ntest \"move_down shifts only the row\" {\n    let p = GridPos { row: 4u64, col: 9u64 }\n    let q = move_down(p)\n    assert q.row == 5u64 && q.col == 9u64\n}\n\ntest \"row and diagonal checks compare coordinates\" {\n    let a = GridPos { row: 1u64, col: 2u64 }\n    let b = GridPos { row: 1u64, col: 8u64 }\n    let c = GridPos { row: 3u64, col: 4u64 }\n    let d = GridPos { row: 1u64, col: 2u64 }\n    assert same_row(a, b)\n    assert !same_row(a, c)\n    assert same_diagonal(a, c)\n    assert !same_diagonal(a, b)\n    assert same_diagonal(a, d)\n}\n"
+}

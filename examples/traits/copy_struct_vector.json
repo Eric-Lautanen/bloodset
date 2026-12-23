@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "copy_struct_vector",
+  "title": "Copy structs stored and transformed in a vector",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "copy",
+    "vec"
+  ],
+  "prompt": "Define `@derive(Copy, Eq) pub struct Point { pub x: u64, pub y: u64 }`, `shift_all(points: Vec<Point>, dx: u64, dy: u64) -> Vec<Point>` and `sum_x(points: Vec<Point>) -> u64`. Call both from `main` and test that the input vector is unchanged, values shift correctly and empty input yields zero.",
+  "body": "@derive(Copy, Eq)\npub struct Point {\n    pub x: u64,\n    pub y: u64,\n}\n\npub fn shift_all(points: Vec<Point>, dx: u64, dy: u64) -> Vec<Point> {\n    let out: Vec<Point> = []\n    for p in points {\n        out.push(Point { x: p.x + dx, y: p.y + dy })\n    }\n    out\n}\n\npub fn sum_x(points: Vec<Point>) -> u64 {\n    let total = 0u64\n    for p in points {\n        total += p.x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let points: Vec<Point> = [Point { x: 1, y: 2 }, Point { x: 3, y: 4 }]\n    let moved = shift_all(points, 10, 20)\n    let want = Point { x: 11, y: 22 }\n    if sum_x(points) == 4u64 && moved[0] == want { 0u8 } else { 1u8 }\n}\n\ntest \"shift_all returns new points and leaves the originals\" {\n    let points: Vec<Point> = [Point { x: 0, y: 0 }, Point { x: 5, y: 5 }]\n    let moved = shift_all(points, 1, 2)\n    let first = Point { x: 1, y: 2 }\n    let second = Point { x: 6, y: 7 }\n    let origin = Point { x: 0, y: 0 }\n    assert moved.len() == 2u64\n    assert moved[0] == first\n    assert moved[1] == second\n    assert points[0] == origin\n}\n\ntest \"sum_x adds the x coordinates\" {\n    let points: Vec<Point> = [Point { x: 3, y: 9 }, Point { x: 4, y: 1 }]\n    assert sum_x(points) == 7u64\n    let none: Vec<Point> = []\n    assert sum_x(none) == 0u64\n}\n\ntest \"shift by zero keeps every point equal\" {\n    let points: Vec<Point> = [Point { x: 8, y: 9 }]\n    let same = shift_all(points, 0, 0)\n    assert same == points\n}\n"
+}

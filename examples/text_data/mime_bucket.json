@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "mime_bucket",
+  "title": "Grouping files into MIME buckets",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "mime",
+    "classify"
+  ],
+  "prompt": "Write `bucket(path: str) -> str` that resolves `std.mime.from_path(path)` and returns `\"text\"` for `text/`, `\"image\"` for `image/`, `\"json\"` for `application/json` and `\"other\"` otherwise. Call it from `main` and test common extensions, uppercase extensions and unknown names.",
+  "body": "pub fn bucket(path: str) -> str {\n    let kind = std.mime.from_path(path) ?? \"application/octet-stream\"\n    if kind.starts_with(\"text/\") {\n        \"text\"\n    } else if kind.starts_with(\"image/\") {\n        \"image\"\n    } else if kind.starts_with(\"application/json\") {\n        \"json\"\n    } else {\n        \"other\"\n    }\n}\n\npub fn main() -> u8 {\n    if bucket(\"notes.txt\") == \"text\" && bucket(\"photo.png\") == \"image\" && bucket(\"data.json\") == \"json\" { 0u8 } else { 1u8 }\n}\n\ntest \"text files land in the text bucket\" {\n    assert bucket(\"readme.txt\") == \"text\"\n    assert bucket(\"style.css\") == \"text\"\n    assert bucket(\"page.html\") == \"text\"\n}\n\ntest \"images and json are recognized by extension\" {\n    assert bucket(\"icon.svg\") == \"image\"\n    assert bucket(\"photo.JPG\") == \"image\"\n    assert bucket(\"config.json\") == \"json\"\n}\n\ntest \"unknown and missing extensions fall back to other\" {\n    assert bucket(\"archive.zzz\") == \"other\"\n    assert bucket(\"Makefile\") == \"other\"\n    assert bucket(\"\") == \"other\"\n}\n"
+}

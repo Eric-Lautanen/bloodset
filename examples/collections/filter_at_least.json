@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "filter_at_least",
+  "title": "Filter map entries by a minimum value",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "filter"
+  ],
+  "prompt": "Write `filter_at_least(m: Map<str, u64>, min: u64) -> Map<str, u64>` that returns a new map holding only entries whose value is at least `min`. Call it from `main` and test values below, on and above the threshold, plus an empty map.",
+  "body": "pub fn filter_at_least(m: Map<str, u64>, min: u64) -> Map<str, u64> {\n    let out: Map<str, u64> = Map.new()\n    for k in m.keys_view() {\n        let v = m.lookup(k) ?? 0u64\n        if v >= min {\n            out.insert(k.clone(), v)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"a\", 1u64)\n    m.insert(\"b\", 5u64)\n    let kept = filter_at_least(m, 3u64)\n    if kept.len() == 1u64 && kept.lookup(\"b\") == .Some(5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"entries at or above the minimum survive\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"low\", 2u64)\n    m.insert(\"edge\", 5u64)\n    m.insert(\"high\", 9u64)\n    let kept = filter_at_least(m, 5u64)\n    assert kept.len() == 2u64\n    assert kept.lookup(\"low\") is .None\n    assert (kept.lookup(\"edge\") ?? 0u64) == 5u64\n    assert (kept.lookup(\"high\") ?? 0u64) == 9u64\n}\n\ntest \"high thresholds and empty maps give empty results\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"x\", 4u64)\n    assert filter_at_least(m, 10u64).len() == 0u64\n    let empty: Map<str, u64> = Map.new()\n    assert filter_at_least(empty, 0u64).len() == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "u64_mask_below_inverse",
+  "title": "Low-bit masks and clearing the lowest set bit",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "u64",
+    "bits"
+  ],
+  "prompt": "Write `low_mask(n: u64) -> u64` returning `std.u64.mask_below(n)` and `drop_lowest(x: u64) -> u64` returning `std.u64.clear_lowest(x)`. Call both from `main` and test small masks, boundary masks and repeated lowest-bit clearing.",
+  "body": "pub fn low_mask(n: u64) -> u64 {\n    std.u64.mask_below(n)\n}\n\npub fn drop_lowest(x: u64) -> u64 {\n    std.u64.clear_lowest(x)\n}\n\npub fn main() -> u8 {\n    if low_mask(8u64) == 255u64 && drop_lowest(0b101100u64) == 0b101000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"low_mask keeps exactly the lowest n bits\" {\n    assert low_mask(0u64) == 0u64\n    assert low_mask(1u64) == 1u64\n    assert low_mask(4u64) == 15u64\n    assert low_mask(8u64) == 255u64\n    assert low_mask(32u64) == 4294967295u64\n}\n\ntest \"drop_lowest removes one set bit at a time\" {\n    let x = 0b101100u64\n    let a = drop_lowest(x)\n    assert a == 0b101000u64\n    let b = drop_lowest(a)\n    assert b == 0b100000u64\n    assert drop_lowest(b) == 0u64\n    assert drop_lowest(0u64) == 0u64\n}\n\ntest \"dropping every set bit reaches zero\" {\n    let x = 0b1111_0000_1010u64\n    let steps = 0u64\n    let cur = x\n    while cur != 0u64 {\n        cur = drop_lowest(cur)\n        steps += 1u64\n    }\n    assert steps == std.u64.popcount(x)\n}\n"
+}

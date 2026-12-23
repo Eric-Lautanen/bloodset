@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "md_blockquote_rule",
+  "title": "Render blockquotes and horizontal rules from Markdown",
+  "difficulty": "beginner",
+  "tags": [
+    "formats",
+    "markdown",
+    "html"
+  ],
+  "prompt": "Write `render_note(text: str) -> str` that converts Markdown to HTML with `md.to_html`. Call it from `main` and test that a blockquote becomes a `<blockquote>` element, a `---` line becomes `<hr`, and plain text stays intact.",
+  "body": "pub fn render_note(text: str) -> str {\n    md.to_html(text)\n}\n\npub fn main() -> u8 {\n    let html = render_note(\"# Note\\n\\n> keep it simple\\n\\n---\\n\")\n    if html.contains(\"<blockquote>\") && html.contains(\"<hr\") { 0u8 } else { 1u8 }\n}\n\ntest \"a blockquote renders its text inside blockquote tags\" {\n    let html = render_note(\"> quoted line\\n\")\n    assert html.contains(\"<blockquote>\")\n    assert html.contains(\"</blockquote>\")\n    assert html.contains(\"quoted line\")\n}\n\ntest \"three dashes render a horizontal rule\" {\n    let html = render_note(\"above\\n\\n---\\n\\nbelow\\n\")\n    assert html.contains(\"<hr\")\n    assert html.contains(\"above\")\n    assert html.contains(\"below\")\n}\n\ntest \"plain text stays intact\" {\n    let html = render_note(\"just words\")\n    assert html.contains(\"just words\")\n}\n",
+  "manifest": "deps: [Dep { name: \"md\", source: .Blood }]"
+}

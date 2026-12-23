@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "timeout_par_sum",
+  "title": "Parallel square sum inside a timeout budget",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "timeout",
+    "par_map"
+  ],
+  "prompt": "Write `bounded_square_sum(xs: Vec<u64>, budget_ms: i64) -> Option<u64> needs { std.tasks.Tasks }` that maps each value to its square with `std.tasks.par_map` and sums the results inside `with_timeout(std.time.millis(budget_ms))`, returning `Option.None` on `Timeout`. Call it from `main` and test a normal result, empty input and an expired budget under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn bounded_square_sum(xs: Vec<u64>, budget_ms: i64) -> Option<u64> needs { std.tasks.Tasks } {\n    try {\n        let total: u64 = with_timeout(std.time.millis(budget_ms)) {\n            let squares = std.tasks.par_map(xs) { x => x * x }\n            let sum = 0u64\n            for v in squares {\n                sum += v\n            }\n            sum\n        }\n        Option.Some(total)\n    } catch {\n        std.tasks.Timeout {} => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1, 2, 3]\n        bounded_square_sum(xs, 500i64) == .Some(14u64)\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"bounded_square_sum returns the sum of squares\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [1, 2, 3, 4]\n        assert bounded_square_sum(xs, 1000i64) == .Some(30u64)\n    }\n}\n\ntest \"empty input gives zero within budget\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = []\n        assert bounded_square_sum(xs, 100i64) == .Some(0u64)\n    }\n}\n\ntest \"an expired budget returns None\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let xs: Vec<u64> = [2, 3]\n        assert bounded_square_sum(xs, 0i64) is .None\n    }\n}\n"
+}

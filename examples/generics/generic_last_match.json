@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_last_match",
+  "title": "Finding the last matching generic element",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "closures",
+    "option"
+  ],
+  "prompt": "Write `last_match<T: std.Clone>(xs: Vec<T>, pred: |T| -> bool) -> Option<T>` that scans the whole vector and returns a copy of the last element matching `pred`. Call it from `main` on numbers and strings and test multiple matches, one match, no match and an empty vector.",
+  "body": "pub fn last_match<T: std.Clone>(xs: Vec<T>, pred: |T| -> bool) -> Option<T> {\n    let found: Option<T> = Option.None\n    for x in xs {\n        if pred(x) {\n            found = Option.Some(x.clone())\n        }\n    }\n    found\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [5u64, 8u64, 12u64, 15u64]\n    let last_even = last_match(nums, |n: u64| -> bool { n % 2u64 == 0u64 })\n    if last_even == .Some(12u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"last_match returns the final matching element\" {\n    let nums: Vec<u64> = [2u64, 7u64, 4u64, 9u64, 6u64]\n    assert last_match(nums, |n: u64| -> bool { n % 2u64 == 0u64 }) == .Some(6u64)\n}\n\ntest \"last_match reports None when nothing matches\" {\n    let nums: Vec<u64> = [1u64, 3u64, 5u64]\n    assert last_match(nums, |n: u64| -> bool { n % 2u64 == 0u64 }) is .None\n}\n\ntest \"last_match works on strings\" {\n    let words: Vec<str> = [\"cat\", \"car\", \"cart\", \"dog\"]\n    assert last_match(words, |w: str| -> bool { w.starts_with(\"ca\") }) == .Some(\"cart\")\n}\n\ntest \"last_match handles an empty vector\" {\n    let empty: Vec<u64> = []\n    assert last_match(empty, |n: u64| -> bool { n > 0u64 }) is .None\n}\n"
+}

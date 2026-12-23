@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_any_all",
+  "title": "Generic any and all predicate checks",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "closures",
+    "vec"
+  ],
+  "prompt": "Write `any_match<T>(xs: Vec<T>, pred: |T| -> bool) -> bool` and `all_match<T>(xs: Vec<T>, pred: |T| -> bool) -> bool` over `Vec<T>`. Call both from `main` on numbers and strings and test empty vectors, short-circuit cases and mixed matches.",
+  "body": "pub fn any_match<T>(xs: Vec<T>, pred: |T| -> bool) -> bool {\n    for x in xs {\n        if pred(x) {\n            return true\n        }\n    }\n    false\n}\n\npub fn all_match<T>(xs: Vec<T>, pred: |T| -> bool) -> bool {\n    for x in xs {\n        if !pred(x) {\n            return false\n        }\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [3u64, 7u64, 10u64]\n    let words: Vec<str> = []\n    if any_match(nums, |n: u64| -> bool { n > 8u64 }) && all_match(words, |w: str| -> bool { w.len() > 0u64 }) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"any_match finds at least one matching element\" {\n    let nums: Vec<u64> = [2u64, 4u64, 5u64]\n    assert any_match(nums, |n: u64| -> bool { n % 2u64 == 1u64 })\n    assert !any_match(nums, |n: u64| -> bool { n > 10u64 })\n}\n\ntest \"all_match requires every element to match\" {\n    let nums: Vec<u64> = [2u64, 4u64, 6u64]\n    assert all_match(nums, |n: u64| -> bool { n % 2u64 == 0u64 })\n    let mixed: Vec<u64> = [2u64, 3u64, 4u64]\n    assert !all_match(mixed, |n: u64| -> bool { n % 2u64 == 0u64 })\n}\n\ntest \"empty vectors are handled vacuously\" {\n    let empty: Vec<u64> = []\n    assert !any_match(empty, |n: u64| -> bool { n > 0u64 })\n    assert all_match(empty, |n: u64| -> bool { n > 0u64 })\n}\n\ntest \"any_match and all_match work on strings\" {\n    let words: Vec<str> = [\"cat\", \"car\", \"dog\"]\n    assert any_match(words, |w: str| -> bool { w.starts_with(\"do\") })\n    assert !all_match(words, |w: str| -> bool { w.starts_with(\"ca\") })\n    let cars: Vec<str> = [\"cat\", \"car\"]\n    assert all_match(cars, |w: str| -> bool { w.starts_with(\"ca\") })\n}\n"
+}

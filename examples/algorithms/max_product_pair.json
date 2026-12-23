@@ -1,0 +1,14 @@
+{
+  "category": "algorithms",
+  "slug": "max_product_pair",
+  "title": "Largest product of two distinct elements",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "pairs",
+    "optimum",
+    "vec"
+  ],
+  "prompt": "Write `max_product_pair(xs: Vec<u64>) -> Option<u64>` that checks every pair of distinct indices and returns the largest product, or `None` when the vector has fewer than two elements. Call it from `main` and test positive numbers, zeros, a single element and an empty vector.",
+  "body": "pub fn max_product_pair(xs: Vec<u64>) -> Option<u64> {\n    if xs.len() < 2u64 {\n        return .None\n    }\n    let best = xs[0] * xs[1]\n    let i = 0u64\n    while i < xs.len() {\n        let j = i + 1u64\n        while j < xs.len() {\n            let p = xs[i] * xs[j]\n            if p > best {\n                best = p\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    .Some(best)\n}\n\npub fn main() -> u8 {\n    if max_product_pair([2, 5, 3, 4]) is .Some(20) { 0u8 } else { 1u8 }\n}\n\ntest \"the two largest values win for positive input\" {\n    assert max_product_pair([1, 4, 3, 2]) is .Some(12)\n    assert max_product_pair([2, 5, 3, 4]) is .Some(20)\n    assert max_product_pair([9, 1]) is .Some(9)\n}\n\ntest \"zeros still count as pairs\" {\n    assert max_product_pair([0, 5, 2]) is .Some(10)\n    assert max_product_pair([0, 0]) is .Some(0)\n}\n\ntest \"fewer than two values gives None\" {\n    assert max_product_pair([7]) is .None\n    let empty: Vec<u64> = []\n    assert max_product_pair(empty) is .None\n}\n"
+}

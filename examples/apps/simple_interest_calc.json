@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "simple_interest_calc",
+  "title": "Simple interest in integer cents",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "finance",
+    "integer_math"
+  ],
+  "prompt": "Write `interest_cents(principal: u64, rate_bps: u64, years: u64) -> u64` computing `principal * rate_bps * years / 10000` and `maturity_cents(principal, rate_bps, years) -> u64` returning principal plus interest. Call both from `main` and test typical loans, zero years, zero rates and rounding down.",
+  "body": "pub fn interest_cents(principal: u64, rate_bps: u64, years: u64) -> u64 {\n    principal * rate_bps * years / 10000u64\n}\n\npub fn maturity_cents(principal: u64, rate_bps: u64, years: u64) -> u64 {\n    principal + interest_cents(principal, rate_bps, years)\n}\n\npub fn main() -> u8 {\n    if interest_cents(10000u64, 500u64, 2u64) == 1000u64 && maturity_cents(10000u64, 500u64, 2u64) == 11000u64 { 0u8 } else { 1u8 }\n}\n\ntest \"five percent over two years doubles the interest\" {\n    assert interest_cents(10000u64, 500u64, 1u64) == 500u64\n    assert interest_cents(10000u64, 500u64, 2u64) == 1000u64\n    assert maturity_cents(10000u64, 500u64, 2u64) == 11000u64\n}\n\ntest \"zero years or zero rate earns nothing\" {\n    assert interest_cents(50000u64, 700u64, 0u64) == 0u64\n    assert interest_cents(50000u64, 0u64, 5u64) == 0u64\n    assert maturity_cents(50000u64, 0u64, 5u64) == 50000u64\n}\n\ntest \"fractional cents round down\" {\n    assert interest_cents(999u64, 333u64, 1u64) == 33u64\n    assert interest_cents(1u64, 1u64, 1u64) == 0u64\n    assert interest_cents(0u64, 500u64, 3u64) == 0u64\n}\n"
+}

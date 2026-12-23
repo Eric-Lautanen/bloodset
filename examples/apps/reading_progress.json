@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "reading_progress",
+  "title": "Tracking reading progress across chapters",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "progress",
+    "structs"
+  ],
+  "prompt": "Model reading progress with `Progress { pages_read: u64, pages_total: u64 }`, `percent(p: Progress) -> u64` returning a clamped integer percentage, `is_finished(p) -> bool` and `advance(p, pages) -> Progress` that never passes the total. Call the helpers from `main` and test clamping, zero totals and finishing a book.",
+  "body": "@derive(Copy, Eq)\npub struct Progress {\n    pub pages_read: u64,\n    pub pages_total: u64,\n}\n\npub fn percent(p: Progress) -> u64 {\n    if p.pages_total == 0u64 {\n        return 0u64\n    }\n    let read = if p.pages_read > p.pages_total { p.pages_total } else { p.pages_read }\n    read * 100u64 / p.pages_total\n}\n\npub fn is_finished(p: Progress) -> bool {\n    p.pages_total > 0u64 && p.pages_read >= p.pages_total\n}\n\npub fn advance(p: Progress, pages: u64) -> Progress {\n    let next = p.pages_read + pages\n    let capped = if next > p.pages_total { p.pages_total } else { next }\n    Progress { pages_read: capped, pages_total: p.pages_total }\n}\n\npub fn main() -> u8 {\n    let p = Progress { pages_read: 90u64, pages_total: 300u64 }\n    let q = advance(p, 60u64)\n    if percent(q) == 50u64 && !is_finished(q) { 0u8 } else { 1u8 }\n}\n\ntest \"percent rounds down to whole percentages\" {\n    let p = Progress { pages_read: 1u64, pages_total: 3u64 }\n    assert percent(p) == 33u64\n    let half = Progress { pages_read: 150u64, pages_total: 300u64 }\n    assert percent(half) == 50u64\n}\n\ntest \"percent clamps above the total and handles zero totals\" {\n    let over = Progress { pages_read: 500u64, pages_total: 300u64 }\n    assert percent(over) == 100u64\n    let zero = Progress { pages_read: 10u64, pages_total: 0u64 }\n    assert percent(zero) == 0u64\n    assert !is_finished(zero)\n}\n\ntest \"advance never passes the total and marks the book finished\" {\n    let p = Progress { pages_read: 290u64, pages_total: 300u64 }\n    let q = advance(p, 50u64)\n    assert q.pages_read == 300u64\n    assert is_finished(q)\n    assert percent(q) == 100u64\n    assert p.pages_read == 290u64\n}\n"
+}

@@ -1,0 +1,11 @@
+{
+  "category": "text_data",
+  "slug": "slugify_title",
+  "title": "URL slug from a title",
+  "difficulty": "beginner",
+  "tags": ["text_data", "strings", "slugs"],
+  "prompt": "Write `slugify(title: str) -> str` that lowercases ASCII letters, keeps letters and digits, turns each run of other bytes into a single hyphen, and drops leading and trailing hyphens. Call it from `main` and test punctuation, repeated separators, uppercase, leading digits and empty input.",
+  "body": "pub fn slugify(title: str) -> str {\n    let buf = std.bytes.Bytes.new()\n    let started = false\n    let pending = false\n    let i = 0u64\n    while i < title.len() {\n        let b = title.byte(i)\n        let c = if b >= 'A' && b <= 'Z' { b + 32u8 } else { b }\n        let alnum = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')\n        if alnum {\n            if started && pending {\n                buf.push_byte('-')\n            }\n            buf.push_byte(c)\n            started = true\n            pending = false\n        } else if started {\n            pending = true\n        }\n        i += 1u64\n    }\n    buf.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if slugify(\"Hello, World!\") == \"hello-world\" && slugify(\"  42 Answers \") == \"42-answers\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"slugify trims and collapses separators\" {\n    assert slugify(\"Hello, World!\") == \"hello-world\"\n    assert slugify(\"  C++ 17 Guide \") == \"c-17-guide\"\n    assert slugify(\"already_slug\") == \"already-slug\"\n    assert slugify(\"---a---b---\") == \"a-b\"\n}\n\ntest \"slugify handles digits and empty input\" {\n    assert slugify(\"42 Answers\") == \"42-answers\"\n    assert slugify(\"!!!\") == \"\"\n    assert slugify(\"   \") == \"\"\n    assert slugify(\"\") == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

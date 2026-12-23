@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "strip_line_comments",
+  "title": "Strip hash comments from each line",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "lines",
+    "comments"
+  ],
+  "prompt": "Write `strip_comments(text: str) -> str` that removes everything from the first `#` to the end of each line and rejoins the lines with newlines, keeping blank lines and line endings intact. Call it from `main` and test full-line comments, trailing comments and text without comments.",
+  "body": "priv fn cut_at_hash(line: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let n = line.len()\n    let i = 0u64\n    while i < n {\n        let b = line.byte(i)\n        if b == '#' {\n            i = n\n        } else {\n            out.push_byte(b)\n            i += 1u64\n        }\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn strip_comments(text: str) -> str {\n    let lines: Vec<str> = []\n    for line in text.split(\"\\n\") {\n        lines.push(cut_at_hash(line))\n    }\n    std.text.join(lines, \"\\n\")\n}\n\npub fn main() -> u8 {\n    if strip_comments(\"a = 1 # note\\nb = 2\\n\") == \"a = 1 \\nb = 2\\n\" { 0u8 } else { 1u8 }\n}\n\ntest \"trailing comments are removed\" {\n    assert strip_comments(\"a = 1 # note\\nb = 2\\n\") == \"a = 1 \\nb = 2\\n\"\n    assert strip_comments(\"x = 3#tight\") == \"x = 3\"\n}\n\ntest \"full-line comments leave blank lines\" {\n    assert strip_comments(\"# header\\nvalue\\n# footer\") == \"\\nvalue\\n\"\n}\n\ntest \"text without comments is unchanged\" {\n    assert strip_comments(\"plain text\\nsecond line\") == \"plain text\\nsecond line\"\n    assert strip_comments(\"\") == \"\"\n}\n"
+}

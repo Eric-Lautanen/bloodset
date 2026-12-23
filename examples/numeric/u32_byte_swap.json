@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "u32_byte_swap",
+  "title": "Swap bytes of a u32 with shifts and masks",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "endianness",
+    "bits"
+  ],
+  "prompt": "Write `swap_bytes32(x: u32) -> u32` that reverses the four bytes of a 32-bit value using shifts, masks and bitwise OR, and `bytes_of_u32(x: u32) -> (u8, u8, u8, u8)` that returns the bytes from most significant to least significant. Test zero, max, a known pattern like 0x12345678 and that swapping twice restores the value.",
+  "body": "pub fn swap_bytes32(x: u32) -> u32 {\n    ((x & 0x000000ffu32) << 24u32) |\n    ((x & 0x0000ff00u32) << 8u32) |\n    ((x & 0x00ff0000u32) >> 8u32) |\n    ((x & 0xff000000u32) >> 24u32)\n}\n\npub fn bytes_of_u32(x: u32) -> (u8, u8, u8, u8) {\n    (\n        (x >> 24u32).to_u8(),\n        ((x >> 16u32) & 0xffu32).to_u8(),\n        ((x >> 8u32) & 0xffu32).to_u8(),\n        (x & 0xffu32).to_u8(),\n    )\n}\n\npub fn main() -> u8 {\n    let swapped = swap_bytes32(0x12345678u32) == 0x78563412u32\n    let bytes = bytes_of_u32(0x12345678u32) == (0x12u8, 0x34u8, 0x56u8, 0x78u8)\n    if swapped && bytes { 0u8 } else { 1u8 }\n}\n\ntest \"swap_bytes32 reverses byte order\" {\n    assert swap_bytes32(0u32) == 0u32\n    assert swap_bytes32(0xffffffffu32) == 0xffffffffu32\n    assert swap_bytes32(0x12345678u32) == 0x78563412u32\n    assert swap_bytes32(0x00000001u32) == 0x01000000u32\n}\n\ntest \"swap_bytes32 is its own inverse\" {\n    assert swap_bytes32(swap_bytes32(0x89abcdefu32)) == 0x89abcdefu32\n    assert swap_bytes32(swap_bytes32(0x01020304u32)) == 0x01020304u32\n}\n\ntest \"bytes_of_u32 extracts big-endian bytes\" {\n    assert bytes_of_u32(0x12345678u32) == (0x12u8, 0x34u8, 0x56u8, 0x78u8)\n    assert bytes_of_u32(0u32) == (0u8, 0u8, 0u8, 0u8)\n    assert bytes_of_u32(0xffffffffu32) == (255u8, 255u8, 255u8, 255u8)\n}\n",
+  "engine": "vm"
+}

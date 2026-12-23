@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "split_once",
+  "title": "Split text at the first occurrence of a delimiter",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "split",
+    "option"
+  ],
+  "prompt": "Write `split_once(text: str, delim: str) -> Option<(str, str)>` that returns the text before the first occurrence of `delim` and the text after it, or `None` when `delim` is empty or absent. Call it from `main` and test a single delimiter, repeated delimiters, a delimiter at the start and missing delimiters.",
+  "body": "pub fn split_once(text: str, delim: str) -> Option<(str, str)> {\n    let d = delim.len()\n    if d == 0u64 {\n        return .None\n    }\n    let n = text.len()\n    let i = 0u64\n    while i + d <= n {\n        if text[i..i + d] == delim {\n            return .Some((text[0..i].clone(), text[i + d..n].clone()))\n        }\n        i += 1u64\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let r = split_once(\"key=value\", \"=\")\n    if r is .Some((\"key\", \"value\")) { 0u8 } else { 1u8 }\n}\n\ntest \"the first delimiter divides the text\" {\n    let r = split_once(\"a:b:c\", \":\")\n    assert r is .Some((\"a\", \"b:c\"))\n    let r2 = split_once(\"user@host\", \"@\")\n    assert r2 is .Some((\"user\", \"host\"))\n}\n\ntest \"delimiters at the edges and multi-character delimiters\" {\n    assert split_once(\"=tail\", \"=\") is .Some((\"\", \"tail\"))\n    assert split_once(\"head=\", \"=\") is .Some((\"head\", \"\"))\n    assert split_once(\"a->b->c\", \"->\") is .Some((\"a\", \"b->c\"))\n}\n\ntest \"missing or empty delimiters yield None\" {\n    assert split_once(\"plain\", \":\") is .None\n    assert split_once(\"plain\", \"\") is .None\n    assert split_once(\"\", \"=\") is .None\n}\n"
+}

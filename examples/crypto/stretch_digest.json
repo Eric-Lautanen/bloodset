@@ -1,0 +1,11 @@
+{
+  "category": "crypto",
+  "slug": "stretch_digest",
+  "title": "Iterated SHA-256 stretching helper",
+  "difficulty": "intermediate",
+  "tags": ["crypto", "sha256", "key-derivation"],
+  "prompt": "Write `stretch_digest(input: str, rounds: u64) -> str` that hashes `input` with SHA-256 once and then rehashes the 32 raw digest bytes `rounds - 1` times, returning the final digest as lowercase hex; `rounds` of 0 behaves like 1. This is a teaching helper for iterated hashing, not a password KDF. Call it from `main` and test one round against direct SHA-256, two rounds against a manual double hash, zero rounds, and determinism.",
+  "body": "pub fn stretch_digest(input: str, rounds: u64) -> str {\n    let digest: [u8; 32] = std.crypto.sha256(std.bytes.of_str(input))\n    let done = 1u64\n    while done < rounds {\n        let buf: Vec<u8> = []\n        for b in digest {\n            buf.push(b)\n        }\n        digest = std.crypto.sha256(buf.view_of())\n        done += 1u64\n    }\n    std.enc.hex_str(digest)\n}\n\npub fn main() -> u8 {\n    let one = stretch_digest(\"pw\", 1u64)\n    let two = stretch_digest(\"pw\", 2u64)\n    if one.len() == 64u64 && one != two && stretch_digest(\"pw\", 0u64) == one {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"one round equals a plain sha256\" {\n    let direct = std.enc.hex_str(std.crypto.sha256(std.bytes.of_str(\"pw\")))\n    assert stretch_digest(\"pw\", 1u64) == direct\n    assert stretch_digest(\"pw\", 0u64) == direct\n}\n\ntest \"two rounds hash the raw digest bytes again\" {\n    let first = std.crypto.sha256(std.bytes.of_str(\"pw\"))\n    let buf: Vec<u8> = []\n    for b in first {\n        buf.push(b)\n    }\n    let expected = std.enc.hex_str(std.crypto.sha256(buf.view_of()))\n    assert stretch_digest(\"pw\", 2u64) == expected\n    assert stretch_digest(\"pw\", 3u64) != expected\n}\n\ntest \"stretching is deterministic and input-sensitive\" {\n    assert stretch_digest(\"a\", 5u64) == stretch_digest(\"a\", 5u64)\n    assert stretch_digest(\"a\", 5u64) != stretch_digest(\"b\", 5u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

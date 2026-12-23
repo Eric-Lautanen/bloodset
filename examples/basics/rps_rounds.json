@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "rps_rounds",
+  "title": "Rock paper scissors round winner",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "strings"
+  ],
+  "prompt": "Write `rps_winner(a: str, b: str) -> u8` that returns `1` when `a` beats `b`, `2` when `b` beats `a`, and `0` for a draw, covering rock/paper/scissors. Wire it from `main` and test every winning pair plus draws.",
+  "body": "priv fn beats(a: str, b: str) -> bool {\n    (a == \"rock\" && b == \"scissors\") || (a == \"paper\" && b == \"rock\") || (a == \"scissors\" && b == \"paper\")\n}\n\npub fn rps_winner(a: str, b: str) -> u8 {\n    if a == b {\n        0u8\n    } else if beats(a, b) {\n        1u8\n    } else {\n        2u8\n    }\n}\n\npub fn main() -> u8 {\n    if rps_winner(\"rock\", \"scissors\") == 1u8 && rps_winner(\"paper\", \"rock\") == 2u8 { 0u8 } else { 1u8 }\n}\n\ntest \"every winning move beats its prey\" {\n    assert rps_winner(\"rock\", \"scissors\") == 1u8\n    assert rps_winner(\"scissors\", \"paper\") == 1u8\n    assert rps_winner(\"paper\", \"rock\") == 1u8\n    assert rps_winner(\"scissors\", \"rock\") == 2u8\n    assert rps_winner(\"rock\", \"paper\") == 2u8\n    assert rps_winner(\"paper\", \"scissors\") == 2u8\n}\n\ntest \"equal moves draw\" {\n    assert rps_winner(\"rock\", \"rock\") == 0u8\n    assert rps_winner(\"paper\", \"paper\") == 0u8\n    assert rps_winner(\"scissors\", \"scissors\") == 0u8\n}\n"
+}

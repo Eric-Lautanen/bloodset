@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "defer_bump_param",
+  "title": "A defer that updates a caller-owned counter",
+  "difficulty": "intermediate",
+  "tags": [
+    "views_ownership",
+    "defer",
+    "mut"
+  ],
+  "prompt": "Write `measure(mut counter: u64) -> u64` that adds one to `counter`, schedules `defer counter += 100u64` and returns the bumped value. Call it from `main` with a local counter and test the returned value versus the counter after the call.",
+  "body": "pub fn measure(mut counter: u64) -> u64 {\n    defer counter += 100u64\n    counter += 1u64\n    counter\n}\n\npub fn main() -> u8 {\n    let c = 0u64\n    let r = measure(mut c)\n    if r == 1u64 && c == 101u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the return value is computed before the deferred update\" {\n    let c = 5u64\n    let r = measure(mut c)\n    assert r == 6u64\n    assert c == 106u64\n}\n\ntest \"each call applies its own deferred bump\" {\n    let c = 0u64\n    let first = measure(mut c)\n    let second = measure(mut c)\n    assert first == 1u64\n    assert second == 102u64\n    assert c == 202u64\n}\n"
+}

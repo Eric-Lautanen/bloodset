@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "vec_swap_ends",
+  "title": "Swapping vector ends through a mutable parameter",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "mut",
+    "vec"
+  ],
+  "prompt": "Write `swap_ends(mut xs: Vec<u64>) -> bool` that swaps the first and last elements in place and returns `false` without changing anything when the vector has fewer than two elements. Call it from `main` and test odd lengths, two elements, empty and single-element vectors.",
+  "body": "pub fn swap_ends(mut xs: Vec<u64>) -> bool {\n    let n = xs.len()\n    if n < 2u64 {\n        return false\n    }\n    let first = xs[0]\n    xs[0] = xs[n - 1u64]\n    xs[n - 1u64] = first\n    true\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    if swap_ends(mut xs) && xs[0] == 4u64 && xs[3] == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"swap_ends exchanges the first and last elements in place\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert swap_ends(mut xs)\n    assert xs[0] == 3u64 && xs[1] == 2u64 && xs[2] == 1u64\n    assert swap_ends(mut xs)\n    assert xs[0] == 1u64 && xs[2] == 3u64\n}\n\ntest \"short vectors are left alone\" {\n    let empty: Vec<u64> = []\n    assert !swap_ends(mut empty)\n    assert empty.len() == 0u64\n    let one: Vec<u64> = [9]\n    assert !swap_ends(mut one)\n    assert one[0] == 9u64\n}\n\ntest \"two element vectors reverse\" {\n    let pair: Vec<u64> = [5, 6]\n    assert swap_ends(mut pair)\n    assert pair[0] == 6u64 && pair[1] == 5u64\n}\n"
+}

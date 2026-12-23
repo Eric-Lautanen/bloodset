@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "u64_bit_length",
+  "title": "Bit length from leading zeros",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "u64",
+    "bits"
+  ],
+  "prompt": "Write `bit_length(x: u64) -> u64` that returns `0` for zero and `64 - std.u64.leading_zeros(x)` otherwise, and `power_bucket(x: u64) -> u64` returning `bit_length(x) - 1` for positive values. Call both from `main` and test small values, powers of two and `std.u64.MAX`.",
+  "body": "pub fn bit_length(x: u64) -> u64 {\n    if x == 0u64 {\n        0u64\n    } else {\n        64u64 - std.u64.leading_zeros(x)\n    }\n}\n\npub fn power_bucket(x: u64) -> u64 {\n    let n = bit_length(x)\n    if n == 0u64 { 0u64 } else { n - 1u64 }\n}\n\npub fn main() -> u8 {\n    if bit_length(255u64) == 8u64 && power_bucket(1024u64) == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bit_length counts the bits needed to store a value\" {\n    assert bit_length(0u64) == 0u64\n    assert bit_length(1u64) == 1u64\n    assert bit_length(2u64) == 2u64\n    assert bit_length(255u64) == 8u64\n    assert bit_length(256u64) == 9u64\n    assert bit_length(std.u64.MAX) == 64u64\n}\n\ntest \"power_bucket is the exponent of the highest set bit\" {\n    assert power_bucket(1u64) == 0u64\n    assert power_bucket(3u64) == 1u64\n    assert power_bucket(8u64) == 3u64\n    assert power_bucket(1024u64) == 10u64\n    assert power_bucket(0u64) == 0u64\n}\n\ntest \"bit_length agrees with trailing bit shifts\" {\n    let x = 0b1011_0110u64\n    let n = bit_length(x)\n    assert n == 8u64\n    assert (x >> (n - 1u64)) == 1u64\n    assert (x >> n) == 0u64\n}\n"
+}

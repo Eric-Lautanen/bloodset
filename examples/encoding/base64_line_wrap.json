@@ -1,0 +1,11 @@
+{
+  "category": "encoding",
+  "slug": "base64_line_wrap",
+  "title": "Base64 encode with fixed-width line wrapping",
+  "difficulty": "beginner",
+  "tags": ["encoding", "base64", "formatting"],
+  "prompt": "Write `base64_lines(text: str, width: u64) -> str` that encodes `text` as standard base64 and wraps it into lines of at most `width` characters joined by newline characters, returning an empty string when `width` is zero. Call it from `main` and test short input, wrapping, zero width, an empty input and that joining the lines restores the unwrapped encoding.",
+  "body": "pub fn base64_lines(text: str, width: u64) -> str {\n    if width == 0u64 {\n        return \"\"\n    }\n    let encoded = std.enc.base64_str(std.bytes.of_str(text), .Standard)\n    let out = \"\"\n    let i = 0u64\n    while i < encoded.len() {\n        let end = if i + width < encoded.len() { i + width } else { encoded.len() }\n        if out.len() == 0u64 {\n            out = encoded[i..end].clone()\n        } else {\n            out = \"${out}\\n${encoded[i..end]}\"\n        }\n        i = end\n    }\n    out\n}\n\npub fn main() -> u8 {\n    if base64_lines(\"hello\", 4u64) == \"aGVs\\nbG8=\" && base64_lines(\"\", 4u64) == \"\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"short input stays on one line\" {\n    assert base64_lines(\"a\", 76u64) == \"YQ==\"\n    assert base64_lines(\"hello\", 4u64) == \"aGVs\\nbG8=\"\n}\n\ntest \"zero width and empty text produce empty output\" {\n    assert base64_lines(\"hello\", 0u64) == \"\"\n    assert base64_lines(\"\", 10u64) == \"\"\n}\n\ntest \"wrapped lines join back to plain base64\" {\n    let source = \"Blood makes systems programming fast.\"\n    let wrapped = base64_lines(source, 12u64)\n    let lines = wrapped.split(\"\\n\")\n    assert lines.len() > 1u64\n    let joined = \"\"\n    for line in lines {\n        joined = \"${joined}${line}\"\n    }\n    let direct = std.enc.base64_str(std.bytes.of_str(source), .Standard)\n    assert joined == direct\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

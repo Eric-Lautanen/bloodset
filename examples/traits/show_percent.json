@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_percent",
+  "title": "Custom Show that formats a ratio as a percentage",
+  "difficulty": "intermediate",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl"
+  ],
+  "prompt": "Define `Ratio { hits: u64, total: u64 }` and implement `std.Show` so it prints one decimal percentage like `25.0%` (zero total prints `0.0%`, and the decimal digit truncates). Add `render_ratio(r: Ratio) -> str` using `std.text.show` and `success_rate(hits, total) -> Ratio`. Call both from `main` and test zero, full, fractional and empty inputs.",
+  "body": "@derive(Copy, Eq)\npub struct Ratio {\n    pub hits: u64,\n    pub total: u64,\n}\n\nimpl std.Show for Ratio {\n    fn show(r: Self, mut s: str) {\n        if r.total == 0u64 {\n            s.push(\"0.0%\")\n        } else {\n            let tenths = r.hits * 1000u64 / r.total\n            s.push_u64(tenths / 10u64)\n            s.push(\".\")\n            s.push_u64(tenths % 10u64)\n            s.push(\"%\")\n        }\n    }\n}\n\npub fn success_rate(hits: u64, total: u64) -> Ratio {\n    Ratio { hits, total }\n}\n\npub fn render_ratio(r: Ratio) -> str {\n    std.text.show(r)\n}\n\npub fn main() -> u8 {\n    let half = success_rate(1u64, 2u64)\n    if render_ratio(half) == \"50.0%\" && render_ratio(success_rate(0u64, 0u64)) == \"0.0%\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"custom Show prints a percentage with one decimal\" {\n    assert render_ratio(Ratio { hits: 1u64, total: 4u64 }) == \"25.0%\"\n    assert render_ratio(Ratio { hits: 3u64, total: 4u64 }) == \"75.0%\"\n    assert render_ratio(Ratio { hits: 1u64, total: 3u64 }) == \"33.3%\"\n}\n\ntest \"custom Show handles full and empty totals\" {\n    assert render_ratio(Ratio { hits: 5u64, total: 5u64 }) == \"100.0%\"\n    assert render_ratio(Ratio { hits: 0u64, total: 5u64 }) == \"0.0%\"\n    assert render_ratio(Ratio { hits: 3u64, total: 0u64 }) == \"0.0%\"\n}\n\ntest \"success_rate builds a renderable ratio\" {\n    let r = success_rate(2u64, 8u64)\n    assert r.hits == 2u64 && r.total == 8u64\n    assert render_ratio(r) == \"25.0%\"\n    assert \"rate=${r}\" == \"rate=25.0%\"\n}\n"
+}

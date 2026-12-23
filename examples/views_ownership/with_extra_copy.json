@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "with_extra_copy",
+  "title": "Cloning a vector before appending",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "vec",
+    "clone"
+  ],
+  "prompt": "Write `with_extra(xs: Vec<u64>, extra: u64) -> Vec<u64>` that copies the elements into a new vector, pushes `extra` and returns it, leaving the caller's vector untouched. Call it from `main` and test lengths, independence and empty inputs.",
+  "body": "pub fn with_extra(xs: Vec<u64>, extra: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x)\n    }\n    out.push(extra)\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2]\n    let out = with_extra(xs, 3u64)\n    if out.len() == 3u64 && out[2] == 3u64 && xs.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"with_extra appends without touching the source\" {\n    let xs: Vec<u64> = [10, 20, 30]\n    let a = with_extra(xs, 40u64)\n    let b = with_extra(xs, 50u64)\n    assert a.len() == 4u64 && a[3] == 40u64\n    assert b.len() == 4u64 && b[3] == 50u64\n    assert xs.len() == 3u64\n}\n\ntest \"an empty vector becomes a single extra element\" {\n    let none: Vec<u64> = []\n    let out = with_extra(none, 7u64)\n    assert out.len() == 1u64 && out[0] == 7u64\n}\n"
+}

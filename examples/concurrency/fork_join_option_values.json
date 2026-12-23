@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "fork_join_option_values",
+  "title": "Forking optional computations and joining them",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "fork",
+    "options"
+  ],
+  "prompt": "Write `maybe_double(x: u64, ok: bool) -> Option<u64>` and `combine(a: u64, a_ok: bool, b: u64, b_ok: bool) -> Option<u64> needs { std.tasks.Tasks }` that forks two `maybe_double` calls inside `scope { ... }`, joins them with `std.tasks.Task.join_ok(move t)` and adds both values only when both are `Some`. Call it from `main` under the deterministic provider and test all four flag combinations.",
+  "body": "priv fn maybe_double(x: u64, ok: bool) -> Option<u64> {\n    if ok {\n        Option.Some(x * 2u64)\n    } else {\n        Option.None\n    }\n}\n\npub fn combine(a: u64, a_ok: bool, b: u64, b_ok: bool) -> Option<u64> needs { std.tasks.Tasks } {\n    scope {\n        let t1: std.tasks.Task<Option<u64>, std.tasks.NoError> = fork { maybe_double(a, a_ok) }\n        let t2: std.tasks.Task<Option<u64>, std.tasks.NoError> = fork { maybe_double(b, b_ok) }\n        let r1 = std.tasks.Task.join_ok(move t1)\n        let r2 = std.tasks.Task.join_ok(move t2)\n        match r1 {\n            .Some(x) => match r2 {\n                .Some(y) => Option.Some(x + y),\n                .None => Option.None,\n            },\n            .None => Option.None,\n        }\n    }\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } { combine(3u64, true, 4u64, true) == .Some(14u64) }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"both present values are added\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert combine(1u64, true, 2u64, true) == .Some(6u64)\n        assert combine(0u64, true, 0u64, true) == .Some(0u64)\n    }\n}\n\ntest \"a missing side makes the result None\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert combine(5u64, false, 2u64, true) is .None\n        assert combine(5u64, true, 2u64, false) is .None\n        assert combine(5u64, false, 2u64, false) is .None\n    }\n}\n"
+}

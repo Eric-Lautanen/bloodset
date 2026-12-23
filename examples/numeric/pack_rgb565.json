@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "pack_rgb565",
+  "title": "Pack RGB colors into 16-bit 5-6-5 values",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "bits",
+    "color"
+  ],
+  "prompt": "Write `pack_rgb565(r: u8, g: u8, b: u8) -> u16` that keeps the top 5 bits of red, top 6 bits of green and top 5 bits of blue, and `unpack_rgb565(p: u16) -> (u8, u8, u8)` that expands each channel back to 8 bits by repeating high bits. Test black, white, pure channels and a mixed color round-trip.",
+  "body": "pub fn pack_rgb565(r: u8, g: u8, b: u8) -> u16 {\n    (r.to_u16() >> 3u16) << 11u16 | (g.to_u16() >> 2u16) << 5u16 | (b.to_u16() >> 3u16)\n}\n\npub fn unpack_rgb565(p: u16) -> (u8, u8, u8) {\n    let r5 = (p >> 11u16) & 31u16\n    let g6 = (p >> 5u16) & 63u16\n    let b5 = p & 31u16\n    let r = ((r5 << 3u16) | (r5 >> 2u16)).to_u8()\n    let g = ((g6 << 2u16) | (g6 >> 4u16)).to_u8()\n    let b = ((b5 << 3u16) | (b5 >> 2u16)).to_u8()\n    (r, g, b)\n}\n\npub fn main() -> u8 {\n    let p = pack_rgb565(255u8, 0u8, 0u8)\n    if p == 0xf800u16 && unpack_rgb565(p) == (255u8, 0u8, 0u8) { 0u8 } else { 1u8 }\n}\n\ntest \"pack_rgb565 puts channels in the right bit ranges\" {\n    assert pack_rgb565(0u8, 0u8, 0u8) == 0u16\n    assert pack_rgb565(255u8, 0u8, 0u8) == 0xf800u16\n    assert pack_rgb565(0u8, 255u8, 0u8) == 0x07e0u16\n    assert pack_rgb565(0u8, 0u8, 255u8) == 0x001fu16\n    assert pack_rgb565(255u8, 255u8, 255u8) == 0xffffu16\n}\n\ntest \"unpack_rgb565 expands channels back to eight bits\" {\n    assert unpack_rgb565(0x0000u16) == (0u8, 0u8, 0u8)\n    assert unpack_rgb565(0xffffu16) == (255u8, 255u8, 255u8)\n    assert unpack_rgb565(0xf800u16) == (255u8, 0u8, 0u8)\n}\n\ntest \"packed channels lose only low bits\" {\n    let p = pack_rgb565(100u8, 150u8, 200u8)\n    let (r, g, b) = unpack_rgb565(p)\n    assert r >= 96u8 && r <= 104u8\n    assert g >= 148u8 && g <= 152u8\n    assert b >= 200u8 && b <= 207u8\n}\n",
+  "engine": "vm"
+}

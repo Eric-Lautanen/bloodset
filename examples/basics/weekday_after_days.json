@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "weekday_after_days",
+  "title": "Weekday arithmetic with modulo seven",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "arithmetic",
+    "modulo"
+  ],
+  "prompt": "Use `0 = Monday` through `6 = Sunday`. Write `add_days(weekday: u64, offset: u64) -> u64` that returns the weekday after `offset` days, and `is_weekend(weekday: u64) -> bool` that is true for Saturday and Sunday. Call both from `main` and test wrapping past Sunday and large offsets.",
+  "body": "pub fn add_days(weekday: u64, offset: u64) -> u64 {\n    (weekday + offset) % 7u64\n}\n\npub fn is_weekend(weekday: u64) -> bool {\n    weekday >= 5u64\n}\n\npub fn main() -> u8 {\n    if add_days(0u64, 5u64) == 5u64 && is_weekend(6u64) && !is_weekend(4u64) { 0u8 } else { 1u8 }\n}\n\ntest \"add_days wraps around the week\" {\n    assert add_days(0u64, 1u64) == 1u64\n    assert add_days(4u64, 1u64) == 5u64\n    assert add_days(6u64, 1u64) == 0u64\n    assert add_days(3u64, 7u64) == 3u64\n    assert add_days(1u64, 20u64) == 0u64\n}\n\ntest \"is_weekend marks Saturday and Sunday\" {\n    assert is_weekend(5u64)\n    assert is_weekend(6u64)\n    assert !is_weekend(0u64)\n    assert !is_weekend(4u64)\n}\n"
+}

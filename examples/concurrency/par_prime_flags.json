@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_prime_flags",
+  "title": "Parallel primality flags for a range",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "primes"
+  ],
+  "prompt": "Write `prime_flags(limit: u64) -> Vec<bool> needs { std.tasks.Tasks }` that builds the numbers 2 through `limit` and maps `is_prime` over them with `std.tasks.par_map`. Add `prime_count(limit: u64) -> u64` summing the flags. Call both from `main` and test small limits, zero, and a larger range under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "priv fn is_prime(n: u64) -> bool {\n    if n < 2u64 {\n        return false\n    }\n    let d = 2u64\n    while d * d <= n {\n        if n % d == 0u64 {\n            return false\n        }\n        d += 1u64\n    }\n    true\n}\n\npub fn prime_flags(limit: u64) -> Vec<bool> needs { std.tasks.Tasks } {\n    let nums: Vec<u64> = []\n    let i = 2u64\n    while i <= limit {\n        nums.push(i)\n        i += 1u64\n    }\n    std.tasks.par_map(nums) { n => is_prime(n) }\n}\n\npub fn prime_count(limit: u64) -> u64 needs { std.tasks.Tasks } {\n    let count = 0u64\n    for flag in prime_flags(limit) {\n        if flag {\n            count += 1u64\n        }\n    }\n    count\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        prime_count(10u64) == 4u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"prime_flags marks primes in order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let flags = prime_flags(7u64)\n        assert flags.len() == 6u64\n        assert flags[0] && flags[1] && !flags[2]\n        assert flags[3] && !flags[4] && flags[5]\n    }\n}\n\ntest \"prime_count handles small and large limits\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert prime_count(0u64) == 0u64\n        assert prime_count(2u64) == 1u64\n        assert prime_count(30u64) == 10u64\n        assert prime_count(100u64) == 25u64\n    }\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "binary_gap",
+  "title": "Longest run of zeros between set bits",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "bits",
+    "loops"
+  ],
+  "prompt": "Write `binary_gap(n: u64) -> u64` that returns the length of the longest run of zero bits that is enclosed by one bits on both sides in the binary form of `n`, or `0` when no such run exists. Call it from `main` and test single-bit numbers, patterns with several gaps and all-ones inputs.",
+  "body": "pub fn binary_gap(n: u64) -> u64 {\n    let x = n\n    let current = 0u64\n    let best = 0u64\n    let seen = false\n    while x > 0u64 {\n        if x % 2u64 == 1u64 {\n            if seen && current > best {\n                best = current\n            }\n            seen = true\n            current = 0u64\n        } else if seen {\n            current += 1u64\n        }\n        x = x / 2u64\n    }\n    best\n}\n\npub fn main() -> u8 {\n    if binary_gap(9u64) == 2u64 && binary_gap(32u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"enclosed zero runs are measured\" {\n    assert binary_gap(9u64) == 2u64\n    assert binary_gap(20u64) == 1u64\n    assert binary_gap(529u64) == 4u64\n    assert binary_gap(1162u64) == 3u64\n}\n\ntest \"no enclosed gap gives zero\" {\n    assert binary_gap(0u64) == 0u64\n    assert binary_gap(1u64) == 0u64\n    assert binary_gap(15u64) == 0u64\n    assert binary_gap(32u64) == 0u64\n}\n"
+}

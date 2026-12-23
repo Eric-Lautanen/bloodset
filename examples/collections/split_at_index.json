@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "split_at_index",
+  "title": "Split a vector into left and right halves at an index",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "split"
+  ],
+  "prompt": "Write `split_at_index(xs: Vec<u64>, index: u64) -> (Vec<u64>, Vec<u64>)` that returns the elements before `index` and the elements from `index` onward, clamping `index` to the vector length. Call it from `main` and test a middle split, both ends and an out-of-range index.",
+  "body": "pub fn split_at_index(xs: Vec<u64>, index: u64) -> (Vec<u64>, Vec<u64>) {\n    let left: Vec<u64> = []\n    let right: Vec<u64> = []\n    let cut = if index > xs.len() { xs.len() } else { index }\n    let i = 0u64\n    while i < xs.len() {\n        if i < cut {\n            left.push(xs[i])\n        } else {\n            right.push(xs[i])\n        }\n        i += 1u64\n    }\n    (left, right)\n}\n\npub fn main() -> u8 {\n    let (l, r) = split_at_index([1, 2, 3, 4], 2u64)\n    if l.len() == 2u64 && r.len() == 2u64 && l[1] == 2u64 && r[0] == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"middle index splits into two non-empty parts\" {\n    let (l, r) = split_at_index([10, 20, 30, 40, 50], 3u64)\n    assert l.len() == 3u64 && l[0] == 10u64 && l[2] == 30u64\n    assert r.len() == 2u64 && r[0] == 40u64 && r[1] == 50u64\n}\n\ntest \"edge and out-of-range indices\" {\n    let (l0, r0) = split_at_index([1, 2, 3], 0u64)\n    assert l0.len() == 0u64 && r0.len() == 3u64\n    let (l1, r1) = split_at_index([1, 2, 3], 3u64)\n    assert l1.len() == 3u64 && r1.len() == 0u64\n    let (l2, r2) = split_at_index([1, 2], 99u64)\n    assert l2.len() == 2u64 && r2.len() == 0u64\n}\n"
+}

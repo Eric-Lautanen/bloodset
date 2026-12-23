@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "toml_feature_flags",
+  "title": "Read boolean feature flags from a TOML table",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "toml",
+    "booleans"
+  ],
+  "prompt": "Use the `toml` package to write `enabled_features(text: str, names: Vec<str>) -> Option<Vec<str>>` that parses a document, reads booleans from the `[features]` table (falling back to the root table when `[features]` is absent), and returns the requested names whose flag is `true`, in request order. Missing or non-boolean flags count as false. Return `None` on a TOML parse error. Test enabled and disabled flags, missing flags and invalid TOML.",
+  "body": "pub fn enabled_features(text: str, names: Vec<str>) -> Option<Vec<str>> {\n    try {\n        let doc = toml.parse(text)?\n        let flags = doc.get_table(\"features\") ?? doc\n        let out: Vec<str> = []\n        for name in names {\n            if flags.get_bool(name) ?? false {\n                out.push(name.clone())\n            }\n        }\n        Option.Some(out)\n    } catch {\n        toml.Error { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"[features]\\nfast = true\\nsafe = false\\n\"\n    let names: Vec<str> = [\"fast\", \"safe\"]\n    match enabled_features(text, names) {\n        .Some(on) => if on.len() == 1u64 && on[0] == \"fast\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"enabled_features keeps flags in request order\" {\n    let text = \"[features]\\nsearch = true\\nmetrics = true\\ncache = false\\n\"\n    let names: Vec<str> = [\"metrics\", \"cache\", \"search\"]\n    match enabled_features(text, names) {\n        .Some(on) => {\n            assert on.len() == 2u64\n            assert on[0] == \"metrics\" && on[1] == \"search\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"enabled_features reads root flags and treats missing keys as false\" {\n    let text = \"alpha = true\\nbeta = 3\\n\"\n    let names: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    match enabled_features(text, names) {\n        .Some(on) => assert on.len() == 1u64 && on[0] == \"alpha\",\n        .None => assert false,\n    }\n}\n\ntest \"enabled_features rejects invalid toml\" {\n    let names: Vec<str> = [\"alpha\"]\n    assert enabled_features(\"alpha = \", names) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"toml\", source: .Blood }]"
+}

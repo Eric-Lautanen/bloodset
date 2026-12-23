@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "show_csv_row",
+  "title": "Custom Show that prints a CSV record",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "show",
+    "custom-impl"
+  ],
+  "prompt": "Define `Metric { name: str, value: u64 }` and implement `std.Show` so the output is `name=value`. Add `render_metric(m: Metric) -> str` that calls `std.text.show`, and `join_metrics(ms: Vec<Metric>) -> str` that renders each metric and joins them with commas. Call both from `main` and test single metrics, lists and interpolation.",
+  "body": "pub struct Metric {\n    pub name: str,\n    pub value: u64,\n}\n\nimpl std.Show for Metric {\n    fn show(m: Self, mut s: str) {\n        s.push(m.name.clone())\n        s.push(\"=\")\n        s.push_u64(m.value)\n    }\n}\n\npub fn render_metric(m: Metric) -> str {\n    std.text.show(m)\n}\n\npub fn join_metrics(ms: Vec<Metric>) -> str {\n    let out = \"\"\n    let first = true\n    for m in ms {\n        if !first {\n            out.push(\",\")\n        }\n        out.push(std.text.show(m))\n        first = false\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let ms: Vec<Metric> = [\n        Metric { name: \"cpu\", value: 42u64 },\n        Metric { name: \"mem\", value: 7u64 },\n    ]\n    if join_metrics(ms) == \"cpu=42,mem=7\" && render_metric(Metric { name: \"disk\", value: 3u64 }) == \"disk=3\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"custom Show renders name and value\" {\n    assert render_metric(Metric { name: \"latency\", value: 120u64 }) == \"latency=120\"\n    assert render_metric(Metric { name: \"errors\", value: 0u64 }) == \"errors=0\"\n}\n\ntest \"join_metrics separates rendered entries with commas\" {\n    let ms: Vec<Metric> = [\n        Metric { name: \"a\", value: 1u64 },\n        Metric { name: \"b\", value: 2u64 },\n        Metric { name: \"c\", value: 3u64 },\n    ]\n    assert join_metrics(ms) == \"a=1,b=2,c=3\"\n    let empty: Vec<Metric> = []\n    assert join_metrics(empty) == \"\"\n}\n\ntest \"string interpolation uses the custom Show\" {\n    let m = Metric { name: \"rate\", value: 99u64 }\n    assert \"[${m}]\" == \"[rate=99]\"\n}\n"
+}

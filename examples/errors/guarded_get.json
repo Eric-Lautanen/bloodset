@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "guarded_get",
+  "title": "Bounds-checked vector lookup with a custom failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "custom-errors",
+    "vec"
+  ],
+  "prompt": "Define a failure `OutOfRange { index: u64, len: u64 }`. Write `guarded_get(xs: Vec<u64>, index: u64) -> u64 fails { OutOfRange }` that returns the element at `index`, and `get_or_zero(xs, index) -> u64` that catches the failure and returns zero. Call both from `main` and test valid indexes, the first invalid index and the failure payload.",
+  "body": "pub struct OutOfRange {\n    pub index: u64,\n    pub len: u64,\n}\n\npub fn guarded_get(xs: Vec<u64>, index: u64) -> u64 fails { OutOfRange } {\n    if index >= xs.len() {\n        fail OutOfRange { index, len: xs.len() }\n    }\n    xs[index]\n}\n\npub fn get_or_zero(xs: Vec<u64>, index: u64) -> u64 {\n    try {\n        guarded_get(xs, index)?\n    } catch {\n        OutOfRange { .. } => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [10u64, 20u64, 30u64]\n    let middle = try {\n        guarded_get(xs, 1u64)?\n    } catch {\n        OutOfRange { .. } => 0u64,\n    }\n    if middle == 20u64 && get_or_zero(xs, 3u64) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"guarded_get returns in-bounds elements\" {\n    let xs: Vec<u64> = [4u64, 8u64, 15u64]\n    assert guarded_get(xs, 0)? == 4u64\n    assert guarded_get(xs, 2)? == 15u64\n}\n\ntest \"guarded_get reports the index and length on failure\" {\n    let xs: Vec<u64> = [4u64, 8u64]\n    let seen = try {\n        guarded_get(xs, 2u64)?\n        0u64\n    } catch {\n        OutOfRange { index, len } => index * 100u64 + len,\n    }\n    assert seen == 202u64\n}\n\ntest \"get_or_zero recovers with zero\" {\n    let xs: Vec<u64> = [7u64]\n    assert get_or_zero(xs, 0u64) == 7u64\n    assert get_or_zero(xs, 1u64) == 0u64\n    let empty: Vec<u64> = []\n    assert get_or_zero(empty, 0u64) == 0u64\n}\n"
+}

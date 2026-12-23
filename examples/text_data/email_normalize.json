@@ -1,0 +1,11 @@
+{
+  "category": "text_data",
+  "slug": "email_normalize",
+  "title": "Trim and lowercase an email address",
+  "difficulty": "beginner",
+  "tags": ["text_data", "strings", "validation"],
+  "prompt": "Write `normalize_email(raw: str) -> Option<str>` that trims outer spaces, finds the first `@`, rejects input with no `@`, an empty local part, an empty domain or a second `@`, lowercases both sides (a display normalization for dedupe) and returns `local@domain`. Call it from `main` and test mixed case with spaces, missing or repeated `@`, and empty parts.",
+  "body": "priv fn lower_ascii(s: str) -> str {\n    let buf = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < s.len() {\n        let b = s.byte(i)\n        if b >= 'A' && b <= 'Z' {\n            buf.push_byte(b + 32u8)\n        } else {\n            buf.push_byte(b)\n        }\n        i += 1u64\n    }\n    buf.to_str() ?? \"\"\n}\n\npub fn normalize_email(raw: str) -> Option<str> {\n    let trimmed = raw.trim()\n    let at = trimmed.find(\"@\") ?? trimmed.len()\n    if at == 0u64 || at == trimmed.len() || at + 1u64 >= trimmed.len() {\n        return .None\n    }\n    let local = trimmed[0u64..at]\n    let domain = trimmed[at + 1u64..trimmed.len()]\n    if (domain.find(\"@\") ?? domain.len()) < domain.len() {\n        return .None\n    }\n    .Some(\"${lower_ascii(local)}@${lower_ascii(domain)}\")\n}\n\npub fn main() -> u8 {\n    if normalize_email(\"  User@Example.COM \") == .Some(\"user@example.com\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"normalize_email trims and lowercases both parts\" {\n    assert normalize_email(\"  User@Example.COM \") == .Some(\"user@example.com\")\n    assert normalize_email(\"A.B+tag@Sub.Domain\") == .Some(\"a.b+tag@sub.domain\")\n}\n\ntest \"malformed addresses return None\" {\n    assert normalize_email(\"plainaddress\") is .None\n    assert normalize_email(\"@example.com\") is .None\n    assert normalize_email(\"user@\") is .None\n    assert normalize_email(\"a@b@c.com\") is .None\n    assert normalize_email(\"\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

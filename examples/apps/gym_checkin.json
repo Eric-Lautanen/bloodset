@@ -1,0 +1,11 @@
+{
+  "category": "apps",
+  "slug": "gym_checkin",
+  "title": "Gym check-in rejects duplicate scans",
+  "difficulty": "beginner",
+  "tags": ["apps", "vec", "validation"],
+  "prompt": "Write `check_in(mut visits: Vec<u64>, member: u64) -> bool` that adds a member id only when it is not already in the list, and `day_visits(requests: Vec<u64>) -> Vec<u64>` that keeps the first scan of each repeated id. Call both from `main` and test single scans, duplicates and an empty request list.",
+  "body": "pub fn check_in(mut visits: Vec<u64>, member: u64) -> bool {\n    let i = 0u64\n    while i < visits.len() {\n        if visits[i] == member {\n            return false\n        }\n        i += 1u64\n    }\n    visits.push(member)\n    true\n}\n\npub fn day_visits(requests: Vec<u64>) -> Vec<u64> {\n    let visits: Vec<u64> = []\n    let i = 0u64\n    while i < requests.len() {\n        let _ = check_in(mut visits, requests[i])\n        i += 1u64\n    }\n    visits\n}\n\npub fn main() -> u8 {\n    let requests: Vec<u64> = [3u64, 5u64, 3u64, 8u64, 5u64]\n    if day_visits(requests) == [3, 5, 8] { 0u8 } else { 1u8 }\n}\n\ntest \"check_in accepts a member once\" {\n    let visits: Vec<u64> = []\n    assert check_in(mut visits, 7u64)\n    assert !check_in(mut visits, 7u64)\n    assert check_in(mut visits, 9u64)\n    assert visits == [7, 9]\n}\n\ntest \"day_visits keeps the first scan of each member\" {\n    let requests: Vec<u64> = [2u64, 4u64, 2u64, 6u64, 4u64, 2u64]\n    let out = day_visits(requests)\n    assert out.len() == 3u64\n    assert out[0] == 2u64 && out[1] == 4u64 && out[2] == 6u64\n}\n\ntest \"an empty request list has no visits\" {\n    let none: Vec<u64> = []\n    assert day_visits(none).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

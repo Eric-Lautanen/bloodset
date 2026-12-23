@@ -1,0 +1,11 @@
+{
+  "category": "apps",
+  "slug": "vending_change",
+  "title": "Bounded greedy change from a coin stock",
+  "difficulty": "intermediate",
+  "tags": ["apps", "greedy", "options"],
+  "prompt": "Write `make_change(amount: u64, coins: Vec<u64>, stock: Vec<u64>) -> Option<Vec<u64>>` that takes as many of each coin as possible in the order given, limited by `stock[i]`, and returns how many of each coin were used, or None when the amount cannot be reached exactly. Call it from `main` and test exact change, limited stock that fails and amounts that need every coin.",
+  "body": "pub fn make_change(amount: u64, coins: Vec<u64>, stock: Vec<u64>) -> Option<Vec<u64>> {\n    let used: Vec<u64> = []\n    let i = 0u64\n    while i < coins.len() {\n        used.push(0u64)\n        i += 1u64\n    }\n    let remaining = amount\n    let j = 0u64\n    while j < coins.len() && j < stock.len() {\n        if coins[j] > 0u64 {\n            let most = remaining / coins[j]\n            let take = if most < stock[j] { most } else { stock[j] }\n            used[j] = take\n            remaining -= take * coins[j]\n        }\n        j += 1u64\n    }\n    if remaining == 0u64 { .Some(used) } else { .None }\n}\n\npub fn main() -> u8 {\n    let coins: Vec<u64> = [25u64, 10u64, 5u64, 1u64]\n    let stock: Vec<u64> = [2u64, 2u64, 2u64, 5u64]\n    match make_change(63u64, coins, stock) {\n        .Some(used) => if used == [2, 1, 0, 3] { 0u8 } else { 1u8 },\n        .None => 1u8,\n    }\n}\n\ntest \"exact change uses the coin order greedily\" {\n    let coins: Vec<u64> = [25u64, 10u64, 5u64, 1u64]\n    let stock: Vec<u64> = [2u64, 2u64, 2u64, 5u64]\n    let used: Vec<u64> = make_change(41u64, coins, stock) ?? []\n    assert used == [1, 1, 1, 1]\n}\n\ntest \"limited stock can make change impossible\" {\n    let coins: Vec<u64> = [25u64, 10u64, 5u64, 1u64]\n    let stock: Vec<u64> = [2u64, 2u64, 2u64, 5u64]\n    assert make_change(100u64, coins, stock) is .None\n    let small: Vec<u64> = [1u64, 0u64, 0u64]\n    assert make_change(5u64, coins, small) is .None\n}\n\ntest \"zero amount uses no coins\" {\n    let coins: Vec<u64> = [25u64, 10u64]\n    let stock: Vec<u64> = [1u64, 1u64]\n    let used: Vec<u64> = make_change(0u64, coins, stock) ?? []\n    assert used == [0, 0]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

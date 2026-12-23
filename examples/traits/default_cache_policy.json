@@ -1,0 +1,13 @@
+{
+  "category": "traits",
+  "slug": "default_cache_policy",
+  "title": "Implement std.Default for a cache policy",
+  "difficulty": "beginner",
+  "tags": [
+    "traits",
+    "default",
+    "struct-update"
+  ],
+  "prompt": "Define `CachePolicy { ttl_secs: u64, max_entries: u64 }` and implement `std.Default` with 60 seconds and 1000 entries. Add `CachePolicy.with_ttl` and `CachePolicy.with_max_entries` builders using struct update, plus `is_short(policy) -> bool` that is true when the TTL is 30 seconds or less. Call everything from `main` and test the defaults, chained builders and immutability of the base value.",
+  "body": "@derive(Copy, Eq)\npub struct CachePolicy {\n    pub ttl_secs: u64,\n    pub max_entries: u64,\n}\n\nimpl std.Default for CachePolicy {\n    fn default() -> Self {\n        CachePolicy { ttl_secs: 60u64, max_entries: 1000u64 }\n    }\n}\n\npub fn CachePolicy.with_ttl(p: CachePolicy, ttl_secs: u64) -> CachePolicy {\n    CachePolicy { ttl_secs, ..p }\n}\n\npub fn CachePolicy.with_max_entries(p: CachePolicy, max_entries: u64) -> CachePolicy {\n    CachePolicy { max_entries, ..p }\n}\n\npub fn is_short(p: CachePolicy) -> bool {\n    p.ttl_secs <= 30u64\n}\n\npub fn main() -> u8 {\n    let base: CachePolicy = std.Default.default()\n    let tuned = base.with_ttl(15u64).with_max_entries(50u64)\n    if base.ttl_secs == 60u64 && is_short(tuned) && tuned.max_entries == 50u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"default policy has the documented values\" {\n    let p: CachePolicy = std.Default.default()\n    assert p.ttl_secs == 60u64\n    assert p.max_entries == 1000u64\n    assert !is_short(p)\n}\n\ntest \"builders change one field and keep the rest\" {\n    let base: CachePolicy = std.Default.default()\n    let short = base.with_ttl(30u64)\n    assert short.ttl_secs == 30u64 && short.max_entries == 1000u64\n    assert is_short(short)\n    let small = base.with_max_entries(10u64)\n    assert small.ttl_secs == 60u64 && small.max_entries == 10u64\n    assert base.ttl_secs == 60u64\n}\n\ntest \"chained builders apply in order\" {\n    let base: CachePolicy = std.Default.default()\n    let tuned = base.with_ttl(120u64).with_ttl(5u64).with_max_entries(3u64)\n    assert tuned.ttl_secs == 5u64\n    assert tuned.max_entries == 3u64\n    assert is_short(tuned)\n}\n"
+}

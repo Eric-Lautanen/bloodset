@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha256_hex_roundtrip",
+  "title": "Encoding and decoding a SHA-256 digest",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha256",
+    "hex"
+  ],
+  "prompt": "Write `digest_hex(text: str) -> str` using `std.crypto.sha256` and `std.enc.hex_str`, and `hex_matches_digest(text: str, hex: str) -> bool` that decodes the hex with `std.text.from_hex` and compares it to the digest with `std.crypto.ct_eq` on `view_of()`. Call both from `main` and test known lengths, distinct inputs and tampered hex.",
+  "body": "pub fn digest_hex(text: str) -> str {\n    let d: [u8] = text\n    std.enc.hex_str(std.crypto.sha256(d))\n}\n\npub fn hex_matches_digest(text: str, hex: str) -> bool {\n    let d: [u8] = text\n    let digest = std.crypto.sha256(d)\n    let back: Option<Vec<u8>> = try {\n        Option.Some(std.text.from_hex(hex)?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n    match back {\n        .Some(v) => std.crypto.ct_eq(digest, v.view_of()),\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let hex = digest_hex(\"blood\")\n    if hex.len() == 64u64 && hex_matches_digest(\"blood\", hex) { 0u8 } else { 1u8 }\n}\n\ntest \"digest hex is 64 lowercase hex characters\" {\n    assert digest_hex(\"\").len() == 64u64\n    assert digest_hex(\"abc\").len() == 64u64\n    let hex = digest_hex(\"abc\")\n    assert hex.contains(\"ba7816bf\")\n}\n\ntest \"distinct inputs give distinct digests\" {\n    assert digest_hex(\"a\") != digest_hex(\"b\")\n    assert digest_hex(\"abc\") == digest_hex(\"abc\")\n}\n\ntest \"tampered or malformed hex does not match\" {\n    let hex = digest_hex(\"payload\")\n    assert hex_matches_digest(\"payload\", hex)\n    assert !hex_matches_digest(\"payload\", \"0000000000000000000000000000000000000000000000000000000000000000\")\n    assert !hex_matches_digest(\"payload\", \"zz\")\n    assert !hex_matches_digest(\"payload\", \"\")\n}\n"
+}

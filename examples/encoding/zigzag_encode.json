@@ -1,0 +1,11 @@
+{
+  "category": "encoding",
+  "slug": "zigzag_encode",
+  "title": "Zigzag encoding for signed integers",
+  "difficulty": "beginner",
+  "tags": ["encoding", "integers", "binary"],
+  "prompt": "Write `zigzag_encode(n: i64) -> u64` mapping near-zero signed integers to small unsigned values (`0 -> 0`, `-1 -> 1`, `1 -> 2`, `-2 -> 3`) and `zigzag_decode(v: u64) -> i64` for the inverse. Test the first values, larger positive and negative values, and round-trips.",
+  "body": "pub fn zigzag_encode(n: i64) -> u64 {\n    if n >= 0i64 {\n        n.to_u64() * 2u64\n    } else {\n        (0i64 - n).to_u64() * 2u64 - 1u64\n    }\n}\n\npub fn zigzag_decode(v: u64) -> i64 {\n    if v % 2u64 == 0u64 {\n        (v / 2u64).to_i64()\n    } else {\n        0i64 - ((v / 2u64) + 1u64).to_i64()\n    }\n}\n\npriv fn all_roundtrip(values: Vec<i64>) -> bool {\n    let i = 0u64\n    while i < values.len() {\n        if zigzag_decode(zigzag_encode(values[i])) != values[i] {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if zigzag_encode(-1i64) == 1u64 && zigzag_decode(1u64) == -1i64 && zigzag_encode(1i64) == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"small values map around zero\" {\n    assert zigzag_encode(0i64) == 0u64\n    assert zigzag_encode(-1i64) == 1u64\n    assert zigzag_encode(1i64) == 2u64\n    assert zigzag_encode(-2i64) == 3u64\n    assert zigzag_encode(2i64) == 4u64\n    assert zigzag_decode(0u64) == 0i64\n    assert zigzag_decode(2u64) == 1i64\n    assert zigzag_decode(3u64) == -2i64\n}\n\ntest \"zigzag round-trips signed values\" {\n    let values: Vec<i64> = [0i64, -1i64, 1i64, 63i64, -64i64, 1000i64, -1000i64, 4294967296i64, -4294967296i64]\n    assert all_roundtrip(values)\n}\n\ntest \"large values stay distinct\" {\n    assert zigzag_encode(-64i64) == 127u64\n    assert zigzag_encode(64i64) == 128u64\n    assert zigzag_decode(127u64) == -64i64\n    assert zigzag_decode(128u64) == 64i64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

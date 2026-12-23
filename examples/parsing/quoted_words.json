@@ -1,0 +1,14 @@
+{
+  "category": "parsing",
+  "slug": "quoted_words",
+  "title": "Split words while keeping quoted phrases",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "strings",
+    "tokenizer"
+  ],
+  "prompt": "Write `split_words(text: str) -> Vec<str>` that splits text on spaces, tabs and newlines, but keeps text inside double quotes as a single word with the quotes removed. Empty quoted strings produce an empty word. An unclosed quote keeps the remaining text as one word. Test plain words, quoted phrases, extra whitespace, empty input and an unclosed quote.",
+  "body": "pub fn split_words(text: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let cur = \"\"\n    let in_quotes = false\n    let has_token = false\n    let i = 0u64\n    while i < text.len() {\n        let c = text.byte(i)\n        if c == '\"' {\n            in_quotes = !in_quotes\n            has_token = true\n        } else if (c == ' ' || c == '\\t' || c == '\\n') && !in_quotes {\n            if has_token {\n                out.push(cur.clone())\n                cur = \"\"\n                has_token = false\n            }\n        } else {\n            std.text.push(mut cur, text[i..i + 1u64])\n            has_token = true\n        }\n        i += 1u64\n    }\n    if has_token {\n        out.push(cur.clone())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let words = split_words(\"hello \\\"two words\\\" end\")\n    if words.len() == 3u64 && words[1] == \"two words\" { 0u8 } else { 1u8 }\n}\n\ntest \"split_words separates plain words\" {\n    let got = split_words(\"red green blue\")\n    assert got.len() == 3u64\n    assert got[0] == \"red\" && got[1] == \"green\" && got[2] == \"blue\"\n}\n\ntest \"split_words keeps quoted phrases together\" {\n    let got = split_words(\"say \\\"hello world\\\" now\")\n    assert got.len() == 3u64\n    assert got[0] == \"say\"\n    assert got[1] == \"hello world\"\n    assert got[2] == \"now\"\n}\n\ntest \"split_words collapses runs of whitespace and reads empty quotes\" {\n    let spaced = split_words(\"  a \\t b\\n c  \")\n    assert spaced.len() == 3u64 && spaced[2] == \"c\"\n    let empty = split_words(\"\\\"\\\"\")\n    assert empty.len() == 1u64 && empty[0] == \"\"\n}\n\ntest \"split_words handles empty input and unclosed quotes\" {\n    let none = split_words(\"\")\n    assert none.len() == 0u64\n    let open = split_words(\"start \\\"rest of text\")\n    assert open.len() == 2u64\n    assert open[0] == \"start\"\n    assert open[1] == \"rest of text\"\n}\n",
+  "engine": "vm"
+}

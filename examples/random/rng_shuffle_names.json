@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_shuffle_names",
+  "title": "Shuffling a list of names with a seeded RNG",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "rng",
+    "shuffle"
+  ],
+  "prompt": "Write `shuffled_names(seed: u64, names: Vec<str>) -> Vec<str>` that copies the input, shuffles the copy with `rng.shuffle(mut copy)` and returns it, plus `same_members(a: Vec<str>, b: Vec<str>) -> bool` comparing sorted copies. Call both from `main` and test that shuffling keeps the same members and repeats for a seed.",
+  "body": "pub fn shuffled_names(seed: u64, names: Vec<str>) -> Vec<str> {\n    let copy: Vec<str> = []\n    for n in names {\n        copy.push(n.clone())\n    }\n    let rng = std.rand.seeded(seed)\n    rng.shuffle(mut copy)\n    copy\n}\n\npub fn same_members(a: Vec<str>, b: Vec<str>) -> bool {\n    if a.len() != b.len() {\n        return false\n    }\n    let sa: Vec<str> = []\n    let sb: Vec<str> = []\n    for x in a {\n        sa.push(x.clone())\n    }\n    for y in b {\n        sb.push(y.clone())\n    }\n    sa.sort()\n    sb.sort()\n    sa == sb\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"ada\", \"grace\", \"linus\", \"alan\"]\n    let out = shuffled_names(4u64, names)\n    if out.len() == 4u64 && same_members(out, names) { 0u8 } else { 1u8 }\n}\n\ntest \"shuffling keeps every name exactly once\" {\n    let names: Vec<str> = [\"a\", \"b\", \"c\", \"d\", \"e\"]\n    let out = shuffled_names(2u64, names)\n    assert out.len() == 5u64\n    assert same_members(out, names)\n    assert names[0] == \"a\" && names.len() == 5u64\n}\n\ntest \"same seed gives the same order\" {\n    let names: Vec<str> = [\"n1\", \"n2\", \"n3\", \"n4\"]\n    assert shuffled_names(7u64, names) == shuffled_names(7u64, names)\n}\n\ntest \"empty and single name lists shuffle safely\" {\n    let none: Vec<str> = []\n    assert shuffled_names(1u64, none).len() == 0u64\n    let one: Vec<str> = [\"solo\"]\n    let out = shuffled_names(1u64, one)\n    assert out.len() == 1u64 && out[0] == \"solo\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "text_replace_chain",
+  "title": "Chaining text replacements and trimming",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "text",
+    "replace"
+  ],
+  "prompt": "Write `clean_list(text: str) -> str` that replaces commas and semicolons with spaces using `std.text.replace`, collapses double spaces once and trims the result with an owned `.clone()`. Call it from `main` and test separators, repeated spaces and already-clean input.",
+  "body": "pub fn clean_list(text: str) -> str {\n    let out = std.text.replace(text, \",\", \" \")\n    let out = std.text.replace(out, \";\", \" \")\n    let out = std.text.replace(out, \"  \", \" \")\n    out.trim().clone()\n}\n\npub fn replace_first_pair(text: str) -> str {\n    std.text.replace(text, \"cat\", \"dog\")\n}\n\npub fn main() -> u8 {\n    if clean_list(\"a,b;c\") == \"a b c\" && replace_first_pair(\"cat cat\") == \"dog dog\" { 0u8 } else { 1u8 }\n}\n\ntest \"commas and semicolons become spaces\" {\n    assert clean_list(\"one,two;three\") == \"one two three\"\n    assert clean_list(\"  alpha , beta  \") == \"alpha  beta\"\n}\n\ntest \"double spaces collapse once and edges are trimmed\" {\n    assert clean_list(\"a  b\") == \"a b\"\n    assert clean_list(\"   \") == \"\"\n    assert clean_list(\"\") == \"\"\n}\n\ntest \"replace rewrites every occurrence\" {\n    assert replace_first_pair(\"cat\") == \"dog\"\n    assert replace_first_pair(\"no match\") == \"no match\"\n    assert replace_first_pair(\"\") == \"\"\n}\n"
+}

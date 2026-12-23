@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "level_threshold_filter",
+  "title": "Filtering log levels by severity threshold",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "levels",
+    "filter"
+  ],
+  "prompt": "Write `passes(level: std.log.Level, min: std.log.Level) -> bool` comparing `severity()` and `keep_from(levels: Vec<std.log.Level>, min: std.log.Level) -> Vec<std.log.Level>` that keeps levels at or above the threshold. Call both from `main` and test each level against the warn and error thresholds.",
+  "body": "pub fn passes(level: std.log.Level, min: std.log.Level) -> bool {\n    level.severity() >= min.severity()\n}\n\npub fn keep_from(levels: Vec<std.log.Level>, min: std.log.Level) -> Vec<std.log.Level> {\n    let out: Vec<std.log.Level> = []\n    for lv in levels {\n        if passes(lv, min) {\n            out.push(lv)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let levels: Vec<std.log.Level> = [.Debug, .Warn, .Error]\n    let kept = keep_from(levels, .Warn)\n    if passes(.Warn, .Warn) && !passes(.Info, .Warn) && kept.len() == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"warn threshold keeps warn and error only\" {\n    let levels: Vec<std.log.Level> = [.Trace, .Debug, .Info, .Warn, .Error]\n    let kept = keep_from(levels, .Warn)\n    assert kept.len() == 2u64\n    assert kept[0] is .Warn && kept[1] is .Error\n}\n\ntest \"error threshold keeps only errors\" {\n    let levels: Vec<std.log.Level> = [.Debug, .Warn, .Error]\n    let kept = keep_from(levels, .Error)\n    assert kept.len() == 1u64\n    assert kept[0] is .Error\n}\n\ntest \"trace threshold keeps everything and empty lists stay empty\" {\n    let levels: Vec<std.log.Level> = [.Trace, .Info, .Error]\n    assert keep_from(levels, .Trace).len() == 3u64\n    let none: Vec<std.log.Level> = []\n    assert keep_from(none, .Warn).len() == 0u64\n    assert passes(.Error, .Trace)\n    assert !passes(.Trace, .Error)\n}\n"
+}

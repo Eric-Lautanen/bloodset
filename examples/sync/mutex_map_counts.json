@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_map_counts",
+  "title": "Counting words behind a mutex",
+  "difficulty": "intermediate",
+  "tags": [
+    "sync",
+    "mutex",
+    "maps"
+  ],
+  "prompt": "Write `bump(m: Mutex<Map<str, u64>>, word: str)` that increments a word count under `m.with { mut counts => ... }` and `bump_all(m, words: Vec<str>)` that bumps each word. Call both from `main`, release the mutex with `Mutex.into_inner(move m)` and test repeated words, missing keys and empty input.",
+  "body": "pub fn bump(m: Mutex<Map<str, u64>>, word: str) {\n    m.with { mut counts => {\n        let next = (counts.lookup(word) ?? 0u64) + 1u64\n        counts.insert(word.clone(), next)\n    } }\n}\n\npub fn bump_all(m: Mutex<Map<str, u64>>, words: Vec<str>) {\n    for w in words {\n        bump(m, w)\n    }\n}\n\npub fn count_of(m: Mutex<Map<str, u64>>, word: str) -> u64 {\n    m.with { counts => counts.lookup(word) ?? 0u64 }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<Map<str, u64>> = Mutex.new(Map.new())\n    let words: Vec<str> = [\"red\", \"blue\", \"red\"]\n    bump_all(m, words)\n    let red = count_of(m, \"red\")\n    let _ = Mutex.into_inner(move m)\n    if red == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bump counts repeated words under the lock\" {\n    let m: Mutex<Map<str, u64>> = Mutex.new(Map.new())\n    let words: Vec<str> = [\"a\", \"b\", \"a\", \"a\"]\n    bump_all(m, words)\n    assert count_of(m, \"a\") == 3u64\n    assert count_of(m, \"b\") == 1u64\n    assert count_of(m, \"c\") == 0u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"an untouched mutex map has no counts\" {\n    let m: Mutex<Map<str, u64>> = Mutex.new(Map.new())\n    assert count_of(m, \"anything\") == 0u64\n    let none: Vec<str> = []\n    bump_all(m, none)\n    assert count_of(m, \"anything\") == 0u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

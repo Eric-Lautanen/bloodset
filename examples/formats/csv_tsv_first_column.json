@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "csv_tsv_first_column",
+  "title": "Read the first column of a TSV table",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "csv",
+    "tsv"
+  ],
+  "prompt": "Use the `csv` package with `csv.Options.tsv()` to write `first_column(data: [u8]) -> Option<Vec<str>>` that parses tab-separated data and returns every value in the first column, including the header row. Return `None` on malformed input. Test simple rows, CRLF endings, blank input and an unterminated quoted field.",
+  "body": "pub fn first_column(data: [u8]) -> Option<Vec<str>> {\n    try {\n        let opts = csv.Options.tsv()\n        let cur = csv.Cursor.new(csv.bom_len(data), 1u64)\n        let rec = csv.OwnedRecord.new()\n        let out: Vec<str> = []\n        while cur.next_record(data, opts, mut rec)? is .Some(_) {\n            out.push(std.bytes.to_str(rec.field(0u64))?.clone())\n        }\n        Option.Some(out)\n    } catch {\n        csv.Error.UnclosedQuote { .. } => Option.None,\n        csv.Error.BareQuote { .. } => Option.None,\n        csv.Error.TrailingAfterQuote { .. } => Option.None,\n        csv.Error.FieldTooLarge { .. } => Option.None,\n        csv.Error.TooManyFields { .. } => Option.None,\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let data: [u8] = \"name\\tage\\nada\\t36\\n\"\n    match first_column(data) {\n        .Some(col) => if col.len() == 2u64 && col[1] == \"ada\" { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"first_column reads the header and every data row\" {\n    let data: [u8] = \"id\\tname\\tscore\\n1\\tada\\t9\\n2\\tbo\\t7\\n\"\n    match first_column(data) {\n        .Some(col) => {\n            assert col.len() == 3u64\n            assert col[0] == \"id\" && col[1] == \"1\" && col[2] == \"2\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"first_column accepts CRLF line endings and quoted fields\" {\n    let data: [u8] = \"k\\tnote\\r\\n\\\"a,b\\\"\\tok\\r\\n\"\n    match first_column(data) {\n        .Some(col) => {\n            assert col.len() == 2u64\n            assert col[0] == \"k\" && col[1] == \"a,b\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"first_column handles empty input and rejects bad quotes\" {\n    let empty: [u8] = \"\"\n    match first_column(empty) {\n        .Some(col) => assert col.len() == 0u64,\n        .None => assert false,\n    }\n    let bad: [u8] = \"a\\t\\\"unclosed\\n\"\n    assert first_column(bad) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"csv\", source: .Blood }]"
+}

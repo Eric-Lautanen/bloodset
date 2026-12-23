@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "parse_signed_ints",
+  "title": "Parsing signed integers and summing negatives",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "integers",
+    "numbers"
+  ],
+  "prompt": "Write `parse_signed(text: str) -> Vec<i64>` that splits on commas, trims and keeps values parsed by `std.num.parse_i64`, skipping invalid or overflowing tokens. Add `negative_sum(xs: Vec<i64>) -> i64` that adds only values below zero. Call both from `main` and test negatives, junk, overflow and empty input.",
+  "body": "pub fn parse_signed(text: str) -> Vec<i64> {\n    let out: Vec<i64> = []\n    for part in text.split(\",\") {\n        let t = part.trim()\n        if t.len() > 0u64 {\n            let v: Option<i64> = try {\n                Option.Some(std.num.parse_i64(t)?)\n            } catch {\n                std.Malformed { .. } => Option.None,\n                std.Overflow { .. } => Option.None,\n            }\n            if v is .Some(n) {\n                out.push(n)\n            }\n        }\n    }\n    out\n}\n\npub fn negative_sum(xs: Vec<i64>) -> i64 {\n    let total = 0i64\n    for x in xs {\n        if x < 0i64 {\n            total += x\n        }\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let xs = parse_signed(\"1, -2, x, -3\")\n    if xs.len() == 3u64 && negative_sum(xs) == -5i64 { 0u8 } else { 1u8 }\n}\n\ntest \"parse_signed keeps positive and negative values\" {\n    let xs = parse_signed(\"7, -8, 0, 9\")\n    assert xs.len() == 4u64\n    assert xs[0] == 7i64 && xs[1] == -8i64 && xs[2] == 0i64 && xs[3] == 9i64\n}\n\ntest \"junk and overflow are skipped\" {\n    let xs = parse_signed(\"5, abc, 99999999999999999999999, -4\")\n    assert xs.len() == 2u64\n    assert xs[0] == 5i64 && xs[1] == -4i64\n}\n\ntest \"negative_sum adds only below zero\" {\n    let xs: Vec<i64> = [3, -4, 5, -6, 0]\n    assert negative_sum(xs) == -10i64\n    let none: Vec<i64> = []\n    assert negative_sum(none) == 0i64\n    let positive: Vec<i64> = [1, 2, 3]\n    assert negative_sum(positive) == 0i64\n}\n"
+}

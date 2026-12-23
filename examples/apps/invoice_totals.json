@@ -1,0 +1,11 @@
+{
+  "category": "apps",
+  "slug": "invoice_totals",
+  "title": "Invoice totals with rounded tax",
+  "difficulty": "beginner",
+  "tags": ["apps", "structs", "money"],
+  "prompt": "Model an invoice line as `Line { qty: u64, unit_cents: u64 }` and totals as `Totals { subtotal: u64, tax: u64, total: u64 }`. Write `totals(lines: Vec<Line>, tax_percent: u64) -> Totals` that multiplies quantity by unit price, adds them into the subtotal, and computes tax rounded half up. Call it from `main` and test rounding and an empty invoice.",
+  "body": "@derive(Copy, Eq)\npub struct Line {\n    pub qty: u64,\n    pub unit_cents: u64,\n}\n\n@derive(Copy, Eq)\npub struct Totals {\n    pub subtotal: u64,\n    pub tax: u64,\n    pub total: u64,\n}\n\npub fn totals(lines: Vec<Line>, tax_percent: u64) -> Totals {\n    let subtotal = 0u64\n    let i = 0u64\n    while i < lines.len() {\n        subtotal += lines[i].qty * lines[i].unit_cents\n        i += 1u64\n    }\n    let tax = (subtotal * tax_percent + 50u64) / 100u64\n    Totals { subtotal, tax, total: subtotal + tax }\n}\n\npub fn main() -> u8 {\n    let lines: Vec<Line> = [Line { qty: 2u64, unit_cents: 1250u64 }]\n    let t = totals(lines, 10u64)\n    if t.subtotal == 2500u64 && t.tax == 250u64 && t.total == 2750u64 { 0u8 } else { 1u8 }\n}\n\ntest \"totals sums lines and rounds tax to the nearest cent\" {\n    let lines: Vec<Line> = [\n        Line { qty: 3u64, unit_cents: 199u64 },\n        Line { qty: 1u64, unit_cents: 500u64 },\n    ]\n    let t = totals(lines, 8u64)\n    assert t.subtotal == 1097u64\n    assert t.tax == 88u64\n    assert t.total == 1185u64\n}\n\ntest \"empty invoice totals zero\" {\n    let lines: Vec<Line> = []\n    let t = totals(lines, 25u64)\n    assert t.subtotal == 0u64 && t.tax == 0u64 && t.total == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

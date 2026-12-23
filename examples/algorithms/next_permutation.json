@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "next_permutation",
+  "title": "Next lexicographic permutation in place",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "permutations",
+    "vec"
+  ],
+  "prompt": "Write `next_permutation(mut xs: Vec<u64>) -> bool` that rearranges `xs` into the next lexicographically greater permutation and returns `true`, or leaves it in the first (ascending) permutation and returns `false` when no greater permutation exists. Call it from `main` and test ascending, descending, single-element and duplicate inputs.",
+  "body": "pub fn next_permutation(mut xs: Vec<u64>) -> bool {\n    let n = xs.len()\n    if n < 2u64 {\n        return false\n    }\n    let i = n - 1u64\n    while i > 0u64 && xs[i - 1u64] >= xs[i] {\n        i -= 1u64\n    }\n    if i == 0u64 {\n        return false\n    }\n    let pivot = i - 1u64\n    let j = n - 1u64\n    while xs[j] <= xs[pivot] {\n        j -= 1u64\n    }\n    let tmp = xs[pivot]\n    xs[pivot] = xs[j]\n    xs[j] = tmp\n    let lo = pivot + 1u64\n    let hi = n - 1u64\n    while lo < hi {\n        let t = xs[lo]\n        xs[lo] = xs[hi]\n        xs[hi] = t\n        lo += 1u64\n        hi -= 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    let moved = next_permutation(mut xs)\n    if moved && xs[0] == 1u64 && xs[1] == 3u64 && xs[2] == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"ascending input advances to the next permutation\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert next_permutation(mut xs)\n    assert xs[0] == 1u64 && xs[1] == 3u64 && xs[2] == 2u64\n    assert next_permutation(mut xs)\n    assert xs[0] == 2u64 && xs[1] == 1u64 && xs[2] == 3u64\n}\n\ntest \"descending input has no next permutation\" {\n    let xs: Vec<u64> = [3, 2, 1]\n    assert !next_permutation(mut xs)\n    assert xs[0] == 3u64 && xs[1] == 2u64 && xs[2] == 1u64\n    let single: Vec<u64> = [7]\n    assert !next_permutation(mut single)\n}\n\ntest \"duplicates produce distinct successive arrangements\" {\n    let xs: Vec<u64> = [1, 1, 2]\n    assert next_permutation(mut xs)\n    assert xs[0] == 1u64 && xs[1] == 2u64 && xs[2] == 1u64\n    assert next_permutation(mut xs)\n    assert xs[0] == 2u64 && xs[1] == 1u64 && xs[2] == 1u64\n    assert !next_permutation(mut xs)\n}\n"
+}

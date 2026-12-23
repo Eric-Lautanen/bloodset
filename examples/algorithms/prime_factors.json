@@ -1,0 +1,14 @@
+{
+  "category": "algorithms",
+  "slug": "prime_factors",
+  "title": "Prime factorization by trial division",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "numbers",
+    "factors",
+    "vec"
+  ],
+  "prompt": "Write `prime_factors(n: u64) -> Vec<u64>` that returns the prime factors of `n` in non-decreasing order with multiplicity, trying divisors up to the square root of what remains, and an empty vector for `n < 2`. Call it from `main` and test composites, primes, powers and edge inputs.",
+  "body": "pub fn prime_factors(n: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    let rest = n\n    let d = 2u64\n    while d * d <= rest {\n        while rest % d == 0u64 {\n            out.push(d)\n            rest = rest / d\n        }\n        d += 1u64\n    }\n    if rest > 1u64 {\n        out.push(rest)\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let f = prime_factors(360u64)\n    if f.len() == 6u64 && f[0] == 2u64 && f[5] == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"composite numbers split into repeated prime factors\" {\n    let f = prime_factors(360u64)\n    assert f.len() == 6u64\n    assert f[0] == 2u64 && f[1] == 2u64 && f[2] == 2u64\n    assert f[3] == 3u64 && f[4] == 3u64 && f[5] == 5u64\n    let g = prime_factors(12u64)\n    assert g.len() == 3u64 && g[0] == 2u64 && g[2] == 3u64\n}\n\ntest \"primes stay as a single factor\" {\n    let p = prime_factors(13u64)\n    assert p.len() == 1u64 && p[0] == 13u64\n    let big = prime_factors(97u64)\n    assert big.len() == 1u64 && big[0] == 97u64\n}\n\ntest \"powers and small values\" {\n    let p = prime_factors(64u64)\n    assert p.len() == 6u64 && p[5] == 2u64\n    assert prime_factors(0u64).len() == 0u64\n    assert prime_factors(1u64).len() == 0u64\n}\n"
+}

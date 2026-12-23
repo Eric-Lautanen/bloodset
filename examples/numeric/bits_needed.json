@@ -1,0 +1,14 @@
+{
+  "category": "numeric",
+  "slug": "bits_needed",
+  "title": "Count the bits needed to store a u64",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "u64",
+    "leading-zeros"
+  ],
+  "prompt": "Write `bits_needed(x: u64) -> u64` that returns 0 for 0 and otherwise the number of bits required to represent `x`, using `std.u64.leading_zeros`. Call it from `main` and test 0, 1, powers of two, values just below powers of two and the maximum u64.",
+  "body": "pub fn bits_needed(x: u64) -> u64 {\n    if x == 0u64 {\n        0u64\n    } else {\n        64u64 - std.u64.leading_zeros(x)\n    }\n}\n\npub fn main() -> u8 {\n    if bits_needed(0u64) == 0u64 && bits_needed(8u64) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"bits_needed counts exact bit width\" {\n    assert bits_needed(0u64) == 0u64\n    assert bits_needed(1u64) == 1u64\n    assert bits_needed(2u64) == 2u64\n    assert bits_needed(255u64) == 8u64\n    assert bits_needed(256u64) == 9u64\n}\n\ntest \"bits_needed handles the top bit\" {\n    assert bits_needed(1u64 << 63u64) == 64u64\n    assert bits_needed(std.u64.MAX) == 64u64\n    assert bits_needed((1u64 << 63u64) - 1u64) == 63u64\n}\n",
+  "engine": "vm"
+}

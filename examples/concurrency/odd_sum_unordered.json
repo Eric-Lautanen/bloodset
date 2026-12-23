@@ -1,0 +1,14 @@
+{
+  "category": "concurrency",
+  "slug": "odd_sum_unordered",
+  "title": "Sum odd indices with unordered tasks and an Atomic",
+  "difficulty": "intermediate",
+  "tags": [
+    "concurrency",
+    "tasks",
+    "atomics",
+    "for-n-unordered"
+  ],
+  "prompt": "Write `odd_index_sum(n: u64) -> u64 needs { std.tasks.Tasks }` that runs `std.tasks.for_n_unordered` over `0..n` with a concurrency limit of 3 and adds every odd index into a `std.sync.Atomic<u64>` with `fetch_add`. Call it from `main` and test small ranges, zero, and a larger range under `provide { std.tasks.Tasks.Deterministic }`.",
+  "body": "pub fn odd_index_sum(n: u64) -> u64 needs { std.tasks.Tasks } {\n    let total = std.sync.Atomic.new<u64>(0u64)\n    std.tasks.for_n_unordered(n, 3u64, |i: u64| -> () {\n        if i % 2u64 == 1u64 {\n            let _ = total.fetch_add(i, .SeqCst)\n        }\n    })\n    total.load(.SeqCst)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        odd_index_sum(10u64) == 25u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"odd_index_sum adds only odd indices below n\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert odd_index_sum(6u64) == 9u64\n        assert odd_index_sum(1u64) == 0u64\n        assert odd_index_sum(0u64) == 0u64\n    }\n}\n\ntest \"larger ranges match the closed form\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        assert odd_index_sum(20u64) == 100u64\n        assert odd_index_sum(101u64) == 2500u64\n    }\n}\n"
+}

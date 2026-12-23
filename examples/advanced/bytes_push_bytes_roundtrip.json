@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_push_bytes_roundtrip",
+  "title": "Appending raw byte slices to a builder",
+  "difficulty": "intermediate",
+  "tags": [
+    "advanced",
+    "bytes",
+    "utf8"
+  ],
+  "prompt": "Write `concat_bytes(a: [u8], b: [u8]) -> Option<str>` that pushes both slices into a `std.bytes.Bytes` with `push_bytes` and returns `to_str()`, plus `invalid_utf8_len() -> u64` that pushes the byte `0xFF` and reports `len()`. Call both from `main` and test valid text, invalid UTF-8 returning `None` and empty slices.",
+  "body": "pub fn concat_bytes(a: [u8], b: [u8]) -> Option<str> {\n    let out = std.bytes.Bytes.new()\n    out.push_bytes(a)\n    out.push_bytes(b)\n    try {\n        Option.Some(out.to_str()?)\n    } catch {\n        std.Malformed { .. } => Option.None,\n    }\n}\n\npub fn invalid_utf8_len() -> u64 {\n    let out = std.bytes.Bytes.new()\n    out.push_byte(255u8)\n    out.len()\n}\n\npub fn main() -> u8 {\n    let a: [u8] = \"blood\"\n    let b: [u8] = \"set\"\n    if concat_bytes(a, b) == .Some(\"bloodset\") && invalid_utf8_len() == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"concat_bytes joins two slices into text\" {\n    let a: [u8] = \"hello\"\n    let b: [u8] = \" world\"\n    assert concat_bytes(a, b) == .Some(\"hello world\")\n    let empty: [u8] = \"\"\n    assert concat_bytes(empty, a) == .Some(\"hello\")\n    assert concat_bytes(a, empty) == .Some(\"hello\")\n    assert concat_bytes(empty, empty) == .Some(\"\")\n}\n\ntest \"invalid UTF-8 cannot become text\" {\n    let bad: [u8] = [255u8]\n    let good: [u8] = \"ok\"\n    assert concat_bytes(bad, good) is .None\n    assert invalid_utf8_len() == 1u64\n}\n"
+}

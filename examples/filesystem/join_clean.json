@@ -1,0 +1,13 @@
+{
+  "category": "filesystem",
+  "slug": "join_clean",
+  "title": "Join several path segments and normalize dots",
+  "difficulty": "beginner",
+  "tags": [
+    "filesystem",
+    "paths",
+    "normalize"
+  ],
+  "prompt": "Write `join_clean(base: str, parts: Vec<str>) -> str` that joins `base` with each segment using `std.path.join`, then normalizes dot segments with `std.path.normalize`. Test a normal join, parent segments that cancel, and an empty parts list.",
+  "body": "pub fn join_clean(base: str, parts: Vec<str>) -> str {\n    let p = \"${base}\"\n    for part in parts {\n        p = std.path.join(p, part)\n    }\n    std.path.normalize(p)\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"a\", \"b\"]\n    let joined = join_clean(\"root\", parts)\n    if joined == \"root/a/b\" { 0u8 } else { 1u8 }\n}\n\ntest \"join_clean joins segments and resolves parent dots\" {\n    let parts: Vec<str> = [\"src\", \"..\", \"lib\", \"util\"]\n    assert join_clean(\"proj\", parts) == \"proj/lib/util\"\n}\n\ntest \"join_clean resolves leading parent dots\" {\n    let parts: Vec<str> = [\"..\", \"shared\"]\n    assert join_clean(\"proj/sub\", parts) == \"proj/shared\"\n}\n\ntest \"join_clean with no parts normalizes the base\" {\n    let none: Vec<str> = []\n    assert join_clean(\"a/./b\", none) == \"a/b\"\n}\n"
+}

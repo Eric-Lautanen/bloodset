@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "rental_state",
+  "title": "Modeling a rental lifecycle with an enum",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "enums",
+    "match"
+  ],
+  "prompt": "Define `RentalState { Reserved, Active, Returned, Cancelled }`. Write `advance(s: RentalState) -> RentalState` that moves reserved to active and active to returned (returned and cancelled stay put), `can_cancel(s) -> bool` that is true only for reserved and active, and `late_fee(s, days_late) -> u64` that charges 5 per late day only after return. Call all functions from `main` and test each state.",
+  "body": "@derive(Copy, Eq)\npub enum RentalState {\n    Reserved,\n    Active,\n    Returned,\n    Cancelled,\n}\n\npub fn advance(s: RentalState) -> RentalState {\n    match s {\n        .Reserved => .Active,\n        .Active => .Returned,\n        .Returned => .Returned,\n        .Cancelled => .Cancelled,\n    }\n}\n\npub fn can_cancel(s: RentalState) -> bool {\n    s == .Reserved || s == .Active\n}\n\npub fn late_fee(s: RentalState, days_late: u64) -> u64 {\n    if s == .Returned {\n        days_late * 5u64\n    } else {\n        0u64\n    }\n}\n\npub fn main() -> u8 {\n    let state = advance(.Reserved)\n    if state == .Active && can_cancel(state) && late_fee(.Returned, 3u64) == 15u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"advance moves reserved to active to returned\" {\n    assert advance(.Reserved) == .Active\n    assert advance(.Active) == .Returned\n}\n\ntest \"terminal states stay in place\" {\n    assert advance(.Returned) == .Returned\n    assert advance(.Cancelled) == .Cancelled\n}\n\ntest \"only open rentals can be cancelled\" {\n    assert can_cancel(.Reserved)\n    assert can_cancel(.Active)\n    assert !can_cancel(.Returned)\n    assert !can_cancel(.Cancelled)\n}\n\ntest \"late fees charge only returned rentals\" {\n    assert late_fee(.Returned, 0u64) == 0u64\n    assert late_fee(.Returned, 4u64) == 20u64\n    assert late_fee(.Active, 4u64) == 0u64\n    assert late_fee(.Cancelled, 9u64) == 0u64\n}\n"
+}

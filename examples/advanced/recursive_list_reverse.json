@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "recursive_list_reverse",
+  "title": "Building and reversing a recursive enum list",
+  "difficulty": "advanced",
+  "tags": [
+    "advanced",
+    "recursive_enum",
+    "move"
+  ],
+  "prompt": "Define a recursive enum `List { Nil, Node(u64, List) }`. Write `build(xs: Vec<u64>, i: u64) -> List`, `from_vec(xs) -> List`, `collect(move l: List, mut out: Vec<u64>)` and `to_vec(move l: List) -> Vec<u64>` that walks the list by moving nodes out, plus `reversed(xs: Vec<u64>) -> List`. Call them from `main` and test ordering, empty lists and single elements.",
+  "body": "pub enum List {\n    Nil,\n    Node(u64, List),\n}\n\npriv fn build(xs: Vec<u64>, i: u64) -> List {\n    if i >= xs.len() {\n        return .Nil\n    }\n    .Node(xs[i], build(xs, i + 1u64))\n}\n\npub fn from_vec(xs: Vec<u64>) -> List {\n    build(xs, 0u64)\n}\n\npriv fn collect(move l: List, mut out: Vec<u64>) {\n    match move l {\n        .Nil => (),\n        .Node(v, rest) => {\n            out.push(v)\n            collect(move rest, mut out)\n        },\n    }\n}\n\npub fn to_vec(move l: List) -> Vec<u64> {\n    let out: Vec<u64> = []\n    collect(move l, mut out)\n    out\n}\n\npub fn reversed(xs: Vec<u64>) -> List {\n    let rev: Vec<u64> = []\n    let i = 0u64\n    while i < xs.len() {\n        rev.push(xs[xs.len() - 1u64 - i])\n        i += 1u64\n    }\n    build(rev, 0u64)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3]\n    if to_vec(from_vec(xs)) == [1, 2, 3] && to_vec(reversed(xs)) == [3, 2, 1] { 0u8 } else { 1u8 }\n}\n\ntest \"from_vec and to_vec preserve order\" {\n    let xs: Vec<u64> = [4, 8, 15, 16, 23, 42]\n    assert to_vec(from_vec(xs)) == [4, 8, 15, 16, 23, 42]\n}\n\ntest \"reversed walks the list backwards\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    assert to_vec(reversed(xs)) == [4, 3, 2, 1]\n    let one: Vec<u64> = [9]\n    assert to_vec(reversed(one)) == [9]\n}\n\ntest \"empty lists round-trip\" {\n    let none: Vec<u64> = []\n    assert to_vec(from_vec(none)) == []\n    assert to_vec(reversed(none)) == []\n    assert to_vec(List.Nil) == []\n}\n"
+}

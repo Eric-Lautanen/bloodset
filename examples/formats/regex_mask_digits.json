@@ -1,0 +1,14 @@
+{
+  "category": "formats",
+  "slug": "regex_mask_digits",
+  "title": "Mask digit runs with a regex",
+  "difficulty": "intermediate",
+  "tags": [
+    "formats",
+    "regex",
+    "redaction"
+  ],
+  "prompt": "Use the `regex` package to write `mask_digits(text: str) -> str` that replaces every run of ASCII digits with `***` while keeping all other text unchanged. Compile `[0-9]+` and rebuild the string from the match spans. Call it from `main` and test single numbers, several runs, text without digits and leading or trailing digits.",
+  "body": "pub fn mask_digits(text: str) -> str {\n    try {\n        let m = regex.Matcher.compile(\"[0-9]+\", regex.CompileOptions {})?\n        let out = \"\"\n        let at = 0u64\n        let spans = regex.find_all(m, text)\n        let i = 0u64\n        while i < spans.len() {\n            let span = spans.get(i)\n            std.text.push(mut out, text[at..span.lo])\n            std.text.push(mut out, \"***\")\n            at = span.hi\n            i += 1u64\n        }\n        std.text.push(mut out, text[at..text.len()])\n        out\n    } catch {\n        regex.Refused { .. } => text.clone(),\n    }\n}\n\npub fn main() -> u8 {\n    if mask_digits(\"order 42 cost 150\") == \"order *** cost ***\" { 0u8 } else { 1u8 }\n}\n\ntest \"mask_digits hides each digit run\" {\n    assert mask_digits(\"order 42\") == \"order ***\"\n    assert mask_digits(\"pin 1234 then 56\") == \"pin *** then ***\"\n}\n\ntest \"mask_digits keeps text without digits unchanged\" {\n    assert mask_digits(\"no numbers here\") == \"no numbers here\"\n    assert mask_digits(\"\") == \"\"\n}\n\ntest \"mask_digits handles digits at the edges and adjacent letters\" {\n    assert mask_digits(\"99 bottles\") == \"*** bottles\"\n    assert mask_digits(\"room 7b\") == \"room ***b\"\n    assert mask_digits(\"end 2024\") == \"end ***\"\n}\n",
+  "manifest": "deps: [Dep { name: \"regex\", source: .Blood }]"
+}

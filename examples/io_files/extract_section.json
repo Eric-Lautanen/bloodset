@@ -1,0 +1,13 @@
+{
+  "category": "io_files",
+  "slug": "extract_section",
+  "title": "Extract lines between marker lines",
+  "difficulty": "beginner",
+  "tags": [
+    "io_files",
+    "text",
+    "parsing"
+  ],
+  "prompt": "Write `extract_section(text: str, start: str, end: str) -> str` that returns the lines strictly between a start marker line and an end marker line, trimmed for matching, joined by newlines. Call it from `main` and test a normal section, a missing end marker, and text without markers.",
+  "body": "pub fn extract_section(text: str, start: str, end: str) -> str {\n    let out = \"\"\n    let sep = \"\"\n    let inside = false\n    for line in text.split(\"\\n\") {\n        let trimmed = line.trim()\n        if trimmed == start {\n            inside = true\n        } else if trimmed == end {\n            inside = false\n        } else if inside {\n            out = \"${out}${sep}${line}\"\n            sep = \"\\n\"\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let text = \"head\\nBEGIN\\nalpha\\nbeta\\nEND\\ntail\"\n    if extract_section(text, \"BEGIN\", \"END\") == \"alpha\\nbeta\" { 0u8 } else { 1u8 }\n}\n\ntest \"extract_section returns only the inner lines\" {\n    let doc = \"# Title\\n[users]\\nann\\nbob\\n[/users]\\nfooter\"\n    assert extract_section(doc, \"[users]\", \"[/users]\") == \"ann\\nbob\"\n}\n\ntest \"marker matching ignores surrounding spaces\" {\n    let doc = \"  START  \\nvalue\\n  STOP\"\n    assert extract_section(doc, \"START\", \"STOP\") == \"value\"\n}\n\ntest \"an unclosed section keeps reading to the end\" {\n    let doc = \"OPEN\\none\\ntwo\"\n    assert extract_section(doc, \"OPEN\", \"CLOSE\") == \"one\\ntwo\"\n}\n\ntest \"text without markers yields an empty section\" {\n    assert extract_section(\"plain\\nlines\", \"START\", \"END\") == \"\"\n    assert extract_section(\"\", \"START\", \"END\") == \"\"\n}\n"
+}

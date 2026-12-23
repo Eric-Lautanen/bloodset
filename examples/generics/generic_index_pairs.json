@@ -1,0 +1,13 @@
+{
+  "category": "generics",
+  "slug": "generic_index_pairs",
+  "title": "Pairing vector elements with their indexes",
+  "difficulty": "beginner",
+  "tags": [
+    "generics",
+    "vec",
+    "pairs"
+  ],
+  "prompt": "Write `index_pairs<T: std.Clone>(xs: Vec<T>) -> Vec<(u64, T)>` that returns each element together with its zero-based index, and `labels<T: std.Clone>(xs: Vec<T>) -> Vec<str>` that renders `index:element` strings using a closure passed to a private helper or direct formatting. Call both from `main` and test numbers, strings and an empty vector.",
+  "body": "pub fn index_pairs<T: std.Clone>(xs: Vec<T>) -> Vec<(u64, T)> {\n    let out: Vec<(u64, T)> = []\n    let i = 0u64\n    while i < xs.len() {\n        out.push((i, xs[i].clone()))\n        i += 1u64\n    }\n    out\n}\n\npub fn labels<T: std.Clone>(xs: Vec<T>, render: |u64, T| -> str) -> Vec<str> {\n    let out: Vec<str> = []\n    for pair in index_pairs(xs) {\n        out.push(render(pair.0, pair.1))\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let nums: Vec<u64> = [7u64, 8u64, 9u64]\n    let rendered = labels(nums, |i: u64, n: u64| -> str { \"${i}:${n}\" })\n    if rendered.len() == 3u64 && rendered[2] == \"2:9\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"index_pairs attaches zero-based indexes\" {\n    let nums: Vec<u64> = [5u64, 9u64]\n    let pairs = index_pairs(nums)\n    assert pairs.len() == 2u64\n    assert pairs[0].0 == 0u64 && pairs[0].1 == 5u64\n    assert pairs[1].0 == 1u64 && pairs[1].1 == 9u64\n}\n\ntest \"labels renders indexes and string elements\" {\n    let words: Vec<str> = [\"a\", \"b\"]\n    let rendered = labels(words, |i: u64, w: str| -> str { \"${i}=${w}\" })\n    assert rendered.len() == 2u64\n    assert rendered[0] == \"0=a\" && rendered[1] == \"1=b\"\n}\n\ntest \"empty input produces empty output\" {\n    let empty: Vec<u64> = []\n    assert index_pairs(empty).len() == 0u64\n    let none: Vec<u64> = []\n    let rendered = labels(none, |i: u64, n: u64| -> str { \"${i}:${n}\" })\n    assert rendered.len() == 0u64\n}\n"
+}

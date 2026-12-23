@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "parse_flag_bool",
+  "title": "Parsing boolean configuration flags with a custom failure",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "custom-errors",
+    "parsing"
+  ],
+  "prompt": "Define a failure `UnknownFlag { code: u64 }`. Write `parse_bool(text: str) -> bool fails { UnknownFlag }` that accepts `true`, `1`, `yes`, `false`, `0` and `no` (after trimming, case-sensitive) and fails with the trimmed length as `code` otherwise. Write `is_enabled(text: str) -> bool` that returns false for unknown flags. Call both from `main` and test every accepted spelling, unknown input and the failure payload.",
+  "body": "pub struct UnknownFlag {\n    pub code: u64,\n}\n\npub fn parse_bool(text: str) -> bool fails { UnknownFlag } {\n    let t = text.trim()\n    if t == \"true\" || t == \"1\" || t == \"yes\" {\n        true\n    } else if t == \"false\" || t == \"0\" || t == \"no\" {\n        false\n    } else {\n        fail UnknownFlag { code: t.len() }\n    }\n}\n\npub fn is_enabled(text: str) -> bool {\n    try {\n        parse_bool(text)?\n    } catch {\n        UnknownFlag { .. } => false,\n    }\n}\n\npub fn main() -> u8 {\n    let yes = try {\n        parse_bool(\" YES \")?\n    } catch {\n        UnknownFlag { .. } => false,\n    }\n    let no = try {\n        parse_bool(\"no\")?\n    } catch {\n        UnknownFlag { .. } => true,\n    }\n    if yes && !no && is_enabled(\"1\") && !is_enabled(\"maybe\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"parse_bool accepts truthy spellings\" {\n    assert parse_bool(\"true\")?\n    assert parse_bool(\"1\")?\n    assert parse_bool(\"yes\")?\n    assert parse_bool(\"  yes  \")?\n}\n\ntest \"parse_bool accepts falsy spellings\" {\n    assert !parse_bool(\"false\")?\n    assert !parse_bool(\"0\")?\n    assert !parse_bool(\"no\")?\n}\n\ntest \"unknown flags report their length\" {\n    let code = try {\n        parse_bool(\"maybe\")?\n        0u64\n    } catch {\n        UnknownFlag { code } => code,\n    }\n    assert code == 5u64\n    let spaced = try {\n        parse_bool(\" on \")?\n        0u64\n    } catch {\n        UnknownFlag { code } => code,\n    }\n    assert spaced == 2u64\n}\n\ntest \"is_enabled treats unknown flags as disabled\" {\n    assert is_enabled(\"yes\")\n    assert !is_enabled(\"no\")\n    assert !is_enabled(\"maybe\")\n    assert !is_enabled(\"\")\n}\n"
+}

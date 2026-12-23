@@ -1,0 +1,14 @@
+{
+  "category": "json",
+  "slug": "json_bool_field",
+  "title": "Read a boolean JSON field with Doc",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "doc",
+    "booleans"
+  ],
+  "prompt": "Write `field_bool(text: str, key: str) -> Option<bool>` using `std.json.Doc` that parses a JSON object and returns the boolean value stored under `key`, or `None` when the key is missing, the value is not a boolean, or the JSON is malformed. Call it from `main` and test true, false, missing keys, mistyped values and bad input.",
+  "body": "pub fn field_bool(text: str, key: str) -> Option<bool> {\n    try {\n        let doc = std.json.Doc.parse(text)?\n        let value = doc.root().get(key)?\n        value.as_bool()\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let a = field_bool(\"{\\\"enabled\\\":true,\\\"verbose\\\":false}\", \"enabled\")\n    let b = field_bool(\"{\\\"enabled\\\":true,\\\"verbose\\\":false}\", \"verbose\")\n    if a is .Some(true) && b is .Some(false) { 0u8 } else { 1u8 }\n}\n\ntest \"field_bool reads true and false values\" {\n    let doc = \"{\\\"debug\\\":true,\\\"quiet\\\":false}\"\n    assert field_bool(doc, \"debug\") is .Some(true)\n    assert field_bool(doc, \"quiet\") is .Some(false)\n}\n\ntest \"field_bool returns None for missing or mistyped fields\" {\n    let doc = \"{\\\"debug\\\":true,\\\"count\\\":3,\\\"name\\\":\\\"on\\\"}\"\n    assert field_bool(doc, \"missing\") is .None\n    assert field_bool(doc, \"count\") is .None\n    assert field_bool(doc, \"name\") is .None\n}\n\ntest \"field_bool returns None for malformed json\" {\n    assert field_bool(\"not json\", \"debug\") is .None\n    assert field_bool(\"\", \"debug\") is .None\n    assert field_bool(\"[1,2]\", \"debug\") is .None\n}\n",
+  "engine": "vm"
+}

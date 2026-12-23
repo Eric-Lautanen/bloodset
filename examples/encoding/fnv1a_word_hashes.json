@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "fnv1a_word_hashes",
+  "title": "Deduplicating words by FNV-1a hash",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "hash",
+    "sets"
+  ],
+  "prompt": "Write `hash_word(word: str) -> u64` using `std.hash.fnv1a(std.bytes.of_str(word))`, `hash_words(words: Vec<str>) -> Vec<u64>` and `distinct_hashes(words: Vec<str>) -> u64` counting unique hashes with a `Set<u64>`. Call all three from `main` and test stability, distinct words and repeated words.",
+  "body": "pub fn hash_word(word: str) -> u64 {\n    std.hash.fnv1a(std.bytes.of_str(word))\n}\n\npub fn hash_words(words: Vec<str>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for w in words {\n        out.push(hash_word(w))\n    }\n    out\n}\n\npub fn distinct_hashes(words: Vec<str>) -> u64 {\n    let seen: Set<u64> = Set.new()\n    for w in words {\n        let _ = seen.insert(hash_word(w))\n    }\n    seen.len()\n}\n\npub fn main() -> u8 {\n    let words: Vec<str> = [\"red\", \"blue\", \"red\"]\n    if hash_words(words).len() == 3u64 && distinct_hashes(words) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"the same word always hashes the same\" {\n    assert hash_word(\"blood\") == hash_word(\"blood\")\n    assert hash_word(\"\") == 0xcbf29ce484222325u64\n    assert hash_word(\"a\") == 0xaf63dc4c8601ec8cu64\n}\n\ntest \"different words hash differently\" {\n    assert hash_word(\"red\") != hash_word(\"blue\")\n    let words: Vec<str> = [\"one\", \"two\", \"three\"]\n    let hashes = hash_words(words)\n    assert hashes.len() == 3u64\n    assert hashes[0] != hashes[1] && hashes[1] != hashes[2]\n}\n\ntest \"distinct_hashes collapses repeats\" {\n    let none: Vec<str> = []\n    assert distinct_hashes(none) == 0u64\n    let words: Vec<str> = [\"a\", \"a\", \"a\"]\n    assert distinct_hashes(words) == 1u64\n    let more: Vec<str> = [\"a\", \"b\", \"a\", \"c\", \"b\"]\n    assert distinct_hashes(more) == 3u64\n}\n"
+}

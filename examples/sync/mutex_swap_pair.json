@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_swap_pair",
+  "title": "Swap two values inside a mutex",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "tuples"
+  ],
+  "prompt": "Write `swap_pair(m: Mutex<(u64, u64)>) -> (u64, u64)` that swaps the two fields under `m.with { mut p => ... }` and returns the new pair. Call it from `main` and test an unequal pair, equal values, and swapping twice under a lock that is free afterwards.",
+  "body": "pub fn swap_pair(m: Mutex<(u64, u64)>) -> (u64, u64) {\n    m.with { mut p => {\n        let tmp = p.0\n        p.0 = p.1\n        p.1 = tmp\n        p\n    } }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<(u64, u64)> = Mutex.new((1u64, 2u64))\n    let swapped = swap_pair(m)\n    let free = !m.is_locked()\n    let _ = Mutex.into_inner(move m)\n    if swapped.0 == 2u64 && swapped.1 == 1u64 && free { 0u8 } else { 1u8 }\n}\n\ntest \"swap_pair exchanges the two tuple fields\" {\n    let m: Mutex<(u64, u64)> = Mutex.new((3u64, 8u64))\n    let first = swap_pair(m)\n    assert first.0 == 8u64 && first.1 == 3u64\n    let second = swap_pair(m)\n    assert second.0 == 3u64 && second.1 == 8u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"equal values stay unchanged\" {\n    let m: Mutex<(u64, u64)> = Mutex.new((5u64, 5u64))\n    let out = swap_pair(m)\n    assert out.0 == 5u64 && out.1 == 5u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}

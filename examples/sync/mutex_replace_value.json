@@ -1,0 +1,13 @@
+{
+  "category": "sync",
+  "slug": "mutex_replace_value",
+  "title": "Replace a mutex value and return the old one",
+  "difficulty": "beginner",
+  "tags": [
+    "sync",
+    "mutex",
+    "replace"
+  ],
+  "prompt": "Write `replace_value(m: Mutex<u64>, next: u64) -> u64` that installs `next` inside `m.with { mut v => ... }` using `std.mem.replace` and returns the previous value. Call it from `main` and test several replacements, replacing with the same value, and the final stored value.",
+  "body": "pub fn replace_value(m: Mutex<u64>, next: u64) -> u64 {\n    m.with { mut v => std.mem.replace(mut v, next) }\n}\n\npub fn main() -> u8 {\n    let m: Mutex<u64> = Mutex.new(10u64)\n    let old = replace_value(m, 25u64)\n    let current = m.with { v => v }\n    let _ = Mutex.into_inner(move m)\n    if old == 10u64 && current == 25u64 { 0u8 } else { 1u8 }\n}\n\ntest \"replace_value returns each previous value\" {\n    let m: Mutex<u64> = Mutex.new(1u64)\n    assert replace_value(m, 2u64) == 1u64\n    assert replace_value(m, 3u64) == 2u64\n    assert m.with { v => v } == 3u64\n    let _ = Mutex.into_inner(move m)\n}\n\ntest \"replacing with the same value keeps it stable\" {\n    let m: Mutex<u64> = Mutex.new(7u64)\n    assert replace_value(m, 7u64) == 7u64\n    assert m.with { v => v } == 7u64\n    let _ = Mutex.into_inner(move m)\n}\n"
+}
