@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "buf_bracket_stack",
+  "title": "Match bracket pairs with a byte stack",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "parser"
+  ],
+  "prompt": "Using `std.buf.new<u8>()` as a stack, write `balanced(text)` that pushes opening `(`, `[`, `{` bytes, pops and matches closers, and returns whether the stack ends empty. Test nested and adjacent pairs, mismatched pairs, unclosed openers, extra closers, and text with other characters.",
+  "body": "priv fn closer_for(open: u8) -> u8 {\n    if open == '(' { ')' }\n    else if open == '[' { ']' }\n    else { '}' }\n}\n\npub fn balanced(text: str) -> bool {\n    let raw = std.bytes.of_str(text)\n    let bytes = raw.view_of()\n    let stack: buf<u8> = std.buf.new<u8>()\n    let i = 0u64\n    while i < bytes.len() {\n        let c = bytes[i]\n        if c == '(' || c == '[' || c == '{' {\n            stack.push(c)\n        } else if c == ')' || c == ']' || c == '}' {\n            if stack.len() == 0u64 {\n                return false\n            }\n            let open = stack.pop()\n            if closer_for(open) != c {\n                return false\n            }\n        }\n        i += 1u64\n    }\n    stack.len() == 0u64\n}\n\npub fn main() -> u8 {\n    if balanced(\"a(b[c]{d})\") && !balanced(\"(]\") && balanced(\"\") { 0u8 } else { 1u8 }\n}\n\ntest \"nested and adjacent pairs balance\" {\n    assert balanced(\"[]\")\n    assert balanced(\"{[()]}\")\n    assert balanced(\"one(2)[three]{four}\")\n    assert balanced(\"\")\n}\n\ntest \"mismatched and unclosed pairs fail\" {\n    assert !balanced(\"(]\")\n    assert !balanced(\"([)]\")\n    assert !balanced(\"(((\")\n    assert !balanced(\"(()\")\n}\n\ntest \"extra closing bracket fails\" {\n    assert !balanced(\")\")\n    assert !balanced(\"if (ready) }\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

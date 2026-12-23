@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "minimum_maximum_nan",
+  "title": "NaN-propagating minimum and maximum",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "nan"
+  ],
+  "prompt": "Write `safe_min(a, b)` using `std.f64.minimum` and `safe_max(a, b)` using `std.f64.maximum`. Test NaN on either side returns NaN, signed zero behavior (`minimum(+0.0, -0.0)` keeps `-0.0`, `maximum` keeps `+0.0`), and ordinary ordered values.",
+  "body": "pub fn safe_min(a: f64, b: f64) -> f64 {\n    std.f64.minimum(a, b)\n}\n\npub fn safe_max(a: f64, b: f64) -> f64 {\n    std.f64.maximum(a, b)\n}\n\npub fn main() -> u8 {\n    if safe_min(3.0, 5.0) == 3.0 && safe_max(3.0, 5.0) == 5.0 && std.f64.is_nan(safe_min(std.f64.NAN, 1.0)) { 0u8 } else { 1u8 }\n}\n\ntest \"ordinary min and max select ordered values\" {\n    assert safe_min(3.0, 5.0) == 3.0\n    assert safe_min(-1.0, -2.0) == -2.0\n    assert safe_max(3.0, 5.0) == 5.0\n    assert safe_max(-1.0, -2.0) == -1.0\n    assert safe_min(std.f64.INFINITY, 10.0) == 10.0\n    assert safe_max(std.f64.NEG_INFINITY, -10.0) == -10.0\n}\n\ntest \"NaN on either side propagates\" {\n    assert std.f64.is_nan(safe_min(std.f64.NAN, 1.0))\n    assert std.f64.is_nan(safe_min(1.0, std.f64.NAN))\n    assert std.f64.is_nan(safe_max(std.f64.NAN, 1.0))\n    assert std.f64.is_nan(safe_max(1.0, std.f64.NAN))\n}\n\ntest \"signed zero order matches IEEE minimumNumber rules\" {\n    let neg_zero: f64 = -0.0\n    let pos_zero: f64 = 0.0\n    let min_bits = std.f64.to_bits(safe_min(pos_zero, neg_zero))\n    let max_bits = std.f64.to_bits(safe_max(pos_zero, neg_zero))\n    assert min_bits == std.f64.to_bits(neg_zero)\n    assert max_bits == std.f64.to_bits(pos_zero)\n}\n"
+}

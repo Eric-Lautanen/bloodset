@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "xml_escape_roundtrip",
+  "title": "Escape XML text and attributes then decode",
+  "difficulty": "beginner",
+  "tags": [
+    "data_formats",
+    "xml",
+    "escaping"
+  ],
+  "prompt": "Using `pkg/xml`, write `escaped_text(text)` using `escape_text`, `escaped_attr(text)` using `escape_attr`, and `decoded(text)` using `xml.decode`. Test markup characters, quotes, tabs and newlines in attributes, control stripping, and round-trips through decoding.",
+  "body": "pub fn escaped_text(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    xml.escape_text(mut out, text)\n    out.to_str() ?? \"\"\n}\n\npub fn escaped_attr(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    xml.escape_attr(mut out, text)\n    out.to_str() ?? \"\"\n}\n\npub fn decoded(text: str) -> str {\n    xml.decode(std.bytes.of_str(text).view_of())\n}\n\npub fn main() -> u8 {\n    let raw = \"1 < 2 & 3 > 2\"\n    let escaped = escaped_text(raw)\n    let attr = escaped_attr(\"a\\\"b&c\")\n    if escaped.contains(\"&lt;\") && escaped.contains(\"&amp;\") && decoded(escaped) == raw && attr == \"a&quot;b&amp;c\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"text escaping protects markup and round-trips\" {\n    let raw = \"a & < > \\\" ' \\u{e9}\"\n    let out = escaped_text(raw)\n    assert out == \"a &amp; &lt; &gt; \\\" ' \\u{e9}\"\n    assert decoded(out) == raw\n}\n\ntest \"attribute escaping handles whitespace and quotes\" {\n    let raw = \"x\\ty\\nz\\r<&>\\\"'\"\n    let out = escaped_attr(raw)\n    assert out == \"x&#9;y&#10;z&#13;&lt;&amp;&gt;&quot;&apos;\"\n    assert decoded(out) == raw\n}\n\ntest \"control bytes are stripped from escaped output\" {\n    let out = escaped_text(\"a\\u{0}\\u{1}\\t&z\")\n    assert out == \"a\\t&amp;z\"\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"xml\", source: .Blood }]"
+}

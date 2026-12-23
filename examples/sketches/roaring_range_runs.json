@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "roaring_range_runs",
+  "title": "Roaring range edits and run containers",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "bitmap",
+    "pkg/bitmap",
+    "roaring",
+    "ranges"
+  ],
+  "prompt": "Using `pkg/bitmap`, write `range_summary()` over a `Roaring` range 100..10000 with inserted range 20000..30000, removed range 5000..6000, and flipped range 100..110. Optimize runs and return length, range cardinality for 4980..6020, and membership checks. Test edits, stats, and portable codec round-trip.",
+  "body": "pub fn range_summary() -> (u64, u64, bool) fails { bitmap.Error } {\n    let r = bitmap.Roaring.from_range(100u64, 10000u64)?\n    r.insert_range(20000u64, 30000u64)\n    r.remove_range(5000u64, 6000u64)\n    r.flip_range(100u64, 110u64)\n    let _ = r.run_optimize()\n    let cardinality = r.range_cardinality(4980u64, 6020u64)\n    let ok = r.contains_range(6000u64, 6100u64) && !r.contains(105u32) && r.contains(1000u32)\n    (r.len(), cardinality, ok)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, bool) = range_summary() ?? (0u64, 0u64, false)\n    if got.0 == 18890u64 && got.1 == 40u64 && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"range edits change length and membership\" {\n    let r = bitmap.Roaring.from_range(100u64, 10000u64)?\n    assert r.len() == 9900u64\n    r.insert_range(20000u64, 30000u64)\n    assert r.len() == 19900u64\n    r.remove_range(5000u64, 6000u64)\n    assert r.len() == 18900u64\n    r.flip_range(100u64, 110u64)\n    assert r.len() == 18890u64\n    assert !r.contains(105u32)\n    assert r.contains(110u32)\n    assert r.range_cardinality(4980u64, 6020u64) == 40u64\n}\n\ntest \"run optimization keeps membership\" {\n    let (len, cardinality, ok) = range_summary()?\n    assert len == 18890u64\n    assert cardinality == 40u64\n    assert ok\n    let r = bitmap.Roaring.from_range(0u64, 65536u64)?\n    assert r.len() == 65536u64\n    let _ = r.run_optimize()\n    assert r.stats().run_containers >= 1u64\n    assert r.contains_range(0u64, 65536u64)\n}\n\ntest \"portable codec round-trips edited ranges\" {\n    let r = bitmap.Roaring.from_range(100u64, 5000u64)?\n    r.insert_range(20000u64, 20500u64)\n    r.flip_range(150u64, 160u64)\n    let wire = r.encode_portable()\n    let decoded = bitmap.Roaring.decode_portable(wire.view_of())?\n    assert decoded == r\n    assert decoded.len() == r.len()\n    assert wire.len() == r.portable_size()\n}\n",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}

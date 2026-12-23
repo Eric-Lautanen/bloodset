@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "cuckoo_fingerprint_capacity",
+  "title": "Cuckoo filter with 12-bit fingerprints",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "cuckoo",
+    "fingerprint"
+  ],
+  "prompt": "Using `pkg/sketch`, write `cuckoo_stats(n)` that builds `Cuckoo.with_fingerprint(n, .Bits12, 55)`, inserts `0..n`, and returns capacity, length, load factor, and empty-before/full-after status. Test `.Bits12` configuration, capacity math, memory size, and surviving membership.",
+  "body": "pub fn cuckoo_stats(n: u64) -> (u64, u64, f64, bool) fails { sketch.Error } {\n    let c = sketch.Cuckoo.with_fingerprint(n, .Bits12, 55u64)?\n    let was_empty = c.is_empty()\n    let i = 0u64\n    while i < n {\n        c.insert_u64(i)?\n        i += 1u64\n    }\n    (c.capacity(), c.len(), c.load_factor(), was_empty && !c.is_empty())\n}\n\npub fn main() -> u8 {\n    let report: (u64, u64, f64, bool) = cuckoo_stats(20u64) ?? (0u64, 0u64, 0.0, false)\n    if report.0 >= 20u64 && report.1 == 20u64 && report.2 > 0.0 && report.3 { 0u8 } else { 1u8 }\n}\n\ntest \"Bits12 filter reports capacity and load factor\" {\n    let c = sketch.Cuckoo.with_fingerprint(64u64, .Bits12, 7u64)?\n    assert c.fingerprint_bits() is .Bits12\n    assert c.is_empty()\n    c.insert_u64(1u64)?\n    c.insert_u64(2u64)?\n    assert c.len() == 2u64\n    assert c.capacity() == c.bucket_count() * 4u64\n    assert c.capacity() >= 64u64\n    let expected = 2.0f64 / c.capacity().to_f64()\n    assert (c.load_factor() - expected).abs() < 1e-12\n    assert c.memory_bytes() > 0u64\n}\n\ntest \"inserted keys remain present after configuration checks\" {\n    let (capacity, len, load, changed) = cuckoo_stats(20u64)?\n    assert capacity >= 20u64\n    assert len == 20u64\n    assert load > 0.0 && load <= 1.0\n    assert changed\n    let c = sketch.Cuckoo.with_fingerprint(64u64, .Bits12, 55u64)?\n    c.insert_u64(123u64)?\n    assert c.contains_u64(123u64)\n    assert c.fingerprint_bits() is .Bits12\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

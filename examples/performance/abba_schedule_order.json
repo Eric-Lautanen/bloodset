@@ -1,0 +1,14 @@
+{
+  "category": "performance",
+  "slug": "abba_schedule_order",
+  "title": "Alternate commands with an ABBA schedule",
+  "difficulty": "beginner",
+  "tags": [
+    "performance",
+    "std.perf",
+    "abba",
+    "schedule"
+  ],
+  "prompt": "Write `round_order(r)` using `std.perf.abba_order` and `build_schedule(cmds, rounds)` using `std.perf.build_abba_schedule`. Test that even rounds run `(0,1)` and odd rounds `(1,0)`, a 3-command 4-round schedule follows 0,1,2 / 2,1,0 / 0,1,2 / 2,1,0, zero inputs return empty, and an oversized product returns empty without allocating.",
+  "body": "pub fn round_order(r: u64) -> (u64, u64) {\n    std.perf.stats.abba_order(r)\n}\n\npub fn build_schedule(cmds: u64, rounds: u64) -> Vec<std.perf.stats.AbbaSlot> {\n    std.perf.stats.build_abba_schedule(cmds, rounds)\n}\n\npub fn main() -> u8 {\n    let slots = build_schedule(3u64, 4u64)\n    if round_order(0u64) == (0u64, 1u64) && round_order(3u64) == (1u64, 0u64) && slots.len() == 12u64 && slots[0u64].index == 0u64 && slots[3u64].index == 2u64 && slots[11u64].index == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"abba order alternates and schedule is palindromic\" {\n    assert round_order(0u64) == (0u64, 1u64)\n    assert round_order(1u64) == (1u64, 0u64)\n    assert round_order(2u64) == (0u64, 1u64)\n    let slots = build_schedule(3u64, 4u64)\n    assert slots.len() == 12u64\n    let expected: Vec<u64> = [0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0]\n    let i = 0u64\n    while i < slots.len() {\n        assert slots[i].index == expected[i]\n        assert slots[i].round == i / 3u64\n        i += 1u64\n    }\n    assert slots[0u64].round == 0u64 && slots[11u64].round == 3u64\n}\n\ntest \"zero and oversized schedules are empty\" {\n    assert build_schedule(0u64, 4u64).len() == 0u64\n    assert build_schedule(3u64, 0u64).len() == 0u64\n    assert build_schedule(600_000u64, 2u64).len() == 0u64\n}\n"
+}

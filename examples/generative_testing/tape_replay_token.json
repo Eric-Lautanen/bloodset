@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "tape_replay_token",
+  "title": "Encode and decode bt1 replay tokens",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "std.tape",
+    "replay",
+    "tokens"
+  ],
+  "prompt": "Write `token_summary(name, seed, draws)` using `std.tape.replay_token` and `std.tape.decode_token`. Test exact token text, decoded suite name, seed and draw list, empty draws, a suite name containing underscores and dashes, and rejection of a token with the wrong prefix.",
+  "body": "pub fn token_summary(name: str, seed: u64, draws: Vec<u64>) -> (str, u64, Vec<u64>) fails { std.Malformed, std.Overflow } {\n    let token: str = std.tape.replay_token(name, seed, draws)\n    let decoded: std.tape.Replay = std.tape.decode_token(token)?\n    (decoded.suite, decoded.seed, decoded.draws)\n}\n\npub fn main() -> u8 {\n    let token: str = std.tape.replay_token(\"prop.suite\", 7u64, [1u64, 0u64])\n    let back = token_summary(\"prop.suite\", 7u64, [1u64, 0u64]) ?? (\"\", 0u64, Vec.new<u64>())\n    if token == \"bt1_10_prop.suite_7_1_0\"\n        && back.0 == \"prop.suite\"\n        && back.1 == 7u64\n        && back.2 == [1u64, 0u64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"token text matches the documented bt1 format\" {\n    let token = std.tape.replay_token(\"writer\", 7u64, [1u64, 0u64])\n    assert token == \"bt1_6_writer_7_1_0\"\n    let back = token_summary(\"writer\", 7u64, [1u64, 0u64])?\n    assert back.0 == \"writer\"\n    assert back.1 == 7u64\n    assert back.2 == [1u64, 0u64]\n}\n\ntest \"length prefix keeps separators inside the suite name\" {\n    let draws: Vec<u64> = [3u64, 0u64, std.u64.MAX]\n    let back = token_summary(\"crash_dst-v2_\", 9u64, draws)?\n    assert back.0 == \"crash_dst-v2_\"\n    assert back.1 == 9u64\n    assert back.2 == draws\n    let empty = token_summary(\"\", 4u64, Vec.new<u64>())?\n    assert empty.0 == \"\"\n    assert empty.1 == 4u64\n    assert empty.2.len() == 0u64\n}\n\ntest \"wrong prefix is refused\" {\n    let refused: bool = try {\n        let _ = std.tape.decode_token(\"bt9_6_writer_7\")?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n        std.Overflow {} => false,\n    }\n    assert refused\n}\n"
+}

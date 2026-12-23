@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "utf8_boundary_views",
+  "title": "Clip text at UTF-8 boundaries and check substrings",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "utf8",
+    "std.text",
+    "boundaries"
+  ],
+  "prompt": "Write `clipped_prefix(text, want_bytes)` using `std.text.floor_char_boundary` and `boundary_view(text, from, to)` using `std.text.get_view`. Test clipping inside 2-, 3-, and 4-byte scalars, valid boundary slices, and rejection when either edge splits a scalar or passes the end.",
+  "body": "pub fn clipped_prefix(text: str, want_bytes: u64) -> str {\n    let limit: u64 = if want_bytes < text.len { want_bytes } else { text.len }\n    let at: u64 = std.text.floor_char_boundary(text, limit)\n    text[0u64..at].clone()\n}\n\npub fn boundary_view(text: str, from: u64, to: u64) -> str {\n    match std.text.get_view(text, from, to) {\n        .Some(part) => std.text.concat(part, \"\"),\n        .None => \"bad\",\n    }\n}\n\npub fn main() -> u8 {\n    let text = \"aé€😀\"\n    if clipped_prefix(text, 2u64) == \"a\"\n        && clipped_prefix(text, 5u64) == \"aé\"\n        && clipped_prefix(text, 99u64) == text\n        && boundary_view(text, 1u64, 6u64) == \"é€\"\n        && boundary_view(text, 2u64, 6u64) == \"bad\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"clipped prefix stops at scalar boundaries\" {\n    let text = \"aé€😀\"\n    assert text.len == 10u64\n    assert clipped_prefix(text, 0u64) == \"\"\n    assert clipped_prefix(text, 1u64) == \"a\"\n    assert clipped_prefix(text, 2u64) == \"a\"\n    assert clipped_prefix(text, 3u64) == \"aé\"\n    assert clipped_prefix(text, 6u64) == \"aé€\"\n    assert clipped_prefix(text, 10u64) == text\n}\n\ntest \"boundary views accept whole scalars and reject split edges\" {\n    let text = \"aé€😀\"\n    assert boundary_view(text, 1u64, 3u64) == \"é\"\n    assert boundary_view(text, 3u64, 10u64) == \"€😀\"\n    assert boundary_view(text, 2u64, 3u64) == \"bad\"\n    assert boundary_view(text, 1u64, 5u64) == \"bad\"\n    assert boundary_view(text, 0u64, 11u64) == \"bad\"\n    assert std.text.char_count(text) == 4u64\n}\n"
+}

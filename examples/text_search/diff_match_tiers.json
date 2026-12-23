@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "diff_match_tiers",
+  "title": "Report edit match tiers and source spans",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "edit_match"
+  ],
+  "prompt": "Using `pkg/diff`, write `match_report(base, needle)` around `edit_matches` that returns the `MatchTier` name and the start offsets of all matched spans. Test repeated exact matches, CRLF source offsets, trailing-whitespace matches, and no match.",
+  "body": "pub fn match_report(base: str, needle: str) -> (str, Vec<u64>) {\n    let m = diff.edit_matches(base, needle)\n    let tier = match m.tier {\n        diff.MatchTier.Exact => \"exact\",\n        diff.MatchTier.Unicode => \"unicode\",\n        diff.MatchTier.Trailing => \"trailing\",\n        diff.MatchTier.None => \"none\",\n    }\n    let starts: Vec<u64> = []\n    for span in m.spans {\n        starts.push(span.start)\n    }\n    (tier, starts)\n}\n\npub fn main() -> u8 {\n    let (tier, starts) = match_report(\"a\\nb\\na\\n\", \"a\\n\")\n    if tier == \"exact\" && starts == [0u64, 4u64] { 0u8 } else { 1u8 }\n}\n\ntest \"repeated exact matches report every source offset\" {\n    let (tier, starts) = match_report(\"a\\nb\\na\\n\", \"a\\n\")\n    assert tier == \"exact\"\n    assert starts == [0u64, 4u64]\n}\n\ntest \"CRLF matches map back to source bytes\" {\n    let (tier, starts) = match_report(\"a\\r\\nb\\r\\nc\\r\\n\", \"b\\n\")\n    assert tier == \"exact\"\n    assert starts == [3u64]\n}\n\ntest \"trailing whitespace falls to line tier\" {\n    let (tier, starts) = match_report(\"a   \\nb\\t\\nc\\n\", \"a\\nb\\n\")\n    assert tier == \"trailing\"\n    assert starts == [0u64]\n}\n\ntest \"missing needle reports none with no spans\" {\n    let (tier, starts) = match_report(\"a\\nb\\n\", \"zzz\\n\")\n    assert tier == \"none\"\n    assert starts.len() == 0u64\n}\n",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

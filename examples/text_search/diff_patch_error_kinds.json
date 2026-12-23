@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "diff_patch_error_kinds",
+  "title": "Classify unified patch failures",
+  "difficulty": "advanced",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "errors"
+  ],
+  "prompt": "Using `pkg/diff`, write `patch_status(base, patch)` that applies a unified patch and maps the result or `PatchError` variant to `ok`, `not-a-patch`, `bad-hunk`, `mismatch`, or `multi-file`. Test valid input, garbage, truncated hunk, wrong base, and a two-file patch.",
+  "body": "pub fn patch_status(base: str, patch: str) -> str {\n    let result: Result<std.bytes.Bytes, diff.PatchError> = try {\n        Result.Ok(diff.apply_unified(base, patch)?)\n    } catch {\n        e => Result.Err(e)\n    }\n    match result {\n        .Ok(_) => \"ok\",\n        .Err(diff.PatchError.NotAPatch) => \"not-a-patch\",\n        .Err(diff.PatchError.BadHunk { at: _ }) => \"bad-hunk\",\n        .Err(diff.PatchError.Mismatch { at: _ }) => \"mismatch\",\n        .Err(diff.PatchError.MultiFile { at: _ }) => \"multi-file\",\n    }\n}\n\npub fn main() -> u8 {\n    let patch = diff.format_unified(\"a\\n\", \"b\\n\", \"old\", \"new\", 3u64)\n    let good = patch_status(\"a\\n\", patch.to_str() ?? \"\")\n    let bad = patch_status(\"a\\n\", \"hello\\n\")\n    if good == \"ok\" && bad == \"not-a-patch\" { 0u8 } else { 1u8 }\n}\n\ntest \"valid patch and garbage patch classify cleanly\" {\n    let patch = diff.format_unified(\"a\\n\", \"b\\n\", \"old\", \"new\", 3u64)\n    assert patch_status(\"a\\n\", patch.to_str() ?? \"\") == \"ok\"\n    assert patch_status(\"a\\n\", \"hello\\n\") == \"not-a-patch\"\n    assert patch_status(\"a\\n\", \"\") == \"not-a-patch\"\n}\n\ntest \"truncated hunk reports bad-hunk\" {\n    let bad_hunk = \"--- a/f\\n+++ b/f\\n@@ -1 +1 @@\\n\"\n    assert patch_status(\"a\\n\", bad_hunk) == \"bad-hunk\"\n}\n\ntest \"wrong base reports mismatch\" {\n    let patch = diff.format_unified(\"a\\n\", \"b\\n\", \"old\", \"new\", 3u64)\n    assert patch_status(\"x\\n\", patch.to_str() ?? \"\") == \"mismatch\"\n}\n\ntest \"second file header reports multi-file\" {\n    let two = \"--- a/f\\n+++ b/f\\n@@ -1 +1 @@\\n-a\\n+A\\n--- a/two\\n+++ b/two\\n@@ -1 +1 @@\\n-x\\n+X\\n\"\n    assert patch_status(\"a\\n\", two) == \"multi-file\"\n}\n",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

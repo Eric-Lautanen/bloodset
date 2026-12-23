@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "gzip_header_flags_checksum",
+  "title": "Decode gzip header flags and catch checksum damage",
+  "difficulty": "advanced",
+  "tags": [
+    "compression",
+    "gzip",
+    "vector"
+  ],
+  "prompt": "Using `std.compress.gzip`, write `flags_vector()` returning the gzip byte vector whose header sets FTEXT, FNAME and FHCRC, `decode_flags()` that decompresses it, and `flag_errors()` that reports whether a flipped CRC byte yields `ChecksumMismatch` and a truncated stream yields `Truncated`. Test the exact payload and error flags.",
+  "body": "priv fn flags_vector() -> Vec<u8> {\n    let raw: [u8; 69] = b\"\\x1f\\x8b\\x08\\x1e\\x00\\x00\\x00\\x00\\x00\\x03\\x04\\x00\\x01\\x02\\x03\\x04\\x66\\x6c\\x61\\x67\\x2e\\x74\\x78\\x74\\x00\\x62\\x75\\x69\\x6c\\x74\\x20\\x62\\x79\\x20\\x68\\x61\\x6e\\x64\\x00\\xe9\\xdd\\x4b\\xcb\\x49\\x4c\\x57\\x28\\x49\\x2d\\x2e\\x51\\x28\\x48\\xac\\xcc\\xc9\\x4f\\x4c\\xe1\\x02\\x00\\x32\\x25\\x66\\x01\\x12\\x00\\x00\\x00\"\n    let out: Vec<u8> = []\n    out.push_bytes(raw)\n    out\n}\n\npub fn decode_flags() -> str fails { std.compress.gzip.Error } {\n    let packed = flags_vector()\n    let plain = std.compress.gzip.decompress(packed.view_of(), 18u64)?\n    std.bytes.to_str(plain.view_of()) ?? \"invalid utf8\"\n}\n\npriv fn gzip_tag(packed: [u8], max_out: u64) -> str {\n    try {\n        let _ = std.compress.gzip.decompress(packed, max_out)?\n        \"ok\"\n    } catch {\n        std.compress.gzip.Error.BadMagic => \"bad_magic\",\n        std.compress.gzip.Error.Corrupt => \"corrupt\",\n        std.compress.gzip.Error.Truncated => \"truncated\",\n        std.compress.gzip.Error.ChecksumMismatch => \"checksum\",\n        std.compress.gzip.Error.OutputTooLarge => \"too_large\",\n    }\n}\n\npub fn flag_errors() -> (bool, bool) {\n    let bad = flags_vector()\n    let last = bad.len() - 1u64\n    bad[last] = bad[last] ^ 1u8\n    let checksum = gzip_tag(bad.view_of(), 64u64) == \"checksum\"\n    let short = flags_vector()\n    short.truncate(short.len() - 4u64)\n    let truncated = gzip_tag(short.view_of(), 64u64) == \"truncated\"\n    (checksum, truncated)\n}\n\npub fn main() -> u8 {\n    let text = decode_flags() ?? \"fail\"\n    let (checksum, truncated) = flag_errors()\n    if text == \"flag test payload\\n\" && checksum && truncated { 0u8 } else { 1u8 }\n}\n\ntest \"flagged gzip header yields its payload\" {\n    assert decode_flags()? == \"flag test payload\\n\"\n    let packed = flags_vector()\n    let refused: Result<Vec<u8>, std.compress.gzip.Error> = try {\n        .Ok(std.compress.gzip.decompress(packed.view_of(), 17u64)?)\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(std.compress.gzip.Error.OutputTooLarge)\n}\n\ntest \"corrupt checksum and truncation are distinct errors\" {\n    let (checksum, truncated) = flag_errors()\n    assert checksum\n    assert truncated\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

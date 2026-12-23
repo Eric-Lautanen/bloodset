@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "ffi_export_cstr_functions",
+  "title": "Export C ABI functions that accept C strings",
+  "difficulty": "advanced",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "export",
+    "cstr"
+  ],
+  "prompt": "Export `blood_cstr_byte_len(c)` returning `c.len()` and `blood_cstr_ends_with(c, suffix)` comparing UTF-8 text with `std.ffi.CStr.to_str` and `ends_with`, both with `@export` and manifest `ffi: Ffi {}`. Test static C strings for byte length, suffix matches, mismatches, empty suffix, and non-ASCII bytes.",
+  "body": "@export(\"blood_cstr_byte_len\")\npub fn blood_cstr_byte_len(c: std.ffi.CStr) -> u64 {\n    c.len()\n}\n\n@export(\"blood_cstr_ends_with\")\npub fn blood_cstr_ends_with(c: std.ffi.CStr, suffix: std.ffi.CStr) -> bool {\n    let text: str = c.to_str() ?? \"\"\n    let tail: str = suffix.to_str() ?? \"\"\n    text.ends_with(tail)\n}\n\npub fn main() -> u8 {\n    let name = std.ffi.cstr_static(\"report.csv\")\n    let ext = std.ffi.cstr_static(\".csv\")\n    if blood_cstr_byte_len(name) == 10u64\n        && blood_cstr_ends_with(name, ext)\n        && !blood_cstr_ends_with(name, std.ffi.cstr_static(\".json\")) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"exported C string length counts bytes\" {\n    assert blood_cstr_byte_len(std.ffi.cstr_static(\"\")) == 0u64\n    assert blood_cstr_byte_len(std.ffi.cstr_static(\"blood\")) == 5u64\n    assert blood_cstr_byte_len(std.ffi.cstr_static(\"λ€🔥\")) == 9u64\n}\n\ntest \"exported suffix check matches exact text endings\" {\n    let file = std.ffi.cstr_static(\"archive.tar.gz\")\n    assert blood_cstr_ends_with(file, std.ffi.cstr_static(\".gz\"))\n    assert blood_cstr_ends_with(file, std.ffi.cstr_static(\"\"))\n    assert !blood_cstr_ends_with(file, std.ffi.cstr_static(\".tar\"))\n    assert blood_cstr_ends_with(std.ffi.cstr_static(\"café\"), std.ffi.cstr_static(\"é\"))\n}\n",
+  "manifest": "ffi: Ffi { symbols: [\"blood_cstr_byte_len\", \"blood_cstr_ends_with\"] }",
+  "engine": "native"
+}

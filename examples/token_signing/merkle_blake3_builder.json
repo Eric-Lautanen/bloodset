@@ -1,0 +1,15 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_blake3_builder",
+  "title": "Build Merkle trees with Builder and mixed leaf inputs",
+  "difficulty": "intermediate",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "blake3"
+  ],
+  "prompt": "Using `pkg/merkle`, write `builder_tree()` that uses `Builder.with_capacity(.Blake3, 4)` and mixes `push_leaf` with a pre-hashed `push_leaf_hash`, then finishes the tree. Write `builder_matches_tree()`, `builder_state()`, and `empty_builder_root()`; test root parity with `Tree.from_strs`, builder length, empty trees, and reset behavior.",
+  "body": "pub fn builder_tree() -> merkle.Tree {\n    let b = merkle.Builder.with_capacity(.Blake3, 4u64)\n    b.push_leaf(\"alpha\")\n    let beta: [u8] = \"beta\"\n    let beta_hash = merkle.HashAlg.hash_leaf(.Blake3, beta)\n    b.push_leaf_hash(beta_hash)\n    b.push_leaf(\"gamma\")\n    b.finish()\n}\n\npub fn builder_matches_tree() -> bool {\n    let direct = merkle.Tree.from_strs(.Blake3, [\"alpha\", \"beta\", \"gamma\"])\n    let built = builder_tree()\n    built.alg() == .Blake3 && built.len() == 3u64 && built.root() == direct.root()\n}\n\npub fn builder_state() -> (bool, u64, bool) {\n    let b = merkle.Builder.with_capacity(.Blake3, 4u64)\n    let empty = b.is_empty()\n    let alg_ok = b.alg() == .Blake3\n    b.push_leaf(\"one\")\n    (empty, b.len(), alg_ok)\n}\n\npub fn empty_builder_root() -> str {\n    let b = merkle.Builder.new(.Blake3)\n    let tree = b.finish()\n    merkle.Digest.to_hex(tree.root())\n}\n\npub fn main() -> u8 {\n    let state = builder_state()\n    let empty_ok = empty_builder_root() == merkle.Digest.to_hex(merkle.HashAlg.empty_root(.Blake3))\n    if builder_matches_tree() && state == (true, 1u64, true) && empty_ok { 0u8 } else { 1u8 }\n}\n\ntest \"mixed push_leaf and push_leaf_hash matches direct tree\" {\n    assert builder_matches_tree()\n    assert builder_tree().head().tree_size == 3u64\n}\n\ntest \"builder tracks empty state and algorithm\" {\n    assert builder_state() == (true, 1u64, true)\n    assert merkle.Builder.with_capacity(.Blake3, 0u64).is_empty()\n    assert merkle.Builder.new(.Sha256).alg() == .Sha256\n}\n\ntest \"empty builder finishes to the algorithm empty root\" {\n    let empty = merkle.Builder.new(.Blake3).finish()\n    assert empty.is_empty()\n    assert empty.len() == 0u64\n    let actual = merkle.Digest.to_hex(empty.root())\n    let expected = merkle.Digest.to_hex(merkle.HashAlg.empty_root(.Blake3))\n    assert actual == expected\n    assert actual == empty_builder_root()\n}\n",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

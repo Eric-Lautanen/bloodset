@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "gzip_concat_members_into",
+  "title": "Append compressed gzip members into one buffer",
+  "difficulty": "advanced",
+  "tags": [
+    "compression",
+    "gzip",
+    "buffer"
+  ],
+  "prompt": "Using `std.compress.gzip`, write `append_members(first, second)` that reuses one `Vec<u8>` with two `compress_into` calls and returns the buffer plus both written byte counts. Add `unpack_joined(packed, max_out)` using `decompress`. Test that decoded output is the concatenation and that one buffer decodes both members.",
+  "body": "pub fn append_members(first: str, second: str) -> (Vec<u8>, u64, u64) {\n    let out: Vec<u8> = []\n    let a = std.bytes.of_str(first)\n    let n1 = std.compress.gzip.compress_into(a.view_of(), mut out)\n    let b = std.bytes.of_str(second)\n    let n2 = std.compress.gzip.compress_into(b.view_of(), mut out)\n    (out, n1, n2)\n}\n\npub fn unpack_joined(packed: [u8], max_out: u64) -> str fails { std.compress.gzip.Error } {\n    let plain = std.compress.gzip.decompress(packed, max_out)?\n    std.bytes.to_str(plain.view_of()) ?? \"invalid utf8\"\n}\n\npub fn main() -> u8 {\n    let (packed, n1, n2) = append_members(\"first\\n\", \"second\\n\")\n    let text = unpack_joined(packed.view_of(), 1024u64) ?? \"fail\"\n    if n1 + n2 == packed.len() && text == \"first\\nsecond\\n\" { 0u8 } else { 1u8 }\n}\n\ntest \"two appended members decode as one stream\" {\n    let (packed, n1, n2) = append_members(\"alpha\", \"beta\")\n    assert n1 > 0u64 && n2 > 0u64\n    assert n1 + n2 == packed.len()\n    assert unpack_joined(packed.view_of(), 1024u64)? == \"alphabeta\"\n}\n\ntest \"empty member still decodes cleanly\" {\n    let (packed, n1, n2) = append_members(\"\", \"tail\")\n    assert n1 == packed.len() - n2\n    assert unpack_joined(packed.view_of(), 1024u64)? == \"tail\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

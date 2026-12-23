@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_bfs_tree_paths",
+  "title": "BFS tree stores hop distances and reconstructed paths",
+  "difficulty": "beginner",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "pkg/graph",
+    "bfs"
+  ],
+  "prompt": "Using `pkg/graph`, write `hop_report()` that builds a six-node `DiGraph`, runs `bfs_tree` from node 0, and returns reached count, distance to node 4, and the path length to node 4. Test predecessor links, path reconstruction, and an unreachable isolated node.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn sample() -> graph.DiGraph<(), ()> fails { graph.Error } {\n    let g: graph.DiGraph<(), ()> = graph.DiGraph.with_capacity<(), ()>(6u64, 5u64)\n    let i = 0u64\n    while i < 6u64 {\n        let _ = g.add_node(())?\n        i += 1u64\n    }\n    let _ = g.add_edge(nid(0u64), nid(1u64), ())?\n    let _ = g.add_edge(nid(0u64), nid(2u64), ())?\n    let _ = g.add_edge(nid(1u64), nid(3u64), ())?\n    let _ = g.add_edge(nid(2u64), nid(3u64), ())?\n    let _ = g.add_edge(nid(3u64), nid(4u64), ())?\n    g\n}\n\npub fn hop_report() -> (u64, Option<u64>, u64) fails { graph.Error } {\n    let g = sample()?\n    let tree = g.bfs_tree(nid(0u64))?\n    let path = match tree.path_to(nid(4u64)) {\n        .Some(p) => p,\n        .None => [],\n    }\n    (tree.reached_count(), tree.distance(nid(4u64)), path.len())\n}\n\npub fn main() -> u8 {\n    let report: (u64, Option<u64>, u64) = hop_report() ?? (0u64, Option.None, 0u64)\n    if report.0 == 5u64 && report.1 == Option.Some(3u64) && report.2 == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"BFS tree records distances and predecessors\" {\n    let g = sample()?\n    let tree = g.bfs_tree(nid(0u64))?\n    assert tree.start() == nid(0u64)\n    assert tree.distance(nid(0u64)) == Option.Some(0u64)\n    assert tree.distance(nid(1u64)) == Option.Some(1u64)\n    assert tree.distance(nid(3u64)) == Option.Some(2u64)\n    assert tree.predecessor(nid(4u64)) == Option.Some(nid(3u64))\n    assert tree.is_reachable(nid(4u64))\n}\n\ntest \"BFS tree reconstructs a path and skips unreachable nodes\" {\n    let g = sample()?\n    let tree = g.bfs_tree(nid(0u64))?\n    let path = match tree.path_to(nid(4u64)) {\n        .Some(p) => p,\n        .None => [],\n    }\n    assert path.len() == 4u64\n    assert path[0u64] == nid(0u64)\n    assert path[3u64] == nid(4u64)\n    assert tree.reached_count() == 5u64\n    assert tree.distance(nid(5u64)) is .None\n    assert tree.path_to(nid(5u64)) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

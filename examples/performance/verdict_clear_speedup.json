@@ -1,0 +1,14 @@
+{
+  "category": "performance",
+  "slug": "verdict_clear_speedup",
+  "title": "Judge paired timings with analyze_ns",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "verdict",
+    "statistics"
+  ],
+  "prompt": "Write `verdict_code(candidate, baseline)` that calls `std.perf.stats.analyze_ns` with `VerdictConfig.default()` and returns `2` for `Faster`, `1` for `Slower`, and `0` otherwise. Write `faster_ratio(candidate, baseline)` returning the verdict ratio. Test a constant 20% speedup, a 20% regression, and equal series reporting `BelowThreshold`.",
+  "body": "pub fn verdict_code(candidate: [u64], baseline: [u64]) -> u8 {\n    let v = std.perf.stats.analyze_ns(candidate, baseline, std.perf.stats.VerdictConfig.default())\n    if v is std.perf.stats.PerfVerdict.Faster { .. } {\n        2u8\n    } else if v is std.perf.stats.PerfVerdict.Slower { .. } {\n        1u8\n    } else {\n        0u8\n    }\n}\n\npub fn faster_ratio(candidate: [u64], baseline: [u64]) -> f64 {\n    let v = std.perf.stats.analyze_ns(candidate, baseline, std.perf.stats.VerdictConfig.default())\n    v.ratio()\n}\n\npub fn main() -> u8 {\n    let cand: Vec<u64> = [1_000, 1_000, 1_000, 1_000, 1_000, 1_000]\n    let base: Vec<u64> = [1_200, 1_200, 1_200, 1_200, 1_200, 1_200]\n    if verdict_code(cand.view_of(), base.view_of()) == 2u8 && (faster_ratio(cand.view_of(), base.view_of()) - 1.2).abs() < 0.000_001 { 0u8 } else { 1u8 }\n}\n\ntest \"clear speedup is Faster with ratio near 1.2\" {\n    let cand: Vec<u64> = [1_000, 1_000, 1_000, 1_000, 1_000, 1_000]\n    let base: Vec<u64> = [1_200, 1_200, 1_200, 1_200, 1_200, 1_200]\n    let v = std.perf.stats.analyze_ns(cand.view_of(), base.view_of(), std.perf.stats.VerdictConfig.default())\n    assert v is std.perf.stats.PerfVerdict.Faster { .. }\n    assert (v.ratio() - 1.2).abs() < 0.000_001\n    assert verdict_code(cand.view_of(), base.view_of()) == 2u8\n}\n\ntest \"clear regression is Slower and equal series is BelowThreshold\" {\n    let cand: Vec<u64> = [1_250, 1_250, 1_250, 1_250, 1_250, 1_250]\n    let equal: Vec<u64> = [1_000, 1_000, 1_000, 1_000, 1_000, 1_000]\n    let slow = std.perf.stats.analyze_ns(cand.view_of(), equal.view_of(), std.perf.stats.VerdictConfig.default())\n    assert slow is std.perf.stats.PerfVerdict.Slower { .. }\n    assert (slow.ratio() - 0.8).abs() < 0.000_001\n    let flat = std.perf.stats.analyze_ns(equal.view_of(), equal.view_of(), std.perf.stats.VerdictConfig.default())\n    assert flat is std.perf.stats.PerfVerdict.Inconclusive { .. }\n    assert flat.reason() == Option.Some(std.perf.stats.InconclusiveReason.BelowThreshold)\n    assert verdict_code(equal.view_of(), equal.view_of()) == 0u8\n}\n"
+}

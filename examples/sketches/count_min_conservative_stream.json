@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "count_min_conservative_stream",
+  "title": "Conservative updates reduce Count-Min overestimation",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "count_min",
+    "conservative"
+  ],
+  "prompt": "Using `pkg/sketch`, write `skewed_errors()` that feeds the same skewed stream into standard `add_u64` and `add_conservative_u64` Count-Min sketches with 64 columns and 4 rows. Return `(total, standard_estimate, conservative_estimate, true_count)`. Test totals, non-underestimation, and conservative estimate no larger than standard.",
+  "body": "pub fn skewed_errors() -> (u64, u64, u64, u64) fails { sketch.Error } {\n    let std_cm = sketch.CountMin.with_dimensions(64u64, 4u64, 21u64)?\n    let cu_cm = sketch.CountMin.with_dimensions(64u64, 4u64, 21u64)?\n    let i = 0u64\n    while i < 500u64 {\n        std_cm.add_u64(7u64, 1u64)\n        cu_cm.add_conservative_u64(7u64, 1u64)\n        i += 1u64\n    }\n    let k = 100u64\n    while k < 140u64 {\n        let j = 0u64\n        while j < 20u64 {\n            std_cm.add_u64(k, 1u64)\n            cu_cm.add_conservative_u64(k, 1u64)\n            j += 1u64\n        }\n        k += 1u64\n    }\n    (std_cm.total_count(), std_cm.estimate_u64(7u64), cu_cm.estimate_u64(7u64), 500u64)\n}\n\npub fn main() -> u8 {\n    let report: (u64, u64, u64, u64) = skewed_errors() ?? (0u64, 0u64, 0u64, 0u64)\n    if report.0 == 1300u64 && report.1 >= report.3 && report.2 >= report.3 && report.2 <= report.1 { 0u8 } else { 1u8 }\n}\n\ntest \"conservative updates never underestimate the heavy key\" {\n    let (total, std_est, cu_est, truth) = skewed_errors()?\n    assert total == 1300u64\n    assert std_est >= truth\n    assert cu_est >= truth\n    assert cu_est <= std_est\n}\n\ntest \"dimensions and total count match the stream\" {\n    let cm = sketch.CountMin.with_dimensions(32u64, 3u64, 8u64)?\n    assert cm.width() == 32u64\n    assert cm.depth() == 3u64\n    assert cm.is_empty()\n    cm.add_bytes(\"alpha\", 4u64)\n    cm.add_bytes(\"beta\", 6u64)\n    assert cm.total_count() == 10u64\n    assert cm.estimate_bytes(\"alpha\") >= 4u64\n    assert cm.estimate_bytes(\"beta\") >= 6u64\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

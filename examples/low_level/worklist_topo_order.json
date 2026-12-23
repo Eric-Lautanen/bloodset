@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "worklist_topo_order",
+  "title": "Topological ordering with std.Worklist",
+  "difficulty": "advanced",
+  "tags": [
+    "low_level",
+    "std.Worklist",
+    "toposort"
+  ],
+  "prompt": "Using `std.Worklist`, write `topo_order(adj)` that computes indegrees for an adjacency list, pushes zero-indegree nodes, and repeatedly pops a node, decrements its neighbors, and pushes newly ready nodes. Test a DAG order, disconnected components, and a cycle that leaves nodes unprocessed.",
+  "body": "pub fn topo_order(adj: Vec<Vec<u64>>) -> Vec<u64> {\n    let n = adj.len()\n    let indegree: Vec<u64> = Vec.filled<u64>(n, 0u64)\n    let u = 0u64\n    while u < n {\n        let edges = adj[u].view_of()\n        let j = 0u64\n        while j < edges.len() {\n            let v = edges[j]\n            indegree[v] += 1u64\n            j += 1u64\n        }\n        u += 1u64\n    }\n    let w: std.Worklist = std.Worklist.new()\n    let i = 0u64\n    while i < n {\n        if indegree[i] == 0u64 {\n            let _ = w.push(i)\n        }\n        i += 1u64\n    }\n    let order: Vec<u64> = []\n    loop {\n        let next = w.pop()\n        if next is Option.Some(node) {\n            order.push(node)\n            let edges = adj[node].view_of()\n            let k = 0u64\n            while k < edges.len() {\n                let v = edges[k]\n                indegree[v] -= 1u64\n                if indegree[v] == 0u64 {\n                    let _ = w.push(v)\n                }\n                k += 1u64\n            }\n        } else {\n            break\n        }\n    }\n    order\n}\n\npub fn main() -> u8 {\n    let adj: Vec<Vec<u64>> = []\n    let a0: Vec<u64> = [1u64, 2u64]\n    let a1: Vec<u64> = [3u64]\n    let a2: Vec<u64> = [3u64]\n    let a3: Vec<u64> = []\n    adj.push(a0)\n    adj.push(a1)\n    adj.push(a2)\n    adj.push(a3)\n    let order = topo_order(adj)\n    if order.len() == 4u64 && order[0u64] == 0u64 && order[3u64] == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"DAG order respects dependencies\" {\n    let adj: Vec<Vec<u64>> = []\n    let a0: Vec<u64> = [1u64, 2u64]\n    let a1: Vec<u64> = [3u64]\n    let a2: Vec<u64> = [3u64]\n    let a3: Vec<u64> = []\n    adj.push(a0)\n    adj.push(a1)\n    adj.push(a2)\n    adj.push(a3)\n    let order = topo_order(adj)\n    assert order.len() == 4u64\n    assert order[0u64] == 0u64\n    assert order[1u64] == 1u64 && order[2u64] == 2u64\n    assert order[3u64] == 3u64\n}\n\ntest \"disconnected components each appear\" {\n    let adj: Vec<Vec<u64>> = []\n    let a0: Vec<u64> = [1u64]\n    let a1: Vec<u64> = []\n    let a2: Vec<u64> = []\n    adj.push(a0)\n    adj.push(a1)\n    adj.push(a2)\n    let order = topo_order(adj)\n    assert order.len() == 3u64\n    assert order[0u64] == 0u64\n    assert order[1u64] == 2u64\n    assert order[2u64] == 1u64\n}\n\ntest \"cycle leaves all nodes unprocessed\" {\n    let adj: Vec<Vec<u64>> = []\n    let a0: Vec<u64> = [1u64]\n    let a1: Vec<u64> = [0u64]\n    adj.push(a0)\n    adj.push(a1)\n    assert topo_order(adj).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

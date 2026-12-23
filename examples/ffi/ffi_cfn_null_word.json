@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "ffi_cfn_null_word",
+  "title": "Hold a null C function pointer in one sealed word",
+  "difficulty": "beginner",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "cfn",
+    "function_pointer"
+  ],
+  "prompt": "Write `cfn_null_summary()` using `std.ffi.CFn.null`, `CFn.raw`, `CFn.is_null`, `std.mem.size_of`, and `align_of`. Test that null function pointers report raw zero for two signature types, that `is_null` is true, and that the wrapper is one aligned 8-byte word.",
+  "body": "pub fn cfn_null_summary() -> (u64, bool, u64, u64) {\n    let empty: std.ffi.CFn<fn(i64) -> i64> = std.ffi.CFn.null<fn(i64) -> i64>()\n    (\n        empty.raw(),\n        empty.is_null(),\n        std.mem.size_of<std.ffi.CFn<fn(i64) -> i64>>(),\n        std.mem.align_of<std.ffi.CFn<fn(i64) -> i64>>(),\n    )\n}\n\npub fn main() -> u8 {\n    let got = cfn_null_summary()\n    if got == (0u64, true, 8u64, 8u64) { 0u8 } else { 1u8 }\n}\n\ntest \"null CFn has zero raw address and reports null\" {\n    let empty: std.ffi.CFn<fn(i64) -> i64> = std.ffi.CFn.null<fn(i64) -> i64>()\n    assert empty.is_null()\n    assert empty.raw() == 0u64\n    let byte_cb: std.ffi.CFn<fn(u8) -> u8> = std.ffi.CFn.null<fn(u8) -> u8>()\n    assert byte_cb.is_null()\n    assert byte_cb.raw() == 0u64\n}\n\ntest \"CFn wrapper is one aligned word\" {\n    let got = cfn_null_summary()\n    assert got.0 == 0u64\n    assert got.1\n    assert got.2 == 8u64\n    assert got.3 == 8u64\n}\n"
+}

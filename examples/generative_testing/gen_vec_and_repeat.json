@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "gen_vec_and_repeat",
+  "title": "Draw collections with Gen.vec and Gen.repeat",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "std.gen",
+    "vec",
+    "repeat"
+  ],
+  "prompt": "Write `draw_vec()` using `std.Gen.vec` and `draw_indices()` using `std.Gen.repeat` with a replaying tape. Test that the drawn vector follows the recorded length and elements, that `repeat` visits indices from zero to the drawn count, and that replaying the same tape produces the same results.",
+  "body": "pub fn draw_vec() -> Vec<u8> {\n    let h = std.gen.open(std.gen.State { tape: std.Tape.replaying([2u64, 10u64, 20u64]), events: [] })\n    let out: Vec<u8> = []\n    provide { std.Gen.Memory(h) } {\n        out = std.Gen.vec(3u64, || -> u8 { std.Gen.any<u8>() })\n    }\n    let _ = std.gen.close(move h)\n    out\n}\n\npub fn draw_indices() -> Vec<u64> {\n    let h = std.gen.open(std.gen.State { tape: std.Tape.replaying([3u64, 1u64, 0u64, 1u64]), events: [] })\n    let seen: Vec<u64> = []\n    provide { std.Gen.Memory(h) } {\n        std.Gen.repeat(4u64, |i: u64| -> () {\n            seen.push(i)\n            let _ = std.Gen.bool()\n        })\n    }\n    let _ = std.gen.close(move h)\n    seen\n}\n\npub fn main() -> u8 {\n    let out = draw_vec()\n    let seen = draw_indices()\n    if out == [10u8, 20u8] && seen == [0u64, 1u64, 2u64] && draw_vec() == out {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"vec follows the recorded length and element draws\" {\n    let out = draw_vec()\n    assert out.len() == 2u64\n    assert out[0] == 10u8 && out[1] == 20u8\n}\n\ntest \"repeat visits zero through count minus one\" {\n    let seen = draw_indices()\n    assert seen.len() == 3u64\n    assert seen[0] == 0u64 && seen[1] == 1u64 && seen[2] == 2u64\n    assert draw_indices() == seen\n}\n"
+}

@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "u256_saturating_carry",
+  "title": "Saturating and multi-word carry arithmetic on U256",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "uint",
+    "pkg/uint",
+    "u256",
+    "overflow"
+  ],
+  "prompt": "Using `pkg/uint`, write `saturation_checks()` for `U256.MAX` that tests `saturating_add`, `saturating_mul`, `carrying_add`, and `borrowing_sub`. Test wrap flags, `abs_diff`, `div_rem_u64`, and `div_ceil` on 1000 divided by 7 and 30.",
+  "body": "pub fn saturation_checks() -> (bool, bool, bool, bool) {\n    let max = uint.U256.MAX\n    let one = uint.U256.one()\n    let two = uint.U256.from_u64(2u64)\n    let zero = uint.U256.zero()\n    let sat_add = uint.U256.saturating_add(max, one) == max\n    let sat_mul = uint.U256.saturating_mul(max, two) == max\n    let (sum, carry) = uint.U256.carrying_add(max, one, false)\n    let wrap_ok = carry && sum.is_zero()\n    let (borrowed, borrow) = uint.U256.borrowing_sub(zero, one, false)\n    let borrow_ok = borrow && borrowed == max\n    (sat_add, sat_mul, wrap_ok, borrow_ok)\n}\n\npub fn main() -> u8 {\n    let checks: (bool, bool, bool, bool) = saturation_checks()\n    if checks.0 && checks.1 && checks.2 && checks.3 { 0u8 } else { 1u8 }\n}\n\ntest \"saturating arithmetic clamps and carry wraps\" {\n    let (sat_add, sat_mul, wrap_ok, borrow_ok) = saturation_checks()\n    assert sat_add\n    assert sat_mul\n    assert wrap_ok\n    assert borrow_ok\n    let max = uint.U256.MAX\n    assert uint.U256.saturating_sub(uint.U256.zero(), uint.U256.one()).is_zero()\n    assert uint.U256.saturating_add(max, uint.U256.one()) == max\n    assert uint.U256.abs_diff(uint.U256.from_u64(3u64), uint.U256.from_u64(10u64)) == uint.U256.from_u64(7u64)\n}\n\ntest \"division helpers return quotient and remainder\" {\n    let x = uint.U256.from_u64(1000u64)\n    let (q, r) = x.div_rem_u64(7u64)?\n    assert q.to_u64_checked()? == 142u64\n    assert r == 6u64\n    let ceil = x.div_ceil(uint.U256.from_u64(30u64))?\n    assert ceil.to_u64_checked()? == 34u64\n    let (q2, r2) = x.div_rem(uint.U256.from_u64(30u64))?\n    assert q2.to_u64_checked()? == 33u64\n    assert r2.to_u64_checked()? == 10u64\n    let bad_div = try { x.div_rem_u64(0u64)? }\n    assert bad_div is .Err\n}\n",
+  "manifest": "deps: [Dep { name: \"uint\", source: .Blood }]"
+}

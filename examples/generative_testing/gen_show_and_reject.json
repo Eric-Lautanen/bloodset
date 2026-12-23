@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "gen_show_and_reject",
+  "title": "Record witness notes and run callbacks with Gen.from",
+  "difficulty": "advanced",
+  "tags": [
+    "generative_testing",
+    "std.gen",
+    "tracing",
+    "reject"
+  ],
+  "prompt": "Write `trace_and_reject()` using `std.Gen.show` before and after enabling tape tracing with `set_tracing`, plus `std.Gen.reject` and `std.Gen.is_rejected`. Also write `from_reject()` using `std.Gen.from` to draw a value and mark rejection inside the callback. Test suppressed notes, recorded name/value, and rejection flags.",
+  "body": "pub fn trace_and_reject() -> (u64, str, str, bool) {\n    let h = std.gen.open(std.gen.State { tape: std.tape.fresh(3u64), events: [] })\n    let before_notes: u64 = 0u64\n    let note_name: str = \"\"\n    let note_value: str = \"\"\n    let rejected: bool = false\n    provide { std.Gen.Memory(h) } {\n        std.Gen.show(\"hidden\", 1u64)\n        let (t, tok): (std.Tape, u64) = std.Gen.take_tape()\n        before_notes = t.notes.len()\n        t.set_tracing(true)\n        std.Gen.put_tape(move t, tok)\n        std.Gen.show(\"answer\", 42u64)\n        std.Gen.reject()\n        rejected = std.Gen.is_rejected()\n        let (t2, tok2): (std.Tape, u64) = std.Gen.take_tape()\n        note_name = t2.notes[0].name.clone()\n        note_value = t2.notes[0].value.clone()\n        std.Gen.put_tape(move t2, tok2)\n    }\n    let _ = std.gen.close(move h)\n    (before_notes, note_name, note_value, rejected)\n}\n\npub fn from_reject() -> (u64, bool) {\n    let h = std.gen.open(std.gen.State { tape: std.tape.fresh(2u64), events: [] })\n    let picked: u64 = 0u64\n    let rejected: bool = false\n    provide { std.Gen.Memory(h) } {\n        picked = std.Gen.from(|mut t: std.Tape| -> u64 {\n            let x: u64 = t.pick(5u64)\n            t.reject()\n            x\n        })\n        rejected = std.Gen.is_rejected()\n    }\n    let _ = std.gen.close(move h)\n    (picked, rejected)\n}\n\npub fn main() -> u8 {\n    let traced = trace_and_reject()\n    let callback = from_reject()\n    if traced == (0u64, \"answer\", \"42\", true) && callback.0 < 5u64 && callback.1 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"show is silent before tracing and records notes after\" {\n    let (before, name, value, rejected) = trace_and_reject()\n    assert before == 0u64\n    assert name == \"answer\"\n    assert value == \"42\"\n    assert rejected\n}\n\ntest \"Gen.from keeps a reject set inside the callback\" {\n    let (picked, rejected) = from_reject()\n    assert picked < 5u64\n    assert rejected\n    let again = from_reject()\n    assert again.0 == picked && again.1\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_anchored_probe",
+  "title": "Probe exact anchors without ranking lines",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "anchors"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `anchor_hits(needle, line)` around `exact_at` and `anchored` that returns the first exact offset and whether prefix, suffix, and whole anchors match. Test offsets, smart-case folding, boundary exclusivity, and missing needles.",
+  "body": "pub fn anchor_hits(needle: str, line: str) -> (Option<u64>, bool, bool, bool) {\n    let at = fuzzy.exact_at(needle, line, fuzzy.CaseMode.Smart)\n    let prefix = fuzzy.anchored(needle, line, fuzzy.CaseMode.Smart, fuzzy.Anchor.Prefix) is .Some(_)\n    let suffix = fuzzy.anchored(needle, line, fuzzy.CaseMode.Smart, fuzzy.Anchor.Suffix) is .Some(_)\n    let whole = fuzzy.anchored(needle, line, fuzzy.CaseMode.Smart, fuzzy.Anchor.Whole) is .Some(_)\n    (at, prefix, suffix, whole)\n}\n\npub fn main() -> u8 {\n    let (at, prefix, suffix, whole) = anchor_hits(\"api\", \"api/v1\")\n    if at == Option.Some(0u64) && prefix && !suffix && !whole { 0u8 } else { 1u8 }\n}\n\ntest \"exact_at returns the earliest matching offset\" {\n    assert fuzzy.exact_at(\"api\", \"my-api-api\", fuzzy.CaseMode.Smart) == Option.Some(3u64)\n    assert fuzzy.exact_at(\"API\", \"my-api\", fuzzy.CaseMode.Sensitive) is .None\n    assert fuzzy.exact_at(\"API\", \"my-api\", fuzzy.CaseMode.Insensitive) == Option.Some(3u64)\n}\n\ntest \"prefix, suffix, and whole anchors agree with the line shape\" {\n    assert anchor_hits(\"api\", \"api/v1\") == (Option.Some(0u64), true, false, false)\n    assert anchor_hits(\"api\", \"v1/api\") == (Option.Some(3u64), false, true, false)\n    assert anchor_hits(\"api\", \"api\") == (Option.Some(0u64), true, true, true)\n}\n\ntest \"missing needle yields no offset and no anchors\" {\n    assert anchor_hits(\"zzz\", \"api/v1\") == (Option.None, false, false, false)\n    assert fuzzy.exact_at(\"api\", \"\", fuzzy.CaseMode.Smart) is .None\n    assert fuzzy.anchored(\"\", \"api\", fuzzy.CaseMode.Smart, fuzzy.Anchor.Prefix) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

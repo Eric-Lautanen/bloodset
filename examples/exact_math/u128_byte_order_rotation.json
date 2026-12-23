@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "u128_byte_order_rotation",
+  "title": "Byte order, rotation, and bits on U128",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "uint",
+    "pkg/uint",
+    "u128",
+    "bytes"
+  ],
+  "prompt": "Using `pkg/uint`, write `byte_report()` for a `U128.from_halves` value: return popcount, bit length, and whether big- and little-endian round trips match with expected boundary bytes. Test byte order, half swap via rotation, set/clear bit, and popcount parity with two 64-bit halves.",
+  "body": "pub fn byte_report() -> (u64, u64, bool) {\n    let hi = 0x0123456789ABCDEFu64\n    let lo = 0x0011223344556677u64\n    let x = uint.U128.from_halves(hi, lo)\n    let be = uint.U128.to_be_bytes(x)\n    let le = uint.U128.to_le_bytes(x)\n    let from_be = uint.U128.from_be_bytes(be)\n    let from_le = uint.U128.from_le_bytes(le)\n    let roundtrip = from_be == x && from_le == x && be[0u64] == 0x01u8 && be[15u64] == 0x77u8 && le[0u64] == 0x77u8 && le[15u64] == 0x01u8\n    (uint.U128.popcount(x), uint.U128.bit_len(x), roundtrip)\n}\n\npub fn main() -> u8 {\n    let report: (u64, u64, bool) = byte_report()\n    if report.0 >= 16u64 && report.1 == 121u64 && report.2 { 0u8 } else { 1u8 }\n}\n\ntest \"big and little endian bytes round-trip\" {\n    let hi = 0x0123456789ABCDEFu64\n    let lo = 0x0011223344556677u64\n    let x = uint.U128.from_halves(hi, lo)\n    let be = uint.U128.to_be_bytes(x)\n    let le = uint.U128.to_le_bytes(x)\n    assert be[0u64] == 0x01u8\n    assert be[7u64] == 0xEFu8\n    assert be[8u64] == 0x00u8\n    assert be[15u64] == 0x77u8\n    assert le[0u64] == 0x77u8\n    assert le[15u64] == 0x01u8\n    assert uint.U128.from_be_bytes(be) == x\n    assert uint.U128.from_le_bytes(le) == x\n}\n\ntest \"bit counts and rotations agree across halves\" {\n    let hi = 0x0123456789ABCDEFu64\n    let lo = 0x0011223344556677u64\n    let x = uint.U128.from_halves(hi, lo)\n    let expected_pop = std.u64.popcount(hi) + std.u64.popcount(lo)\n    assert uint.U128.popcount(x) == expected_pop\n    assert uint.U128.bit_len(x) == 121u64\n    assert uint.U128.leading_zeros(x) == 7u64\n    assert x.rotate_left(64u64) == uint.U128.from_halves(lo, hi)\n    assert x.rotate_right(64u64) == uint.U128.from_halves(lo, hi)\n    assert x.rotate_left(128u64) == x\n}\n\ntest \"set and clear bit change bit length predictably\" {\n    let base = uint.U128.from_u64(1u64)\n    let high = base.set_bit(127u64)\n    assert high.bit_len() == 128u64\n    assert uint.U128.bit(high, 127u64)\n    let cleared = high.clear_bit(127u64)\n    assert cleared.bit_len() == 1u64\n    assert cleared == base\n}\n",
+  "manifest": "deps: [Dep { name: \"uint\", source: .Blood }]"
+}

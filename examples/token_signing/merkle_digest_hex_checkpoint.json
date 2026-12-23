@@ -1,0 +1,15 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_digest_hex_checkpoint",
+  "title": "Parse Merkle root hex digests and check checkpoint size",
+  "difficulty": "intermediate",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "digest"
+  ],
+  "prompt": "Using `pkg/merkle`, write `parse_digest_hex(hex)`, `checkpoint_root(leaves)`, and `checkpoint_matches(leaves, hex)` using `Digest.from_hex`, `Digest.from_bytes`, and `Tree.head`. Test uppercase hex normalization, invalid hex and byte length errors, and checkpoint root/size matching.",
+  "body": "pub fn parse_digest_hex(hex: str) -> Option<merkle.Digest> {\n    let outcome: Result<merkle.Digest, merkle.Error> = try {\n        Result.Ok(merkle.Digest.from_hex(hex)?)\n    } catch {\n        e => Result.Err(e)\n    }\n    match outcome {\n        .Ok(d) => Option.Some(d),\n        .Err(_) => Option.None,\n    }\n}\n\npub fn checkpoint_root(leaves: [str]) -> str {\n    let tree = merkle.Tree.from_strs(.Sha256, leaves)\n    merkle.Digest.to_hex(tree.head().root)\n}\n\npub fn checkpoint_matches(leaves: [str], expected_hex: str) -> bool {\n    match parse_digest_hex(expected_hex) {\n        .Some(expected) => {\n            let tree = merkle.Tree.from_strs(.Sha256, leaves)\n            let head = tree.head()\n            head.tree_size == leaves.len() && head.root == expected\n        },\n        .None => false,\n    }\n}\n\npub fn main() -> u8 {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    let hex = checkpoint_root(leaves)\n    if checkpoint_matches(leaves, hex) && parse_digest_hex(hex) is .Some(_) { 0u8 } else { 1u8 }\n}\n\ntest \"uppercase hex parses and prints lowercase\" {\n    let upper = \"E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855\"\n    let digest = parse_digest_hex(upper) ?? merkle.Digest.zero()\n    let lower = \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n    assert merkle.Digest.to_hex(digest) == lower\n    assert merkle.Digest.to_hex(digest) == merkle.Digest.to_hex(parse_digest_hex(lower) ?? merkle.Digest.zero())\n}\n\ntest \"bad hex and byte lengths return typed errors\" {\n    let empty = parse_digest_hex(\"\")\n    assert empty is .None\n    let short = parse_digest_hex(\"abcd\")\n    assert short is .None\n    let outcome: Result<merkle.Digest, merkle.Error> = try {\n        Result.Ok(merkle.Digest.from_bytes([1u8, 2u8, 3u8])?)\n    } catch {\n        e => Result.Err(e)\n    }\n    match outcome {\n        .Err(merkle.Error.InvalidDigestLength { actual: 3u64 }) => assert true,\n        _ => assert false,\n    }\n}\n\ntest \"checkpoint checks root and tree size\" {\n    let leaves: Vec<str> = [\"alpha\", \"beta\", \"gamma\"]\n    let hex = checkpoint_root(leaves)\n    assert checkpoint_matches(leaves, hex)\n    assert !checkpoint_matches([\"alpha\", \"beta\"], hex)\n    assert !checkpoint_matches(leaves, \"0000000000000000000000000000000000000000000000000000000000000000\")\n    assert parse_digest_hex(hex) is .Some(_)\n}\n",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

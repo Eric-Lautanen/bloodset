@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_term_breakdown",
+  "title": "Inspect fuzzy query terms and modes",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "query"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `term_summary(query)` over `parse_terms` that returns the term count, negated count, and first term text. Test the extended syntax kinds, escaped spaces, and how `QueryMode.Exact` flips bare words and quoted words.",
+  "body": "pub fn term_summary(query: str) -> (u64, u64, str) {\n    let terms = fuzzy.parse_terms(query, fuzzy.QueryMode.Fuzzy)\n    let negated = 0u64\n    let prefixed = 0u64\n    let i = 0u64\n    while i < terms.len() {\n        if terms[i].negate { negated += 1u64 }\n        if terms[i].kind is fuzzy.TermKind.Prefix { prefixed += 1u64 }\n        i += 1u64\n    }\n    let first = if terms.len() > 0u64 { terms[0u64].text.clone() } else { \"\" }\n    (terms.len(), negated + prefixed, first)\n}\n\npub fn main() -> u8 {\n    let (count, flags, first) = term_summary(\"^src 'exact suffix$ !test ^whole$\")\n    if count == 5u64 && flags == 2u64 && first == \"src\" { 0u8 } else { 1u8 }\n}\n\ntest \"extended query syntax splits into typed terms\" {\n    let terms = fuzzy.parse_terms(\"^src 'exact suffix$ !test ^whole$\", fuzzy.QueryMode.Fuzzy)\n    assert terms.len() == 5u64\n    assert terms[0u64].kind is fuzzy.TermKind.Prefix && terms[0u64].text == \"src\"\n    assert terms[1u64].kind is fuzzy.TermKind.Exact && terms[1u64].text == \"exact\"\n    assert terms[2u64].kind is fuzzy.TermKind.Suffix && terms[2u64].text == \"suffix\"\n    assert terms[3u64].kind is fuzzy.TermKind.Exact && terms[3u64].negate && terms[3u64].text == \"test\"\n    assert terms[4u64].kind is fuzzy.TermKind.Whole && terms[4u64].text == \"whole\"\n}\n\ntest \"escaped space stays inside one term\" {\n    let terms = fuzzy.parse_terms(\"foo\\\\ bar baz\", fuzzy.QueryMode.Fuzzy)\n    assert terms.len() == 2u64\n    assert terms[0u64].text == \"foo bar\"\n    assert terms[1u64].text == \"baz\"\n}\n\ntest \"exact mode flips bare and quoted word kinds\" {\n    let terms = fuzzy.parse_terms(\"plain 'word\", fuzzy.QueryMode.Exact)\n    assert terms.len() == 2u64\n    assert terms[0u64].kind is fuzzy.TermKind.Exact && terms[0u64].text == \"plain\"\n    assert terms[1u64].kind is fuzzy.TermKind.Fuzzy && terms[1u64].text == \"word\"\n}\n",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

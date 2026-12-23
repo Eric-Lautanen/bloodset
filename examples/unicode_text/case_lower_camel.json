@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "case_lower_camel",
+  "title": "Map Unicode case and normalize CamelCase names",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "case",
+    "std.text",
+    "camel_case"
+  ],
+  "prompt": "Write `fold_case(text)` using `std.text.lower` and `std.text.upper`, `ascii_case(text)` using `ascii_lower_str` and `ascii_upper_str`, and `normalized_name(text, sep)` using `std.text.camel_case`. Test Unicode case changes, ASCII-only folding on non-ASCII bytes, converting CamelCase and existing separators to the chosen separator, and ASCII case-insensitive equality with `eq_ignore_ascii_case`.",
+  "body": "pub fn fold_case(text: str) -> (str, str) {\n    (std.text.lower(text), std.text.upper(text))\n}\n\npub fn ascii_case(text: str) -> (str, str) {\n    (std.text.ascii_lower_str(text), std.text.ascii_upper_str(text))\n}\n\npub fn normalized_name(text: str, sep: u8) -> str {\n    std.text.camel_case(text, sep)\n}\n\npub fn same_ascii_ci(a: str, b: str) -> bool {\n    std.text.eq_ignore_ascii_case(a, b)\n}\n\npub fn main() -> u8 {\n    let folded = fold_case(\"AÉ\")\n    let ascii = ascii_case(\"BlOoD-É\")\n    if folded.0 == \"aé\"\n        && folded.1 == \"AÉ\"\n        && ascii.0 == \"blood-É\"\n        && ascii.1 == \"BLOOD-É\"\n        && normalized_name(\"ByteSlice\", '_') == \"byte_slice\"\n        && normalized_name(\"DeckLive\", '-') == \"deck-live\"\n        && same_ascii_ci(\"Blood\", \"bLOOD\") {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"lower and upper map Unicode letters\" {\n    assert std.text.lower(\"AÉBC\") == \"aébc\"\n    assert std.text.upper(\"aébc\") == \"AÉBC\"\n    let pair = fold_case(\"Aİ\")\n    assert pair.0 == \"ai\"\n}\n\ntest \"ASCII helpers keep non-ASCII scalars and compare folded ASCII\" {\n    let pair = ascii_case(\"0123-ABC-É\")\n    assert pair.0 == \"0123-abc-É\"\n    assert pair.1 == \"0123-ABC-É\"\n    assert same_ascii_ci(\"Header\", \"hEADER\")\n    assert !same_ascii_ci(\"café\", \"CAFÉ\")\n}\n\ntest \"camel_case normalizes CamelCase and existing separators\" {\n    assert normalized_name(\"ByteSlice\", '_') == \"byte_slice\"\n    assert normalized_name(\"DeckLive\", '-') == \"deck-live\"\n    assert normalized_name(\"already_snake\", '-') == \"already-snake\"\n    assert normalized_name(\"HTTPServer\", '_') == \"h_t_t_p_server\"\n}\n"
+}

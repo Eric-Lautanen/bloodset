@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "decimal_division_rounding",
+  "title": "Decimal division with explicit rounding and remainder",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "decimal",
+    "pkg/decimal",
+    "division"
+  ],
+  "prompt": "Using `pkg/decimal`, write `quotient(a, b, scale)` using `div_rounded` with `HalfEven`, and `remainder(a, b)` using `checked_rem`. Test repeating quotients, half-even midpoint rounding versus half-away-from-zero, exact division with `div_exact`, and remainder exactness.",
+  "body": "priv fn to_dec(text: str) -> decimal.Decimal fails { std.Malformed, std.Overflow } {\n    decimal.Decimal.parse(text)?\n}\n\npub fn quotient(a: str, b: str, scale: u8) -> str fails { std.Malformed, std.Overflow, std.DivByZero, decimal.InvalidScale } {\n    let x = to_dec(a)?\n    let y = to_dec(b)?\n    decimal.Decimal.div_rounded(x, y, scale, .HalfEven)?.to_str()\n}\n\npub fn remainder(a: str, b: str) -> str fails { std.Malformed, std.Overflow, std.DivByZero } {\n    let x = to_dec(a)?\n    let y = to_dec(b)?\n    decimal.Decimal.checked_rem(x, y)?.to_str()\n}\n\npub fn main() -> u8 {\n    let q = quotient(\"10\", \"3\", 2u8) ?? \"\"\n    let r = remainder(\"10.50\", \"0.25\") ?? \"\"\n    if q == \"3.33\" && r == \"0.00\" { 0u8 } else { 1u8 }\n}\n\ntest \"rounding mode resolves decimal midpoints\" {\n    assert quotient(\"10\", \"3\", 2u8)? == \"3.33\"\n    let x = to_dec(\"1\")?\n    let y = to_dec(\"8\")?\n    assert decimal.Decimal.div_rounded(x, y, 2u8, .HalfEven)?.to_str() == \"0.12\"\n    assert decimal.Decimal.div_rounded(x, y, 2u8, .HalfAwayFromZero)?.to_str() == \"0.13\"\n}\n\ntest \"exact division accepts terminating quotients\" {\n    let x = to_dec(\"10.00\")?\n    let y = to_dec(\"4\")?\n    let q = decimal.Decimal.div_exact(x, y)?\n    assert q.to_str() == \"2.50\"\n    let bad: Option<decimal.Decimal> = try { decimal.Decimal.div_exact(to_dec(\"1\")?, to_dec(\"3\")?)? }\n    assert bad is .None\n}\n\ntest \"remainder is exact at the larger scale\" {\n    assert remainder(\"10.50\", \"0.25\")? == \"0.00\"\n    assert remainder(\"10.50\", \"0.40\")? == \"0.10\"\n    let bad_zero: Option<decimal.Decimal> = try { decimal.Decimal.checked_div(to_dec(\"1\")?, to_dec(\"0\")?)? }\n    assert bad_zero is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"decimal\", source: .Blood }]"
+}

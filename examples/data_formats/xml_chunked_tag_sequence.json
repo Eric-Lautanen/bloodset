@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "xml_chunked_tag_sequence",
+  "title": "Scan XML tags across tiny input chunks",
+  "difficulty": "advanced",
+  "tags": [
+    "data_formats",
+    "xml",
+    "streaming"
+  ],
+  "prompt": "Using `pkg/xml`, write `tag_sequence(text, chunk)` that feeds the XML to a `Scanner` in fixed-size chunks, calls `finish` only after the last chunk, handles `Step.NeedMore`, and collects qualified names for start, end, and empty tags. Test that one-byte chunks and large chunks produce the same sequence, and that malformed XML is refused.",
+  "body": "priv fn tag_name(token: xml.Token, buf: [u8]) -> Option<str> {\n    match token.kind {\n        xml.TokenKind.StartTag => Option.Some(std.bytes.to_str(token.qualified(buf)) ?? \"?\"),\n        xml.TokenKind.EndTag => Option.Some(std.bytes.to_str(token.qualified(buf)) ?? \"?\"),\n        xml.TokenKind.EmptyTag => Option.Some(std.bytes.to_str(token.qualified(buf)) ?? \"?\"),\n        _ => Option.None,\n    }\n}\n\npub fn tag_sequence(text: str, chunk: u64) -> Vec<str> fails { xml.Error } {\n    let raw = std.bytes.of_str(text)\n    let bytes = raw.view_of()\n    let total = bytes.len()\n    let s = xml.Scanner.new()\n    let pos = 0u64\n    let finished = false\n    let tags: Vec<str> = []\n    loop {\n        let step = s.next()?\n        match step {\n            xml.Step.Token { token } => {\n                match tag_name(token, s.buffer()) {\n                    Option.Some(name) => tags.push(name),\n                    Option.None => {}\n                }\n            },\n            xml.Step.NeedMore => {\n                if pos < total {\n                    let end = std.num.min<u64>(pos + chunk, total)\n                    s.push(bytes[pos..end])\n                    pos = end\n                } else if !finished {\n                    s.finish()\n                    finished = true\n                } else {\n                    break\n                }\n            },\n            xml.Step.Eof => break,\n        }\n    }\n    tags\n}\n\npub fn main() -> u8 {\n    let doc = \"<root><a x=\\\"1\\\">hi &amp; bye</a><b/></root>\"\n    let one = tag_sequence(doc, 1u64) ?? []\n    let many = tag_sequence(doc, 64u64) ?? []\n    if one == many && one.len() == 5u64 && one[0u64] == \"root\" && one[4u64] == \"root\" { 0u8 } else { 1u8 }\n}\n\ntest \"one-byte chunks match one-shot scanning\" {\n    let doc = \"<ns:root><item id=\\\"1\\\"/><item>text</item></ns:root>\"\n    let one = tag_sequence(doc, 1u64)?\n    let all = tag_sequence(doc, 4096u64)?\n    assert one == all\n    assert one.len() == 5u64\n    assert one[0u64] == \"ns:root\"\n    assert one[1u64] == \"item\"\n    assert one[2u64] == \"item\"\n    assert one[3u64] == \"item\"\n    assert one[4u64] == \"ns:root\"\n}\n\ntest \"malformed xml is refused during chunked scan\" {\n    let refused: Result<Vec<str>, xml.Error> = try {\n        .Ok(tag_sequence(\"<a\", 1u64)?)\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(_)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"xml\", source: .Blood }]"
+}

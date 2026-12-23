@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "gzip_level_tradeoff",
+  "title": "Compare gzip compression levels on text",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "gzip",
+    "levels"
+  ],
+  "prompt": "Using `std.compress.gzip`, write `pack_level(text, level)` that calls `compress_level`, `unpack_text(packed, max_out)` that decodes with `decompress`, and `level_sizes(text)` returning compressed sizes at levels 1 and 9. Test round-trips at several levels, empty input, and that level 9 is no larger than level 1 on repetitive text.",
+  "body": "pub fn pack_level(text: str, level: u8) -> Vec<u8> {\n    let raw = std.bytes.of_str(text)\n    std.compress.gzip.compress_level(raw.view_of(), level)\n}\n\npub fn unpack_text(packed: [u8], max_out: u64) -> str fails { std.compress.gzip.Error } {\n    let plain = std.compress.gzip.decompress(packed, max_out)?\n    std.bytes.to_str(plain.view_of()) ?? \"invalid utf8\"\n}\n\npub fn level_sizes(text: str) -> (u64, u64) {\n    (pack_level(text, 1u8).len(), pack_level(text, 9u8).len())\n}\n\npub fn main() -> u8 {\n    let sample = \"bloodline log entry; bloodline log entry; bloodline log entry; bloodline log entry; bloodline log entry; bloodline log entry\"\n    let fast = pack_level(sample, 1u8)\n    let best = pack_level(sample, 9u8)\n    let a = unpack_text(fast.view_of(), 4096u64) ?? \"fail\"\n    let b = unpack_text(best.view_of(), 4096u64) ?? \"fail\"\n    let sizes = level_sizes(sample)\n    if a == sample && b == sample && sizes.1 <= sizes.0 { 0u8 } else { 1u8 }\n}\n\ntest \"levels one and nine round-trip text\" {\n    let text = \"abc abc abc abc abc abc abc abc abc\"\n    assert unpack_text(pack_level(text, 1u8).view_of(), 1024u64)? == text\n    assert unpack_text(pack_level(text, 9u8).view_of(), 1024u64)? == text\n    assert unpack_text(pack_level(\"\", 9u8).view_of(), 1024u64)? == \"\"\n}\n\ntest \"default compression matches level six\" {\n    let text = \"repeat repeat repeat repeat repeat\"\n    let raw = std.bytes.of_str(text)\n    let default = std.compress.gzip.compress(raw.view_of())\n    let six = pack_level(text, 6u8)\n    assert default == six\n    let sizes = level_sizes(text)\n    assert sizes.1 <= sizes.0\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

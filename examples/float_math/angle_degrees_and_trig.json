@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "angle_degrees_and_trig",
+  "title": "Degrees, radians, and quarter-turn trig values",
+  "difficulty": "beginner",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "angles"
+  ],
+  "prompt": "Write `radians(deg)` and `degrees(rad)` using `std.f64.PI`, `turn_sin_cos(turns)` using `std.f64.sin_cos` with `std.f64.TAU`, and `slope_at(deg)` using `std.f64.tan`. Test 180 degrees = PI, 90 degrees = HALF_PI, sin_cos of a quarter and half turn, tan(45 degrees) ~ 1, and degrees(TAU)=360.",
+  "body": "pub fn radians(deg: f64) -> f64 {\n    deg * std.f64.PI / 180.0\n}\n\npub fn degrees(rad: f64) -> f64 {\n    rad * 180.0 / std.f64.PI\n}\n\npub fn turn_sin_cos(turns: f64) -> (f64, f64) {\n    std.f64.sin_cos(turns * std.f64.TAU)\n}\n\npub fn slope_at(deg: f64) -> f64 {\n    std.f64.tan(radians(deg))\n}\n\npub fn main() -> u8 {\n    let (s, c) = turn_sin_cos(0.25)\n    if (radians(180.0) - std.f64.PI).abs() < 0.000_001 && (degrees(std.f64.PI) - 180.0).abs() < 0.000_001 && (s - 1.0).abs() < 0.000_001 && c.abs() < 0.000_001 && (slope_at(45.0) - 1.0).abs() < 0.000_001 { 0u8 } else { 1u8 }\n}\n\ntest \"degree and radian conversions use the constants\" {\n    assert (radians(180.0) - std.f64.PI).abs() < 0.000_001\n    assert (radians(90.0) - std.f64.HALF_PI).abs() < 0.000_001\n    assert (degrees(std.f64.TAU) - 360.0).abs() < 0.000_001\n    assert (degrees(std.f64.PI) - 180.0).abs() < 0.000_001\n}\n\ntest \"quarter and half turns give cardinal directions\" {\n    let (s0, c0) = turn_sin_cos(0.0)\n    assert s0.abs() < 0.000_001 && (c0 - 1.0).abs() < 0.000_001\n    let (s1, c1) = turn_sin_cos(0.25)\n    assert (s1 - 1.0).abs() < 0.000_001 && c1.abs() < 0.000_001\n    let (s2, c2) = turn_sin_cos(0.5)\n    assert s2.abs() < 0.000_001 && (c2 + 1.0).abs() < 0.000_001\n    let (s3, c3) = turn_sin_cos(0.75)\n    assert (s3 + 1.0).abs() < 0.000_001 && c3.abs() < 0.001\n    assert (slope_at(45.0) - 1.0).abs() < 0.000_001\n    assert (slope_at(-45.0) + 1.0).abs() < 0.000_001\n}\n"
+}

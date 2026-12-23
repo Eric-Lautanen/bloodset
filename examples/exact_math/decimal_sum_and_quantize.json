@@ -1,0 +1,16 @@
+{
+  "category": "exact_math",
+  "slug": "decimal_sum_and_quantize",
+  "title": "Sum mixed-scale decimals and quantize to template scale",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "decimal",
+    "pkg/decimal",
+    "sum",
+    "quantize"
+  ],
+  "prompt": "Using `pkg/decimal`, write `sum_and_quantize(parts, template)` that parses text amounts, adds them with `Decimal.sum`, and rescales to the template's scale with `quantize(..., .HalfEven)`. Test mixed scales, midpoint banker's rounding, negatives, scale padding, and a zero sum.",
+  "body": "priv fn to_dec(text: str) -> decimal.Decimal fails { std.Malformed, std.Overflow } {\n    decimal.Decimal.parse(text)?\n}\n\npub fn sum_and_quantize(parts: [str], template: str) -> str fails { std.Malformed, std.Overflow } {\n    let amounts: Vec<decimal.Decimal> = Vec.with_capacity<decimal.Decimal>(parts.len)\n    for part in parts {\n        amounts.push(to_dec(part)?)\n    }\n    let total = decimal.Decimal.sum(amounts.view_of())?\n    let step = to_dec(template)?\n    decimal.Decimal.quantize(total, step, .HalfEven)?.to_str()\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"0.10\", \"0.20\", \"0.005\"]\n    let quantized = sum_and_quantize(parts, \"0.01\") ?? \"\"\n    if quantized == \"0.30\" { 0u8 } else { 1u8 }\n}\n\ntest \"mixed scales add exactly before quantizing\" {\n    let parts: Vec<str> = [\"0.10\", \"0.20\", \"0.005\"]\n    let amounts: Vec<decimal.Decimal> = []\n    for part in parts {\n        amounts.push(to_dec(part)?)\n    }\n    let total = decimal.Decimal.sum(amounts.view_of())?\n    assert total.to_str() == \"0.305\"\n    assert sum_and_quantize(parts, \"0.01\")? == \"0.30\"\n    assert sum_and_quantize(parts, \"0.010\")? == \"0.305\"\n}\n\ntest \"quantize rounds midpoints to even and handles negatives\" {\n    let one: Vec<str> = [\"0.325\"]\n    assert sum_and_quantize(one, \"0.01\")? == \"0.32\"\n    let two: Vec<str> = [\"0.375\"]\n    assert sum_and_quantize(two, \"0.01\")? == \"0.38\"\n    let neg: Vec<str> = [\"-0.325\"]\n    assert sum_and_quantize(neg, \"0.01\")? == \"-0.32\"\n    let zero: Vec<str> = [\"0.25\", \"-0.25\"]\n    assert sum_and_quantize(zero, \"0.01\")? == \"0.00\"\n}\n\ntest \"quantize pads or trims trailing decimal places\" {\n    let parts: Vec<str> = [\"12.34\"]\n    assert sum_and_quantize(parts, \"0.000\")? == \"12.340\"\n    let one_dp: Vec<str> = [\"12.345\"]\n    assert sum_and_quantize(one_dp, \"0.0\")? == \"12.3\"\n}\n",
+  "manifest": "deps: [Dep { name: \"decimal\", source: .Blood }]"
+}

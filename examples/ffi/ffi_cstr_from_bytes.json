@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "ffi_cstr_from_bytes",
+  "title": "Build C strings from raw bytes and validate their UTF-8",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "cstr",
+    "arena"
+  ],
+  "prompt": "Write `c_text_from_bytes(raw)` using `std.ffi.CStr.from_bytes` under `std.mem.Arena` and `CStr.to_str`, and `c_rejection_offset(raw)` returning the error offset or `999`. Test ASCII and multi-byte UTF-8, empty input, rejection of embedded NUL at the exact offset, and valid non-UTF-8 bytes rejected by `to_str`.",
+  "body": "pub fn c_text_from_bytes(raw: [u8]) -> str fails { std.Malformed } {\n    provide { std.mem.Arena } {\n        let c: std.ffi.CStr = std.ffi.CStr.from_bytes(raw)?\n        c.to_str()?\n    }\n}\n\npub fn c_rejection_offset(raw: [u8]) -> u64 {\n    try {\n        let _ = c_text_from_bytes(raw)?\n        999u64\n    } catch {\n        std.Malformed { at } => at,\n    }\n}\n\npub fn main() -> u8 {\n    let hello: Vec<u8> = std.bytes.of_str(\"hello-λ\")\n    let bad: Vec<u8> = [65u8, 0u8, 66u8]\n    let binary: Vec<u8> = [0xFFu8, 0x80u8, 0x41u8]\n    let text: str = c_text_from_bytes(hello.view_of()) ?? \"bad\"\n    if text == \"hello-λ\"\n        && c_rejection_offset(bad.view_of()) == 1u64\n        && c_rejection_offset(binary.view_of()) == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"byte slices become readable C strings\" {\n    assert c_text_from_bytes([])? == \"\"\n    let ascii: Vec<u8> = std.bytes.of_str(\"plain\")\n    assert c_text_from_bytes(ascii.view_of())? == \"plain\"\n    let utf8: Vec<u8> = std.bytes.of_str(\"café-€-🔥\")\n    assert c_text_from_bytes(utf8.view_of())? == \"café-€-🔥\"\n}\n\ntest \"embedded NUL is refused at its first offset\" {\n    let no_nul: Vec<u8> = std.bytes.of_str(\"abc\")\n    assert c_rejection_offset(no_nul.view_of()) == 999u64\n    let nul_mid: Vec<u8> = [65u8, 66u8, 0u8, 67u8]\n    assert c_rejection_offset(nul_mid.view_of()) == 2u64\n    let nul_start: Vec<u8> = [0u8, 65u8]\n    assert c_rejection_offset(nul_start.view_of()) == 0u64\n    assert c_rejection_offset([]) == 999u64\n}\n\ntest \"non-UTF-8 bytes are stored but fail text conversion\" {\n    let raw: Vec<u8> = [0x41u8, 0xFFu8, 0x42u8]\n    assert c_rejection_offset(raw.view_of()) == 1u64\n}\n"
+}

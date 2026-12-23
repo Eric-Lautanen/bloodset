@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "radix_boundary_entries",
+  "title": "Find lexicographic boundary entries in a radix map",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "radix"
+  ],
+  "prompt": "Using `pkg/trie`, write `edge_summary()` that uses `min_cloned` and `max_cloned` on a `RadixMap<u64>` to return minimum value, maximum value, minimum key length, and maximum key length. Test boundary selection before and after removing extreme keys.",
+  "body": "priv fn routes() -> trie.RadixMap<u64> {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"alpha\", 10u64)\n    m.insert_str(\"alpine\", 20u64)\n    m.insert_str(\"beta\", 30u64)\n    m.insert_str(\"delta\", 40u64)\n    m\n}\n\npub fn edge_summary() -> (Option<u64>, Option<u64>, u64, u64) {\n    let m = routes()\n    let min_val: Option<u64> = Option.None\n    let max_val: Option<u64> = Option.None\n    let min_len = 0u64\n    let max_len = 0u64\n    match m.min_cloned() {\n        .Some((key, value)) => {\n            min_len = key.len()\n            min_val = Option.Some(value)\n        }\n        .None => {}\n    }\n    match m.max_cloned() {\n        .Some((key, value)) => {\n            max_len = key.len()\n            max_val = Option.Some(value)\n        }\n        .None => {}\n    }\n    (min_val, max_val, min_len, max_len)\n}\n\npub fn main() -> u8 {\n    let got = edge_summary()\n    if got == (Option.Some(10u64), Option.Some(40u64), 5u64, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"minimum and maximum follow key order\" {\n    let (min_val, max_val, min_len, max_len) = edge_summary()\n    assert min_val == Option.Some(10u64)\n    assert max_val == Option.Some(40u64)\n    assert min_len == 5u64\n    assert max_len == 5u64\n}\n\ntest \"removing extreme keys moves the boundaries inward\" {\n    let m = routes()\n    assert m.remove_str(\"alpha\") == Option.Some(10u64)\n    assert m.remove_str(\"delta\") == Option.Some(40u64)\n    let min = match m.min_cloned() {\n        .Some((key, value)) => (key.len(), value),\n        .None => (0u64, 0u64),\n    }\n    let max = match m.max_cloned() {\n        .Some((key, value)) => (key.len(), value),\n        .None => (0u64, 0u64),\n    }\n    assert min == (6u64, 20u64)\n    assert max == (4u64, 30u64)\n}\n\ntest \"empty map has no boundary entries\" {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    assert m.min_cloned() is .None\n    assert m.max_cloned() is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

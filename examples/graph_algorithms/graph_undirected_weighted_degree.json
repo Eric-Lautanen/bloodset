@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_undirected_weighted_degree",
+  "title": "Inspect weighted undirected edges and node degrees",
+  "difficulty": "beginner",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "pkg/graph",
+    "undirected"
+  ],
+  "prompt": "Using `pkg/graph`, write `undirected_report()` over a four-node `UnGraph<str, u64>` with one parallel edge. Remove one parallel edge and return node count, node 0 degree, edge count, and whether the removed and remaining parallel weights are 5 and 9 in either order. Test neighbors and edge endpoints before and after removal.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn friendship() -> graph.UnGraph<str, u64> fails { graph.Error } {\n    let g: graph.UnGraph<str, u64> = graph.UnGraph.with_capacity<str, u64>(4u64, 4u64)\n    let _ = g.add_node(\"ana\")?\n    let _ = g.add_node(\"ben\")?\n    let _ = g.add_node(\"cy\")?\n    let _ = g.add_node(\"di\")?\n    let _ = g.add_edge(nid(0u64), nid(1u64), 5u64)?\n    let _ = g.add_edge(nid(1u64), nid(2u64), 3u64)?\n    let _ = g.add_edge(nid(0u64), nid(1u64), 9u64)?\n    let _ = g.add_edge(nid(2u64), nid(3u64), 4u64)?\n    g\n}\n\npub fn undirected_report() -> (u64, u64, u64, bool) fails { graph.Error } {\n    let g = friendship()?\n    let first = match g.find_edge(nid(0u64), nid(1u64)) {\n        .Some(e) => e,\n        .None => return (0u64, 0u64, 0u64, false),\n    }\n    let removed = g.remove_edge(first)?\n    let second = match g.find_edge(nid(0u64), nid(1u64)) {\n        .Some(e) => e,\n        .None => return (0u64, 0u64, 0u64, false),\n    }\n    let remaining = match g.edge_weight(second) {\n        .Some(w) => w.to_owned(),\n        .None => 0u64,\n    }\n    let weights_match = removed + remaining == 14u64 && (removed == 5u64 || removed == 9u64)\n    (g.node_count(), g.degree(nid(0u64))?, g.edge_count(), weights_match)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, u64, bool) = undirected_report() ?? (0u64, 0u64, 0u64, false)\n    if got == (4u64, 1u64, 3u64, true) { 0u8 } else { 1u8 }\n}\n\ntest \"parallel undirected edges count in degree and neighbors\" {\n    let g = friendship()?\n    assert g.node_count() == 4u64\n    assert g.edge_count() == 4u64\n    assert g.degree(nid(0u64))? == 2u64\n    assert g.degree(nid(1u64))? == 3u64\n    assert g.neighbors(nid(1u64))?.len() == 3u64\n    assert g.contains_edge(nid(1u64), nid(0u64))\n    assert g.node_weight(nid(0u64)) == Option.Some(\"ana\")\n}\n\ntest \"removing one parallel edge keeps the other\" {\n    let g = friendship()?\n    assert undirected_report()? == (4u64, 1u64, 3u64, true)\n    let edge = match g.find_edge(nid(2u64), nid(3u64)) {\n        .Some(e) => e,\n        .None => {\n            assert false\n            graph.EdgeId.from_u32(0u32)\n        },\n    }\n    assert g.edge_endpoints(edge) == Option.Some((nid(2u64), nid(3u64)))\n    assert g.edge_weight(edge) == Option.Some(4u64)\n    assert g.degree(nid(3u64))? == 1u64\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

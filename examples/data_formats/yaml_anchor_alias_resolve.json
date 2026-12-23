@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "yaml_anchor_alias_resolve",
+  "title": "Resolve YAML anchors and aliases",
+  "difficulty": "advanced",
+  "tags": [
+    "data_formats",
+    "yaml",
+    "anchors"
+  ],
+  "prompt": "Using `pkg/yaml`, write `alias_summary(text)` that parses a document, finds `source` and `copy` in the root map, and returns whether `copy` is an alias node, whether `resolve(copy)` equals the source node, and whether the resolved scalar text is `repeat me`. Test scalar anchors, missing keys, and a malformed document.",
+  "body": "pub fn alias_summary(text: str) -> (bool, bool, bool) fails { yaml.Error } {\n    let doc = yaml.parse(text)?\n    let root = match doc.root_id() {\n        .Some(id) => id,\n        .None => return (false, false, false),\n    }\n    let source = match doc.get(root, \"source\") {\n        .Some(id) => id,\n        .None => return (false, false, false),\n    }\n    let copy = match doc.get(root, \"copy\") {\n        .Some(id) => id,\n        .None => return (false, false, false),\n    }\n    let is_alias = doc.kind(copy) == yaml.NodeKind.Alias\n    let same_node = match doc.resolve(copy) {\n        .Some(target) => target == source,\n        .None => false,\n    }\n    let same_text = match doc.resolve(copy) {\n        .Some(target) => (doc.as_str(target) ?? \"\") == \"repeat me\" && (doc.as_str(source) ?? \"\") == \"repeat me\",\n        .None => false,\n    }\n    (is_alias, same_node, same_text)\n}\n\npub fn main() -> u8 {\n    let text = \"source: &word repeat me\\ncopy: *word\\n\"\n    let got = alias_summary(text) ?? (false, false, false)\n    if got == (true, true, true) { 0u8 } else { 1u8 }\n}\n\ntest \"scalar alias resolves to its anchor target\" {\n    let got = alias_summary(\"source: &word repeat me\\ncopy: *word\\n\")?\n    assert got.0 && got.1 && got.2\n}\n\ntest \"missing copy key reports false flags\" {\n    let got = alias_summary(\"source: &word repeat me\\nother: 1\\n\")?\n    assert got == (false, false, false)\n}\n\ntest \"malformed yaml is refused\" {\n    let refused: Result<bool, yaml.Error> = try {\n        let got = alias_summary(\"source: [a\\n\")?\n        .Ok(got.0)\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(_)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"yaml\", source: .Blood }]"
+}

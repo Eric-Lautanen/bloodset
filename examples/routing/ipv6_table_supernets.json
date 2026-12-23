@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "ipv6_table_supernets",
+  "title": "Route IPv6 prefixes through a dedicated table",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "ipv6"
+  ],
+  "prompt": "Using `pkg/trie`, write `v6_summary()` over `Ipv6Table<u64>` with nested `2001:db8::` prefixes that returns the longest-prefix hit, values from `for_each_supernet`, and whether an unrelated address misses. Test ordering and an empty table.",
+  "body": "pub fn v6_summary() -> (u64, Vec<u64>, bool) fails { trie.Error, std.Malformed } {\n    let t: trie.Ipv6Table<u64> = trie.Ipv6Table.new()\n    t.insert(trie.Ipv6Net.parse(\"2001:db8::/32\")?, 32u64)\n    t.insert(trie.Ipv6Net.parse(\"2001:db8:1::/48\")?, 48u64)\n    t.insert(trie.Ipv6Net.parse(\"2001:db8:1:2::/64\")?, 64u64)\n    let hit = match t.longest_prefix_view(std.sys.Ipv6Addr.parse(\"2001:db8:1:2::9\")?) {\n        .Some(value) => value.to_owned(),\n        .None => 0u64,\n    }\n    let supers: Vec<u64> = []\n    t.for_each_supernet(trie.Ipv6Net.parse(\"2001:db8:1:2::/64\")?, |_net: trie.Ipv6Net, value: u64| {\n        supers.push(value)\n    })\n    let miss = t.longest_prefix_view(std.sys.Ipv6Addr.parse(\"2001:db9::1\")?) is .None\n    (hit, supers, miss)\n}\n\npub fn main() -> u8 {\n    let got: (u64, Vec<u64>, bool) = v6_summary() ?? (0u64, Vec.new<u64>(), false)\n    if got.0 == 64u64 && got.1 == [32u64, 48u64, 64u64] && got.2 { 0u8 } else { 1u8 }\n}\n\ntest \"longest match and supernet list cover nested prefixes\" {\n    let (hit, supers, miss) = v6_summary()?\n    assert hit == 64u64\n    assert supers == [32u64, 48u64, 64u64]\n    assert miss\n}\n\ntest \"empty IPv6 table misses every address\" {\n    let t: trie.Ipv6Table<u64> = trie.Ipv6Table.new()\n    assert t.len() == 0u64\n    let ip = std.sys.Ipv6Addr.parse(\"2001:db8::1\")?\n    assert t.longest_prefix_view(ip) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

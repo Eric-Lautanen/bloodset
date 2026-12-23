@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "ip_table_replace_route",
+  "title": "Replace a route and test overlap presence",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "routing_table"
+  ],
+  "prompt": "Using `pkg/trie`, write `replace_existing()`, `insert_new_route()`, and `overlaps_probe()` over `IpTable<u64>` using `replace`, `get_view`, and `overlaps`. Test old value return, new route insertion, value updates, and overlapping versus unrelated networks.",
+  "body": "pub fn replace_existing() -> (Option<u64>, u64, u64) fails { trie.Error } {\n    let t: trie.IpTable<u64> = trie.IpTable.new()\n    t.insert(trie.IpNet.parse(\"10.0.0.0/8\")?, 8u64)\n    t.insert(trie.IpNet.parse(\"10.1.0.0/16\")?, 16u64)\n    let old = t.replace(trie.IpNet.parse(\"10.1.0.0/16\")?, 160u64)\n    let value = match t.get_view(trie.IpNet.parse(\"10.1.0.0/16\")?) {\n        .Some(view) => view.to_owned(),\n        .None => 0u64,\n    }\n    (old, value, t.len())\n}\n\npub fn insert_new_route() -> (Option<u64>, u64) fails { trie.Error } {\n    let t: trie.IpTable<u64> = trie.IpTable.new()\n    t.insert(trie.IpNet.parse(\"10.0.0.0/8\")?, 8u64)\n    let added = t.replace(trie.IpNet.parse(\"10.2.0.0/16\")?, 20u64)\n    (added, t.len())\n}\n\npub fn overlaps_probe() -> (bool, bool) fails { trie.Error } {\n    let t: trie.IpTable<u64> = trie.IpTable.new()\n    t.insert(trie.IpNet.parse(\"10.0.0.0/8\")?, 8u64)\n    (t.overlaps(trie.IpNet.parse(\"10.1.2.0/24\")?), t.overlaps(trie.IpNet.parse(\"192.0.2.0/24\")?))\n}\n\npub fn main() -> u8 {\n    let replaced: (Option<u64>, u64, u64) = replace_existing() ?? (Option.None, 0u64, 0u64)\n    let added: (Option<u64>, u64) = insert_new_route() ?? (Option.Some(99u64), 0u64)\n    let overlap: (bool, bool) = overlaps_probe() ?? (false, true)\n    if replaced.0 == Option.Some(16u64) && replaced.1 == 160u64 && replaced.2 == 2u64\n        && added.0 is .None && added.1 == 2u64\n        && overlap.0 && !overlap.1 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"replace updates value without growing the table\" {\n    let (old, value, len) = replace_existing()?\n    assert old == Option.Some(16u64)\n    assert value == 160u64\n    assert len == 2u64\n}\n\ntest \"replace on an absent network inserts it\" {\n    let (old, len) = insert_new_route()?\n    assert old is .None\n    assert len == 2u64\n}\n\ntest \"overlap detects contained networks and ignores unrelated ones\" {\n    assert overlaps_probe()? == (true, false)\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

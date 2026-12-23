@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "bloom_occupancy_estimate",
+  "title": "Bloom filter sizing and occupancy estimate",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "bloom",
+    "occupancy"
+  ],
+  "prompt": "Using `pkg/sketch`, write `bloom_report(n)` that builds a `Bloom.with_fpr(n, 0.02, 99)` filter, inserts `0..n`, and returns block count, bit count, popcount, and whether `estimate_count` is within 20% of n. Test empty sizing, clear behavior, and cardinality bounds for 1000 keys.",
+  "body": "pub fn bloom_report(n: u64) -> (u64, u64, u64, bool) fails { sketch.Error } {\n    let b = sketch.Bloom.with_fpr(n, 0.02, 99u64)?\n    let i = 0u64\n    while i < n {\n        b.insert_u64(i)\n        i += 1u64\n    }\n    let estimate = b.estimate_count()\n    let low = n.to_f64() * 0.8\n    let high = n.to_f64() * 1.25\n    (b.block_count(), b.bit_count(), b.popcount(), estimate >= low && estimate <= high)\n}\n\npub fn main() -> u8 {\n    let report: (u64, u64, u64, bool) = bloom_report(1000u64) ?? (0u64, 0u64, 0u64, false)\n    if report.0 > 0u64 && report.1 == report.0 * 512u64 && report.2 > 0u64 && report.3 { 0u8 } else { 1u8 }\n}\n\ntest \"empty filter reports no bits and clears back\" {\n    let b = sketch.Bloom.with_fpr(100u64, 0.01, 5u64)?\n    assert b.is_empty()\n    assert b.popcount() == 0u64\n    b.insert_u64(42u64)\n    assert !b.is_empty()\n    b.clear()\n    assert b.is_empty()\n    assert b.popcount() == 0u64\n}\n\ntest \"sizing fields agree with bit count\" {\n    let b = sketch.Bloom.with_fpr(500u64, 0.01, 11u64)?\n    assert b.bit_count() == b.block_count() * 512u64\n    assert b.bit_count() % 512u64 == 0u64\n    assert b.memory_bytes() == b.block_count() * 64u64\n    assert b.num_hashes() >= 1u32\n}\n\ntest \"estimate tracks inserted cardinality\" {\n    let (blocks, bits, bits_set, in_bounds) = bloom_report(1000u64)?\n    assert blocks > 0u64\n    assert bits == blocks * 512u64\n    assert bits_set > 0u64\n    assert in_bounds\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

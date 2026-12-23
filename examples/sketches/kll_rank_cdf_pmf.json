@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "kll_rank_cdf_pmf",
+  "title": "Rank, CDF, and PMF queries on a KLL sketch",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "kll",
+    "rank"
+  ],
+  "prompt": "Using `pkg/sketch`, write `rank_summary()` that builds `Kll.new(100, 13)` over values 1 through 100 and returns `(inclusive_rank_at_50, exclusive_rank_at_50, pmf_sum)`. Test exact inclusive/exclusive ranks, CDF values at quartiles, and PMF values summing to one.",
+  "body": "pub fn rank_summary() -> (f64, f64, f64) fails { sketch.Error } {\n    let s = sketch.Kll.new(100u16, 13u64)?\n    let values: Vec<f64> = Vec.with_capacity<f64>(100u64)\n    let i = 1u64\n    while i <= 100u64 {\n        values.push(i.to_f64())\n        i += 1u64\n    }\n    s.add_slice(values.view_of())?\n    let inclusive = s.rank(50.0f64, .Inclusive)?\n    let exclusive = s.rank(50.0f64, .Exclusive)?\n    let splits: Vec<f64> = [25.0f64, 50.0f64, 75.0f64]\n    let pmf = s.pmf(splits.view_of(), .Inclusive)?\n    let sum = pmf[0u64] + pmf[1u64] + pmf[2u64] + pmf[3u64]\n    (inclusive, exclusive, sum)\n}\n\npub fn main() -> u8 {\n    let got: (f64, f64, f64) = rank_summary() ?? (-1.0, -1.0, -1.0)\n    if (got.0 - 0.5).abs() < 1e-9 && (got.1 - 0.49).abs() < 1e-9 && (got.2 - 1.0).abs() < 1e-9 { 0u8 } else { 1u8 }\n}\n\ntest \"inclusive and exclusive ranks bracket the value\" {\n    let (inclusive, exclusive, _) = rank_summary()?\n    assert (inclusive - 0.50).abs() < 1e-9\n    assert (exclusive - 0.49).abs() < 1e-9\n}\n\ntest \"CDF at quartiles matches the sorted stream\" {\n    let s = sketch.Kll.new(100u16, 13u64)?\n    let values: Vec<f64> = []\n    let i = 1u64\n    while i <= 100u64 {\n        values.push(i.to_f64())\n        i += 1u64\n    }\n    s.add_slice(values.view_of())?\n    let splits: Vec<f64> = [25.0f64, 50.0f64, 75.0f64]\n    let cdf = s.cdf(splits.view_of(), .Inclusive)?\n    assert cdf.len() == 4u64\n    assert (cdf[0u64] - 0.25).abs() < 1e-9\n    assert (cdf[1u64] - 0.50).abs() < 1e-9\n    assert (cdf[2u64] - 0.75).abs() < 1e-9\n    assert (cdf[3u64] - 1.0).abs() < 1e-9\n}\n\ntest \"PMF values are non-negative and sum to one\" {\n    let s = sketch.Kll.new(100u16, 13u64)?\n    let values: Vec<f64> = []\n    let i = 1u64\n    while i <= 100u64 {\n        values.push(i.to_f64())\n        i += 1u64\n    }\n    s.add_slice(values.view_of())?\n    let splits: Vec<f64> = [25.0f64, 50.0f64, 75.0f64]\n    let pmf = s.pmf(splits.view_of(), .Inclusive)?\n    let total = pmf[0u64] + pmf[1u64] + pmf[2u64] + pmf[3u64]\n    assert pmf[0u64] >= 0.0 && pmf[1u64] >= 0.0 && pmf[2u64] >= 0.0 && pmf[3u64] >= 0.0\n    assert (total - 1.0).abs() < 1e-9\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

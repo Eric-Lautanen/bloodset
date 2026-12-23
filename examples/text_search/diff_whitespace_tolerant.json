@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "diff_whitespace_tolerant",
+  "title": "Compare diffs with whitespace and case filters",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "whitespace"
+  ],
+  "prompt": "Using `pkg/diff`, write `whitespace_equal(a, b, space, ignore_case)` with `Options` and `same_lines`, plus `blank_equal(a, b)` with `compare` and `Comparison.changed` for `ignore_blank`. Test trailing whitespace, all-whitespace mode, case folding, and blank lines.",
+  "body": "pub fn whitespace_equal(a: str, b: str, space: diff.Space, ignore_case: bool) -> bool {\n    let opts = diff.Options { space: space, ignore_case: ignore_case }\n    diff.same_lines(a, b, opts)\n}\n\npub fn blank_equal(a: str, b: str) -> bool {\n    let opts = diff.Options { ignore_blank: true }\n    let c = diff.compare(a, b, opts, 3u64)\n    !c.changed(a, b)\n}\n\npub fn main() -> u8 {\n    let trailing = whitespace_equal(\"alpha \\nbeta\\n\", \"alpha\\nbeta\\n\", .Trailing, false)\n    let all = whitespace_equal(\"a\\tb\\n\", \"ab\\n\", .All, false)\n    let case_eq = whitespace_equal(\"Hello\\n\", \"hello\\n\", .Exact, true)\n    let case_ne = whitespace_equal(\"Hello\\n\", \"hello\\n\", .Exact, false)\n    let blank = blank_equal(\"a\\n\\nb\\n\", \"a\\nb\\n\")\n    let content_ne = blank_equal(\"a\\nb\\n\", \"a\\nc\\n\")\n    if trailing && all && case_eq && !case_ne && blank && !content_ne { 0u8 } else { 1u8 }\n}\n\ntest \"trailing whitespace is ignored but extra blank lines are not\" {\n    assert whitespace_equal(\"foo \\nbar\\n\", \"foo\\nbar\\n\", .Trailing, false)\n    assert !whitespace_equal(\"foo\\n\\n\", \"foo\\n\", .Trailing, false)\n    assert !whitespace_equal(\"foo\\n\", \"foo \\n\", .Exact, false)\n}\n\ntest \"all-whitespace and case flags normalize differences\" {\n    assert whitespace_equal(\" a  b\\t\\n\", \"ab\\n\", .All, false)\n    assert whitespace_equal(\"A \\n\", \"a\\n\", .Trailing, true)\n    assert !whitespace_equal(\" a\\n\", \"a\\n\", .Change, false)\n}\n\ntest \"ignore_blank ignores empty lines but keeps content changes\" {\n    assert blank_equal(\"a\\n\\n\\nb\\n\", \"a\\nb\\n\")\n    assert !blank_equal(\"a\\nB\\n\", \"a\\nb\\n\")\n    assert !blank_equal(\"a\\nb\\n\", \"a\\nb\\nc\\n\")\n}\n",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

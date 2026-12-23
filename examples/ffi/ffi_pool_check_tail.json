@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "ffi_pool_check_tail",
+  "title": "Validate StringPool UTF-8 tails and stale offsets",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "stringpool",
+    "utf8"
+  ],
+  "prompt": "Write `pool_tail_checks()` using `std.ffi.StringPool.push`, `len`, `clear`, and `check_tail`. Test that multi-byte UTF-8 spans can be read back, that `check_tail(0)` and `check_tail(mark)` succeed, and that a stale old length remains accepted after `clear` and new pushes.",
+  "body": "pub fn pool_tail_checks() -> bool fails { std.Malformed } {\n    let pool: std.ffi.StringPool = std.ffi.StringPool.with_capacity(32u64)\n    let a = pool.push(\"λ\")\n    let b = pool.push(\"€\")\n    let c = pool.push(\"🔥\")\n    let mark: u64 = pool.len()\n    pool.check_tail(0u64)?\n    pool.check_tail(mark)?\n    let ok_read = pool.get(a) == \"λ\" && pool.get(b) == \"€\" && pool.get(c) == \"🔥\"\n    pool.clear()\n    pool.check_tail(mark)?\n    let d = pool.push(\"ok\")\n    pool.check_tail(mark)?\n    ok_read && pool.get(d) == \"ok\" && pool.len() == 2u64\n}\n\npub fn main() -> u8 {\n    let ok: bool = pool_tail_checks() ?? false\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"valid pool tails pass check_tail\" {\n    assert pool_tail_checks()?\n    let pool: std.ffi.StringPool = std.ffi.StringPool.new()\n    let empty_mark: u64 = pool.len()\n    pool.check_tail(0u64)?\n    pool.check_tail(empty_mark)?\n    let span = pool.push(\"ascii-λ-€-🔥\")\n    assert pool.get(span) == \"ascii-λ-€-🔥\"\n    pool.check_tail(0u64)?\n    pool.check_tail(pool.len())?\n}\n\ntest \"stale mark after clear is accepted\" {\n    let pool: std.ffi.StringPool = std.ffi.StringPool.new()\n    let _ = pool.push(\"long-prefix\")\n    let stale: u64 = pool.len()\n    pool.clear()\n    assert pool.len() == 0u64\n    pool.check_tail(stale)?\n    let _ = pool.push(\"ok\")\n    pool.check_tail(stale)?\n    pool.check_tail(0u64)?\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "diff_replace_matches",
+  "title": "Replace first or all exact matches in text",
+  "difficulty": "beginner",
+  "tags": [
+    "text_search",
+    "diff",
+    "pkg/diff",
+    "replace"
+  ],
+  "prompt": "Using `pkg/diff`, write `replace_first(source, search, replacement)` and `replace_all(...)` around `edit_apply`. Test replacing only the first line, replacing every matching line, and leaving text unchanged when the search misses.",
+  "body": "pub fn replace_first(source: str, search: str, replacement: str) -> str {\n    let out = diff.edit_apply(source, search, replacement, false)\n    out.to_str() ?? \"\"\n}\n\npub fn replace_all(source: str, search: str, replacement: str) -> str {\n    let out = diff.edit_apply(source, search, replacement, true)\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let source = \"a\\nb\\na\\n\"\n    if replace_first(source, \"a\\n\", \"x\\n\") == \"x\\nb\\na\\n\"\n        && replace_all(source, \"a\\n\", \"x\\n\") == \"x\\nb\\nx\\n\"\n        && replace_all(source, \"missing\\n\", \"x\\n\") == source {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"first occurrence leaves later matches alone\" {\n    assert replace_first(\"x\\nx\\nx\\n\", \"x\\n\", \"y\\n\") == \"y\\nx\\nx\\n\"\n    assert replace_first(\"one\\ntwo\\none\\n\", \"one\\n\", \"1\\n\") == \"1\\ntwo\\none\\n\"\n}\n\ntest \"all occurrences rewrite each matching line\" {\n    assert replace_all(\"x\\nx\\nx\\n\", \"x\\n\", \"y\\n\") == \"y\\ny\\ny\\n\"\n    assert replace_all(\"a\\nb\\n\", \"b\\n\", \"B1\\nB2\\n\") == \"a\\nB1\\nB2\\n\"\n}\n\ntest \"missing search leaves source untouched\" {\n    let source = \"a\\nb\\n\"\n    assert replace_first(source, \"zzz\\n\", \"q\\n\") == source\n    assert replace_all(source, \"zzz\\n\", \"q\\n\") == source\n}\n",
+  "manifest": "deps: [Dep { name: \"diff\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_diff_abi_version\", \"blood_diff_lines\", \"blood_diff_patch\", \"blood_diff_unified\", \"blood_differ_free\", \"blood_differ_lines\", \"blood_differ_new\", \"blood_differ_unified\", \"blood_edit_find\", \"blood_edit_replace\"] }]"
+}

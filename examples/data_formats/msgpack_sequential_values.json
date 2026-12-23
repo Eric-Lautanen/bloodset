@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "msgpack_sequential_values",
+  "title": "Stream several MessagePack values in one buffer",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "msgpack",
+    "stream"
+  ],
+  "prompt": "Using `pkg/msgpack`, write `encode_stream()` that writes a `u64`, string, bool, negative `i64`, and three-byte binary value into one `Writer`, and `read_stream(bytes)` using `Reader.new` to read them back in order and call `expect_end`. Test every value, an empty stream, and trailing garbage.",
+  "body": "pub fn encode_stream() -> Vec<u8> fails { msgpack.Error } {\n    let w = msgpack.Writer.new()\n    w.write_uint64(7u64)\n    w.write_str(\"blood\")?\n    w.write_bool(true)\n    w.write_int64(-5i64)\n    w.write_bin([1u8, 2u8, 3u8])?\n    w.finish()\n}\n\npub fn read_stream(bytes: [u8]) -> (u64, str, bool, i64, u64) fails { msgpack.Error } {\n    let r = msgpack.Reader.new(bytes)?\n    let id = r.read_uint64()?\n    let label = r.read_str()?\n    let flag = r.read_bool()?\n    let delta = r.read_int64()?\n    let bin = r.read_bin_owned()?\n    r.expect_end()?\n    (id, label, flag, delta, bin.len())\n}\n\npub fn main() -> u8 {\n    let packed = encode_stream() ?? []\n    let got = read_stream(packed.view_of()) ?? (0u64, \"fail\", false, 0i64, 0u64)\n    if got.0 == 7u64 && got.1 == \"blood\" && got.2 && got.3 == -5i64 && got.4 == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"sequential reader returns every encoded value\" {\n    let packed = encode_stream()?\n    let (id, label, flag, delta, bin_len) = read_stream(packed.view_of())?\n    assert id == 7u64\n    assert label == \"blood\"\n    assert flag\n    assert delta == -5i64\n    assert bin_len == 3u64\n}\n\ntest \"reading an empty buffer fails\" {\n    let empty: [u8; 0] = []\n    let refused: Result<bool, msgpack.Error> = try {\n        let r = msgpack.Reader.new(empty)?\n        let _ = r.read_uint64()?\n        Result.Ok(true)\n    } catch {\n        e => Result.Err(e)\n    }\n    assert refused is Result.Err(_)\n}\n\ntest \"trailing bytes fail expect_end\" {\n    let packed = encode_stream()?\n    let extra: Vec<u8> = []\n    extra.push_bytes(packed.view_of())\n    extra.push(0u8)\n    let refused: Result<bool, msgpack.Error> = try {\n        let (_, _, _, _, _) = read_stream(extra.view_of())?\n        .Ok(true)\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(_)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"msgpack\", source: .Blood }]"
+}

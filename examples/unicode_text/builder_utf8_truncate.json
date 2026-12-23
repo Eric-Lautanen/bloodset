@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "builder_utf8_truncate",
+  "title": "Append validated UTF-8 and truncate at boundaries",
+  "difficulty": "intermediate",
+  "tags": [
+    "unicode_text",
+    "builder",
+    "std.text",
+    "utf8"
+  ],
+  "prompt": "Write `clipped_builder(text, want)` and `append_utf8_text(prefix, bytes)` using `std.text.Builder.from_str`, `floor_char_boundary`, `truncate`, `push_utf8`, and `push_utf8_lossy`. Test truncation at scalar boundaries, valid append, strict refusal of malformed bytes, and lossy append that keeps the prefix unchanged on error.",
+  "body": "pub fn clipped_builder(text: str, want: u64) -> str {\n    let b: std.text.Builder = std.text.Builder.from_str(text)\n    let at: u64 = b.floor_char_boundary(want)\n    b.truncate(at)\n    b.to_str()\n}\n\npub fn append_utf8_text(prefix: str, bytes: [u8]) -> str fails { std.Malformed } {\n    let b: std.text.Builder = std.text.Builder.from_str(prefix)\n    b.push_utf8(bytes)?\n    b.finish()\n}\n\npub fn append_lossy_text(prefix: str, bytes: [u8]) -> str {\n    let b: std.text.Builder = std.text.Builder.from_str(prefix)\n    b.push_utf8_lossy(bytes)\n    b.finish()\n}\n\npub fn main() -> u8 {\n    let good: Vec<u8> = std.bytes.of_str(\" world\")\n    let mixed: Vec<u8> = [0x61u8, 0xFFu8]\n    let appended: str = append_utf8_text(\"hello\", good.view_of()) ?? \"bad\"\n    let lossy = append_lossy_text(\"ok:\", mixed.view_of())\n    if clipped_builder(\"aé€😀\", 5u64) == \"aé\"\n        && appended == \"hello world\"\n        && lossy == \"ok:a\\u{FFFD}\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"builder truncates to the requested scalar boundary\" {\n    let text = \"aé€😀\"\n    assert clipped_builder(text, 0u64) == \"\"\n    assert clipped_builder(text, 2u64) == \"a\"\n    assert clipped_builder(text, 5u64) == \"aé\"\n    assert clipped_builder(text, 9u64) == \"aé€\"\n    assert clipped_builder(text, 100u64) == text\n    let b: std.text.Builder = std.text.Builder.from_str(\"aé€😀\")\n    assert b.is_char_boundary(6u64) && !b.is_char_boundary(5u64)\n    assert b.floor_char_boundary(5u64) == 3u64\n}\n\ntest \"strict append refuses bad bytes while lossy append replaces them\" {\n    let good: Vec<u8> = std.bytes.of_str(\"λ€\")\n    assert append_utf8_text(\"\", good.view_of())? == \"λ€\"\n    let bad: Vec<u8> = [0xC0u8, 0xAFu8]\n    let refused: bool = try {\n        let _ = append_utf8_text(\"x\", bad.view_of())?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert refused\n    let mixed: Vec<u8> = [0x41u8, 0xFFu8]\n    assert append_lossy_text(\"x\", mixed.view_of()) == \"xA\\u{FFFD}\"\n}\n"
+}

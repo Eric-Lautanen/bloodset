@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "ansi_control_spans",
+  "title": "Scan ANSI control sequence boundaries",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "ansi",
+    "pkg/ansi",
+    "scan"
+  ],
+  "prompt": "Using `pkg/ansi`, write `control_spans(text)` that repeatedly calls `find_control` and `sequence_end` to return each `(start, end)` control sequence span. Test two CSI colors, an OSC title, detection with `is_control`, and plain text.",
+  "body": "pub fn control_spans(text: str) -> Vec<(u64, u64)> {\n    let spans: Vec<(u64, u64)> = []\n    let n = text.len()\n    let i = 0u64\n    while i < n {\n        let at = ansi.find_control(text, i, n)\n        if at >= n {\n            break\n        }\n        let end = ansi.sequence_end(text, at)\n        let next = if end > at { end } else { at + 1u64 }\n        spans.push((at, next))\n        i = next\n    }\n    spans\n}\n\npub fn main() -> u8 {\n    let spans = control_spans(\"a\\x1b[31mred\\x1b[0mz\")\n    if spans == [(1u64, 6u64), (9u64, 13u64)] && control_spans(\"plain\").len() == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"two CSI colors produce two spans\" {\n    let spans = control_spans(\"a\\x1b[31mred\\x1b[0mz\")\n    assert spans == [(1u64, 6u64), (9u64, 13u64)]\n}\n\ntest \"OSC title produces one span at the ESC byte\" {\n    let spans = control_spans(\"x\\x1b]0;title\\x07y\")\n    assert spans.len() == 1u64\n    assert spans[0u64].0 == 1u64\n    assert spans[0u64].1 > 1u64\n}\n\ntest \"is_control flags ESC but not plain bytes\" {\n    let text = \"a\\x1b[31m\"\n    assert !ansi.is_control(text, 0u64)\n    assert ansi.is_control(text, 1u64)\n    assert control_spans(\"plain text\").len() == 0u64\n    assert control_spans(\"\").len() == 0u64\n}\n",
+  "manifest": "deps: [Dep { name: \"ansi\", source: .Blood }]"
+}

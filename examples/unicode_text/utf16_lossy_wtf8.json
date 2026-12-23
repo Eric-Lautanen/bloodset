@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "utf16_lossy_wtf8",
+  "title": "Handle lone UTF-16 surrogates with lossy and WTF-8 forms",
+  "difficulty": "advanced",
+  "tags": [
+    "unicode_text",
+    "utf16",
+    "std.utf16",
+    "wtf8"
+  ],
+  "prompt": "Write `lossy_utf16(units)` using `std.utf16.utf16_to_utf8_lossy`, `strict_utf16_ok(units)` using `utf16_to_utf8_strict`, and `wtf8_roundtrip(units)` using `utf16_to_wtf8` and `wtf8_to_utf16`. Test that valid surrogate pairs decode normally, lone surrogates become U+FFFD in lossy mode while strict mode rejects them, and WTF-8 preserves lone surrogates across the round trip.",
+  "body": "pub fn lossy_utf16(units: [u16]) -> str {\n    std.utf16.utf16_to_utf8_lossy(units)\n}\n\npub fn strict_utf16_ok(units: [u16]) -> bool {\n    try {\n        let _ = std.utf16.utf16_to_utf8_strict(units)?\n        true\n    } catch {\n        std.Malformed { .. } => false,\n    }\n}\n\npub fn wtf8_roundtrip(units: [u16]) -> Vec<u16> fails { std.Malformed } {\n    let bytes: Vec<u8> = std.utf16.utf16_to_wtf8(units)\n    std.utf16.wtf8_to_utf16(bytes.view_of())?\n}\n\npub fn main() -> u8 {\n    let pair: Vec<u16> = [0x0041u16, 0xD83Du16, 0xDCA5u16]\n    let lone: Vec<u16> = [0x0041u16, 0xD800u16]\n    let back: Vec<u16> = wtf8_roundtrip(lone.view_of()) ?? Vec.new<u16>()\n    if strict_utf16_ok(pair.view_of())\n        && lossy_utf16(pair.view_of()) == \"A💥\"\n        && !strict_utf16_ok(lone.view_of())\n        && lossy_utf16(lone.view_of()) == \"A\\u{FFFD}\"\n        && back == lone {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"valid pairs decode and lone surrogates become replacement characters\" {\n    let pair: Vec<u16> = [0xD83Du16, 0xDCA5u16]\n    assert strict_utf16_ok(pair.view_of())\n    assert lossy_utf16(pair.view_of()) == \"💥\"\n    let lone: Vec<u16> = [0x61u16, 0xD800u16, 0x62u16]\n    assert !strict_utf16_ok(lone.view_of())\n    assert lossy_utf16(lone.view_of()) == \"a\\u{FFFD}b\"\n}\n\ntest \"WTF-8 keeps lone surrogates through a round trip\" {\n    let units: Vec<u16> = [0x0041u16, 0xD800u16, 0xDC00u16, 0xD83Du16, 0xDCA5u16]\n    let bytes: Vec<u8> = std.utf16.utf16_to_wtf8(units.view_of())\n    let back: Vec<u16> = std.utf16.wtf8_to_utf16(bytes.view_of())?\n    assert back.len() == 5u64\n    assert back[0] == 0x0041u16\n    assert back[1] == 0xD800u16\n    assert back[2] == 0xDC00u16\n    assert back[3] == 0xD83Du16\n    assert back[4] == 0xDCA5u16\n    let again = wtf8_roundtrip(units.view_of())?\n    assert again == units\n}\n\ntest \"WTF-8 decoder rejects malformed bytes\" {\n    let bad: Vec<u8> = [0xFFu8, 0x00u8]\n    let refused: bool = try {\n        let _ = std.utf16.wtf8_to_utf16(bad.view_of())?\n        false\n    } catch {\n        std.Malformed { .. } => true,\n    }\n    assert refused\n}\n"
+}

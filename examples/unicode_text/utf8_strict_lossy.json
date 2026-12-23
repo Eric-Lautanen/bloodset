@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "utf8_strict_lossy",
+  "title": "Validate UTF-8 strictly and replace malformed bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "unicode_text",
+    "utf8",
+    "std.text",
+    "validation"
+  ],
+  "prompt": "Write `strict_or_invalid(bytes)` using `std.text.from_utf8_slice` and `lossy_text(bytes)` using `std.text.from_utf8_lossy`. Test valid ASCII and multi-byte UTF-8, rejection of overlong and truncated byte sequences, and replacement of invalid bytes with U+FFFD while keeping valid text.",
+  "body": "pub fn strict_or_invalid(bytes: [u8]) -> str {\n    try {\n        std.text.from_utf8_slice(bytes)?\n    } catch {\n        std.Malformed { .. } => \"invalid\",\n    }\n}\n\npub fn lossy_text(bytes: [u8]) -> str {\n    std.text.from_utf8_lossy(bytes)\n}\n\npub fn main() -> u8 {\n    let good: Vec<u8> = std.bytes.of_str(\"café-λ\")\n    let bad_overlong: Vec<u8> = [0xC0u8, 0xAFu8]\n    let bad_trunc: Vec<u8> = [0xE2u8, 0x82u8]\n    let mixed: Vec<u8> = [0x61u8, 0xFFu8, 0x62u8]\n    if strict_or_invalid(good.view_of()) == \"café-λ\"\n        && strict_or_invalid(bad_overlong.view_of()) == \"invalid\"\n        && strict_or_invalid(bad_trunc.view_of()) == \"invalid\"\n        && lossy_text(mixed.view_of()) == \"a\\u{FFFD}b\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"valid UTF-8 decodes and malformed sequences are rejected\" {\n    let good: Vec<u8> = std.bytes.of_str(\"é€🔥\")\n    assert strict_or_invalid(good.view_of()) == \"é€🔥\"\n    assert strict_or_invalid([]) == \"\"\n    let overlong: Vec<u8> = [0xC0u8, 0xAFu8]\n    let surrogate: Vec<u8> = [0xEDu8, 0xA0u8, 0x80u8]\n    let truncated: Vec<u8> = [0xF0u8, 0x9Fu8, 0x94u8]\n    assert strict_or_invalid(overlong.view_of()) == \"invalid\"\n    assert strict_or_invalid(surrogate.view_of()) == \"invalid\"\n    assert strict_or_invalid(truncated.view_of()) == \"invalid\"\n}\n\ntest \"lossy decoding replaces bad bytes and keeps valid text\" {\n    let mixed: Vec<u8> = [0x61u8, 0xFFu8, 0x62u8]\n    let lone: Vec<u8> = [0x80u8]\n    assert lossy_text(mixed.view_of()) == \"a\\u{FFFD}b\"\n    assert lossy_text(lone.view_of()) == \"\\u{FFFD}\"\n    let valid: Vec<u8> = std.bytes.of_str(\"plain-λ\")\n    assert lossy_text(valid.view_of()) == \"plain-λ\"\n}\n"
+}

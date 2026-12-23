@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "ip_table_matching_rules",
+  "title": "List all matching routes for one IPv4 address",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "routing_table"
+  ],
+  "prompt": "Using `pkg/trie`, write `matching_values(ip_text)` over an `Ipv4Table<u64>` that calls `for_each_matching` and returns values in order. Test an address matching nested prefixes, a second address matching only its covering route, and an unrelated address with no match.",
+  "body": "priv fn table() -> trie.Ipv4Table<u64> fails { trie.Error } {\n    let t: trie.Ipv4Table<u64> = trie.Ipv4Table.new()\n    t.insert(trie.Ipv4Net.parse(\"10.0.0.0/8\")?, 8u64)\n    t.insert(trie.Ipv4Net.parse(\"10.1.0.0/16\")?, 16u64)\n    t.insert(trie.Ipv4Net.parse(\"10.1.2.0/24\")?, 24u64)\n    t.insert(trie.Ipv4Net.parse(\"192.0.2.0/24\")?, 99u64)\n    t\n}\n\npub fn matching_values(ip_text: str) -> Vec<u64> fails { trie.Error, std.Malformed } {\n    let t = table()?\n    let ip = std.sys.Ipv4Addr.parse(ip_text)?\n    let out: Vec<u64> = []\n    t.for_each_matching(ip, |_net: trie.Ipv4Net, value: u64| {\n        out.push(value)\n    })\n    out\n}\n\npub fn main() -> u8 {\n    let matched: Vec<u64> = matching_values(\"10.1.2.130\") ?? Vec.new<u64>()\n    if matched == [8u64, 16u64, 24u64] { 0u8 } else { 1u8 }\n}\n\ntest \"nested prefixes all match one address\" {\n    assert matching_values(\"10.1.2.130\")? == [8u64, 16u64, 24u64]\n    assert matching_values(\"10.99.0.1\")? == [8u64]\n}\n\ntest \"unrelated addresses match no routes\" {\n    assert matching_values(\"192.0.2.7\")? == [99u64]\n    assert matching_values(\"203.0.113.5\")?.len() == 0u64\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

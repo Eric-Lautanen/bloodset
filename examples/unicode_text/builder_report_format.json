@@ -1,0 +1,14 @@
+{
+  "category": "unicode_text",
+  "slug": "builder_report_format",
+  "title": "Build formatted text with Builder numbers and lines",
+  "difficulty": "beginner",
+  "tags": [
+    "unicode_text",
+    "builder",
+    "std.text",
+    "formatting"
+  ],
+  "prompt": "Write `build_report(name, count)` and `scalar_byte_len(cp)` using `std.text.Builder` methods `push_str`, `push_line`, `push_u64`, `push_i64`, `push_bool`, and `push_scalar`. Test exact report text, line endings, signed and unsigned numbers, and byte lengths for valid and invalid scalar values.",
+  "body": "pub fn build_report(name: str, count: u64) -> str {\n    let b: std.text.Builder = std.text.Builder.with_capacity(64u64)\n    b.push_str(\"name=\")\n    b.push_line(name)\n    b.push_str(\"count=\")\n    b.push_u64(count)\n    b.push_str(\" delta=\")\n    b.push_i64(-3i64)\n    b.push_line(\"\")\n    b.push_str(\"ok=\")\n    b.push_bool(count > 0u64)\n    b.finish()\n}\n\npub fn scalar_byte_len(cp: u32) -> u64 {\n    let b: std.text.Builder = std.text.Builder.new()\n    let written: u64 = b.push_scalar(cp)\n    assert b.len() == written\n    written\n}\n\npub fn main() -> u8 {\n    let report = build_report(\"blood\", 7u64)\n    if report == \"name=blood\\ncount=7 delta=-3\\nok=true\" && scalar_byte_len(0x1F525u32) == 4u64 { 0u8 } else { 1u8 }\n}\n\ntest \"report lines and numbers render exactly\" {\n    let report = build_report(\"λ\", 0u64)\n    assert report == \"name=λ\\ncount=0 delta=-3\\nok=false\"\n    let b: std.text.Builder = std.text.Builder.new()\n    assert b.is_empty() && b.len() == 0u64\n    b.push_u64(1234567890123u64)\n    b.push_str(\",\")\n    b.push_i64(std.i64.MIN)\n    assert b.to_str() == \"1234567890123,-9223372036854775808\"\n}\n\ntest \"push_scalar writes scalar bytes and replaces invalid values\" {\n    let valid_cps: Vec<u32> = [0x41u32, 0xE9u32, 0x20ACu32, 0x1F602u32]\n    let want_lens: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    for i in 0..valid_cps.len() {\n        assert scalar_byte_len(valid_cps[i]) == want_lens[i]\n    }\n    assert scalar_byte_len(0xD800u32) == 3u64\n    assert scalar_byte_len(0x110000u32) == 3u64\n}\n"
+}

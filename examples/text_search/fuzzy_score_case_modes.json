@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "fuzzy_score_case_modes",
+  "title": "Score fuzzy matches under smart, sensitive, and insensitive modes",
+  "difficulty": "beginner",
+  "tags": [
+    "text_search",
+    "fuzzy",
+    "pkg/fuzzy",
+    "case"
+  ],
+  "prompt": "Using `pkg/fuzzy`, write `best_score(needle, hay, mode)` that builds a matcher and returns `score_only`. Test smart-case scoring, sensitive versus insensitive matching, contiguous versus scattered scores, and a no-match result.",
+  "body": "pub fn best_score(needle: str, hay: str, mode: fuzzy.CaseMode) -> Option<i64> {\n    let matcher = fuzzy.Matcher.new(mode)\n    matcher.score_only(needle, hay)\n}\n\npub fn main() -> u8 {\n    let hay = \"01234_AbCd_01234\"\n    let exact = best_score(\"AbCd\", hay, fuzzy.CaseMode.Smart) ?? -1i64\n    let folded = best_score(\"abcd\", hay, fuzzy.CaseMode.Smart) ?? -1i64\n    let smart_miss = best_score(\"ABCD\", hay, fuzzy.CaseMode.Smart) is .None\n    let strict_miss = best_score(\"foo\", \"FOO\", fuzzy.CaseMode.Sensitive) is .None\n    let folded_hit = best_score(\"foo\", \"FOO\", fuzzy.CaseMode.Insensitive) is .Some(_)\n    if exact > folded && folded > -1i64 && smart_miss && strict_miss && folded_hit { 0u8 } else { 1u8 }\n}\n\ntest \"exact case outranks folded case and uppercase misses\" {\n    let hay = \"01234_AbCd_01234\"\n    let exact = best_score(\"AbCd\", hay, fuzzy.CaseMode.Smart) ?? -1i64\n    let folded = best_score(\"abcd\", hay, fuzzy.CaseMode.Smart) ?? -1i64\n    assert exact > folded\n    assert folded > -1i64\n    assert best_score(\"ABCD\", hay, fuzzy.CaseMode.Smart) is .None\n}\n\ntest \"sensitive and insensitive modes answer differently\" {\n    assert best_score(\"foo\", \"FOO\", fuzzy.CaseMode.Sensitive) is .None\n    assert best_score(\"FOO\", \"foo\", fuzzy.CaseMode.Sensitive) is .None\n    assert best_score(\"foo\", \"FOO\", fuzzy.CaseMode.Insensitive) is .Some(_)\n    assert best_score(\"FOO\", \"foo\", fuzzy.CaseMode.Insensitive) is .Some(_)\n    assert best_score(\"foo\", \"foo\", fuzzy.CaseMode.Sensitive) is .Some(_)\n}\n\ntest \"contiguous matches score above scattered matches\" {\n    let contiguous = best_score(\"abc\", \"abc\", fuzzy.CaseMode.Smart) ?? -1i64\n    let scattered = best_score(\"abc\", \"aXbXc\", fuzzy.CaseMode.Smart) ?? -1i64\n    assert contiguous > scattered\n    assert scattered > -1i64\n    assert best_score(\"zzz\", \"abc\", fuzzy.CaseMode.Smart) is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"fuzzy\", source: .Blood }]"
+}

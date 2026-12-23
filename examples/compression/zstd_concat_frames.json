@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "zstd_concat_frames",
+  "title": "Decode concatenated zstd frames with a shared cap",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "zstd",
+    "frames"
+  ],
+  "prompt": "Using `std.compress.zstd`, write `join_frames(first, second)` that compresses two byte slices and appends both zstd frames, and `unpack_frame_stream(packed, max_out)` that decodes them with `decompress`. Test the combined output, empty frames, an aggregate cap that is one byte too small, and a damaged checksum byte.",
+  "body": "pub fn join_frames(first: [u8], second: [u8]) -> Vec<u8> {\n    let a = std.compress.zstd.compress(first)\n    let b = std.compress.zstd.compress(second)\n    let out: Vec<u8> = []\n    out.push_bytes(a.view_of())\n    out.push_bytes(b.view_of())\n    out\n}\n\npub fn unpack_frame_stream(packed: [u8], max_out: u64) -> Vec<u8> fails { std.compress.zstd.Error } {\n    std.compress.zstd.decompress(packed, max_out)?\n}\n\npub fn main() -> u8 {\n    let joined = join_frames(b\"first \", b\"second\")\n    let plain = unpack_frame_stream(joined.view_of(), 64u64) ?? []\n    if (std.bytes.to_str(plain.view_of()) ?? \"\") == \"first second\" { 0u8 } else { 1u8 }\n}\n\ntest \"concatenated zstd frames decode together\" {\n    let joined = join_frames(b\"alpha\", b\"beta\")\n    let plain = unpack_frame_stream(joined.view_of(), 64u64)?\n    assert std.bytes.to_str(plain.view_of())? == \"alphabeta\"\n}\n\ntest \"aggregate output cap covers all frames\" {\n    let joined = join_frames(b\"12345\", b\"67890\")\n    let refused: Result<Vec<u8>, std.compress.zstd.Error> = try {\n        .Ok(unpack_frame_stream(joined.view_of(), 9u64)?)\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(std.compress.zstd.Error.OutputTooLarge)\n}\n\ntest \"damaged trailing frame reports checksum mismatch\" {\n    let joined = join_frames(b\"one\", b\"two\")\n    joined[joined.len() - 1u64] = joined[joined.len() - 1u64] ^ 1u8\n    let refused: Result<Vec<u8>, std.compress.zstd.Error> = try {\n        .Ok(unpack_frame_stream(joined.view_of(), 64u64)?)\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(std.compress.zstd.Error.ChecksumMismatch)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

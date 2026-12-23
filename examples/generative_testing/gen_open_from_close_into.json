@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "gen_open_from_close_into",
+  "title": "Reuse a caller tape with Gen.open_from and close_into",
+  "difficulty": "advanced",
+  "tags": [
+    "generative_testing",
+    "std.gen",
+    "tape",
+    "open_from"
+  ],
+  "prompt": "Write `run_on_tape()` using `std.gen.open_from(mut tape)` and `std.gen.close_into(move h, mut tape)` to draw one boolean, record a `sometimes` event, and return the draw value, used draw count, exactness flag, and events. Test that the caller tape is empty while open, written back on close, and records the hit event.",
+  "body": "pub fn run_on_tape() -> (bool, u64, bool, Vec<std.gen.SometimesEvent>) {\n    let tape: std.Tape = std.Tape.replaying_strict([1u64])\n    let h = std.gen.open_from(mut tape)\n    let before: u64 = std.Tape.used_draws(tape).len()\n    let flag: bool = false\n    provide { std.Gen.Memory(h) } {\n        flag = std.Gen.bool()\n        std.Gen.sometimes(\"flag-true\", flag)\n    }\n    let events: Vec<std.gen.SometimesEvent> = std.gen.close_into(move h, mut tape)\n    let used: u64 = std.Tape.used_draws(tape).len()\n    let exact: bool = std.tape.check_exact(tape) is Option.None\n    assert before == 0u64\n    (flag, used, exact, events)\n}\n\npub fn main() -> u8 {\n    let (flag, used, exact, events) = run_on_tape()\n    if flag\n        && used == 1u64\n        && exact\n        && events.len() == 1u64\n        && events[0].label == \"flag-true\"\n        && events[0].hit {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"caller tape is swapped out and restored with the draw\" {\n    let (flag, used, exact, _events) = run_on_tape()\n    assert flag\n    assert used == 1u64\n    assert exact\n}\n\ntest \"close_into returns the recorded sometimes events\" {\n    let (_flag, _used, _exact, events) = run_on_tape()\n    assert events.len() == 1u64\n    assert events[0].label == \"flag-true\"\n    assert events[0].hit\n    let tape: std.Tape = std.tape.fresh(5u64)\n    let h = std.gen.open_from(mut tape)\n    assert std.Tape.used_draws(tape).len() == 0u64\n    provide { std.Gen.Memory(h) } {\n        let _ = std.Gen.bool()\n    }\n    let out = std.gen.close_into(move h, mut tape)\n    assert std.Tape.used_draws(tape).len() == 1u64\n    assert out.len() == 0u64\n}\n"
+}

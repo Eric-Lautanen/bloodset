@@ -1,0 +1,14 @@
+{
+  "category": "generative_testing",
+  "slug": "gen_ascii_utf8_draws",
+  "title": "Draw bounded ASCII, UTF-8, and biased byte strings",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "std.gen",
+    "strings",
+    "bytes"
+  ],
+  "prompt": "Write `draw_ascii()`, `draw_utf8()`, and `draw_biased()` using `std.gen.ascii`, `std.gen.utf8`, and `std.gen.bytes_biased` under `std.Gen.Memory`. Test that the ASCII draw is printable and bounded, the UTF-8 draw is valid text within the scalar limit, and biased bytes come only from the palette when probability is 100%.",
+  "body": "pub fn draw_ascii() -> str {\n    let h = std.gen.open(std.gen.State { tape: std.Tape.replaying([2u64, 0u64, 1u64]), events: [] })\n    let out: str = \"\"\n    provide { std.Gen.Memory(h) } {\n        out = std.gen.ascii(4u64)\n    }\n    let _ = std.gen.close(move h)\n    out\n}\n\npub fn draw_utf8() -> str {\n    let h = std.gen.open(std.gen.State { tape: std.Tape.replaying([1u64, 97u64]), events: [] })\n    let out: str = \"\"\n    provide { std.Gen.Memory(h) } {\n        out = std.gen.utf8(2u64)\n    }\n    let _ = std.gen.close(move h)\n    out\n}\n\npub fn draw_biased() -> Vec<u8> {\n    let h = std.gen.open(std.gen.State { tape: std.Tape.replaying([2u64, 0u64, 1u64]), events: [] })\n    let palette: Vec<u8> = [7u8, 9u8]\n    let out: Vec<u8> = []\n    provide { std.Gen.Memory(h) } {\n        out = std.gen.bytes_biased(3u64, palette, 100u64)\n    }\n    let _ = std.gen.close(move h)\n    out\n}\n\npub fn main() -> u8 {\n    let ascii = draw_ascii()\n    let text = draw_utf8()\n    let biased = draw_biased()\n    if ascii == \"ab\" && text == \"a\" && biased == [7u8, 9u8] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"ASCII draw is printable and bounded\" {\n    let text = draw_ascii()\n    assert text.len == 2u64\n    assert std.text.char_count(text) == 2u64\n    for i in 0..text.len {\n        assert text.byte(i) >= 32u8 && text.byte(i) <= 126u8\n    }\n    assert draw_ascii() == text\n}\n\ntest \"UTF-8 draw is valid and biased bytes stay in the palette\" {\n    assert draw_utf8() == \"a\"\n    assert std.text.grapheme_count(draw_utf8()) == 1u64\n    let biased = draw_biased()\n    assert biased.len() == 2u64\n    for b in biased {\n        assert b == 7u8 || b == 9u8\n    }\n}\n"
+}

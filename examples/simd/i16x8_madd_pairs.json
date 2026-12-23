@@ -1,0 +1,14 @@
+{
+  "category": "simd",
+  "slug": "i16x8_madd_pairs",
+  "title": "Pairwise i16 multiply-add with madd",
+  "difficulty": "advanced",
+  "tags": [
+    "simd",
+    "i16x8",
+    "madd",
+    "dot_product"
+  ],
+  "prompt": "Write `pair_products(a, b)` for 8-element `i16` arrays using `std.simd.i16x8.madd` to compute four `i32` lanes of adjacent pair products added together. Write `pair_total(a, b) -> i64` that sums the four lanes in `i64`. Test positive values, mixed signs, and the `-32768 * -32768 * 2` wrapping corner.",
+  "body": "pub fn pair_products(a: [i16; 8], b: [i16; 8]) -> [i32; 4] {\n    let va: simd<i16, 8> = std.simd.i16x8.from_array(a)\n    let vb: simd<i16, 8> = std.simd.i16x8.from_array(b)\n    std.simd.i16x8.madd(va, vb).to_array()\n}\n\npub fn pair_total(a: [i16; 8], b: [i16; 8]) -> i64 {\n    let lanes = pair_products(a, b)\n    let total = 0i64\n    let i = 0u64\n    while i < 4u64 {\n        total += lanes[i].to_i64()\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let a: [i16; 8] = [1, 2, 3, 4, -1, -2, 5, 6]\n    let b: [i16; 8] = [10, 20, 10, 20, 3, 4, 2, 1]\n    let lanes = pair_products(a, b)\n    if lanes[0u64] == 50i32 && lanes[1u64] == 110i32 && lanes[2u64] == -11i32 && lanes[3u64] == 16i32 && pair_total(a, b) == 165i64 { 0u8 } else { 1u8 }\n}\n\ntest \"adjacent pairs multiply and add per lane\" {\n    let a: [i16; 8] = [1, 2, 3, 4, -1, -2, 5, 6]\n    let b: [i16; 8] = [10, 20, 10, 20, 3, 4, 2, 1]\n    let lanes = pair_products(a, b)\n    assert lanes[0u64] == 50i32\n    assert lanes[1u64] == 110i32\n    assert lanes[2u64] == -11i32\n    assert lanes[3u64] == 16i32\n    assert pair_total(a, b) == 165i64\n}\n\ntest \"negative extreme wraps like VPMADDWD\" {\n    let min: i16 = -32_768i16\n    let a: [i16; 8] = [min, min, min, 1, 0, 0, 0, 0]\n    let b: [i16; 8] = [min, min, min, 1, 0, 0, 0, 0]\n    let lanes = pair_products(a, b)\n    assert lanes[0u64] == -2_147_483_648i32\n    assert lanes[1u64] == 1_073_741_825i32\n    assert lanes[2u64] == 0i32\n    assert lanes[3u64] == 0i32\n    assert pair_total(a, b) == -1_073_741_823i64\n}\n"
+}

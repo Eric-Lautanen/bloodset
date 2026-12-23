@@ -1,0 +1,14 @@
+{
+  "category": "simd",
+  "slug": "u8x32_popcount_bytes",
+  "title": "Count set bits in 32-byte chunks",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u8x32",
+    "popcount",
+    "bytes"
+  ],
+  "prompt": "Write `popcount_bytes(chunk: [u8; 32]) -> [u8; 32]` that loads the array with `std.simd.u8x32.from_array` and returns per-byte bit counts with `.popcount()`. Write `total_set_bits(chunk) -> u64` that sums those lanes in `u64` so the `u8` wrapping `reduce_add` cannot wrap at 256. Test mixed bytes, all `0xff`, and all zero bytes.",
+  "body": "pub fn popcount_bytes(chunk: [u8; 32]) -> [u8; 32] {\n    let v: simd<u8, 32> = std.simd.u8x32.from_array(chunk)\n    v.popcount().to_array()\n}\n\npub fn total_set_bits(chunk: [u8; 32]) -> u64 {\n    let counts = popcount_bytes(chunk)\n    let total = 0u64\n    let i = 0u64\n    while i < 32u64 {\n        total += counts[i].to_u64()\n        i += 1u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let all_ones: [u8; 32] = [255u8; 32]\n    if total_set_bits(all_ones) == 256u64 && popcount_bytes(all_ones)[0u64] == 8u8 { 0u8 } else { 1u8 }\n}\n\ntest \"mixed bytes report lane bit counts\" {\n    let chunk: [u8; 32] = [\n        0u8, 1u8, 2u8, 3u8, 7u8, 8u8, 15u8, 16u8,\n        31u8, 32u8, 63u8, 64u8, 127u8, 128u8, 254u8, 255u8,\n        170u8, 85u8, 0u8, 1u8, 2u8, 4u8, 8u8, 16u8,\n        32u8, 64u8, 128u8, 255u8, 0u8, 3u8, 5u8, 9u8,\n    ]\n    let counts = popcount_bytes(chunk)\n    assert counts[0u64] == 0u8 && counts[1u64] == 1u8 && counts[3u64] == 2u8\n    assert counts[7u64] == 1u8 && counts[15u64] == 8u8\n    assert counts[16u64] == 4u8 && counts[17u64] == 4u8\n    assert total_set_bits(chunk) == 79u64\n}\n\ntest \"full ones sum to 256 without u8 wrap\" {\n    let all_ones: [u8; 32] = [255u8; 32]\n    assert total_set_bits(all_ones) == 256u64\n    let zeros: [u8; 32] = [0u8; 32]\n    assert total_set_bits(zeros) == 0u64\n}\n"
+}

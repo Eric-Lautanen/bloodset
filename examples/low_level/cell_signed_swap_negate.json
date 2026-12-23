@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "cell_signed_swap_negate",
+  "title": "Swap and negate signed cell values",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "std.cell",
+    "signed"
+  ],
+  "prompt": "Using `std.cell.Cell`, write `swap_cells(a, b)` that exchanges two signed `i64` values, `negate(c)` that flips the sign in place, and `clamp_up(c, limit)` that increments an `i32` cell until it reaches the limit. Test negative values, zero, repeated operations, and `into_inner`.",
+  "body": "pub fn swap_cells(a: std.cell.Cell<i64>, b: std.cell.Cell<i64>) {\n    let va = a.get()\n    let vb = b.get()\n    a.set(vb)\n    b.set(va)\n}\n\npub fn negate(c: std.cell.Cell<i64>) {\n    c.set(-c.get())\n}\n\npub fn clamp_up(c: std.cell.Cell<i32>, limit: i32) -> i32 {\n    while c.get() < limit {\n        c.set(c.get() + 1i32)\n    }\n    c.get()\n}\n\npub fn main() -> u8 {\n    let a: std.cell.Cell<i64> = std.cell.Cell.new<i64>(-3i64)\n    let b: std.cell.Cell<i64> = std.cell.Cell.new<i64>(8i64)\n    swap_cells(a, b)\n    negate(a)\n    let limit: std.cell.Cell<i32> = std.cell.Cell.new<i32>(-2i32)\n    let reached = clamp_up(limit, 2i32)\n    if a.get() == -8i64 && b.get() == -3i64 && reached == 2i32 && std.cell.Cell.into_inner(move b) == -3i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"swap exchanges signed values\" {\n    let a: std.cell.Cell<i64> = std.cell.Cell.new<i64>(-10i64)\n    let b: std.cell.Cell<i64> = std.cell.Cell.new<i64>(25i64)\n    swap_cells(a, b)\n    assert a.get() == 25i64\n    assert b.get() == -10i64\n}\n\ntest \"negate flips sign twice and handles zero\" {\n    let c: std.cell.Cell<i64> = std.cell.Cell.new<i64>(7i64)\n    negate(c)\n    assert c.get() == -7i64\n    negate(c)\n    assert c.get() == 7i64\n    negate(c)\n    negate(c)\n    assert c.get() == 7i64\n    let zero: std.cell.Cell<i64> = std.cell.Cell.new<i64>(0i64)\n    negate(zero)\n    assert zero.get() == 0i64\n}\n\ntest \"clamp_up stops at the limit and consumes cleanly\" {\n    let c: std.cell.Cell<i32> = std.cell.Cell.new<i32>(-2i32)\n    assert clamp_up(c, 2i32) == 2i32\n    assert clamp_up(c, 0i32) == 2i32\n    assert std.cell.Cell.into_inner(move c) == 2i32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "rational_float_bridge",
+  "title": "Convert between binary floats and exact fractions",
+  "difficulty": "advanced",
+  "tags": [
+    "exact_math",
+    "rational",
+    "pkg/rational",
+    "float"
+  ],
+  "prompt": "Using `pkg/rational`, write `float_fraction(x)` returning the canonical text of `Rational.from_f64(x)` or `None`, and `decimal_text(an, ad, scale)` returning `(fixed_decimal, exact_decimal_option)`. Test 0.5 and 0.25, non-dyadic 1/3, infinity rejection, and exact `to_f64_exact` flags.",
+  "body": "pub fn float_fraction(x: f64) -> Option<str> {\n    match rational.Rational.from_f64(x) {\n        .Some(r) => Option.Some(r.to_str()),\n        .None => Option.None,\n    }\n}\n\npub fn decimal_text(an: i64, ad: i64, scale: u64) -> (str, bool) fails { std.DivByZero } {\n    let r = rational.Rational.from_ratio(an, ad)?\n    let fixed = r.to_decimal_str(scale)\n    let exact = r.to_exact_decimal_str() is .Some(_)\n    (fixed, exact)\n}\n\npub fn main() -> u8 {\n    let half = float_fraction(0.5f64) ?? \"invalid\"\n    let (third_text, third_exact) = decimal_text(1i64, 3i64, 4u64) ?? (\"\", true)\n    let (eighth_text, eighth_exact) = decimal_text(1i64, 8i64, 3u64) ?? (\"\", false)\n    if half == \"1/2\"\n        && third_text == \"0.3333\"\n        && !third_exact\n        && eighth_text == \"0.125\"\n        && eighth_exact {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"dyadic floats become exact small fractions\" {\n    assert float_fraction(0.5f64) == Option.Some(\"1/2\")\n    assert float_fraction(0.25f64) == Option.Some(\"1/4\")\n    assert float_fraction(-0.75f64) == Option.Some(\"-3/4\")\n    assert float_fraction(0.0f64) == Option.Some(\"0\")\n    assert float_fraction(std.f64.INFINITY) is .None\n}\n\ntest \"non-dyadic fractions do not have exact decimals\" {\n    let (fixed, exact) = decimal_text(1i64, 3i64, 6u64)?\n    assert fixed == \"0.333333\"\n    assert !exact\n    let (eighth, eighth_exact) = decimal_text(1i64, 8i64, 5u64)?\n    assert eighth == \"0.12500\"\n    assert eighth_exact\n    let r = rational.Rational.from_ratio(1i64, 8i64)?\n    assert r.to_exact_decimal_str() == Option.Some(\"0.125\")\n    assert r.to_str() == \"1/8\"\n}\n\ntest \"float conversion flags distinguish exact and rounded\" {\n    let quarter = rational.Rational.from_ratio(1i64, 4i64)?\n    let (q_val, q_exact) = quarter.to_f64_exact()\n    assert q_val == 0.25f64\n    assert q_exact\n    let third = rational.Rational.from_ratio(1i64, 3i64)?\n    let (t_val, t_exact) = third.to_f64_exact()\n    assert (t_val - (1.0f64 / 3.0f64)).abs() < 1e-15\n    assert !t_exact\n}\n",
+  "manifest": "deps: [Dep { name: \"rational\", source: .Blood }]"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "deflate_error_classification",
+  "title": "Classify raw deflate decode failures",
+  "difficulty": "advanced",
+  "tags": [
+    "compression",
+    "deflate",
+    "errors"
+  ],
+  "prompt": "Using `std.compress.deflate`, write `raw_tag(packed, max_out)` returning a short label from `inflate_raw` errors: `ok`, `malformed`, `truncated`, `too_large`, and the other `deflate.Error` variants. Test valid text, a tight cap, a dropped final byte, and a corrupt block.",
+  "body": "pub fn raw_tag(packed: [u8], max_out: u64) -> str {\n    try {\n        let out = std.compress.deflate.inflate_raw(packed, max_out)?\n        if out.len() == 0u64 { \"empty\" } else { \"ok\" }\n    } catch {\n        std.compress.deflate.Error.Malformed => \"malformed\",\n        std.compress.deflate.Error.Truncated => \"truncated\",\n        std.compress.deflate.Error.OutputTooLarge => \"too_large\",\n        std.compress.deflate.Error.ChecksumMismatch => \"checksum_mismatch\",\n        std.compress.deflate.Error.BlockLimit => \"block_limit\",\n        std.compress.deflate.Error.UnsupportedDictionary => \"dictionary\",\n    }\n}\n\npub fn main() -> u8 {\n    let packed = std.compress.deflate.deflate(b\"hello\")\n    let bad: [u8; 1] = [0xffu8]\n    if raw_tag(packed.view_of(), 5u64) == \"ok\"\n        && raw_tag(packed.view_of(), 4u64) == \"too_large\"\n        && raw_tag(bad, 64u64) == \"malformed\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"valid raw stream reports ok\" {\n    let packed = std.compress.deflate.deflate(b\"blood blood blood\")\n    assert raw_tag(packed.view_of(), 64u64) == \"ok\"\n}\n\ntest \"tight cap reports too_large\" {\n    let packed = std.compress.deflate.deflate(b\"hello\")\n    assert raw_tag(packed.view_of(), 4u64) == \"too_large\"\n    assert raw_tag(packed.view_of(), 5u64) == \"ok\"\n}\n\ntest \"truncated and malformed raw streams differ\" {\n    let packed = std.compress.deflate.deflate(b\"hello\")\n    let short = packed.view_of()[0u64..packed.len() - 1u64]\n    assert raw_tag(short, 64u64) == \"truncated\"\n    let bad: [u8; 1] = [0xffu8]\n    assert raw_tag(bad, 64u64) == \"malformed\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

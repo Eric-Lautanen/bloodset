@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "hyperbolic_log1p_helpers",
+  "title": "Hyperbolic values and log1p helpers",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "hyperbolic"
+  ],
+  "prompt": "Write `hyperbolic_pair(x)` returning `std.f64.sinh` and `std.f64.cosh`, `soft_log(x)` using `std.f64.log1p`, and `soft_exp(x)` using `std.f64.expm1`. Test sinh(0)=0, cosh(0)=1, the Pythagorean identity at 0.5, tanh compared with sinh/cosh, log1p(x) near ln(1+x), and expm1(0)=0.",
+  "body": "pub fn hyperbolic_pair(x: f64) -> (f64, f64) {\n    (std.f64.sinh(x), std.f64.cosh(x))\n}\n\npub fn soft_log(x: f64) -> f64 {\n    std.f64.log1p(x)\n}\n\npub fn soft_exp(x: f64) -> f64 {\n    std.f64.expm1(x)\n}\n\npub fn main() -> u8 {\n    let (s, c) = hyperbolic_pair(0.5)\n    if (s * s - c * c + 1.0).abs() < 0.000_001 && (soft_log(0.000_1) - std.f64.ln(1.000_1)).abs() < 0.000_001 && soft_exp(0.0) == 0.0 { 0u8 } else { 1u8 }\n}\n\ntest \"hyperbolic zero values and identity\" {\n    let (s0, c0) = hyperbolic_pair(0.0)\n    assert s0 == 0.0\n    assert c0 == 1.0\n    let (s, c) = hyperbolic_pair(0.5)\n    assert (c * c - s * s - 1.0).abs() < 0.000_001\n    let (s1, c1) = hyperbolic_pair(1.0)\n    assert (std.f64.tanh(1.0) - s1 / c1).abs() < 0.000_001\n}\n\ntest \"log1p and expm1 agree with shifted formulas\" {\n    assert (soft_log(0.000_1) - std.f64.ln(1.000_1)).abs() < 0.000_001\n    assert soft_log(0.0) == 0.0\n    assert soft_exp(0.0) == 0.0\n    assert (soft_exp(0.5) - (std.f64.exp(0.5) - 1.0)).abs() < 0.000_001\n    assert (soft_log(soft_exp(0.25)) - 0.25).abs() < 0.000_001\n}\n"
+}

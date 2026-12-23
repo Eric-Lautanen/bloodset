@@ -1,0 +1,14 @@
+{
+  "category": "performance",
+  "slug": "verdict_inconclusive_reasons",
+  "title": "Why a timing comparison stays inconclusive",
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "std.perf",
+    "verdict",
+    "noise"
+  ],
+  "prompt": "Write `inconclusive_reason(candidate, baseline)` that returns the verdict's `.reason()` as `Option<std.perf.stats.InconclusiveReason>`. Test too few samples, a zero duration, overlapping intervals around 1.0, and a clean win returning `None`.",
+  "body": "pub fn inconclusive_reason(candidate: [u64], baseline: [u64]) -> Option<std.perf.stats.InconclusiveReason> {\n    let v = std.perf.stats.analyze_ns(candidate, baseline, std.perf.stats.VerdictConfig.default())\n    v.reason()\n}\n\npub fn main() -> u8 {\n    let few: Vec<u64> = [1_000, 1_000, 1_000]\n    let fast: Vec<u64> = [1_200, 1_200, 1_200]\n    let win_cand: Vec<u64> = [1_000, 1_000, 1_000, 1_000, 1_000, 1_000]\n    let win_base: Vec<u64> = [1_200, 1_200, 1_200, 1_200, 1_200, 1_200]\n    let reason = inconclusive_reason(few.view_of(), fast.view_of())\n    if reason == Option.Some(std.perf.stats.InconclusiveReason.InsufficientSamples)\n        && inconclusive_reason(win_cand.view_of(), win_base.view_of()) is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"too few pairs ask for more samples\" {\n    let cand: Vec<u64> = [1_000, 1_000, 1_000]\n    let base: Vec<u64> = [1_200, 1_200, 1_200]\n    assert inconclusive_reason(cand.view_of(), base.view_of()) == Option.Some(std.perf.stats.InconclusiveReason.InsufficientSamples)\n}\n\ntest \"zero duration is invalid and overlapping intervals overlap\" {\n    let cand: Vec<u64> = [1_000, 1_000, 0, 1_000, 1_000, 1_000, 1_000, 1_000]\n    let base: Vec<u64> = [1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200]\n    assert inconclusive_reason(cand.view_of(), base.view_of()) == Option.Some(std.perf.stats.InconclusiveReason.InvalidSamples)\n    let flat: Vec<u64> = [1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000]\n    let mixed: Vec<u64> = [950, 950, 990, 990, 1_010, 1_010, 1_050, 1_050]\n    assert inconclusive_reason(flat.view_of(), mixed.view_of()) == Option.Some(std.perf.stats.InconclusiveReason.OverlappingCi)\n}\n\ntest \"decisive win has no inconclusive reason\" {\n    let cand: Vec<u64> = [1_000, 1_000, 1_000, 1_000, 1_000, 1_000]\n    let base: Vec<u64> = [1_200, 1_200, 1_200, 1_200, 1_200, 1_200]\n    assert inconclusive_reason(cand.view_of(), base.view_of()) is .None\n}\n"
+}

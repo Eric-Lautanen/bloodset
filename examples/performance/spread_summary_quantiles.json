@@ -1,0 +1,14 @@
+{
+  "category": "performance",
+  "slug": "spread_summary_quantiles",
+  "title": "Summarize timing spread with median, MAD, and IQR",
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "std.perf",
+    "statistics",
+    "spread"
+  ],
+  "prompt": "Write `spread(samples)` wrapping `std.perf.stats.summarize_spread_ns` and `median_of(values)` that copies values, sorts with `std.perf.stats.sort_f64`, and calls `median_sorted`. Test medians for odd and even arrays, report fields for a symmetric sample, empty samples returning `.None`, and narrow samples having smaller relative spread than wide samples.",
+  "body": "pub fn spread(samples: [u64]) -> Option<std.perf.stats.SpreadSummary> {\n    std.perf.stats.summarize_spread_ns(samples)\n}\n\npub fn median_of(values: [f64]) -> f64 {\n    let sorted = std.slice.to_vec(values)\n    std.perf.stats.sort_f64(mut sorted)\n    std.perf.stats.median_sorted(sorted.view_of())\n}\n\npub fn main() -> u8 {\n    let samples: Vec<u64> = [10, 20, 30, 40, 50]\n    let unsorted: Vec<f64> = [1.0, 4.0, 3.0, 2.0]\n    let report = spread(samples.view_of())\n    if report is Option.Some(info) && info.count == 5u64 && (info.median - 30.0).abs() < 0.000_001 && info.relative_mad > 0.0 && (median_of(unsorted.view_of()) - 2.5).abs() < 0.000_001 { 0u8 } else { 1u8 }\n}\n\ntest \"median handles odd and even sorted inputs\" {\n    let odd: Vec<f64> = [9.0, 1.0, 5.0]\n    let even: Vec<f64> = [8.0, 2.0, 6.0, 4.0]\n    assert (median_of(odd.view_of()) - 5.0).abs() < 0.000_001\n    assert (median_of(even.view_of()) - 5.0).abs() < 0.000_001\n    let single: Vec<f64> = [3.5]\n    assert median_of(single.view_of()) == 3.5\n}\n\ntest \"spread reports median and relative distances\" {\n    let samples: Vec<u64> = [10, 20, 30, 40, 50]\n    let report = spread(samples.view_of())\n    if report is Option.Some(info) {\n        assert info.count == 5u64\n        assert (info.median - 30.0).abs() < 0.000_001\n        assert info.relative_mad > 0.0 && info.relative_mad < 1.0\n        assert info.relative_iqr > 0.0 && info.relative_iqr < 1.0\n    } else {\n        assert false\n    }\n}\n\ntest \"empty series has no summary and narrow spread beats wide\" {\n    let empty: Vec<u64> = []\n    assert spread(empty.view_of()) is .None\n    let narrow: Vec<u64> = [100, 99, 101, 100, 100, 102]\n    let wide: Vec<u64> = [1, 100, 200, 300, 400, 500]\n    let a = spread(narrow.view_of())\n    let b = spread(wide.view_of())\n    if a is Option.Some(small) && b is Option.Some(big) {\n        assert small.relative_iqr < big.relative_iqr\n        assert small.relative_mad < big.relative_mad\n    } else {\n        assert false\n    }\n}\n"
+}

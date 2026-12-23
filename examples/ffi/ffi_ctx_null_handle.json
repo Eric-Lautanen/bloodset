@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "ffi_ctx_null_handle",
+  "title": "Inspect the null FFI callback context word",
+  "difficulty": "beginner",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "ctx",
+    "callback"
+  ],
+  "prompt": "Write `ctx_summary()` using `std.ffi.Ctx.null` and `Ctx.as_ptr` plus `std.mem.size_of` and `align_of`. Test that a null context exposes address zero, repeated reads stay zero, and the context wrapper is one aligned 8-byte word.",
+  "body": "pub fn ctx_summary() -> (u64, u64, u64) {\n    let c: std.ffi.Ctx = std.ffi.Ctx.null()\n    (c.as_ptr(), std.mem.size_of<std.ffi.Ctx>(), std.mem.align_of<std.ffi.Ctx>())\n}\n\npub fn main() -> u8 {\n    if ctx_summary() == (0u64, 8u64, 8u64) { 0u8 } else { 1u8 }\n}\n\ntest \"null context exposes a zero pointer\" {\n    let a: std.ffi.Ctx = std.ffi.Ctx.null()\n    let b: std.ffi.Ctx = std.ffi.Ctx.null()\n    assert a.as_ptr() == 0u64\n    assert b.as_ptr() == 0u64\n    assert a.as_ptr() == b.as_ptr()\n}\n\ntest \"context wrapper is one transparent word\" {\n    let got = ctx_summary()\n    assert got.0 == 0u64\n    assert got.1 == 8u64\n    assert got.2 == 8u64\n    assert std.mem.size_of<std.ffi.Ctx>() == 8u64\n}\n"
+}

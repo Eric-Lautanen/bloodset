@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "dense_bitmap_codec_roundtrip",
+  "title": "Encode and decode dense bitmaps",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "bitmap",
+    "pkg/bitmap",
+    "dense",
+    "codec"
+  ],
+  "prompt": "Using `pkg/bitmap`, write `codec_summary()` that builds a `Dense.from_slice`, flips bits 10..20, removes bits 60..70, encodes with `encode`, decodes with `decode`, and checks `decode_prefix` on trailing bytes. Return length, encoded length, decoded equality/prefix status, and whether trailing-byte decode is rejected.",
+  "body": "pub fn codec_summary() -> (u64, u64, bool, bool) fails { bitmap.Error } {\n    let d = bitmap.Dense.from_slice([0u64, 1u64, 63u64, 64u64, 4096u64])\n    d.flip_range(10u64, 20u64)\n    d.remove_range(60u64, 70u64)\n    let enc = d.encode()\n    let dec = bitmap.Dense.decode(enc.view_of())?\n    let extra: Vec<u8> = Vec.with_capacity<u8>(enc.len() + 1u64)\n    for byte in enc {\n        extra.push(byte)\n    }\n    extra.push(0xAAu8)\n    let prefix = bitmap.Dense.decode_prefix(extra.view_of())?\n    let (prefix_bm, consumed) = prefix\n    let rejected = match try bitmap.Dense.decode(extra.view_of()) {\n        .Ok(_) => false,\n        .Err(_) => true,\n    }\n    (dec.len(), enc.len(), dec == d && prefix_bm == d && consumed == enc.len(), rejected)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, bool, bool) = codec_summary() ?? (0u64, 0u64, false, false)\n    if got.0 == 13u64 && got.1 > 0u64 && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"range flips and removals change membership\" {\n    let d = bitmap.Dense.from_slice([0u64, 1u64, 63u64, 64u64, 4096u64])\n    d.flip_range(10u64, 20u64)\n    d.remove_range(60u64, 70u64)\n    assert d.len() == 13u64\n    assert d.contains(10u64) && d.contains(19u64)\n    assert !d.contains(63u64) && !d.contains(64u64)\n    assert d.contains(0u64) && d.contains(1u64) && d.contains(4096u64)\n    assert d.min() == Option.Some(0u64)\n    assert d.max() == Option.Some(4096u64)\n    assert d.next_set(2u64) == Option.Some(10u64)\n}\n\ntest \"encoding round-trips and rejects trailing bytes\" {\n    let d = bitmap.Dense.from_slice([0u64, 1u64, 63u64, 64u64, 4096u64])\n    let enc = d.encode()\n    assert enc.len() == d.encoded_size()\n    let dec = bitmap.Dense.decode(enc.view_of())?\n    assert dec == d\n    let extra: Vec<u8> = []\n    for byte in enc {\n        extra.push(byte)\n    }\n    extra.push(0xAAu8)\n    let (prefix_bm, consumed) = bitmap.Dense.decode_prefix(extra.view_of())?\n    assert prefix_bm == d\n    assert consumed == enc.len()\n    let bad = match try bitmap.Dense.decode(extra.view_of()) {\n        .Ok(_) => false,\n        .Err(_) => true,\n    }\n    assert bad\n}\n",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}

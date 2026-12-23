@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "rational_parse_forms",
+  "title": "Parse decimal, fraction, and scientific fractions",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "rational",
+    "pkg/rational",
+    "parsing"
+  ],
+  "prompt": "Using `pkg/rational`, write `canonical(s)` that parses with `Rational.parse` and returns `to_str()`. Test equivalent forms (`3/4`, `0.75`, `.5`, `5.`, `1.25e-3`, `-7/8`) and verify invalid text or zero denominators fail.",
+  "body": "pub fn canonical(s: str) -> str fails { std.Malformed, std.DivByZero } {\n    rational.Rational.parse(s)?.to_str()\n}\n\npub fn main() -> u8 {\n    let a = canonical(\"3/4\") ?? \"invalid\"\n    let b = canonical(\"0.75\") ?? \"invalid\"\n    let c = canonical(\"1.25e-3\") ?? \"invalid\"\n    let d = canonical(\"5.\") ?? \"invalid\"\n    if a == \"3/4\" && b == \"3/4\" && c == \"1/800\" && d == \"5\" { 0u8 } else { 1u8 }\n}\n\ntest \"different text forms parse to the same fraction\" {\n    assert canonical(\"3/4\")? == \"3/4\"\n    assert canonical(\"0.75\")? == \"3/4\"\n    assert canonical(\"00.750\")? == \"3/4\"\n    assert canonical(\".5\")? == \"1/2\"\n    assert canonical(\"5.\")? == \"5\"\n    assert canonical(\"-7/8\")? == \"-7/8\"\n    assert canonical(\"1.25e-3\")? == \"1/800\"\n}\n\ntest \"ratio and fixed decimal formatting match parsed value\" {\n    let r = rational.Rational.parse(\"1/8\")?\n    assert r.to_ratio_str() == \"1/8\"\n    assert r.to_str() == \"1/8\"\n    assert r.to_decimal_str(2u64) == \"0.13\"\n    assert r.to_exact_decimal_str() == Option.Some(\"0.125\")\n    let third = rational.Rational.parse(\"1.5e-1\")?\n    assert third.to_str() == \"3/20\"\n    assert third.to_exact_decimal_str() == Option.Some(\"0.15\")\n}\n\ntest \"invalid text and zero denominator fail\" {\n    let bad_text: Option<rational.Rational> = try { rational.Rational.parse(\"abc\")? }\n    assert bad_text is .None\n    let bad_den: Option<rational.Rational> = try { rational.Rational.parse(\"1/0\")? }\n    assert bad_den is .None\n}\n",
+  "manifest": "deps: [Dep { name: \"rational\", source: .Blood }]"
+}

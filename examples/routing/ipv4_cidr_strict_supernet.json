@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "ipv4_cidr_strict_supernet",
+  "title": "Normalize IPv4 CIDR and check strict host bits",
+  "difficulty": "intermediate",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "cidr"
+  ],
+  "prompt": "Using `pkg/trie`, write `canonical_and_strict(cidr, new_len)` over `Ipv4Net.parse`, `parse_strict`, and `supernet` returning canonical text, strict acceptance, and supernet text. Test host-bit normalization, strict rejection, broadcast, and invalid prefix length errors.",
+  "body": "pub fn canonical_and_strict(cidr: str, new_len: u8) -> (str, bool, str) fails { trie.Error } {\n    let parsed = trie.Ipv4Net.parse(cidr)?\n    let supernet = parsed.supernet(new_len)?\n    let strict: Result<trie.Ipv4Net, trie.Error> = try {\n        Result.Ok(trie.Ipv4Net.parse_strict(cidr)?)\n    } catch {\n        e => Result.Err(e)\n    }\n    (parsed.text(), strict is Result.Ok(_), supernet.text())\n}\n\npub fn main() -> u8 {\n    let (text, strict_ok, parent) = canonical_and_strict(\"192.168.1.42/24\", 16u8) ?? (\"\", false, \"\")\n    if text == \"192.168.1.0/24\" && !strict_ok && parent == \"192.168.0.0/16\" { 0u8 } else { 1u8 }\n}\n\ntest \"host bits are normalized by parse and rejected by parse_strict\" {\n    let (text, strict_ok, parent) = canonical_and_strict(\"192.168.1.42/24\", 16u8)?\n    assert text == \"192.168.1.0/24\"\n    assert !strict_ok\n    assert parent == \"192.168.0.0/16\"\n}\n\ntest \"strict parsing accepts canonical host prefixes\" {\n    let (text, strict_ok, parent) = canonical_and_strict(\"192.168.1.0/24\", 8u8)?\n    assert text == \"192.168.1.0/24\"\n    assert strict_ok\n    assert parent == \"192.0.0.0/8\"\n    let net = trie.Ipv4Net.parse(\"192.168.1.42/24\")?\n    assert net.prefix_len() == 24u8\n    assert net.broadcast() == std.sys.Ipv4Addr.parse(\"192.168.1.255\")?\n}\n\ntest \"invalid prefix length returns typed error\" {\n    let bad: Result<trie.Ipv4Net, trie.Error> = try {\n        Result.Ok(trie.Ipv4Net.parse(\"10.0.0.0/33\")?)\n    } catch {\n        e => Result.Err(e)\n    }\n    assert bad is Result.Err(trie.Error.InvalidPrefixLen { len: 33u8, max: 32u8 })\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

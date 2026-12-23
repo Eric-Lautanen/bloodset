@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "hll_merge_registers",
+  "title": "Merge HyperLogLog registers from two streams",
+  "difficulty": "intermediate",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "hyperloglog",
+    "merge"
+  ],
+  "prompt": "Using `pkg/sketch`, write `merged_estimate()` that fills two `HyperLogLog.new(12, 7)` sketches with disjoint 1000-key ranges, merges them, and returns `estimate_ertl()`. Test precision/register count fields, union estimate bounds, order independence, clear, and incompatible precision error.",
+  "body": "pub fn merged_estimate() -> f64 fails { sketch.Error } {\n    let a = sketch.HyperLogLog.new(12u8, 7u64)?\n    let b = sketch.HyperLogLog.new(12u8, 7u64)?\n    let i = 0u64\n    while i < 1000u64 {\n        a.add_u64(i)\n        i += 1u64\n    }\n    let j = 1000u64\n    while j < 2000u64 {\n        b.add_u64(j)\n        j += 1u64\n    }\n    a.merge(b)?\n    a.estimate_ertl()\n}\n\npub fn main() -> u8 {\n    let estimate: f64 = merged_estimate() ?? -1.0\n    if estimate >= 1500.0 && estimate <= 2500.0 { 0u8 } else { 1u8 }\n}\n\ntest \"precision and register fields are fixed at construction\" {\n    let h = sketch.HyperLogLog.new(12u8, 7u64)?\n    assert h.precision() == 12u8\n    assert h.register_count() == 4096u64\n    assert h.relative_error() > 0.0 && h.relative_error() < 0.05\n    assert h.is_empty()\n    h.add_bytes(\"blood\")\n    assert !h.is_empty()\n    assert h.estimate() >= 1.0\n    h.clear()\n    assert h.is_empty()\n}\n\ntest \"merge estimates the union within 10 percent\" {\n    let estimate = merged_estimate()?\n    assert estimate >= 1800.0 && estimate <= 2200.0\n}\n\ntest \"merged registers are order independent\" {\n    let a = sketch.HyperLogLog.new(10u8, 3u64)?\n    let b = sketch.HyperLogLog.new(10u8, 3u64)?\n    let c = sketch.HyperLogLog.new(10u8, 3u64)?\n    let d = sketch.HyperLogLog.new(10u8, 3u64)?\n    let i = 0u64\n    while i < 50u64 {\n        a.add_u64(i)\n        c.add_u64(i)\n        i += 1u64\n    }\n    let j = 25u64\n    while j < 75u64 {\n        b.add_u64(j)\n        d.add_u64(j)\n        j += 1u64\n    }\n    a.merge(b)?\n    d.merge(c)?\n    assert a.estimate_ertl() == d.estimate_ertl()\n}\n\ntest \"merging a different precision fails\" {\n    let a = sketch.HyperLogLog.new(10u8, 1u64)?\n    let b = sketch.HyperLogLog.new(11u8, 1u64)?\n    let merged = try { a.merge(b)? }\n    assert merged is Result.Err(sketch.Error.IncompatibleSketch)\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

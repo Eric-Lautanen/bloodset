@@ -1,0 +1,14 @@
+{
+  "category": "simd",
+  "slug": "f64x4_vector_norm",
+  "title": "Four-lane norms with f64x4 and reduce_add",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "f64x4",
+    "norm",
+    "reduce"
+  ],
+  "prompt": "Write `norm4(xs)` that loads a 4-element `f64` array into `std.simd.f64x4.from_array`, computes the sum of squares with `x.mul(x)` and `.reduce_add()`, then takes `std.f64.sqrt`. Compare against the scalar formula for a 3-4-5 vector, a zero vector, and a negative-component vector.",
+  "body": "pub fn norm4(xs: [f64; 4]) -> f64 {\n    let v: simd<f64, 4> = std.simd.f64x4.from_array(xs)\n    std.f64.sqrt(v.mul(v).reduce_add())\n}\n\npub fn main() -> u8 {\n    let n = norm4([3.0, 4.0, 0.0, 0.0])\n    if (n - 5.0).abs() < 0.000_001 { 0u8 } else { 1u8 }\n}\n\ntest \"norm matches scalar square root\" {\n    let a: [f64; 4] = [3.0, 4.0, 0.0, 0.0]\n    let b: [f64; 4] = [1.0, 2.0, 2.0, 0.0]\n    let c: [f64; 4] = [0.0, 0.0, 0.0, 0.0]\n    assert (norm4(a) - 5.0).abs() < 0.000_001\n    assert (norm4(b) - 3.0).abs() < 0.000_001\n    assert norm4(c) == 0.0\n}\n\ntest \"negative components square to the same norm\" {\n    let pos: [f64; 4] = [2.0, 3.0, 6.0, 0.0]\n    let neg: [f64; 4] = [-2.0, -3.0, -6.0, 0.0]\n    let n = norm4(pos)\n    assert (n - 7.0).abs() < 0.000_001\n    assert (norm4(neg) - n).abs() < 0.000_001\n}\n"
+}

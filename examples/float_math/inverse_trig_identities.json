@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "inverse_trig_identities",
+  "title": "Inverse sine, cosine, and tangent identities",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "trigonometry"
+  ],
+  "prompt": "Write `asin_acos_pair(x)` using `std.f64.asin` and `std.f64.acos`, `atan_quarter()` using `std.f64.atan(1.0)`, and `angle_from_sin(x)` that recovers an angle with `std.f64.sin` and `std.f64.asin`. Test asin(0.5) ~ pi/6, asin(1)=pi/2, asin+acos = pi/2, and atan(1) ~ pi/4.",
+  "body": "pub fn asin_acos_pair(x: f64) -> (f64, f64) {\n    (std.f64.asin(x), std.f64.acos(x))\n}\n\npub fn atan_quarter() -> f64 {\n    std.f64.atan(1.0)\n}\n\npub fn angle_from_sin(x: f64) -> f64 {\n    std.f64.asin(std.f64.sin(x))\n}\n\npub fn main() -> u8 {\n    let (a, c) = asin_acos_pair(0.5)\n    if (a - std.f64.PI / 6.0).abs() < 0.000_001 && (a + c - std.f64.PI / 2.0).abs() < 0.000_001 && (atan_quarter() - std.f64.PI / 4.0).abs() < 0.000_001 && (angle_from_sin(0.7) - 0.7).abs() < 0.000_001 { 0u8 } else { 1u8 }\n}\n\ntest \"inverse trig values at known inputs\" {\n    let (s, c) = asin_acos_pair(0.5)\n    assert (s - std.f64.PI / 6.0).abs() < 0.000_001\n    assert (c - std.f64.PI / 3.0).abs() < 0.000_001\n    assert (std.f64.asin(1.0) - std.f64.HALF_PI).abs() < 0.000_001\n    assert (atan_quarter() - std.f64.PI / 4.0).abs() < 0.000_001\n}\n\ntest \"asin and acos sum to half pi and round-trip sine\" {\n    let xs: Vec<f64> = [0.0, 0.25, 0.5, 0.75, 1.0]\n    for x in xs {\n        let (s, c) = asin_acos_pair(x)\n        assert (s + c - std.f64.HALF_PI).abs() < 0.000_001\n    }\n    let angle = 0.7\n    assert (angle_from_sin(angle) - angle).abs() < 0.000_001\n    assert (angle_from_sin(-0.4) + 0.4).abs() < 0.000_001\n}\n"
+}

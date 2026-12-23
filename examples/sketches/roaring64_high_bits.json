@@ -1,0 +1,16 @@
+{
+  "category": "sketches",
+  "slug": "roaring64_high_bits",
+  "title": "Track 64-bit values with Roaring64",
+  "difficulty": "advanced",
+  "tags": [
+    "sketches",
+    "bitmap",
+    "pkg/bitmap",
+    "roaring64",
+    "64-bit"
+  ],
+  "prompt": "Using `pkg/bitmap`, write `high_report()` over `Roaring64.from_sorted` sets that include values above `u32.MAX`: return union length, intersection length, difference length, and checks for max and portable decode. Test set algebra, rank/select, insert/remove, and portable codec round-trip.",
+  "body": "pub fn high_report() -> (u64, u64, u64, bool) fails { bitmap.Error } {\n    let a = bitmap.Roaring64.from_sorted([1u64, 4_294_967_296u64, 10_000_000_000u64])\n    let b = bitmap.Roaring64.from_sorted([4_294_967_296u64, 5_000_000_000u64, 10_000_000_000u64])\n    let union = bitmap.Roaring64.union(a, b)\n    let inter = bitmap.Roaring64.intersection(a, b)\n    let diff = bitmap.Roaring64.difference(a, b)\n    let wire = union.encode_portable()\n    let decoded = bitmap.Roaring64.decode_portable(wire.view_of())?\n    let high_ok = union.max() == Option.Some(10_000_000_000u64) && decoded.contains(5_000_000_000u64)\n    (union.len(), inter.len(), diff.len(), high_ok)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, u64, bool) = high_report() ?? (0u64, 0u64, 0u64, false)\n    if got.0 == 4u64 && got.1 == 2u64 && got.2 == 1u64 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"64-bit set algebra handles high values\" {\n    let a = bitmap.Roaring64.from_sorted([1u64, 4_294_967_296u64, 10_000_000_000u64])\n    let b = bitmap.Roaring64.from_sorted([4_294_967_296u64, 5_000_000_000u64, 10_000_000_000u64])\n    let union = bitmap.Roaring64.union(a, b)\n    let inter = bitmap.Roaring64.intersection(a, b)\n    let diff = bitmap.Roaring64.difference(a, b)\n    assert union.len() == 4u64\n    assert inter.len() == 2u64\n    assert diff.len() == 1u64\n    assert diff.contains(1u64)\n    assert union.contains(5_000_000_000u64)\n    assert union.min() == Option.Some(1u64)\n    assert union.max() == Option.Some(10_000_000_000u64)\n    assert union.select(0u64) == Option.Some(1u64)\n    assert union.rank(4_294_967_296u64) == 2u64\n}\n\ntest \"insert, remove, and portable decode preserve high values\" {\n    let r = bitmap.Roaring64.new()\n    assert r.is_empty()\n    assert r.insert(4_294_967_296u64)\n    assert r.insert(10_000_000_000u64)\n    assert r.remove(4_294_967_296u64)\n    assert !r.contains(4_294_967_296u64)\n    assert r.contains(10_000_000_000u64)\n    assert r.len() == 1u64\n    let wire = r.encode_portable()\n    let decoded = bitmap.Roaring64.decode_portable(wire.view_of())?\n    assert decoded == r\n}\n",
+  "manifest": "deps: [Dep { name: \"bitmap\", source: .Blood }]"
+}

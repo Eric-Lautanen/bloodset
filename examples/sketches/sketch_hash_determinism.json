@@ -1,0 +1,15 @@
+{
+  "category": "sketches",
+  "slug": "sketch_hash_determinism",
+  "title": "Deterministic 64-bit and 128-bit sketch hashing",
+  "difficulty": "beginner",
+  "tags": [
+    "sketches",
+    "sketch",
+    "pkg/sketch",
+    "hashing"
+  ],
+  "prompt": "Using `pkg/sketch`, write `hash_snapshot(key, data, seed)` that returns `(hash64_u64, hash128_u64 first half, hash64_bytes, hash128_bytes second half)`. Test identical inputs repeat exactly, different seeds change results, and different keys or byte strings change results.",
+  "body": "pub fn hash_snapshot(key: u64, data: str, seed: u64) -> (u64, u64, u64, u64) {\n    let a = sketch.hash64_u64(key, seed)\n    let b = sketch.hash128_u64(key, seed)\n    let c = sketch.hash64_bytes(data, seed)\n    let d = sketch.hash128_bytes(data, seed)\n    (a, b.0, c, d.1)\n}\n\npub fn main() -> u8 {\n    let a = hash_snapshot(7u64, \"blood\", 42u64)\n    let b = hash_snapshot(7u64, \"blood\", 42u64)\n    let c = hash_snapshot(7u64, \"blood\", 43u64)\n    let same = a.0 == b.0 && a.1 == b.1 && a.2 == b.2 && a.3 == b.3\n    let changed = a.0 != c.0 || a.1 != c.1 || a.2 != c.2 || a.3 != c.3\n    if same && changed { 0u8 } else { 1u8 }\n}\n\ntest \"same key, bytes, and seed repeat exactly\" {\n    let a = hash_snapshot(99u64, \"dataset\", 123u64)\n    let b = hash_snapshot(99u64, \"dataset\", 123u64)\n    assert a.0 == b.0 && a.1 == b.1 && a.2 == b.2 && a.3 == b.3\n}\n\ntest \"different seeds and inputs change hashes\" {\n    assert sketch.hash64_u64(7u64, 1u64) != sketch.hash64_u64(7u64, 2u64)\n    assert sketch.hash64_u64(7u64, 1u64) != sketch.hash64_u64(8u64, 1u64)\n    assert sketch.hash64_bytes(\"alpha\", 1u64) != sketch.hash64_bytes(\"beta\", 1u64)\n    let p = sketch.hash128_bytes(\"alpha\", 1u64)\n    let q = sketch.hash128_bytes(\"beta\", 1u64)\n    assert p != q\n    assert ((p.0 != p.1) || (q.0 != q.1))\n}\n",
+  "manifest": "deps: [Dep { name: \"sketch\", source: .Blood }]"
+}

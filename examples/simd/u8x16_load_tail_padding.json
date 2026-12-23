@@ -1,0 +1,14 @@
+{
+  "category": "simd",
+  "slug": "u8x16_load_tail_padding",
+  "title": "Pad short byte buffers with load_tail",
+  "difficulty": "beginner",
+  "tags": [
+    "simd",
+    "u8x16",
+    "load_tail",
+    "padding"
+  ],
+  "prompt": "Write `tail_chunk(buf: [u8], at: u64, pad: u8) -> [u8; 16]` that calls `std.simd.u8x16.load_tail(buf, at, pad)` and returns the lanes as an array. Test a full 16-byte remaining slice, a short tail padded with zero, and an empty tail at the end of the buffer.",
+  "body": "pub fn tail_chunk(buf: [u8], at: u64, pad: u8) -> [u8; 16] {\n    std.simd.u8x16.load_tail(buf, at, pad).to_array()\n}\n\npub fn main() -> u8 {\n    let buf = std.bytes.of_str(\"BL00D\")\n    let got = tail_chunk(buf.view_of(), 1u64, 0u8)\n    if got[0u64] == 'L' && got[3u64] == 'D' && got[4u64] == 0u8 && got[15u64] == 0u8 { 0u8 } else { 1u8 }\n}\n\ntest \"full remaining slice loads all lanes\" {\n    let buf = std.bytes.of_str(\"0123456789abcdefghij\")\n    let got = tail_chunk(buf.view_of(), 4u64, 0u8)\n    assert got[0u64] == '4' && got[15u64] == 'j'\n    assert got[15u64] != 0u8\n}\n\ntest \"short tails copy data and pad the rest\" {\n    let buf = std.bytes.of_str(\"xyz\")\n    let got = tail_chunk(buf.view_of(), 0u64, 46u8)\n    assert got[0u64] == 'x' && got[1u64] == 'y' && got[2u64] == 'z'\n    assert got[3u64] == 46u8 && got[15u64] == 46u8\n    let empty = tail_chunk(buf.view_of(), 3u64, 35u8)\n    assert empty[0u64] == 35u8 && empty[15u64] == 35u8\n}\n"
+}

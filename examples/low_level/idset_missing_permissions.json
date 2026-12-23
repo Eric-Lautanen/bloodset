@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "idset_missing_permissions",
+  "title": "Find missing permission ids with std.IdSet",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "std.IdSet",
+    "sets"
+  ],
+  "prompt": "Using `std.IdSet`, write `missing_permissions(required, granted)` that inserts granted ids, scans required ids, and returns ids not granted in first-seen order without duplicates. Test mixed lists, repeated required ids, empty lists, and all granted.",
+  "body": "pub fn missing_permissions(required: [u32], granted: [u32]) -> Vec<u32> {\n    let have: std.IdSet = std.IdSet.new()\n    for id in granted {\n        let _ = have.insert(id)\n    }\n    let reported: std.IdSet = std.IdSet.new()\n    let missing: Vec<u32> = []\n    for id in required {\n        if !have.contains(id) && reported.insert(id) {\n            missing.push(id)\n        }\n    }\n    missing\n}\n\npub fn main() -> u8 {\n    let required: [u32] = [1u32, 2u32, 3u32, 2u32, 99u32]\n    let granted: [u32] = [2u32, 99u32, 5u32]\n    let missing = missing_permissions(required, granted)\n    if missing.len() == 2u64 && missing[0u64] == 1u32 && missing[1u64] == 3u32 { 0u8 } else { 1u8 }\n}\n\ntest \"missing ids keep first-seen order without duplicates\" {\n    let required: [u32] = [9u32, 4u32, 9u32, 7u32, 4u32]\n    let granted: [u32] = [7u32, 1u32]\n    let missing = missing_permissions(required, granted)\n    assert missing == [9u32, 4u32]\n}\n\ntest \"empty and fully granted lists need nothing\" {\n    let none: [u32] = []\n    let required: [u32] = [1u32, 2u32, 3u32]\n    let granted: [u32] = [3u32, 2u32, 1u32, 1u32]\n    assert missing_permissions(none, granted).len() == 0u64\n    assert missing_permissions(required, granted).len() == 0u64\n    assert missing_permissions(required, none) == [1u32, 2u32, 3u32]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

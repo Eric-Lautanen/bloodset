@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_reverse_edges",
+  "title": "Reverse directed edges and inspect new degrees",
+  "difficulty": "beginner",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "pkg/graph",
+    "reverse"
+  ],
+  "prompt": "Using `pkg/graph`, write `reverse_report()` that builds a weighted directed graph, calls `reverse()`, and returns whether node 3 now reaches node 0, whether edge 0->1 is gone, out-degree of node 3, and in-degree of node 0. Test edge endpoint reversal, degree swaps, and path reversal.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn sample() -> graph.DiGraph<str, u64> fails { graph.Error } {\n    let g: graph.DiGraph<str, u64> = graph.DiGraph.with_capacity<str, u64>(4u64, 5u64)\n    let _ = g.add_node(\"a\")?\n    let _ = g.add_node(\"b\")?\n    let _ = g.add_node(\"c\")?\n    let _ = g.add_node(\"d\")?\n    let _ = g.add_edge(nid(0u64), nid(1u64), 10u64)?\n    let _ = g.add_edge(nid(0u64), nid(2u64), 20u64)?\n    let _ = g.add_edge(nid(1u64), nid(3u64), 30u64)?\n    let _ = g.add_edge(nid(2u64), nid(3u64), 40u64)?\n    let _ = g.add_edge(nid(1u64), nid(2u64), 50u64)?\n    g\n}\n\npub fn reverse_report() -> (bool, bool, u64, u64) fails { graph.Error } {\n    let g = sample()?\n    g.reverse()\n    (g.has_path(nid(3u64), nid(0u64))?, !g.contains_edge(nid(0u64), nid(1u64)), g.out_degree(nid(3u64))?, g.in_degree(nid(0u64))?)\n}\n\npub fn main() -> u8 {\n    let got: (bool, bool, u64, u64) = reverse_report() ?? (false, false, 0u64, 0u64)\n    if got == (true, true, 2u64, 2u64) { 0u8 } else { 1u8 }\n}\n\ntest \"reverse swaps edge endpoints and weights\" {\n    let g = sample()?\n    let e0 = match g.find_edge(nid(0u64), nid(1u64)) {\n        .Some(e) => e,\n        .None => {\n            assert false\n            graph.EdgeId.from_u32(0u32)\n        },\n    }\n    assert g.edge_endpoints(e0) == Option.Some((nid(0u64), nid(1u64)))\n    g.reverse()\n    assert g.edge_endpoints(e0) == Option.Some((nid(1u64), nid(0u64)))\n    assert g.edge_weight(e0) == Option.Some(10u64)\n    assert g.contains_edge(nid(1u64), nid(0u64))\n    assert !g.contains_edge(nid(0u64), nid(1u64))\n}\n\ntest \"reverse swaps neighbor direction and degrees\" {\n    let g = sample()?\n    assert g.out_degree(nid(1u64))? == 2u64\n    g.reverse()\n    assert g.out_degree(nid(1u64))? == 1u64\n    assert g.in_degree(nid(1u64))? == 2u64\n    assert g.out_degree(nid(3u64))? == 2u64\n    assert g.in_degree(nid(3u64))? == 0u64\n    assert g.neighbors(nid(3u64))?.len() == 2u64\n    assert g.in_neighbors(nid(0u64))?.len() == 2u64\n    assert g.has_path(nid(3u64), nid(0u64))?\n    assert !g.has_path(nid(0u64), nid(3u64))?\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}

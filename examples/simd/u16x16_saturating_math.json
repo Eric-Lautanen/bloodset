@@ -1,0 +1,14 @@
+{
+  "category": "simd",
+  "slug": "u16x16_saturating_math",
+  "title": "Clamp u16 lanes with saturating arithmetic",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u16x16",
+    "saturating",
+    "arithmetic"
+  ],
+  "prompt": "Write `sat_add_lanes(a, b)` and `sat_sub_lanes(a, b)` for 16-element `u16` arrays using `std.simd.u16x16.from_array` and `.sat_add(...)` / `.sat_sub(...)`, returning arrays with `.to_array()`. Test overflow near 65535, underflow to zero, and ordinary lane values.",
+  "body": "pub fn sat_add_lanes(a: [u16; 16], b: [u16; 16]) -> [u16; 16] {\n    let va: simd<u16, 16> = std.simd.u16x16.from_array(a)\n    let vb: simd<u16, 16> = std.simd.u16x16.from_array(b)\n    va.sat_add(vb).to_array()\n}\n\npub fn sat_sub_lanes(a: [u16; 16], b: [u16; 16]) -> [u16; 16] {\n    let va: simd<u16, 16> = std.simd.u16x16.from_array(a)\n    let vb: simd<u16, 16> = std.simd.u16x16.from_array(b)\n    va.sat_sub(vb).to_array()\n}\n\npub fn main() -> u8 {\n    let a: [u16; 16] = [65_000u16, 10u16, 0u16, 65_535u16, 500u16, 1u16, 2u16, 3u16, 4u16, 5u16, 6u16, 7u16, 8u16, 9u16, 10u16, 11u16]\n    let b: [u16; 16] = [1_000u16, 3u16, 4u16, 1u16, 700u16, 2u16, 3u16, 4u16, 5u16, 6u16, 7u16, 8u16, 9u16, 10u16, 11u16, 12u16]\n    let sum = sat_add_lanes(a, b)\n    let diff = sat_sub_lanes(a, b)\n    if sum[0u64] == 65_535u16 && sum[1u64] == 13u16 && diff[2u64] == 0u16 && diff[4u64] == 0u16 { 0u8 } else { 1u8 }\n}\n\ntest \"saturating add stops at 65535 per lane\" {\n    let a: [u16; 16] = [65_000u16, 65_535u16, 1u16, 0u16, 32_768u16, 100u16, 200u16, 300u16, 400u16, 500u16, 600u16, 700u16, 800u16, 900u16, 1_000u16, 2_000u16]\n    let b: [u16; 16] = [1_000u16, 1u16, 2u16, 3u16, 40_000u16, 100u16, 200u16, 300u16, 400u16, 500u16, 600u16, 700u16, 800u16, 900u16, 1_000u16, 2_000u16]\n    let got = sat_add_lanes(a, b)\n    assert got[0u64] == 65_535u16\n    assert got[1u64] == 65_535u16\n    assert got[2u64] == 3u16\n    assert got[4u64] == 65_535u16\n    assert got[5u64] == 200u16\n    assert got[15u64] == 4_000u16\n}\n\ntest \"saturating sub stops at zero per lane\" {\n    let a: [u16; 16] = [10u16, 0u16, 200u16, 65_535u16, 5u16, 100u16, 7u16, 8u16, 9u16, 10u16, 11u16, 12u16, 13u16, 14u16, 15u16, 16u16]\n    let b: [u16; 16] = [20u16, 1u16, 100u16, 100u16, 20u16, 100u16, 1u16, 2u16, 3u16, 4u16, 5u16, 6u16, 7u16, 8u16, 9u16, 10u16]\n    let got = sat_sub_lanes(a, b)\n    assert got[0u64] == 0u16\n    assert got[1u64] == 0u16\n    assert got[2u64] == 100u16\n    assert got[3u64] == 65_435u16\n    assert got[4u64] == 0u16\n    assert got[6u64] == 6u16\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "radix_replace_update",
+  "title": "Update existing radix routes in place",
+  "difficulty": "beginner",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "radix"
+  ],
+  "prompt": "Using `pkg/trie`, write `update_values()` over a `RadixMap<u64>` that inserts two routes, calls `replace_str` on an existing key and an absent key, and returns the old value, new-key result, map length, and current health value. Test replacement and insertion.",
+  "body": "pub fn update_values() -> (Option<u64>, Option<u64>, u64, u64) {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"/health\", 1u64)\n    m.insert_str(\"/metrics\", 2u64)\n    let old = m.replace_str(\"/health\", 10u64)\n    let added = m.replace_str(\"/ready\", 3u64)\n    let health = match m.get_str(\"/health\") {\n        .Some(value) => value.to_owned(),\n        .None => 0u64,\n    }\n    (old, added, m.len(), health)\n}\n\npub fn main() -> u8 {\n    let got = update_values()\n    if got.0 == Option.Some(1u64) && got.1 is .None && got.2 == 3u64 && got.3 == 10u64 { 0u8 } else { 1u8 }\n}\n\ntest \"replacing an existing key returns its old value\" {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"/health\", 1u64)\n    assert m.replace_str(\"/health\", 10u64) == Option.Some(1u64)\n    assert m.get_str(\"/health\") == Option.Some(10u64)\n    assert m.len() == 1u64\n}\n\ntest \"replacing an absent key inserts it\" {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"/health\", 1u64)\n    assert m.replace_str(\"/ready\", 3u64) is .None\n    assert m.contains_str(\"/ready\")\n    assert m.len() == 2u64\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

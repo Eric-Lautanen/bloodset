@@ -1,0 +1,15 @@
+{
+  "category": "text_search",
+  "slug": "ansi_visible_text_scanner",
+  "title": "Remove ANSI sequences with a byte scanner",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_search",
+    "ansi",
+    "pkg/ansi",
+    "scanner"
+  ],
+  "prompt": "Using `pkg/ansi`, write `visible_text(text)` that copies plain runs and skips each sequence using `find_control` and `sequence_end`. Test CSI colors, an OSC title, surrounding punctuation, and text with no control bytes.",
+  "body": "pub fn visible_text(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let n = text.len()\n    let i = 0u64\n    while i < n {\n        let at = ansi.find_control(text, i, n)\n        if at > i && at < n {\n            out.push_str(text[i..at])\n        } else if at >= n {\n            out.push_str(text[i..n])\n            break\n        }\n        if at >= n {\n            break\n        }\n        let end = ansi.sequence_end(text, at)\n        let next = if end > at { end } else { at + 1u64 }\n        i = next\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    let raw = \"a\\x1b[31mred\\x1b[0mz\"\n    if visible_text(raw) == \"aredz\" && visible_text(\"plain text\") == \"plain text\" { 0u8 } else { 1u8 }\n}\n\ntest \"CSI colors are skipped while text is kept\" {\n    assert visible_text(\"a\\x1b[31mred\\x1b[0mz\") == \"aredz\"\n    assert visible_text(\"\\x1b[1;32mgo\\x1b[0m!\") == \"go!\"\n}\n\ntest \"OSC title between words disappears\" {\n    assert visible_text(\"start\\x1b]0;title\\x07end\") == \"startend\"\n    assert visible_text(\"x\\x1b]2;win\\x1b\\\\y\") == \"xy\"\n}\n\ntest \"plain text stays intact\" {\n    assert visible_text(\"plain text\") == \"plain text\"\n    assert visible_text(\"\") == \"\"\n    assert visible_text(\"a\\tb\\nc\") == \"a\\tb\\nc\"\n}\n",
+  "manifest": "deps: [Dep { name: \"ansi\", source: .Blood }]"
+}

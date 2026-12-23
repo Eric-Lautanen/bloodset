@@ -1,0 +1,15 @@
+{
+  "category": "token_signing",
+  "slug": "merkle_sha256_reference_vectors",
+  "title": "Check SHA-256 Merkle roots against reference vectors",
+  "difficulty": "intermediate",
+  "tags": [
+    "token_signing",
+    "merkle",
+    "pkg/merkle",
+    "vectors"
+  ],
+  "prompt": "Using `pkg/merkle`, write `vector_roots()` returning SHA-256 tree hex roots for empty, one-leaf alpha, two-leaf alpha+beta, and three-leaf alpha+beta+gamma trees. Write `trillian_leaf_root()` for the `L123456` leaf, and test all roots against known RFC 6962 reference values and RootHasher parity.",
+  "body": "pub fn vector_roots() -> Vec<str> {\n    let empty = merkle.Tree.from_strs(.Sha256, [])\n    let one = merkle.Tree.from_strs(.Sha256, [\"alpha\"])\n    let two = merkle.Tree.from_strs(.Sha256, [\"alpha\", \"beta\"])\n    let three = merkle.Tree.from_strs(.Sha256, [\"alpha\", \"beta\", \"gamma\"])\n    [\n        merkle.Digest.to_hex(empty.root()),\n        merkle.Digest.to_hex(one.root()),\n        merkle.Digest.to_hex(two.root()),\n        merkle.Digest.to_hex(three.root()),\n    ]\n}\n\npub fn trillian_leaf_root() -> str {\n    let tree = merkle.Tree.from_strs(.Sha256, [\"L123456\"])\n    merkle.Digest.to_hex(tree.root())\n}\n\npub fn main() -> u8 {\n    let roots = vector_roots()\n    let expected_empty = \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n    let expected_leaf = \"395aa064aa4c29f7010acfe3f25db9485bbd4b91897b6ad7ad547639252b4d56\"\n    if roots.len() == 4u64 && roots[0u64] == expected_empty && trillian_leaf_root() == expected_leaf { 0u8 } else { 1u8 }\n}\n\ntest \"alpha through gamma roots match reference hashes\" {\n    let roots = vector_roots()\n    assert roots[0u64] == \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"\n    assert roots[1u64] == \"2a158d8afd48e3f88cb4195dfdb2a9e4817d95fa57fd34440d93f9aae5c4f82b\"\n    assert roots[2u64] == \"983cb57c04cddd52634edab38a7bef85708a974f114bbd9aa9ec5d4ce6656b4b\"\n    assert roots[3u64] == \"385da30f3917282c8939dff851957e519ab1846b1351a14c0adb3b11632742aa\"\n}\n\ntest \"Trillian leaf vector and RootHasher agree\" {\n    assert trillian_leaf_root() == \"395aa064aa4c29f7010acfe3f25db9485bbd4b91897b6ad7ad547639252b4d56\"\n    let hasher = merkle.RootHasher.new(.Sha256)\n    hasher.push_leaf(\"alpha\")\n    hasher.push_leaf(\"beta\")\n    hasher.push_leaf(\"gamma\")\n    assert merkle.Digest.to_hex(hasher.root()) == vector_roots()[3u64]\n    assert merkle.Digest.to_hex(merkle.root_from_strs(.Sha256, [\"alpha\", \"beta\", \"gamma\"])) == vector_roots()[3u64]\n}\n",
+  "manifest": "deps: [Dep { name: \"merkle\", source: .Blood }]"
+}

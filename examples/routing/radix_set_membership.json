@@ -1,0 +1,15 @@
+{
+  "category": "routing",
+  "slug": "radix_set_membership",
+  "title": "Track unique keys in a radix set",
+  "difficulty": "beginner",
+  "tags": [
+    "routing",
+    "trie",
+    "pkg/trie",
+    "radix_set"
+  ],
+  "prompt": "Using `pkg/trie`, write `set_summary()` around `RadixSet` that inserts keys, tests duplicate insertion, removes one key, prunes a prefix, and returns pre-removal size, a combined boolean, and pruned count. Test membership and duplicate handling.",
+  "body": "pub fn set_summary() -> (u64, bool, u64) {\n    let s = trie.RadixSet.new()\n    let fresh = s.insert_str(\"/a\")\n    let duplicate = s.insert_str(\"/a\")\n    s.insert_str(\"/b\")\n    s.insert_str(\"/c\")\n    let before = s.len()\n    let removed = s.remove(\"/b\")\n    let pruned = s.remove_prefix(\"/a\")\n    (before, fresh && !duplicate && removed, pruned)\n}\n\npub fn main() -> u8 {\n    let got = set_summary()\n    if got.0 == 3u64 && got.1 && got.2 == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"duplicate inserts report no new key\" {\n    let s = trie.RadixSet.new()\n    assert s.insert_str(\"/api\")\n    assert !s.insert_str(\"/api\")\n    assert s.len() == 1u64\n    assert s.contains_str(\"/api\")\n}\n\ntest \"remove and remove_prefix update membership\" {\n    let s = trie.RadixSet.new()\n    assert s.insert_str(\"/api/v1\")\n    assert s.insert_str(\"/api/v2\")\n    assert s.insert_str(\"/static\")\n    assert s.remove(\"/api/v2\")\n    assert !s.contains_str(\"/api/v2\")\n    assert s.remove_prefix(\"/api\") == 1u64\n    assert s.len() == 1u64\n    assert s.contains_str(\"/static\")\n    assert !s.contains_str(\"/api/v1\")\n}\n",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

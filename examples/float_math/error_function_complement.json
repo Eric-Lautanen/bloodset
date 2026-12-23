@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "error_function_complement",
+  "title": "Error function and complementary tail",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "special_functions"
+  ],
+  "prompt": "Write `erf_tail(x)` returning `(std.f64.erf(x), std.f64.erfc(x))`, and `erfc_from_tail(x)` using only `std.f64.erfc`. Test erf(0)=0, erfc(0)=1, erf(x)+erfc(x)=1 at 0.5 and 1.5, oddness of erf, and that erfc decreases for positive inputs.",
+  "body": "pub fn erf_tail(x: f64) -> (f64, f64) {\n    (std.f64.erf(x), std.f64.erfc(x))\n}\n\npub fn erfc_from_tail(x: f64) -> f64 {\n    std.f64.erfc(x)\n}\n\npub fn main() -> u8 {\n    let (e, c) = erf_tail(0.5)\n    if e > 0.51 && e < 0.53 && c > 0.47 && c < 0.49 && (e + c - 1.0).abs() < 0.000_001 && (erfc_from_tail(0.5) - c).abs() < 0.000_001 { 0u8 } else { 1u8 }\n}\n\ntest \"error function starts at zero and is odd\" {\n    assert std.f64.erf(0.0) == 0.0\n    assert (std.f64.erf(0.5) + std.f64.erf(-0.5)).abs() < 0.000_001\n    assert (std.f64.erf(1.5) + std.f64.erf(-1.5)).abs() < 0.000_001\n    assert std.f64.erf(1.0) > std.f64.erf(0.5)\n}\n\ntest \"complementary values sum to one and shrink\" {\n    let xs: Vec<f64> = [0.0, 0.5, 1.0, 1.5]\n    for x in xs {\n        let (e, c) = erf_tail(x)\n        assert (e + c - 1.0).abs() < 0.000_001\n    }\n    assert std.f64.erfc(0.0) == 1.0\n    assert erfc_from_tail(0.5) > erfc_from_tail(1.5)\n    assert erfc_from_tail(-1.0) > 1.0\n}\n"
+}

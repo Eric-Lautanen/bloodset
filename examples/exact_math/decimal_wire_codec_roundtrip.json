@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "decimal_wire_codec_roundtrip",
+  "title": "Encode and decode decimal values in binary wire form",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "decimal",
+    "pkg/decimal",
+    "codec"
+  ],
+  "prompt": "Using `pkg/decimal`, write `wire_roundtrip(text)` that parses a decimal, converts with `to_le_bytes` and `to_be_bytes`, decodes with `from_le_bytes` and `from_be_bytes`, and returns whether both match plus parts and scale equality. Test negative values, zero, and canonical equality versus `exact_eq` for different scales.",
+  "body": "priv fn to_dec(text: str) -> decimal.Decimal fails { std.Malformed, std.Overflow } {\n    decimal.Decimal.parse(text)?\n}\n\npub fn wire_roundtrip(text: str) -> bool fails { std.Malformed, std.Overflow } {\n    let x = to_dec(text)?\n    let le = decimal.Decimal.to_le_bytes(x)\n    let be = decimal.Decimal.to_be_bytes(x)\n    let from_le = decimal.Decimal.from_le_bytes(le)?\n    let from_be = decimal.Decimal.from_be_bytes(be)?\n    let same_parts = decimal.Decimal.to_parts(from_le) == decimal.Decimal.to_parts(x)\n    from_le == x && from_be == x && same_parts && from_le.scale() == x.scale()\n}\n\npub fn main() -> u8 {\n    let ok = wire_roundtrip(\"-123.4500\") ?? false\n    if ok && (wire_roundtrip(\"0.00\") ?? false) { 0u8 } else { 1u8 }\n}\n\ntest \"binary wire round-trips signed and scaled values\" {\n    assert wire_roundtrip(\"-123.4500\")?\n    assert wire_roundtrip(\"0.00\")?\n    assert wire_roundtrip(\"999999999999.123456\")?\n    assert wire_roundtrip(\"-0.0000001\")?\n}\n\ntest \"numeric equality differs from exact scale equality\" {\n    let a = to_dec(\"1.2\")?\n    let b = to_dec(\"1.20\")?\n    assert a == b\n    assert !decimal.Decimal.exact_eq(a, b)\n    assert a.scale() == 1u8\n    assert b.scale() == 2u8\n    assert wire_roundtrip(\"1.20\")?\n}\n\ntest \"canonical zero drops the negative sign\" {\n    let z = to_dec(\"-0.00\")?\n    assert z.to_str() == \"0.00\"\n    assert !z.is_negative()\n    assert z.is_zero()\n    let parts = decimal.Decimal.to_parts(z)\n    assert parts.2 == false\n    assert parts.3 == 2u8\n}\n",
+  "manifest": "deps: [Dep { name: \"decimal\", source: .Blood }]"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "float_math",
+  "slug": "fma_signum_behavior",
+  "title": "Fused multiply-add and signum edge cases",
+  "difficulty": "intermediate",
+  "tags": [
+    "float_math",
+    "floats",
+    "std.f64",
+    "fma"
+  ],
+  "prompt": "Write `linear_step(x)` using `std.f64.fma(2.0, x, 1.0)`, `direction(x)` using `std.f64.signum`, and `cancelled(a, b, c)` using `std.f64.fma`. Test ordinary values, exact cancellation, positive and negative zero directions, and `direction(std.f64.NAN)` returning NaN.",
+  "body": "pub fn linear_step(x: f64) -> f64 {\n    std.f64.fma(2.0, x, 1.0)\n}\n\npub fn direction(x: f64) -> f64 {\n    std.f64.signum(x)\n}\n\npub fn cancelled(a: f64, b: f64, c: f64) -> f64 {\n    std.f64.fma(a, b, c)\n}\n\npub fn main() -> u8 {\n    if linear_step(3.0) == 7.0 && direction(-2.0) == -1.0 && cancelled(1.5, 4.0, -6.0) == 0.0 { 0u8 } else { 1u8 }\n}\n\ntest \"linear step evaluates multiplied value plus offset\" {\n    assert linear_step(0.0) == 1.0\n    assert linear_step(3.0) == 7.0\n    assert linear_step(-0.5) == 0.0\n    assert cancelled(1.5, 4.0, -6.0) == 0.0\n    assert cancelled(2.0, 3.0, 4.0) == 10.0\n}\n\ntest \"signum keeps signed zero and propagates NaN\" {\n    assert direction(2.5) == 1.0\n    assert direction(-2.5) == -1.0\n    assert direction(0.0) == 1.0\n    assert direction(-0.0) == -1.0\n    assert direction(std.f64.INFINITY) == 1.0\n    assert direction(std.f64.NEG_INFINITY) == -1.0\n    assert std.f64.is_nan(direction(std.f64.NAN))\n}\n"
+}

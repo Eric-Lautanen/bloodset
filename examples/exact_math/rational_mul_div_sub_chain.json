@@ -1,0 +1,15 @@
+{
+  "category": "exact_math",
+  "slug": "rational_mul_div_sub_chain",
+  "title": "Chain multiply, divide, and subtract fractions",
+  "difficulty": "intermediate",
+  "tags": [
+    "exact_math",
+    "rational",
+    "pkg/rational",
+    "arithmetic"
+  ],
+  "prompt": "Using `pkg/rational`, write `chain(an, ad, bn, bd)` that computes `((a * b) - 1) / b` using `from_ratio`, `mul`, `sub`, and `div` and returns `to_str()`. Test canonical reduction, sign handling, scalar helpers (`mul_i64`, `sub_i64`), and division by zero failure.",
+  "body": "pub fn chain(an: i64, ad: i64, bn: i64, bd: i64) -> str fails { std.DivByZero } {\n    let a = rational.Rational.from_ratio(an, ad)?\n    let b = rational.Rational.from_ratio(bn, bd)?\n    let one = rational.Rational.from_i64(1i64)\n    a.mul(b).sub(one).div(b)?.to_str()\n}\n\npub fn main() -> u8 {\n    let out = chain(3i64, 4i64, 2i64, 5i64) ?? \"invalid\"\n    if out == \"-7/4\" { 0u8 } else { 1u8 }\n}\n\ntest \"chain reduces fractions canonically\" {\n    assert chain(3i64, 4i64, 2i64, 5i64)? == \"-7/4\"\n    assert chain(1i64, 2i64, 2i64, 3i64)? == \"-1\"\n    assert chain(5i64, 6i64, 3i64, 10i64)? == \"-5/2\"\n}\n\ntest \"scalar helpers stay exact and reduce\" {\n    let a = rational.Rational.from_ratio(3i64, 4i64)?\n    let scaled = a.mul_i64(8i64)\n    assert scaled.to_str() == \"6\"\n    let shifted = a.sub_i64(1i64)\n    assert shifted.to_str() == \"-1/4\"\n    let divided = a.div_i64(3i64)?\n    assert divided.to_str() == \"1/4\"\n    let total = a.add_i64(1i64)\n    assert total.to_str() == \"7/4\"\n}\n\ntest \"division by zero is rejected\" {\n    let zero = rational.Rational.zero()\n    let a = rational.Rational.from_i64(1i64)\n    let bad = try { a.div(zero)? }\n    assert bad is .Err\n}\n",
+  "manifest": "deps: [Dep { name: \"rational\", source: .Blood }]"
+}

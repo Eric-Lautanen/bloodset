@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "yaml_multidoc_inventory",
+  "title": "Read a multi-document YAML stream",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "yaml",
+    "documents"
+  ],
+  "prompt": "Using `pkg/yaml`, write `inventory(text)` that parses a stream with `parse_all`, then returns `doc_count()`, the first document's scalar text via `doc_root(0)` and `as_str`, and the `name` field of the second document's map via `get` and `as_str`. Test three documents, a single document, and a multi-document stream refused by single-doc `parse`.",
+  "body": "pub fn inventory(text: str) -> (u64, str, str) fails { yaml.Error } {\n    let doc = yaml.parse_all(text)?\n    let first = match doc.doc_root(0u64) {\n        .Some(root) => doc.as_str(root) ?? \"\",\n        .None => \"\",\n    }\n    let second = match doc.doc_root(1u64) {\n        .Some(root) => match doc.get(root, \"name\") {\n            .Some(node) => doc.as_str(node) ?? \"\",\n            .None => \"\",\n        },\n        .None => \"\",\n    }\n    (doc.doc_count(), first, second)\n}\n\npub fn main() -> u8 {\n    let text = \"first\\n---\\nname: beta\\nport: 443\\n---\\nthird\\n\"\n    let got = inventory(text) ?? (0u64, \"fail\", \"fail\")\n    if got.0 == 3u64 && got.1 == \"first\" && got.2 == \"beta\" { 0u8 } else { 1u8 }\n}\n\ntest \"three documents expose count and selected values\" {\n    let text = \"alpha\\n---\\nname: beta\\nport: 443\\n---\\nomega\\n\"\n    let (count, first, name) = inventory(text)?\n    assert count == 3u64\n    assert first == \"alpha\"\n    assert name == \"beta\"\n}\n\ntest \"single document stream still counts one\" {\n    let got = inventory(\"solo\\n\")?\n    assert got.0 == 1u64\n    assert got.1 == \"solo\"\n}\n\ntest \"single-document parse rejects multiple documents\" {\n    let refused: Result<(), yaml.Error> = try {\n        let _ = yaml.parse(\"one\\n---\\ntwo\\n\")?\n        .Ok(())\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(_)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"yaml\", source: .Blood }]"
+}

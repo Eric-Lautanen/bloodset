@@ -1,0 +1,15 @@
+{
+  "category": "data_formats",
+  "slug": "cbor_negatives_bytes_bool",
+  "title": "Encode CBOR negatives, bytes, bool, and null",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_formats",
+    "cbor",
+    "types"
+  ],
+  "prompt": "Using `pkg/cbor`, write `encode_sample()` that builds an array containing `-1`, `-1000`, a three-byte binary value `[0, 255, 128]`, `true`, `null`, and `\"ok\"` with `Encoder`. Write `decode_sample(bytes)` using `Decoder.standard`, typed readers, and `expect_end`. Test the values and that trailing bytes fail.",
+  "body": "pub fn encode_sample() -> Vec<u8> {\n    let e = cbor.Encoder.new()\n    e.array(6u64)\n    e.i64(-1i64)\n    e.i64(-1000i64)\n    let raw: [u8; 3] = [0u8, 255u8, 128u8]\n    e.bytes(raw)\n    e.bool(true)\n    e.null()\n    e.text(\"ok\")\n    e.finish()\n}\n\npub fn decode_sample(bytes: [u8]) -> (i64, i64, bool, bool, str) fails { cbor.Error } {\n    let d = cbor.Decoder.standard(bytes)?\n    let count = match d.array(bytes)? {\n        Option.Some(n) => n,\n        Option.None => 0u64,\n    }\n    if count != 6u64 {\n        return (0i64, 0i64, false, false, \"bad count\")\n    }\n    let a = d.i64(bytes)?\n    let b = d.i64(bytes)?\n    let raw = d.bytes(bytes)?\n    let flag = d.bool(bytes)?\n    d.null(bytes)?\n    let label = d.text(bytes)?\n    d.expect_end()?\n    let bytes_ok = raw.len() == 3u64 && raw[0u64] == 0u8 && raw[1u64] == 255u8 && raw[2u64] == 128u8\n    (a, b, bytes_ok, flag, label)\n}\n\npub fn main() -> u8 {\n    let packed = encode_sample()\n    let got = decode_sample(packed.view_of()) ?? (0i64, 0i64, false, false, \"fail\")\n    if got.0 == -1i64 && got.1 == -1000i64 && got.2 && got.3 && got.4 == \"ok\" { 0u8 } else { 1u8 }\n}\n\ntest \"typed decoder reads negative integers and binary bytes\" {\n    let got = decode_sample(encode_sample().view_of())?\n    assert got.0 == -1i64\n    assert got.1 == -1000i64\n    assert got.2\n    assert got.3\n    assert got.4 == \"ok\"\n}\n\ntest \"trailing bytes fail expect_end\" {\n    let packed = encode_sample()\n    let extra: Vec<u8> = []\n    extra.push_bytes(packed.view_of())\n    extra.push(0u8)\n    let refused: Result<bool, cbor.Error> = try {\n        let got = decode_sample(extra.view_of())?\n        .Ok(got.3)\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(_)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"cbor\", source: .Blood }]"
+}

@@ -1,0 +1,14 @@
+{
+  "category": "ffi",
+  "slug": "ffi_handle_word_types",
+  "title": "Round-trip signed and unsigned C handle words",
+  "difficulty": "beginner",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "ctype",
+    "conversion"
+  ],
+  "prompt": "Write `signed_types(v)` using `CLong`, `CSsize`, and `COff`, and `unsigned_types(v)` using `CULong` and `CNfds`. Test conversion round trips for zero, positive, negative, and maximum values, plus 8-byte sizes and alignment for these C scalar wrappers.",
+  "body": "pub fn signed_types(v: i64) -> (i64, i64, i64) {\n    (\n        std.ffi.CLong.from_i64(v).to_i64(),\n        std.ffi.CSsize.from_i64(v).to_i64(),\n        std.ffi.COff.from_i64(v).to_i64(),\n    )\n}\n\npub fn unsigned_types(v: u64) -> (u64, u64) {\n    (\n        std.ffi.CULong.from_u64(v).to_u64(),\n        std.ffi.CNfds.from_u64(v).to_u64(),\n    )\n}\n\npub fn main() -> u8 {\n    let neg = signed_types(-17i64)\n    let pos = signed_types(9000i64)\n    let u = unsigned_types(12345u64)\n    if neg == (-17i64, -17i64, -17i64)\n        && pos == (9000i64, 9000i64, 9000i64)\n        && u == (12345u64, 12345u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"signed handle wrappers preserve extreme values\" {\n    let vals: Vec<i64> = [0i64, 1i64, -1i64, 2147483647i64, -2147483648i64, std.i64.MAX, std.i64.MIN]\n    for v in vals {\n        let got = signed_types(v)\n        assert got.0 == v && got.1 == v && got.2 == v\n    }\n}\n\ntest \"unsigned wrappers preserve full u64 range and word layout\" {\n    let vals: Vec<u64> = [0u64, 1u64, 255u64, 0x1_0000_0000u64, std.u64.MAX]\n    for v in vals {\n        assert unsigned_types(v) == (v, v)\n    }\n    assert std.mem.size_of<std.ffi.CLong>() == 8u64\n    assert std.mem.size_of<std.ffi.CSsize>() == 8u64\n    assert std.mem.size_of<std.ffi.COff>() == 8u64\n    assert std.mem.align_of<std.ffi.CNfds>() == 8u64\n}\n"
+}

@@ -1,0 +1,15 @@
+{
+  "category": "low_level",
+  "slug": "buf_truncate_clear_refill",
+  "title": "Truncate, clear, and refill a std.buf",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "mutation"
+  ],
+  "prompt": "Using `std.buf`, write `trim_and_refill()` that builds a `buf<u64>` with five values, calls `truncate(3)`, snapshots the kept prefix, calls `clear()`, pushes `42`, and returns the snapshot plus the final length and value. Test truncation, clear, and reuse after clearing.",
+  "body": "pub fn trim_and_refill() -> (Vec<u64>, u64, u64) {\n    let b: buf<u64> = std.buf.new<u64>()\n    let i = 1u64\n    while i <= 5u64 {\n        b.push(i)\n        i += 1u64\n    }\n    b.truncate(3u64)\n    let kept: Vec<u64> = []\n    let j = 0u64\n    while j < b.len() {\n        kept.push(b.get(j))\n        j += 1u64\n    }\n    b.clear()\n    let empty_len = b.len()\n    let _ = empty_len\n    b.push(42u64)\n    (kept, b.len(), b.get(0u64))\n}\n\npub fn main() -> u8 {\n    let (kept, len, first) = trim_and_refill()\n    if kept.len() == 3u64 && kept[0u64] == 1u64 && kept[2u64] == 3u64 && len == 1u64 && first == 42u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"truncate keeps only the prefix\" {\n    let b: buf<u64> = std.buf.new<u64>()\n    b.push(10u64)\n    b.push(20u64)\n    b.push(30u64)\n    b.push(40u64)\n    b.truncate(2u64)\n    assert b.len() == 2u64\n    assert b.get(0u64) == 10u64\n    assert b.get(1u64) == 20u64\n    let v = std.buf.view_of(b)\n    assert v.len() == 2u64 && v[1u64] == 20u64\n}\n\ntest \"clear empties the buffer and allows reuse\" {\n    let b: buf<u8> = std.buf.new<u8>()\n    b.push(1u8)\n    b.push(2u8)\n    b.clear()\n    assert b.len() == 0u64\n    assert std.buf.view_of(b).len() == 0u64\n    b.push(9u8)\n    assert b.len() == 1u64 && b.get(0u64) == 9u8\n}\n\ntest \"trim and refill returns the kept prefix and new value\" {\n    let (kept, len, first) = trim_and_refill()\n    assert kept == [1u64, 2u64, 3u64]\n    assert len == 1u64\n    assert first == 42u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

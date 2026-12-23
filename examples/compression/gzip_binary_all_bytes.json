@@ -1,0 +1,15 @@
+{
+  "category": "compression",
+  "slug": "gzip_binary_all_bytes",
+  "title": "Round-trip arbitrary binary bytes through gzip",
+  "difficulty": "beginner",
+  "tags": [
+    "compression",
+    "gzip",
+    "binary"
+  ],
+  "prompt": "Using `std.compress.gzip`, write `roundtrip_bytes(data, max_out)` that compresses a byte slice with `compress` and decodes with bounded `decompress`. Test every byte value 0 through 255, embedded zero bytes, empty input, and a cap below the payload size failing with `OutputTooLarge`.",
+  "body": "pub fn roundtrip_bytes(data: [u8], max_out: u64) -> Vec<u8> fails { std.compress.gzip.Error } {\n    let packed = std.compress.gzip.compress(data)\n    std.compress.gzip.decompress(packed.view_of(), max_out)?\n}\n\npub fn main() -> u8 {\n    let data: Vec<u8> = []\n    let i = 0u64\n    while i < 256u64 {\n        data.push(i.to_u8())\n        i += 1u64\n    }\n    let got = roundtrip_bytes(data.view_of(), 1024u64) ?? []\n    if std.bytes.eq(got.view_of(), data.view_of()) { 0u8 } else { 1u8 }\n}\n\ntest \"all byte values survive compression\" {\n    let data: Vec<u8> = []\n    let i = 0u64\n    while i < 256u64 {\n        data.push(i.to_u8())\n        i += 1u64\n    }\n    let got = roundtrip_bytes(data.view_of(), 1024u64)?\n    assert got.len() == 256u64\n    assert std.bytes.eq(got.view_of(), data.view_of())\n}\n\ntest \"empty and null-heavy buffers round-trip\" {\n    let empty: [u8; 0] = []\n    assert roundtrip_bytes(empty, 16u64)?.len() == 0u64\n    let zeros: [u8; 8] = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]\n    assert std.bytes.eq(roundtrip_bytes(zeros, 64u64)?, zeros)\n}\n\ntest \"tight output cap is refused\" {\n    let data: [u8; 6] = [1u8, 2u8, 3u8, 4u8, 5u8, 6u8]\n    let refused: Result<Vec<u8>, std.compress.gzip.Error> = try {\n        .Ok(roundtrip_bytes(data, 5u64)?)\n    } catch {\n        e => .Err(e)\n    }\n    assert refused is Result.Err(std.compress.gzip.Error.OutputTooLarge)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

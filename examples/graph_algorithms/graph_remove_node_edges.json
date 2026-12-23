@@ -1,0 +1,15 @@
+{
+  "category": "graph_algorithms",
+  "slug": "graph_remove_node_edges",
+  "title": "Remove a node and its incident edges from a graph",
+  "difficulty": "intermediate",
+  "tags": [
+    "graph_algorithms",
+    "graph",
+    "pkg/graph",
+    "mutation"
+  ],
+  "prompt": "Using `pkg/graph`, write `failover_report()` that builds a four-node service graph, removes the node named `cache`, removes one remaining edge, and returns node count, edge count, whether the removed node weight was `cache`, and whether the removed edge weight was 5. Test swap-remove effects and that incident edges disappear.",
+  "body": "priv fn nid(index: u64) -> graph.NodeId {\n    graph.NodeId.from_u32(index.to_u32())\n}\n\npriv fn network() -> graph.DiGraph<str, u64> fails { graph.Error } {\n    let g: graph.DiGraph<str, u64> = graph.DiGraph.with_capacity<str, u64>(4u64, 5u64)\n    let _ = g.add_node(\"api\")?\n    let _ = g.add_node(\"db\")?\n    let _ = g.add_node(\"cache\")?\n    let _ = g.add_node(\"worker\")?\n    let _ = g.add_edge(nid(0u64), nid(1u64), 5u64)?\n    let _ = g.add_edge(nid(0u64), nid(2u64), 3u64)?\n    let _ = g.add_edge(nid(1u64), nid(2u64), 7u64)?\n    let _ = g.add_edge(nid(2u64), nid(3u64), 2u64)?\n    let _ = g.add_edge(nid(3u64), nid(1u64), 9u64)?\n    g\n}\n\npub fn failover_report() -> (u64, u64, bool, bool) fails { graph.Error } {\n    let g = network()?\n    let removed = g.remove_node(nid(2u64))?\n    let edge_ok = match g.find_edge(nid(0u64), nid(1u64)) {\n        .Some(edge) => g.remove_edge(edge)? == 5u64,\n        .None => false,\n    }\n    (g.node_count(), g.edge_count(), removed == \"cache\", edge_ok)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, bool, bool) = failover_report() ?? (0u64, 0u64, false, false)\n    if got == (3u64, 1u64, true, true) { 0u8 } else { 1u8 }\n}\n\ntest \"removing a node drops its incident edges\" {\n    let g = network()?\n    let removed = g.remove_node(nid(2u64))?\n    assert removed == \"cache\"\n    assert g.node_count() == 3u64\n    assert g.edge_count() == 2u64\n    assert !g.contains_edge(nid(0u64), nid(2u64))\n    assert !g.contains_edge(nid(1u64), nid(2u64))\n    assert !g.contains_edge(nid(2u64), nid(3u64))\n    assert g.contains_edge(nid(0u64), nid(1u64))\n}\n\ntest \"swap-remove moves the last node into the removed slot\" {\n    let g = network()?\n    let _ = g.remove_node(nid(2u64))?\n    assert g.node_weight(nid(2u64)) == Option.Some(\"worker\")\n    assert g.contains_edge(nid(2u64), nid(1u64))\n    let edge = match g.find_edge(nid(0u64), nid(1u64)) {\n        .Some(e) => e,\n        .None => {\n            assert false\n            graph.EdgeId.from_u32(0u32)\n        },\n    }\n    assert g.remove_edge(edge)? == 5u64\n    assert g.edge_count() == 1u64\n    assert !g.contains_edge(nid(0u64), nid(1u64))\n}\n",
+  "manifest": "deps: [Dep { name: \"graph\", source: .Blood }]"
+}
