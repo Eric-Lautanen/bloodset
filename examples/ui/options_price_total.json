@@ -1,0 +1,14 @@
+{
+  "category": "ui",
+  "slug": "options_price_total",
+  "title": "Add-on options with a running total",
+  "difficulty": "beginner",
+  "tags": [
+    "ui",
+    "state",
+    "total"
+  ],
+  "prompt": "Build a headless `ui` screen with `State { base: u64, gift: bool, express: bool }` and `Msg { Gift, Express }`. `total(s: State) -> u64` adds 500 for gift wrap and 900 for express shipping; draw the total label and two toggle buttons. Test toggling, totals and headless rendering.",
+  "body": "@derive(Copy, Eq)\npub enum Msg { Gift, Express }\n\n@derive(Copy)\npub struct State {\n    pub base: u64,\n    pub gift: bool,\n    pub express: bool,\n}\n\npriv fn apply(mut s: State, msg: Msg) {\n    match msg {\n        .Gift => s.gift = !s.gift,\n        .Express => s.express = !s.express,\n    }\n}\n\npriv fn total(s: State) -> u64 {\n    let sum = s.base\n    if s.gift {\n        sum += 500u64\n    }\n    if s.express {\n        sum += 900u64\n    }\n    sum\n}\n\npriv fn draw(s: State, mut v: ui.View<Msg>) {\n    v.col(\"root\", ui.Box { gap: 8.0 }) { mut v =>\n        v.text(\"total\", \"Total: ${total(s)} cents\", ui.StyleId.none())\n        v.button(\"gift\", \"Gift wrap\", .Gift)\n        v.button(\"express\", \"Express\", .Express)\n    }\n}\n\npub fn main() -> u8 {\n    let s = State { base: 2000u64, gift: false, express: false }\n    apply(mut s, .Gift)\n    apply(mut s, .Express)\n    if total(s) == 3400u64 { 0u8 } else { 1u8 }\n}\n\ntest \"each option adds its surcharge\" {\n    let s = State { base: 1000u64, gift: false, express: false }\n    assert total(s) == 1000u64\n    apply(mut s, .Gift)\n    assert total(s) == 1500u64\n    apply(mut s, .Express)\n    assert total(s) == 2400u64\n    apply(mut s, .Gift)\n    assert total(s) == 1900u64\n}\n\ntest \"toggling an option twice returns to the original total\" {\n    let s = State { base: 750u64, gift: false, express: false }\n    apply(mut s, .Express)\n    apply(mut s, .Express)\n    assert !s.express && total(s) == 750u64\n}\n\ntest \"the options view renders headless\" {\n    let w = ui.Scene.open<Msg>(64, 320.0, 160.0)\n    let sh = ui.FakeShell {}\n    let _ = w.step_with(State { base: 500u64, gift: true, express: false }, mut sh, ui.OutlineText {}, draw)\n    assert w.slab.v.decl.len() > 0\n}\n",
+  "manifest": "deps: [Dep { name: \"ui\", source: .Blood, allow_ffi: true, allow_callbacks: [\"blood_ui_live_relayout_cb\"] }]"
+}

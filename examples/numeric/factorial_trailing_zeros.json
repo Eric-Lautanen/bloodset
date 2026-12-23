@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "factorial_trailing_zeros",
+  "title": "Trailing zeros of a factorial",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "factorial",
+    "division"
+  ],
+  "prompt": "Write `trailing_zeros_factorial(n: u64) -> u64` counting the zeros at the end of `n!` by summing `n/5 + n/25 + ...`, and `trailing_zeros_loop(n: u64) -> u64` computing the same value with a `while` loop dividing by five. Test small values, multiples of 25 and large inputs.",
+  "body": "pub fn trailing_zeros_factorial(n: u64) -> u64 {\n    let total = 0u64\n    let div = 5u64\n    let running = true\n    while running {\n        let q = n / div\n        if q == 0u64 {\n            running = false\n        } else {\n            total += q\n            if div > n / 5u64 {\n                running = false\n            } else {\n                div = div * 5u64\n            }\n        }\n    }\n    total\n}\n\npub fn trailing_zeros_loop(n: u64) -> u64 {\n    let total = 0u64\n    let x = n\n    while x > 0u64 {\n        x = x / 5u64\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if trailing_zeros_factorial(10u64) == 2u64 && trailing_zeros_loop(25u64) == 6u64 && trailing_zeros_factorial(0u64) == 0u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small factorials\" {\n    assert trailing_zeros_factorial(4u64) == 0u64\n    assert trailing_zeros_factorial(5u64) == 1u64\n    assert trailing_zeros_factorial(10u64) == 2u64\n    assert trailing_zeros_loop(10u64) == 2u64\n}\n\ntest \"multiples of twenty five add an extra zero\" {\n    assert trailing_zeros_factorial(25u64) == 6u64\n    assert trailing_zeros_factorial(24u64) == 4u64\n    assert trailing_zeros_loop(125u64) == 31u64\n}\n\ntest \"both functions agree\" {\n    assert trailing_zeros_factorial(100u64) == 24u64\n    assert trailing_zeros_loop(100u64) == 24u64\n    assert trailing_zeros_factorial(0u64) == 0u64\n    assert trailing_zeros_loop(0u64) == 0u64\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "pair_sum_count",
+  "title": "Count index pairs with a given sum",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "pairs",
+    "count"
+  ],
+  "prompt": "Write `pair_sum_count(xs: Vec<u64>, target: u64) -> u64` counting index pairs `i < j` whose values add to `target`, and `has_pair_sum(xs: Vec<u64>, target: u64) -> bool`. Test distinct pairs, duplicates, empty and single-element vectors.",
+  "body": "pub fn pair_sum_count(xs: Vec<u64>, target: u64) -> u64 {\n    let n = xs.len()\n    let count = 0u64\n    let i = 0u64\n    while i < n {\n        let j = i + 1u64\n        while j < n {\n            if xs[i] + xs[j] == target {\n                count += 1u64\n            }\n            j += 1u64\n        }\n        i += 1u64\n    }\n    count\n}\n\npub fn has_pair_sum(xs: Vec<u64>, target: u64) -> bool {\n    pair_sum_count(xs, target) > 0u64\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    let more: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    if pair_sum_count(xs, 5u64) == 2u64 && has_pair_sum(more, 5u64) { 0u8 } else { 1u8 }\n}\n\ntest \"distinct pairs are counted once each\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert pair_sum_count(xs, 5u64) == 2u64\n}\n\ntest \"duplicate values count every index pair\" {\n    let xs: Vec<u64> = [2u64, 2u64, 2u64]\n    assert pair_sum_count(xs, 4u64) == 3u64\n    let mixed: Vec<u64> = [1u64, 1u64, 2u64]\n    assert pair_sum_count(mixed, 3u64) == 2u64\n}\n\ntest \"no matching pairs means zero\" {\n    let xs: Vec<u64> = [5u64, 6u64, 7u64]\n    assert pair_sum_count(xs, 100u64) == 0u64\n    let again: Vec<u64> = [5u64, 6u64, 7u64]\n    assert !has_pair_sum(again, 100u64)\n}\n\ntest \"short vectors have no pairs\" {\n    let empty: Vec<u64> = []\n    assert pair_sum_count(empty, 0u64) == 0u64\n    let one: Vec<u64> = [3u64]\n    assert pair_sum_count(one, 6u64) == 0u64\n}\n"
+}

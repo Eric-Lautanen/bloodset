@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "split_dot_path",
+  "title": "Split and validate a dotted path",
+  "difficulty": "beginner",
+  "tags": [
+    "parsing",
+    "path",
+    "validation"
+  ],
+  "prompt": "Write `split_dot_path(text: str) -> Option<Vec<str>>` splitting a dotted identifier path like `user.profile.name` into its segments, returning `None` for empty text or for any empty segment (leading, trailing or doubled dots). Test valid paths, single segments and invalid inputs.",
+  "body": "pub fn split_dot_path(text: str) -> Option<Vec<str>> {\n    if text.len() == 0u64 {\n        return Option.None\n    }\n    let out: Vec<str> = []\n    let start = 0u64\n    let i = 0u64\n    while i < text.len() {\n        if text[i..i + 1u64] == \".\" {\n            let seg = text[start..i]\n            if seg.len() == 0u64 {\n                return Option.None\n            }\n            out.push(seg.clone())\n            start = i + 1u64\n        }\n        i += 1u64\n    }\n    let tail = text[start..text.len()]\n    if tail.len() == 0u64 {\n        return Option.None\n    }\n    out.push(tail.clone())\n    Option.Some(out)\n}\n\npub fn path_depth(text: str) -> u64 {\n    match split_dot_path(text) {\n        .Some(parts) => parts.len(),\n        .None => 0u64,\n    }\n}\n\npub fn main() -> u8 {\n    match split_dot_path(\"user.profile.name\") {\n        .Some(parts) => if parts.len() == 3u64 && parts[1] == \"profile\" && path_depth(\"a.b\") == 2u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"dotted paths split into segments\" {\n    match split_dot_path(\"user.profile.name\") {\n        .Some(parts) => {\n            assert parts.len() == 3u64\n            assert parts[0] == \"user\" && parts[1] == \"profile\" && parts[2] == \"name\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"a single segment is a valid path\" {\n    match split_dot_path(\"solo\") {\n        .Some(parts) => {\n            assert parts.len() == 1u64\n            assert parts[0] == \"solo\"\n        },\n        .None => assert false,\n    }\n}\n\ntest \"empty text and empty segments are rejected\" {\n    assert split_dot_path(\"\") is .None\n    assert split_dot_path(\".\") is .None\n    assert split_dot_path(\".a\") is .None\n    assert split_dot_path(\"a.\") is .None\n    assert split_dot_path(\"a..b\") is .None\n    assert path_depth(\"a..b\") == 0u64\n}\n"
+}

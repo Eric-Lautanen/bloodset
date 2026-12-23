@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "byte_popcount_total",
+  "title": "Count set bits in bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "bits",
+    "popcount"
+  ],
+  "prompt": "Write `popcount_byte(b: u8) -> u64` counting the set bits in one byte, `total_bits(data: [u8]) -> u64` summing them across a buffer, and `hamming_distance(a: [u8], b: [u8]) -> Option<u64>` returning the differing bit count for equal-length buffers. Test single bytes, totals and distance cases.",
+  "body": "pub fn popcount_byte(b: u8) -> u64 {\n    let x = b\n    let n = 0u64\n    while x != 0u8 {\n        n += (x & 1u8).to_u64()\n        x = x >> 1u8\n    }\n    n\n}\n\npub fn total_bits(data: [u8]) -> u64 {\n    let total = 0u64\n    for b in data {\n        total += popcount_byte(b)\n    }\n    total\n}\n\npub fn hamming_distance(a: [u8], b: [u8]) -> Option<u64> {\n    if a.len() != b.len() {\n        return Option.None\n    }\n    let total = 0u64\n    let i = 0u64\n    while i < a.len() {\n        total += popcount_byte(a[i] ^ b[i])\n        i += 1u64\n    }\n    Option.Some(total)\n}\n\npub fn main() -> u8 {\n    let text: [u8] = \"A\"\n    if popcount_byte(0xFFu8) == 8u64 && total_bits(text) == 2u64 && hamming_distance(\"a\", \"b\") is .Some(2) { 0u8 } else { 1u8 }\n}\n\ntest \"popcount_byte counts set bits\" {\n    assert popcount_byte(0u8) == 0u64\n    assert popcount_byte(1u8) == 1u64\n    assert popcount_byte(0b1010u8) == 2u64\n    assert popcount_byte(255u8) == 8u64\n}\n\ntest \"total_bits sums the bytes\" {\n    let raw: Vec<u8> = [0u8, 1u8, 255u8]\n    assert total_bits(raw.view_of()) == 9u64\n    let empty: [u8] = \"\"\n    assert total_bits(empty) == 0u64\n    let a: [u8] = \"A\"\n    assert total_bits(a) == 2u64\n}\n\ntest \"hamming_distance counts differing bits\" {\n    assert hamming_distance(\"a\", \"b\") is .Some(2)\n    assert hamming_distance(\"a\", \"a\") is .Some(0)\n    assert hamming_distance(\"ab\", \"ab\") is .Some(0)\n    assert hamming_distance(\"a\", \"ab\") is .None\n}\n"
+}

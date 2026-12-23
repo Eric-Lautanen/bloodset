@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "adjacent_equal_pairs",
+  "title": "Count and collapse adjacent duplicate characters",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "runs",
+    "dedupe"
+  ],
+  "prompt": "Write `adjacent_equal_pairs(text: str) -> u64` counting positions where a character equals the one before it, and `collapse_runs(text: str) -> str` keeping only the first character of each run. Test repeated runs, distinct text, empty input and mixed strings.",
+  "body": "pub fn adjacent_equal_pairs(text: str) -> u64 {\n    if text.len() < 2u64 {\n        return 0u64\n    }\n    let n = 0u64\n    let i = 1u64\n    while i < text.len() {\n        if text.byte(i) == text.byte(i - 1u64) {\n            n += 1u64\n        }\n        i += 1u64\n    }\n    n\n}\n\npub fn collapse_runs(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if i == 0u64 || b != text.byte(i - 1u64) {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if adjacent_equal_pairs(\"aabbcc\") == 3u64 && collapse_runs(\"aaabbbcccd\") == \"abcd\" { 0u8 } else { 1u8 }\n}\n\ntest \"adjacent_equal_pairs counts repeated neighbors\" {\n    assert adjacent_equal_pairs(\"aabbcc\") == 3u64\n    assert adjacent_equal_pairs(\"aaa\") == 2u64\n    assert adjacent_equal_pairs(\"ab\") == 0u64\n    assert adjacent_equal_pairs(\"blood\") == 1u64\n}\n\ntest \"collapse_runs keeps one character per run\" {\n    assert collapse_runs(\"aaabbbcccd\") == \"abcd\"\n    assert collapse_runs(\"blood\") == \"blod\"\n    assert collapse_runs(\"abc\") == \"abc\"\n}\n\ntest \"short and empty strings\" {\n    assert adjacent_equal_pairs(\"\") == 0u64\n    assert adjacent_equal_pairs(\"a\") == 0u64\n    assert collapse_runs(\"\") == \"\"\n    assert collapse_runs(\"a\") == \"a\"\n    assert collapse_runs(\"zzzzzz\") == \"z\"\n}\n"
+}

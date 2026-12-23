@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_unique_sorted",
+  "title": "Sorted unique draws from a seeded RNG",
+  "difficulty": "intermediate",
+  "tags": [
+    "random",
+    "set",
+    "sort"
+  ],
+  "prompt": "Write `unique_sorted(seed: u64, count: u64, universe: u64) -> Vec<u64>` drawing distinct values in `0..universe` with `std.rand.seeded(seed)`, rejecting repeats before sorting, and returning them sorted ascending. Clamp `count` to `universe` and return an empty vector for a zero universe. Test sortedness, distinctness, determinism and clamping.",
+  "body": "priv fn already(xs: Vec<u64>, x: u64) -> bool {\n    for v in xs {\n        if v == x {\n            return true\n        }\n    }\n    false\n}\n\npub fn unique_sorted(seed: u64, count: u64, universe: u64) -> Vec<u64> {\n    let out: Vec<u64> = []\n    if universe == 0u64 || count == 0u64 {\n        return out\n    }\n    let want = if count > universe { universe } else { count }\n    let rng = std.rand.seeded(seed)\n    while out.len() < want {\n        let x = rng.below(universe)\n        if !already(out, x) {\n            out.push(x)\n        }\n    }\n    out.sort()\n    out\n}\n\npub fn main() -> u8 {\n    let xs = unique_sorted(5u64, 8u64, 20u64)\n    if xs.len() == 8u64 && xs[0] < xs[7] { 0u8 } else { 1u8 }\n}\n\ntest \"draws are distinct and sorted\" {\n    let xs = unique_sorted(9u64, 10u64, 30u64)\n    assert xs.len() == 10u64\n    let i = 1u64\n    while i < xs.len() {\n        assert xs[i - 1u64] < xs[i]\n        i += 1u64\n    }\n}\n\ntest \"count is clamped to the universe\" {\n    let xs = unique_sorted(3u64, 100u64, 5u64)\n    assert xs.len() == 5u64\n    assert xs[0] == 0u64 && xs[4] == 4u64\n}\n\ntest \"zero universe or zero count yields nothing\" {\n    assert unique_sorted(1u64, 5u64, 0u64).len() == 0u64\n    assert unique_sorted(1u64, 0u64, 10u64).len() == 0u64\n}\n\ntest \"the same seed reproduces the sorted draws\" {\n    let a = unique_sorted(7u64, 6u64, 50u64)\n    let b = unique_sorted(7u64, 6u64, 50u64)\n    assert a == b\n}\n"
+}

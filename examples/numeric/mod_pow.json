@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "mod_pow",
+  "title": "Modular exponentiation by squaring",
+  "difficulty": "intermediate",
+  "tags": [
+    "numeric",
+    "modular",
+    "exponentiation"
+  ],
+  "prompt": "Write `mod_pow(base: u64, exp: u64, m: u64) -> u64` computing `base^exp mod m` by repeated squaring, returning 0 when `m == 1`. Test known values, exponent zero, modulus one, even and odd exponents.",
+  "body": "pub fn mod_pow(base: u64, exp: u64, m: u64) -> u64 {\n    if m == 1u64 {\n        return 0u64\n    }\n    let result = 1u64\n    let b = base % m\n    let e = exp\n    while e > 0u64 {\n        if e % 2u64 == 1u64 {\n            result = (result * b) % m\n        }\n        b = (b * b) % m\n        e = e / 2u64\n    }\n    result\n}\n\npub fn main() -> u8 {\n    if mod_pow(2u64, 10u64, 1000u64) == 24u64 && mod_pow(3u64, 0u64, 7u64) == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"small powers reduce correctly\" {\n    assert mod_pow(2u64, 10u64, 1000u64) == 24u64\n    assert mod_pow(5u64, 3u64, 13u64) == 8u64\n    assert mod_pow(3u64, 5u64, 7u64) == 5u64\n}\n\ntest \"exponent zero returns one modulo m\" {\n    assert mod_pow(7u64, 0u64, 11u64) == 1u64\n    assert mod_pow(0u64, 0u64, 11u64) == 1u64\n}\n\ntest \"modulus one always returns zero\" {\n    assert mod_pow(2u64, 5u64, 1u64) == 0u64\n    assert mod_pow(0u64, 0u64, 1u64) == 0u64\n}\n\ntest \"odd and even exponents match repeated multiplication\" {\n    assert mod_pow(7u64, 4u64, 97u64) == 73u64\n    assert mod_pow(7u64, 5u64, 97u64) == 26u64\n}\n"
+}

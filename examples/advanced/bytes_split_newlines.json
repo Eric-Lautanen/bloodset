@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_split_newlines",
+  "title": "Split text into lines with a Bytes builder",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "lines"
+  ],
+  "prompt": "Write `split_lines(text: str) -> Vec<str>` that scans bytes with `text.byte(i)`, accumulates each line in a `std.bytes.Bytes` builder, and pushes a line at every newline and at end of input (including a trailing empty line after a final newline). Test multiple lines, no trailing newline, blank lines and empty input.",
+  "body": "pub fn split_lines(text: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let line = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == 10u8 {\n            out.push(line.to_str() ?? \"\")\n            line.clear()\n        } else {\n            line.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.push(line.to_str() ?? \"\")\n    out\n}\n\npub fn line_count(text: str) -> u64 {\n    split_lines(text).len()\n}\n\npub fn main() -> u8 {\n    let lines = split_lines(\"one\\ntwo\\n\")\n    if lines.len() == 3u64 && lines[0] == \"one\" && lines[1] == \"two\" && lines[2] == \"\" && line_count(\"a\\nb\") == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"lines split at newlines\" {\n    let lines = split_lines(\"one\\ntwo\\nthree\")\n    assert lines.len() == 3u64\n    assert lines[0] == \"one\" && lines[1] == \"two\" && lines[2] == \"three\"\n}\n\ntest \"a trailing newline yields a final empty line\" {\n    let lines = split_lines(\"a\\n\")\n    assert lines.len() == 2u64\n    assert lines[0] == \"a\" && lines[1] == \"\"\n}\n\ntest \"blank lines are preserved\" {\n    let lines = split_lines(\"a\\n\\nb\")\n    assert lines.len() == 3u64\n    assert lines[0] == \"a\" && lines[1] == \"\" && lines[2] == \"b\"\n}\n\ntest \"empty input yields one empty line\" {\n    let lines = split_lines(\"\")\n    assert lines.len() == 1u64\n    assert lines[0] == \"\"\n}\n"
+}

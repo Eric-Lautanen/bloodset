@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_pass_labels",
+  "title": "Label scores in parallel",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "labels"
+  ],
+  "prompt": "Using `std.tasks.par_map`, write `labels(scores: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks }` mapping each score to `pass` when it is at least 60 and `fail` otherwise, plus `pass_count(scores: Vec<u64>) -> u64`. Test with `std.tasks.Tasks.Deterministic` for order, counts and empty input.",
+  "body": "priv fn label(score: u64) -> str {\n    if score >= 60u64 {\n        \"pass\"\n    } else {\n        \"fail\"\n    }\n}\n\npub fn labels(scores: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(scores) { s => label(s) }\n}\n\npub fn pass_count(scores: Vec<u64>) -> u64 needs { std.tasks.Tasks } {\n    let n = 0u64\n    for l in labels(scores) {\n        if l == \"pass\" {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let scores: Vec<u64> = [90u64, 60u64, 59u64, 0u64]\n        let out = labels(scores)\n        let more: Vec<u64> = [90u64, 60u64, 59u64, 0u64]\n        out == [\"pass\", \"pass\", \"fail\", \"fail\"] && pass_count(more) == 2u64\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"labels preserve input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let scores: Vec<u64> = [10u64, 75u64, 59u64, 60u64, 100u64]\n        let out = labels(scores)\n        assert out.len() == 5u64\n        assert out[0] == \"fail\" && out[1] == \"pass\" && out[2] == \"fail\" && out[3] == \"pass\" && out[4] == \"pass\"\n    }\n}\n\ntest \"pass_count counts scores at or above sixty\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let scores: Vec<u64> = [90u64, 60u64, 59u64, 0u64]\n        assert pass_count(scores) == 2u64\n    }\n}\n\ntest \"empty input yields no labels and zero passes\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert labels(none).len() == 0u64\n        let more: Vec<u64> = []\n        assert pass_count(more) == 0u64\n    }\n}\n"
+}

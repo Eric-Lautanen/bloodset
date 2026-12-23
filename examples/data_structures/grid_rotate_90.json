@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "grid_rotate_90",
+  "title": "Rotate a grid ninety degrees clockwise",
+  "difficulty": "intermediate",
+  "tags": [
+    "data_structures",
+    "matrix",
+    "rotate"
+  ],
+  "prompt": "Write `rotate_clockwise(grid: Vec<Vec<u64>>) -> Vec<Vec<u64>>` rotating a rectangular grid ninety degrees clockwise, where the first output row is the first input column read bottom to top. Test square grids, non-square grids, a single row and an empty grid.",
+  "body": "pub fn rotate_clockwise(grid: Vec<Vec<u64>>) -> Vec<Vec<u64>> {\n    let out: Vec<Vec<u64>> = []\n    let rows = grid.len()\n    if rows == 0u64 {\n        return out\n    }\n    let cols = grid[0].len()\n    let c = 0u64\n    while c < cols {\n        let line: Vec<u64> = []\n        let r = rows\n        while r > 0u64 {\n            r -= 1u64\n            line.push(grid[r][c])\n        }\n        out.push(line)\n        c += 1u64\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let grid: Vec<Vec<u64>> = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n    let turned = rotate_clockwise(grid)\n    if turned.len() == 3u64 && turned[0][0] == 7u64 && turned[2][2] == 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"a three by three grid rotates clockwise\" {\n    let grid: Vec<Vec<u64>> = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n    let turned = rotate_clockwise(grid)\n    assert turned[0] == [7u64, 4u64, 1u64]\n    assert turned[1] == [8u64, 5u64, 2u64]\n    assert turned[2] == [9u64, 6u64, 3u64]\n}\n\ntest \"non-square grids change shape\" {\n    let grid: Vec<Vec<u64>> = [[1, 2, 3], [4, 5, 6]]\n    let turned = rotate_clockwise(grid)\n    assert turned.len() == 3u64\n    assert turned[0] == [4u64, 1u64]\n    assert turned[1] == [5u64, 2u64]\n    assert turned[2] == [6u64, 3u64]\n}\n\ntest \"a single row becomes a column\" {\n    let grid: Vec<Vec<u64>> = [[1, 2]]\n    let turned = rotate_clockwise(grid)\n    assert turned.len() == 2u64\n    assert turned[0] == [1u64]\n    assert turned[1] == [2u64]\n}\n\ntest \"an empty grid stays empty\" {\n    let grid: Vec<Vec<u64>> = []\n    assert rotate_clockwise(grid).len() == 0u64\n}\n"
+}

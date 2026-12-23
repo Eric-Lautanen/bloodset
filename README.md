@@ -82,7 +82,7 @@ git-ignored), so rows are never lost or interleaved.
 
 ## Coverage
 
-31 categories, 1201 rows and growing — language core, collections, strings, data
+31 categories, 1226 rows and growing — language core, collections, strings, data
 modeling, generics, errors, JSON, concurrency, algorithms, IO/filesystem, CLI, config and
 data formats (TOML, CSV, regex, semver, markdown), logging/tracing, text/URL/UUID/MIME,
 crypto, numeric/bigint, randomness, binary encoding, headless UI and TUI.

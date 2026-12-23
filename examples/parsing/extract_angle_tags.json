@@ -1,0 +1,13 @@
+{
+  "category": "parsing",
+  "slug": "extract_angle_tags",
+  "title": "Extract tag names from angle brackets",
+  "difficulty": "intermediate",
+  "tags": [
+    "parsing",
+    "markup",
+    "scan"
+  ],
+  "prompt": "Write `extract_tags(text: str) -> Vec<str>` collecting the names inside `<...>` pairs, skipping empty brackets and unclosed brackets at the end of input. Test simple tags, multiple tags, empty brackets and unclosed input.",
+  "body": "pub fn extract_tags(text: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let start = 0u64\n    let inside = false\n    let i = 0u64\n    while i < text.len() {\n        let c = text[i..i + 1u64]\n        if !inside && c == \"<\" {\n            start = i + 1u64\n            inside = true\n        } else if inside && c == \">\" {\n            let name = text[start..i].trim()\n            if name.len() > 0u64 {\n                out.push(name.clone())\n            }\n            inside = false\n        }\n        i += 1u64\n    }\n    out\n}\n\npub fn has_tag(text: str, name: str) -> bool {\n    for t in extract_tags(text) {\n        if t == name {\n            return true\n        }\n    }\n    false\n}\n\npub fn main() -> u8 {\n    let tags = extract_tags(\"hello <b>world</b> <i>x</i>\")\n    if tags.len() == 4u64 && tags[0] == \"b\" && tags[1] == \"/b\" && has_tag(\"a <p> b\", \"p\") { 0u8 } else { 1u8 }\n}\n\ntest \"tags are collected in order\" {\n    let tags = extract_tags(\"hello <b>world</b>\")\n    assert tags.len() == 2u64\n    assert tags[0] == \"b\"\n    assert tags[1] == \"/b\"\n}\n\ntest \"names are trimmed and empty brackets skipped\" {\n    let tags = extract_tags(\"x <  spaced  > y <> z\")\n    assert tags.len() == 1u64\n    assert tags[0] == \"spaced\"\n}\n\ntest \"unclosed brackets are ignored\" {\n    let tags = extract_tags(\"a <b> c <open\")\n    assert tags.len() == 1u64\n    assert tags[0] == \"b\"\n    let none = extract_tags(\"no tags here\")\n    assert none.len() == 0u64\n}\n\ntest \"has_tag checks membership\" {\n    assert has_tag(\"<a><b>\", \"a\")\n    assert has_tag(\"<a><b>\", \"b\")\n    assert !has_tag(\"<a><b>\", \"c\")\n    assert !has_tag(\"\", \"a\")\n}\n"
+}

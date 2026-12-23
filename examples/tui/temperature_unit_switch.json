@@ -1,0 +1,14 @@
+{
+  "category": "tui",
+  "slug": "temperature_unit_switch",
+  "title": "Switch temperature display units",
+  "difficulty": "beginner",
+  "tags": [
+    "tui",
+    "state",
+    "conversion"
+  ],
+  "prompt": "Build a terminal UI with `State { celsius: i64, fahrenheit: bool }` and `Msg { ShowC, ShowF }`. `reading(s: State) -> str` renders `20 C` or `68 F` using `c * 9 / 5 + 32`; draw the reading and two buttons. Test conversions, updates and pressing the first button in `tui.TestApp`.",
+  "body": "@derive(Copy)\npub enum Msg { ShowC, ShowF }\n\n@derive(Copy)\npub struct State {\n    pub celsius: i64,\n    pub fahrenheit: bool,\n}\n\npriv fn to_f(c: i64) -> i64 {\n    c * 9i64 / 5i64 + 32i64\n}\n\npriv fn reading(s: State) -> str {\n    if s.fahrenheit {\n        \"${to_f(s.celsius)} F\"\n    } else {\n        \"${s.celsius} C\"\n    }\n}\n\npriv fn draw(s: State, mut v: tui.View<Msg>) {\n    v.col(tui.Box { padding: .all(1) }) { mut v =>\n        v.text(\"Temp: ${reading(s)}\", .{ bold: true })\n        v.button(\"celsius\", \"Celsius\", .ShowC)\n        v.button(\"fahrenheit\", \"Fahrenheit\", .ShowF)\n    }\n}\n\npriv fn update(mut s: State, msg: Msg) -> tui.Action {\n    match msg {\n        .ShowC => s.fahrenheit = false,\n        .ShowF => s.fahrenheit = true,\n    }\n    .Redraw\n}\n\npub fn main() -> u8 {\n    0\n}\n\ntest \"conversion and update switch the unit\" {\n    let s = State { celsius: 20i64, fahrenheit: false }\n    assert reading(s) == \"20 C\"\n    update(mut s, .ShowF)\n    assert s.fahrenheit\n    assert reading(s) == \"68 F\"\n    assert to_f(0i64) == 32i64\n    assert to_f(-40i64) == -40i64\n    update(mut s, .ShowC)\n    assert reading(s) == \"20 C\"\n}\n\ntest \"the frame shows the reading and reacts to a press\" {\n    let state = State { celsius: 100i64, fahrenheit: false }\n    let app = tui.TestApp.new<Msg>(40, 10)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Temp: 100 C\")\n    if app.press(terminal.KEY_ENTER, 0) is .Some(i) { update(mut state, app.rt.view.msgs[i]) }\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Temp: 100 C\")\n    update(mut state, .ShowF)\n    app.draw { mut v => draw(state, mut v) }\n    assert app.contains(\"Temp: 212 F\")\n}\n",
+  "manifest": "ffi: Ffi {}\ndeps: [Dep { name: \"tui\", source: .Blood, caps: [.Env], allow_ffi: true }]\ngrants: [Grant { via: [\"tui\", \"terminal\"], caps: [.Env], allow_ffi: true }]"
+}

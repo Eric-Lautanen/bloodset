@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "owned_upper_from_view",
+  "title": "Build owned uppercase text from a borrowed view",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "views",
+    "owned"
+  ],
+  "prompt": "Write `upper_owned(text: str) -> str` that reads a borrowed string view byte by byte and returns a new owned uppercase ASCII string built with `Bytes`, plus `measure_and_upper(text: str) -> (u64, str)` returning the original length alongside the owned copy. Test mixed case, digits, empty input and that the original length is unaffected.",
+  "body": "pub fn upper_owned(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        if b >= 97u8 && b <= 122u8 {\n            out.push_byte(b - 32u8)\n        } else {\n            out.push_byte(b)\n        }\n        i += 1u64\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn measure_and_upper(text: str) -> (u64, str) {\n    let len = text.len()\n    (len, upper_owned(text))\n}\n\npub fn main() -> u8 {\n    let text = \"Blood Set 2\"\n    let (len, upper) = measure_and_upper(text)\n    if len == 11u64 && upper == \"BLOOD SET 2\" { 0u8 } else { 1u8 }\n}\n\ntest \"lowercase letters become uppercase\" {\n    assert upper_owned(\"blood\") == \"BLOOD\"\n    assert upper_owned(\"Blood Set\") == \"BLOOD SET\"\n}\n\ntest \"digits and punctuation are unchanged\" {\n    assert upper_owned(\"v2.0-beta!\") == \"V2.0-BETA!\"\n    assert upper_owned(\"\") == \"\"\n    assert upper_owned(\"ALREADY\") == \"ALREADY\"\n}\n\ntest \"the borrowed input keeps its original length\" {\n    let text = \"mixed Case 42\"\n    let (len, upper) = measure_and_upper(text)\n    assert len == text.len()\n    assert len == 13u64\n    assert upper == \"MIXED CASE 42\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "min_coin_change",
+  "title": "Minimum coins to make an amount",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "coins"
+  ],
+  "prompt": "Write `min_coins(amount: u64, coins: Vec<u64>) -> Option<u64>` returning the minimum number of coins needed to total `amount`, or `None` when it is impossible. Use bottom-up dynamic programming with a sentinel larger than any answer. Test reachable amounts, impossible amounts, zero amount and empty coin lists.",
+  "body": "pub fn min_coins(amount: u64, coins: Vec<u64>) -> Option<u64> {\n    if amount == 0u64 {\n        return Option.Some(0u64)\n    }\n    let inf = amount + 1u64\n    let dp: Vec<u64> = []\n    let i = 0u64\n    while i <= amount {\n        dp.push(inf)\n        i += 1u64\n    }\n    dp[0] = 0u64\n    let a = 1u64\n    while a <= amount {\n        let ci = 0u64\n        while ci < coins.len() {\n            let c = coins[ci]\n            if c <= a && dp[a - c] + 1u64 < dp[a] {\n                dp[a] = dp[a - c] + 1u64\n            }\n            ci += 1u64\n        }\n        a += 1u64\n    }\n    if dp[amount] >= inf {\n        Option.None\n    } else {\n        Option.Some(dp[amount])\n    }\n}\n\npub fn main() -> u8 {\n    let coins: Vec<u64> = [1u64, 5u64, 10u64, 25u64]\n    if min_coins(30u64, coins) is .Some(2) { 0u8 } else { 1u8 }\n}\n\ntest \"greedy-friendly amounts use the fewest coins\" {\n    let coins: Vec<u64> = [1u64, 5u64, 10u64, 25u64]\n    assert min_coins(30u64, coins) is .Some(2)\n    assert min_coins(11u64, coins) is .Some(2)\n    assert min_coins(99u64, coins) is .Some(9)\n}\n\ntest \"non-greedy coin systems still find the optimum\" {\n    let coins: Vec<u64> = [1u64, 3u64, 4u64]\n    assert min_coins(6u64, coins) is .Some(2)\n    assert min_coins(5u64, coins) is .Some(2)\n}\n\ntest \"impossible amounts return None\" {\n    let coins: Vec<u64> = [2u64, 4u64]\n    assert min_coins(3u64, coins) is .None\n    assert min_coins(5u64, coins) is .None\n}\n\ntest \"zero amount and empty coin lists\" {\n    let coins: Vec<u64> = [5u64]\n    assert min_coins(0u64, coins) is .Some(0)\n    let none: Vec<u64> = []\n    assert min_coins(5u64, none) is .None\n    let empty: Vec<u64> = []\n    assert min_coins(0u64, empty) is .Some(0)\n}\n"
+}

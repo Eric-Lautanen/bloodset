@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "log_field_prefix_filter",
+  "title": "Select log fields by key prefix",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "fields",
+    "filter"
+  ],
+  "prompt": "Write `keys_with_prefix(fields: Vec<std.log.Field>, prefix: str) -> Vec<str>` returning the keys of fields whose key starts with `prefix` using `Field.key()`, and `count_with_prefix(fields: Vec<std.log.Field>, prefix: str) -> u64`. Test prefixes that match several kinds, no match and an empty prefix.",
+  "body": "pub fn keys_with_prefix(fields: Vec<std.log.Field>, prefix: str) -> Vec<str> {\n    let out: Vec<str> = []\n    for f in fields {\n        let key = f.key()\n        if key.starts_with(prefix) {\n            out.push(key.to_owned())\n        }\n    }\n    out\n}\n\npub fn count_with_prefix(fields: Vec<std.log.Field>, prefix: str) -> u64 {\n    keys_with_prefix(fields, prefix).len()\n}\n\npub fn main() -> u8 {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"http.method\", \"GET\"),\n        .Uint(\"http.status\", 200u64),\n        .Uint(\"duration_ms\", 12u64),\n        .Bool(\"ok\", true),\n    ]\n    let keys = keys_with_prefix(fields, \"http.\")\n    if keys.len() == 2u64 && keys[0] == \"http.method\" && keys[1] == \"http.status\" && count_with_prefix(fields, \"http.\") == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"matching keys keep field order\" {\n    let fields: Vec<std.log.Field> = [\n        .Str(\"http.method\", \"GET\"),\n        .Uint(\"duration_ms\", 12u64),\n        .Uint(\"http.status\", 200u64),\n        .Bool(\"http.ok\", true),\n    ]\n    let keys = keys_with_prefix(fields, \"http.\")\n    assert keys.len() == 3u64\n    assert keys[0] == \"http.method\" && keys[1] == \"http.status\" && keys[2] == \"http.ok\"\n}\n\ntest \"no matching keys yields an empty list\" {\n    let fields: Vec<std.log.Field> = [.Uint(\"a\", 1u64), .Bool(\"b\", false)]\n    assert count_with_prefix(fields, \"zzz\") == 0u64\n}\n\ntest \"an empty prefix matches every field\" {\n    let fields: Vec<std.log.Field> = [.Uint(\"a\", 1u64), .Bool(\"b\", false)]\n    assert count_with_prefix(fields, \"\") == 2u64\n    let none: Vec<std.log.Field> = []\n    assert keys_with_prefix(none, \"a\").len() == 0u64\n}\n"
+}

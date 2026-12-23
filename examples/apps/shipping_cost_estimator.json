@@ -1,0 +1,13 @@
+{
+  "category": "apps",
+  "slug": "shipping_cost_estimator",
+  "title": "Weight-tier shipping cost calculator",
+  "difficulty": "beginner",
+  "tags": [
+    "apps",
+    "pricing",
+    "tiers"
+  ],
+  "prompt": "Write `shipping_cost(weight_g: u64, express: bool) -> u64` in cents: 300 up to 500 g, 500 up to 2000 g, and 500 plus 150 for each started kilogram above 2000 g; express adds 800. Test each tier boundary, partial extra kilograms and the express surcharge.",
+  "body": "pub fn shipping_cost(weight_g: u64, express: bool) -> u64 {\n    let base = if weight_g <= 500u64 {\n        300u64\n    } else if weight_g <= 2000u64 {\n        500u64\n    } else {\n        500u64 + ((weight_g - 2000u64 + 999u64) / 1000u64) * 150u64\n    }\n    if express {\n        base + 800u64\n    } else {\n        base\n    }\n}\n\npub fn main() -> u8 {\n    if shipping_cost(500u64, false) == 300u64 && shipping_cost(2500u64, false) == 650u64 && shipping_cost(100u64, true) == 1100u64 { 0u8 } else { 1u8 }\n}\n\ntest \"light parcels use the first tier\" {\n    assert shipping_cost(0u64, false) == 300u64\n    assert shipping_cost(250u64, false) == 300u64\n    assert shipping_cost(500u64, false) == 300u64\n}\n\ntest \"medium parcels use the flat second tier\" {\n    assert shipping_cost(501u64, false) == 500u64\n    assert shipping_cost(2000u64, false) == 500u64\n}\n\ntest \"heavy parcels pay per started kilogram over two\" {\n    assert shipping_cost(2001u64, false) == 650u64\n    assert shipping_cost(2500u64, false) == 650u64\n    assert shipping_cost(3000u64, false) == 650u64\n    assert shipping_cost(3001u64, false) == 800u64\n}\n\ntest \"express adds a flat surcharge\" {\n    assert shipping_cost(100u64, true) == 1100u64\n    assert shipping_cost(2500u64, true) == 1450u64\n    assert shipping_cost(3001u64, true) == 1600u64\n}\n"
+}

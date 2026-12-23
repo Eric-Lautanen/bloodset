@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "sha512_truncated_hex",
+  "title": "Truncate a SHA-512 digest to a prefix",
+  "difficulty": "beginner",
+  "tags": [
+    "crypto",
+    "sha512",
+    "hex"
+  ],
+  "prompt": "Write `sha512_truncated_hex(text: str, bytes: u64) -> str` that hashes `text` with `std.crypto.sha512` and renders the first `bytes` bytes (clamped to 64) as lowercase hex, plus `sha512_full_hex(text: str) -> str`. Test the default length, prefix consistency with the full digest, truncation and clamping.",
+  "body": "pub fn sha512_truncated_hex(text: str, bytes: u64) -> str {\n    let digest = std.crypto.sha512(std.bytes.of_str(text))\n    let want = if bytes > 64u64 { 64u64 } else { bytes }\n    let out: Vec<u8> = []\n    let i = 0u64\n    while i < want {\n        out.push(digest[i])\n        i += 1u64\n    }\n    std.enc.hex_str(out.view_of())\n}\n\npub fn sha512_full_hex(text: str) -> str {\n    sha512_truncated_hex(text, 64u64)\n}\n\npub fn main() -> u8 {\n    let full = sha512_full_hex(\"abc\")\n    let short = sha512_truncated_hex(\"abc\", 16u64)\n    if full.len() == 128u64 && short.len() == 32u64 && full.starts_with(short) { 0u8 } else { 1u8 }\n}\n\ntest \"full hex is 128 characters and matches the FIPS vector\" {\n    assert sha512_full_hex(\"abc\") == \"ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f\"\n}\n\ntest \"truncation returns a prefix of the full digest\" {\n    let full = sha512_full_hex(\"blood\")\n    assert sha512_truncated_hex(\"blood\", 8u64) == full[0..16]\n    assert sha512_truncated_hex(\"blood\", 32u64) == full[0..64]\n}\n\ntest \"lengths clamp at 64 bytes\" {\n    assert sha512_truncated_hex(\"blood\", 0u64) == \"\"\n    assert sha512_truncated_hex(\"blood\", 100u64) == sha512_full_hex(\"blood\")\n    assert sha512_truncated_hex(\"blood\", 1u64).len() == 2u64\n}\n"
+}

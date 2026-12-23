@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "unwrap_paragraphs",
+  "title": "Unwrap hard-wrapped text into paragraphs",
+  "difficulty": "intermediate",
+  "tags": [
+    "text_data",
+    "paragraphs",
+    "lines"
+  ],
+  "prompt": "Write `unwrap_paragraphs(text: str) -> Vec<str>` that joins consecutive non-blank lines with single spaces and treats runs of blank lines as paragraph breaks, trimming each line. Also write `paragraph_count(text: str) -> u64`. Test single and multiple paragraphs, extra blank lines and empty input.",
+  "body": "pub fn unwrap_paragraphs(text: str) -> Vec<str> {\n    let out: Vec<str> = []\n    let current = \"\"\n    let has = false\n    for raw in text.split(\"\\n\") {\n        let line = raw.trim()\n        if line.len() == 0u64 {\n            if has {\n                out.push(current.clone())\n                current = \"\"\n                has = false\n            }\n        } else if !has {\n            current = line.clone()\n            has = true\n        } else {\n            current.push(\" \")\n            current.push(line.clone())\n        }\n    }\n    if has {\n        out.push(current.clone())\n    }\n    out\n}\n\npub fn paragraph_count(text: str) -> u64 {\n    unwrap_paragraphs(text).len()\n}\n\npub fn main() -> u8 {\n    let paras = unwrap_paragraphs(\"one\\ntwo\\n\\nthree\\n\")\n    if paras.len() == 2u64 && paras[0] == \"one two\" && paras[1] == \"three\" && paragraph_count(\"one\\ntwo\") == 1u64 { 0u8 } else { 1u8 }\n}\n\ntest \"consecutive lines join into one paragraph\" {\n    let paras = unwrap_paragraphs(\"the quick\\nbrown fox\\njumps\")\n    assert paras.len() == 1u64\n    assert paras[0] == \"the quick brown fox jumps\"\n}\n\ntest \"blank lines separate paragraphs\" {\n    let paras = unwrap_paragraphs(\"first line\\nsecond line\\n\\nthird line\\n\\n\\nfourth\")\n    assert paras.len() == 3u64\n    assert paras[0] == \"first line second line\"\n    assert paras[1] == \"third line\"\n    assert paras[2] == \"fourth\"\n}\n\ntest \"each line is trimmed before joining\" {\n    let paras = unwrap_paragraphs(\"  padded  \\n\\tmore  \\n\")\n    assert paras.len() == 1u64\n    assert paras[0] == \"padded more\"\n}\n\ntest \"empty and blank-only input give no paragraphs\" {\n    assert unwrap_paragraphs(\"\").len() == 0u64\n    assert paragraph_count(\"  \\n\\n\\t\\n\") == 0u64\n    assert paragraph_count(\"one\\n\\n\") == 1u64\n}\n"
+}

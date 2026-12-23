@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_grade_scale",
+  "title": "Table-driven letter grade boundaries",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "boundaries"
+  ],
+  "prompt": "Write `grade(score: u64) -> str` mapping scores 90-100 to `A`, 80-89 to `B`, 70-79 to `C`, 60-69 to `D`, 0-59 to `F` and anything above 100 to `invalid`. Test every boundary with a table loop in both tests and `main`.",
+  "body": "pub fn grade(score: u64) -> str {\n    if score > 100u64 {\n        \"invalid\"\n    } else if score >= 90u64 {\n        \"A\"\n    } else if score >= 80u64 {\n        \"B\"\n    } else if score >= 70u64 {\n        \"C\"\n    } else if score >= 60u64 {\n        \"D\"\n    } else {\n        \"F\"\n    }\n}\n\npub fn main() -> u8 {\n    let cases: Vec<(u64, str)> = [\n        (100u64, \"A\"),\n        (90u64, \"A\"),\n        (89u64, \"B\"),\n        (80u64, \"B\"),\n        (79u64, \"C\"),\n        (70u64, \"C\"),\n        (69u64, \"D\"),\n        (60u64, \"D\"),\n        (59u64, \"F\"),\n        (0u64, \"F\"),\n        (101u64, \"invalid\"),\n    ]\n    let ok = true\n    for entry in cases {\n        if grade(entry.0) != entry.1 {\n            ok = false\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"exact grade boundaries\" {\n    assert grade(100u64) == \"A\"\n    assert grade(90u64) == \"A\"\n    assert grade(89u64) == \"B\"\n    assert grade(80u64) == \"B\"\n    assert grade(79u64) == \"C\"\n    assert grade(70u64) == \"C\"\n    assert grade(69u64) == \"D\"\n    assert grade(60u64) == \"D\"\n    assert grade(59u64) == \"F\"\n    assert grade(0u64) == \"F\"\n}\n\ntest \"scores above one hundred are invalid\" {\n    assert grade(101u64) == \"invalid\"\n    assert grade(1000u64) == \"invalid\"\n}\n\ntest \"a table of mid-range scores\" {\n    let cases: Vec<(u64, str)> = [\n        (95u64, \"A\"),\n        (85u64, \"B\"),\n        (75u64, \"C\"),\n        (65u64, \"D\"),\n        (30u64, \"F\"),\n    ]\n    for entry in cases {\n        assert grade(entry.0) == entry.1\n    }\n}\n"
+}
