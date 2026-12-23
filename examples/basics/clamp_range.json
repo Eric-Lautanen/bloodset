@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "clamp_range",
+  "title": "Clamp a value into a range",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "integers"
+  ],
+  "prompt": "Write `clamp(x: i64, lo: i64, hi: i64) -> i64` that returns `lo` when `x < lo`, `hi` when `x > hi` and `x` otherwise. Test below, inside and above the range with negative values.",
+  "body": "pub fn clamp(x: i64, lo: i64, hi: i64) -> i64 {\n    if x < lo {\n        lo\n    } else if x > hi {\n        hi\n    } else {\n        x\n    }\n}\n\npub fn main() -> u8 {\n    if clamp(-5, 0, 10) == 0 && clamp(7, 0, 10) == 7 && clamp(99, 0, 10) == 10 { 0 } else { 1 }\n}\n\ntest \"clamp bounds values on both sides\" {\n    assert clamp(-5, 0, 10) == 0\n    assert clamp(0, 0, 10) == 0\n    assert clamp(10, 0, 10) == 10\n    assert clamp(11, 0, 10) == 10\n}\n\ntest \"clamp handles negative ranges\" {\n    assert clamp(-10, -5, 5) == -5\n    assert clamp(0, -5, 5) == 0\n    assert clamp(9, -5, 5) == 5\n}\n"
+}

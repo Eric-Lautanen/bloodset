@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "swap_pair",
+  "title": "Swap the elements of a pair",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "tuples",
+    "functions"
+  ],
+  "prompt": "Write `swap_pair(pair: (u64, u64)) -> (u64, u64)` that returns the two values in reverse order, and `triple(x: u64) -> (u64, u64, u64)` returning `(x, x * 2, x * 3)`. Test both.",
+  "body": "pub fn swap_pair(pair: (u64, u64)) -> (u64, u64) {\n    (pair.1, pair.0)\n}\n\npub fn triple(x: u64) -> (u64, u64, u64) {\n    (x, x * 2, x * 3)\n}\n\npub fn main() -> u8 {\n    let (a, b) = swap_pair((1, 2))\n    let (x, y, z) = triple(3)\n    if a == 2 && b == 1 && x == 3 && y == 6 && z == 9 { 0 } else { 1 }\n}\n\ntest \"swap_pair reverses the tuple\" {\n    let (a, b) = swap_pair((3, 9))\n    assert a == 9 && b == 3\n}\n\ntest \"swap_pair is its own inverse\" {\n    let (a, b) = swap_pair(swap_pair((7, 11)))\n    assert a == 7 && b == 11\n}\n\ntest \"triple returns the first three multiples\" {\n    let (a, b, c) = triple(4)\n    assert a == 4 && b == 8 && c == 12\n}\n"
+}

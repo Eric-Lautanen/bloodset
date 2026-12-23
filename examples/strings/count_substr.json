@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "count_substr",
+  "title": "Count overlapping occurrences of a substring",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "slices",
+    "search"
+  ],
+  "prompt": "Write `count_substr(hay: str, needle: str) -> u64` that counts every (including overlapping) occurrence of `needle` in `hay` by comparing slices. Test overlaps, absent needles and an empty needle.",
+  "body": "pub fn count_substr(hay: str, needle: str) -> u64 {\n    if needle.len() == 0 || needle.len() > hay.len() {\n        return 0\n    }\n    let count = 0u64\n    let i = 0\n    while i + needle.len() <= hay.len() {\n        if hay[i..i + needle.len()] == needle {\n            count += 1\n        }\n        i += 1\n    }\n    count\n}\n\npub fn main() -> u8 {\n    if count_substr(\"banana\", \"an\") == 2 { 0 } else { 1 }\n}\n\ntest \"count_substr counts occurrences\" {\n    assert count_substr(\"banana\", \"an\") == 2\n    assert count_substr(\"aaaa\", \"aa\") == 3\n    assert count_substr(\"hello\", \"l\") == 2\n}\n\ntest \"count_substr handles missing and empty needles\" {\n    assert count_substr(\"hello\", \"z\") == 0\n    assert count_substr(\"hello\", \"\") == 0\n    assert count_substr(\"hi\", \"hello\") == 0\n}\n"
+}

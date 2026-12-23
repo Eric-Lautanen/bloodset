@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "accumulate_issues",
+  "title": "Collect validation issues",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "validation",
+    "option"
+  ],
+  "prompt": "Write `validate_name(name: str) -> Option<str>` and `validate_age(age: u64) -> Option<str>` that return an error message, plus `validate_all(name, age) -> Vec<str>` that gathers every issue. Test a valid input and inputs with one or two problems.",
+  "body": "pub fn validate_name(name: str) -> Option<str> {\n    if name.len() == 0 {\n        return .Some(\"name is empty\")\n    }\n    if name.len() > 20 {\n        return .Some(\"name is too long\")\n    }\n    .None\n}\n\npub fn validate_age(age: u64) -> Option<str> {\n    if age == 0 {\n        return .Some(\"age must be positive\")\n    }\n    if age > 150 {\n        return .Some(\"age is unrealistic\")\n    }\n    .None\n}\n\npub fn validate_all(name: str, age: u64) -> Vec<str> {\n    let issues: Vec<str> = []\n    if validate_name(name) is .Some(msg) {\n        issues.push(msg)\n    }\n    if validate_age(age) is .Some(msg) {\n        issues.push(msg)\n    }\n    issues\n}\n\npub fn main() -> u8 {\n    if validate_all(\"ada\", 36).len() == 0 && validate_all(\"\", 0).len() == 2 { 0 } else { 1 }\n}\n\ntest \"validate_all is empty for valid input\" {\n    assert validate_all(\"ada\", 36).len() == 0\n}\n\ntest \"validate_all reports every problem\" {\n    let issues = validate_all(\"\", 0)\n    assert issues.len() == 2\n    assert issues[0] == \"name is empty\"\n    assert issues[1] == \"age must be positive\"\n}\n\ntest \"validate_all reports single problems\" {\n    let long_name = validate_all(\"a very long name beyond twenty characters\", 30)\n    assert long_name.len() == 1\n    assert long_name[0] == \"name is too long\"\n    let old = validate_all(\"ada\", 200)\n    assert old.len() == 1\n    assert old[0] == \"age is unrealistic\"\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "parse_or_default",
+  "title": "Parse with a fallback default",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "parsing"
+  ],
+  "prompt": "Write `parse_or(text: str, fallback: u64) -> u64` that parses a decimal integer with `std.num.parse_u64` and returns `fallback` when parsing fails. Test valid numbers, junk and an empty string.",
+  "body": "pub fn parse_or(text: str, fallback: u64) -> u64 {\n    std.num.parse_u64(text) ?? fallback\n}\n\npub fn main() -> u8 {\n    if parse_or(\"42\", 0) == 42 && parse_or(\"nope\", 7) == 7 { 0 } else { 1 }\n}\n\ntest \"parse_or returns parsed numbers\" {\n    assert parse_or(\"42\", 0) == 42\n    assert parse_or(\"0\", 9) == 0\n}\n\ntest \"parse_or falls back on bad input\" {\n    assert parse_or(\"nope\", 7) == 7\n    assert parse_or(\"\", 3) == 3\n    assert parse_or(\"-1\", 5) == 5\n}\n"
+}

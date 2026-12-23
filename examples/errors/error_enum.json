@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "error_enum",
+  "title": "Typed failure enum with variants",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "enum",
+    "catch"
+  ],
+  "prompt": "Define a `@derive(Eq, Show, Copy)` failure enum `LoadError { Empty, BadFormat { at: u64 }, TooBig { size: u64 } }` and `load_header(text: str, limit: u64) -> str fails { LoadError }` that returns the part before the first colon. Test each failure variant and the success path.",
+  "body": "@derive(Eq, Show, Copy)\npub enum LoadError {\n    Empty,\n    BadFormat { at: u64 },\n    TooBig { size: u64 },\n}\n\npub fn load_header(text: str, limit: u64) -> str fails { LoadError } {\n    if text.len() == 0 {\n        fail LoadError.Empty\n    }\n    if text.len() > limit {\n        fail LoadError.TooBig { size: text.len() }\n    }\n    let colon = text.find(\":\") ?? text.len()\n    if colon == text.len() {\n        fail LoadError.BadFormat { at: 0u64 }\n    }\n    text[0..colon].clone()\n}\n\npub fn describe(text: str, limit: u64) -> str {\n    try {\n        \"ok:${load_header(text, limit)?}\"\n    } catch {\n        LoadError.Empty => \"empty\",\n        LoadError.BadFormat { at } => \"bad format at ${at}\",\n        LoadError.TooBig { size } => \"too big: ${size}\",\n    }\n}\n\npub fn main() -> u8 {\n    let ok = describe(\"host:port\", 20) == \"ok:host\" && describe(\"\", 20) == \"empty\"\n    let sized = describe(\"abc\", 2) == \"too big: 3\" && describe(\"nocolon\", 20) == \"bad format at 0\"\n    if ok && sized { 0 } else { 1 }\n}\n\ntest \"load_header returns the prefix before the colon\" {\n    assert load_header(\"host:port\", 20)? == \"host\"\n    assert load_header(\"a:b:c\", 20)? == \"a\"\n}\n\ntest \"load_header reports empty and oversized input\" {\n    let empty: bool = try {\n        let _ = load_header(\"\", 20)?\n        false\n    } catch {\n        LoadError.Empty => true,\n        LoadError.BadFormat { .. } => false,\n        LoadError.TooBig { .. } => false,\n    }\n    assert empty\n    let big: bool = try {\n        let _ = load_header(\"abcdef\", 3)?\n        false\n    } catch {\n        LoadError.Empty => false,\n        LoadError.BadFormat { .. } => false,\n        LoadError.TooBig { size } => size == 6,\n    }\n    assert big\n}\n\ntest \"load_header reports a missing colon\" {\n    let bad: bool = try {\n        let _ = load_header(\"nocolon\", 20)?\n        false\n    } catch {\n        LoadError.Empty => false,\n        LoadError.BadFormat { at } => at == 0,\n        LoadError.TooBig { .. } => false,\n    }\n    assert bad\n}\n"
+}

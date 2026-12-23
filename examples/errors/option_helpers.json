@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "option_helpers",
+  "title": "Option combinators by hand",
+  "difficulty": "beginner",
+  "tags": [
+    "errors",
+    "option",
+    "match"
+  ],
+  "prompt": "Write `or_default(value: Option<u64>, fallback: u64) -> u64`, `map_double(value: Option<u64>) -> Option<u64>` and `filter_positive(value: Option<i64>) -> Option<i64>` using `match`. Test present and absent inputs.",
+  "body": "pub fn or_default(value: Option<u64>, fallback: u64) -> u64 {\n    match value {\n        .Some(v) => v,\n        .None => fallback,\n    }\n}\n\npub fn map_double(value: Option<u64>) -> Option<u64> {\n    match value {\n        .Some(v) => .Some(v * 2),\n        .None => .None,\n    }\n}\n\npub fn filter_positive(value: Option<i64>) -> Option<i64> {\n    match value {\n        .Some(v) => if v > 0i64 { .Some(v) } else { .None },\n        .None => .None,\n    }\n}\n\npub fn main() -> u8 {\n    let ok = or_default(.Some(5u64), 0) == 5 && map_double(.Some(4u64)) == .Some(8u64)\n    let filtered = filter_positive(.Some(3i64)) == .Some(3i64) && filter_positive(.Some(-1i64)) is .None\n    if ok && filtered { 0 } else { 1 }\n}\n\ntest \"or_default returns the value or fallback\" {\n    assert or_default(.Some(5u64), 9) == 5\n    assert or_default(.None, 9) == 9\n}\n\ntest \"map_double transforms present values\" {\n    assert map_double(.Some(4u64)) == .Some(8u64)\n    assert map_double(.None) is .None\n}\n\ntest \"filter_positive drops non-positive values\" {\n    assert filter_positive(.Some(3i64)) == .Some(3i64)\n    assert filter_positive(.Some(0i64)) is .None\n    assert filter_positive(.Some(-1i64)) is .None\n    assert filter_positive(.None) is .None\n}\n"
+}

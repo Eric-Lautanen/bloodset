@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "digit_sum",
+  "title": "Sum the decimal digits of a number",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "loops",
+    "integers"
+  ],
+  "prompt": "Write `digit_sum(n: u64) -> u64` that sums the base-10 digits of `n` using a while loop with `%` and `/`. Test zero, a single digit and a multi-digit number.",
+  "body": "pub fn digit_sum(n: u64) -> u64 {\n    let value = n\n    let total = 0u64\n    while value > 0 {\n        total += value % 10\n        value /= 10\n    }\n    total\n}\n\npub fn main() -> u8 {\n    if digit_sum(12345) == 15 { 0 } else { 1 }\n}\n\ntest \"digit_sum adds every decimal digit\" {\n    assert digit_sum(0) == 0\n    assert digit_sum(7) == 7\n    assert digit_sum(12345) == 15\n    assert digit_sum(9999) == 36\n}\n"
+}

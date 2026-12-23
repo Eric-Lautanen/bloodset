@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "insertion_sort",
+  "title": "Insertion sort",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "sorting",
+    "vec"
+  ],
+  "prompt": "Write `insertion_sort(xs: Vec<u64>) -> Vec<u64>` that returns a new ascending sorted copy using insertion sort. Test mixed input, duplicates, already-sorted input and the empty vector.",
+  "body": "pub fn insertion_sort(xs: Vec<u64>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for x in xs {\n        out.push(x)\n    }\n    let i = 1\n    while i < out.len() {\n        let key = out[i]\n        let j = i\n        while j > 0 && out[j - 1] > key {\n            out[j] = out[j - 1]\n            j -= 1\n        }\n        out[j] = key\n        i += 1\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [5, 2, 9, 1, 5, 6]\n    let sorted = insertion_sort(xs)\n    if sorted[0] == 1 && sorted[5] == 9 { 0 } else { 1 }\n}\n\ntest \"insertion_sort orders a mixed vector\" {\n    let xs: Vec<u64> = [5, 2, 9, 1, 5, 6]\n    let sorted = insertion_sort(xs)\n    assert sorted.len() == 6\n    assert sorted[0] == 1 && sorted[1] == 2 && sorted[2] == 5\n    assert sorted[3] == 5 && sorted[4] == 6 && sorted[5] == 9\n}\n\ntest \"insertion_sort leaves sorted and empty inputs alone\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let sorted = insertion_sort(xs)\n    assert sorted[0] == 1 && sorted[2] == 3\n    let empty: Vec<u64> = []\n    assert insertion_sort(empty).len() == 0\n}\n"
+}

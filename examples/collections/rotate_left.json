@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "rotate_left",
+  "title": "Rotate a vector left by N positions",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "vec",
+    "slicing"
+  ],
+  "prompt": "Write `rotate_left(xs: Vec<u64>, n: u64) -> Vec<u64>` that returns a new vector rotated left by `n` (modulo length), handling empty vectors and `n` larger than the length. Test a normal rotation, wrap-around and the empty vector.",
+  "body": "pub fn rotate_left(xs: Vec<u64>, n: u64) -> Vec<u64> {\n    let len = xs.len()\n    let out: Vec<u64> = []\n    if len == 0 {\n        return out\n    }\n    let shift = n % len\n    let i = 0\n    while i < len {\n        out.push(xs[(shift + i) % len])\n        i += 1\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let rotated = rotate_left(xs, 1)\n    if rotated[0] == 2 && rotated[3] == 1 { 0 } else { 1 }\n}\n\ntest \"rotate_left shifts elements toward the front\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let rotated = rotate_left(xs, 1)\n    assert rotated.len() == 4\n    assert rotated[0] == 2 && rotated[1] == 3 && rotated[2] == 4 && rotated[3] == 1\n}\n\ntest \"rotate_left wraps counts and keeps empty vectors empty\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    let rotated = rotate_left(xs, 4)\n    assert rotated[0] == 2 && rotated[2] == 1\n    let none: Vec<u64> = []\n    assert rotate_left(none, 3).len() == 0\n}\n"
+}

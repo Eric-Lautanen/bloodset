@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "flatten_nested",
+  "title": "Flatten a vector of vectors",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "nested"
+  ],
+  "prompt": "Write `flatten(nested: Vec<Vec<u64>>) -> Vec<u64>` that concatenates all inner vectors in order. Test ragged input, empty inner vectors and a fully empty input.",
+  "body": "pub fn flatten(nested: Vec<Vec<u64>>) -> Vec<u64> {\n    let out: Vec<u64> = []\n    for row in nested {\n        for x in row {\n            out.push(x)\n        }\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let nested: Vec<Vec<u64>> = [[1, 2], [], [3]]\n    let flat = flatten(nested)\n    if flat.len() == 3 && flat[2] == 3 { 0 } else { 1 }\n}\n\ntest \"flatten concatenates rows in order\" {\n    let nested: Vec<Vec<u64>> = [[1, 2], [3], [4, 5, 6]]\n    let flat = flatten(nested)\n    assert flat.len() == 6\n    assert flat[0] == 1 && flat[1] == 2 && flat[2] == 3 && flat[5] == 6\n}\n\ntest \"flatten ignores empty rows\" {\n    let nested: Vec<Vec<u64>> = [[], [], [7]]\n    let flat = flatten(nested)\n    assert flat.len() == 1 && flat[0] == 7\n    let none: Vec<Vec<u64>> = []\n    assert flatten(none).len() == 0\n}\n"
+}

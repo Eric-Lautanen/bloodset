@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "snake_to_camel",
+  "title": "Convert snake_case to camelCase",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "bytes",
+    "naming"
+  ],
+  "prompt": "Write `snake_to_camel(text: str) -> str` that removes underscores and uppercases the following lowercase letter. Test snake_case, single words and trailing underscores.",
+  "body": "pub fn snake_to_camel(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let upper_next = false\n    let i = 0\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == '_' {\n            upper_next = true\n        } else if upper_next && b >= 'a' && b <= 'z' {\n            out.push_byte(b - 32u8)\n            upper_next = false\n        } else {\n            out.push_byte(b)\n            upper_next = false\n        }\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if snake_to_camel(\"hello_world\") == \"helloWorld\" { 0 } else { 1 }\n}\n\ntest \"snake_to_camel joins segments\" {\n    assert snake_to_camel(\"hello_world\") == \"helloWorld\"\n    assert snake_to_camel(\"one_two_three\") == \"oneTwoThree\"\n}\n\ntest \"snake_to_camel handles edge shapes\" {\n    assert snake_to_camel(\"already\") == \"already\"\n    assert snake_to_camel(\"trailing_\") == \"trailing\"\n    assert snake_to_camel(\"\") == \"\"\n}\n"
+}

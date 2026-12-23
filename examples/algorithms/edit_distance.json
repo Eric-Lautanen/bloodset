@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "edit_distance",
+  "title": "Levenshtein edit distance",
+  "difficulty": "advanced",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "strings"
+  ],
+  "prompt": "Write `edit_distance(a: str, b: str) -> u64` computing the Levenshtein distance with two DP rows. Test classic pairs, identical strings and the empty string.",
+  "body": "pub fn edit_distance(a: str, b: str) -> u64 {\n    let n = a.len()\n    let m = b.len()\n    let prev: Vec<u64> = []\n    let j = 0\n    while j <= m {\n        prev.push(j)\n        j += 1\n    }\n    let i = 1\n    while i <= n {\n        let cur: Vec<u64> = []\n        cur.push(i)\n        let j2 = 1\n        while j2 <= m {\n            let cost = if a.byte(i - 1) == b.byte(j2 - 1) { 0u64 } else { 1u64 }\n            let del = prev[j2] + 1\n            let ins = cur[j2 - 1] + 1\n            let sub = prev[j2 - 1] + cost\n            let best = if del < ins { del } else { ins }\n            if sub < best {\n                best = sub\n            }\n            cur.push(best)\n            j2 += 1\n        }\n        prev = cur\n        i += 1\n    }\n    prev[m]\n}\n\npub fn main() -> u8 {\n    if edit_distance(\"kitten\", \"sitting\") == 3 { 0 } else { 1 }\n}\n\ntest \"edit_distance counts edits between words\" {\n    assert edit_distance(\"kitten\", \"sitting\") == 3\n    assert edit_distance(\"flaw\", \"lawn\") == 2\n    assert edit_distance(\"intention\", \"execution\") == 5\n}\n\ntest \"edit_distance is zero for equal strings\" {\n    assert edit_distance(\"blood\", \"blood\") == 0\n    assert edit_distance(\"\", \"\") == 0\n}\n\ntest \"edit_distance against the empty string is the length\" {\n    assert edit_distance(\"\", \"abc\") == 3\n    assert edit_distance(\"abc\", \"\") == 3\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "sum_by_key",
+  "title": "Aggregate values by key",
+  "difficulty": "intermediate",
+  "tags": [
+    "collections",
+    "map",
+    "aggregation"
+  ],
+  "prompt": "Write `sum_by_key(pairs: Vec<(str, u64)>) -> Map<str, u64>` that adds up the values for each key. Test repeated keys, unique keys and an empty input.",
+  "body": "pub fn sum_by_key(pairs: Vec<(str, u64)>) -> Map<str, u64> {\n    let totals: Map<str, u64> = Map.new()\n    for pair in pairs {\n        let (key, value) = pair\n        let next = (totals.lookup(key) ?? 0u64) + value\n        totals.insert(key, next)\n    }\n    totals\n}\n\npub fn main() -> u8 {\n    let pairs: Vec<(str, u64)> = [(\"a\", 1), (\"b\", 2), (\"a\", 3)]\n    let totals = sum_by_key(pairs)\n    if (totals.lookup(\"a\") ?? 0) == 4 && (totals.lookup(\"b\") ?? 0) == 2 { 0 } else { 1 }\n}\n\ntest \"sum_by_key accumulates repeated keys\" {\n    let pairs: Vec<(str, u64)> = [(\"fruit\", 2), (\"veg\", 1), (\"fruit\", 5)]\n    let totals = sum_by_key(pairs)\n    assert totals.len() == 2\n    assert (totals.lookup(\"fruit\") ?? 0) == 7\n    assert (totals.lookup(\"veg\") ?? 0) == 1\n    assert totals.lookup(\"missing\") is .None\n}\n\ntest \"sum_by_key on an empty list has no keys\" {\n    let none: Vec<(str, u64)> = []\n    let totals = sum_by_key(none)\n    assert totals.len() == 0\n}\n"
+}

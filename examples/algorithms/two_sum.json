@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "two_sum",
+  "title": "Find a pair that sums to a target",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "search",
+    "pairs"
+  ],
+  "prompt": "Write `two_sum(xs: Vec<u64>, target: u64) -> Option<(u64, u64)>` returning the indices `(i, j)` with `i < j` whose values add to `target`, or `None`. Test a hit, a miss, and a pair using the same value twice.",
+  "body": "pub fn two_sum(xs: Vec<u64>, target: u64) -> Option<(u64, u64)> {\n    let i = 0\n    while i < xs.len() {\n        let j = i + 1\n        while j < xs.len() {\n            if xs[i] + xs[j] == target {\n                return .Some((i, j))\n            }\n            j += 1\n        }\n        i += 1\n    }\n    .None\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [2, 7, 11, 15]\n    match two_sum(xs, 9) {\n        .Some(pair) => {\n            let (i, j) = pair\n            if i == 0 && j == 1 { 0 } else { 1 }\n        },\n        .None => 1,\n    }\n}\n\ntest \"two_sum finds the first matching pair\" {\n    let xs: Vec<u64> = [2, 7, 11, 15]\n    match two_sum(xs, 9) {\n        .Some(pair) => {\n            let (i, j) = pair\n            assert i == 0 && j == 1\n        },\n        .None => assert false,\n    }\n}\n\ntest \"two_sum matches equal values at different indices\" {\n    let xs: Vec<u64> = [3, 1, 3]\n    match two_sum(xs, 6) {\n        .Some(pair) => {\n            let (i, j) = pair\n            assert i == 0 && j == 2\n        },\n        .None => assert false,\n    }\n}\n\ntest \"two_sum reports None when no pair works\" {\n    let xs: Vec<u64> = [1, 2, 3]\n    assert two_sum(xs, 100) is .None\n    let empty: Vec<u64> = []\n    assert two_sum(empty, 0) is .None\n}\n"
+}

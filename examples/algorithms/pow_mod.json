@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "pow_mod",
+  "title": "Modular exponentiation",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "number-theory",
+    "modular"
+  ],
+  "prompt": "Write `pow_mod(base: u64, exp: u64, modulus: u64) -> u64` computing `base^exp mod modulus` by repeated squaring without overflowing for small moduli. Test small values, `exp == 0`, modulus 1 and a large prime modulus.",
+  "body": "pub fn pow_mod(base: u64, exp: u64, modulus: u64) -> u64 {\n    if modulus == 1u64 {\n        return 0\n    }\n    let result = 1u64\n    let b = base % modulus\n    let e = exp\n    while e > 0 {\n        if e % 2 == 1 {\n            result = (result * b) % modulus\n        }\n        b = (b * b) % modulus\n        e /= 2\n    }\n    result\n}\n\npub fn main() -> u8 {\n    if pow_mod(2, 10, 1000) == 24 { 0 } else { 1 }\n}\n\ntest \"pow_mod matches repeated multiplication\" {\n    assert pow_mod(2, 10, 1000) == 24\n    assert pow_mod(3, 4, 5) == 1\n    assert pow_mod(5, 3, 13) == 8\n}\n\ntest \"pow_mod handles exponent zero and modulus one\" {\n    assert pow_mod(7, 0, 11) == 1\n    assert pow_mod(7, 5, 1) == 0\n}\n\ntest \"pow_mod works for a large prime modulus\" {\n    assert pow_mod(2, 20, 1_000_000_007) == 1_048_576\n}\n"
+}

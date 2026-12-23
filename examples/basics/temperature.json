@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "temperature",
+  "title": "Convert temperatures between scales",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "floats",
+    "math"
+  ],
+  "prompt": "Write `c_to_f(c: f64) -> f64` and `f_to_c(f: f64) -> f64`. Test the freezing and boiling points and a round-trip within a small tolerance.",
+  "body": "pub fn c_to_f(c: f64) -> f64 {\n    c * 1.8 + 32.0\n}\n\npub fn f_to_c(f: f64) -> f64 {\n    (f - 32.0) / 1.8\n}\n\npub fn main() -> u8 {\n    let f = c_to_f(100.0)\n    let back = f_to_c(f)\n    if f > 211.999 && f < 212.001 && back > 99.999 && back < 100.001 { 0 } else { 1 }\n}\n\ntest \"freezing and boiling points convert\" {\n    assert c_to_f(0.0) == 32.0\n    assert c_to_f(100.0) == 212.0\n    assert f_to_c(32.0) == 0.0\n    assert f_to_c(212.0) == 100.0\n}\n\ntest \"conversion round-trips\" {\n    let back = f_to_c(c_to_f(37.0))\n    assert back > 36.999 && back < 37.001\n}\n"
+}

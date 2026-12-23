@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "lower_bound",
+  "title": "First index not less than a target",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "binary-search",
+    "sorted"
+  ],
+  "prompt": "Write `lower_bound(xs: Vec<u64>, target: u64) -> u64` returning the first index whose value is `>= target` (or the length when every value is smaller) on an ascending vector. Test exact hits, gaps, duplicates and extremes.",
+  "body": "pub fn lower_bound(xs: Vec<u64>, target: u64) -> u64 {\n    let lo = 0u64\n    let hi = xs.len()\n    while lo < hi {\n        let mid = lo + (hi - lo) / 2\n        if xs[mid] < target {\n            lo = mid + 1\n        } else {\n            hi = mid\n        }\n    }\n    lo\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 3, 5, 7]\n    if lower_bound(xs, 5) == 2 { 0 } else { 1 }\n}\n\ntest \"lower_bound finds exact hits and gaps\" {\n    let xs: Vec<u64> = [1, 3, 5, 7]\n    assert lower_bound(xs, 1) == 0\n    assert lower_bound(xs, 5) == 2\n    assert lower_bound(xs, 6) == 3\n    assert lower_bound(xs, 9) == 4\n    assert lower_bound(xs, 0) == 0\n}\n\ntest \"lower_bound returns the first of duplicate values\" {\n    let xs: Vec<u64> = [1, 2, 2, 2, 5]\n    assert lower_bound(xs, 2) == 1\n}\n\ntest \"lower_bound on an empty vector is zero\" {\n    let empty: Vec<u64> = []\n    assert lower_bound(empty, 42) == 0\n}\n"
+}

@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "chunk_vec",
+  "title": "Split a vector into fixed-size chunks",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "vec",
+    "chunking"
+  ],
+  "prompt": "Write `chunk_vec(xs: Vec<u64>, size: u64) -> Vec<Vec<u64>>` that splits `xs` into consecutive chunks of at most `size` elements (the last chunk may be shorter, and `size == 0` returns no chunks). Test even division, a remainder and a size larger than the input.",
+  "body": "pub fn chunk_vec(xs: Vec<u64>, size: u64) -> Vec<Vec<u64>> {\n    let out: Vec<Vec<u64>> = []\n    if size == 0 {\n        return out\n    }\n    let i = 0\n    while i < xs.len() {\n        let end = if i + size < xs.len() { i + size } else { xs.len() }\n        let part: Vec<u64> = []\n        let j = i\n        while j < end {\n            part.push(xs[j])\n            j += 1\n        }\n        out.push(part)\n        i = end\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5]\n    let chunks = chunk_vec(xs, 2)\n    if chunks.len() == 3 && chunks[2].len() == 1 { 0 } else { 1 }\n}\n\ntest \"chunk_vec splits into pairs with a remainder\" {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5]\n    let chunks = chunk_vec(xs, 2)\n    assert chunks.len() == 3\n    assert chunks[0].len() == 2 && chunks[0][0] == 1 && chunks[0][1] == 2\n    assert chunks[1].len() == 2 && chunks[1][0] == 3\n    assert chunks[2].len() == 1 && chunks[2][0] == 5\n}\n\ntest \"chunk_vec handles exact division and oversized chunks\" {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    assert chunk_vec(xs, 2).len() == 2\n    let more: Vec<u64> = [1, 2]\n    let one = chunk_vec(more, 10)\n    assert one.len() == 1 && one[0].len() == 2\n    let none: Vec<u64> = [1, 2]\n    assert chunk_vec(none, 0).len() == 0\n}\n"
+}

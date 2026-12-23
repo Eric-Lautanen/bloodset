@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "leap_year",
+  "title": "Leap year rule with boolean logic",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "booleans",
+    "dates"
+  ],
+  "prompt": "Write `is_leap(year: u64) -> bool` using the Gregorian rule (divisible by 4, except centuries not divisible by 400). Test century years, leap years and common years.",
+  "body": "pub fn is_leap(year: u64) -> bool {\n    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0\n}\n\npub fn main() -> u8 {\n    if is_leap(2024) && !is_leap(2023) { 0 } else { 1 }\n}\n\ntest \"leap years follow the Gregorian rule\" {\n    assert is_leap(2024)\n    assert is_leap(2000)\n    assert !is_leap(1900)\n    assert !is_leap(2023)\n}\n"
+}

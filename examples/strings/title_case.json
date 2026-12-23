@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "title_case",
+  "title": "Capitalize each word",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "bytes",
+    "ascii"
+  ],
+  "prompt": "Write `title_case(text: str) -> str` that uppercases the first ASCII letter of each space-separated word and lowercases nothing else, using a `Bytes` builder. Test single words, multiple words and already-capitalized input.",
+  "body": "pub fn title_case(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let start = true\n    let i = 0\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == ' ' {\n            out.push_byte(b)\n            start = true\n        } else if start && b >= 'a' && b <= 'z' {\n            out.push_byte(b - 32u8)\n            start = false\n        } else {\n            out.push_byte(b)\n            start = false\n        }\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if title_case(\"hello blood world\") == \"Hello Blood World\" { 0 } else { 1 }\n}\n\ntest \"title_case capitalizes each word\" {\n    assert title_case(\"hello blood world\") == \"Hello Blood World\"\n    assert title_case(\"one\") == \"One\"\n}\n\ntest \"title_case leaves other characters alone\" {\n    assert title_case(\"a1 b2\") == \"A1 B2\"\n    assert title_case(\"\") == \"\"\n    assert title_case(\"Blood\") == \"Blood\"\n}\n"
+}

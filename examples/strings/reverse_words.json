@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "reverse_words",
+  "title": "Reverse the order of words",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "split",
+    "join"
+  ],
+  "prompt": "Write `reverse_words(text: str) -> str` that splits on spaces and joins the words in reverse order. Test two words, several words and a single word.",
+  "body": "pub fn reverse_words(text: str) -> str {\n    let words = text.split(\" \")\n    let out: Vec<str> = []\n    let i = words.len()\n    while i > 0 {\n        i -= 1\n        out.push(words[i].clone())\n    }\n    std.text.join(out, \" \")\n}\n\npub fn main() -> u8 {\n    if reverse_words(\"hello world\") == \"world hello\" { 0 } else { 1 }\n}\n\ntest \"reverse_words reverses word order\" {\n    assert reverse_words(\"hello world\") == \"world hello\"\n    assert reverse_words(\"one two three\") == \"three two one\"\n}\n\ntest \"reverse_words keeps a single word unchanged\" {\n    assert reverse_words(\"solo\") == \"solo\"\n    assert reverse_words(\"\") == \"\"\n}\n"
+}

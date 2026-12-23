@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "max_subarray",
+  "title": "Maximum subarray sum (Kadane)",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "dynamic-programming",
+    "i64"
+  ],
+  "prompt": "Write `max_subarray_sum(xs: Vec<i64>) -> i64` using Kadane's algorithm, returning 0 for an empty vector. Test a mixed array, all-negative input and a single element.",
+  "body": "pub fn max_subarray_sum(xs: Vec<i64>) -> i64 {\n    if xs.len() == 0 {\n        return 0\n    }\n    let best = xs[0]\n    let current = xs[0]\n    let i = 1\n    while i < xs.len() {\n        if current < 0i64 {\n            current = xs[i]\n        } else {\n            current += xs[i]\n        }\n        if current > best {\n            best = current\n        }\n        i += 1\n    }\n    best\n}\n\npub fn main() -> u8 {\n    let xs: Vec<i64> = [-2, 1, -3, 4, -1, 2, 1, -5, 4]\n    if max_subarray_sum(xs) == 6 { 0 } else { 1 }\n}\n\ntest \"max_subarray_sum finds the best contiguous sum\" {\n    let xs: Vec<i64> = [-2, 1, -3, 4, -1, 2, 1, -5, 4]\n    assert max_subarray_sum(xs) == 6\n}\n\ntest \"max_subarray_sum handles all-negative input\" {\n    let xs: Vec<i64> = [-3, -1, -2]\n    assert max_subarray_sum(xs) == -1\n    let one: Vec<i64> = [-7]\n    assert max_subarray_sum(one) == -7\n}\n\ntest \"max_subarray_sum returns zero for an empty vector\" {\n    let empty: Vec<i64> = []\n    assert max_subarray_sum(empty) == 0\n}\n"
+}

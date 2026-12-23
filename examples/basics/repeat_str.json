@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "repeat_str",
+  "title": "Repeat a string N times",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "strings",
+    "loops"
+  ],
+  "prompt": "Write `repeat_str(s: str, times: u64) -> str` that concatenates `s` `times` times using a `std.bytes.Bytes` builder. Test zero repeats, one repeat and several repeats.",
+  "body": "pub fn repeat_str(s: str, times: u64) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0\n    while i < times {\n        out.push_str(s)\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if repeat_str(\"ab\", 3) == \"ababab\" { 0 } else { 1 }\n}\n\ntest \"repeat_str concatenates copies\" {\n    assert repeat_str(\"ab\", 3) == \"ababab\"\n    assert repeat_str(\"x\", 1) == \"x\"\n    assert repeat_str(\"x\", 0) == \"\"\n}\n\ntest \"repeat_str works on multi-word input\" {\n    assert repeat_str(\"hi \", 2) == \"hi hi \"\n}\n"
+}

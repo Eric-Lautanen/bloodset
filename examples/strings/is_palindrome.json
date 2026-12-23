@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "is_palindrome",
+  "title": "Palindrome check on raw bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "bytes",
+    "two-pointers"
+  ],
+  "prompt": "Write `is_palindrome(text: str) -> bool` using two indices over the bytes. Test palindromes, near-misses, single characters and the empty string.",
+  "body": "pub fn is_palindrome(text: str) -> bool {\n    let lo = 0u64\n    let hi = text.len()\n    while lo < hi {\n        let a = text.byte(lo)\n        let b = text.byte(hi - 1)\n        if a != b {\n            return false\n        }\n        lo += 1\n        hi -= 1\n    }\n    true\n}\n\npub fn main() -> u8 {\n    if is_palindrome(\"racecar\") && !is_palindrome(\"racecars\") { 0 } else { 1 }\n}\n\ntest \"is_palindrome accepts palindromes\" {\n    assert is_palindrome(\"racecar\")\n    assert is_palindrome(\"abba\")\n    assert is_palindrome(\"x\")\n    assert is_palindrome(\"\")\n}\n\ntest \"is_palindrome rejects near misses\" {\n    assert !is_palindrome(\"abca\")\n    assert !is_palindrome(\"blood\")\n}\n"
+}

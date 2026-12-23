@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "collatz",
+  "title": "Collatz sequence length",
+  "difficulty": "intermediate",
+  "tags": [
+    "basics",
+    "loops",
+    "math"
+  ],
+  "prompt": "Write `collatz_steps(n: u64) -> u64` returning how many Collatz steps take `n` down to 1 (even: halve, odd: `3n + 1`). Test 1, 6 and 27.",
+  "body": "pub fn collatz_steps(n: u64) -> u64 {\n    let value = n\n    let steps = 0u64\n    while value > 1 {\n        if value % 2 == 0 {\n            value /= 2\n        } else {\n            value = value * 3 + 1\n        }\n        steps += 1\n    }\n    steps\n}\n\npub fn main() -> u8 {\n    if collatz_steps(27) == 111 { 0 } else { 1 }\n}\n\ntest \"collatz_steps counts steps to reach one\" {\n    assert collatz_steps(1) == 0\n    assert collatz_steps(2) == 1\n    assert collatz_steps(6) == 8\n    assert collatz_steps(27) == 111\n}\n"
+}

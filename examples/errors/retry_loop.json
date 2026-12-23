@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "retry_loop",
+  "title": "Retry a flaky operation",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "try",
+    "retry"
+  ],
+  "prompt": "Write `flaky(attempt: u64) -> u64 fails { std.Malformed }` that fails until the third attempt and returns the attempt number, plus `retry(times: u64) -> u64` that calls it up to `times` times and returns 0 when all attempts fail. Test early failure, eventual success and exhausting the attempts.",
+  "body": "pub fn flaky(attempt: u64) -> u64 fails { std.Malformed } {\n    if attempt < 3u64 {\n        fail std.Malformed { at: attempt }\n    }\n    attempt\n}\n\npub fn retry(times: u64) -> u64 {\n    let attempt = 1u64\n    while attempt <= times {\n        let outcome: Option<u64> = try {\n            .Some(flaky(attempt)?)\n        } catch {\n            std.Malformed { .. } => .None,\n        }\n        if outcome is .Some(v) {\n            return v\n        }\n        attempt += 1\n    }\n    0u64\n}\n\npub fn main() -> u8 {\n    if retry(5) == 3 && retry(2) == 0 { 0 } else { 1 }\n}\n\ntest \"retry succeeds on the third attempt\" {\n    assert retry(3) == 3\n    assert retry(10) == 3\n}\n\ntest \"retry returns zero when attempts run out\" {\n    assert retry(1) == 0\n    assert retry(2) == 0\n    assert retry(0) == 0\n}\n"
+}

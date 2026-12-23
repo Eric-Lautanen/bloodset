@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "run_length_encode",
+  "title": "Run-length encode a string",
+  "difficulty": "intermediate",
+  "tags": [
+    "strings",
+    "compression",
+    "loops"
+  ],
+  "prompt": "Write `run_length_encode(text: str) -> str` that turns runs of equal bytes into `<char><count>` (for example `\"aaabbc\"` becomes `\"a3b2c1\"`). Test runs, single characters and the empty string.",
+  "body": "pub fn run_length_encode(text: str) -> str {\n    let out = std.bytes.Bytes.new()\n    let i = 0\n    while i < text.len() {\n        let ch = text.byte(i)\n        let run = 1u64\n        while i + run < text.len() && text.byte(i + run) == ch {\n            run += 1\n        }\n        out.push_byte(ch)\n        out.push_str(\"${run}\")\n        i += run\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if run_length_encode(\"aaabbc\") == \"a3b2c1\" { 0 } else { 1 }\n}\n\ntest \"run_length_encode collapses runs\" {\n    assert run_length_encode(\"aaabbc\") == \"a3b2c1\"\n    assert run_length_encode(\"abc\") == \"a1b1c1\"\n    assert run_length_encode(\"\") == \"\"\n}\n\ntest \"run_length_encode handles one long run\" {\n    assert run_length_encode(\"zzzzzz\") == \"z6\"\n}\n"
+}

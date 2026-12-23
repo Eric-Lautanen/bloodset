@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "to_roman",
+  "title": "Convert numbers to Roman numerals",
+  "difficulty": "intermediate",
+  "tags": [
+    "algorithms",
+    "strings",
+    "roman"
+  ],
+  "prompt": "Write `to_roman(n: u64) -> str` converting 1..=3999 to Roman numerals using greedy value/symbol tables. Test small numbers, subtractive forms and a large value.",
+  "body": "const VALUES: [u64; 13] = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]\nconst SYMBOLS: [str; 13] = [\"M\", \"CM\", \"D\", \"CD\", \"C\", \"XC\", \"L\", \"XL\", \"X\", \"IX\", \"V\", \"IV\", \"I\"]\n\npub fn to_roman(n: u64) -> str {\n    let out = std.bytes.Bytes.new()\n    let rest = n\n    let i = 0\n    while i < 13u64 {\n        while rest >= VALUES[i] {\n            out.push_str(SYMBOLS[i])\n            rest -= VALUES[i]\n        }\n        i += 1\n    }\n    out.to_str() ?? \"\"\n}\n\npub fn main() -> u8 {\n    if to_roman(1994) == \"MCMXCIV\" { 0 } else { 1 }\n}\n\ntest \"to_roman handles simple and subtractive forms\" {\n    assert to_roman(1) == \"I\"\n    assert to_roman(4) == \"IV\"\n    assert to_roman(9) == \"IX\"\n    assert to_roman(14) == \"XIV\"\n    assert to_roman(40) == \"XL\"\n}\n\ntest \"to_roman handles large values\" {\n    assert to_roman(1994) == \"MCMXCIV\"\n    assert to_roman(2024) == \"MMXXIV\"\n    assert to_roman(3999) == \"MMMCMXCIX\"\n}\n"
+}

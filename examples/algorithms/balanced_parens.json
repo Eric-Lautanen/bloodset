@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "balanced_parens",
+  "title": "Balanced parentheses check",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "strings",
+    "stack"
+  ],
+  "prompt": "Write `balanced_parens(text: str) -> bool` that checks `(` and `)` nesting depth never goes negative and ends at zero. Test balanced, unbalanced and nested cases.",
+  "body": "pub fn balanced_parens(text: str) -> bool {\n    let depth = 0i64\n    let i = 0\n    while i < text.len() {\n        let b = text.byte(i)\n        if b == '(' {\n            depth += 1\n        } else if b == ')' {\n            depth -= 1\n            if depth < 0 {\n                return false\n            }\n        }\n        i += 1\n    }\n    depth == 0\n}\n\npub fn main() -> u8 {\n    if balanced_parens(\"(a+b)\") && !balanced_parens(\"(a+b\") { 0 } else { 1 }\n}\n\ntest \"balanced_parens accepts balanced input\" {\n    assert balanced_parens(\"(a+b)\")\n    assert balanced_parens(\"(a(b)c)\")\n    assert balanced_parens(\"\")\n    assert balanced_parens(\"plain text\")\n}\n\ntest \"balanced_parens rejects unbalanced input\" {\n    assert !balanced_parens(\"(a+b\")\n    assert !balanced_parens(\")(\")\n    assert !balanced_parens(\"((())\")\n}\n"
+}

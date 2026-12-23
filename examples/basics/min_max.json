@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "min_max",
+  "title": "Minimum and maximum of a slice",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "vec",
+    "option"
+  ],
+  "prompt": "Write `min_max(xs: Vec<u64>) -> Option<(u64, u64)>` returning the smallest and largest value, or `None` for an empty vector. Test empty, single-element and mixed vectors.",
+  "body": "pub fn min_max(xs: Vec<u64>) -> Option<(u64, u64)> {\n    if xs.len() == 0 {\n        return .None\n    }\n    let lo = xs[0]\n    let hi = xs[0]\n    let i = 1\n    while i < xs.len() {\n        if xs[i] < lo {\n            lo = xs[i]\n        }\n        if xs[i] > hi {\n            hi = xs[i]\n        }\n        i += 1\n    }\n    .Some((lo, hi))\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [4, 9, 1, 7]\n    match min_max(xs) {\n        .Some(pair) => {\n            let (lo, hi) = pair\n            if lo == 1 && hi == 9 { 0 } else { 1 }\n        },\n        .None => 1,\n    }\n}\n\ntest \"min_max finds both extremes\" {\n    let xs: Vec<u64> = [4, 9, 1, 7, 9]\n    match min_max(xs) {\n        .Some(pair) => {\n            let (lo, hi) = pair\n            assert lo == 1 && hi == 9\n        },\n        .None => assert false,\n    }\n}\n\ntest \"min_max returns None for an empty vector\" {\n    let empty: Vec<u64> = []\n    assert min_max(empty) is .None\n}\n\ntest \"min_max handles a single element\" {\n    let one: Vec<u64> = [42]\n    match min_max(one) {\n        .Some(pair) => {\n            let (lo, hi) = pair\n            assert lo == 42 && hi == 42\n        },\n        .None => assert false,\n    }\n}\n"
+}

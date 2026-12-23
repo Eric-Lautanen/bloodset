@@ -1,0 +1,13 @@
+{
+  "category": "algorithms",
+  "slug": "kth_smallest",
+  "title": "K-th smallest element",
+  "difficulty": "beginner",
+  "tags": [
+    "algorithms",
+    "selection",
+    "sorting"
+  ],
+  "prompt": "Write `kth_smallest(xs: Vec<u64>, k: u64) -> Option<u64>` where `k` is 1-based and returns the k-th smallest value, or `None` when `k` is out of range. Test the first, middle and last order statistics and invalid `k`.",
+  "body": "pub fn kth_smallest(xs: Vec<u64>, k: u64) -> Option<u64> {\n    if k == 0 || k > xs.len() {\n        return .None\n    }\n    let sorted: Vec<u64> = []\n    for x in xs {\n        sorted.push(x)\n    }\n    sorted.sort()\n    .Some(sorted[k - 1])\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [7, 1, 5, 3, 9]\n    match kth_smallest(xs, 3) {\n        .Some(v) => if v == 5 { 0 } else { 1 },\n        .None => 1,\n    }\n}\n\ntest \"kth_smallest returns order statistics\" {\n    let xs: Vec<u64> = [7, 1, 5, 3, 9]\n    assert kth_smallest(xs, 1) == .Some(1)\n    let again: Vec<u64> = [7, 1, 5, 3, 9]\n    assert kth_smallest(again, 3) == .Some(5)\n    let third: Vec<u64> = [7, 1, 5, 3, 9]\n    assert kth_smallest(third, 5) == .Some(9)\n}\n\ntest \"kth_smallest rejects out-of-range k\" {\n    let xs: Vec<u64> = [1, 2]\n    assert kth_smallest(xs, 0) is .None\n    let more: Vec<u64> = [1, 2]\n    assert kth_smallest(more, 3) is .None\n    let empty: Vec<u64> = []\n    assert kth_smallest(empty, 1) is .None\n}\n"
+}

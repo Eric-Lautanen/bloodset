@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "fizzbuzz",
+  "title": "FizzBuzz with if/else chains",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "conditionals",
+    "loops"
+  ],
+  "prompt": "Write `fizzbuzz_word(n: u64) -> str` returning `\"FizzBuzz\"` for multiples of 15, `\"Fizz\"` for 3, `\"Buzz\"` for 5 and the number otherwise, plus `fizzbuzz_lines(limit: u64) -> Vec<str>`. Test the mapping and the generated lines.",
+  "body": "pub fn fizzbuzz_word(n: u64) -> str {\n    if n % 15 == 0 {\n        \"FizzBuzz\"\n    } else if n % 3 == 0 {\n        \"Fizz\"\n    } else if n % 5 == 0 {\n        \"Buzz\"\n    } else {\n        \"${n}\"\n    }\n}\n\npub fn fizzbuzz_lines(limit: u64) -> Vec<str> {\n    let out: Vec<str> = []\n    let i = 1\n    while i <= limit {\n        out.push(fizzbuzz_word(i))\n        i += 1\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let lines = fizzbuzz_lines(15)\n    if lines.len() == 15 && lines[14] == \"FizzBuzz\" { 0 } else { 1 }\n}\n\ntest \"fizzbuzz maps multiples of three, five and fifteen\" {\n    assert fizzbuzz_word(1) == \"1\"\n    assert fizzbuzz_word(3) == \"Fizz\"\n    assert fizzbuzz_word(5) == \"Buzz\"\n    assert fizzbuzz_word(15) == \"FizzBuzz\"\n}\n\ntest \"fizzbuzz_lines builds one line per number\" {\n    let lines = fizzbuzz_lines(5)\n    assert lines.len() == 5\n    assert lines[0] == \"1\"\n    assert lines[2] == \"Fizz\"\n    assert lines[4] == \"Buzz\"\n}\n"
+}

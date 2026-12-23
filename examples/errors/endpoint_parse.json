@@ -1,0 +1,13 @@
+{
+  "category": "errors",
+  "slug": "endpoint_parse",
+  "title": "Propagate failures through a parse chain",
+  "difficulty": "intermediate",
+  "tags": [
+    "errors",
+    "try",
+    "propagation"
+  ],
+  "prompt": "Write `parse_port(text: str) -> u64 fails { std.Malformed }` accepting 1..=65535, and `parse_endpoint(text: str) -> (str, u64) fails { std.Malformed }` that splits `host:port` and propagates failures with `?`. Test a valid endpoint, an empty host, a missing colon and an out-of-range port.",
+  "body": "pub fn parse_port(text: str) -> u64 fails { std.Malformed } {\n    let n = match std.num.parse_u64(text) {\n        .Some(v) => v,\n        .None => fail std.Malformed { at: 0u64 },\n    }\n    if n == 0u64 || n > 65535u64 {\n        fail std.Malformed { at: 0u64 }\n    }\n    n\n}\n\npub fn parse_endpoint(text: str) -> (str, u64) fails { std.Malformed } {\n    let colon = match text.find(\":\") {\n        .Some(i) => i,\n        .None => fail std.Malformed { at: 0u64 },\n    }\n    let host = text[0..colon].clone()\n    if host.len() == 0 {\n        fail std.Malformed { at: 0u64 }\n    }\n    let port = parse_port(text[colon + 1..text.len()])?\n    (host, port)\n}\n\npub fn main() -> u8 {\n    let ok = try {\n        let (host, port) = parse_endpoint(\"localhost:8080\")?\n        host == \"localhost\" && port == 8080u64\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0 } else { 1 }\n}\n\ntest \"parse_endpoint splits host and port\" {\n    let (host, port) = parse_endpoint(\"localhost:8080\")?\n    assert host == \"localhost\" && port == 8080u64\n    let (h2, p2) = parse_endpoint(\"example.com:443\")?\n    assert h2 == \"example.com\" && p2 == 443u64\n}\n\ntest \"parse_endpoint rejects malformed endpoints\" {\n    let cases: Vec<str> = [\"\", \"host\", \":80\", \"host:\", \"host:0\", \"host:70000\", \"host:abc\"]\n    let rejected = 0u64\n    for c in cases {\n        let bad: bool = try {\n            let _ = parse_endpoint(c)?\n            false\n        } catch {\n            std.Malformed { .. } => true,\n        }\n        if bad {\n            rejected += 1\n        }\n    }\n    assert rejected == 7u64\n}\n"
+}

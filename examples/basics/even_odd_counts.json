@@ -1,0 +1,13 @@
+{
+  "category": "basics",
+  "slug": "even_odd_counts",
+  "title": "Count even and odd numbers",
+  "difficulty": "beginner",
+  "tags": [
+    "basics",
+    "tuples",
+    "vec"
+  ],
+  "prompt": "Write `even_odd_counts(xs: Vec<u64>) -> (u64, u64)` returning `(evens, odds)`. Test an empty vector, all even, all odd and a mix.",
+  "body": "pub fn even_odd_counts(xs: Vec<u64>) -> (u64, u64) {\n    let evens = 0u64\n    let odds = 0u64\n    for x in xs {\n        if x % 2 == 0 {\n            evens += 1\n        } else {\n            odds += 1\n        }\n    }\n    (evens, odds)\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1, 2, 3, 4]\n    let (evens, odds) = even_odd_counts(xs)\n    if evens == 2 && odds == 2 { 0 } else { 1 }\n}\n\ntest \"even_odd_counts splits a mixed vector\" {\n    let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]\n    let (evens, odds) = even_odd_counts(xs)\n    assert evens == 3 && odds == 3\n}\n\ntest \"even_odd_counts handles empty and single-parity vectors\" {\n    let empty: Vec<u64> = []\n    let (e0, o0) = even_odd_counts(empty)\n    assert e0 == 0 && o0 == 0\n    let all_even: Vec<u64> = [2, 4, 6]\n    let (e1, o1) = even_odd_counts(all_even)\n    assert e1 == 3 && o1 == 0\n}\n"
+}
