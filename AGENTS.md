@@ -71,7 +71,7 @@ appended a moment earlier is reported as a normal failure, never as a lost updat
 
 | field | required | notes |
 |---|---|---|
-| `category` | yes | folder/file name under `dataset/` — use one of the existing 41 active categories (table in §5); 5 more are stubbed with 0 rows |
+| `category` | yes | folder/file name under `dataset/` — use one of the existing 46 active categories (table in §5) |
 | `slug` | yes | `lower_snake_case`, unique inside the category; `id = "<category>/<slug>"` |
 | `title` | yes | short human title |
 | `difficulty` | yes | `beginner` \| `intermediate` \| `advanced` \| `expert` |
