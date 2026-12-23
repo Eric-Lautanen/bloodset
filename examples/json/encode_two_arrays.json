@@ -1,0 +1,13 @@
+{
+  "category": "json",
+  "slug": "encode_two_arrays",
+  "title": "Encode a struct with two number arrays",
+  "difficulty": "beginner",
+  "tags": [
+    "json",
+    "encode",
+    "arrays"
+  ],
+  "prompt": "Define `@derive(std.Json) struct Scores { home: Vec<u64>, away: Vec<u64> }` and write `encode_scores(home: Vec<u64>, away: Vec<u64>) -> str` using `std.json.encode`. Test field names, array contents, empty arrays and round-trip decoding.",
+  "body": "@derive(std.Json)\npub struct Scores {\n    pub home: Vec<u64>,\n    pub away: Vec<u64>,\n}\n\npub fn encode_scores(home: Vec<u64>, away: Vec<u64>) -> str {\n    let scores = Scores { home: home.clone(), away: away.clone() }\n    std.json.encode(scores)\n}\n\npub fn decode_total(text: str) -> Option<u64> {\n    try {\n        let scores: Scores = std.json.decode<Scores>(text)?\n        let total = 0u64\n        for x in scores.home {\n            total += x\n        }\n        for y in scores.away {\n            total += y\n        }\n        Option.Some(total)\n    } catch {\n        std.json.Bad { .. } => Option.None,\n    }\n}\n\npub fn main() -> u8 {\n    let text = encode_scores([1u64, 2u64], [3u64])\n    if text.contains(\"\\\"home\\\":[1,2]\") && text.contains(\"\\\"away\\\":[3]\") && decode_total(text) is .Some(6) { 0u8 } else { 1u8 }\n}\n\ntest \"both arrays are encoded under their field names\" {\n    let text = encode_scores([4u64, 5u64], [6u64, 7u64])\n    assert text.contains(\"\\\"home\\\":[4,5]\")\n    assert text.contains(\"\\\"away\\\":[6,7]\")\n}\n\ntest \"empty arrays encode as empty brackets\" {\n    let none: Vec<u64> = []\n    let more: Vec<u64> = []\n    let text = encode_scores(none, more)\n    assert text.contains(\"\\\"home\\\":[]\")\n    assert text.contains(\"\\\"away\\\":[]\")\n}\n\ntest \"encoded output decodes back to the same totals\" {\n    let text = encode_scores([10u64, 20u64], [30u64])\n    assert decode_total(text) is .Some(60)\n    assert decode_total(\"not json\") is .None\n}\n"
+}

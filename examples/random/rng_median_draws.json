@@ -1,0 +1,13 @@
+{
+  "category": "random",
+  "slug": "rng_median_draws",
+  "title": "Lower median of seeded draws",
+  "difficulty": "beginner",
+  "tags": [
+    "random",
+    "median",
+    "sort"
+  ],
+  "prompt": "Write `median_draw(seed: u64, draws: u64, bound: u64) -> Option<u64>` drawing `draws` values in `0..bound` from `std.rand.seeded(seed)`, sorting them and returning the lower median (index `(draws - 1) / 2`). Return `None` for zero draws or zero bound. Test bounds, determinism, the single-draw case and empty inputs.",
+  "body": "pub fn median_draw(seed: u64, draws: u64, bound: u64) -> Option<u64> {\n    if draws == 0u64 || bound == 0u64 {\n        return Option.None\n    }\n    let rng = std.rand.seeded(seed)\n    let xs: Vec<u64> = []\n    let i = 0u64\n    while i < draws {\n        xs.push(rng.below(bound))\n        i += 1u64\n    }\n    xs.sort()\n    Option.Some(xs[(draws - 1u64) / 2u64])\n}\n\npub fn main() -> u8 {\n    match median_draw(7u64, 9u64, 100u64) {\n        .Some(m) => if m < 100u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"the median stays inside the draw range\" {\n    match median_draw(3u64, 15u64, 50u64) {\n        .Some(m) => assert m < 50u64,\n        .None => assert false,\n    }\n}\n\ntest \"a single draw is its own median\" {\n    match median_draw(11u64, 1u64, 10u64) {\n        .Some(m) => assert m < 10u64,\n        .None => assert false,\n    }\n    let first = median_draw(11u64, 1u64, 10u64)\n    let second = median_draw(11u64, 1u64, 10u64)\n    assert first == second\n}\n\ntest \"the same seed repeats the median\" {\n    assert median_draw(5u64, 20u64, 1000u64) == median_draw(5u64, 20u64, 1000u64)\n}\n\ntest \"zero draws or zero bound return None\" {\n    assert median_draw(1u64, 0u64, 10u64) is .None\n    assert median_draw(1u64, 5u64, 0u64) is .None\n}\n"
+}

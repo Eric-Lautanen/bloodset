@@ -1,0 +1,13 @@
+{
+  "category": "text_data",
+  "slug": "collapse_blank_lines",
+  "title": "Collapse runs of blank lines to one",
+  "difficulty": "beginner",
+  "tags": [
+    "text_data",
+    "lines",
+    "whitespace"
+  ],
+  "prompt": "Write `collapse_blank_lines(text: str) -> str` trimming each line and replacing any run of blank or whitespace-only lines with a single empty line, joining with newlines. Test multiple blank lines, single blanks, whitespace-only lines and empty input.",
+  "body": "pub fn collapse_blank_lines(text: str) -> str {\n    let out: Vec<str> = []\n    let blank = false\n    for raw in text.split(\"\\n\") {\n        let line = raw.trim()\n        if line.len() == 0u64 {\n            if !blank {\n                out.push(\"\")\n                blank = true\n            }\n        } else {\n            out.push(line.clone())\n            blank = false\n        }\n    }\n    std.text.join(out, \"\\n\")\n}\n\npub fn main() -> u8 {\n    if collapse_blank_lines(\"a\\n\\n\\n\\nb\") == \"a\\n\\nb\" && collapse_blank_lines(\"x\\ny\") == \"x\\ny\" { 0u8 } else { 1u8 }\n}\n\ntest \"runs of blank lines collapse to one\" {\n    assert collapse_blank_lines(\"a\\n\\n\\n\\nb\") == \"a\\n\\nb\"\n    assert collapse_blank_lines(\"a\\n \\n\\t\\nb\") == \"a\\n\\nb\"\n}\n\ntest \"single blank lines are preserved\" {\n    assert collapse_blank_lines(\"a\\n\\nb\") == \"a\\n\\nb\"\n}\n\ntest \"lines are trimmed and blank-free input is unchanged\" {\n    assert collapse_blank_lines(\"  a  \\n  b  \") == \"a\\nb\"\n    assert collapse_blank_lines(\"one\") == \"one\"\n    assert collapse_blank_lines(\"\") == \"\"\n}\n"
+}

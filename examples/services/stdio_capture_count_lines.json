@@ -1,0 +1,13 @@
+{
+  "category": "services",
+  "slug": "stdio_capture_count_lines",
+  "title": "Count lines read from captured stdin",
+  "difficulty": "beginner",
+  "tags": [
+    "services",
+    "stdio",
+    "capture"
+  ],
+  "prompt": "Write `count_and_report() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong }` that reads lines with `StdinLineReader`, counts them, writes `lines=<n>\\n` to stdout and returns the count. Test with `std.sys.Stdio.Capture` for normal input, empty input and blank lines.",
+  "body": "pub fn count_and_report() -> u64 needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.io.TooLong } {\n    let reader = std.io.StdinLineReader.new(std.io.Options.default())\n    let n = 0u64\n    while reader.next_line()? is .Some(_) {\n        n += 1u64\n    }\n    std.sys.Stdio.write_out(\"lines=${n}\\n\")?\n    n\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.Stdio.Capture } {\n        try {\n            std.sys.Stdio.Capture.feed_text(\"a\\nb\\nc\\n\")\n            count_and_report()? == 3u64 && std.sys.Stdio.Capture.stdout_text()? == \"lines=3\\n\"\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n            std.io.TooLong { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"each input line is counted and reported\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"one\\ntwo\\n\")\n        let n = count_and_report()?\n        assert n == 2u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"lines=2\\n\"\n    }\n}\n\ntest \"empty input reports zero lines\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"\")\n        let n = count_and_report()?\n        assert n == 0u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"lines=0\\n\"\n    }\n}\n\ntest \"blank lines still count\" {\n    provide { std.sys.Stdio.Capture } {\n        std.sys.Stdio.Capture.feed_text(\"a\\n\\nb\\n\")\n        let n = count_and_report()?\n        assert n == 3u64\n        assert std.sys.Stdio.Capture.stdout_text()? == \"lines=3\\n\"\n    }\n}\n"
+}

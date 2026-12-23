@@ -1,0 +1,13 @@
+{
+  "category": "views_ownership",
+  "slug": "option_str_measure_take",
+  "title": "Measure an optional string then take it",
+  "difficulty": "beginner",
+  "tags": [
+    "views_ownership",
+    "option",
+    "take"
+  ],
+  "prompt": "Write `measure_then_take(mut slot: Option<str>) -> (u64, Option<str>)` that measures the length of the string inside `slot` (0 when empty), then moves it out with `std.mem.take`, returning both values and leaving the slot empty. Test present, absent and repeated calls.",
+  "body": "pub fn measure_then_take(mut slot: Option<str>) -> (u64, Option<str>) {\n    let len = match slot {\n        .Some(text) => text.len(),\n        .None => 0u64,\n    }\n    let taken = std.mem.take(mut slot)\n    (len, taken)\n}\n\npub fn main() -> u8 {\n    let slot: Option<str> = Option.Some(\"blood\")\n    let (len, taken) = measure_then_take(mut slot)\n    if len == 5u64 && taken is .Some(\"blood\") && slot is .None { 0u8 } else { 1u8 }\n}\n\ntest \"a present string is measured and moved out\" {\n    let slot: Option<str> = Option.Some(\"hello\")\n    let (len, taken) = measure_then_take(mut slot)\n    assert len == 5u64\n    assert taken is .Some(\"hello\")\n    assert slot is .None\n}\n\ntest \"an empty slot measures zero and returns None\" {\n    let slot: Option<str> = Option.None\n    let (len, taken) = measure_then_take(mut slot)\n    assert len == 0u64\n    assert taken is .None\n}\n\ntest \"a second call on the emptied slot yields nothing\" {\n    let slot: Option<str> = Option.Some(\"abc\")\n    let (first_len, first) = measure_then_take(mut slot)\n    let (second_len, second) = measure_then_take(mut slot)\n    assert first_len == 3u64 && first is .Some(\"abc\")\n    assert second_len == 0u64 && second is .None\n}\n"
+}

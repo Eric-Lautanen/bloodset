@@ -1,0 +1,13 @@
+{
+  "category": "logging",
+  "slug": "valid_event_name",
+  "title": "Validate structured log event names",
+  "difficulty": "beginner",
+  "tags": [
+    "logging",
+    "validation",
+    "events"
+  ],
+  "prompt": "Write `valid_event_name(name: str) -> bool` accepting non-empty names made of lowercase letters, digits, underscores and dots, where the first byte is a letter or underscore and dots may not be leading, trailing or doubled. Test valid names, uppercase letters, digits first, bad separators and empty input.",
+  "body": "pub fn valid_event_name(name: str) -> bool {\n    if name.len() == 0u64 {\n        return false\n    }\n    let first = name.byte(0u64)\n    let first_ok = (first >= 97u8 && first <= 122u8) || first == 95u8\n    if !first_ok {\n        return false\n    }\n    let prev_dot = false\n    let i = 0u64\n    while i < name.len() {\n        let b = name.byte(i)\n        let lower = b >= 97u8 && b <= 122u8\n        let digit = b >= 48u8 && b <= 57u8\n        let underscore = b == 95u8\n        let dot = b == 46u8\n        if !(lower || digit || underscore || dot) {\n            return false\n        }\n        if dot && (prev_dot || i + 1u64 == name.len()) {\n            return false\n        }\n        prev_dot = dot\n        i += 1u64\n    }\n    true\n}\n\npub fn event_count(names: Vec<str>) -> u64 {\n    let n = 0u64\n    for name in names {\n        if valid_event_name(name) {\n            n += 1u64\n        }\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let names: Vec<str> = [\"http.request\", \"db_query\", \"bad name\"]\n    if valid_event_name(\"http.request\") && !valid_event_name(\"HTTP.request\") && event_count(names) == 2u64 { 0u8 } else { 1u8 }\n}\n\ntest \"valid lowercase names with separators pass\" {\n    assert valid_event_name(\"request\")\n    assert valid_event_name(\"http.request\")\n    assert valid_event_name(\"db_query.duration_ms\")\n    assert valid_event_name(\"_internal\")\n}\n\ntest \"uppercase letters and leading digits fail\" {\n    assert !valid_event_name(\"Request\")\n    assert !valid_event_name(\"HTTP.request\")\n    assert !valid_event_name(\"2fast\")\n}\n\ntest \"bad separators and spaces fail\" {\n    assert !valid_event_name(\"\")\n    assert !valid_event_name(\".leading\")\n    assert !valid_event_name(\"trailing.\")\n    assert !valid_event_name(\"double..dot\")\n    assert !valid_event_name(\"has space\")\n    assert !valid_event_name(\"dash-name\")\n}\n\ntest \"event_count counts only valid names\" {\n    let names: Vec<str> = [\"a\", \"Bad\", \"b.c\", \"\", \"x-y\"]\n    assert event_count(names) == 2u64\n    let none: Vec<str> = []\n    assert event_count(none) == 0u64\n}\n"
+}

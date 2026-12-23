@@ -1,0 +1,13 @@
+{
+  "category": "data_modeling",
+  "slug": "struct_reading_delta",
+  "title": "Signed delta between sensor readings",
+  "difficulty": "beginner",
+  "tags": [
+    "data_modeling",
+    "struct",
+    "methods"
+  ],
+  "prompt": "Define `Reading { value: u64, previous: u64 }` with methods `Reading.delta(r: Reading) -> i64` returning the signed change and `Reading.increased(r: Reading) -> bool`. Test increases, decreases, equal readings and zero values.",
+  "body": "pub struct Reading {\n    pub value: u64,\n    pub previous: u64,\n}\n\npub fn Reading.delta(r: Reading) -> i64 {\n    if r.value >= r.previous {\n        (r.value - r.previous).to_i64()\n    } else {\n        -((r.previous - r.value).to_i64())\n    }\n}\n\npub fn Reading.increased(r: Reading) -> bool {\n    r.value > r.previous\n}\n\npub fn main() -> u8 {\n    let up = Reading { value: 120u64, previous: 100u64 }\n    let down = Reading { value: 80u64, previous: 100u64 }\n    if up.delta() == 20i64 && down.delta() == -20i64 && up.increased() && !down.increased() { 0u8 } else { 1u8 }\n}\n\ntest \"increases report a positive delta\" {\n    let r = Reading { value: 150u64, previous: 100u64 }\n    assert r.delta() == 50i64\n    assert r.increased()\n}\n\ntest \"decreases report a negative delta\" {\n    let r = Reading { value: 80u64, previous: 100u64 }\n    assert r.delta() == -20i64\n    assert !r.increased()\n}\n\ntest \"equal readings have zero delta\" {\n    let r = Reading { value: 5u64, previous: 5u64 }\n    assert r.delta() == 0i64\n    assert !r.increased()\n}\n\ntest \"zero values are handled\" {\n    let up = Reading { value: 7u64, previous: 0u64 }\n    assert up.delta() == 7i64 && up.increased()\n    let down = Reading { value: 0u64, previous: 7u64 }\n    assert down.delta() == -7i64 && !down.increased()\n}\n"
+}

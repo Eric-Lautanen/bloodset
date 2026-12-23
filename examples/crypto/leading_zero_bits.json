@@ -1,0 +1,13 @@
+{
+  "category": "crypto",
+  "slug": "leading_zero_bits",
+  "title": "Count leading zero bits in a digest",
+  "difficulty": "intermediate",
+  "tags": [
+    "crypto",
+    "difficulty",
+    "bits"
+  ],
+  "prompt": "Write `leading_zero_bits(data: [u8]) -> u64` counting zero bits from the most significant bit of the first byte until the first set bit, and `meets_difficulty(data: [u8], bits: u64) -> bool` checking that a digest has at least `bits` leading zeros. Test zero bytes, partial bytes and real SHA-256 digests.",
+  "body": "pub fn leading_zero_bits(data: [u8]) -> u64 {\n    let total = 0u64\n    let i = 0u64\n    let done = false\n    while i < data.len() && !done {\n        let b = data[i]\n        if b == 0u8 {\n            total += 8u64\n        } else {\n            let x = b\n            let zeros = 0u64\n            let bit = 128u8\n            let counting = true\n            while counting {\n                if (x & bit) == 0u8 {\n                    zeros += 1u64\n                    bit = bit >> 1u8\n                } else {\n                    counting = false\n                }\n            }\n            total += zeros\n            done = true\n        }\n        i += 1u64\n    }\n    total\n}\n\npub fn meets_difficulty(data: [u8], bits: u64) -> bool {\n    leading_zero_bits(data) >= bits\n}\n\npub fn main() -> u8 {\n    let digest = std.crypto.sha256(\"blood\")\n    if leading_zero_bits(digest) <= 256u64 && meets_difficulty([0u8, 0u8, 0x0Fu8], 20u64) { 0u8 } else { 1u8 }\n}\n\ntest \"zero bytes contribute eight zero bits each\" {\n    assert leading_zero_bits([0u8]) == 8u64\n    assert leading_zero_bits([0u8, 0u8]) == 16u64\n    assert leading_zero_bits([0u8, 0u8, 0x0Fu8]) == 20u64\n}\n\ntest \"the first set bit stops the count\" {\n    assert leading_zero_bits([0x80u8]) == 0u64\n    assert leading_zero_bits([0x40u8]) == 1u64\n    assert leading_zero_bits([0u8, 0x40u8]) == 9u64\n    assert leading_zero_bits([0x01u8]) == 7u64\n}\n\ntest \"all-zero input counts every bit\" {\n    let zeros: [u8; 4] = [0u8; 4]\n    assert leading_zero_bits(zeros) == 32u64\n    let empty: [u8] = \"\"\n    assert leading_zero_bits(empty) == 0u64\n}\n\ntest \"difficulty checks compare against the threshold\" {\n    let raw: [u8] = [0u8, 0x0Fu8]\n    assert meets_difficulty(raw, 12u64)\n    assert !meets_difficulty(raw, 13u64)\n    let digest = std.crypto.sha256(\"blood\")\n    assert meets_difficulty(digest, 0u64)\n}\n"
+}

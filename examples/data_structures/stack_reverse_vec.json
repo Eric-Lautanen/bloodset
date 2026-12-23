@@ -1,0 +1,13 @@
+{
+  "category": "data_structures",
+  "slug": "stack_reverse_vec",
+  "title": "Reverse a vector using a stack",
+  "difficulty": "beginner",
+  "tags": [
+    "data_structures",
+    "stack",
+    "reverse"
+  ],
+  "prompt": "Write `reverse_with_stack(xs: Vec<u64>) -> Vec<u64>` pushing every element onto a stack vector and popping them into the result, and `is_palindrome_vec(xs: Vec<u64>) -> bool` comparing the original with its reversed form. Test normal vectors, singletons, empty vectors and palindromes.",
+  "body": "pub fn reverse_with_stack(xs: Vec<u64>) -> Vec<u64> {\n    let stack: Vec<u64> = []\n    for x in xs {\n        stack.push(x)\n    }\n    let out: Vec<u64> = []\n    let more = true\n    while more {\n        let popped: Option<u64> = try {\n            .Some(stack.pop()?)\n        } catch {\n            std.NotFound { .. } => .None,\n        }\n        match popped {\n            .Some(v) => out.push(v),\n            .None => more = false,\n        }\n    }\n    out\n}\n\npub fn is_palindrome_vec(xs: Vec<u64>) -> bool {\n    let copy: Vec<u64> = []\n    for x in xs {\n        copy.push(x)\n    }\n    let reversed = reverse_with_stack(copy)\n    let original: Vec<u64> = []\n    for x in xs {\n        original.push(x)\n    }\n    original == reversed\n}\n\npub fn main() -> u8 {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64]\n    if reverse_with_stack(xs) == [3u64, 2u64, 1u64] && is_palindrome_vec([1u64, 2u64, 1u64]) { 0u8 } else { 1u8 }\n}\n\ntest \"elements come out in reverse order\" {\n    let xs: Vec<u64> = [1u64, 2u64, 3u64, 4u64]\n    assert reverse_with_stack(xs) == [4u64, 3u64, 2u64, 1u64]\n}\n\ntest \"single elements and empty vectors\" {\n    let one: Vec<u64> = [7u64]\n    assert reverse_with_stack(one) == [7u64]\n    let empty: Vec<u64> = []\n    assert reverse_with_stack(empty).len() == 0u64\n}\n\ntest \"palindromes compare equal to their reverse\" {\n    assert is_palindrome_vec([1u64, 2u64, 1u64])\n    assert is_palindrome_vec([5u64])\n    assert is_palindrome_vec([])\n    assert !is_palindrome_vec([1u64, 2u64])\n    assert !is_palindrome_vec([1u64, 2u64, 3u64])\n}\n"
+}

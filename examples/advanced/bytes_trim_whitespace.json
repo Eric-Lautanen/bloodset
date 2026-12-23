@@ -1,0 +1,13 @@
+{
+  "category": "advanced",
+  "slug": "bytes_trim_whitespace",
+  "title": "Trim ASCII whitespace by scanning bytes",
+  "difficulty": "beginner",
+  "tags": [
+    "advanced",
+    "bytes",
+    "trim"
+  ],
+  "prompt": "Write `trim_ascii_space(text: str) -> str` scanning bytes from both ends to skip spaces, tabs, carriage returns and newlines, then returning an owned copy of the remaining slice. Test both-side padding, tabs and newlines, all-blank input and inner spaces.",
+  "body": "pub fn trim_ascii_space(text: str) -> str {\n    let start = 0u64\n    let seeking = true\n    while start < text.len() && seeking {\n        let b = text.byte(start)\n        if b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8 {\n            start += 1u64\n        } else {\n            seeking = false\n        }\n    }\n    let end = text.len()\n    let trimming = true\n    while end > start && trimming {\n        let b = text.byte(end - 1u64)\n        if b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8 {\n            end -= 1u64\n        } else {\n            trimming = false\n        }\n    }\n    text[start..end].clone()\n}\n\npub fn main() -> u8 {\n    if trim_ascii_space(\"  hi  \") == \"hi\" && trim_ascii_space(\"\\t\\n x \\r\\n\") == \"x\" { 0u8 } else { 1u8 }\n}\n\ntest \"padding on both sides is removed\" {\n    assert trim_ascii_space(\"  hi  \") == \"hi\"\n    assert trim_ascii_space(\"hello\") == \"hello\"\n}\n\ntest \"tabs and newlines count as whitespace\" {\n    assert trim_ascii_space(\"\\t\\n x \\r\\n\") == \"x\"\n    assert trim_ascii_space(\"\\n\\nline\\n\") == \"line\"\n}\n\ntest \"blank input trims to empty\" {\n    assert trim_ascii_space(\"\") == \"\"\n    assert trim_ascii_space(\"   \") == \"\"\n    assert trim_ascii_space(\"\\t\\r\\n\") == \"\"\n}\n\ntest \"inner spaces are preserved\" {\n    assert trim_ascii_space(\"  two words  \") == \"two words\"\n    assert trim_ascii_space(\"a\\tb\") == \"a\\tb\"\n}\n"
+}

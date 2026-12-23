@@ -1,0 +1,13 @@
+{
+  "category": "strings",
+  "slug": "prefix_ignore_case",
+  "title": "Case-insensitive ASCII prefix check",
+  "difficulty": "beginner",
+  "tags": [
+    "strings",
+    "prefix",
+    "case"
+  ],
+  "prompt": "Write `prefix_ignore_case(text: str, prefix: str) -> bool` comparing bytes with ASCII letters folded to lowercase, and `strip_prefix_ignore_case(text: str, prefix: str) -> str` returning the remainder when the prefix matches or the original text otherwise. Test mixed case, non-ASCII bytes left alone, empty prefixes and longer prefixes.",
+  "body": "pub fn prefix_ignore_case(text: str, prefix: str) -> bool {\n    if prefix.len() > text.len() {\n        return false\n    }\n    let i = 0u64\n    while i < prefix.len() {\n        let a = text.byte(i)\n        let b = prefix.byte(i)\n        let la = if a >= 65u8 && a <= 90u8 { a + 32u8 } else { a }\n        let lb = if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }\n        if la != lb {\n            return false\n        }\n        i += 1u64\n    }\n    true\n}\n\npub fn strip_prefix_ignore_case(text: str, prefix: str) -> str {\n    if prefix_ignore_case(text, prefix) {\n        text[prefix.len()..text.len()].clone()\n    } else {\n        text.clone()\n    }\n}\n\npub fn main() -> u8 {\n    if prefix_ignore_case(\"BloodSet\", \"blood\") && strip_prefix_ignore_case(\"BloodSet\", \"BLOOD\") == \"Set\" { 0u8 } else { 1u8 }\n}\n\ntest \"matching ignores ASCII case\" {\n    assert prefix_ignore_case(\"BloodSet\", \"blood\")\n    assert prefix_ignore_case(\"ABC\", \"abc\")\n    assert prefix_ignore_case(\"abc\", \"ABC\")\n}\n\ntest \"non-matching prefixes are rejected\" {\n    assert !prefix_ignore_case(\"BloodSet\", \"set\")\n    assert !prefix_ignore_case(\"abc\", \"abcd\")\n    assert !prefix_ignore_case(\"abc\", \"x\")\n}\n\ntest \"empty prefixes always match\" {\n    assert prefix_ignore_case(\"anything\", \"\")\n    assert strip_prefix_ignore_case(\"anything\", \"\") == \"anything\"\n}\n\ntest \"stripping returns the remainder or the original\" {\n    assert strip_prefix_ignore_case(\"BloodSet\", \"BLOOD\") == \"Set\"\n    assert strip_prefix_ignore_case(\"BloodSet\", \"set\") == \"BloodSet\"\n    assert strip_prefix_ignore_case(\"plain\", \"plain\") == \"\"\n}\n"
+}

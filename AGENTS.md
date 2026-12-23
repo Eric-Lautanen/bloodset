@@ -248,41 +248,41 @@ and needs `std.sys.Process`, which requires the native engine with `manifest: "f
   `needs { std.sys.Stdio }` on a helper. `@derive(cli.Command)` functions get
   `SystemEnv`/`SystemStdio` for free.
 
-## 5. Categories (31, 1251 rows)
+## 5. Categories (31, 1276 rows)
 
 | category | focus | rows |
 |---|---|---|
-| `basics` | variables, functions, if/else, loops, match, tuples | 48 |
-| `collections` | `Vec`, `Map`, `Set`, transforms | 47 |
-| `strings` | chars/bytes, parsing, split/join, string ops | 51 |
-| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 51 |
+| `basics` | variables, functions, if/else, loops, match, tuples | 49 |
+| `collections` | `Vec`, `Map`, `Set`, transforms | 48 |
+| `strings` | chars/bytes, parsing, split/join, string ops | 52 |
+| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 52 |
 | `generics` | generic structs/fns, higher-order functions, closures | 44 |
-| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 49 |
-| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 37 |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 37 |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 38 |
+| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 50 |
+| `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 38 |
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 38 |
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 39 |
 | `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 50 |
-| `io_files` | MemFs round-trips, dir listing, path join | 38 |
-| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 50 |
+| `io_files` | MemFs round-trips, dir listing, path join | 39 |
+| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 51 |
 | `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 40 |
-| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 38 |
-| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 37 |
+| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 39 |
+| `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 38 |
 | `sync` | `Mutex`, `Atomic`, `Channel` | 38 |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 36 |
-| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 38 |
-| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 37 |
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 37 |
+| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 39 |
+| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 38 |
 | `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 40 |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 40 |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 35 |
-| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 36 |
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 41 |
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 36 |
+| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 37 |
 | `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 37 |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 38 |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 39 |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 35 |
-| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 37 |
-| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 35 |
-| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 38 |
-| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 37 |
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 39 |
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 40 |
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 36 |
+| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 38 |
+| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 36 |
+| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 39 |
+| `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 38 |
 
 ### API cheat sheet (verified on Blood 0.0.19)
 

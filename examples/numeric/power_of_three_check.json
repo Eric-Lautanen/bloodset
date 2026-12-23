@@ -1,0 +1,13 @@
+{
+  "category": "numeric",
+  "slug": "power_of_three_check",
+  "title": "Powers of three and the largest one below a limit",
+  "difficulty": "beginner",
+  "tags": [
+    "numeric",
+    "powers",
+    "division"
+  ],
+  "prompt": "Write `is_power_of_three(n: u64) -> bool` dividing out factors of three and checking the result is one, and `largest_power_of_three_at_most(limit: u64) -> u64` returning the biggest power of three not above `limit` (0 when `limit == 0`). Test powers, non-powers, zero and limits between powers.",
+  "body": "pub fn is_power_of_three(n: u64) -> bool {\n    if n == 0u64 {\n        return false\n    }\n    let x = n\n    while x % 3u64 == 0u64 {\n        x = x / 3u64\n    }\n    x == 1u64\n}\n\npub fn largest_power_of_three_at_most(limit: u64) -> u64 {\n    if limit == 0u64 {\n        return 0u64\n    }\n    let p = 1u64\n    while p <= limit / 3u64 {\n        p = p * 3u64\n    }\n    p\n}\n\npub fn main() -> u8 {\n    if is_power_of_three(81u64) && !is_power_of_three(12u64) && largest_power_of_three_at_most(100u64) == 81u64 { 0u8 } else { 1u8 }\n}\n\ntest \"powers of three are recognised\" {\n    assert is_power_of_three(1u64)\n    assert is_power_of_three(3u64)\n    assert is_power_of_three(9u64)\n    assert is_power_of_three(27u64)\n    assert is_power_of_three(81u64)\n}\n\ntest \"other numbers are rejected\" {\n    assert !is_power_of_three(0u64)\n    assert !is_power_of_three(2u64)\n    assert !is_power_of_three(6u64)\n    assert !is_power_of_three(12u64)\n    assert !is_power_of_three(10u64)\n}\n\ntest \"the largest power below a limit\" {\n    assert largest_power_of_three_at_most(0u64) == 0u64\n    assert largest_power_of_three_at_most(1u64) == 1u64\n    assert largest_power_of_three_at_most(2u64) == 1u64\n    assert largest_power_of_three_at_most(3u64) == 3u64\n    assert largest_power_of_three_at_most(100u64) == 81u64\n    assert largest_power_of_three_at_most(243u64) == 243u64\n}\n"
+}

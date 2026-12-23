@@ -1,0 +1,13 @@
+{
+  "category": "collections",
+  "slug": "map_max_entry",
+  "title": "Key with the largest count in a map",
+  "difficulty": "beginner",
+  "tags": [
+    "collections",
+    "map",
+    "max"
+  ],
+  "prompt": "Write `max_entry(m: Map<str, u64>) -> Option<(str, u64)>` returning a key with the largest value (first found on ties) and its value, or `None` for an empty map, plus `total_values(m: Map<str, u64>) -> u64`. Test normal maps, single entries, empty maps and totals.",
+  "body": "pub fn max_entry(m: Map<str, u64>) -> Option<(str, u64)> {\n    let best_key = \"\"\n    let best_val = 0u64\n    let found = false\n    for k in m.keys_view() {\n        let v = m.lookup(k) ?? 0u64\n        if !found || v > best_val {\n            best_key = k.clone()\n            best_val = v\n            found = true\n        }\n    }\n    if found {\n        Option.Some((best_key.clone(), best_val))\n    } else {\n        Option.None\n    }\n}\n\npub fn total_values(m: Map<str, u64>) -> u64 {\n    let total = 0u64\n    for k in m.keys_view() {\n        total += m.lookup(k) ?? 0u64\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"a\", 2u64)\n    m.insert(\"b\", 5u64)\n    m.insert(\"c\", 1u64)\n    match max_entry(m) {\n        .Some(entry) => if entry.0 == \"b\" && entry.1 == 5u64 && total_values(m) == 8u64 { 0u8 } else { 1u8 },\n        .None => 2u8,\n    }\n}\n\ntest \"the largest value wins\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"x\", 3u64)\n    m.insert(\"y\", 9u64)\n    m.insert(\"z\", 4u64)\n    match max_entry(m) {\n        .Some(entry) => assert entry.0 == \"y\" && entry.1 == 9u64,\n        .None => assert false,\n    }\n}\n\ntest \"a single entry is the maximum\" {\n    let m: Map<str, u64> = Map.new()\n    m.insert(\"only\", 7u64)\n    match max_entry(m) {\n        .Some(entry) => assert entry.0 == \"only\" && entry.1 == 7u64,\n        .None => assert false,\n    }\n}\n\ntest \"an empty map has no maximum and totals zero\" {\n    let m: Map<str, u64> = Map.new()\n    assert max_entry(m) is .None\n    assert total_values(m) == 0u64\n}\n"
+}

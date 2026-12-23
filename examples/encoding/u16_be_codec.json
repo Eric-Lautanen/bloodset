@@ -1,0 +1,13 @@
+{
+  "category": "encoding",
+  "slug": "u16_be_codec",
+  "title": "Encode and decode big-endian u16 values",
+  "difficulty": "beginner",
+  "tags": [
+    "encoding",
+    "endian",
+    "bytes"
+  ],
+  "prompt": "Write `u16_to_be(value: u16) -> [u8; 2]` splitting a 16-bit value into high and low bytes, and `u16_from_be(bytes: [u8; 2]) -> u16` recombining them. Test zero, small values, byte boundaries, the maximum value and round-trips.",
+  "body": "pub fn u16_to_be(value: u16) -> [u8; 2] {\n    let hi = (value / 256u16).to_u8()\n    let lo = (value % 256u16).to_u8()\n    [hi, lo]\n}\n\npub fn u16_from_be(bytes: [u8; 2]) -> u16 {\n    bytes[0].to_u16() * 256u16 + bytes[1].to_u16()\n}\n\npub fn main() -> u8 {\n    let bytes = u16_to_be(0x1234u16)\n    if bytes[0] == 0x12u8 && bytes[1] == 0x34u8 && u16_from_be(bytes) == 0x1234u16 { 0u8 } else { 1u8 }\n}\n\ntest \"values split into high and low bytes\" {\n    let a = u16_to_be(0x1234u16)\n    assert a[0] == 0x12u8 && a[1] == 0x34u8\n    let b = u16_to_be(0u16)\n    assert b[0] == 0u8 && b[1] == 0u8\n    let c = u16_to_be(255u16)\n    assert c[0] == 0u8 && c[1] == 255u8\n    let d = u16_to_be(256u16)\n    assert d[0] == 1u8 && d[1] == 0u8\n}\n\ntest \"decoding recombines the bytes\" {\n    assert u16_from_be([0x12u8, 0x34u8]) == 0x1234u16\n    assert u16_from_be([0u8, 1u8]) == 1u16\n    assert u16_from_be([1u8, 0u8]) == 256u16\n    assert u16_from_be([0xFFu8, 0xFFu8]) == 65535u16\n}\n\ntest \"round-trips cover the full range\" {\n    let samples: Vec<u16> = [0u16, 1u16, 255u16, 256u16, 4096u16, 32768u16, 65535u16]\n    for v in samples {\n        assert u16_from_be(u16_to_be(v)) == v\n    }\n}\n"
+}

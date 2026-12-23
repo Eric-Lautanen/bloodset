@@ -1,0 +1,13 @@
+{
+  "category": "cli",
+  "slug": "args_command_name",
+  "title": "Pick the first positional command name",
+  "difficulty": "beginner",
+  "tags": [
+    "cli",
+    "args",
+    "commands"
+  ],
+  "prompt": "Write `command_name(args: Vec<str>) -> str` returning the first argument that does not start with `-`, or `help` when there is none, plus `has_command(args: Vec<str>, name: str) -> bool`. Test flags before the command, missing commands and exact matching.",
+  "body": "pub fn command_name(args: Vec<str>) -> str {\n    let i = 0u64\n    while i < args.len() {\n        let a = args[i]\n        if !a.starts_with(\"-\") {\n            return a.clone()\n        }\n        i += 1u64\n    }\n    \"help\"\n}\n\npub fn has_command(args: Vec<str>, name: str) -> bool {\n    command_name(args) == name\n}\n\npub fn main() -> u8 {\n    let args: Vec<str> = [\"--verbose\", \"build\", \"--fast\"]\n    if command_name(args) == \"build\" && has_command([\"test\"], \"test\") && command_name([\"-h\"]) == \"help\" { 0u8 } else { 1u8 }\n}\n\ntest \"flags before the command are skipped\" {\n    let args: Vec<str> = [\"--verbose\", \"build\", \"--fast\"]\n    assert command_name(args) == \"build\"\n}\n\ntest \"an all-flag list defaults to help\" {\n    let flags: Vec<str> = [\"-v\", \"--debug\"]\n    assert command_name(flags) == \"help\"\n    let none: Vec<str> = []\n    assert command_name(none) == \"help\"\n}\n\ntest \"has_command compares the resolved name\" {\n    let args: Vec<str> = [\"test\"]\n    assert has_command(args, \"test\")\n    let other: Vec<str> = [\"test\"]\n    assert !has_command(other, \"build\")\n    let flags: Vec<str> = [\"--x\"]\n    assert has_command(flags, \"help\")\n}\n"
+}

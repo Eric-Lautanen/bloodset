@@ -1,0 +1,13 @@
+{
+  "category": "concurrency",
+  "slug": "par_map_join_commas",
+  "title": "Map numbers to labels in parallel and join",
+  "difficulty": "beginner",
+  "tags": [
+    "concurrency",
+    "par_map",
+    "join"
+  ],
+  "prompt": "Using `std.tasks.par_map`, write `decimal_labels(nums: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks }` mapping each number to `n=<value>` and `joined(nums: Vec<u64>) -> str needs { std.tasks.Tasks }` joining those labels with commas. Test with `std.tasks.Tasks.Deterministic` for order, empty input and joining.",
+  "body": "pub fn decimal_labels(nums: Vec<u64>) -> Vec<str> needs { std.tasks.Tasks } {\n    std.tasks.par_map(nums) { n => \"n=${n}\" }\n}\n\npub fn joined(nums: Vec<u64>) -> str needs { std.tasks.Tasks } {\n    std.text.join(decimal_labels(nums), \",\")\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [1u64, 2u64, 3u64]\n        let labels = decimal_labels(nums)\n        let more: Vec<u64> = [1u64, 2u64, 3u64]\n        labels == [\"n=1\", \"n=2\", \"n=3\"] && joined(more) == \"n=1,n=2,n=3\"\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"labels keep input order\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [9u64, 0u64, 42u64]\n        let labels = decimal_labels(nums)\n        assert labels.len() == 3u64\n        assert labels[0] == \"n=9\" && labels[1] == \"n=0\" && labels[2] == \"n=42\"\n    }\n}\n\ntest \"joined separates labels with commas\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let nums: Vec<u64> = [4u64, 5u64]\n        assert joined(nums) == \"n=4,n=5\"\n    }\n}\n\ntest \"empty input yields no labels and an empty string\" {\n    provide { std.tasks.Tasks.Deterministic } {\n        let none: Vec<u64> = []\n        assert decimal_labels(none).len() == 0u64\n        let more: Vec<u64> = []\n        assert joined(more) == \"\"\n    }\n}\n"
+}

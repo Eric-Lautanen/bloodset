@@ -1,0 +1,13 @@
+{
+  "category": "testing",
+  "slug": "table_driven_pascal_row",
+  "title": "Table-driven Pascal's triangle rows",
+  "difficulty": "beginner",
+  "tags": [
+    "testing",
+    "table-driven",
+    "pascal"
+  ],
+  "prompt": "Write `pascal_row(n: u64) -> Vec<u64>` returning row `n` of Pascal's triangle (row 0 is `[1]`), and `row_sum(n: u64) -> u64` summing it. Test rows 0 through 6 against a table, the row-sum identity and main.",
+  "body": "pub fn pascal_row(n: u64) -> Vec<u64> {\n    let row: Vec<u64> = [1u64]\n    let i = 0u64\n    while i < n {\n        let next: Vec<u64> = [1u64]\n        let j = 1u64\n        while j < row.len() {\n            next.push(row[j - 1u64] + row[j])\n            j += 1u64\n        }\n        next.push(1u64)\n        row = next\n        i += 1u64\n    }\n    row\n}\n\npub fn row_sum(n: u64) -> u64 {\n    let total = 0u64\n    for x in pascal_row(n) {\n        total += x\n    }\n    total\n}\n\npub fn main() -> u8 {\n    let table: Vec<(u64, Vec<u64>)> = [\n        (0u64, [1u64]),\n        (1u64, [1u64, 1u64]),\n        (2u64, [1u64, 2u64, 1u64]),\n        (3u64, [1u64, 3u64, 3u64, 1u64]),\n        (4u64, [1u64, 4u64, 6u64, 4u64, 1u64]),\n    ]\n    let ok = true\n    for entry in table {\n        if pascal_row(entry.0) != entry.1 {\n            ok = false\n        }\n    }\n    if ok && row_sum(5u64) == 32u64 { 0u8 } else { 1u8 }\n}\n\ntest \"rows zero through six match the table\" {\n    assert pascal_row(0u64) == [1u64]\n    assert pascal_row(1u64) == [1u64, 1u64]\n    assert pascal_row(2u64) == [1u64, 2u64, 1u64]\n    assert pascal_row(3u64) == [1u64, 3u64, 3u64, 1u64]\n    assert pascal_row(4u64) == [1u64, 4u64, 6u64, 4u64, 1u64]\n    assert pascal_row(5u64) == [1u64, 5u64, 10u64, 10u64, 5u64, 1u64]\n    assert pascal_row(6u64) == [1u64, 6u64, 15u64, 20u64, 15u64, 6u64, 1u64]\n}\n\ntest \"row sums are powers of two\" {\n    assert row_sum(0u64) == 1u64\n    assert row_sum(4u64) == 16u64\n    assert row_sum(8u64) == 256u64\n}\n\ntest \"every row starts and ends with one\" {\n    let row = pascal_row(9u64)\n    assert row.len() == 10u64\n    assert row[0] == 1u64 && row[9] == 1u64\n}\n"
+}
