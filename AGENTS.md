@@ -353,21 +353,21 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 3847 rows)
+## 5. Categories (46, 3883 rows)
 
 | category | focus | rows |
 |---|---|---|
 | `basics` | variables, functions, if/else, loops, match, tuples | 114
  |
-| `collections` | `Vec`, `Map`, `Set`, transforms | 105
+| `collections` | `Vec`, `Map`, `Set`, transforms | 108
  |
-| `strings` | chars/bytes, parsing, split/join, string ops | 106
+| `strings` | chars/bytes, parsing, split/join, string ops | 109
  |
 | `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 119
  |
-| `generics` | generic structs/fns, higher-order functions, closures | 110
+| `generics` | generic structs/fns, higher-order functions, closures | 113
  |
-| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 111
+| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 114
  |
 | `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 110
  |
@@ -377,7 +377,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 121
  |
-| `io_files` | MemFs round-trips, dir listing, path join | 111
+| `io_files` | MemFs round-trips, dir listing, path join | 114
  |
 | `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 114
  |
@@ -389,13 +389,13 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `sync` | `Mutex`, `Atomic`, `Channel` | 118
  |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 102
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 105
  |
 | `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 105
  |
 | `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 100
  |
-| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 108
+| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 111
  |
 | `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 100
  |
@@ -411,11 +411,11 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 95
  |
-| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 111
+| `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 114
  |
 | `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 110
  |
-| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 109
+| `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 112
  |
 | `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 102
  |
@@ -437,13 +437,13 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 35
  |
-| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 30
+| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 33
  |
 | `text_search` | `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 30
  |
-| `graph_algorithms` | `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 38
+| `graph_algorithms` | `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 41
  |
-| `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 37
+| `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 40
  |
 | `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 34
  |
