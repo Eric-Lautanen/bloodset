@@ -353,7 +353,7 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 4171 rows)
+## 5. Categories (46, 4207 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -419,9 +419,9 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `random` | `std.rand.seeded` SplitMix64 RNG, `Rng.below`, `Rng.shuffle` | 105
  |
-| `compression` | `std.compress.{gzip,deflate,zstd}` round trips, bounded decode, error enums | 46
+| `compression` | `std.compress.{gzip,deflate,zstd}` round trips, bounded decode, error enums | 49
  |
-| `simd` | `std.simd` `u8x16`/`u16x16`/`f32x8` chunks, masks, dot product, reduce | 42
+| `simd` | `std.simd` `u8x16`/`u16x16`/`f32x8` chunks, masks, dot product, reduce | 45
  |
 | `generative_testing` | `std.Tape` replay, `std.gen.open` service, `sometimes` events, `check_exact` | 40
  |
@@ -429,25 +429,25 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `float_math` | `std.f64` hypot/atan2, lerp/smoothstep/clamp, exp/log/pow, rounding/bits | 41
  |
-| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 49
+| `unicode_text` | `std.text` graphemes/width/fold, `std.utf16` surrogate round trips | 52
  |
-| `ffi` | `std.ffi` CStr, `StringPool`, `CSize`, null ptrs, `@export` C ABI fns | 43
+| `ffi` | `std.ffi` CStr, `StringPool`, `CSize`, null ptrs, `@export` C ABI fns | 46
  |
-| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 49
+| `low_level` | `std.buf`, `std.cell.Cell`, `std.Worklist`, `std.IdSet` | 52
  |
-| `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 47
+| `data_formats` | `pkg/yaml`, `pkg/xml` scanner/entities, `pkg/cbor`, `pkg/msgpack` | 50
  |
-| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 45
+| `exact_math` | `pkg/decimal` rounding/allocate, `pkg/rational`, `pkg/uint` U128/U256 | 48
  |
-| `text_search` | `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 42
+| `text_search` | `pkg/fuzzy` ranking/positions, `pkg/diff` line edits/patches, `pkg/ansi` stripping | 45
  |
-| `graph_algorithms` | `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 50
+| `graph_algorithms` | `pkg/graph` BFS/DFS, Dijkstra, toposort/cycles, Tarjan SCC | 53
  |
-| `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 49
+| `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 52
  |
-| `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 46
+| `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 49
  |
-| `token_signing` | `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 50
+| `token_signing` | `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 53
  |
 
 ### API cheat sheet (verified on Blood 0.0.20)
