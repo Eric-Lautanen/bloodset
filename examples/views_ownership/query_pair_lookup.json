@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "query_pair_lookup",
+  "title": "Look up query parameters as borrowed views",
+  "difficulty": "advanced",
+  "tags": [
+    "views_ownership",
+    "views",
+    "query",
+    "zero_copy"
+  ],
+  "prompt": "Write `query_lookup(query, wanted) -> Option<(view str, view str)>` that scans an optional `?`-prefixed query string and returns the first matching `name=value` pair as borrowed views. Skip empty segments, accept empty values, refuse missing `=` and empty names, and add a `@budget(max_heap_allocs: 0)` helper proving no heap allocation. Call it from `main` and test normal lookup, repeated keys, an optional leading `?`, empty values, malformed segments, and the allocation proof.",
+  "body": "priv fn pair_views(part: view str) -> Option<(view str, view str)> {\n    let eq = part.find(\"=\") catch {\n        std.NotFound { .. } => return Option.None,\n    }\n    let name: view str = part[0u64..eq]\n    let value: view str = part[eq + 1u64..part.len()]\n    if name.len() == 0u64 {\n        return Option.None\n    }\n    Option.Some((name, value))\n}\n\npub fn query_lookup(query: str, wanted: str) -> Option<(view str, view str)> {\n    if wanted.len() == 0u64 {\n        return Option.None\n    }\n    let start = if query.starts_with(\"?\") { 1u64 } else { 0u64 }\n    let at = start\n    while at <= query.len() {\n        let end = query.find_from(\"&\", at) catch {\n            std.NotFound { .. } => query.len(),\n        }\n        let part: view str = query[at..end]\n        if part.len() > 0u64 && pair_views(part) is .Some(pair) && pair.0 == wanted {\n            return Option.Some((pair.0, pair.1))\n        }\n        if end >= query.len() {\n            break\n        }\n        at = end + 1u64\n    }\n    Option.None\n}\n\n@budget(max_heap_allocs: 0)\npriv fn has_page_two(query: str) -> bool {\n    if query_lookup(query, \"page\") is .Some(pair) {\n        pair.1 == \"2\"\n    } else {\n        false\n    }\n}\n\npub fn main() -> u8 {\n    let query = \"?mode=fast&page=2&tag=\"\n    if has_page_two(query)\n        && query_lookup(query, \"tag\") is .Some(pair)\n        && pair.1.len() == 0u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a query lookup returns borrowed name and value views\" {\n    let query = \"?mode=fast&page=2\"\n    if query_lookup(query, \"page\") is .Some(pair) {\n        assert pair.0 == \"page\"\n        assert pair.1 == \"2\"\n    } else {\n        assert false\n    }\n}\n\ntest \"the first duplicate wins and the leading question mark is optional\" {\n    if query_lookup(\"tag=old&tag=new\", \"tag\") is .Some(pair) {\n        assert pair.1 == \"old\"\n    } else {\n        assert false\n    }\n    assert has_page_two(\"?page=2&next=3\")\n    assert has_page_two(\"page=2\")\n}\n\ntest \"empty values are accepted and malformed segments are skipped\" {\n    if query_lookup(\"?flag&empty=&name=ada\", \"empty\") is .Some(pair) {\n        assert pair.1.len() == 0u64\n    } else {\n        assert false\n    }\n    assert query_lookup(\"?flag&bad=&=value\", \"flag\") is .None\n    assert query_lookup(\"\", \"flag\") is .None\n    assert query_lookup(\"?flag=1\", \"\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
