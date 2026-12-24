@@ -1,0 +1,11 @@
+{
+  "category": "unicode_text",
+  "slug": "drop_last_scalar",
+  "title": "Remove one trailing Unicode scalar safely",
+  "difficulty": "beginner",
+  "tags": ["unicode_text", "scalars", "editing", "std.text"],
+  "prompt": "Using `std.text.char_start_before`, write `drop_last_scalar(text: str) -> Option<str>` returning the text without its last Unicode scalar, or `None` for empty text. Test ASCII, a multi-byte currency sign, an accented character that becomes empty, an emoji, and a combining mark. Call it from `main`.",
+  "body": "pub fn drop_last_scalar(text: str) -> Option<str> {\n    if text.is_empty() {\n        return Option.None\n    }\n    let start = std.text.char_start_before(text, text.len())\n    Option.Some(text[0u64..start].clone())\n}\n\npub fn main() -> u8 {\n    let cut = drop_last_scalar(\"a\\u{20ac}\") ?? \"missing\"\n    if cut == \"a\" && drop_last_scalar(\"\") is .None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"ASCII and euro signs are removed as one scalar\" {\n    let ascii = drop_last_scalar(\"abc\") ?? \"missing\"\n    assert ascii == \"ab\"\n    let euro = drop_last_scalar(\"a\\u{20ac}\") ?? \"missing\"\n    assert euro == \"a\"\n}\n\ntest \"single multi-byte scalar leaves an empty string\" {\n    let cut = drop_last_scalar(\"\\u{00e9}\") ?? \"missing\"\n    assert cut == \"\"\n    let emoji = drop_last_scalar(\"x\\u{1f525}\") ?? \"missing\"\n    assert emoji == \"x\"\n}\n\ntest \"combining marks are separate scalars from their base\" {\n    let cut = drop_last_scalar(\"e\\u{301}\") ?? \"missing\"\n    assert cut == \"e\"\n}\n\ntest \"empty text returns none\" {\n    assert drop_last_scalar(\"\") is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

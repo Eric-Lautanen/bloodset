@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "idset_sliding_unique_window",
+  "title": "Count unique ids in a sliding window with IdSet",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "idset",
+    "sliding_window",
+    "counts"
+  ],
+  "prompt": "Use `std.IdSet` with a small queue to count unique ids in a sliding window: write `unique_in_window(events, width)` that returns the number of distinct ids present at each step for windows of length `width`. Test duplicate ids, ids leaving the window, sparse ids above a custom dense cap, width zero, and a window wider than the input.",
+  "body": "pub fn unique_in_window(events: Vec<u32>, width: u64) -> Vec<u64> {\n    let active = std.IdSet.with_dense_cap(16u32)\n    let counts: Map<u32, u64> = Map.new()\n    let queue: Vec<u32> = []\n    let out: Vec<u64> = []\n    let head = 0u64\n    for id in events {\n        queue.push(id)\n        let next = (counts.lookup(id) ?? 0u64) + 1u64\n        if next == 1u64 {\n            let _ = active.insert(id)\n        }\n        counts.insert(id, next)\n        while queue.len() - head > width {\n            let old = queue[head]\n            head += 1u64\n            let remaining = (counts.lookup(old) ?? 0u64) - 1u64\n            if remaining == 0u64 {\n                let _ = counts.remove(old)\n                let _ = active.remove(old)\n            } else {\n                counts.insert(old, remaining)\n            }\n        }\n        out.push(active.len())\n    }\n    out\n}\n\npub fn main() -> u8 {\n    let events: Vec<u32> = [1u32, 2u32, 1u32, 3u32]\n    let counts = unique_in_window(events, 3u64)\n    if counts == [1u64, 2u64, 2u64, 3u64] { 0u8 } else { 1u8 }\n}\n\ntest \"duplicate ids share one slot in the window\" {\n    let events: Vec<u32> = [5u32, 5u32, 5u32, 6u32]\n    assert unique_in_window(events, 2u64) == [1u64, 1u64, 1u64, 2u64]\n}\n\ntest \"expired ids leave the window\" {\n    let events: Vec<u32> = [1u32, 2u32, 3u32, 4u32]\n    assert unique_in_window(events, 3u64) == [1u64, 2u64, 3u64, 3u64]\n}\n\ntest \"zero width reports no active ids\" {\n    let events: Vec<u32> = [1u32, 1u32]\n    assert unique_in_window(events, 0u64) == [0u64, 0u64]\n}\n\ntest \"sparse ids and wide windows stay distinct\" {\n    let events: Vec<u32> = [1_000_000u32, 1_000_000u32, std.u32.MAX]\n    assert unique_in_window(events, 10u64) == [1u64, 1u64, 2u64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

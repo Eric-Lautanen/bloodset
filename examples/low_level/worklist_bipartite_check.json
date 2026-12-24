@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "worklist_bipartite_check",
+  "title": "Check graph bipartiteness with a Worklist frontier",
+  "difficulty": "advanced",
+  "tags": [
+    "low_level",
+    "std.Worklist",
+    "bipartite",
+    "graphs"
+  ],
+  "prompt": "Using `std.Worklist.push`, `pop`, and `is_empty`, write `is_bipartite(adj)` that colors an undirected adjacency list with two colors through a worklist and returns `true` only when no edge joins equal colors. Test a path, an even cycle, an odd triangle, disconnected components, and self-loops.",
+  "body": "priv fn graph_from_edges(n: u64, edges: Vec<(u64, u64)>) -> Vec<Vec<u64>> {\n    let adj: Vec<Vec<u64>> = []\n    let i = 0u64\n    while i < n {\n        let row: Vec<u64> = []\n        adj.push(row)\n        i += 1u64\n    }\n    for edge in edges {\n        let a = edge.0\n        let b = edge.1\n        adj[a].push(b)\n        adj[b].push(a)\n    }\n    adj\n}\n\npub fn is_bipartite(adj: Vec<Vec<u64>>) -> bool {\n    let n = adj.len()\n    if n == 0u64 {\n        return true\n    }\n    let color: Vec<u8> = Vec.filled<u8>(n, 0u8)\n    let w = std.Worklist.new()\n    let start = 0u64\n    while start < n {\n        if color[start] == 0u8 {\n            color[start] = 1u8\n            let _ = w.push(start)\n            while !w.is_empty() {\n                if w.pop() is .Some(node) {\n                    let edges = adj[node].view_of()\n                    let i = 0u64\n                    while i < edges.len() {\n                        let neighbor = edges[i]\n                        if color[neighbor] == 0u8 {\n                            color[neighbor] = if color[node] == 1u8 { 2u8 } else { 1u8 }\n                            let _ = w.push(neighbor)\n                        } else if color[neighbor] == color[node] {\n                            return false\n                        }\n                        i += 1u64\n                    }\n                }\n            }\n        }\n        start += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let edges: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64)]\n    let g = graph_from_edges(3u64, edges)\n    if is_bipartite(g) { 0u8 } else { 1u8 }\n}\n\ntest \"paths and even cycles are bipartite\" {\n    let path_edges: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64)]\n    assert is_bipartite(graph_from_edges(3u64, path_edges))\n    let cycle_edges: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 3u64), (3u64, 0u64)]\n    assert is_bipartite(graph_from_edges(4u64, cycle_edges))\n}\n\ntest \"odd cycle and self-loop are rejected\" {\n    let triangle: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 0u64)]\n    assert !is_bipartite(graph_from_edges(3u64, triangle))\n    let looped: Vec<(u64, u64)> = [(0u64, 0u64)]\n    assert !is_bipartite(graph_from_edges(1u64, looped))\n}\n\ntest \"disconnected components are colored independently\" {\n    let even_parts: Vec<(u64, u64)> = [(0u64, 1u64), (2u64, 3u64)]\n    assert is_bipartite(graph_from_edges(4u64, even_parts))\n    let odd_parts: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 0u64), (3u64, 4u64)]\n    assert !is_bipartite(graph_from_edges(5u64, odd_parts))\n    let empty: Vec<Vec<u64>> = []\n    assert is_bipartite(empty)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

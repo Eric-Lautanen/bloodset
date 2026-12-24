@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "worklist_preblocked_reachability",
+  "title": "Pre-mark blocked nodes before a Worklist traversal",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.Worklist",
+    "reachability",
+    "seen"
+  ],
+  "prompt": "Using `std.Worklist.mark_seen`, `has_seen`, `push`, and `pop`, write `reachable_count(adj, start, blocked)` that pre-marks blocked nodes with `mark_seen`, then walks reachable nodes with the worklist and returns the reachable count plus whether the start was allowed to enter the worklist. Test a blocked cut vertex, a blocked start, duplicate edges, and an empty blocked list.",
+  "body": "pub fn reachable_count(adj: Vec<Vec<u64>>, start: u64, blocked: Vec<u64>) -> (u64, bool) {\n    if start >= adj.len() {\n        return (0u64, false)\n    }\n    let w = std.Worklist.new()\n    let i = 0u64\n    while i < blocked.len() {\n        let _ = w.mark_seen(blocked[i])\n        i += 1u64\n    }\n    if w.has_seen(start) {\n        return (0u64, false)\n    }\n    let _ = w.push(start)\n    let count = 0u64\n    loop {\n        let next = w.pop()\n        if next is Option.Some(node) {\n            count += 1u64\n            let edges = adj[node].view_of()\n            let j = 0u64\n            while j < edges.len() {\n                let _ = w.push(edges[j])\n                j += 1u64\n            }\n        } else {\n            break\n        }\n    }\n    (count, true)\n}\n\npriv fn cut_graph() -> Vec<Vec<u64>> {\n    let g: Vec<Vec<u64>> = []\n    let r0: Vec<u64> = [1u64, 2u64]\n    let r1: Vec<u64> = [3u64]\n    let r2: Vec<u64> = [3u64, 1u64]\n    let r3: Vec<u64> = [4u64]\n    let r4: Vec<u64> = []\n    g.push(r0)\n    g.push(r1)\n    g.push(r2)\n    g.push(r3)\n    g.push(r4)\n    g\n}\n\npub fn main() -> u8 {\n    let blocked: Vec<u64> = [1u64]\n    let report = reachable_count(cut_graph(), 0u64, blocked)\n    if report.0 == 4u64 && report.1 { 0u8 } else { 1u8 }\n}\n\ntest \"pre-marked cut vertex blocks one branch\" {\n    let blocked: Vec<u64> = [1u64]\n    let report = reachable_count(cut_graph(), 0u64, blocked)\n    assert report.0 == 4u64\n    assert report.1\n}\n\ntest \"blocked start does not enter the worklist\" {\n    let blocked: Vec<u64> = [2u64]\n    let report = reachable_count(cut_graph(), 2u64, blocked)\n    assert report.0 == 0u64\n    assert !report.1\n}\n\ntest \"duplicate edges and empty blocked list visit each node once\" {\n    let g: Vec<Vec<u64>> = []\n    let r0: Vec<u64> = [1u64, 1u64, 2u64]\n    let r1: Vec<u64> = []\n    let r2: Vec<u64> = []\n    g.push(r0)\n    g.push(r1)\n    g.push(r2)\n    let none: Vec<u64> = []\n    let report = reachable_count(g, 0u64, none)\n    assert report.0 == 3u64\n    assert report.1\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

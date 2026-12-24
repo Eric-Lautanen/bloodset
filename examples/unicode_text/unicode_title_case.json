@@ -1,0 +1,11 @@
+{
+  "category": "unicode_text",
+  "slug": "unicode_title_case",
+  "title": "Title-case words with Unicode scalar mappings",
+  "difficulty": "intermediate",
+  "tags": ["unicode_text", "case", "title_case", "std.text"],
+  "prompt": "Using `std.text.Builder`, `std.text.chars`, `is_whitespace`, `upper_char`, and `lower_char`, write `unicode_title_case(text) -> str` that uppercases the first scalar after whitespace and lowercases the rest. Test mixed-case ASCII, leading and internal whitespace, accented and Greek words, and empty text. Call it from `main`.",
+  "body": "pub fn unicode_title_case(text: str) -> str {\n    let out = std.text.Builder.new()\n    let start_word = true\n    for raw: u32 in text.chars() {\n        let c = std.text.Char(raw)\n        if std.text.is_whitespace(c) {\n            out.push_char(c)\n            start_word = true\n        } else if start_word {\n            out.push_char(std.text.upper_char(c))\n            start_word = false\n        } else {\n            out.push_char(std.text.lower_char(c))\n        }\n    }\n    out.finish()\n}\n\npub fn main() -> u8 {\n    if unicode_title_case(\"hELLO wORLD\") == \"Hello World\" && unicode_title_case(\"\") == \"\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"mixed-case ASCII words become title case\" {\n    assert unicode_title_case(\"hELLO wORLD\") == \"Hello World\"\n    assert unicode_title_case(\"blood\") == \"Blood\"\n}\n\ntest \"leading and internal whitespace is preserved\" {\n    assert unicode_title_case(\"  spaced\\ttext\") == \"  Spaced\\tText\"\n    assert unicode_title_case(\" \\n\") == \" \\n\"\n}\n\ntest \"accented and Greek words use Unicode mappings\" {\n    assert unicode_title_case(\"\\u{00e9}LAN \\u{03a3}\\u{038a}\\u{0393}\\u{039c}\\u{0391}\") == \"\\u{00c9}lan \\u{03a3}\\u{03af}\\u{03b3}\\u{03bc}\\u{03b1}\"\n}\n\ntest \"empty text stays empty\" {\n    assert unicode_title_case(\"\") == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,11 @@
+{
+  "category": "data_formats",
+  "slug": "yaml_tag_anchor_metadata",
+  "title": "Inspect YAML tags, anchors, and alias names",
+  "difficulty": "intermediate",
+  "tags": ["data_formats", "yaml", "anchors", "tags"],
+  "prompt": "Using `pkg/yaml`, write `metadata(text)` that parses a document with an anchored, tagged scalar and an alias, then reads `Doc.anchor`, `Doc.tag`, `Doc.alias_name`, and `Doc.resolve`. Test that the tag and anchor are reported, the alias names match, and the alias resolves to the source node; missing metadata and malformed input return `None`.",
+  "body": "priv fn sample() -> str {\n    \"mode: &m !mode prod\\ncopy: *m\\n\"\n}\n\npub fn metadata(text: str) -> Option<(str, str, str, bool)> {\n    let doc = yaml.parse(text) catch {\n        yaml.Error { .. } => return Option.None,\n    }\n    let root = doc.root_id()?\n    let source = doc.get(root, \"mode\")?\n    let copy = doc.get(root, \"copy\")?\n    let anchor = std.text.from_utf8_lossy(doc.anchor(source)?)\n    let tag = std.text.from_utf8_lossy(doc.tag(source)?)\n    let alias = std.text.from_utf8_lossy(doc.alias_name(copy)?)\n    let resolved = doc.resolve(copy)?\n    Option.Some((move anchor, move tag, move alias, resolved == source))\n}\n\npub fn main() -> u8 {\n    let got = metadata(sample()) ?? (\"\", \"\", \"\", false)\n    if got.0 == \"m\" && got.1 == \"!mode\" && got.2 == \"m\" && got.3 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"tag, anchor, and alias name bytes are exposed\" {\n    match metadata(sample()) {\n        .Some(got) => {\n            assert got.0 == \"m\"\n            assert got.1 == \"!mode\"\n            assert got.2 == \"m\"\n            assert got.3\n        },\n        .None => assert false,\n    }\n}\n\ntest \"plain scalars without metadata return none\" {\n    assert metadata(\"mode: plain\\n\") is Option.None\n    assert metadata(\"mode: [unterminated\\n\") is Option.None\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"yaml\", source: .Blood }]"
+}

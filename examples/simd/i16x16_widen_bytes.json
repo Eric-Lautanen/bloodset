@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "i16x16_widen_bytes",
+  "title": "Widen unsigned and signed bytes into i16 lanes",
+  "difficulty": "beginner",
+  "tags": [
+    "simd",
+    "i16x16",
+    "widen",
+    "bytes"
+  ],
+  "prompt": "Write `widen_unsigned(bytes: [u8; 16]) -> [i16; 16]` using `std.simd.i16x16.widen_u8` and `widen_signed(bytes: [i8; 16]) -> [i16; 16]` using `std.simd.i16x16.widen_i8`. Test unsigned bytes at 127, 128, 200, and 255, signed bytes at -128, -1, 0, and 127, and an all-zero block.",
+  "body": "pub fn widen_unsigned(bytes: [u8; 16]) -> [i16; 16] {\n    let v: simd<u8, 16> = std.simd.u8x16.from_array(bytes)\n    std.simd.i16x16.widen_u8(v).to_array()\n}\n\npub fn widen_signed(bytes: [i8; 16]) -> [i16; 16] {\n    let v: simd<i8, 16> = std.simd.i8x16.from_array(bytes)\n    std.simd.i16x16.widen_i8(v).to_array()\n}\n\npub fn main() -> u8 {\n    let bytes: [u8; 16] = [0u8, 1u8, 127u8, 128u8, 200u8, 255u8, 10u8, 20u8, 30u8, 40u8, 50u8, 60u8, 70u8, 80u8, 90u8, 100u8]\n    let got = widen_unsigned(bytes)\n    let signed_bytes: [i8; 16] = [-128, -1, 0, 1, 127, -42, 42, -100, 100, -7, 7, -64, 64, -3, 3, -99]\n    let signed_got = widen_signed(signed_bytes)\n    if got[2u64] == 127i16 && got[3u64] == 128i16 && got[5u64] == 255i16 && signed_got[0u64] == -128i16 && signed_got[4u64] == 127i16 { 0u8 } else { 1u8 }\n}\n\ntest \"unsigned bytes widen without sign extension\" {\n    let bytes: [u8; 16] = [0u8, 1u8, 127u8, 128u8, 200u8, 255u8, 10u8, 20u8, 30u8, 40u8, 50u8, 60u8, 70u8, 80u8, 90u8, 100u8]\n    let got = widen_unsigned(bytes)\n    assert got == [0i16, 1i16, 127i16, 128i16, 200i16, 255i16, 10i16, 20i16, 30i16, 40i16, 50i16, 60i16, 70i16, 80i16, 90i16, 100i16]\n}\n\ntest \"signed bytes widen with sign extension\" {\n    let bytes: [i8; 16] = [-128, -1, 0, 1, 127, -42, 42, -100, 100, -7, 7, -64, 64, -3, 3, -99]\n    let got = widen_signed(bytes)\n    assert got == [-128i16, -1i16, 0i16, 1i16, 127i16, -42i16, 42i16, -100i16, 100i16, -7i16, 7i16, -64i16, 64i16, -3i16, 3i16, -99i16]\n}\n\ntest \"zero block widens to sixteen zeros\" {\n    let zero_u: [u8; 16] = [0u8; 16]\n    let zero_s: [i8; 16] = [0i8; 16]\n    assert widen_unsigned(zero_u) == [0i16; 16]\n    assert widen_signed(zero_s) == [0i16; 16]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

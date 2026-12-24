@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_cstr_upper_into_buffer",
+  "title": "Export CStr uppercase copy into a C byte buffer",
+  "difficulty": "advanced",
+  "tags": [
+    "ffi",
+    "export",
+    "cstr",
+    "out_buffer"
+  ],
+  "prompt": "With `ffi: Ffi {}`, export `blood_upper_into(c: CStr, mut out: [u8]) -> bool` that copies lowercase ASCII letters to uppercase into `mut out`, returns `false` without writing when the C string is non-ASCII or `out` is too small. Call it from `main` and test exact uppercase bytes, empty output, non-ASCII rejection, and short buffers left unchanged.",
+  "body": "@export(\"blood_upper_into\")\npub fn blood_upper_into(c: std.ffi.CStr, mut out: [u8]) -> bool {\n    let text = c.to_str() catch { std.Malformed { .. } => return false }\n    if text.len() > out.len() {\n        return false\n    }\n    let check = 0u64\n    while check < text.len() {\n        if text.byte(check) > 127u8 {\n            return false\n        }\n        check += 1u64\n    }\n    let i = 0u64\n    while i < text.len() {\n        let b = text.byte(i)\n        out[i] = if b >= 'a' && b <= 'z' { b - 32u8 } else { b }\n        i += 1u64\n    }\n    true\n}\n\npub fn main() -> u8 {\n    let out: [u8; 2] = [0u8; 2]\n    if blood_upper_into(std.ffi.cstr_static(\"ok\"), mut out) && out == [79u8, 75u8] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"uppercase conversion writes ASCII bytes\" {\n    let out: [u8; 5] = [0u8; 5]\n    assert blood_upper_into(std.ffi.cstr_static(\"ab-9\"), mut out)\n    assert out == [65u8, 66u8, 45u8, 57u8, 0u8]\n}\n\ntest \"short buffer and non-ASCII input leave output untouched\" {\n    let short_out: [u8; 3] = [100u8, 100u8, 100u8]\n    assert !blood_upper_into(std.ffi.cstr_static(\"abcd\"), mut short_out)\n    assert short_out == [100u8, 100u8, 100u8]\n    let enough: [u8; 5] = [100u8; 5]\n    assert !blood_upper_into(std.ffi.cstr_static(\"café\"), mut enough)\n    assert enough == [100u8; 5]\n}\n\ntest \"empty C string succeeds without changes\" {\n    let out: [u8; 1] = [42u8]\n    assert blood_upper_into(std.ffi.cstr_static(\"\"), mut out)\n    assert out == [42u8]\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi { symbols: [\"blood_upper_into\"] }"
+}

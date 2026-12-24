@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "paired_sample_jsonl_line",
+  "title": "Format a paired sample as one checkpoint line",
+  "difficulty": "beginner",
+  "tags": [
+    "performance",
+    "std.perf",
+    "paired",
+    "jsonl"
+  ],
+  "prompt": "Write `sample_line(pair_idx, base_ns, cand_ns)` that builds a `std.perf.PairedSample` with `PairOrder.of(pair_idx)` and encodes it with `PairedSample.to_jsonl`, and write `decode_lines(text, pairs)` that calls `paired_decode_log`. Test that even and odd pair indices get the right order, the line ends with a newline, and two lines decode back to the same samples with no torn line.",
+  "body": "pub fn sample_line(pair_idx: u64, base_ns: u64, cand_ns: u64) -> str {\n    let sample = std.perf.PairedSample {\n        pair_idx: pair_idx,\n        order: std.perf.PairOrder.of(pair_idx),\n        base_ns: base_ns,\n        cand_ns: cand_ns,\n    }\n    sample.to_jsonl()\n}\n\npub fn decode_lines(text: str, pairs: u64) -> (Vec<std.perf.PairedSample>, bool) fails { std.Malformed } {\n    let out = std.perf.paired_decode_log(text, pairs)?\n    out\n}\n\npub fn main() -> u8 {\n    let text: str = \"\"\n    text.push(sample_line(0u64, 900u64, 800u64))\n    text.push(sample_line(1u64, 700u64, 600u64))\n    let ok = try {\n        let (samples, torn) = decode_lines(text, 2u64)?\n        !torn\n            && samples.len() == 2u64\n            && samples[0].order == std.perf.PairOrder.BaseFirst\n            && samples[1].order == std.perf.PairOrder.CandFirst\n            && samples[1].cand_ns == 600u64\n    } catch {\n        std.Malformed { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"an even paired sample line decodes with its order\" {\n    let line = sample_line(0u64, 900u64, 800u64)\n    assert line.ends_with(\"\\n\")\n    let (samples, torn) = decode_lines(line, 1u64)?\n    assert !torn\n    assert samples.len() == 1u64\n    assert samples[0].pair_idx == 0u64\n    assert samples[0].order == std.perf.PairOrder.BaseFirst\n    assert samples[0].base_ns == 900u64\n    assert samples[0].cand_ns == 800u64\n}\n\ntest \"odd and even lines concatenate into a valid checkpoint log\" {\n    let text: str = \"\"\n    text.push(sample_line(0u64, 950u64, 850u64))\n    text.push(sample_line(1u64, 750u64, 650u64))\n    let (samples, torn) = decode_lines(text, 2u64)?\n    assert !torn\n    assert samples.len() == 2u64\n    assert samples[1].pair_idx == 1u64\n    assert samples[1].order == std.perf.PairOrder.CandFirst\n    assert samples[1].base_ns == 750u64\n    assert samples[1].cand_ns == 650u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

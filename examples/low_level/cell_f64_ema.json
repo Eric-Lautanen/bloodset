@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "cell_f64_ema",
+  "title": "Keep a floating exponential average in a Cell",
+  "difficulty": "beginner",
+  "tags": [
+    "low_level",
+    "std.cell",
+    "cell",
+    "f64"
+  ],
+  "prompt": "Use `std.cell.Cell<f64>` to keep a running exponential moving average: write `ema_step(c, sample, alpha)` that reads the old average, stores `alpha * sample + (1 - alpha) * old`, and returns the previous average. Seed the cell through `replace`, run a short series, and consume it with `into_inner`. Test zero alpha, full alpha, repeated updates, and the old-value return.",
+  "body": "pub fn ema_step(c: std.cell.Cell<f64>, sample: f64, alpha: f64) -> f64 {\n    let old = c.get()\n    let next = alpha * sample + (1.0f64 - alpha) * old\n    c.replace(next)\n}\n\npub fn main() -> u8 {\n    let c: std.cell.Cell<f64> = std.cell.Cell.new<f64>(10.0f64)\n    let old1 = ema_step(c, 20.0f64, 0.5f64)\n    let old2 = ema_step(c, 20.0f64, 0.5f64)\n    let final = std.cell.Cell.into_inner<f64>(move c)\n    if old1 == 10.0f64 && old2 == 15.0f64 && final == 17.5f64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"ema_step returns old value and blends sample\" {\n    let c: std.cell.Cell<f64> = std.cell.Cell.new<f64>(1.0f64)\n    assert c.replace(2.0f64) == 1.0f64\n    assert ema_step(c, 10.0f64, 0.25f64) == 2.0f64\n    assert c.get() == 4.0f64\n    assert ema_step(c, 10.0f64, 0.0f64) == 4.0f64\n    assert c.get() == 4.0f64\n    assert ema_step(c, 10.0f64, 1.0f64) == 4.0f64\n    assert c.get() == 10.0f64\n}\n\ntest \"ema series converges and preserves f64 cells\" {\n    let c: std.cell.Cell<f64> = std.cell.Cell.new<f64>(0.0f64)\n    assert ema_step(c, 8.0f64, 0.5f64) == 0.0f64\n    assert ema_step(c, 8.0f64, 0.5f64) == 4.0f64\n    assert c.get() == 6.0f64\n    assert std.cell.Cell.into_inner<f64>(move c) == 6.0f64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

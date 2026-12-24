@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "f32x8_narrow_convert",
+  "title": "Truncate f32x8 lanes into i32 and u32 arrays",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "f32x8",
+    "convert",
+    "integers"
+  ],
+  "prompt": "Write `truncate_i32(xs: [f32; 8]) -> [i32; 8]` using `std.simd.f32x8.to_i32` and `truncate_u32(xs: [f32; 8]) -> [u32; 8]` using `std.simd.f32x8.to_u32`. Test truncation toward zero on positive and negative fractions, whole-number values, and negative values clamping to zero for the unsigned conversion.",
+  "body": "pub fn truncate_i32(xs: [f32; 8]) -> [i32; 8] {\n    let v: simd<f32, 8> = std.simd.f32x8.from_array(xs)\n    std.simd.f32x8.to_i32(v).to_array()\n}\n\npub fn truncate_u32(xs: [f32; 8]) -> [u32; 8] {\n    let v: simd<f32, 8> = std.simd.f32x8.from_array(xs)\n    std.simd.f32x8.to_u32(v).to_array()\n}\n\npub fn main() -> u8 {\n    let xs: [f32; 8] = [1.9f32, -1.9f32, 0.0f32, 255.9f32, -128.9f32, 42.0f32, 0.5f32, -0.5f32]\n    let got = truncate_i32(xs)\n    let unsigned_xs: [f32; 8] = [1.9f32, 0.0f32, 255.9f32, 42.0f32, 0.5f32, 7.25f32, 0.99f32, 3.0f32]\n    let unsigned_got = truncate_u32(unsigned_xs)\n    if got == [1i32, -1i32, 0i32, 255i32, -128i32, 42i32, 0i32, 0i32] && unsigned_got[0u64] == 1u32 && unsigned_got[2u64] == 255u32 && unsigned_got[5u64] == 7u32 { 0u8 } else { 1u8 }\n}\n\ntest \"signed conversion truncates toward zero\" {\n    let xs: [f32; 8] = [1.9f32, -1.9f32, 0.0f32, 255.9f32, -128.9f32, 42.0f32, 0.5f32, -0.5f32]\n    assert truncate_i32(xs) == [1i32, -1i32, 0i32, 255i32, -128i32, 42i32, 0i32, 0i32]\n}\n\ntest \"unsigned conversion truncates while keeping whole lanes\" {\n    let xs: [f32; 8] = [1.9f32, 0.0f32, 255.9f32, 42.0f32, 0.5f32, 7.25f32, 0.99f32, 3.0f32]\n    assert truncate_u32(xs) == [1u32, 0u32, 255u32, 42u32, 0u32, 7u32, 0u32, 3u32]\n}\n\ntest \"negative unsigned lanes clamp to zero\" {\n    let xs: [f32; 8] = [-1.5f32, 2.0f32, -0.25f32, 8.9f32, 0.0f32, 1.0f32, 2.5f32, 3.5f32]\n    assert truncate_u32(xs) == [0u32, 2u32, 0u32, 8u32, 0u32, 1u32, 2u32, 3u32]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

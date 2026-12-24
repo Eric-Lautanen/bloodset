@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_nullable_cstr",
+  "title": "Export C ABI functions with optional C strings",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "export",
+    "cstr",
+    "option"
+  ],
+  "prompt": "With `ffi: Ffi {}` in the manifest, export `blood_optional_has_text(name: Option<CStr>) -> bool` and `blood_optional_matches(name: Option<CStr>, expected: CStr) -> bool`. Treat `None` as absent, reject malformed C string text with `false`, and test absent, empty, equal, and different C strings.",
+  "body": "@export(\"blood_optional_has_text\")\npub fn blood_optional_has_text(name: Option<std.ffi.CStr>) -> bool {\n    if name is .Some(text) {\n        text.len() > 0u64\n    } else {\n        false\n    }\n}\n\n@export(\"blood_optional_matches\")\npub fn blood_optional_matches(name: Option<std.ffi.CStr>, expected: std.ffi.CStr) -> bool {\n    if name is .Some(text) {\n        let left = text.to_str() catch { std.Malformed { .. } => return false }\n        let right = expected.to_str() catch { std.Malformed { .. } => return false }\n        left == right\n    } else {\n        false\n    }\n}\n\npub fn main() -> u8 {\n    let none: Option<std.ffi.CStr> = Option.None\n    let label = std.ffi.cstr_static(\"blood\")\n    let present = blood_optional_has_text(Option.Some(label))\n    let matched = blood_optional_matches(Option.Some(label), std.ffi.cstr_static(\"blood\"))\n    if !blood_optional_has_text(none)\n        && present\n        && matched\n        && !blood_optional_matches(none, label) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"optional C strings report text presence\" {\n    let none: Option<std.ffi.CStr> = Option.None\n    assert !blood_optional_has_text(none)\n    assert !blood_optional_has_text(Option.Some(std.ffi.cstr_static(\"\")))\n    assert blood_optional_has_text(Option.Some(std.ffi.cstr_static(\"x\")))\n}\n\ntest \"optional C string matching compares exact text\" {\n    let expected = std.ffi.cstr_static(\"lambda\")\n    assert blood_optional_matches(Option.Some(expected), expected)\n    assert !blood_optional_matches(Option.Some(std.ffi.cstr_static(\"other\")), expected)\n    let none: Option<std.ffi.CStr> = Option.None\n    assert !blood_optional_matches(none, expected)\n}\n\ntest \"malformed C string text does not match\" {\n    let raw: Vec<u8> = [0xFFu8, 0x41u8]\n    let ok: bool = provide { std.mem.Arena } {\n        let outcome = try {\n            let bad = std.ffi.CStr.from_bytes(raw.view_of())?\n            blood_optional_matches(Option.Some(bad), std.ffi.cstr_static(\"A\"))\n        } catch {\n            std.Malformed { .. } => true,\n        }\n        !outcome\n    }\n    assert ok\n}\n",
+  "engine": "native",
+  "manifest": "ffi: Ffi { symbols: [\"blood_optional_has_text\", \"blood_optional_matches\"] }"
+}

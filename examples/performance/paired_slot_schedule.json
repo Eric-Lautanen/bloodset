@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "paired_slot_schedule",
+  "title": "Inspect paired benchmark slot phases and orders",
+  "difficulty": "advanced",
+  "tags": [
+    "performance",
+    "std.perf",
+    "paired",
+    "schedule"
+  ],
+  "prompt": "Write `slot_summary(pairs, warmups)` that opens a checkpoint-free `PairedRun` under `std.sys.MemFs`, walks every `next()` slot recording fixed `base_ns = 500` and `cand_ns = 400`, and returns the final pair count, sample count, slot phases, pair indices, and orders. Test that warmup slots come first with alternating orders, timed slots keep their pair index and order, and the run ends with one sample per timed pair.",
+  "body": "pub fn slot_summary(pairs: u64, warmups: u64) -> (u64, u64, Vec<std.perf.PairPhase>, Vec<u64>, Vec<std.perf.PairOrder>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    let cfg = std.perf.PairedConfig { pairs: pairs, warmup_pairs: warmups, checkpoint: Option.None }\n    let run = std.perf.PairedRun.open(cfg)?\n    let phases: Vec<std.perf.PairPhase> = []\n    let indices: Vec<u64> = []\n    let orders: Vec<std.perf.PairOrder> = []\n    while run.next() is Option.Some(slot) {\n        phases.push(slot.phase)\n        indices.push(slot.pair_idx)\n        orders.push(slot.order)\n        let _ = run.record(500u64, 400u64)?\n    }\n    let report = run.report(std.perf.stats.VerdictConfig.default())\n    let samples = run.samples()\n    (report.pairs, samples.len(), phases, indices, orders)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { std.sys.MemFs } {\n        try {\n            let (pairs, sample_count, phases, _indices, _orders) = slot_summary(2u64, 1u64)?\n            pairs == 2u64 && sample_count == 2u64 && phases.len() == 3u64\n        } catch {\n            std.sys.IoError { .. } => false,\n            std.Malformed { .. } => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"warmups and timed slots alternate in order\" {\n    let (pairs, sample_count, phases, indices, orders) = provide { std.sys.MemFs } { slot_summary(2u64, 1u64)? }\n    assert pairs == 2u64\n    assert sample_count == 2u64\n    assert phases.len() == 3u64\n    assert phases[0] == std.perf.PairPhase.Warmup\n    assert phases[1] == std.perf.PairPhase.Timed\n    assert phases[2] == std.perf.PairPhase.Timed\n    assert orders[0] == std.perf.PairOrder.BaseFirst\n    assert orders[1] == std.perf.PairOrder.BaseFirst\n    assert orders[2] == std.perf.PairOrder.CandFirst\n    assert indices[0] == 0u64\n    assert indices[1] == 0u64\n    assert indices[2] == 1u64\n}\n\ntest \"paired run without warmup starts with timed slots\" {\n    let (pairs, sample_count, phases, indices, _orders) = provide { std.sys.MemFs } { slot_summary(1u64, 0u64)? }\n    assert pairs == 1u64\n    assert sample_count == 1u64\n    assert phases.len() == 1u64\n    assert phases[0] == std.perf.PairPhase.Timed\n    assert indices[0] == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "deflate_prefix_statuses",
+  "title": "Probe raw inflate completion, cap, and truncation statuses",
+  "difficulty": "advanced",
+  "tags": [
+    "compression",
+    "deflate",
+    "inflate",
+    "streaming"
+  ],
+  "prompt": "Using `std.compress.deflate`, write `prefix_probe(packed, max_out)` that calls `inflate_prefix_into(packed, Options { max_out }, WINDOW, mut out)` and returns the `InflatePrefix` status plus the output length. Test complete decoding, `PrefixReached` at a small cap, and `NeedInput` for a truncated stream, checking that output length matches the reported `written` bytes.",
+  "body": "pub fn prefix_probe(packed: [u8], max_out: u64) -> (std.compress.deflate.InflatePrefix, u64) fails { std.compress.deflate.Error } {\n    let options = std.compress.deflate.Options { max_out }\n    let out: Vec<u8> = []\n    let status = std.compress.deflate.inflate_prefix_into(packed, options, std.compress.deflate.WINDOW, mut out)?\n    (status, out.len())\n}\n\npub fn main() -> u8 {\n    let packed = std.compress.deflate.deflate(b\"hello\")\n    let got = prefix_probe(packed.view_of(), 64u64) ?? (std.compress.deflate.InflatePrefix.NeedInput { written: 0u64, consumed: 0u64 }, 0u64)\n    let status = got.0\n    if status is .Complete { written, .. } && written == 5u64 && got.1 == 5u64 { 0u8 } else { 1u8 }\n}\n\ntest \"complete, capped, and truncated raw streams report distinct statuses\" {\n    let packed = std.compress.deflate.deflate(b\"hello\")\n    let (full, full_len) = prefix_probe(packed.view_of(), 64u64)?\n    assert full is .Complete { written, .. } && written == 5u64\n    assert full_len == 5u64\n    let (capped, capped_len) = prefix_probe(packed.view_of(), 3u64)?\n    assert capped is .PrefixReached { written, .. } && written == 3u64\n    assert capped_len == 3u64\n    let short = packed.view_of()[0u64..packed.len() - 1u64]\n    let (partial, partial_len) = prefix_probe(short, 64u64)?\n    assert partial is .NeedInput { written, .. } && partial_len == written\n}\n\ntest \"zero output cap reports PrefixReached without writing bytes\" {\n    let packed = std.compress.deflate.deflate(b\"hello\")\n    let (status, len) = prefix_probe(packed.view_of(), 0u64)?\n    assert status is .PrefixReached { written, .. } && written == 0u64\n    assert len == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

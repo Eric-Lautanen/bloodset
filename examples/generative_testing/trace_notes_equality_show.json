@@ -1,0 +1,16 @@
+{
+  "category": "generative_testing",
+  "slug": "trace_notes_equality_show",
+  "title": "Compare and format traced witness notes",
+  "difficulty": "beginner",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "tracing",
+    "notes"
+  ],
+  "prompt": "Write `traced_notes()` that turns tracing on, records an integer, a boolean, and a string with `Tape.show`, and turns tracing off before one more hidden note. Write `note_report()` returning the note count, rendered `Note` Show text, and whether `std.tape.Note` equality matches an equal note and rejects a different one. Test note order, formatted values, inequality for different names, and that disabling tracing adds no note.",
+  "body": "pub fn traced_notes() -> std.Tape {\n    let t = std.Tape.replaying_strict(Vec.new<u64>())\n    t.set_tracing(true)\n    t.show(\"count\", 12u64)\n    t.show(\"ready\", true)\n    t.show(\"label\", \"ok\")\n    t.set_tracing(false)\n    t.show(\"hidden\", 1u64)\n    t\n}\n\npub fn note_report() -> (u64, str, bool) {\n    let t = traced_notes()\n    let notes = std.Tape.trace(t)\n    let shown = std.text.show(std.tape.Note { name: \"ready\", value: \"true\" })\n    let equal = notes[0] == std.tape.Note { name: \"count\", value: \"12\" }\n    let distinct = notes[0] != notes[2]\n    (notes.len(), shown, equal && distinct)\n}\n\npub fn main() -> u8 {\n    let (count, shown, ok) = note_report()\n    if count == 3u64\n        && shown.contains(\"ready\")\n        && shown.contains(\"true\")\n        && ok {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"traced notes keep typed values and order\" {\n    let t = traced_notes()\n    let notes = std.Tape.trace(t)\n    assert notes.len() == 3u64\n    assert notes[0] == std.tape.Note { name: \"count\", value: \"12\" }\n    assert notes[1].name == \"ready\" && notes[1].value == \"true\"\n    assert notes[2].name == \"label\" && notes[2].value == \"ok\"\n}\n\ntest \"note Show text names the note and different notes are unequal\" {\n    let t = traced_notes()\n    let notes = std.Tape.trace(t)\n    let shown = std.text.show(std.tape.Note { name: \"ready\", value: \"true\" })\n    assert shown.contains(\"ready\")\n    assert shown.contains(\"true\")\n    assert notes[0] != notes[2]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

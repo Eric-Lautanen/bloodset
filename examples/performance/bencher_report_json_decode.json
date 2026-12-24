@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "bencher_report_json_decode",
+  "title": "Round-trip a benchmark report through JSON",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bencher",
+    "json"
+  ],
+  "prompt": "Write `run_report(reps)` that runs a two-sample fixed `Bencher` with two warmups, calls `finish`, encodes with `BenchReport.to_json`, and returns the JSON and decoded report. Test that the decoded report keeps the name, sample count, total iterations, bytes per iteration, and batch count, and that re-encoding equals the original text.",
+  "body": "pub fn run_report(reps: u64) -> (str, std.perf.BenchReport) fails { std.json.Bad } {\n    let cfg = std.perf.BenchConfig {\n        warmup_batches: 2u64,\n        samples: 2u64,\n        fixed_batch_iters: Option.Some(reps),\n        bytes_per_iter: Option.Some(16u64),\n    }\n    let b = std.perf.Bencher.with_config(\"json_roundtrip\", cfg)\n    let acc = 0u64\n    while b.step() {\n        let i = 0u64\n        while i < reps {\n            acc += i\n            i += 1u64\n        }\n    }\n    let _ = acc\n    let report = b.finish()\n    let text = std.perf.BenchReport.to_json(report)\n    let decoded: std.perf.BenchReport = std.json.decode<std.perf.BenchReport>(text)?\n    (text, decoded)\n}\n\npub fn main() -> u8 {\n    let ok = try {\n        let (text, decoded) = run_report(3u64)?\n        decoded.name == \"json_roundtrip\"\n            && decoded.stats.samples == 2u64\n            && decoded.stats.total_iters == 6u64\n            && decoded.bytes_per_iter == Option.Some(16u64)\n            && decoded.batch_ns.len() == 2u64\n            && std.perf.BenchReport.to_json(decoded) == text\n    } catch {\n        std.json.Bad { .. } => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"report json round-trips with stats and config fields\" {\n    let (text, decoded) = run_report(3u64)?\n    assert decoded.name == \"json_roundtrip\"\n    assert decoded.stats.samples == 2u64\n    assert decoded.stats.total_iters == 6u64\n    assert decoded.bytes_per_iter == Option.Some(16u64)\n    assert decoded.batch_ns.len() == 2u64\n    assert std.perf.BenchReport.to_json(decoded) == text\n}\n\ntest \"encoded report remains one compact json document\" {\n    let (text, _decoded) = run_report(2u64)?\n    assert text.starts_with(\"{\")\n    assert text.ends_with(\"}\")\n    assert !text.contains(\"\\n\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

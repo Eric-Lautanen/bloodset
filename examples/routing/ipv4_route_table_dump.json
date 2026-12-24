@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "ipv4_route_table_dump",
+  "title": "Summarize an IPv4 route table with for_each",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "ipv4"],
+  "prompt": "Using `pkg/trie`, write `route_table_dump()` over an `Ipv4Table<u64>` that inserts four prefixes, walks every entry with `for_each`, and returns the route count, value sum, sorted prefix lengths, and sorted prefix text. Test the callback totals, prefix lengths, and formatted route text.",
+  "body": "pub fn route_table_dump() -> (u64, u64, Vec<u8>, Vec<str>) fails { trie.Error } {\n    let t: trie.Ipv4Table<u64> = trie.Ipv4Table.new()\n    t.insert(trie.Ipv4Net.parse(\"0.0.0.0/0\")?, 1u64)\n    t.insert(trie.Ipv4Net.parse(\"10.0.0.0/8\")?, 2u64)\n    t.insert(trie.Ipv4Net.parse(\"10.1.0.0/16\")?, 4u64)\n    t.insert(trie.Ipv4Net.parse(\"192.0.2.0/24\")?, 8u64)\n    let count = 0u64\n    let weight_sum = 0u64\n    let prefix_lens: Vec<u8> = []\n    let route_texts: Vec<str> = []\n    t.for_each(|net: trie.Ipv4Net, value: u64| {\n        count += 1u64\n        weight_sum += value\n        prefix_lens.push(net.prefix_len())\n        route_texts.push(net.text())\n    })\n    prefix_lens.sort()\n    route_texts.sort()\n    (count, weight_sum, prefix_lens, route_texts)\n}\n\npub fn main() -> u8 {\n    let got: (u64, u64, Vec<u8>, Vec<str>) = route_table_dump() ?? (0u64, 0u64, Vec.new<u8>(), Vec.new<str>())\n    if got.0 == 4u64 && got.1 == 15u64 && got.2 == [0u8, 8u8, 16u8, 24u8] { 0u8 } else { 1u8 }\n}\n\ntest \"for_each totals every route and value\" {\n    let got = route_table_dump()?\n    assert got.0 == 4u64\n    assert got.1 == 15u64\n    assert got.2 == [0u8, 8u8, 16u8, 24u8]\n}\n\ntest \"route text is formatted canonically\" {\n    let got = route_table_dump()?\n    assert got.3 == [\"0.0.0.0/0\", \"10.0.0.0/8\", \"10.1.0.0/16\", \"192.0.2.0/24\"]\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

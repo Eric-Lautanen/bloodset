@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_c_struct_pair",
+  "title": "Pass a repr(C) pair struct across the C ABI",
+  "difficulty": "advanced",
+  "tags": [
+    "ffi",
+    "export",
+    "repr_c",
+    "c_abi"
+  ],
+  "prompt": "With `ffi: Ffi {}`, define `@repr(C)` copyable `Pair { lo: u32, hi: u32 }` and export `blood_pair_sum(p)` and `blood_pair_swap(p)` returning a `Pair` by value. Call both from `main` and test the C layout size and alignment, field order after swapping, and summing high values.",
+  "body": "@repr(C)\n@derive(Copy, Eq)\npub struct Pair {\n    pub lo: u32,\n    pub hi: u32,\n}\n\n@export(\"blood_pair_sum\")\npub fn blood_pair_sum(p: Pair) -> u64 {\n    p.lo.to_u64() + p.hi.to_u64()\n}\n\n@export(\"blood_pair_swap\")\npub fn blood_pair_swap(p: Pair) -> Pair {\n    Pair { lo: p.hi, hi: p.lo }\n}\n\npub fn main() -> u8 {\n    let p = Pair { lo: 3u32, hi: 9u32 }\n    let swapped = blood_pair_swap(p)\n    if blood_pair_sum(p) == 12u64 && swapped.lo == 9u32 && swapped.hi == 3u32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"Pair uses the C layout of two u32 fields\" {\n    assert std.mem.size_of<Pair>() == 8u64\n    assert std.mem.align_of<Pair>() == 4u64\n}\n\ntest \"exported pair helpers keep field values\" {\n    let p = Pair { lo: std.u32.MAX, hi: 1u32 }\n    assert blood_pair_sum(p) == std.u32.MAX.to_u64() + 1u64\n    let swapped = blood_pair_swap(p)\n    assert swapped.lo == 1u32 && swapped.hi == std.u32.MAX\n    let round = blood_pair_swap(swapped)\n    assert round == p\n}\n",
+  "engine": "vm",
+  "manifest": "ffi: Ffi {}"
+}

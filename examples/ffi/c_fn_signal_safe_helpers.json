@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "c_fn_signal_safe_helpers",
+  "title": "Mark small @c_fn helpers signal-safe",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "c_fn",
+    "signal_safe",
+    "c_abi"
+  ],
+  "prompt": "Write two `@c_fn` functions for signal-safe integer work: `blood_signal_mix(a, b)` rotates and XORs two `u64` values, and `blood_signal_pick(flag, a, b)` selects `a` when `flag` is nonzero. Mark both `signal_safe: true` and use `ffi: Ffi {}`. Call both from `main` and test zero, high-bit, and selection cases without allocation.",
+  "body": "@c_fn(\"blood_signal_mix\", signal_safe: true)\npub fn blood_signal_mix(a: u64, b: u64) -> u64 {\n    a ^ b.rotate_left(13u64)\n}\n\n@c_fn(\"blood_signal_pick\", signal_safe: true)\npub fn blood_signal_pick(flag: u64, a: u64, b: u64) -> u64 {\n    if flag == 0u64 { b } else { a }\n}\n\npub fn main() -> u8 {\n    if blood_signal_mix(0u64, 1u64) == 8192u64\n        && blood_signal_pick(1u64, 5u64, 9u64) == 5u64\n        && blood_signal_pick(0u64, 5u64, 9u64) == 9u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"signal-safe mix rotates the second operand\" {\n    assert blood_signal_mix(0u64, 1u64) == 8192u64\n    assert blood_signal_mix(std.u64.MAX, 0u64) == std.u64.MAX\n    assert blood_signal_mix(0u64, 1u64 << 51u64) == 1u64\n}\n\ntest \"signal-safe pick selects by a nonzero flag\" {\n    assert blood_signal_pick(1u64, 11u64, 22u64) == 11u64\n    assert blood_signal_pick(0u64, 11u64, 22u64) == 22u64\n    assert blood_signal_pick(std.u64.MAX, 0u64, std.u64.MAX) == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": "ffi: Ffi {}"
+}

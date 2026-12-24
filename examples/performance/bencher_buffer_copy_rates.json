@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "bencher_buffer_copy_rates",
+  "title": "Measure buffer-copy and allocation rates in a benchmark",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bencher",
+    "copies"
+  ],
+  "prompt": "Write `copy_bench(samples, iterations)` that runs a fixed `Bencher` whose loop clones a three-element `Vec<u64>`, and `pure_bench(iterations)` for stack-only work. Test that `stats.allocs_per_iter`, `heap_bytes_per_iter`, and `buffer_copies_per_iter` are all positive for the cloning loop, that samples and total iterations match the config, and that the stack-only loop keeps all three rates at zero.",
+  "body": "priv fn clone_len(base: Vec<u64>) -> u64 {\n    let copy = base.clone()\n    copy.len()\n}\n\npub fn copy_bench(samples: u64, iterations: u64) -> std.perf.BenchReport {\n    let cfg = std.perf.BenchConfig {\n        warmup_batches: 0u64,\n        samples,\n        fixed_batch_iters: Option.Some(iterations),\n    }\n    let b = std.perf.Bencher.with_config(\"vec_clone\", cfg)\n    let base: Vec<u64> = [1u64, 2u64, 3u64]\n    let total = 0u64\n    while b.step() {\n        total += clone_len(base)\n    }\n    let _ = total\n    b.finish()\n}\n\npub fn pure_bench(iterations: u64) -> std.perf.BenchReport {\n    let cfg = std.perf.BenchConfig {\n        warmup_batches: 0u64,\n        samples: 1u64,\n        fixed_batch_iters: Option.Some(iterations),\n    }\n    let b = std.perf.Bencher.with_config(\"stack_only\", cfg)\n    let acc = 0u64\n    while b.step() {\n        acc += 1u64\n    }\n    let _ = acc\n    b.finish()\n}\n\npub fn main() -> u8 {\n    let copied = copy_bench(2u64, 2u64)\n    let plain = pure_bench(2u64)\n    if copied.stats.samples == 2u64\n        && copied.stats.total_iters == 4u64\n        && copied.stats.allocs_per_iter > 0.0f64\n        && copied.stats.heap_bytes_per_iter > 0.0f64\n        && copied.stats.buffer_copies_per_iter > 0.0f64\n        && plain.stats.buffer_copies_per_iter == 0.0f64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"cloning in the benchmark records allocation and copy rates\" {\n    let r = copy_bench(2u64, 2u64)\n    assert r.stats.samples == 2u64\n    assert r.stats.total_iters == 4u64\n    assert r.stats.allocs_per_iter > 0.0f64\n    assert r.stats.heap_bytes_per_iter > 0.0f64\n    assert r.stats.buffer_copies_per_iter > 0.0f64\n}\n\ntest \"stack-only work keeps copy and allocation rates at zero\" {\n    let r = pure_bench(2u64)\n    assert r.stats.total_iters == 2u64\n    assert r.stats.allocs_per_iter == 0.0f64\n    assert r.stats.heap_bytes_per_iter == 0.0f64\n    assert r.stats.buffer_copies_per_iter == 0.0f64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

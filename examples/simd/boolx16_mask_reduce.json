@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "boolx16_mask_reduce",
+  "title": "Summarize and select with boolx16 masks",
+  "difficulty": "beginner",
+  "tags": [
+    "simd",
+    "boolx16",
+    "mask",
+    "select"
+  ],
+  "prompt": "Using `std.simd.boolx16`, write `mask_summary(flags: [bool; 16]) -> (u32, bool, bool)` returning `(bitmask, any, all)` and `mask_picker(flags, on: u8, off: u8) -> [u8; 16]` using `boolx16.select_u8`. Test alternating flags, all-true and all-false masks, and picking distinct byte values for true and false lanes.",
+  "body": "pub fn mask_summary(flags: [bool; 16]) -> (u32, bool, bool) {\n    let mask: simd<bool, 16> = std.simd.boolx16.from_array(flags)\n    (mask.bitmask(), mask.any(), mask.all())\n}\n\npub fn mask_picker(flags: [bool; 16], on: u8, off: u8) -> [u8; 16] {\n    let mask: simd<bool, 16> = std.simd.boolx16.from_array(flags)\n    std.simd.boolx16.select_u8(mask, on, off).to_array()\n}\n\npub fn main() -> u8 {\n    let flags: [bool; 16] = [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]\n    let summary = mask_summary(flags)\n    let picked = mask_picker(flags, '1', '0')\n    if summary.0 == 0x5555u32 && summary.1 && !summary.2 && picked[0u64] == '1' && picked[1u64] == '0' { 0u8 } else { 1u8 }\n}\n\ntest \"alternating flags produce bitmask 0x5555\" {\n    let flags: [bool; 16] = [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]\n    let summary = mask_summary(flags)\n    assert summary.0 == 0x5555u32\n    assert summary.1\n    assert !summary.2\n}\n\ntest \"all true and all false masks report any and all\" {\n    let yes: [bool; 16] = [true; 16]\n    let no: [bool; 16] = [false; 16]\n    let all = mask_summary(yes)\n    let none = mask_summary(no)\n    assert all.0 == 0xffffu32 && all.1 && all.2\n    assert none.0 == 0u32 && !none.1 && !none.2\n}\n\ntest \"select_u8 maps true and false lanes independently\" {\n    let flags: [bool; 16] = [true, false, true, false, false, true, false, true, true, true, false, false, true, false, true, false]\n    let picked = mask_picker(flags, 9u8, 4u8)\n    assert picked == [9u8, 4u8, 9u8, 4u8, 4u8, 9u8, 4u8, 9u8, 9u8, 9u8, 4u8, 4u8, 9u8, 4u8, 9u8, 4u8]\n    let yes: [bool; 16] = [true; 16]\n    assert mask_picker(yes, 1u8, 0u8) == [1u8; 16]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

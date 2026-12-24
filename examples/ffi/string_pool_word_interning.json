@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "string_pool_word_interning",
+  "title": "Intern repeated words with StringPool spans",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "string_pool",
+    "interning"
+  ],
+  "prompt": "Build a tiny string interner with `std.ffi.StringPool` and `Map<str, TextSpan>`: write `intern_words(text)` that splits text on spaces, reuses one pool span for repeated words, and returns the ordered spans, the words read back from those spans, and the unique span count. Test repeated words, multibyte tokens, empty input, and reading shared spans back.",
+  "body": "pub fn intern_words(text: str) -> (Vec<std.ffi.TextSpan>, Vec<str>, u64) {\n    let pool = std.ffi.StringPool.new()\n    let lookup: Map<str, std.ffi.TextSpan> = Map.new()\n    let spans: Vec<std.ffi.TextSpan> = []\n    for word in text.split(\" \") {\n        if word.len() == 0u64 {\n            continue\n        }\n        if lookup.lookup(word) is .Some(existing) {\n            spans.push(existing)\n        } else {\n            let span = pool.push(word)\n            spans.push(span)\n            lookup.insert(word.clone(), span)\n        }\n    }\n    let words: Vec<str> = []\n    for span in spans {\n        words.push(pool.get(span).clone())\n    }\n    (spans, words, lookup.len())\n}\n\npub fn main() -> u8 {\n    let report = intern_words(\"go stop go\")\n    if report.1 == [\"go\", \"stop\", \"go\"] && report.2 == 2u64 && report.0[0] == report.0[2] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"repeated words reuse one span\" {\n    let report = intern_words(\"go stop go stop go\")\n    assert report.2 == 2u64\n    assert report.0.len() == 5u64\n    assert report.0[0] == report.0[2] && report.0[2] == report.0[4]\n    assert report.1 == [\"go\", \"stop\", \"go\", \"stop\", \"go\"]\n}\n\ntest \"multibyte words and empty text intern cleanly\" {\n    let report = intern_words(\"λ € λ\")\n    assert report.2 == 2u64\n    assert report.1 == [\"λ\", \"€\", \"λ\"]\n    assert report.0[0] == report.0[2]\n    let none = intern_words(\"\")\n    assert none.0.len() == 0u64\n    assert none.2 == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

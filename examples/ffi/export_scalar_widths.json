@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_scalar_widths",
+  "title": "Export narrow integer and floating scalar ABI functions",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "export",
+    "scalar",
+    "c_abi"
+  ],
+  "prompt": "With `ffi: Ffi {}`, export `blood_mix_u8_u16(a: u8, b: u16) -> u32`, `blood_clamp_i64(value: i64, lo: i64, hi: i64) -> i64`, and `blood_scale_f64(value: f64, factor: f64) -> f64` to check narrow integer and floating C ABI scalars. Call all three from `main` and test boundary values, zero, negative scales, fractional results, and clamping at each bound.",
+  "body": "@export(\"blood_mix_u8_u16\")\npub fn blood_mix_u8_u16(a: u8, b: u16) -> u32 {\n    a.to_u32() + b.to_u32() * 256u32\n}\n\n@export(\"blood_clamp_i64\")\npub fn blood_clamp_i64(value: i64, lo: i64, hi: i64) -> i64 {\n    std.num.clamp(value, lo, hi)\n}\n\n@export(\"blood_scale_f64\")\npub fn blood_scale_f64(value: f64, factor: f64) -> f64 {\n    value * factor\n}\n\npub fn main() -> u8 {\n    if blood_mix_u8_u16(2u8, 3u16) == 770u32\n        && blood_clamp_i64(50i64, 0i64, 10i64) == 10i64\n        && blood_scale_f64(2.5f64, 0.5f64) == 1.25f64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"narrow unsigned arguments combine without sign loss\" {\n    assert blood_mix_u8_u16(0u8, 0u16) == 0u32\n    assert blood_mix_u8_u16(255u8, 65535u16) == 16_777_215u32\n    assert blood_mix_u8_u16(7u8, 1u16) == 263u32\n}\n\ntest \"f64 scaling and i64 clamping keep edge values\" {\n    assert blood_scale_f64(2.5f64, 0.5f64) == 1.25f64\n    assert blood_scale_f64(-3.0f64, 2.0f64) == -6.0f64\n    assert blood_scale_f64(7.0f64, 0.0f64) == 0.0f64\n    assert blood_clamp_i64(-50i64, -10i64, 10i64) == -10i64\n    assert blood_clamp_i64(5i64, -10i64, 10i64) == 5i64\n    assert blood_clamp_i64(50i64, -10i64, 10i64) == 10i64\n}\n",
+  "engine": "vm",
+  "manifest": "ffi: Ffi {}"
+}

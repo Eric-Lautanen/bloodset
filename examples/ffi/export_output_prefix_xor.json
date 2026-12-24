@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_output_prefix_xor",
+  "title": "Export a prefix XOR writer with a mutable output slice",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "export",
+    "slice",
+    "c_abi"
+  ],
+  "prompt": "With `ffi: Ffi {}` in the manifest, export `blood_prefix_xor(data, mut out)` that writes the running XOR of `data` into `mut out` and returns how many bytes were written, capped by both slice lengths. Call it from `main` and test exact output, short output buffers, empty inputs, and an oversized output tail left untouched.",
+  "body": "@export(\"blood_prefix_xor\")\npub fn blood_prefix_xor(data: [u8], mut out: [u8]) -> u64 {\n    let n = std.num.min(data.len, out.len)\n    let acc = 0u8\n    let i = 0u64\n    while i < n {\n        acc ^= data[i]\n        out[i] = acc\n        i += 1u64\n    }\n    n\n}\n\npub fn main() -> u8 {\n    let input: [u8; 4] = [1u8, 3u8, 6u8, 10u8]\n    let output: [u8; 4] = [0u8; 4]\n    let written = blood_prefix_xor(input, mut output)\n    if written == 4u64\n        && output[0] == 1u8\n        && output[1] == 2u8\n        && output[2] == 4u8\n        && output[3] == 14u8 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"prefix xor writes cumulative bytes\" {\n    let input: [u8; 4] = [1u8, 3u8, 6u8, 10u8]\n    let output: [u8; 4] = [0u8; 4]\n    assert blood_prefix_xor(input, mut output) == 4u64\n    assert output == [1u8, 2u8, 4u8, 14u8]\n}\n\ntest \"output is capped by the shorter slice\" {\n    let input: [u8; 4] = [5u8, 5u8, 5u8, 5u8]\n    let short_out: [u8; 2] = [9u8, 9u8]\n    assert blood_prefix_xor(input, mut short_out) == 2u64\n    assert short_out[0] == 5u8 && short_out[1] == 0u8\n    let big_out: [u8; 5] = [7u8; 5]\n    let small_in: [u8; 2] = [8u8, 1u8]\n    assert blood_prefix_xor(small_in, mut big_out) == 2u64\n    assert big_out[0] == 8u8 && big_out[1] == 9u8 && big_out[2] == 7u8\n}\n\ntest \"empty input writes nothing\" {\n    let input: [u8; 0] = []\n    let output: [u8; 3] = [4u8, 4u8, 4u8]\n    assert blood_prefix_xor(input, mut output) == 0u64\n    assert output == [4u8, 4u8, 4u8]\n}\n",
+  "engine": "vm",
+  "manifest": "ffi: Ffi {}"
+}

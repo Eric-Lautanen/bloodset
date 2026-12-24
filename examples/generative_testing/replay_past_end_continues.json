@@ -1,0 +1,16 @@
+{
+  "category": "generative_testing",
+  "slug": "replay_past_end_continues",
+  "title": "Continue a shrink replay past the recorded end",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "replay",
+    "shrink"
+  ],
+  "prompt": "Write `continue_replay(draws)` that builds a non-strict tape with `std.Tape.replaying(draws)`, reads `pick(4)` twice, and returns both values, the used draws, and whether `check_exact` reports no problem. Test that the recorded draw is read first, the draw after the end is deterministic and in range, and the tape records the appended choice.",
+  "body": "pub fn continue_replay(draws: Vec<u64>) -> (u64, u64, Vec<u64>, bool) {\n    let t = std.Tape.replaying(draws)\n    let first = t.pick(4u64)\n    let second = t.pick(4u64)\n    let used = std.Tape.used_draws(t)\n    let exact = std.tape.check_exact(t) is Option.None\n    (first, second, used, exact)\n}\n\npub fn main() -> u8 {\n    let (first, second, used, exact) = continue_replay([2u64])\n    if first == 2u64 && second < 4u64 && used.len() == 2u64 && exact {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"recorded choice is read before the stream continues\" {\n    let (first, second, used, exact) = continue_replay([2u64])\n    assert first == 2u64\n    assert second < 4u64\n    assert used.len() == 2u64\n    assert used[0] == 2u64\n    assert exact\n}\n\ntest \"the same truncated witness repeats the extension\" {\n    let (_first_a, second_a, used_a, _exact_a) = continue_replay([1u64])\n    let (_first_b, second_b, used_b, _exact_b) = continue_replay([1u64])\n    assert second_a == second_b\n    assert used_a == used_b\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

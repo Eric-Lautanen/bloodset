@@ -93,7 +93,7 @@ tokenization happens before the append lock is taken. The idea gate reads every 
 
 ## Coverage
 
-46 active category files and 3,709 rows and growing — language core,
+46 active category files and 3,811 rows and growing — language core,
 collections, strings, data modeling, generics, errors, JSON, concurrency, algorithms,
 IO/filesystem, CLI, config and data formats (TOML, CSV, regex, semver, markdown, plus
 YAML, XML, CBOR and MessagePack), logging/tracing, text/URL/UUID/MIME, crypto, numeric/bigint,

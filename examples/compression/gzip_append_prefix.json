@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "gzip_append_prefix",
+  "title": "Append gzip output after an existing byte prefix",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "gzip",
+    "buffer",
+    "appending"
+  ],
+  "prompt": "Using `std.compress.gzip.decompress_into`, write `append_gzip(packed, prefix, max_out)` that starts an output buffer with `prefix`, appends the decoded gzip bytes, and returns the buffer plus the number of newly written bytes. Test that the prefix stays intact, the cap applies only to new bytes, a one-byte-short cap fails with `OutputTooLarge`, and concatenated members append in order.",
+  "body": "pub fn append_gzip(packed: [u8], prefix: [u8], max_out: u64) -> (Vec<u8>, u64) fails { std.compress.gzip.Error } {\n    let out: Vec<u8> = []\n    out.push_bytes(prefix)\n    let written = std.compress.gzip.decompress_into(packed, max_out, mut out)?\n    (out, written)\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"append gzip after prefix\")\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let prefix: [u8; 3] = [0xdeu8, 0xadu8, 0xbeu8]\n    let got = append_gzip(packed.view_of(), prefix, raw.len()) ?? (Vec.new<u8>(), 0u64)\n    if got.1 == raw.len() && got.0.len() == raw.len() + 3u64 { 0u8 } else { 1u8 }\n}\n\ntest \"prefix stays intact and only new bytes count toward max_out\" {\n    let raw = std.bytes.of_str(\"appended gzip payload\")\n    let packed = std.compress.gzip.compress(raw.view_of())\n    let prefix: [u8; 3] = [0xdeu8, 0xadu8, 0xbeu8]\n    let (out, written) = append_gzip(packed.view_of(), prefix, raw.len())?\n    assert written == raw.len()\n    assert out.len() == 3u64 + raw.len()\n    assert std.bytes.eq(out.view_of()[0u64..3u64], prefix)\n    assert std.bytes.eq(out.view_of()[3u64..out.len()], raw.view_of())\n}\n\ntest \"one-byte-short cap fails and concatenated members append\" {\n    let first_raw = std.bytes.of_str(\"first member\n\")\n    let second_raw = std.bytes.of_str(\"second member\n\")\n    let first = std.compress.gzip.compress(first_raw.view_of())\n    let second = std.compress.gzip.compress(second_raw.view_of())\n    let joined: Vec<u8> = []\n    joined.push_bytes(first.view_of())\n    joined.push_bytes(second.view_of())\n    let prefix: [u8; 2] = [1u8, 2u8]\n    let (out, written) = append_gzip(joined.view_of(), prefix, first_raw.len() + second_raw.len())?\n    assert written == first_raw.len() + second_raw.len()\n    assert out.len() == 2u64 + written\n    let refused: bool = try {\n        let _ = append_gzip(joined.view_of(), prefix, first_raw.len() + second_raw.len() - 1u64)?\n        false\n    } catch {\n        std.compress.gzip.Error.OutputTooLarge => true,\n        _ => ?,\n    }\n    assert refused\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

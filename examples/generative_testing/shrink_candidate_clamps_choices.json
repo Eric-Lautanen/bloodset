@@ -1,0 +1,16 @@
+{
+  "category": "generative_testing",
+  "slug": "shrink_candidate_clamps_choices",
+  "title": "Clamp out-of-width choices in shrink replays",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "shrink",
+    "clamping"
+  ],
+  "prompt": "Write `clamp_report(draws)` that builds a non-strict tape with `std.Tape.replaying(draws)`, draws `pick(3)`, `uint_span(10, 20)`, and `int_span(-2, 2)`, and returns the values, used draws, and exactness. Test that recorded choices past their width clamp to the simplest choice, in-range choices keep their values, and the tape still reports exactness.",
+  "body": "pub fn clamp_report(draws: Vec<u64>) -> (u64, u64, i64, Vec<u64>, bool) {\n    let t = std.Tape.replaying(draws)\n    let choice = t.pick(3u64)\n    let word = t.uint_span(10u64, 20u64)\n    let signed = t.int_span(-2i64, 2i64)\n    let used = std.Tape.used_draws(t)\n    let exact = std.tape.check_exact(t) is Option.None\n    (choice, word, signed, used, exact)\n}\n\npub fn main() -> u8 {\n    let (choice, word, signed, used, exact) = clamp_report([9u64, 4u64, 7u64])\n    if choice == 0u64\n        && word == 14u64\n        && signed == 0i64\n        && used.len() == 3u64\n        && exact {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"out-of-width draws clamp to the simplest choice\" {\n    let (choice, word, signed, used, exact) = clamp_report([9u64, 4u64, 7u64])\n    assert choice == 0u64\n    assert word == 14u64\n    assert signed == 0i64\n    assert used.len() == 3u64\n    assert exact\n}\n\ntest \"in-range recorded draws keep their values\" {\n    let (choice, word, signed, _used, exact) = clamp_report([2u64, 4u64, 3u64])\n    assert choice == 2u64\n    assert word == 14u64\n    assert signed == 2i64\n    assert exact\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

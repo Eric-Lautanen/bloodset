@@ -1,0 +1,11 @@
+{
+  "category": "float_math",
+  "slug": "f64_haversine_distance",
+  "title": "Compute great-circle distance with haversine in f64",
+  "difficulty": "intermediate",
+  "tags": ["float_math", "f64", "trigonometry", "geography"],
+  "prompt": "Use `std.f64.sin`, `cos`, `sqrt`, `asin`, and `clamp` to write `haversine_km(lat1, lon1, lat2, lon2)` for great-circle distance in kilometers. Test identical points, London to Paris, symmetry, and an antipodal pair. Call it from `main`.",
+  "body": "priv fn rad(degrees: f64) -> f64 {\n    degrees * (3.141592653589793f64 / 180.0f64)\n}\n\npub fn haversine_km(lat1: f64, lon1: f64, lat2: f64, lon2: f64) -> f64 {\n    let phi1 = rad(lat1)\n    let phi2 = rad(lat2)\n    let dphi = rad(lat2 - lat1)\n    let dlambda = rad(lon2 - lon1)\n    let c1 = std.f64.cos(phi1)\n    let c2 = std.f64.cos(phi2)\n    let sdphi = std.f64.sin(dphi / 2.0f64)\n    let sdlambda = std.f64.sin(dlambda / 2.0f64)\n    let a = sdphi * sdphi + c1 * c2 * sdlambda * sdlambda\n    let clamped = std.f64.clamp(a, 0.0f64, 1.0f64)\n    2.0f64 * 6371.0088f64 * std.f64.asin(std.f64.sqrt(clamped))\n}\n\npub fn main() -> u8 {\n    let london_paris = haversine_km(51.5074f64, -0.1278f64, 48.8566f64, 2.3522f64)\n    let same = haversine_km(10.0f64, 20.0f64, 10.0f64, 20.0f64)\n    if same == 0.0f64 && (london_paris - 343.5f64).abs() < 2.0f64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"identical points have zero distance\" {\n    assert haversine_km(10.0f64, 20.0f64, 10.0f64, 20.0f64) == 0.0f64\n    assert haversine_km(0.0f64, 0.0f64, 0.0f64, 0.0f64) == 0.0f64\n}\n\ntest \"London to Paris matches the known great-circle distance\" {\n    let km = haversine_km(51.5074f64, -0.1278f64, 48.8566f64, 2.3522f64)\n    assert (km - 343.56f64).abs() < 1.0f64\n    let reverse = haversine_km(48.8566f64, 2.3522f64, 51.5074f64, -0.1278f64)\n    assert (km - reverse).abs() < 0.000001f64\n}\n\ntest \"antipodal points are half the Earth circumference apart\" {\n    let km = haversine_km(0.0f64, 0.0f64, 0.0f64, 180.0f64)\n    assert (km - 20015.1f64).abs() < 2.0f64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

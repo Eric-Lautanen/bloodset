@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "ipv4_dhcp_pool_bounds",
+  "title": "Report IPv4 DHCP pool bounds and host membership",
+  "difficulty": "beginner",
+  "tags": ["routing", "trie", "pkg/trie", "ipv4"],
+  "prompt": "Using `pkg/trie`, write `pool_bounds(cidr, host, gateway)` that parses an `Ipv4Net`, returns its canonical text, broadcast address text, network mask, whether the host and gateway fall inside the subnet, and the prefix length of a host route built with `Ipv4Net.host`. Test a normal /24 pool and a /30 boundary case.",
+  "body": "pub fn pool_bounds(cidr: str, host: str, gateway: str) -> (str, str, u32, bool, bool, u8) fails { trie.Error, std.Malformed } {\n    let net = trie.Ipv4Net.parse(cidr)?\n    let host_addr = std.sys.Ipv4Addr.parse(host)?\n    let gateway_addr = std.sys.Ipv4Addr.parse(gateway)?\n    let broadcast = net.broadcast()\n    let host_route = trie.Ipv4Net.host(host_addr)\n    (net.text(), broadcast.text(), net.mask(), net.contains(host_addr), net.contains(gateway_addr), host_route.prefix_len())\n}\n\npub fn main() -> u8 {\n    let got = pool_bounds(\"192.168.50.0/24\", \"192.168.50.42\", \"192.168.50.1\") ?? (\"\", \"\", 0u32, false, false, 0u8)\n    if got.0 == \"192.168.50.0/24\" && got.1 == \"192.168.50.255\"\n        && got.2 == 0xFFFF_FF00u32 && got.3 && got.4 && got.5 == 32u8 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a /24 pool reports its network, broadcast, and membership\" {\n    let got = pool_bounds(\"192.168.50.0/24\", \"192.168.50.42\", \"192.168.50.1\")?\n    assert got.0 == \"192.168.50.0/24\"\n    assert got.1 == \"192.168.50.255\"\n    assert got.2 == 0xFFFF_FF00u32\n    assert got.3\n    assert got.4\n    assert got.5 == 32u8\n}\n\ntest \"a /30 pool rejects an outside gateway\" {\n    let got = pool_bounds(\"10.0.0.0/30\", \"10.0.0.2\", \"10.0.0.9\")?\n    assert got.1 == \"10.0.0.3\"\n    assert got.2 == 0xFFFF_FFFCu32\n    assert got.3\n    assert !got.4\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

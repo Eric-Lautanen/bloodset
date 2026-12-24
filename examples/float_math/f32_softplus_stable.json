@@ -1,0 +1,11 @@
+{
+  "category": "float_math",
+  "slug": "f32_softplus_stable",
+  "title": "Evaluate softplus without overflow in f32",
+  "difficulty": "intermediate",
+  "tags": ["float_math", "f32", "log1p", "softplus"],
+  "prompt": "Use `std.f32.exp` and `std.f32.log1p` to write `softplus_f32(x)` for log(1 + exp(x)). Return `x` when `x > 20.0f32` so large inputs do not overflow. Test zero, one, a very negative input, and a large input. Call it from `main`.",
+  "body": "pub fn softplus_f32(x: f32) -> f32 {\n    if x > 20.0f32 {\n        x\n    } else {\n        std.f32.log1p(std.f32.exp(x))\n    }\n}\n\npub fn main() -> u8 {\n    let zero = softplus_f32(0.0f32)\n    let large = softplus_f32(50.0f32)\n    if (zero - std.f32.ln(2.0f32)).abs() < 0.0001f32 && large == 50.0f32 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"softplus at zero is ln two\" {\n    let value = softplus_f32(0.0f32)\n    assert (value - 0.6931472f32).abs() < 0.0001f32\n}\n\ntest \"softplus matches its identity at one\" {\n    let value = softplus_f32(1.0f32)\n    assert (value - 1.3132616f32).abs() < 0.0001f32\n    let negative = softplus_f32(-10.0f32)\n    assert negative > 0.0f32 && negative < 0.0001f32\n}\n\ntest \"large inputs avoid overflow and negative inputs approach zero\" {\n    assert softplus_f32(30.0f32) == 30.0f32\n    assert softplus_f32(20.0f32) >= 20.0f32\n    assert softplus_f32(20.5f32) == 20.5f32\n    let tiny = softplus_f32(-30.0f32)\n    assert tiny >= 0.0f32 && tiny < 0.0001f32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

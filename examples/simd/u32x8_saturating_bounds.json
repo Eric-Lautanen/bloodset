@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u32x8_saturating_bounds",
+  "title": "Saturate u32 lanes and fold their bounds",
+  "difficulty": "beginner",
+  "tags": [
+    "simd",
+    "u32x8",
+    "saturating",
+    "min_max"
+  ],
+  "prompt": "Write `sat_add8(a: [u32; 8], b: [u32; 8]) -> [u32; 8]` and `sat_sub8(a, b)` using `std.simd.u32x8.sat_add` and `sat_sub`. Add `lane_bounds(xs) -> (u32, u32)` using `reduce_min` and `reduce_max`. Test overflow clamping to `std.u32.MAX`, underflow clamping to zero, ordinary arithmetic, and min/max bounds.",
+  "body": "pub fn sat_add8(a: [u32; 8], b: [u32; 8]) -> [u32; 8] {\n    let va: simd<u32, 8> = std.simd.u32x8.from_array(a)\n    let vb: simd<u32, 8> = std.simd.u32x8.from_array(b)\n    std.simd.u32x8.sat_add(va, vb).to_array()\n}\n\npub fn sat_sub8(a: [u32; 8], b: [u32; 8]) -> [u32; 8] {\n    let va: simd<u32, 8> = std.simd.u32x8.from_array(a)\n    let vb: simd<u32, 8> = std.simd.u32x8.from_array(b)\n    std.simd.u32x8.sat_sub(va, vb).to_array()\n}\n\npub fn lane_bounds(xs: [u32; 8]) -> (u32, u32) {\n    let v: simd<u32, 8> = std.simd.u32x8.from_array(xs)\n    (std.simd.u32x8.reduce_min(v), std.simd.u32x8.reduce_max(v))\n}\n\npub fn main() -> u8 {\n    let a: [u32; 8] = [std.u32.MAX - 1u32, 0u32, 10u32, 255u32, 4u32, 5u32, 6u32, 7u32]\n    let b: [u32; 8] = [5u32, 7u32, 3u32, 1u32, 1u32, 1u32, 1u32, 1u32]\n    let added = sat_add8(a, b)\n    let subtracted = sat_sub8(a, b)\n    let bounds = lane_bounds(a)\n    if added[0u64] == std.u32.MAX && subtracted[1u64] == 0u32 && subtracted[2u64] == 7u32 && bounds.0 == 0u32 && bounds.1 == std.u32.MAX - 1u32 { 0u8 } else { 1u8 }\n}\n\ntest \"addition clamps at u32 max and keeps ordinary lanes\" {\n    let a: [u32; 8] = [std.u32.MAX - 1u32, 0u32, 10u32, 255u32, 4u32, 5u32, 6u32, 7u32]\n    let b: [u32; 8] = [5u32, 7u32, 3u32, 1u32, 1u32, 1u32, 1u32, 1u32]\n    assert sat_add8(a, b) == [std.u32.MAX, 7u32, 13u32, 256u32, 5u32, 6u32, 7u32, 8u32]\n}\n\ntest \"subtraction clamps at zero and keeps ordinary lanes\" {\n    let a: [u32; 8] = [0u32, 3u32, 100u32, std.u32.MAX, 9u32, 9u32, 9u32, 9u32]\n    let b: [u32; 8] = [1u32, 5u32, 20u32, std.u32.MAX, 4u32, 5u32, 6u32, 7u32]\n    assert sat_sub8(a, b) == [0u32, 0u32, 80u32, 0u32, 5u32, 4u32, 3u32, 2u32]\n}\n\ntest \"reduce bounds find smallest and largest lane\" {\n    let xs: [u32; 8] = [42u32, 7u32, 99u32, 0u32, 13u32, 255u32, 8u32, 64u32]\n    let bounds = lane_bounds(xs)\n    assert bounds.0 == 0u32\n    assert bounds.1 == 255u32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

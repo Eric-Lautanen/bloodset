@@ -1,0 +1,16 @@
+{
+  "category": "generative_testing",
+  "slug": "derive_draw_witness_roundtrip",
+  "title": "Derive Draw for a nested witness record",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "std.Draw",
+    "derive",
+    "tape"
+  ],
+  "prompt": "Derive `std.Draw` for a small `Config` record and `Mode` enum. Write `draw_witness(seed)` that draws a `Config` with `Tape.draw` on a fresh tape, replays the recorded draws with `std.Tape.replaying_strict`, and returns both values plus the exactness flag. Write `simplest_witness()` using `std.tape.zeros`. Test that the zero tape picks the first variant and zero fields, and that replay matches.",
+  "body": "@derive(Copy, Eq, std.Draw, std.Show)\npub enum Mode {\n    Fast,\n    Safe,\n    Custom { limit: u8 },\n}\n\n@derive(Copy, Eq, std.Draw, std.Show)\npub struct Config {\n    pub mode: Mode,\n    pub retries: u8,\n    pub enabled: bool,\n}\n\npub fn draw_witness(seed: u64) -> (Config, Config, bool) {\n    let rec = std.tape.fresh(seed)\n    let first: Config = rec.draw()\n    let draws = std.Tape.used_draws(rec)\n    let replay = std.Tape.replaying_strict(draws)\n    let second: Config = replay.draw()\n    let exact = std.tape.check_exact(replay) is Option.None\n    (first, second, exact && first == second)\n}\n\npub fn simplest_witness() -> Config {\n    let t = std.tape.zeros()\n    t.draw()\n}\n\npub fn main() -> u8 {\n    let (first, second, same) = draw_witness(11u64)\n    let simple = simplest_witness()\n    if same\n        && first == second\n        && simple.mode == Mode.Fast\n        && simple.retries == 0u8\n        && !simple.enabled {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"derived draw records and replays a config\" {\n    let (first, second, same) = draw_witness(11u64)\n    assert same\n    assert first == second\n}\n\ntest \"the zero tape picks the simplest variant and zero fields\" {\n    let c = simplest_witness()\n    assert c.mode == Mode.Fast\n    assert c.retries == 0u8\n    assert !c.enabled\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

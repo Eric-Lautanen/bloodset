@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "string_pool_growth_capacity",
+  "title": "Keep StringPool spans valid across capacity growth",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "std.ffi",
+    "string_pool",
+    "text_span"
+  ],
+  "prompt": "Using `std.ffi.StringPool.with_capacity`, `push`, `get`, `capacity`, `len`, and `validate_tail`, write `pool_growth_report(parts)` that starts with a tiny pool, retains every `TextSpan` across capacity growth, validates the pool tail, and returns each part read back plus whether capacity covers the bytes. Test growth past the initial capacity with multibyte text, empty parts, and old spans after reallocation.",
+  "body": "pub fn pool_growth_report(parts: Vec<str>) -> (Vec<str>, bool, u64, u64) {\n    let pool = std.ffi.StringPool.with_capacity(4u64)\n    let spans: Vec<std.ffi.TextSpan> = []\n    for part in parts {\n        spans.push(pool.push(part))\n    }\n    pool.validate_tail(0u64)\n    pool.validate_tail(pool.len())\n    let out: Vec<str> = []\n    let i = 0u64\n    while i < spans.len() {\n        out.push(pool.get(spans[i]).clone())\n        i += 1u64\n    }\n    let cap = pool.capacity()\n    (out, cap >= pool.len(), cap, pool.len())\n}\n\npub fn main() -> u8 {\n    let parts: Vec<str> = [\"a\", \"\", \"a longer chunk that forces growth past four bytes\", \"omega\"]\n    let report = pool_growth_report(parts)\n    if report.0 == [\"a\", \"\", \"a longer chunk that forces growth past four bytes\", \"omega\"] && report.1 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"spans survive pool growth\" {\n    let parts: Vec<str> = [\"first\", \"second grows\", \"third\", \"fourth\", \"fifth\"]\n    let report = pool_growth_report(parts)\n    assert report.0 == [\"first\", \"second grows\", \"third\", \"fourth\", \"fifth\"]\n    assert report.1\n    assert report.3 > 4u64\n}\n\ntest \"empty and multibyte parts keep byte counts\" {\n    let parts: Vec<str> = [\"λ\", \"\", \"€€€€€\", \"end\"]\n    let expected = \"λ\".len() + \"€€€€€\".len() + \"end\".len()\n    let report = pool_growth_report(parts)\n    assert report.0 == [\"λ\", \"\", \"€€€€€\", \"end\"]\n    assert report.1\n    assert report.3 == expected\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

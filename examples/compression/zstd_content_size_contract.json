@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zstd_content_size_contract",
+  "title": "Enforce declared zstd content size on finish",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "zstd",
+    "encoder",
+    "errors"
+  ],
+  "prompt": "Using `std.compress.zstd.Encoder`, write `encode_declared(data, declared)` that sets `EncodeOptions.content_size = Option.Some(declared)`, pushes `data`, calls `finish`, and returns the compressed bytes. Test exact declared lengths round-trip, and that declaring one byte too many or too few fails with `EncodeError.ContentSizeMismatch`.",
+  "body": "pub fn encode_declared(data: [u8], declared: u64) -> Vec<u8> fails { std.compress.zstd.EncodeError } {\n    let options = std.compress.zstd.EncodeOptions.standard()\n    options.content_size = Option.Some(declared)\n    let encoder = std.compress.zstd.Encoder.with_options(options)\n    let out: Vec<u8> = []\n    encoder.push(data, mut out)\n    let _ = encoder.finish(mut out)?\n    out\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"declared content size payload\")\n    let packed = encode_declared(raw.view_of(), raw.len()) ?? Vec.new<u8>()\n    let decoded = std.compress.zstd.decompress(packed.view_of(), 256u64) ?? Vec.new<u8>()\n    if std.bytes.eq(decoded.view_of(), raw.view_of()) { 0u8 } else { 1u8 }\n}\n\ntest \"exact declared content size round-trips\" {\n    let raw = std.bytes.of_str(\"declared content size payload\")\n    let packed = encode_declared(raw.view_of(), raw.len())?\n    let decoded = std.compress.zstd.decompress(packed.view_of(), 256u64)?\n    assert std.bytes.eq(decoded.view_of(), raw.view_of())\n}\n\ntest \"declared size mismatch is rejected at finish\" {\n    let raw = std.bytes.of_str(\"short content\")\n    let too_many: bool = try {\n        let _ = encode_declared(raw.view_of(), raw.len() + 1u64)?\n        false\n    } catch {\n        std.compress.zstd.EncodeError.ContentSizeMismatch => true,\n    }\n    assert too_many\n    let too_few: bool = try {\n        let _ = encode_declared(raw.view_of(), raw.len() - 1u64)?\n        false\n    } catch {\n        std.compress.zstd.EncodeError.ContentSizeMismatch => true,\n    }\n    assert too_few\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,11 @@
+{
+  "category": "float_math",
+  "slug": "f64_fixed_rounding_report",
+  "title": "Compare half-away and ties-even fixed formatting",
+  "difficulty": "beginner",
+  "tags": ["float_math", "f64", "formatting", "rounding"],
+  "prompt": "Use `std.text.fmt_f64_fixed` and `std.text.fmt_f64_fixed_ties_even` to write `fixed_rounding_report(value, decimals)` returning `away=<digits> ties_even=<digits>`. Test exact halfway ties with positive and negative values, fractional ties, and signed zero. Call it from `main`.",
+  "body": "pub fn fixed_rounding_report(value: f64, decimals: u64) -> str {\n    let out = \"away=\"\n    out.push(std.text.fmt_f64_fixed(value, decimals))\n    out.push(\" ties_even=\")\n    out.push(std.text.fmt_f64_fixed_ties_even(value, decimals))\n    out\n}\n\npub fn main() -> u8 {\n    if fixed_rounding_report(2.5f64, 0u64) == \"away=3 ties_even=2\"\n        && fixed_rounding_report(-2.5f64, 0u64) == \"away=-3 ties_even=-2\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"integer ties round away from zero and ties-to-even\" {\n    assert fixed_rounding_report(2.5f64, 0u64) == \"away=3 ties_even=2\"\n    assert fixed_rounding_report(3.5f64, 0u64) == \"away=4 ties_even=4\"\n    assert fixed_rounding_report(-2.5f64, 0u64) == \"away=-3 ties_even=-2\"\n}\n\ntest \"fractional ties differ in the last kept digit\" {\n    assert fixed_rounding_report(0.125f64, 2u64) == \"away=0.13 ties_even=0.12\"\n    assert fixed_rounding_report(12.25f64, 1u64) == \"away=12.3 ties_even=12.2\"\n    assert fixed_rounding_report(-0.125f64, 2u64) == \"away=-0.13 ties_even=-0.12\"\n}\n\ntest \"signed zero and ordinary values agree\" {\n    assert fixed_rounding_report(-0.0f64, 1u64) == \"away=-0.0 ties_even=-0.0\"\n    assert fixed_rounding_report(1.5f64, 1u64) == \"away=1.5 ties_even=1.5\"\n    assert fixed_rounding_report(0.5f64, 0u64) == \"away=1 ties_even=0\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

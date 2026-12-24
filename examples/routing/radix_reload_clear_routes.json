@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "radix_reload_clear_routes",
+  "title": "Reload routes after clearing a radix map",
+  "difficulty": "beginner",
+  "tags": ["routing", "trie", "pkg/trie", "radix"],
+  "prompt": "Using `pkg/trie`, write `reload_routes()` on a `RadixMap<u64>` that inserts two routes, records the count, clears the map, inserts two new routes, and returns the old count, new count, empty-after-clear flag, whether the old route remains, and whether a new route is present. Test clearing, reloading, and prefix lookup.",
+  "body": "pub fn reload_routes() -> (u64, u64, bool, bool, bool) {\n    let m: trie.RadixMap<u64> = trie.RadixMap.with_capacity<u64>(4u64)\n    m.insert_str(\"/api/v1\", 1u64)\n    m.insert_str(\"/health\", 2u64)\n    let before = m.len()\n    m.clear()\n    let empty_after = m.is_empty()\n    m.insert_str(\"/v2/orders\", 20u64)\n    m.insert_str(\"/v2/users\", 21u64)\n    (before, m.len(), empty_after, m.contains_str(\"/health\"), m.contains_str(\"/v2/orders\"))\n}\n\npub fn main() -> u8 {\n    let got = reload_routes()\n    if got.0 == 2u64 && got.1 == 2u64 && got.2 && !got.3 && got.4 { 0u8 } else { 1u8 }\n}\n\ntest \"clearing drops the old routes\" {\n    let m: trie.RadixMap<u64> = trie.RadixMap.with_capacity<u64>(4u64)\n    m.insert_str(\"/api/v1\", 1u64)\n    m.insert_str(\"/health\", 2u64)\n    let before = m.len()\n    m.clear()\n    assert before == 2u64\n    assert m.is_empty()\n    assert !m.contains_str(\"/health\")\n}\n\ntest \"reloaded routes serve prefix lookups\" {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    m.insert_str(\"/old\", 1u64)\n    m.clear()\n    m.insert_str(\"/v2/orders\", 20u64)\n    m.insert_str(\"/v2/users\", 21u64)\n    assert m.len() == 2u64\n    match m.longest_prefix_str(\"/v2/orders/42\") {\n        .Some((len, value)) => {\n            assert len == 10u64\n            assert value == 20u64\n        },\n        .None => assert false,\n    }\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

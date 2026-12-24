@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "deflate_exact_guard",
+  "title": "Decode zlib records with exact length and block limits",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "deflate",
+    "zlib",
+    "limits"
+  ],
+  "prompt": "Using `std.compress.deflate.inflate_into_exact` and `std.bytes.to_str`, write `inflate_exact(packed, expected, max_blocks)` that returns the decoded text only when the stream is a complete zlib stream with exactly `expected` bytes and at most `max_blocks` blocks. Test the exact decode, a one-byte-short expected value failing `OutputTooLarge`, a long expected value failing `Malformed`, and a zero block budget failing `BlockLimit`.",
+  "body": "pub fn inflate_exact(packed: [u8], expected: u64, max_blocks: u64) -> str fails { std.compress.deflate.Error, std.Malformed } {\n    let out = std.compress.deflate.inflate_into_exact(packed, expected, max_blocks)?\n    std.bytes.to_str(out.view_of())?\n}\n\npub fn main() -> u8 {\n    let packed = std.compress.deflate.deflate_zlib(std.bytes.of_str(\"hello\"))\n    let text = inflate_exact(packed.view_of(), 5u64, 1u64) ?? \"decode failed\"\n    if text == \"hello\" { 0u8 } else { 1u8 }\n}\n\ntest \"exact zlib decode checks output length and block budget\" {\n    let packed = std.compress.deflate.deflate_zlib(std.bytes.of_str(\"hello\"))\n    assert inflate_exact(packed.view_of(), 5u64, 1u64)? == \"hello\"\n    let short: bool = try {\n        let _ = inflate_exact(packed.view_of(), 4u64, 1u64)?\n        false\n    } catch {\n        std.compress.deflate.Error.OutputTooLarge => true,\n        _ => ?,\n    }\n    assert short\n    let long: bool = try {\n        let _ = inflate_exact(packed.view_of(), 6u64, 1u64)?\n        false\n    } catch {\n        std.compress.deflate.Error.Malformed => true,\n        _ => ?,\n    }\n    assert long\n    let blocked: bool = try {\n        let _ = inflate_exact(packed.view_of(), 5u64, 0u64)?\n        false\n    } catch {\n        std.compress.deflate.Error.BlockLimit => true,\n        _ => ?,\n    }\n    assert blocked\n}\n\ntest \"empty exact zlib stream decodes with one block allowed\" {\n    let packed = std.compress.deflate.deflate_zlib(b\"\")\n    assert inflate_exact(packed.view_of(), 0u64, 1u64)? == \"\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

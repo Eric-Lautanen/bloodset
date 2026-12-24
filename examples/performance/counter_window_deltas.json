@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "counter_window_deltas",
+  "title": "Compare cumulative performance counters across work windows",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "counters",
+    "delta"
+  ],
+  "prompt": "Write `counter_window(n)` that reads `std.perf.heap_allocs`, `heap_bytes`, `buffer_copies`, and `now_ns` before and after pushing `n` values into a `Vec<u64>` and sums them, returning a `WindowDelta` record with allocation, byte, copy, and elapsed deltas. Also write `stack_window(n)` for a pure integer loop. Test that the vector window allocates and grows heap bytes, the stack window allocates and copies nothing, and both elapsed measurements stay bounded.",
+  "body": "@derive(Copy, Eq, std.Show)\npub struct WindowDelta {\n    pub allocs: u64,\n    pub heap_bytes: u64,\n    pub copies: u64,\n    pub elapsed_ns: u64,\n}\n\npub fn counter_window(n: u64) -> WindowDelta {\n    let allocs = std.perf.heap_allocs()\n    let bytes = std.perf.heap_bytes()\n    let copies = std.perf.buffer_copies()\n    let start_ns = std.perf.now_ns()\n    let values: Vec<u64> = []\n    let i = 0u64\n    let sum = 0u64\n    while i < n {\n        values.push(i)\n        sum += values[i]\n        i += 1u64\n    }\n    let _ = sum\n    let end_ns = std.perf.now_ns()\n    WindowDelta {\n        allocs: std.perf.heap_allocs() - allocs,\n        heap_bytes: std.perf.heap_bytes() - bytes,\n        copies: std.perf.buffer_copies() - copies,\n        elapsed_ns: end_ns - start_ns,\n    }\n}\n\npub fn stack_window(n: u64) -> WindowDelta {\n    let allocs = std.perf.heap_allocs()\n    let bytes = std.perf.heap_bytes()\n    let copies = std.perf.buffer_copies()\n    let start_ns = std.perf.now_ns()\n    let i = 0u64\n    let acc = 0u64\n    while i < n {\n        acc += i\n        i += 1u64\n    }\n    let _ = acc\n    let end_ns = std.perf.now_ns()\n    WindowDelta {\n        allocs: std.perf.heap_allocs() - allocs,\n        heap_bytes: std.perf.heap_bytes() - bytes,\n        copies: std.perf.buffer_copies() - copies,\n        elapsed_ns: end_ns - start_ns,\n    }\n}\n\npub fn main() -> u8 {\n    let vec_delta = counter_window(8u64)\n    let stack_delta = stack_window(8u64)\n    if vec_delta.allocs > 0u64\n        && vec_delta.heap_bytes > 0u64\n        && vec_delta.elapsed_ns < 60_000_000_000u64\n        && stack_delta.allocs == 0u64\n        && stack_delta.heap_bytes == 0u64\n        && stack_delta.copies == 0u64\n        && stack_delta.elapsed_ns < 60_000_000_000u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"growing vector records allocation and byte deltas\" {\n    let d = counter_window(8u64)\n    assert d.allocs > 0u64\n    assert d.heap_bytes > 0u64\n    assert d.elapsed_ns < 60_000_000_000u64\n}\n\ntest \"pure stack loop allocates and copies nothing\" {\n    let d = stack_window(8u64)\n    assert d.allocs == 0u64\n    assert d.heap_bytes == 0u64\n    assert d.copies == 0u64\n    assert d.elapsed_ns < 60_000_000_000u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "idset_zero_dense_cap",
+  "title": "Use a pure sparse IdSet with zero dense capacity",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "idset",
+    "sparse",
+    "edge_cases"
+  ],
+  "prompt": "Using `std.IdSet.with_dense_cap(0)`, write `pure_sparse_ids()` that inserts ids `0`, `1`, `DEFAULT_CAP`, and `u32.MAX` into a zero-capacity set, removes one, and returns a report with membership flags and length. Test that a zero dense cap stores every id without dense storage and that clear and reinsertion still work.",
+  "body": "@derive(Copy, Eq)\npub struct SparseReport {\n    pub removed: bool,\n    pub has_zero: bool,\n    pub has_one: bool,\n    pub has_default_cap: bool,\n    pub has_max: bool,\n    pub len: u64,\n}\n\npub fn pure_sparse_ids() -> SparseReport {\n    let s = std.IdSet.with_dense_cap(0u32)\n    let _ = s.insert(0u32)\n    let _ = s.insert(1u32)\n    let _ = s.insert(std.IdSet.DEFAULT_CAP)\n    let _ = s.insert(std.u32.MAX)\n    let removed = s.remove(1u32)\n    SparseReport {\n        removed,\n        has_zero: s.contains(0u32),\n        has_one: s.contains(1u32),\n        has_default_cap: s.contains(std.IdSet.DEFAULT_CAP),\n        has_max: s.contains(std.u32.MAX),\n        len: s.len(),\n    }\n}\n\npub fn main() -> u8 {\n    let report = pure_sparse_ids()\n    if report.removed\n        && report.has_zero\n        && !report.has_one\n        && report.has_default_cap\n        && report.has_max\n        && report.len == 3u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero dense cap keeps every id in sparse storage\" {\n    let report = pure_sparse_ids()\n    assert report.removed\n    assert report.has_zero\n    assert !report.has_one\n    assert report.has_default_cap\n    assert report.has_max\n    assert report.len == 3u64\n}\n\ntest \"zero-cap set supports duplicate detection and reuse\" {\n    let s = std.IdSet.with_dense_cap(0u32)\n    assert s.insert(0u32)\n    assert !s.insert(0u32)\n    assert s.contains(0u32)\n    s.clear()\n    assert s.is_empty() && s.len() == 0u64\n    assert s.insert(std.u32.MAX)\n    assert s.contains(std.u32.MAX) && !s.contains(0u32)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

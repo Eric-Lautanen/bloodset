@@ -1,0 +1,11 @@
+{
+  "category": "unicode_text",
+  "slug": "scalar_width_breakdown",
+  "title": "Compare scalar cell widths with rendered cluster width",
+  "difficulty": "intermediate",
+  "tags": ["unicode_text", "width", "scalars", "std.text"],
+  "prompt": "Use `std.text.char_width` and `std.text.str_width` to write `scalar_widths(text) -> Vec<u64>` and `scalar_and_rendered_width(text) -> (u64, u64)`. Test combining marks, a CJK scalar, a heart with VS16, and empty text. Call both from `main`.",
+  "body": "pub fn scalar_widths(text: str) -> Vec<u64> {\n    let widths: Vec<u64> = []\n    for raw: u32 in text.chars() {\n        widths.push(std.text.char_width(std.text.Char(raw)))\n    }\n    widths\n}\n\npub fn scalar_and_rendered_width(text: str) -> (u64, u64) {\n    let scalar_sum = 0u64\n    for width in scalar_widths(text) {\n        scalar_sum += width\n    }\n    (scalar_sum, std.text.str_width(text))\n}\n\npub fn main() -> u8 {\n    let heart = scalar_and_rendered_width(\"\\u{2764}\\u{fe0f}\")\n    if scalar_widths(\"e\\u{301}\") == [1u64, 0u64] && heart == (1u64, 2u64) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"combining mark has width zero beside its base scalar\" {\n    let widths = scalar_widths(\"e\\u{301}\")\n    assert widths == [1u64, 0u64]\n    assert scalar_and_rendered_width(\"e\\u{301}\") == (1u64, 1u64)\n}\n\ntest \"CJK scalar takes two cells by itself\" {\n    let widths = scalar_widths(\"\\u{4e2d}\")\n    assert widths == [2u64]\n    assert scalar_and_rendered_width(\"\\u{4e2d}\") == (2u64, 2u64)\n}\n\ntest \"VS16 widens the rendered heart beyond scalar widths\" {\n    let widths = scalar_widths(\"\\u{2764}\\u{fe0f}\")\n    assert widths == [1u64, 0u64]\n    assert scalar_and_rendered_width(\"\\u{2764}\\u{fe0f}\") == (1u64, 2u64)\n}\n\ntest \"empty text has no scalar or rendered width\" {\n    let widths = scalar_widths(\"\")\n    assert widths.len() == 0u64\n    assert scalar_and_rendered_width(\"\") == (0u64, 0u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

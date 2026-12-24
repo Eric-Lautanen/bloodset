@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zstd_encoder_reuse",
+  "title": "Reuse one zstd encoder with flush and reset",
+  "difficulty": "advanced",
+  "tags": [
+    "compression",
+    "zstd",
+    "encoder",
+    "streaming"
+  ],
+  "prompt": "Using `std.compress.zstd.Encoder`, write `encode_reused(first, second)` that creates one encoder with `EncodeOptions.standard()`, pushes each UTF-8 chunk of `first`, calls `flush` then `finish_reuse`, calls `reset`, then pushes and finishes `second` into a separate buffer. Test that both buffers decode independently and that an empty first batch still produces a valid empty frame.",
+  "body": "pub fn encode_reused(first: [str], second: [str]) -> (Vec<u8>, Vec<u8>) fails { std.compress.zstd.EncodeError } {\n    let encoder = std.compress.zstd.Encoder.with_options(std.compress.zstd.EncodeOptions.standard())\n    let out_first: Vec<u8> = []\n    for part in first {\n        let raw = std.bytes.of_str(part)\n        encoder.push(raw.view_of(), mut out_first)\n    }\n    encoder.flush(mut out_first)\n    let _ = encoder.finish_reuse(mut out_first)?\n    encoder.reset()\n    let out_second: Vec<u8> = []\n    for part in second {\n        let raw = std.bytes.of_str(part)\n        encoder.push(raw.view_of(), mut out_second)\n    }\n    let _ = encoder.finish_reuse(mut out_second)?\n    (out_first, out_second)\n}\n\npub fn main() -> u8 {\n    let first: [str] = [\"first frame \", \"payload repeated repeated\"]\n    let second: [str] = [\"second frame payload\"]\n    let pair = encode_reused(first, second) ?? (Vec.new<u8>(), Vec.new<u8>())\n    let d1 = std.compress.zstd.decompress(pair.0.view_of(), 256u64) ?? Vec.new<u8>()\n    let d2 = std.compress.zstd.decompress(pair.1.view_of(), 256u64) ?? Vec.new<u8>()\n    if d1.len() == 37u64 && d2.len() == 20u64 { 0u8 } else { 1u8 }\n}\n\ntest \"one encoder writes two independent frames across reset\" {\n    let first: [str] = [\"first frame \", \"payload repeated repeated\"]\n    let second: [str] = [\"second frame payload\"]\n    let pair = encode_reused(first, second)?\n    let joined1 = std.bytes.of_str(\"first frame payload repeated repeated\")\n    let joined2 = std.bytes.of_str(\"second frame payload\")\n    let d1 = std.compress.zstd.decompress(pair.0.view_of(), 256u64)?\n    let d2 = std.compress.zstd.decompress(pair.1.view_of(), 256u64)?\n    assert std.bytes.eq(d1.view_of(), joined1.view_of())\n    assert std.bytes.eq(d2.view_of(), joined2.view_of())\n}\n\ntest \"empty first batch leaves a valid frame and reset starts a fresh stream\" {\n    let second: [str] = [\"only after reset\"]\n    let pair = encode_reused([], second)?\n    let d1 = std.compress.zstd.decompress(pair.0.view_of(), 0u64)?\n    let d2 = std.compress.zstd.decompress(pair.1.view_of(), 64u64)?\n    assert d1.len() == 0u64\n    let expected = std.bytes.of_str(\"only after reset\")\n    assert std.bytes.eq(d2.view_of(), expected.view_of())\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

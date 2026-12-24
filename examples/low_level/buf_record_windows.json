@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "buf_record_windows",
+  "title": "Read and shift record windows in std.buf",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "records",
+    "slice"
+  ],
+  "prompt": "Define a copyable `Point { x: i32, y: i32 }` record, build a `buf<Point>` with `std.buf.new` and `std.buf.push`, then write `window_bounds(b, start, end)` using `std.buf.slice` and `shift_window(mut b, start, end, dx, dy)` using `std.buf.slice_mut`. Test read-only bounds, in-place mutation, an empty window returning `None`, and records outside the window staying fixed.",
+  "body": "@derive(Copy, Eq)\npub struct Point {\n    pub x: i32,\n    pub y: i32,\n}\n\npriv fn sample_points() -> buf<Point> {\n    let b = std.buf.new<Point>()\n    b.push(Point { x: 1i32, y: 2i32 })\n    b.push(Point { x: 4i32, y: -1i32 })\n    b.push(Point { x: -3i32, y: 5i32 })\n    b.push(Point { x: 7i32, y: 0i32 })\n    b\n}\n\npub fn window_bounds(b: buf<Point>, start: u64, end: u64) -> Option<(i32, i32, i32, i32)> {\n    let view = std.buf.slice<Point>(b, start, end)\n    if view.len == 0u64 {\n        return Option.None\n    }\n    let min_x = view[0].x\n    let max_x = view[0].x\n    let min_y = view[0].y\n    let max_y = view[0].y\n    let i = 1u64\n    while i < view.len {\n        let p = view[i]\n        if p.x < min_x { min_x = p.x }\n        if p.x > max_x { max_x = p.x }\n        if p.y < min_y { min_y = p.y }\n        if p.y > max_y { max_y = p.y }\n        i += 1u64\n    }\n    Option.Some((min_x, max_x, min_y, max_y))\n}\n\npub fn shift_window(mut b: buf<Point>, start: u64, end: u64, dx: i32, dy: i32) {\n    let view = std.buf.slice_mut<Point>(mut b, start, end)\n    let i = 0u64\n    while i < view.len {\n        view[i].x += dx\n        view[i].y += dy\n        i += 1u64\n    }\n}\n\npub fn main() -> u8 {\n    let b = sample_points()\n    let bounds = window_bounds(b, 1u64, 3u64)\n    shift_window(mut b, 1u64, 3u64, 10i32, 2i32)\n    let ok_bounds = bounds == Option.Some((-3i32, 4i32, -1i32, 5i32))\n    let ok_values = b.get(0u64) == Point { x: 1i32, y: 2i32 }\n        && b.get(1u64) == Point { x: 14i32, y: 1i32 }\n        && b.get(2u64) == Point { x: 7i32, y: 7i32 }\n        && b.get(3u64) == Point { x: 7i32, y: 0i32 }\n    if ok_bounds && ok_values { 0u8 } else { 1u8 }\n}\n\ntest \"read-only window reports bounds\" {\n    let b = sample_points()\n    assert window_bounds(b, 1u64, 4u64) == Option.Some((-3i32, 7i32, -1i32, 5i32))\n    assert window_bounds(b, 0u64, 1u64) == Option.Some((1i32, 1i32, 2i32, 2i32))\n}\n\ntest \"mutable window shifts only selected records\" {\n    let b = sample_points()\n    shift_window(mut b, 1u64, 3u64, 10i32, 2i32)\n    assert b.get(1u64) == Point { x: 14i32, y: 1i32 }\n    assert b.get(2u64) == Point { x: 7i32, y: 7i32 }\n    assert b.get(0u64) == Point { x: 1i32, y: 2i32 }\n    assert b.get(3u64) == Point { x: 7i32, y: 0i32 }\n}\n\ntest \"empty window returns none and changes nothing\" {\n    let b = sample_points()\n    assert window_bounds(b, 2u64, 2u64) is .None\n    shift_window(mut b, 2u64, 2u64, 9i32, 9i32)\n    assert b.get(2u64) == Point { x: -3i32, y: 5i32 }\n    assert b.len() == 4u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

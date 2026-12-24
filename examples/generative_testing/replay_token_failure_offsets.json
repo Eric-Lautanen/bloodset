@@ -1,0 +1,16 @@
+{
+  "category": "generative_testing",
+  "slug": "replay_token_failure_offsets",
+  "title": "Report exact failure offsets for bad replay tokens",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "token",
+    "errors"
+  ],
+  "prompt": "Write `token_fault(token)` that calls `std.tape.decode_token` and returns a compact fault label with the failing byte or overflow flag: `malformed:<at>`, `overflow`, or `ok`. Test a good token, wrong prefix, missing length separator, a truncated suite, a bad seed digit with its byte offset, and an overflowing draw.",
+  "body": "pub fn token_fault(token: str) -> str {\n    try {\n        let _ = std.tape.decode_token(token)?\n        \"ok\"\n    } catch {\n        std.Malformed { at } => \"malformed:${at}\",\n        std.Overflow {} => \"overflow\",\n    }\n}\n\npub fn main() -> u8 {\n    if token_fault(\"bt1_1_a_5_7_9\") == \"ok\"\n        && token_fault(\"xx\") == \"malformed:0\"\n        && token_fault(\"bt1_abc\") == \"malformed:4\"\n        && token_fault(\"bt1_3_ab\") == \"malformed:6\"\n        && token_fault(\"bt1_1_a_x\") == \"malformed:8\"\n        && token_fault(\"bt1_1_a_999999999999999999999999\") == \"overflow\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a valid replay token decodes cleanly\" {\n    assert token_fault(\"bt1_1_a_5_7_9\") == \"ok\"\n    assert token_fault(\"bt1_3_abc_42\") == \"ok\"\n}\n\ntest \"malformed tokens report the betraying byte offset\" {\n    assert token_fault(\"xx\") == \"malformed:0\"\n    assert token_fault(\"bt1_abc\") == \"malformed:4\"\n    assert token_fault(\"bt1_3_ab\") == \"malformed:6\"\n    assert token_fault(\"bt1_1_a_x\") == \"malformed:8\"\n}\n\ntest \"a number past u64 reports overflow\" {\n    assert token_fault(\"bt1_1_a_999999999999999999999999\") == \"overflow\"\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

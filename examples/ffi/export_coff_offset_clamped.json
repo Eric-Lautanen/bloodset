@@ -1,0 +1,16 @@
+{
+  "category": "ffi",
+  "slug": "export_coff_offset_clamped",
+  "title": "Export signed COff offset clamping to C",
+  "difficulty": "intermediate",
+  "tags": [
+    "ffi",
+    "export",
+    "coff",
+    "clamping"
+  ],
+  "prompt": "With `ffi: Ffi {}`, export `blood_coff_add_clamped(base: COff, delta: i64, low: i64, high: i64) -> i64` that wraps the base offset, computes `base + delta` with saturating `i64` arithmetic, and clamps the offset into `[low, high]`. Call it from `main` and test negative, zero, and high offset values, plus deltas that cross each bound and saturate at the limits.",
+  "body": "priv fn saturating_add(a: i64, b: i64) -> i64 {\n    if b > 0i64 && a > std.i64.MAX - b {\n        return std.i64.MAX\n    }\n    if b < 0i64 && a < std.i64.MIN - b {\n        return std.i64.MIN\n    }\n    a + b\n}\n\n@export(\"blood_coff_add_clamped\")\npub fn blood_coff_add_clamped(base: std.ffi.COff, delta: i64, low: i64, high: i64) -> i64 {\n    std.num.clamp(saturating_add(base.to_i64(), delta), low, high)\n}\n\npub fn main() -> u8 {\n    let base = std.ffi.COff.from_i64(-10i64)\n    if blood_coff_add_clamped(base, 4i64, -20i64, 20i64) == -6i64\n        && blood_coff_add_clamped(base, -50i64, -20i64, 20i64) == -20i64\n        && blood_coff_add_clamped(std.ffi.COff.from_i64(5i64), 50i64, 0i64, 10i64) == 10i64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"COff offset add saturates before clamping\" {\n    let high = std.ffi.COff.from_i64(std.i64.MAX - 2i64)\n    assert blood_coff_add_clamped(high, 10i64, std.i64.MIN, std.i64.MAX) == std.i64.MAX\n    let low = std.ffi.COff.from_i64(std.i64.MIN + 2i64)\n    assert blood_coff_add_clamped(low, -10i64, std.i64.MIN, std.i64.MAX) == std.i64.MIN\n}\n\ntest \"clamped offset handles negative and bounded ranges\" {\n    let base = std.ffi.COff.from_i64(-7i64)\n    assert blood_coff_add_clamped(base, 3i64, -10i64, 10i64) == -4i64\n    assert blood_coff_add_clamped(base, -9i64, -10i64, 10i64) == -10i64\n    assert blood_coff_add_clamped(base, 99i64, -10i64, 10i64) == 10i64\n    assert blood_coff_add_clamped(std.ffi.COff.from_i64(0i64), 0i64, -5i64, 5i64) == 0i64\n}\n",
+  "engine": "vm",
+  "manifest": "ffi: Ffi {}"
+}

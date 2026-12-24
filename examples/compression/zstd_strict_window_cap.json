@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zstd_strict_window_cap",
+  "title": "Decode zstd with a strict history window cap",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "zstd",
+    "decoder",
+    "limits"
+  ],
+  "prompt": "Using `std.compress.zstd.Decoder`, write `decode_with_window_cap(packed, max_out, max_window)` that builds `DecodeOptions.strict_window(max_out, max_window)`, pushes the entire frame, and calls `finish`. Test that a cap equal to the frame's declared window succeeds, one byte less fails with `WindowTooLarge`, and a tight `max_out` fails with `OutputTooLarge`.",
+  "body": "pub fn decode_with_window_cap(packed: [u8], max_out: u64, max_window: u64) -> Vec<u8> fails { std.compress.zstd.Error } {\n    let options = std.compress.zstd.DecodeOptions.strict_window(max_out, max_window)\n    let decoder = std.compress.zstd.Decoder.with_options(options)\n    let out: Vec<u8> = []\n    decoder.push(packed, mut out)?\n    let _ = decoder.finish(mut out)?\n    out\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"strict window cap payload repeated repeated\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let info = std.compress.zstd.inspect_frame_header(packed.view_of()) ?? std.compress.zstd.FrameHeaderInfo {\n        window: 0u64, content_size: Option.None, dict_id: 0u32,\n        has_checksum: false, single_segment: false, header_len: 0u64,\n    }\n    let decoded = decode_with_window_cap(packed.view_of(), 4096u64, info.window) ?? Vec.new<u8>()\n    if std.bytes.eq(decoded.view_of(), raw.view_of()) { 0u8 } else { 1u8 }\n}\n\ntest \"frame window cap accepts exact window and refuses smaller\" {\n    let raw = std.bytes.of_str(\"a payload whose zstd frame has a small single segment window\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let info = std.compress.zstd.inspect_frame_header(packed.view_of())?\n    let decoded = decode_with_window_cap(packed.view_of(), 4096u64, info.window)?\n    assert std.bytes.eq(decoded.view_of(), raw.view_of())\n    let rejected: bool = try {\n        let _ = decode_with_window_cap(packed.view_of(), 4096u64, info.window - 1u64)?\n        false\n    } catch {\n        std.compress.zstd.Error.WindowTooLarge => true,\n        _ => ?,\n    }\n    assert rejected\n}\n\ntest \"output cap still fails with OutputTooLarge\" {\n    let raw = std.bytes.of_str(\"bounded zstd output payload repeated repeated\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let info = std.compress.zstd.inspect_frame_header(packed.view_of())?\n    let rejected: bool = try {\n        let _ = decode_with_window_cap(packed.view_of(), raw.len() - 1u64, info.window)?\n        false\n    } catch {\n        std.compress.zstd.Error.OutputTooLarge => true,\n        _ => ?,\n    }\n    assert rejected\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

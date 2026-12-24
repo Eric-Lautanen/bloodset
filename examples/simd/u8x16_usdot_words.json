@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "u8x16_usdot_words",
+  "title": "Dot unsigned bytes with signed bytes using usdot",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "u8x16",
+    "usdot",
+    "dot_product"
+  ],
+  "prompt": "Write `usdot4(a: [u8; 16], b: [i8; 16]) -> [i32; 4]` using `std.simd.u8x16.usdot` with a zero `i32x4` accumulator so each output lane sums four unsigned-by-signed products. Add `usdot_total(a, b) -> i32` using `std.simd.i32x4.reduce_add`. Test uniform lanes, mixed signs, the 255 * -128 corner, and zero vectors.",
+  "body": "pub fn usdot4(a: [u8; 16], b: [i8; 16]) -> [i32; 4] {\n    let va: simd<u8, 16> = std.simd.u8x16.from_array(a)\n    let vb: simd<i8, 16> = std.simd.i8x16.from_array(b)\n    let acc: simd<i32, 4> = std.simd.i32x4.splat(0i32)\n    std.simd.u8x16.usdot(acc, va, vb).to_array()\n}\n\npub fn usdot_total(a: [u8; 16], b: [i8; 16]) -> i32 {\n    let va: simd<u8, 16> = std.simd.u8x16.from_array(a)\n    let vb: simd<i8, 16> = std.simd.i8x16.from_array(b)\n    let acc: simd<i32, 4> = std.simd.i32x4.splat(0i32)\n    std.simd.u8x16.usdot(acc, va, vb).reduce_add()\n}\n\npub fn main() -> u8 {\n    let a: [u8; 16] = [10u8; 16]\n    let b: [i8; 16] = [2i8; 16]\n    let lanes = usdot4(a, b)\n    if lanes == [80i32, 80i32, 80i32, 80i32] && usdot_total(a, b) == 320i32 { 0u8 } else { 1u8 }\n}\n\ntest \"uniform lanes sum four unsigned by signed products\" {\n    let a: [u8; 16] = [10u8; 16]\n    let b: [i8; 16] = [2i8; 16]\n    assert usdot4(a, b) == [80i32, 80i32, 80i32, 80i32]\n    assert usdot_total(a, b) == 320i32\n}\n\ntest \"mixed signs isolate each quarter of the vectors\" {\n    let a: [u8; 16] = [1u8, 2u8, 3u8, 4u8, 5u8, 5u8, 5u8, 5u8, 0u8, 0u8, 0u8, 0u8, 7u8, 8u8, 9u8, 10u8]\n    let b: [i8; 16] = [-1i8, -2i8, -3i8, -4i8, 2i8, 2i8, 2i8, 2i8, 9i8, 9i8, 9i8, 9i8, 1i8, -1i8, 1i8, -1i8]\n    assert usdot4(a, b) == [-30i32, 40i32, 0i32, -2i32]\n    assert usdot_total(a, b) == 8i32\n}\n\ntest \"maximum unsigned and minimum signed bytes fit in i32\" {\n    let a: [u8; 16] = [255u8; 16]\n    let b: [i8; 16] = [-128i8; 16]\n    assert usdot4(a, b) == [-130560i32, -130560i32, -130560i32, -130560i32]\n    assert usdot_total(a, b) == -522240i32\n}\n\ntest \"zero vectors produce zero lanes\" {\n    let a: [u8; 16] = [0u8; 16]\n    let b: [i8; 16] = [0i8; 16]\n    assert usdot4(a, b) == [0i32; 4]\n    assert usdot_total(a, b) == 0i32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

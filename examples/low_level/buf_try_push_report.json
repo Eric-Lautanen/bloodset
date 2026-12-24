@@ -1,0 +1,16 @@
+{
+  "category": "low_level",
+  "slug": "buf_try_push_report",
+  "title": "Report try_push results for a reserved buffer",
+  "difficulty": "intermediate",
+  "tags": [
+    "low_level",
+    "std.buf",
+    "try_push",
+    "capacity"
+  ],
+  "prompt": "Using `std.buf.new`, `reserve`, `try_push`, and `len`, write `try_push_report(values, cap)` that reserves `cap` slots and pushes every value through `try_push`, returning the accepted count, rejected count, first rejected value, and final length. Test zero capacity rejecting values unchanged, a reserve large enough for all values, multiple rejections, and the first rejected value.",
+  "body": "pub fn try_push_report(values: Vec<u64>, cap: u64) -> (u64, u64, Option<u64>, u64) {\n    let b = std.buf.new<u64>()\n    std.buf.reserve<u64>(mut b, cap)\n    let accepted = 0u64\n    let rejected = 0u64\n    let first_rejected: Option<u64> = Option.None\n    for value in values {\n        match std.buf.try_push<u64>(mut b, value) {\n            .Ok(_) => accepted += 1u64,\n            .Err(given) => {\n                rejected += 1u64\n                if first_rejected is .None {\n                    first_rejected = Option.Some(given)\n                }\n            },\n        }\n    }\n    (accepted, rejected, first_rejected, b.len())\n}\n\npub fn main() -> u8 {\n    let values: Vec<u64> = [4u64, 5u64]\n    let report = try_push_report(values, 2u64)\n    if report.0 == 2u64 && report.1 == 0u64 && report.2 is .None && report.3 == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"zero capacity rejects values without growing\" {\n    let values: Vec<u64> = [7u64, 8u64]\n    let report = try_push_report(values, 0u64)\n    assert report.0 == 0u64\n    assert report.1 == 2u64\n    assert report.2 == Option.Some(7u64)\n    assert report.3 == 0u64\n}\n\ntest \"reserved room accepts every value that fits\" {\n    let values: Vec<u64> = [1u64, 2u64, 3u64]\n    let report = try_push_report(values, 3u64)\n    assert report.0 == 3u64\n    assert report.1 == 0u64\n    assert report.2 is .None\n    assert report.3 == 3u64\n}\n\ntest \"rejected value stays intact and buffer remains unchanged\" {\n    let values: Vec<u64> = [42u64]\n    let report = try_push_report(values, 0u64)\n    assert report.2 == Option.Some(42u64)\n    assert report.0 + report.1 == 1u64\n    assert report.3 == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

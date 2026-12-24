@@ -1,0 +1,11 @@
+{
+  "category": "float_math",
+  "slug": "f64_geometric_mean",
+  "title": "Compute a geometric mean with log and exp in f64",
+  "difficulty": "beginner",
+  "tags": ["float_math", "f64", "mean", "log"],
+  "prompt": "Use `std.f64.ln`, `std.f64.exp`, and `std.f64.is_finite` to write `geometric_mean(values: [f64]) -> Option<f64>`. Return `None` for empty input or any non-positive or non-finite value. Test two values, powers of two, equal values, and rejected input.",
+  "body": "pub fn geometric_mean(values: [f64]) -> Option<f64> {\n    if values.len == 0u64 {\n        return Option.None\n    }\n    let log_sum = 0.0f64\n    for value in values {\n        if !std.f64.is_finite(value) || value <= 0.0f64 {\n            return Option.None\n        }\n        log_sum += std.f64.ln(value)\n    }\n    Option.Some(std.f64.exp(log_sum / values.len.to_f64()))\n}\n\npub fn main() -> u8 {\n    let pair: [f64; 2] = [2.0f64, 8.0f64]\n    let ok = match geometric_mean(pair) {\n        .Some(mean) => (mean - 4.0f64).abs() < 0.000001f64,\n        .None => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"geometric mean of two and eight is four\" {\n    let pair: [f64; 2] = [2.0f64, 8.0f64]\n    let mean = geometric_mean(pair) ?? -1.0f64\n    assert (mean - 4.0f64).abs() < 0.000001f64\n}\n\ntest \"powers of two average their exponents\" {\n    let values: [f64; 4] = [1.0f64, 2.0f64, 4.0f64, 8.0f64]\n    let mean = geometric_mean(values) ?? -1.0f64\n    assert (mean - 2.8284271247461903f64).abs() < 0.0000001f64\n}\n\ntest \"equal values return themselves\" {\n    let same: [f64; 3] = [5.0f64, 5.0f64, 5.0f64]\n    let mean = geometric_mean(same) ?? -1.0f64\n    assert (mean - 5.0f64).abs() < 0.000001f64\n}\n\ntest \"empty, zero, negative, and non-finite input return none\" {\n    let empty: [f64; 0] = []\n    assert geometric_mean(empty) is .None\n    let zero: [f64; 2] = [0.0f64, 2.0f64]\n    assert geometric_mean(zero) is .None\n    let negative: [f64; 2] = [-2.0f64, 8.0f64]\n    assert geometric_mean(negative) is .None\n    let bad: [f64; 2] = [1.0f64, 0.0f64 / 0.0f64]\n    assert geometric_mean(bad) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,11 @@
+{
+  "category": "unicode_text",
+  "slug": "grapheme_byte_spans",
+  "title": "Walk grapheme byte spans on raw bytes",
+  "difficulty": "intermediate",
+  "tags": ["unicode_text", "grapheme", "bytes", "std.text"],
+  "prompt": "Using `std.text.next_grapheme_bytes`, write `grapheme_byte_spans(bytes: [u8]) -> Vec<(u64, u64)>` returning half-open byte spans for each grapheme cluster. Test combining marks, CRLF, malformed bytes, and empty input. Call it from `main`.",
+  "body": "pub fn grapheme_byte_spans(bytes: [u8]) -> Vec<(u64, u64)> {\n    let spans: Vec<(u64, u64)> = []\n    let at = 0u64\n    while at < bytes.len {\n        let end = std.text.next_grapheme_bytes(bytes, at)\n        spans.push((at, end))\n        at = end\n    }\n    spans\n}\n\npub fn main() -> u8 {\n    let text = \"e\\u{301}a\"\n    let data = std.bytes.of_str(text)\n    let spans = grapheme_byte_spans(data.view_of())\n    if spans.len() == 2u64 && spans[0].0 == 0u64 && spans[0].1 == 3u64 && spans[1].1 == 4u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"combining marks stay inside one byte span\" {\n    let data = std.bytes.of_str(\"e\\u{301}a\")\n    let expected: Vec<(u64, u64)> = [(0u64, 3u64), (3u64, 4u64)]\n    assert grapheme_byte_spans(data.view_of()) == expected\n}\n\ntest \"CRLF is one span and other ASCII bytes are single spans\" {\n    let data = std.bytes.of_str(\"a\\r\\nb\")\n    let expected: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 3u64), (3u64, 4u64)]\n    assert grapheme_byte_spans(data.view_of()) == expected\n}\n\ntest \"malformed bytes form standalone one-byte spans\" {\n    let bad: [u8; 4] = [0x61u8, 0x80u8, 0xe9u8, 0x62u8]\n    let expected: Vec<(u64, u64)> = [(0u64, 1u64), (1u64, 2u64), (2u64, 3u64), (3u64, 4u64)]\n    assert grapheme_byte_spans(bad) == expected\n}\n\ntest \"empty input has no spans\" {\n    let empty: [u8; 0] = []\n    assert grapheme_byte_spans(empty).len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

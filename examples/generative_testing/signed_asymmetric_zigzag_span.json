@@ -1,0 +1,16 @@
+{
+  "category": "generative_testing",
+  "slug": "signed_asymmetric_zigzag_span",
+  "title": "Map signed spans across zero in zigzag order",
+  "difficulty": "advanced",
+  "tags": [
+    "generative_testing",
+    "tape",
+    "int_span",
+    "zigzag"
+  ],
+  "prompt": "Write `zigzag_sequence(draws)` that replays the draws on a strict tape and calls `int_span(-3, 2)` once per draw, returning the values and exactness. Add tests for a one-point negative span and a positive span. Test that draws `[0, 1, 2, 3, 4, 5]` map to `[0, 1, -1, 2, -2, -3]`, that `int_span(-4, -4)` repeats `-4`, and that `int_span(5, 8)` advances monotonically from its lower bound.",
+  "body": "priv fn span_values(lo: i64, hi: i64, draws: Vec<u64>) -> (Vec<i64>, bool) {\n    let count = draws.len()\n    let t = std.Tape.replaying_strict(draws)\n    let out: Vec<i64> = []\n    for _ in 0..count {\n        out.push(t.int_span(lo, hi))\n    }\n    let exact = std.tape.check_exact(t) is Option.None\n    (out, exact)\n}\n\npub fn zigzag_sequence(draws: Vec<u64>) -> (Vec<i64>, bool) {\n    span_values(-3i64, 2i64, draws)\n}\n\npub fn main() -> u8 {\n    let (values, exact) = zigzag_sequence([0u64, 1u64, 2u64, 3u64, 4u64, 5u64])\n    if exact && values == [0i64, 1i64, -1i64, 2i64, -2i64, -3i64] {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"asymmetric span maps draw offsets in zigzag order\" {\n    let (values, exact) = zigzag_sequence([0u64, 1u64, 2u64, 3u64, 4u64, 5u64])\n    assert exact\n    assert values == [0i64, 1i64, -1i64, 2i64, -2i64, -3i64]\n}\n\ntest \"single-point and positive spans stay monotone\" {\n    let (negative, neg_exact) = span_values(-4i64, -4i64, [0u64])\n    assert neg_exact\n    assert negative == [-4i64]\n    let (positive, pos_exact) = span_values(5i64, 8i64, [0u64, 1u64, 2u64, 3u64])\n    assert pos_exact\n    assert positive == [5i64, 6i64, 7i64, 8i64]\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

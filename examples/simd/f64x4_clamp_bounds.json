@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "f64x4_clamp_bounds",
+  "title": "Clamp f64x4 lanes and report their min and max",
+  "difficulty": "beginner",
+  "tags": [
+    "simd",
+    "f64x4",
+    "clamp",
+    "min_max"
+  ],
+  "prompt": "Using `std.simd.f64x4`, write `clamp_bounds(xs: [f64; 4], lo: f64, hi: f64) -> ([f64; 4], f64, f64)` that clamps lanes with `f64x4.clamp`, then reports the clamped minimum and maximum with `reduce_min` and `reduce_max`. Test mixed out-of-range values, already in-range values, and equal bounds.",
+  "body": "pub fn clamp_bounds(xs: [f64; 4], lo: f64, hi: f64) -> ([f64; 4], f64, f64) {\n    let v: simd<f64, 4> = std.simd.f64x4.from_array(xs)\n    let clamped: simd<f64, 4> = std.simd.f64x4.clamp(v, lo, hi)\n    (\n        clamped.to_array(),\n        std.simd.f64x4.reduce_min(clamped),\n        std.simd.f64x4.reduce_max(clamped),\n    )\n}\n\npub fn main() -> u8 {\n    let xs: [f64; 4] = [-5.0f64, 0.25f64, 2.5f64, 10.0f64]\n    let got = clamp_bounds(xs, -1.0f64, 3.0f64)\n    if got.0 == [-1.0f64, 0.25f64, 2.5f64, 3.0f64] && got.1 == -1.0f64 && got.2 == 3.0f64 { 0u8 } else { 1u8 }\n}\n\ntest \"clamping clips out-of-range lanes and folds bounds\" {\n    let xs: [f64; 4] = [-5.0f64, 0.25f64, 2.5f64, 10.0f64]\n    let got = clamp_bounds(xs, -1.0f64, 3.0f64)\n    assert got.0 == [-1.0f64, 0.25f64, 2.5f64, 3.0f64]\n    assert got.1 == -1.0f64\n    assert got.2 == 3.0f64\n}\n\ntest \"in-range lanes are unchanged\" {\n    let xs: [f64; 4] = [1.0f64, 2.0f64, 3.0f64, 4.0f64]\n    let got = clamp_bounds(xs, 0.0f64, 5.0f64)\n    assert got.0 == xs\n    assert got.1 == 1.0f64\n    assert got.2 == 4.0f64\n}\n\ntest \"equal bounds collapse every lane to the same value\" {\n    let xs: [f64; 4] = [-10.0f64, 0.0f64, 2.5f64, 99.0f64]\n    let got = clamp_bounds(xs, 2.0f64, 2.0f64)\n    assert got.0 == [2.0f64; 4]\n    assert got.1 == 2.0f64 && got.2 == 2.0f64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "ipv6_table_drain_report",
+  "title": "Drain an IPv6 routing table into a prefix report",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "ipv6"],
+  "prompt": "Using `pkg/trie`, write `drain_v6()` over an `Ipv6Table<u64>` that inserts three nested prefixes, collects route text and value totals with `for_each`, records the length, clears the table, and returns the old length, sorted route texts, value sum, whether the table is empty, and whether an old route remains. Test iteration, clearing, and route formatting.",
+  "body": "pub fn drain_v6() -> (u64, Vec<str>, u64, bool, bool) fails { trie.Error } {\n    let t: trie.Ipv6Table<u64> = trie.Ipv6Table.new()\n    t.insert(trie.Ipv6Net.parse(\"2001:db8::/32\")?, 32u64)\n    t.insert(trie.Ipv6Net.parse(\"2001:db8:1::/48\")?, 48u64)\n    t.insert(trie.Ipv6Net.parse(\"2001:db8:1:2::/64\")?, 64u64)\n    let count = 0u64\n    let value_sum = 0u64\n    let route_texts: Vec<str> = []\n    t.for_each(|net: trie.Ipv6Net, value: u64| {\n        count += 1u64\n        value_sum += value\n        route_texts.push(net.text())\n    })\n    route_texts.sort()\n    let before = t.len()\n    t.clear()\n    let old_route_present = t.contains(trie.Ipv6Net.parse(\"2001:db8::/32\")?)\n    (before, route_texts, value_sum, t.is_empty(), old_route_present)\n}\n\npub fn main() -> u8 {\n    let got: (u64, Vec<str>, u64, bool, bool) = drain_v6() ?? (0u64, Vec.new<str>(), 0u64, false, true)\n    if got.0 == 3u64 && got.2 == 144u64 && got.3 && !got.4 { 0u8 } else { 1u8 }\n}\n\ntest \"IPv6 iteration totals the stored routes\" {\n    let got = drain_v6()?\n    assert got.0 == 3u64\n    assert got.1.len() == 3u64\n    assert got.2 == 144u64\n}\n\ntest \"route text is collected before clearing\" {\n    let got = drain_v6()?\n    assert got.1.contains(\"2001:db8::/32\")\n    assert got.1.contains(\"2001:db8:1::/48\")\n    assert got.1.contains(\"2001:db8:1:2::/64\")\n}\n\ntest \"clear empties the IPv6 table\" {\n    let got = drain_v6()?\n    assert got.3\n    assert !got.4\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

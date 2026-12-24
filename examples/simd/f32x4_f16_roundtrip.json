@@ -1,0 +1,16 @@
+{
+  "category": "simd",
+  "slug": "f32x4_f16_roundtrip",
+  "title": "Round f32x4 lanes through f16 and back",
+  "difficulty": "intermediate",
+  "tags": [
+    "simd",
+    "f32x4",
+    "f16",
+    "conversion"
+  ],
+  "prompt": "Using `std.simd.f32x4.to_f16` and `std.simd.f16x4.to_f32`, write `round_f16(xs: [f32; 4]) -> [f32; 4]` that narrows four lanes to f16 and widens them back. Test exactly representable values round-trip unchanged and fractional values stay within half-precision tolerance.",
+  "body": "pub fn round_f16(xs: [f32; 4]) -> [f32; 4] {\n    let v: simd<f32, 4> = std.simd.f32x4.from_array(xs)\n    let narrowed = std.simd.f32x4.to_f16(v)\n    std.simd.f16x4.to_f32(narrowed).to_array()\n}\n\npub fn main() -> u8 {\n    let xs: [f32; 4] = [1.0f32, -2.5f32, 0.5f32, 4.0f32]\n    if round_f16(xs) == xs { 0u8 } else { 1u8 }\n}\n\ntest \"exactly representable values round-trip through f16\" {\n    let xs: [f32; 4] = [1.0f32, -2.5f32, 0.5f32, 4.0f32]\n    assert round_f16(xs) == xs\n}\n\ntest \"fractional values stay within half-precision tolerance\" {\n    let xs: [f32; 4] = [0.1f32, 3.14159f32, -0.3333f32, 10.0f32]\n    let got = round_f16(xs)\n    let tol: f32 = 0.002f32\n    assert (got[0u64] - 0.1f32).abs() < tol\n    assert (got[1u64] - 3.14159f32).abs() < tol\n    assert (got[2u64] - -0.3333f32).abs() < tol\n    assert got[3u64] == 10.0f32\n}\n\ntest \"zero and negative zero lanes keep their sign\" {\n    let xs: [f32; 4] = [0.0f32, -0.0f32, 0.0f32, -0.0f32]\n    let got = round_f16(xs)\n    assert got[0u64] == 0.0f32\n    assert got[1u64] == 0.0f32\n    assert std.f32.to_bits(got[1u64]) == 0x8000_0000u32\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

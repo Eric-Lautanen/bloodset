@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zstd_block_headers_walk",
+  "title": "Walk zstd block headers until the last block",
+  "difficulty": "advanced",
+  "tags": [
+    "compression",
+    "zstd",
+    "block_header",
+    "framing"
+  ],
+  "prompt": "Using `std.compress.zstd`, write `block_headers(packed)` that reads the frame header with `inspect_frame_header`, then walks each block with `parse_block_header`, advancing past `3 + BlockHeader.wire_len()` bytes until the `last` block and returning the headers. Test a compressed frame and a known multi-block fixture with an RLE block followed by an empty raw block.",
+  "body": "pub fn block_headers(packed: [u8]) -> Vec<std.compress.zstd.BlockHeader> fails { std.compress.zstd.Error } {\n    let info = std.compress.zstd.inspect_frame_header(packed)?\n    let headers: Vec<std.compress.zstd.BlockHeader> = []\n    let at = info.header_len\n    while true {\n        let bh = std.compress.zstd.parse_block_header(packed[at..packed.len], std.compress.zstd.BLOCK_MAX)?\n        headers.push(bh)\n        at += 3u64 + bh.wire_len()\n        if bh.last { break }\n    }\n    headers\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"walk every zstd block header in this frame\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let headers = block_headers(packed.view_of()) ?? Vec.new<std.compress.zstd.BlockHeader>()\n    if headers.len() > 0u64 && headers[headers.len() - 1u64].last { 0u8 } else { 1u8 }\n}\n\ntest \"compressed frame ends with one last block\" {\n    let raw = std.bytes.of_str(\"alpha beta gamma delta alpha beta\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let headers = block_headers(packed.view_of())?\n    assert headers.len() == 1u64\n    assert headers[0u64].last\n    assert headers[0u64].size > 0u64\n}\n\ntest \"multi-block fixture reports RLE then empty raw\" {\n    let mb: [u8; 15] = [\n        0x28u8, 0xb5u8, 0x2fu8, 0xfdu8, 0x02u8, 0x00u8, 0x34u8, 0x12u8,\n        0x22u8, 0x00u8, 0x00u8, 0x41u8, 0x01u8, 0x00u8, 0x00u8,\n    ]\n    let headers = block_headers(mb)?\n    assert headers.len() == 2u64\n    assert headers[0u64].kind is std.compress.zstd.BlockKind.Rle\n    assert !headers[0u64].last\n    assert headers[0u64].size == 4u64\n    assert headers[1u64].kind is std.compress.zstd.BlockKind.Raw\n    assert headers[1u64].last && headers[1u64].size == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

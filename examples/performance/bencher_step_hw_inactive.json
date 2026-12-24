@@ -1,0 +1,16 @@
+{
+  "category": "performance",
+  "slug": "bencher_step_hw_inactive",
+  "title": "Run a benchmark loop with an inactive hardware counter",
+  "difficulty": "intermediate",
+  "tags": [
+    "performance",
+    "std.perf",
+    "bencher",
+    "hw"
+  ],
+  "prompt": "Write `step_hw_bench(iterations, samples)` that creates `HwCounters.none()`, configures a zero-warmup fixed `Bencher`, drives it with `step_hw(hw)`, closes the handle, and returns the finished report and step count. Test that the loop visits all `iterations * samples` steps, total iterations match, report metadata is kept, and the report has no hardware stats because the handle is inactive.",
+  "body": "pub fn step_hw_bench(iterations: u64, samples: u64) -> (std.perf.BenchReport, u64) {\n    let cfg = std.perf.BenchConfig {\n        warmup_batches: 0u64,\n        samples,\n        fixed_batch_iters: Option.Some(iterations),\n    }\n    let b = std.perf.Bencher.with_config(\"inactive_hw\", cfg)\n    let hw = std.perf.HwCounters.none()\n    let steps = 0u64\n    while b.step_hw(hw) {\n        steps += 1u64\n    }\n    std.perf.HwCounters.close(move hw)\n    let report = b.finish()\n    (report, steps)\n}\n\npub fn main() -> u8 {\n    let (report, steps) = step_hw_bench(3u64, 2u64)\n    if steps == 6u64\n        && report.stats.samples == 2u64\n        && report.stats.total_iters == 6u64\n        && report.hw is Option.None {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"inactive hardware counters still run every iteration\" {\n    let (report, steps) = step_hw_bench(3u64, 2u64)\n    assert steps == 6u64\n    assert report.stats.samples == 2u64\n    assert report.stats.total_iters == 6u64\n    assert report.hw is Option.None\n}\n\ntest \"the hardware-aware loop keeps report metadata\" {\n    let (report, steps) = step_hw_bench(4u64, 3u64)\n    assert steps == 12u64\n    assert report.name == \"inactive_hw\"\n    assert report.batch_ns.len() == 3u64\n    assert report.stats.total_iters == 12u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

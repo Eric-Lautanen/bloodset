@@ -1,0 +1,16 @@
+{
+  "category": "generative_testing",
+  "slug": "draw_collections_minimal_depth",
+  "title": "Draw optional and collection values with depth limits",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "std.Draw",
+    "containers",
+    "depth"
+  ],
+  "prompt": "Write `draw_collections(seed)` that draws `Option<u8>`, `Vec<u8>`, and `[u8; 2]` with `Tape.draw` on `std.tape.fresh(seed)`, replays the recorded draws with a strict tape, and returns the values plus exactness. Write `zero_collections()` and `depth_clamped_values()`. Test that the zero tape gives `None` and empty collections, derived arrays replay, and `std.draw.MAX_DEPTH` clamps containers to empty or `None`.",
+  "body": "pub fn draw_collections(seed: u64) -> (Option<u8>, Vec<u8>, [u8; 2], bool) {\n    let rec = std.tape.fresh(seed)\n    let opt: Option<u8> = rec.draw()\n    let bytes: Vec<u8> = rec.draw()\n    let pair: [u8; 2] = rec.draw()\n    let draws = std.Tape.used_draws(rec)\n    let replay = std.Tape.replaying_strict(draws)\n    let opt2: Option<u8> = replay.draw()\n    let bytes2: Vec<u8> = replay.draw()\n    let pair2: [u8; 2] = replay.draw()\n    let exact = std.tape.check_exact(replay) is Option.None\n    (opt, bytes, pair, exact && opt == opt2 && bytes == bytes2 && pair == pair2)\n}\n\npub fn zero_collections() -> (Option<u8>, Vec<u8>, [u8; 2]) {\n    let t = std.tape.zeros()\n    let opt: Option<u8> = t.draw()\n    let bytes: Vec<u8> = t.draw()\n    let pair: [u8; 2] = t.draw()\n    (opt, bytes, pair)\n}\n\npub fn depth_clamped_values() -> (Option<u8>, Vec<u8>) {\n    let t = std.tape.zeros()\n    let i = 0u64\n    while i < std.draw.MAX_DEPTH {\n        t.step_in()\n        i += 1u64\n    }\n    let opt: Option<u8> = t.draw()\n    let bytes: Vec<u8> = t.draw()\n    (opt, bytes)\n}\n\npub fn main() -> u8 {\n    let (opt, bytes, pair, same) = draw_collections(7u64)\n    let (zero_opt, zero_bytes, zero_pair) = zero_collections()\n    let (deep_opt, deep_bytes) = depth_clamped_values()\n    let ok = same\n        && zero_opt is Option.None\n        && zero_bytes.len() == 0u64\n        && zero_pair == [0u8, 0u8]\n        && deep_opt is Option.None\n        && deep_bytes.len() == 0u64\n    let _ = opt\n    let _ = bytes\n    let _ = pair\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"fresh collection draws replay exactly\" {\n    let (_opt, _bytes, pair, same) = draw_collections(7u64)\n    assert same\n    assert pair.len() == 2u64\n}\n\ntest \"zero tape gives none and empty collections\" {\n    let (opt, bytes, pair) = zero_collections()\n    assert opt is Option.None\n    assert bytes.len() == 0u64\n    assert pair == [0u8, 0u8]\n}\n\ntest \"depth limit clamps nested containers\" {\n    let (opt, vals) = depth_clamped_values()\n    assert opt is Option.None\n    assert vals.len() == 0u64\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

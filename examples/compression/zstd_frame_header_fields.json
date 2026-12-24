@@ -1,0 +1,16 @@
+{
+  "category": "compression",
+  "slug": "zstd_frame_header_fields",
+  "title": "Read zstd frame header fields and skippable magic",
+  "difficulty": "intermediate",
+  "tags": [
+    "compression",
+    "zstd",
+    "frame_header",
+    "parsing"
+  ],
+  "prompt": "Using `std.compress.zstd`, write `header_report(packed)` that calls `inspect_frame_header` and returns `(window, content_size, has_checksum, single_segment, header_len)`, plus `is_skippable(magic)` using `is_skippable_magic`. Test a real compressed frame, the inclusive skippable magic bounds, and rejection of non-frame bytes.",
+  "body": "pub fn header_report(packed: [u8]) -> (u64, Option<u64>, bool, bool, u64) fails { std.compress.zstd.Error } {\n    let info = std.compress.zstd.inspect_frame_header(packed)?\n    (info.window, info.content_size, info.has_checksum, info.single_segment, info.header_len)\n}\n\npub fn is_skippable(magic: u64) -> bool {\n    std.compress.zstd.is_skippable_magic(magic)\n}\n\npub fn main() -> u8 {\n    let raw = std.bytes.of_str(\"header fields for a zstd frame\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let report = header_report(packed.view_of()) ?? (0u64, Option.None, false, false, 0u64)\n    if report.1 == Option.Some(raw.len()) && report.2 && is_skippable(0x184d_2a50u64) && !is_skippable(std.compress.zstd.FRAME_MAGIC) {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"inspect frame header reports content size and checksum\" {\n    let raw = std.bytes.of_str(\"frame header metadata\")\n    let packed = std.compress.zstd.compress(raw.view_of())\n    let report = header_report(packed.view_of())?\n    assert report.1 == Option.Some(raw.len())\n    assert report.2\n    assert report.4 >= 6u64\n}\n\ntest \"skippable magic range has inclusive bounds\" {\n    assert is_skippable(std.compress.zstd.SKIPPABLE_MAGIC_MIN)\n    assert is_skippable(std.compress.zstd.SKIPPABLE_MAGIC_MAX)\n    assert !is_skippable(std.compress.zstd.SKIPPABLE_MAGIC_MIN - 1u64)\n    assert !is_skippable(std.compress.zstd.SKIPPABLE_MAGIC_MAX + 1u64)\n}\n\ntest \"non-frame input is rejected\" {\n    let bad: [u8; 4] = [1u8, 2u8, 3u8, 4u8]\n    let rejected: bool = try {\n        let _ = header_report(bad)?\n        false\n    } catch {\n        std.compress.zstd.Error.BadMagic => true,\n        _ => ?,\n    }\n    assert rejected\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

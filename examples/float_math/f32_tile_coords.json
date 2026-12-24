@@ -1,0 +1,11 @@
+{
+  "category": "float_math",
+  "slug": "f32_tile_coords",
+  "title": "Map f32 coordinates to grid tiles and local offsets",
+  "difficulty": "intermediate",
+  "tags": ["float_math", "f32", "grid", "coordinates"],
+  "prompt": "Using `std.f32.floor`, `is_finite`, and `to_i64`, write `tile_coords(x, y, cell) -> Option<(i64, i64, f32, f32)>` returning the tile indices and non-negative local offsets inside the cell. Return `None` for a non-positive, non-finite cell, or non-finite coordinates. Test boundaries, negative coordinates, and invalid cells.",
+  "body": "pub fn tile_coords(x: f32, y: f32, cell: f32) -> Option<(i64, i64, f32, f32)> {\n    if cell <= 0.0f32 || !std.f32.is_finite(cell) || !std.f32.is_finite(x) || !std.f32.is_finite(y) {\n        return Option.None\n    }\n    let tx = std.f32.floor(x / cell)\n    let ty = std.f32.floor(y / cell)\n    let local_x = x - tx * cell\n    let local_y = y - ty * cell\n    Option.Some((std.f32.to_i64(tx), std.f32.to_i64(ty), local_x, local_y))\n}\n\npub fn main() -> u8 {\n    let point = tile_coords(5.0f32, 2.5f32, 2.0f32)\n    let ok = match point {\n        .Some((tx, ty, lx, ly)) => tx == 2i64 && ty == 1i64 && (lx - 1.0f32).abs() < 0.0001f32 && (ly - 0.5f32).abs() < 0.0001f32,\n        .None => false,\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"cell boundaries start new tiles with zero offsets\" {\n    let (tx, ty, lx, ly) = tile_coords(1.0f32, 2.0f32, 1.0f32) ?? (-1i64, -1i64, -1.0f32, -1.0f32)\n    assert tx == 1i64 && ty == 2i64\n    assert lx == 0.0f32 && ly == 0.0f32\n}\n\ntest \"negative coordinates use floor tiles and positive offsets\" {\n    let (tx, ty, lx, ly) = tile_coords(-0.1f32, 2.5f32, 1.0f32) ?? (0i64, 0i64, -1.0f32, -1.0f32)\n    assert tx == -1i64 && ty == 2i64\n    assert (lx - 0.9f32).abs() < 0.0001f32\n    assert (ly - 0.5f32).abs() < 0.0001f32\n}\n\ntest \"invalid cells and non-finite coordinates return none\" {\n    assert tile_coords(1.0f32, 1.0f32, 0.0f32) is .None\n    assert tile_coords(1.0f32, 1.0f32, -2.0f32) is .None\n    let nan = 0.0f32 / 0.0f32\n    assert tile_coords(nan, 0.0f32, 1.0f32) is .None\n    assert tile_coords(0.0f32, 0.0f32, 0.0f32 / 0.0f32) is .None\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

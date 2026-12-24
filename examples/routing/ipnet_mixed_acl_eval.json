@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "ipnet_mixed_acl_eval",
+  "title": "Evaluate a mixed IPv4 and IPv6 access list",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "acl"],
+  "prompt": "Using `pkg/trie`, write `acl_eval()` over a list of `IpNet` rules. Count IPv4 and IPv6 rules with `family`, count hits for an IPv4 address, an IPv6 address, and an outside address with `contains`, and return the rule counts, address hit counts, and whether the outside address stays clear. Test address-family separation and matching.",
+  "body": "pub fn acl_eval() -> (u64, u64, u64, u64, bool) fails { trie.Error, std.Malformed } {\n    let rules: Vec<trie.IpNet> = [\n        trie.IpNet.parse(\"10.0.0.0/8\")?,\n        trie.IpNet.parse(\"192.0.2.0/24\")?,\n        trie.IpNet.parse(\"2001:db8::/32\")?,\n    ]\n    let v4_rules = 0u64\n    let v6_rules = 0u64\n    for rule in rules {\n        if rule.family() is .V4 { v4_rules += 1u64 } else { v6_rules += 1u64 }\n    }\n    let v4 = std.sys.IpAddr.parse(\"10.4.5.6\")?\n    let v6 = std.sys.IpAddr.parse(\"2001:db8:1::9\")?\n    let outside = std.sys.IpAddr.parse(\"203.0.113.9\")?\n    let v4_hits = 0u64\n    let v6_hits = 0u64\n    let outside_hits = 0u64\n    for rule in rules {\n        if rule.contains(v4) { v4_hits += 1u64 }\n        if rule.contains(v6) { v6_hits += 1u64 }\n        if rule.contains(outside) { outside_hits += 1u64 }\n    }\n    (v4_rules, v6_rules, v4_hits, v6_hits, outside_hits == 0u64)\n}\n\npub fn main() -> u8 {\n    let got = acl_eval() ?? (0u64, 0u64, 1u64, 1u64, false)\n    if got.0 == 2u64 && got.1 == 1u64 && got.2 == 1u64 && got.3 == 1u64 && got.4 { 0u8 } else { 1u8 }\n}\n\ntest \"mixed ACL counts families and matching rules\" {\n    let got = acl_eval()?\n    assert got.0 == 2u64\n    assert got.1 == 1u64\n    assert got.2 == 1u64\n    assert got.3 == 1u64\n    assert got.4\n}\n\ntest \"an IPv4 rule never matches an IPv6 address\" {\n    let v4_rule = trie.IpNet.parse(\"10.0.0.0/8\")?\n    let v6_addr = std.sys.IpAddr.parse(\"2001:db8::1\")?\n    assert v4_rule.family() is .V4\n    assert !v4_rule.contains(v6_addr)\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "ipv4_aggregate_supernets",
+  "title": "Aggregate IPv4 neighbors into a shared supernet",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "cidr"],
+  "prompt": "Using `pkg/trie`, write `aggregate_pair(a, b, new_len)` that parses two `Ipv4Net` values, projects both to `new_len` with `supernet`, and returns both parent texts, whether they collapse to the same prefix, and whether the first parent contains the second network. Test adjacent /25 routes, disjoint blocks, and an invalid target length.",
+  "body": "pub fn aggregate_pair(a: str, b: str, new_len: u8) -> (str, str, bool, bool) fails { trie.Error } {\n    let left = trie.Ipv4Net.parse(a)?\n    let right = trie.Ipv4Net.parse(b)?\n    let left_parent = left.supernet(new_len)?\n    let right_parent = right.supernet(new_len)?\n    (left_parent.text(), right_parent.text(), left_parent == right_parent, left_parent.contains_net(right))\n}\n\npub fn main() -> u8 {\n    let got = aggregate_pair(\"10.0.0.0/25\", \"10.0.0.128/25\", 24u8) ?? (\"\", \"\", false, false)\n    if got.0 == \"10.0.0.0/24\" && got.1 == \"10.0.0.0/24\" && got.2 && got.3 { 0u8 } else { 1u8 }\n}\n\ntest \"adjacent /25 blocks collapse into one /24\" {\n    let got = aggregate_pair(\"10.0.0.0/25\", \"10.0.0.128/25\", 24u8)?\n    assert got.0 == \"10.0.0.0/24\"\n    assert got.1 == \"10.0.0.0/24\"\n    assert got.2\n    assert got.3\n}\n\ntest \"disjoint blocks keep different parents\" {\n    let got = aggregate_pair(\"10.0.0.0/24\", \"10.0.2.0/24\", 23u8)?\n    assert got.0 == \"10.0.0.0/23\"\n    assert got.1 == \"10.0.2.0/23\"\n    assert !got.2\n    assert !got.3\n}\n\ntest \"supernet rejects a longer target prefix\" {\n    let bad: Result<(str, str, bool, bool), trie.Error> = try {\n        Result.Ok(aggregate_pair(\"10.0.0.0/24\", \"10.0.0.128/25\", 25u8)?)\n    } catch {\n        e => Result.Err(e)\n    }\n    assert bad is Result.Err(trie.Error.InvalidPrefixLen { len: 25u8, max: 24u8 })\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

@@ -1,0 +1,11 @@
+{
+  "category": "routing",
+  "slug": "radix_binary_frame_dispatch",
+  "title": "Dispatch binary protocol frames with a radix map",
+  "difficulty": "intermediate",
+  "tags": ["routing", "trie", "pkg/trie", "bytes"],
+  "prompt": "Using `pkg/trie`, write `binary_dispatch()` over a `RadixMap<u64>` keyed by non-UTF8 byte frames. It inserts three byte keys, reads one with `get_view`, replaces one key with `replace`, removes one key with `remove`, and returns the borrowed value as owned, the replaced old value, the removed value, whether another key remains, and the map length. Test binary keys and exact byte lookup.",
+  "body": "pub fn binary_dispatch() -> (Option<u64>, Option<u64>, Option<u64>, bool, u64) {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    let get: Vec<u8> = [0x80u8, 0x01u8]\n    let put: Vec<u8> = [0x80u8, 0x02u8]\n    let stop: Vec<u8> = [0xFFu8, 0x01u8]\n    m.insert(get.view_of(), 1u64)\n    m.insert(put.view_of(), 2u64)\n    m.insert(stop.view_of(), 3u64)\n    let before: Option<u64> = match m.get_view(get.view_of()) {\n        .Some(value) => Option.Some(value.to_owned()),\n        .None => Option.None,\n    }\n    let replaced = m.replace(get.view_of(), 10u64)\n    let removed = m.remove(stop.view_of())\n    let has_put = m.contains(put.view_of())\n    (before, replaced, removed, has_put, m.len())\n}\n\npub fn main() -> u8 {\n    let got: (Option<u64>, Option<u64>, Option<u64>, bool, u64) = binary_dispatch()\n    if got.0 == Option.Some(1u64) && got.1 == Option.Some(1u64)\n        && got.2 == Option.Some(3u64) && got.3 && got.4 == 2u64 {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"binary keys support replace and remove\" {\n    let got = binary_dispatch()\n    assert got.0 == Option.Some(1u64)\n    assert got.1 == Option.Some(1u64)\n    assert got.2 == Option.Some(3u64)\n    assert got.3\n    assert got.4 == 2u64\n}\n\ntest \"non-UTF8 key lookup stays exact\" {\n    let m: trie.RadixMap<u64> = trie.RadixMap.new()\n    let key: Vec<u8> = [0xFFu8, 0x00u8, 0x7Fu8]\n    let short: Vec<u8> = [0xFFu8, 0x00u8]\n    m.insert(key.view_of(), 7u64)\n    assert m.contains(key.view_of())\n    assert !m.contains(short.view_of())\n    assert m.get_view(key.view_of()) is .Some\n}\n",
+  "engine": "vm",
+  "manifest": "deps: [Dep { name: \"trie\", source: .Blood }]"
+}

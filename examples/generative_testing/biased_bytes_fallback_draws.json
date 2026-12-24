@@ -1,0 +1,16 @@
+{
+  "category": "generative_testing",
+  "slug": "biased_bytes_fallback_draws",
+  "title": "Fall back to uniform byte draws for empty biased palettes",
+  "difficulty": "intermediate",
+  "tags": [
+    "generative_testing",
+    "std.Gen",
+    "bytes",
+    "fallback"
+  ],
+  "prompt": "Write `uniform_and_fallback(seed)` that draws `std.Gen.bytes(4)` and `std.gen.bytes_biased(4, palette, pct)` under `std.Gen.Memory` from fresh tapes with the same seed, using an empty palette and `pct = 0`, then replays each tape strictly. Write `single_palette(seed)` for a 100% single-byte palette. Test that empty-palette and zero-percent draws match uniform bytes, that replay is exact, and that a full palette contains only its byte.",
+  "body": "priv fn draw_with(seed: u64, palette: [u8], pct: u64, biased: bool) -> (Vec<u8>, bool) {\n    let tape = std.tape.fresh(seed)\n    let h = std.gen.open(std.gen.State { tape: move tape, events: [] })\n    let values: Vec<u8> = provide { std.Gen.Memory(h) } {\n        if biased {\n            std.gen.bytes_biased(4u64, palette, pct)\n        } else {\n            std.Gen.bytes(4u64)\n        }\n    }\n    let state = std.gen.close(move h)\n    let draws = std.Tape.used_draws(state.tape)\n    let replay = std.Tape.replaying_strict(draws)\n    let h2 = std.gen.open(std.gen.State { tape: move replay, events: [] })\n    let replay_values: Vec<u8> = provide { std.Gen.Memory(h2) } {\n        if biased {\n            std.gen.bytes_biased(4u64, palette, pct)\n        } else {\n            std.Gen.bytes(4u64)\n        }\n    }\n    let state2 = std.gen.close(move h2)\n    let exact = std.tape.check_exact(state2.tape) is Option.None\n    (values, exact && values == replay_values)\n}\n\npub fn uniform_and_fallback(seed: u64) -> (Vec<u8>, Vec<u8>, Vec<u8>, bool) {\n    let empty: [u8] = []\n    let uniform = draw_with(seed, empty, 0u64, false)\n    let empty_fallback = draw_with(seed, empty, 50u64, true)\n    let zero_pct = draw_with(seed, [7u8, 9u8], 0u64, true)\n    (uniform.0, empty_fallback.0, zero_pct.0, uniform.1 && empty_fallback.1 && zero_pct.1)\n}\n\npub fn single_palette(seed: u64) -> Vec<u8> {\n    draw_with(seed, [42u8], 100u64, true).0\n}\n\npub fn main() -> u8 {\n    let (uniform, empty_fallback, zero_pct, exact) = uniform_and_fallback(5u64)\n    let fixed = single_palette(5u64)\n    let all_fixed = true\n    for b in fixed {\n        if b != 42u8 {\n            all_fixed = false\n        }\n    }\n    if exact && uniform == empty_fallback && uniform == zero_pct && all_fixed {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"empty palette and zero percent match uniform bytes\" {\n    let (uniform, empty_fallback, zero_pct, exact) = uniform_and_fallback(5u64)\n    assert exact\n    assert uniform == empty_fallback\n    assert uniform == zero_pct\n}\n\ntest \"a full palette limits bytes to its entries\" {\n    let vals = single_palette(5u64)\n    assert vals.len() <= 4u64\n    for b in vals {\n        assert b == 42u8\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
