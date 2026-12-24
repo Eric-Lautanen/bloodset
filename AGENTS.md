@@ -353,7 +353,7 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 3811 rows)
+## 5. Categories (46, 3847 rows)
 
 | category | focus | rows |
 |---|---|---|
@@ -363,7 +363,7 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `strings` | chars/bytes, parsing, split/join, string ops | 106
  |
-| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 116
+| `data_modeling` | structs, methods, enums, `@derive(Copy)`, struct update | 119
  |
 | `generics` | generic structs/fns, higher-order functions, closures | 110
  |
@@ -371,29 +371,29 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 110
  |
-| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 115
+| `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 118
  |
 | `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 101
  |
-| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 118
+| `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 121
  |
 | `io_files` | MemFs round-trips, dir listing, path join | 111
  |
-| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 111
+| `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 114
  |
-| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 109
+| `parsing` | INI, CSV quotes, recursive-descent expression evaluator | 112
  |
-| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 107
+| `encoding` | hex, base64, BLAKE3, FNV-1a/CRC32, `bind.Pack` binary codec | 110
  |
 | `time_math` | civil dates, RFC 3339 timestamps, floats, integer parsing | 96
  |
-| `sync` | `Mutex`, `Atomic`, `Channel` | 115
+| `sync` | `Mutex`, `Atomic`, `Channel` | 118
  |
 | `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 102
  |
 | `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 105
  |
-| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 97
+| `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 100
  |
 | `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 108
  |
@@ -407,13 +407,13 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 95
  |
-| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 117
+| `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 120
  |
 | `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 95
  |
 | `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 111
  |
-| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 107
+| `crypto` | `std.crypto` SHA-256 / HMAC / HKDF, `std.Redacted` | 110
  |
 | `numeric` | `std.u64` bit intrinsics (popcount, rotate, carry), `std.bigint.BigInt` | 109
  |
@@ -445,9 +445,9 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `routing` | `pkg/trie` radix maps, prefix routes, IP/CIDR longest-prefix tables | 37
  |
-| `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 31
+| `sketches` | `pkg/sketch` Bloom/Cuckoo/HLL/CountMin/Kll, `pkg/bitmap` dense/roaring | 34
  |
-| `token_signing` | `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 35
+| `token_signing` | `pkg/merkle` inclusion proofs/root hashing, `pkg/jwt` sign/verify/expiry | 38
  |
 
 ### API cheat sheet (verified on Blood 0.0.20)
