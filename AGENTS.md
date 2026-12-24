@@ -353,13 +353,13 @@ Headless interaction test: `let w = ui.Scene.open<Msg>(256, WIDTH, HEIGHT)`, `ui
 **Other verified 0.0.20 calls seen in these apps:** `std.sys.Stdio.{write_out,eprintln,is_tty,read_in}`, `std.sys.Env.var`, `std.sys.Clock.now`, `std.u64.MAX`, `std.bytes.Bytes.into_str_lossy(move b)`, `str.ascii_lower_str()`, `std.enc.hex_decode_vec(hex)`, `std.crypto.hkdf_sha256_expand_into(prk, info, mut out)?`, `std.sys.SocketAddr.parse_ip(host, port)` and `.from_dns(std.sys.Dns.resolve(host)?, port)?`, `http.WsConn.connect(url, [], .None, config)?` under `provide { http.DnsLookup }`, `std.sync.Channel.unbounded<T>()` with `Channel.release(move ch)` after the channel is dropped, `std.time.Duration { ns: N }`.
 Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consume(n)`, `std.bytes.load_u64_be`, `store_u64_be_slice`, `std.perf.Bencher` (`set_bytes_per_iter`, `step`, `black_box`), `std.simd.u8x32.load`/`store`, `std.slice.copy_bytes`, `std.sys.Fs.read_at`/`size`, `std.sys.Poll.register_fd`, `std.sys.Interest.of(.Readable).with(.Writable)`, `std.text.from_utf8_slice`, `DirEntry.hidden`, `std.enc.push_hex` (native-only), `@std.Json(rename/raw/omit_empty)`, `@deriver`, `@budget`, `std.meta.Schema`, `quote {}`.
 
-## 5. Categories (46, 4207 rows)
+## 5. Categories (46, 4243 rows)
 
 | category | focus | rows |
 |---|---|---|
 | `basics` | variables, functions, if/else, loops, match, tuples | 117
  |
-| `collections` | `Vec`, `Map`, `Set`, transforms | 111
+| `collections` | `Vec`, `Map`, `Set`, transforms | 114
  |
 | `strings` | chars/bytes, parsing, split/join, string ops | 112
  |
@@ -367,17 +367,17 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `generics` | generic structs/fns, higher-order functions, closures | 113
  |
-| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 117
+| `errors` | `Option`, `try`/`catch`, `?`, custom failure types | 120
  |
 | `json` | `@derive(std.Json)`, `Cursor`, pretty printing | 116
  |
 | `concurrency` | `all`/`race`, `Tasks.Deterministic`, `par_map`, `with_timeout` | 121
  |
-| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 107
+| `advanced` | arena slices, `Bytes`, `defer`, recursive enums | 110
  |
 | `algorithms` | search, recursion, primes, gcd, `sort_by_key` | 124
  |
-| `io_files` | MemFs round-trips, dir listing, path join | 117
+| `io_files` | MemFs round-trips, dir listing, path join | 120
  |
 | `apps` | todo store, word frequency, JSON config, log parser, bounded LRU cache (`pkg/cache`) | 120
  |
@@ -389,27 +389,27 @@ Additional verified calls: `std.bytes.Reader.new(bytes).u32_be()`, `Bytes.consum
  |
 | `sync` | `Mutex`, `Atomic`, `Channel` | 121
  |
-| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 108
+| `filesystem` | `walk_dir`, atomic writes + `TempDir`, path tools | 111
  |
-| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 111
+| `views_ownership` | views vs clones, `move`/`take`/`replace`, `defer`/`errdefer`, arena | 114
  |
 | `data_structures` | binary min-heap, `OrderedMap`, ring buffer, `BTreeMap`, `BitSet` | 103
  |
-| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 114
+| `traits` | derived `Eq/Ord/Show/Hash`, `std.Default` | 117
  |
-| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 109
+| `testing` | `@budget(max_heap_allocs: 0)`, seeded tests | 112
  |
-| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 112
+| `services` | `provide` layers: `Clock.Fixed/Test`, `Env.Test`, `Stdio.Capture` | 115
  |
-| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 102
+| `ui` | `pkg/ui` headless: counter, toggle, row/col layout, list, `app_entry`, `ui.kit`, `text_field` | 105
  |
 | `tui` | `pkg/tui`: counter, todo counters, row layout, `TextInputState`, `confirm_dialog`, `TableState` | 108
  |
-| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 104
+| `cli` | manual argv parsing, `@derive(cli.Command)`, subcommands, stdin lines, `Process.run_status`, `StdoutWriter` | 107
  |
 | `formats` | `pkg/toml` read/edit, `pkg/csv` cursor, `pkg/regex`, `pkg/semver`, `pkg/md`, `pkg/config` layers | 123
  |
-| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 104
+| `logging` | `std.Log.Null`, `std.log.Level`, fields, trace ids / `traceparent` | 107
  |
 | `text_data` | `std.url` parse/decode, `std.mime`, `std.Uuid` v7, `std.text` width/fold | 117
  |
