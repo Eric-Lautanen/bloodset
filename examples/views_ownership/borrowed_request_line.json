@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "borrowed_request_line",
+  "title": "Split an HTTP request line into borrowed views",
+  "difficulty": "advanced",
+  "tags": [
+    "views_ownership",
+    "views",
+    "http",
+    "zero_copy"
+  ],
+  "prompt": "Write `parse_request_line(line) -> Option<(view str, view str, view str)>` that splits `\"METHOD target version\"` without allocating, rejects missing or empty parts and extra spaces, and add a `@budget(max_heap_allocs: 0)` helper proving no heap allocation. Call it from `main` and test a normal request, a target with a query string, malformed lines, and a rejected extra field.",
+  "body": "pub fn parse_request_line(line: str) -> Option<(view str, view str, view str)> {\n    if line.len() == 0u64 {\n        return Option.None\n    }\n    let first = line.find(\" \") catch {\n        std.NotFound { .. } => return Option.None,\n    }\n    let method: view str = line[0u64..first]\n    let rest_start = first + 1u64\n    if rest_start >= line.len() {\n        return Option.None\n    }\n    let rest: view str = line[rest_start..line.len()]\n    let second = rest.find(\" \") catch {\n        std.NotFound { .. } => return Option.None,\n    }\n    let target: view str = rest[0u64..second]\n    let version_start = second + 1u64\n    if version_start >= rest.len() {\n        return Option.None\n    }\n    let version: view str = rest[version_start..rest.len()]\n    if method.len() == 0u64 || target.len() == 0u64 || version.len() == 0u64 {\n        return Option.None\n    }\n    if version.contains(\" \") {\n        return Option.None\n    }\n    Option.Some((method, target, version))\n}\n\n@budget(max_heap_allocs: 0)\npriv fn is_health_get(line: str) -> bool {\n    if parse_request_line(line) is .Some(parts) {\n        parts.0 == \"GET\" && parts.1 == \"/health\" && parts.2 == \"HTTP/1.1\"\n    } else {\n        false\n    }\n}\n\npub fn main() -> u8 {\n    let line = \"POST /orders?id=42 HTTP/1.1\"\n    if parse_request_line(line) is .Some(parts) && parts.0 == \"POST\" && parts.1 == \"/orders?id=42\" && parts.2 == \"HTTP/1.1\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"a request line splits into three borrowed views\" {\n    if parse_request_line(\"GET /items?page=2 HTTP/1.1\") is .Some(parts) {\n        assert parts.0 == \"GET\"\n        assert parts.1 == \"/items?page=2\"\n        assert parts.2 == \"HTTP/1.1\"\n    } else {\n        assert false\n    }\n}\n\ntest \"malformed request lines return none\" {\n    assert parse_request_line(\"\") is .None\n    assert parse_request_line(\"GET\") is .None\n    assert parse_request_line(\"GET /path\") is .None\n    assert parse_request_line(\" GET /path HTTP/1.1\") is .None\n    assert parse_request_line(\"GET  HTTP/1.1\") is .None\n}\n\ntest \"a fourth field is rejected instead of being folded into the version\" {\n    assert parse_request_line(\"GET /path HTTP/1.1 extra\") is .None\n    assert parse_request_line(\"GET /path HTTP/1.1 \") is .None\n}\n\ntest \"parsing the request line performs no heap allocation\" {\n    assert is_health_get(\"GET /health HTTP/1.1\")\n    assert !is_health_get(\"GET /other HTTP/1.1\")\n    assert !is_health_get(\"GET /health\")\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

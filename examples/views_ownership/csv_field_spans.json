@@ -1,0 +1,16 @@
+{
+  "category": "views_ownership",
+  "slug": "csv_field_spans",
+  "title": "Scan CSV field spans with quote tracking",
+  "difficulty": "advanced",
+  "tags": [
+    "views_ownership",
+    "views",
+    "csv",
+    "spans"
+  ],
+  "prompt": "Write `csv_field_spans(line, delimiter) -> Vec<(u64, u64)> fails { ScanError }` that returns zero-copy `(offset, length)` spans for each field. Track quoted fields, escaped double quotes, trailing empty fields, and fail with `ScanError.UnterminatedQuote { at }` when a quote stays open. Call it from `main` and test raw quoted fields, escaped quotes, a custom delimiter, trailing and empty fields, and unterminated input.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum ScanError {\n    UnterminatedQuote { at: u64 },\n}\n\npub fn csv_field_spans(line: str, delimiter: u8) -> Vec<(u64, u64)> fails { ScanError } {\n    let out: Vec<(u64, u64)> = []\n    let start = 0u64\n    let quoted = false\n    let i = 0u64\n    while i < line.len() {\n        let b = line.byte(i)\n        if b == '\"' {\n            if quoted && i + 1u64 < line.len() && line.byte(i + 1u64) == '\"' {\n                i += 2u64\n                continue\n            }\n            quoted = !quoted\n            i += 1u64\n            continue\n        }\n        if b == delimiter && !quoted {\n            out.push((start, i - start))\n            start = i + 1u64\n        }\n        i += 1u64\n    }\n    if quoted {\n        fail ScanError.UnterminatedQuote { at: start }\n    }\n    out.push((start, line.len() - start))\n    out\n}\n\npriv fn spans_text(line: str, spans: Vec<(u64, u64)>, index: u64) -> view str {\n    let span = spans[index]\n    line[span.0..span.0 + span.1]\n}\n\npub fn main() -> u8 {\n    let line = \"\\\"a,b\\\",c\"\n    let spans = csv_field_spans(line, ',') ?? []\n    if spans.len() == 2u64 && spans_text(line, spans, 0u64) == \"\\\"a,b\\\"\" && spans_text(line, spans, 1u64) == \"c\" {\n        0u8\n    } else {\n        1u8\n    }\n}\n\ntest \"quoted delimiters stay inside one field span\" {\n    let line = \"\\\"a,b\\\",c\"\n    let spans = csv_field_spans(line, ',')?\n    assert spans.len() == 2u64\n    assert spans[0] == (0u64, 5u64)\n    assert spans[1] == (6u64, 1u64)\n}\n\ntest \"escaped quotes and a custom delimiter are handled\" {\n    let line = \"\\\"say \\\"\\\"hi\\\"\\\"\\\"|tail\"\n    let spans = csv_field_spans(line, '|')?\n    assert spans.len() == 2u64\n    assert line[spans[0].0..spans[0].0 + spans[0].1] == \"\\\"say \\\"\\\"hi\\\"\\\"\\\"\"\n    assert spans[1] == (13u64, 4u64)\n    assert spans_text(line, spans, 1u64) == \"tail\"\n}\n\ntest \"trailing and empty fields keep zero-length spans\" {\n    let trailing = csv_field_spans(\"a,\", ',')?\n    assert trailing.len() == 2u64\n    assert trailing[0] == (0u64, 1u64)\n    assert trailing[1] == (2u64, 0u64)\n    let empty = csv_field_spans(\"\", ',')?\n    assert empty.len() == 1u64\n    assert empty[0] == (0u64, 0u64)\n}\n\ntest \"an unterminated quote reports the field start\" {\n    let outcome: Result<Vec<(u64, u64)>, ScanError> = try { csv_field_spans(\"ok,\\\"unfinished\", ',')? }\n    match outcome {\n        .Ok(_) => assert false,\n        .Err(ScanError.UnterminatedQuote { at }) => assert at == 3u64,\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

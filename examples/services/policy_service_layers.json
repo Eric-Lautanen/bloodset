@@ -1,0 +1,17 @@
+{
+  "category": "services",
+  "slug": "policy_service_layers",
+  "title": "Enforce action policies through configurable service layers",
+  "difficulty": "intermediate",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "policy",
+    "validation"
+  ],
+  "prompt": "Define a `Policy` service with `fn permits(action: str) -> Result<bool, PolicyError>`, a `PolicyRules` config with `allow_writes` and `max_action_len`, and a `Policy.Rules(rules)` layer that validates the action first, allows reads and lists, gates writes and deletes, and denies unknown actions. Add `check_action(action)` needing `Policy`. Test read-only and writable rules plus validation failures.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum PolicyError {\n    EmptyAction,\n    ActionTooLong { len: u64 },\n}\n\n@derive(Copy, Eq)\npub struct PolicyRules {\n    pub allow_writes: bool,\n    pub max_action_len: u64,\n}\n\npub service Policy {\n    fn permits(action: str) -> Result<bool, PolicyError>\n}\n\npub layer Policy.Rules(rules: PolicyRules): Policy {\n    fn permits(action: str) -> Result<bool, PolicyError> {\n        if action.len() == 0u64 {\n            return Result.Err(PolicyError.EmptyAction)\n        }\n        if action.len() > rules.max_action_len {\n            return Result.Err(PolicyError.ActionTooLong { len: action.len() })\n        }\n        if action == \"read\" || action == \"list\" {\n            return Result.Ok(true)\n        }\n        if action == \"write\" || action == \"delete\" {\n            return Result.Ok(rules.allow_writes)\n        }\n        Result.Ok(false)\n    }\n}\n\npub fn check_action(action: str) -> Result<bool, PolicyError> needs { Policy } {\n    Policy.permits(action)\n}\n\npub fn main() -> u8 {\n    let rules = PolicyRules { allow_writes: false, max_action_len: 16u64 }\n    match provide { Policy.Rules(rules) } { check_action(\"write\") } {\n        .Ok(allowed) => if !allowed { 0u8 } else { 1u8 },\n        .Err(_) => 1u8,\n    }\n}\n\ntest \"read-only rules allow reads and deny writes\" {\n    let rules = PolicyRules { allow_writes: false, max_action_len: 16u64 }\n    let read = provide { Policy.Rules(rules) } { check_action(\"read\") }?\n    let listed = provide { Policy.Rules(rules) } { check_action(\"list\") }?\n    let write = provide { Policy.Rules(rules) } { check_action(\"write\") }?\n    let removed = provide { Policy.Rules(rules) } { check_action(\"delete\") }?\n    assert read\n    assert listed\n    assert !write\n    assert !removed\n}\n\ntest \"writable rules allow writes and reject unknown actions\" {\n    let rules = PolicyRules { allow_writes: true, max_action_len: 16u64 }\n    let write = provide { Policy.Rules(rules) } { check_action(\"write\") }?\n    let unknown = provide { Policy.Rules(rules) } { check_action(\"publish\") }?\n    assert write\n    assert !unknown\n}\n\ntest \"empty and oversized actions return typed errors\" {\n    let rules = PolicyRules { allow_writes: true, max_action_len: 8u64 }\n    match provide { Policy.Rules(rules) } { check_action(\"\") } {\n        .Err(PolicyError.EmptyAction) => {},\n        _ => assert false,\n    }\n    match provide { Policy.Rules(rules) } { check_action(\"reconfigure\") } {\n        .Err(PolicyError.ActionTooLong { len }) => assert len == 11u64,\n        _ => assert false,\n    }\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}

@@ -1,0 +1,17 @@
+{
+  "category": "services",
+  "slug": "budget_service_layer",
+  "title": "Meter shared budget charges with a stateful service layer",
+  "difficulty": "advanced",
+  "tags": [
+    "services",
+    "service",
+    "layer",
+    "state",
+    "budget"
+  ],
+  "prompt": "Define a `Budget` service with `fn charge(cost: u64) -> Result<u64, BudgetError>` where `Ok` is the remaining budget. Add a `Budget.Meter(limit)` layer using an atomic counter and CAS updates that rejects zero costs, overspending, and never exceeds the limit. Write `spend(cost)` needing `Budget`. Test remaining balances, refused charges, reset on a new provide, and concurrent-style repeated charges.",
+  "body": "@derive(Copy, Eq, std.Show)\npub enum BudgetError {\n    ZeroCost,\n    Insufficient { remaining: u64, requested: u64 },\n}\n\npub service Budget {\n    fn charge(cost: u64) -> Result<u64, BudgetError>\n}\n\npub layer Budget.Meter(limit: u64): Budget {\n    let spent: std.sync.Atomic<u64> = std.sync.Atomic.new(0u64)\n\n    fn charge(cost: u64) -> Result<u64, BudgetError> {\n        if cost == 0u64 {\n            return Result.Err(BudgetError.ZeroCost)\n        }\n        let done = false\n        let outcome = Result.Ok(limit)\n        while !done {\n            let current = spent.load(.SeqCst)\n            let remaining = limit - current\n            if cost > remaining {\n                outcome = Result.Err(BudgetError.Insufficient { remaining, requested: cost })\n                done = true\n            } else {\n                let next = current + cost\n                let (_, ok) = spent.compare_exchange(current, next, .SeqCst, .SeqCst)\n                if ok {\n                    outcome = Result.Ok(limit - next)\n                    done = true\n                }\n            }\n        }\n        outcome\n    }\n}\n\npub fn spend(cost: u64) -> Result<u64, BudgetError> needs { Budget } {\n    Budget.charge(cost)\n}\n\npub fn main() -> u8 {\n    let ok: bool = provide { Budget.Meter(10u64) } {\n        let first = spend(4u64)\n        let second = spend(7u64)\n        match first {\n            .Ok(remaining) => remaining == 6u64 && second == .Err(BudgetError.Insufficient { remaining: 6u64, requested: 7u64 }),\n            .Err(_) => false,\n        }\n    }\n    if ok { 0u8 } else { 1u8 }\n}\n\ntest \"charges reduce the remaining budget\" {\n    let ok: bool = provide { Budget.Meter(20u64) } {\n        let first = spend(5u64)?\n        let second = spend(7u64)?\n        first == 15u64 && second == 8u64\n    }\n    assert ok\n}\n\ntest \"overspending and zero cost leave state unchanged\" {\n    let ok: bool = provide { Budget.Meter(10u64) } {\n        let before = spend(6u64)?\n        match spend(5u64) {\n            .Err(BudgetError.Insufficient { remaining, requested }) => {\n                before == 4u64 && remaining == 4u64 && requested == 5u64 && spend(4u64)? == 0u64\n            },\n            _ => false,\n        }\n    }\n    assert ok\n    let zero_ok: bool = provide { Budget.Meter(10u64) } {\n        match spend(0u64) {\n            .Err(BudgetError.ZeroCost) => spend(10u64)? == 0u64,\n            _ => false,\n        }\n    }\n    assert zero_ok\n}\n\ntest \"new provides start with a fresh budget and exact limit is allowed\" {\n    let first = provide { Budget.Meter(5u64) } { spend(5u64) }\n    let second = provide { Budget.Meter(5u64) } { spend(5u64) }\n    assert first == .Ok(0u64)\n    assert second == .Ok(0u64)\n}\n",
+  "engine": "vm",
+  "manifest": ""
+}
